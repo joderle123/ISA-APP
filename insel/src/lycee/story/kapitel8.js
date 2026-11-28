@@ -218,7 +218,10 @@ export const GESPRAECHE_N8 = {
     ['jo', 'Ich hab die Zettel aus der Fragen-Box. Die anonymen. Da steht was über Yusuf drin. Das zeigt, wie fies die Ecke ist.'],
     { wahl: [
       { t: '„Nichts Privates. Auch nicht über Yusuf.“', staerke: 'klar', herz: { yusuf: 1 }, dann: [['jo', '… Okay. Fair.']] },
-      { t: '„Leg sie rein. Je mehr, desto besser.“', merke: 'k8PrivatGewollt', dann: [['mila', 'Nein. Dann sind wir wie der Account.']] },
+      { t: '„Leg sie rein. Je mehr, desto besser.“', merke: 'k8PrivatGewollt', dann: [['mila', 'Nein. Dann sind wir wie der Account.'], { wahl: [
+        { t: '„Okay.“', merke: 'k8MilaOkay', herz: { mila: 1 }, dann: [['mila', '(nickt) Gut.']] },
+        { t: '„Aber die sind doch fies!“', dann: [['mila', 'Trotzdem. Nein.']] },
+      ] }] },
     ] },
     { tu: 'n8_regel1' },
     ['ben', 'Wir posten die Mappe einfach. Dann wissen es alle. Zack.'],

@@ -87,13 +87,14 @@ export function mechanikenK6(ui, { ersetze = (t) => t, ton = () => {} } = {}) {
     };
     const giftSenden = (text) => {
       flags.lucaBeleidigt = true; zeig({ ich: true, text }); G[0].v = Math.min(G[0].n, G[0].v + 3); lacher += 4;
-      plan({ nach: 1.2, wer: P.wer, text: 'sagt hinten links 😂' }, t); plan({ nach: 2.4, wer: 'sami.lu', text: 'drama 🍿 wer hat das video, ich will’s sehen' }, t);
+      plan({ nach: 1.2, wer: P.wer, text: 'sagt hinten links 😂' }, t); plan({ nach: 2.4, wer: 'sami.lu', text: 'wo ist das video? schick mal' }, t);
     };
-    const SCHERE = { teile: [{ t: 'Typisch Luca.', gift: true }, { t: 'IMMER so ekelhaft.', gift: true }, { t: 'Löscht das!' }], wunsch: ['Sie hat Nein gesagt.', 'Nicht vor allen.'] };
+    const SCHERE = { teile: [{ t: 'Typisch Luca.', gift: true }, { t: 'IMMER so ekelhaft.', gift: true }, { t: 'Video ohne ihr Ja.' }], wunsch: ['Löscht das.', 'Nicht vor allen.'] };
+    let schereVersuche = 0;
     const schere = () => {
       sheet = true; const weg = new Set(); let w = -1;
       const zeichne = () => {
-        leiste.innerHTML = '<p class="k6-sheet">✂️ Dein Entwurf. Tipp an, was raus soll. Dann ein Wunsch dazu.</p><div class="k6-schere">' +
+        leiste.innerHTML = '<p class="k6-sheet">✂️ Du bist sauer. Das tippst du gerade. Tipp an, was raus soll – dann ein Wunsch dazu.</p><div class="k6-schere">' +
           SCHERE.teile.map((x, i) => '<button type="button" data-s="' + i + '"' + (weg.has(i) ? ' class="weg"' : '') + '>' + esc(x.t) + '</button>').join('') + '</div><div class="k6-schere k6-wunsch">' +
           SCHERE.wunsch.map((x, i) => '<button type="button" data-u="' + i + '"' + (w === i ? ' class="an"' : '') + '>+ ' + esc(x) + '</button>').join('') + '</div>' +
           '<button type="button" class="k6-los" data-x="senden"><kbd>↵</kbd><span>Senden</span></button><button type="button" data-x="zurueck"><kbd>✕</kbd><span>Doch nicht</span></button>';
@@ -103,8 +104,10 @@ export function mechanikenK6(ui, { ersetze = (t) => t, ton = () => {} } = {}) {
         leiste.querySelector('[data-x="senden"]').onclick = () => {
           const rest = SCHERE.teile.filter((_, i) => !weg.has(i)), text = [...rest.map((x) => x.t), ...(w >= 0 ? [SCHERE.wunsch[w]] : [])].join(' ');
           if (!text) { sheet = false; leisteNeu(); return; }
-          sheet = false; gemacht.add('schreiben:0'); flags.schere = true;
-          if (rest.some((x) => x.gift)) giftSenden(text.toLowerCase()); else { flags.schereSauber = true; sauberSenden(text.toLowerCase()); }
+          sheet = false; flags.schere = true; schereVersuche++;
+          const gift = rest.some((x) => x.gift);
+          if (!gift || schereVersuche >= 2) gemacht.add('schreiben:0');   // Fach K6 R3 (E3): nach Gift ein zweiter Versuch
+          if (gift) giftSenden(text.toLowerCase()); else { flags.schereSauber = true; flags.schereText = text; sauberSenden(text.toLowerCase()); }
           leisteNeu();
         };
       };
@@ -112,7 +115,7 @@ export function mechanikenK6(ui, { ersetze = (t) => t, ton = () => {} } = {}) {
     };
     const A = [
       { id: 'schreiben', sy: '✍️', t: 'Schreiben', wahl: () => [
-        { t: '✂️ Selbst schreiben …', schere: true, tu: () => schere() },
+        { t: flags.lucaBeleidigt ? '✂️ Noch mal – ohne Gift …' : '✂️ Selbst schreiben …', schere: true, tu: () => schere() },
         { t: '„@Mila alles okay?“', tu: () => {
           flags.oeffentlichMila = true; zeig({ ich: true, text: '@Mila alles okay?' }); G[0].v = Math.min(G[0].n, G[0].v + 2);
           plan({ nach: 1.6, wer: 'unbekannt_09', text: 'mila ist eh online 👀' }, t); plan({ nach: 3.2, privat: 'Mila', text: 'bitte nicht im chat.', setzt: 'milaNein' }, t);

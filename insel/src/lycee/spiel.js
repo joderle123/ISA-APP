@@ -1613,7 +1613,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       fotoAufDich: (id, vonWer, fov = 34) => { try { const p = spieler && spieler.group.position, q = leute[vonWer] && leute[vonWer].f.group.position; if (!p || !q) return;
         const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1; fotoMerken(id, fotoAusWelt({ von: [p.x + (dx / d) * 1.4, 1.62, p.z + (dz / d) * 1.4], auf: [p.x, 1.42, p.z], fov })); } catch (e) { /* Foto ist nur Rückblick */ } } }),
     ...tunN5({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus) }),
-    ...tunN6({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus) }),
+    ...tunN6({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus), uhr: (h, tag) => { sky.time.setTimeOfDay(h); ui.uhr(h, tag); } }),
     ...tunN7({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus) }),
     ...tunN8({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus) }),
     ...tunN9({ get S() { return S; }, ui, anzeige: (art, wert, plus) => setzeAnzeige(art, wert, plus) }),

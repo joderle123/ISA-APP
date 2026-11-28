@@ -100,7 +100,7 @@ const RUECKEN = (m) => ({
   ],
   bekommen: [
     { wer: F.noah, t: m.mobbingGemeldet ? 'Du bist mit mir zu Herrn Kuedes. Zusammen.' : m.noahGerettet ? 'Du hast mir am ersten Tag geholfen. Nie vergessen.' : 'Du redest mit mir. Auch wenn andere gucken.' },
-    { wer: F.mila, t: m.milaGestoppt || m.stoppKlar ? 'Du sagst Stopp. Laut genug. Das können wenige.' : 'Du stellst echte Fragen.' },
+    { wer: F.mila, t: m.milaGestoppt || m.stoppKlar || m.k6Stopp || m.k6Komm || m.k6Rantini || m.k6SaAddKlar ? 'Du sagst Stopp. Laut genug. Das können wenige.' : 'Du stellst echte Fragen.' },
     { wer: F.ben, t: m.benVerziehen ? 'Du hast mir am ersten Tag verziehen. Ich hab das nicht verdient gehabt.' : 'Mit dir sind Pausen besser. Einfach so.' },
     { wer: F.jo, t: m.joFrei || m.joIchBotschaft ? 'Du hast mir nie Druck gemacht. Auch nicht, als du durftest.' : 'Du bist okay. Das heißt bei mir viel.' },
     { wer: F.dario, t: m.darioBegleiten ? 'Ohne dich wär ich nicht reingegangen.' : 'Du hast zugehört. An der Haltestelle.' },

@@ -60,7 +60,7 @@ export const SCHRITTE_N5 = [
       manon: [-4.4, 11.6, -0.6], mila: [-14.4, 12.2, 1.2, 'sitzt'], sabli: [0.4, 4.6, Math.PI] },
     fertig: { nachStart: true } },
   // 5 · Mittwoch 12:30: CDI. Milas Tablet: 📷 Kamera oder 📢 laut?
-  { id: 'k5_cdi', kap: 5, tag: 'Mittwoch', uhr: 12.5, titel: 'Laut oder echt', ziel: 'CDI. Mila winkt dich an ihren Tisch.', marker: 'mila',
+  { id: 'k5_cdi', kap: 5, tag: 'Mittwoch', uhr: 12.5, titel: 'Lou fragt', ziel: 'CDI. Mila winkt dich an ihren Tisch.', marker: 'mila',
     start: { teleport: 'cdi' },
     leute: { mila: [-8.0, -21.9, 0.4, 'sitzt'], lina: [-11.0, -21.9, 0, 'sitzt'] },   // am Lesetisch, auf Stühlen (vorher auf dem Couchtisch – saß auf dem Boden)
     fertig: { reden: 'mila', gespraech: 'n5_cdi' } },
@@ -94,7 +94,7 @@ const UMFRAGE = (m) => {
   const beendet = [{ wer: 'Chiara', text: 'herr kuedes steht in der tür 😳', nach: 4.5 }, { system: 'Chiara hat die Umfrage beendet.', nach: 5.5 }];
   return {
     titel: '7P2 🏫', mitglieder: 19, gesehenMax: 9, dauer: 25, wahlHaelt: true,
-    info: 'Die Stimmen kommen nach und nach. Du kannst jederzeit etwas tun.',
+    info: 'Die Stimmen kommen nach und nach. Gleich kannst du etwas tun.',
     nachrichten: [
       { wer: 'Jo', text: '↪ weitergeleitet ×3 · ' + KETTE(m), nach: 0.1 },
       { wer: 'Chiara', umfrage: { frage: du ? 'wer glaubt, es ist {name}?' : 'wer glaubt, es ist noah?', optionen: [{ id: 'ja', t: 'Ja' }, { id: 'nein', t: 'Nein' }, { id: 'weiss', t: 'Weiß nicht' }] }, nach: 0.4 },
@@ -104,7 +104,7 @@ const UMFRAGE = (m) => {
       { stimme: { opt: 'weiss', wer: 'Lina' }, nach: 5.4 },
       { stimme: { opt: m.k5BenGefragt ? 'weiss' : 'ja', wer: 'Ben' }, nach: 6.4 },
       ...(m.k5BenGeruecht ? [{ system: '💬 Ben (privat): hab ja gedrückt. du hast ja gesagt bestimmt', nach: 6.9 }] : []),
-      { stimme: { opt: 'nein', wer: 'Mila' }, nach: 7.2 },
+      { stimme: { opt: 'nein', wer: 'Mila' }, nach: 7.2, setzt: 'welle1' },
       { stimme: { opt: 'ja', wer: 'Tim' }, nach: 11, wennNicht: 'zu' },
       { wer: 'Lou', text: m.k5LouLina ? 'lina sagt nur gang. weiß nicht' : m.k5LouGefragt ? 'hab’s nur gehört. weiß nicht' : m.k5LouKlar ? '{name} sagt das auch 😎' : du ? 'hinten links. sag ich nur 👀' : 'noah war doch um halb neun draußen', nach: 12.2, wennNicht: 'zu', setzt: 'louZitat' },
       ...(m.k5TuerMal ? [{ wer: 'Jo', text: 'der mit der lauten tasche 😂', nach: 9.8, wennNicht: 'zu', setzt: 'taschenZitat' }] : []),
@@ -122,7 +122,7 @@ const UMFRAGE = (m) => {
         { id: 'hin', t: '(Sofort hinlegen.)', setzt: 'tidHin', sys: 'Du legst das Handy hin.', ende: true },
         { id: 'weiter', t: '(Unterm Tisch weiter.)', setzt: 'tidWeiter' },
       ] },
-    blase: { ab: 8.5, t: du ? 'Alle sind gegen mich.' : 'Alle glauben’s.', gehoert: m.k5LouGefragt || m.k5LouLina ? 'Jo' : 'Lou, Jo', echt: du ? 'Eine Umfrage über dich. Nicht okay.' : 'Eine Umfrage über Noah. Nicht okay.',
+    blase: { ab: 8.5, wenn: 'welle1', gefuehl: du ? 'Mies. Echt. Kein Beweis.' : 'Mulmig. Echt. Kein Beweis.', t: du ? 'Alle sind gegen mich.' : 'Alle glauben’s.', gehoert: m.k5LouGefragt || m.k5LouLina ? 'Jo' : 'Lou, Jo', echt: du ? 'Eine Umfrage über dich. Nicht okay.' : 'Eine Umfrage über Noah. Nicht okay.',
       kopf: 'Gesehen heißt nicht: Ja gedrückt.', ungelesen: { wer: 'Ayla', t: 'bin nicht dafür. weiß nicht was schreiben.', setzt: 'ayla' } },
     aktionen: [
       { id: 'schreiben', symbol: '✍️', t: 'Schreiben', wahl: [
@@ -172,8 +172,8 @@ export const GESPRAECHE_N5 = {
     // Der erste, geführte Kamera-Check (Jugend-Panel R4: statt Taube und Krümel – ein Gedanke, den man wirklich hat)
     { szene: 'blase', id: 'k5BlaseBank', pruefe: false, def: { t: 'Der geht mir aus dem Weg.', stufe: 'gefuehrt' },
       ausgang: () => 'ja', folgen: { ja: { dann: [
-        { handy: { wer: '📷 Kamera-Check', wann: '7:27', chat: [{ wer: 'Echt', t: 'Handy. Dann weg.' }, { wer: 'Wegen dir?', t: 'Sieht keine Kamera.' }] } },
-        ['du', '(denkt) Handy. Dann weg. Mehr weiß ich nicht.'], { handy: null }] } } },
+        { handy: { wer: '📷 Kamera-Check', wann: '7:27', chat: [{ wer: '📷 Echt', t: 'Handy. Dann weg.' }, { wer: '❤️ Gefühl', t: 'Mies. Echt. Kein Beweis.' }, { wer: 'Wegen dir?', t: 'Sieht keine Kamera.' }] } },
+        ['du', '(denkt) Mehr weiß ich nicht.'], { handy: null }] } } },
     // Faden: Darios „zu viel“ (K4). Ein Erwachsener nimmt es ernst – in allen Wegen.
     { wenn: (m) => !!(m.k4DarioFrage || m.k4DarioDa || m.k4DarioWoher), dann: [['du', '(denkt) „Zu viel“, hat Dario vor den Ferien gesagt.']],
       sonst: [['du', '(denkt) Dario sitzt sonst immer hier.']] },
@@ -198,7 +198,7 @@ export const GESPRAECHE_N5 = {
     // Durchlauf 1 läuft von selbst: der erste Gedanke kommt, man wählt ihn nicht. Kapuze, Blick auf den Boden – Milas Winken sieht man nicht.
     { szene: 'blase', id: 'k5BlaseTuer', pruefe: false, def: { t: 'Alle denken, ich bin’s.', stufe: 'frei', zeit: 4 },
       ausgang: (r, m) => { if (r.geprueft) m.k5TuerSelbst = true; return r.geprueft ? 'geprueft' : 'weiter'; },
-      folgen: { geprueft: { dann: [['du', '(denkt) Gleich. Erst durch die Tür.']] }, weiter: { dann: [] } } },
+      folgen: { geprueft: { dann: [{ handy: { wer: '📷 Kamera-Check', wann: '7:58', chat: [{ wer: '📷 Echt', t: 'Jemand lacht. Worüber?' }, { wer: 'Über dich?', t: 'Sieht man von hier nicht.' }] } }, ['du', '(denkt) Erst rein. Dann sehen.'], { handy: null }] }, weiter: { dann: [] } } },
     { szene: 'schnitt', pruefe: false, def: { kopf: '1 · „Alle denken, ich bin’s.“', bild: TUER_BODEN, t: 'Kapuze auf. Bauch zu. Blick auf den Boden. Schnell auf den Platz.', ms: 4300 } },
     ['erzaehler', 'Jemand lacht. Du schaust nicht hoch. Du sitzt allein.'],
     { tu: 'n5_spulen' },
@@ -214,7 +214,7 @@ export const GESPRAECHE_N5 = {
     { szene: 'stoerung', id: 'k5Lachen', pruefe: false,
       def: { t: 'Hinten lacht jemand. Laut.', zeit: 5, standard: 'kapuze',
         optionen: [{ id: 'frage', t: '„Was ist so lustig?“' }, { id: 'mila', t: '(Zu Mila setzen.)' }, { id: 'kapuze', t: '(Kapuze auf.)' }] },
-      ausgang: (r) => r.wahl || 'kapuze',
+      ausgang: (r, m) => { if (r.zeitUm) m.k5LachenZeitUm = true; return r.wahl || 'kapuze'; },
       folgen: {
         frage: { merke: 'k5LachenFrage', staerke: 'klar', dann: [['ben', '(dreht sein Handy zu dir) Die Katze! Schon wieder.'], ['du', '(denkt) Eine Katze. Nicht ich.']] },
         mila: { merke: 'k5LachenMila', dann: [['mila', '(nickt nach hinten) Bens Katze. Schon wieder.']] },
@@ -223,7 +223,6 @@ export const GESPRAECHE_N5 = {
     // Halt am Montag: ein Erwachsener hat die Umfrage gesehen
     ['hoffmann', 'Moien. Kurz, bevor wir anfangen.'],
     ['hoffmann', 'Die Umfrage von Sonntag habe ich gesehen. Die zählt hier nicht.'],
-    ['hoffmann', 'Wer etwas weiß: zu mir. Nicht in den Chat.'],
   ],
 
   // 3 · Montag 8:05: Culture générale
@@ -241,7 +240,7 @@ export const GESPRAECHE_N5 = {
     { szene: 'stoerung', id: 'k5Rantini', pruefe: false,
       def: { t: 'Mme Rantini kommt durch die Reihe. Noch zwei Tische.', zeit: 5, standard: 'weg',
         optionen: [{ id: 'frage', t: '„Beweis für was?“' }, { id: 'augen', t: '👀 drücken.' }, { id: 'weg', t: '(Handy weg.)' }] },
-      ausgang: (r) => r.wahl || 'weg',
+      ausgang: (r, m) => { if (r.zeitUm) m.k5RantiniZeitUm = true; return r.wahl || 'weg'; },
       folgen: {
         frage: { merke: 'k5BeweisFrage', staerke: 'klar', dann: [
           { handy: { wer: '7P2 🏫', wann: '8:10', chat: [{ wer: 'Jo', t: 'beweis 👀' }, { wer: 'Du', t: 'beweis für was?' }, { wer: 'Lina', t: 'ich seh nur nen kopf' }] } },
@@ -308,6 +307,7 @@ export const GESPRAECHE_N5 = {
 
   // 5 · Mittwoch 12:30: Milas Tablet
   n5_cdi: [
+    ['erzaehler', 'Am Lesetisch: Mila. Am anderen Ende liest Lina.'],
     { wenn: (m) => !!m.k5LachenKapuze, dann: [['mila', '(schiebt dir den Stuhl hin) Das Lachen am Montag? Bens Katze. Nur damit du’s weißt.']],
       sonst: [['mila', '(schiebt dir den Stuhl hin) Hier. Ruhiger als im Lesesaal.']] },
     { wenn: (m) => zielDu5(m), dann: [['mila', 'Die Umfrage über dich am Sonntag: nicht okay.']] },
@@ -318,14 +318,16 @@ export const GESPRAECHE_N5 = {
 
   // 6 · Mittwoch 13:30: die Abstimmung
   n5_abstimmung: [
-    { wenn: (m) => !!m.k5TuerUmfrage, dann: [['mila', '(setzt sich neben dich) Hier ist frei. Wie Montag.']] },
     ['erzaehler', 'Lesesaal. Freistunde. Ben schaut kurz zu dir rüber. Dann aufs Handy.'],
     { tu: 'n5_benFrage' },
     ['erzaehler', 'Dann summen alle Handys gleichzeitig.'],
     { foto: 'k5Lesesaal', von: [14.0, 1.7, -56.4], auf: [12.0, 0.9, -60.6], fov: 60 },
     { szene: 'chat', id: 'k5Umfrage', pruefe: false, def: (m) => UMFRAGE(m),
       ausgang: (r, m) => {
-        const f = r.flags || {}; m.k5ChatNamen = r.namen || null; m.k5ChatGesehen = r.gesehen || null; m.k5Geprueft = !!f.geprueft; m.k5PruefZahlen = f.pruefZahlen || null; m.k5Ayla = !!f.ayla; m.k5ChatStimmen = r.stimmen || null;
+        const f = r.flags || {}, frueh = (f.verlassen || f.stumm || f.tidHin) && !f.zu;
+        m.k5ChatNamen = (frueh ? r.namenEnde : r.namen) || r.namen || null; m.k5ChatGesehen = frueh ? 9 : r.gesehen || null; m.k5ChatSpaeter = r.spaeter || []; m.k5Geprueft = !!f.geprueft;
+        // Fach K5 R5: Das 📎 am Freitag zeigt den Endstand – dieselbe Zahl, die Noah dann zählt. Wer vorher ging, kennt den Endstand nicht.
+        m.k5PruefZahlen = f.geprueft && !frueh && m.k5ChatNamen ? { ja: (m.k5ChatNamen.ja || []).length, gs: m.k5ChatGesehen || 9 } : null; m.k5Ayla = !!f.ayla; m.k5ChatStimmen = r.stimmen || null;
         if (f.noahGeglaubt) m.k5NoahGeglaubt = true; if (f.tidScreen) m.k5TidScreen = true; if (f.tidHin) m.k5TidHin = true; if (f.tidWeiter) m.k5TidWeiter = true; if (f.nein) m.k5NeinGedrueckt = true; if (f.verteidigt) m.k5Verteidigt = true; if (f.aylaDanke) m.k5AylaDanke = true;
         if (f.chiaraStopp || f.chiaraNein) m.k5ChiaraGefragt = true; if (f.chiaraNein) m.k5ChiaraNein = true; if (f.kuedesSpuren) m.k5KuedesSpuren = true;
         if (f.kenanSicher) m.k5KenanGeschuetzt = true; if (f.kenanGejagt) m.k5KenanGejagt = true; m.k5ChatZitate = { lou: !!f.louZitat, lina: !!f.linaZitat, augen: !!f.augenZitat, tasche: !!f.taschenZitat, freund: !!f.freundZitat };
@@ -379,14 +381,24 @@ export const GESPRAECHE_N5 = {
     { szene: 'eisrennen', id: 'k5Rennen', pruefe: false, def: (m) => ({ gegner: { name: 'Yusuf', farbe: '#2e86de' }, vorsichtig: !!m.k5Bande, runde: m.k5Bande ? 11 : 9 }),
       ausgang: (r, m) => { m.k5RennenSieg = !!r.gewonnen; m.k5RennenGefallen = r.gefallen || 0; m.k5RennenSek = r.sek ? Math.round(r.sek * 10) / 10 : null; return r.gewonnen ? 'sieg' : 'nicht'; },
       folgen: {
-        sieg: { dann: [['yusuf', 'Was?! Revanche. Nächste Woche.'], ['erzaehler', 'Yusuf baut den Schneemann fertig. Mit Mütze.']] },
-        nicht: { dann: [['yusuf', '(grinst) Schneemann. Los.'], ['erzaehler', 'Du rollst die Kugeln. Ayla setzt die Nase.']] } } },
-    // Die Vorhersage prüfen – erst jetzt, nach dem Rennen (vorher sieht keine Kamera etwas)
-    { szene: 'blase', id: 'k5BlaseEis', pruefe: false, def: (m) => ({ t: (m.k5RennenGefallen || 0) > 0 ? 'Alle haben gelacht.' : m.k5RennenSieg ? 'Glück gehabt. Zählt nicht.' : 'Ich kann das nicht.', stufe: 'frei', zeit: 5 }),
-      ausgang: (r, m) => { m.k5EisGeprueft = !!(r && r.geprueft); return m.k5EisGeprueft ? 'ja' : 'nein'; },
-      folgen: { ja: { dann: [{ tu: 'n5_eisCheck' }] }, nein: { dann: [] } } },
+        sieg: { dann: [['yusuf', 'Was?! … Revanche. Jetzt.']] },
+        nicht: { dann: [['yusuf', '(grinst) Eins zu null. Noch eine?']] } } },
     { wenn: (m) => (m.k5RennenGefallen || 0) > 0, dann: [['ayla', '(hilft dir hoch) Uff. Alles gut?']] },
-    { wenn: (m) => !!m.k5Losgelassen, dann: [['ayla', '(klatscht) Ohne Bande! Hab ich gesehen.']] },
+    { wenn: (m) => !!m.k5Bande, dann: [{ wahl: [
+      { t: '(Ohne Bande. Eine Runde.)', merke: 'k5RevancheLos', staerke: 'mut', dann: [] },
+      { t: '(Reicht für heute.)', merke: 'k5RevancheNein', dann: [['ayla', 'Auch okay. Nächste Woche.']] },
+    ] }], sonst: [{ wahl: [
+      { t: '(Schneller. Ganze Runde.)', merke: 'k5RevancheSchnell', staerke: 'mut', dann: [] },
+      { t: '(Reicht für heute.)', merke: 'k5RevancheNein', dann: [['ayla', 'Auch okay. Nächste Woche.']] },
+    ] }] },
+    { wenn: (m) => !m.k5RevancheNein, dann: [
+      { szene: 'eisrennen', id: 'k5Rennen2', pruefe: false, def: (m) => ({ gegner: { name: 'Yusuf', farbe: '#2e86de' }, vorsichtig: false, runde: m.k5RevancheSchnell ? 8.5 : 10 }),
+        // Spielstand aus beiden Rennen (Mitschrift K5 R6: zweimal gewonnen, Yusuf sagte trotzdem „Eins zu eins.“)
+        ausgang: (r, m) => { m.k5Rennen2Sieg = !!r.gewonnen; m.k5Rennen2Gefallen = r.gefallen || 0; return r.gewonnen ? (m.k5RennenSieg ? 'zwei' : 'sieg') : (m.k5RennenSieg ? 'ausgleich' : 'nicht'); },
+        folgen: { zwei: { dann: [['yusuf', '(lacht) Zwei zu null. Ich geb auf.']] }, sieg: { dann: [['yusuf', 'Okay. Okay. Eins zu eins.']] },
+          ausgleich: { dann: [['yusuf', '(reißt die Arme hoch) Eins zu eins!']] }, nicht: { dann: [['yusuf', 'Zwei zu null. Nächste Woche wieder.']] } } },
+      { wenn: (m) => (m.k5Rennen2Gefallen || 0) > 0, dann: [['ayla', '(hilft dir hoch) Uff. Alles gut?'], ['du', '(denkt) Hingefallen. Gelacht hat keiner.']] },
+      { wenn: (m) => !!m.k5RevancheLos, dann: [['ayla', '(klatscht) Ohne Bande! Hab ich gesehen.']] }] },
     { tu: 'n5_eisRand' },
   ],
 
@@ -412,7 +424,7 @@ export const GESPRAECHE_N5 = {
     { wahl: [
       { t: '„Geht’s dir besser?“', merke: 'k5DarioBesser', herz: { dario: 1 }, dann: [['dario', 'Bisschen. … Frag nicht weiter. Okay?'], ['du', 'Okay.'], ['du', '(denkt) Herr Kuedes weiß Bescheid.']] },
       { t: '(Neben ihm stehen.)', merke: 'k5DarioStehen', herz: { dario: 1 }, dann: [['erzaehler', 'Ihr steht da. Euer Atem macht Wölkchen.']] },
-      { t: '„Weißt du, wer der Admin ist?“', merke: 'k5DarioAdminFrage', dann: [['dario', '(schaut auf die Straße) Nein. … Der Bus kommt.'], { verdacht: 'dario', spur: 'Freitag: „Nein.“ Blick auf die Straße.' }] },
+      { t: '„Weißt du, wer der Admin ist?“', merke: 'k5DarioAdminFrage', dann: [['dario', '(schaut auf die Straße) Nein.'], { verdacht: 'dario', spur: 'Freitag: „Nein.“ Blick auf die Straße.' }] },
     ] },
     { hin: { dario: [-19.0, 48.6, Math.PI] } },
     ['dario', '(nickt zur Straße) Dein Bus. Geh. Meiner kommt später.'],
@@ -428,19 +440,20 @@ export const GESPRAECHE_N5 = {
       { t: 'Dario: „Was ist drauf?“', merke: 'k5HoerenDario', dann: [{ handy: { wer: 'Dario', wann: '17:10', chat: [{ wer: 'Du', t: 'was ist drauf?' }, { wer: 'Dario', t: 'nicht im chat. montag.' }] } }, { handy: null }] },
       { t: 'Jo: „Was soll das?“', merke: 'k5HoerenJo', herz: { dario: -1 }, dann: [{ handy: { wer: 'Jo', wann: '17:10', chat: [{ wer: 'Du', t: 'was soll das?' }, { wer: 'Jo', t: '?? was soll was' }] } },
         ['erzaehler', 'Zwei Minuten später summt es wieder.'], { handy: { wer: 'Dario', wann: '17:12', chat: [{ wer: 'Dario', t: 'hast du jo geschrieben?? jetzt weiß er’s.' }] } }, { handy: null }] },
-      { t: '„Montag. Erst hören.“', merke: 'k5HoerenMontag', staerke: 'ruhig', dann: [['erzaehler', 'Du atmest gegen die Scheibe. Sie beschlägt. Du schreibst nichts hinein.']] },
+      { t: '„Montag. Erst hören.“', merke: 'k5HoerenMontag', staerke: 'ruhig', dann: [['erzaehler', 'Du schreibst nichts. Montag.']] },
       { t: '(Handy weg.)', merke: 'k5HoerenWeg', dann: [['erzaehler', 'Du steckst das Handy in die Jacke.']] },
     ] },
     { handy: null },
     { tu: 'n5_satz' },
     ['du', '(denkt) „von jo“. Montag.'],
-    // Fach-Panel R4 (E1): der Schritt ins eigene Leben – Mila zeigt sich zuerst, „Sag ich nicht“ schützt. Kommt in K7 am Spiegel wieder.
-    { handy: { wer: 'Mila', wann: '17:15', chat: [{ wer: 'Mila', t: 'ehrlich: ich denk jeden morgen an der tür, alle starren 🙃' }, { wer: 'Mila', t: 'wann denkst du „alle“?' }] } },
+    // Jugend-Panel R5 (statt „wann denkst du ‚alle‘?“): eine Abmachung, keine Abfrage. Mila zeigt sich zuerst; zugeben kann man, muss man nicht.
+    { handy: { wer: 'Mila', wann: '17:15', chat: [{ wer: 'Mila', t: 'ehrlich: an der tür denk ich jeden morgen, alle starren 🙃' }, { wer: 'Mila', t: 'montag 7:55 zusammen rein?' }] } },
+    ['du', '(denkt) Mila. Montag, 7:55.'],   // sonst steht über den Antworten noch „von jo“ (Mitschrift K5 R6)
     { wahl: [
-      { t: '„An der Tür.“', merke: 'k5AlleTuer', dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'geht mir auch so 🙃 bleibt unter uns.' }] } }] },
-      { t: '„Im Chat.“', merke: 'k5AlleChat', dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'ok. bleibt unter uns.' }] } }] },
-      { t: '„Wenn einer lacht.“', merke: 'k5AlleLachen', dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'ok. bleibt unter uns.' }] } }] },
-      { t: '„Sag ich nicht.“', merke: 'k5AlleNicht', dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'fair 🤐' }] } }] },
+      { t: '„Ja. 7:55.“', merke: 'k5MilaTuer', herz: { mila: 1 }, dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'deal. vor der 1.04.' }] } }] },
+      { t: '„Ich auch. Jeden Morgen.“', merke: ['k5MilaTuer', 'k5MilaAuch'], herz: { mila: 2 }, dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'dachte ich mir 🙃 dann zu zweit.' }] } }] },
+      { t: '„Geh lieber allein.“', merke: 'k5MilaAllein', dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Mila', t: 'ok. angebot steht.' }] } }] },
+      { t: '(Daumen.)', merke: ['k5MilaTuer', 'k5MilaDaumen'], dann: [{ handy: { wer: 'Mila', wann: '17:16', chat: [{ wer: 'Du', t: '👍' }, { wer: 'Mila', t: '👍' }] } }] },
     ] },
     { handy: null },
     { tu: 'kapitelEnde' },
@@ -452,9 +465,10 @@ export const RUECKBLICK_N5 = (m) => [
   { id: 'k5Bank', titel: 'Die leere Bank', text: 'Darios Platz war leer. ' + (m.k5DarioKuedes ? 'Du hast es Herrn Kuedes gesagt.' : 'Herr Kuedes hat selbst nachgefragt.') },
   { id: 'k5Tuer', titel: 'Die Tür', text: '„Alle denken, ich bin’s.“ ' + (m.k5TuerMal ? 'Zweiter Gedanke: „Die können mich mal.“ ' : m.k5TuerUmfrage ? 'Zweiter Gedanke: „Nur ’ne blöde Umfrage.“ ' : '') + (m.k5LachenFrage ? 'Das Lachen? Gefragt: Bens Katze.' : m.k5LachenMila ? 'Zu Mila gesetzt. Das Lachen: Bens Katze.' : 'Kapuze auf. Das Lachen war Bens Katze.') },
   { id: 'k5Hof', titel: 'Admin!', text: m.pause5Noah ? (m.k5NoahLasst ? 'Du hast gesagt: „Lasst ihn.“' : m.k5NoahDaneben ? 'Du hast dich neben Noah gestellt.' : m.k5AdminWeg ? 'Du warst da. Dann bist du weitergegangen.' : 'Du warst bei Noah.') : m.pause5Chiara ? 'Du warst bei Chiara. „wer glaubt, es ist …“ – gelöscht.' : m.pause5Jo ? (m.k5Schneemann ? 'Du hast mit Jo den Schneemann gebaut.' : 'Du warst bei Jo. Er hat gescrollt.') : m.pause5Manon ? (m.k5ManonErklaert ? 'Du hast Manon erklärt, was „Admin“ heißt.' : 'Manon hat gefragt, was „Admin“ heißt.') : 'Pause im Schnee.' },
-  { id: 'k5Lesesaal', titel: 'gesehen von ' + (m.k5PruefZahlen ? m.k5PruefZahlen.gs : m.k5ChatGesehen || 9), text: (m.k5Geprueft ? 'Geprüft: ' + (m.k5PruefZahlen ? m.k5PruefZahlen.ja + ' Ja, ' + m.k5PruefZahlen.gs + ' gesehen. ' : 'ein paar Ja, viele nur gesehen. ') : '') + (m.k5ChatKuedes ? 'Screenshot an Herrn Kuedes. Er kam, bevor jemand rausflog.' : m.k5ChatChiara ? 'Du hast Chiara geschrieben. Sie hat aufgehört.' : m.k5ChatZuZweit ? 'Ayla und du: Nein. Die Umfrage war vorbei.' : m.k5ChatGepostet ? 'Du hast das Foto gepostet. Dann hieß es: „Wer war draußen?“' : m.k5ChatVerteidigt ? 'Du hast geschrieben: „' + (m.k5ZielDu ? 'Ich' : 'Noah') + ' war’s nicht.“ Danach drei Ja. ' + (m.k5BenGeruecht ? 'Bens Ja kam nach deinem „Bestimmt.“ Die danach nicht.' : 'Allein gegen Jo ist schwer.') : m.k5ChatNein ? '„Nein“ gedrückt – mit deinem Namen.' : m.k5ChatGeglaubt ? 'Noah privat: „Ich glaub dir.“ Die Umfrage lief weiter.' : m.k5ChatVerlassen ? 'Du bist rausgegangen.' : 'Die Umfrage lief bis zum Ende.') },
+  { id: 'k5Lesesaal', titel: 'gesehen von ' + (m.k5PruefZahlen ? m.k5PruefZahlen.gs : m.k5ChatGesehen || 9), text: (m.k5Geprueft ? 'Geprüft: ' + (m.k5PruefZahlen ? m.k5PruefZahlen.ja + ' Ja, ' + m.k5PruefZahlen.gs + ' gesehen. ' : 'ein paar Ja, viele nur gesehen. ') : '') + (m.k5ChatKuedes ? 'Screenshot an Herrn Kuedes. Er kam, bevor jemand rausflog.' : m.k5ChatChiara ? 'Du hast Chiara geschrieben. Sie hat aufgehört.' : m.k5ChatZuZweit ? 'Ayla und du: Nein. Die Umfrage war vorbei.' : m.k5ChatGepostet ? 'Du hast das Foto gepostet. Dann hieß es: „Wer war draußen?“' : m.k5ChatVerteidigt ? 'Du hast geschrieben: „' + (m.k5ZielDu ? 'Ich' : 'Noah') + ' war’s nicht.“ Danach drei Ja. ' + (m.k5BenGeruecht ? 'Bens Ja kam nach deinem „Bestimmt.“ Die danach nicht.' : 'Allein gegen Jo ist schwer.') : m.k5ChatNein ? '„Nein“ gedrückt – mit deinem Namen.' : m.k5ChatGeglaubt ? 'Noah privat: „Ich glaub dir.“ Die Umfrage lief weiter.' : m.k5ChatScreen ? 'Mme Tidderich in der Tür: erst Screenshot, dann Handy hin. Chiara musste schließen.' : m.k5ChatHingelegt ? 'Mme Tidderich in der Tür: Handy sofort hin. Die Umfrage lief ohne dich weiter.'
+    : m.k5ChatStumm ? 'Stumm geschaltet. Die Umfrage lief ohne dich weiter.' : m.k5ChatVerlassen ? 'Du bist rausgegangen. Die Umfrage lief ohne dich weiter.' : 'Die Umfrage lief bis zum Ende.') },
   { id: 'k5Chiara', titel: 'Das war auch', text: 'Chiara. Daumen auf „Umfrage starten“. „Wenn ich nichts mache, bin ich die Nächste.“', auch: true },
-  { id: 'k5Eis', titel: m.k5Losgelassen ? 'Ohne Bande' : 'An der Bande', text: (m.k5Losgelassen ? 'Losgelassen. ' : 'An der Bande gefahren. ') + (m.k5EisGeprueft ? ((m.k5RennenGefallen || 0) > 0 ? 'Geprüft: gelacht hat keiner. ' : m.k5RennenSieg ? 'Geprüft: kein Glück – eine ganze Runde. ' : 'Geprüft: eine Runde ging. ') : '') + (m.k5NoahGeholt ? 'Noah hast du vom Rand geholt.' : m.k5RennenSieg ? 'Rennen gegen Yusuf: gewonnen.' : m.k5Bande && !(m.k5RennenGefallen > 0) ? 'Eine Runde an der Bande. Ohne Sturz.' : 'Yusuf war schneller.') },
+  { id: 'k5Eis', titel: m.k5Losgelassen || m.k5RevancheLos ? 'Ohne Bande' : 'An der Bande', text: (m.k5Losgelassen ? 'Losgelassen. ' : 'An der Bande gefahren. ') + (m.k5RevancheLos ? 'Revanche: ohne Bande. ' : m.k5RevancheSchnell ? 'Revanche: schneller. ' : m.k5RevancheNein ? '„Reicht für heute.“ ' : '') + (m.k5NoahGeholt ? 'Noah hast du vom Rand geholt.' : m.k5RennenSieg ? 'Rennen gegen Yusuf: gewonnen.' : m.k5Bande && !(m.k5RennenGefallen > 0) ? 'Eine Runde an der Bande. Ohne Sturz.' : 'Yusuf war schneller.') },
 ];
 
 // ---------- TUN für Kapitel 5 (in spiel.js eingehängt: tunN5) ----------
@@ -497,7 +511,7 @@ export const tunN5 = (c) => {
             lina: { merke: 'k5ZuLina', dann: [{ handy: null }, ['lina', du ? '(schaut von ihrem Buch hoch) Gesehen? Dich, auf dem Gang. Halb neun. Mehr nicht.' : '(schaut von ihrem Buch hoch) Gesehen? Noah, auf dem Gang. Halb neun. Mehr nicht.'],
               { beweis: 'k5LinaGang', t: 'Lina hat nur gesehen: auf dem Gang, halb neun. Mehr nicht.' },
               { fest: true, wahl: [
-                { t: '📎 „Lina sagt: nur Gang.“', beweis: 'k5LinaGang', merke: 'k5LouLina', staerke: 'klar', dann: [lou('oh. ok. dann weiß ich nix', '12:43')] },
+                { t: du ? '📎 „Lina sah mich nur im Gang.“' : '📎 „Lina sah ihn nur im Gang.“', beweis: 'k5LinaGang', merke: 'k5LouLina', staerke: 'klar', dann: [lou('oh. ok. dann weiß ich nix', '12:43')] },
                 { t: du ? '„Woher hast du das?“' : '„Woher weißt du das?“', merke: 'k5LouGefragt', staerke: 'klar', dann: [lou('hab’s gehört. in der pause', '12:43'), ['du', '(denkt) 📢 Gehört. Nicht gesehen.']] },
               ] }] },
             klar: { merke: 'k5LouKlar', dann: [lou('wusst ich’s 😎')] },
@@ -587,20 +601,19 @@ export const tunN5 = (c) => {
       if (vonMir.length) z.push({ handy: { wer: 'Mila · privat', wann: '13:41', chat: [{ wer: 'Mila', t: 'hast du das gesehen?' }, ...vonMir.map((v) => ({ wer: v.wer + ' (7P2)', t: v.t }))] } },
         ['du', '(denkt) Das kam von mir. Ein Wort.'], { handy: null });
       if (m.k5BeweisFrage && !gs.lina) z.push({ handy: { wer: 'Lina · privat', wann: '13:41', chat: [{ wer: 'Lina', t: 'hab im chat geschrieben dass du montag gefragt hast. beweis für was. 👍' }] } }, { handy: null });
-      // Fach-Panel R4 (E3): Wer im Chat nicht geprüft hat, sieht den Endstand – mit Namen. Dann kommt der Kopf. Aylas Nachricht gibt es nur mit 📷.
-      const N = m.k5ChatNamen, ZW = ['Keiner', 'Einer', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun'];
-      if (!m.k5Geprueft && N && (N.ja || []).length) {
-        const ja = N.ja, nein = N.nein || [], weiss = N.weiss || [], gsn = Math.max(m.k5ChatGesehen || 0, ja.length + nein.length + weiss.length);
-        z.push({ handy: { wer: '7P2 🏫 · Umfrage', wann: '13:40', chat: [{ wer: 'Ja · ' + ja.length, t: ja.join(', ') },
-          ...(nein.length ? [{ wer: 'Nein · ' + nein.length, t: nein.join(', ') }] : []), ...(weiss.length ? [{ wer: 'Weiß nicht · ' + weiss.length, t: weiss.join(', ') }] : []), { wer: '7P2', t: 'gesehen von ' + gsn }] } },
-          { szene: 'blase', id: 'k5BlaseNach', pruefe: false, def: { t: du ? 'Alle sind gegen mich.' : 'Alle glauben’s.', stufe: 'frei', zeit: 6 },
-            ausgang: (r, mm) => { const g = !!(r && r.geprueft); mm.k5NachGeprueft = g; if (g) { mm.k5Ayla = true; mm.k5PruefZahlen = { ja: ja.length, gs: gsn }; } return g ? 'ja' : 'nein'; },
-            folgen: { ja: { dann: [{ handy: { wer: '📷 Kamera-Check', wann: '13:40', chat: [{ wer: 'Echt', t: ja.length + ' Ja. ' + gsn + ' gesehen.' }, { wer: '📢 Nur gehört', t: m.k5LouGefragt || m.k5LouLina ? 'Jo' : 'Lou, Jo' }, { wer: 'Ayla · ungelesen', t: 'bin nicht dafür. weiß nicht was schreiben.' }] } },
-              ['du', '(denkt) ' + (ZW[ja.length] || ja.length) + ' von ' + gsn + '. Nicht alle.'], { handy: null }] }, nein: { dann: [{ handy: null }] } } });
-      }
+      // Jugend-Panel R5 (statt Endstand-Karte): Aylas Entwurf. Man tut etwas – eine echte Person widerlegt „alle“.
+      const ayla = m.k5ChatZuZweit ? [] : [['ayla', '(rutscht rüber, hält dir ihr Handy hin) Hab ich geschrieben. Nicht abgeschickt.'],
+        { handy: { wer: 'Ayla · Entwurf', wann: '13:42', chat: [{ wer: 'Ayla', t: 'bin nicht dafür. weiß nicht was schreiben.' }] } }, ['ayla', 'Soll ich?'],
+        { fest: true, wahl: [
+          { t: '„Schick’s Noah.“', merke: ['k5AylaNoah', 'k5Ayla'], herz: { ayla: 1 }, dann: [{ handy: { wer: 'Ayla → Noah', wann: '13:43', chat: [{ wer: 'Ayla', t: 'bin nicht dafür. war ich nie.' }, { wer: 'Noah', t: 'danke.' }] } }] },
+          { t: '„Schick’s in den Chat.“', merke: ['k5AylaChat', 'k5Ayla'], herz: { ayla: 1 }, dann: [{ handy: { wer: '7P2 🏫', wann: '13:43', chat: [{ wer: 'Ayla', t: 'bin nicht dafür.' }, { wer: 'Jo', t: 'ayla auch noch 🙄' }, { wer: 'Manon', t: 'moi non plus.' }, { wer: 'Yusuf', t: 'ich auch nicht.' }] } }] },
+          { t: '„Wir schreiben zusammen.“', merke: ['k5AylaZusammen', 'k5Ayla'], staerke: 'mut', herz: { ayla: 2 }, dann: [{ handy: { wer: '7P2 🏫', wann: '13:43', chat: [{ wer: 'Ayla + {name}', t: du ? 'wir zwei: nein.' : 'wir zwei: nein. noah war’s nicht.' }, { wer: 'Manon', t: 'moi aussi.' }] } }] },
+          { t: '(Nichts sagen.)', merke: 'k5AylaNichts', dann: [['erzaehler', 'Ayla löscht den Text. Langsam. Buchstabe für Buchstabe.']] },
+        ] }, { handy: null }];
       const chiaraSicht = [{ foto: 'k5Chiara', von: [11.15, 1.35, -59.3], auf: [11.15, 1.0, -60.65], fov: 42 },
         { sicht: { wer: 'chiara', auf: 'du', gedanken: ['Mittwoch, 13:29. Mein Daumen über „Umfrage starten“.', 'Wenn ich nichts mache, bin ich die Nächste.'] } }];
       if (raus !== 'du') z.push(...chiaraSicht);
+      z.push(...ayla);
       if (m.k5ChatKuedes) {
         z.push({ hin: { kaya: [14.0, -56.2, Math.PI] } }, ['kaya', '(in der Tür) Die Umfrage ist zu. Ich hab sie gesehen.'], ['kaya', du ? '(leise, zu dir) Danke für den Screenshot. Du musst nichts beweisen.' : '(leise, zu dir) Danke für den Screenshot. Ab hier kümmere ich mich.']);
         if (m.k5KuedesSpuren) z.push(['kaya', 'Die Spuren nehm ich mit zur Direktion.']);
@@ -614,22 +627,20 @@ export const tunN5 = (c) => {
         if (raus === 'du') z.push(['hoffmann', '(leise) {name}, kommst du kurz? Du musst nichts beweisen.'], { handy: { wer: '7P2 🏫', wann: '14:20', chat: [{ wer: '7P2', t: 'Ayla hat dich wieder hinzugefügt.' }] } }, { handy: null });
         if (raus === 'noah') z.push(['hoffmann', '(leise) Noah, kommst du kurz mit?'], ['erzaehler', 'Um 14:20 holt Ayla Noah zurück in den Chat.']);
         if (m.k5ChatGepostet && !m.k5KenanGeschuetzt) z.push(['hoffmann', 'Und das Foto von 8:34 ist jetzt überall. Mit der ganzen Klasse drauf.'], ['hoffmann', '(zu dir) Gut hingeschaut. Falscher Ort. Gib’s mir nächstes Mal.']);
-        if (m.k5ChatVerlassen) z.push(['kaya', '(später, im Gang) Mila hat mir den Chat gezeigt. Alles okay?'], { wahl: [
-          { t: '„Ja.“', dann: [['kaya', 'Gut. Wenn sich das ändert: Du weißt, wo ich bin.']] },
-          { t: '„Geht so.“', merke: 'k5GehtSo', dann: [['kaya', 'Okay. Ich bin bis vier im Büro.']] },
-        ] }, ['mila', '(schreibt dir) Ich schick dir, was wichtig ist.']);
+        if (m.k5ChatVerlassen) z.push(['mila', raus === 'noah' ? '(schreibt dir) Chiara hat Noah rausgeworfen. Kurz nach dir.' : '(schreibt dir) Ich schick dir, was wichtig ist.']);
       }
       if (m.k5Verteidigt && du) z.push([m.k5ChatKuedes ? 'kaya' : 'hoffmann', '(leise, zu dir) Dass du’s geschrieben hast: in Ordnung. Die Ja-Stimmen liegen nicht an dir.']);
       if (raus === 'du') z.push(...chiaraSicht);
       if (m.k5ChiaraNein) z.push(['erzaehler', 'Chiara schaut nicht zu dir rüber. Ihr Bein wippt.']);
       // Spott über dich (wegen „Die können mich mal.“ oder „Lasst ihn.“): Mila zeigt ihr Handy. Drei Gesten (Heft #04) – und ein Erwachsener sagt, an wem es liegt.
-      const spott = [m.k5TuerMal ? 'der mit der lauten tasche 😂' : null, m.k5NoahLasst && !du ? '{name} = admin-freund 👀' : null].filter(Boolean);
+      const sp = m.k5ChatSpaeter || [];   // nur, was Jo wirklich geschrieben hat (auch nach dem Gehen) – Jugend-Panel R5: in Lauf C kam der Spruch nie
+      const spott = [m.k5TuerMal && (gs.tasche || sp.includes('taschenZitat')) ? 'der mit der lauten tasche 😂' : null, m.k5NoahLasst && !du && (gs.freund || sp.includes('freundZitat')) ? '{name} = admin-freund 👀' : null].filter(Boolean);
       if (spott.length) {
         const wer = m.k5ChatKuedes ? 'kaya' : 'hoffmann', hilfe = [[wer, '(schaut lange auf das Handy) Das kläre ich mit Jo. Heute.'], [wer, 'Das liegt an Jo. Nicht an dir.']];
         z.push({ handy: { wer: 'Milas Handy · 7P2', wann: '13:35', chat: spott.map((t) => ({ wer: 'Jo', t })) } }, ['mila', '(dreht ihr Handy zu dir) Das stand im Chat. Über dich.'],
           { szene: 'blase', id: 'k5BlaseSpott', pruefe: false, def: { t: 'Jetzt lachen alle über mich.', stufe: 'frei', zeit: 6 },
             ausgang: (r, mm) => { mm.k5SpottGeprueft = !!(r && r.geprueft); return mm.k5SpottGeprueft ? 'ja' : 'nein'; },
-            folgen: { ja: { dann: [{ handy: { wer: '📷 Kamera-Check', wann: '13:35', chat: [{ wer: '📷 Echt', t: 'Jo. ' + (spott.length > 1 ? 'Zwei Sätze' : 'Ein Satz') + '. Über dich. Nicht okay.' }, { wer: '📢 Alle?', t: 'Einer hat geschrieben.' }, { wer: '❤️ Tut weh?', t: 'Darf es.' }] } },
+            folgen: { ja: { dann: [{ handy: { wer: '📷 Kamera-Check', wann: '13:35', chat: [{ wer: '📷 Echt', t: 'Jo. ' + (spott.length > 1 ? 'Zwei Sätze' : 'Ein Satz') + '. Über dich.' }, { wer: '📢 Alle?', t: 'Einer hat geschrieben.' }, { wer: '❤️ Tut weh?', t: 'Klar tut das weh.' }] } },
               ['du', '(denkt) Einer. Trotzdem nicht okay.']] }, nein: { dann: [] } } },
           { handy: null },
           { fest: true, wahl: [
@@ -638,6 +649,11 @@ export const tunN5 = (c) => {
             { t: '(Erst mal nichts.)', merke: 'k5SpottNichts', dann: [['mila', 'Okay. Ich heb den Screenshot auf. Das liegt an Jo, nicht an dir.']] },
           ] });
       }
+      // Fach K5 R5 (Sicherheit): gefragt wird nicht nur, wer gegangen ist – auch, wer selbst Ziel war, rausflog oder verspottet wurde
+      if (m.k5ChatVerlassen || du || raus === 'du' || spott.length) z.push(['kaya', m.k5ChatKuedes ? '(bevor er geht, leise zu dir) Heute war viel. Alles okay?' : m.k5ChatVerlassen ? '(später, im Gang) Mila hat mir den Chat gezeigt. Alles okay?' : '(später, im Gang) Heute war viel. Alles okay?'], { wahl: [
+        { t: '„Ja.“', dann: [['kaya', 'Gut. Wenn sich das ändert: Du weißt, wo ich bin.']] },
+        { t: '„Geht so.“', merke: 'k5GehtSo', dann: [['kaya', 'Okay. Ich bin bis vier im Büro.']] },
+      ] });
       return z;
     },
     // Eisbahn: wer am Rand steht · Yusufs Bruder · Manon
@@ -647,7 +663,7 @@ export const tunN5 = (c) => {
       if (m.k5SpottKuedes || m.k5SpottMila) z.push(['jo', '(bremst neben dir) Musste zu ' + (m.k5ChatKuedes ? 'Herrn Kuedes' : 'Mme Tidderich') + '. Wegen ' + (m.k5TuerMal ? 'der Tasche' : '„Admin-Freund“') + '.'], ['jo', '(schaut weg) War blöd.']);
       z.push(['erzaehler', m.k5Rausgeflogen === 'noah' ? 'Am Rand, an der Bande: Noah. Seit Mittwoch ist er still.' : 'Am Rand, an der Bande: Noah. Allein.']);
       z.push({ wahl: [
-        { t: '„Komm. Eine Runde.“', merke: 'k5NoahGeholt', staerke: 'mut', herz: { noah: 3 }, dann: [['noah', '(zögert) … Nur langsam.'], ['erzaehler', 'Ihr fahrt eine Runde. Langsam. Noah lacht einmal. Kurz.'], ['noah', '(an der Bande) Dachte, alle starren. Waren zwei.']] },
+        { t: '„Komm. Eine Runde.“', merke: 'k5NoahGeholt', staerke: 'mut', herz: { noah: 3 }, dann: [['noah', '(zögert) … Nur langsam.'], ['erzaehler', 'Ihr fahrt eine Runde. Langsam. Noah lacht einmal. Kurz.'], ['noah', '(außer Atem) Nochmal. Aber langsam.']] },
         { t: '(Winken.)', merke: 'k5NoahGewunken', herz: { noah: 1 }, dann: [['noah', '(winkt zurück)']] },
         { t: '(Weiterfahren.)', merke: 'k5NoahRand', dann: [] },
       ] });
@@ -657,7 +673,10 @@ export const tunN5 = (c) => {
       ] });
       if (m.k5ManonEingeladen) z.push(['manon', '(hält sich an der Bande fest) Je ne sais pas patiner.'], { wahl: [
         { t: '„Erst an der Bande. Komm.“', merke: 'k5ManonEis', herz: { manon: 2 }, dann: [['manon', '(rutscht, lacht) Merci !']] },
-        { t: '(Später.)', dann: [['manon', 'D’accord.']] },
+        { t: '(Später.)', merke: 'k5ManonSpaeter', dann: [['manon', 'D’accord.'], ['erzaehler', 'Zwei Runden später: Manon steht immer noch an der Bande.'], ['manon', '(ruft) C’est quand, « später » ?'], { wahl: [
+          { t: '„Jetzt. Komm.“', merke: 'k5ManonEis', herz: { manon: 2 }, dann: [['manon', '(rutscht, lacht) Enfin !']] },
+          { t: '(Weiterfahren.)', merke: 'k5ManonWartet', dann: [['erzaehler', 'Manon zieht die Schlittschuhe aus. Allein.']] },
+        ] }] },
       ] });
       return z;
     },
@@ -667,11 +686,15 @@ export const tunN5 = (c) => {
       const m = M(), du = zielDu5(m), ja = jaListe5(m), n = ja.length, nein = (m.k5ChatNamen && m.k5ChatNamen.nein) || [];
       const satz = n ? (ZW5[n] || n) + (n === 1 ? ' ist nicht alle.' : ' sind nicht alle.') : 'Gedacht: alle. Gedrückt: keiner.';
       const zaehlt = n ? [['noah', '(zählt an den Fingern) ' + ja.join('. ') + '. … ' + (ZW5[n] || n) + '.'],
-        ...(m.k5Verteidigt && ['Pit', 'Elena', 'Tom'].every((x) => ja.includes(x)) ? [['noah', 'Drei kamen erst nach Jos Spruch.']] : []), ['noah', '(leise) ' + satz]]
+        ...(m.k5Verteidigt && ['Pit', 'Elena', 'Tom'].every((x) => ja.includes(x)) ? [['noah', 'Drei kamen erst nach Jos Spruch.']] : []), ['noah', '(leise) ' + satz],
+        ...(m.k5Rausgeflogen === 'noah' ? [['noah', 'Rausgeflogen bin ich trotzdem.']] : [])]
         : [['noah', '(schaut aufs Handy) Ja gedrückt hat … keiner. Die Umfrage war zu, bevor sie losging.'], ['noah', '(leise) ' + satz]];
       const opt = [
-        ...(m.k5Ayla ? [{ t: '📎 „Ayla war nicht dafür.“', merke: 'k5NoahAyla', dann: [['noah', 'Ayla? … Echt?'], ...zaehlt, ['noah', du ? 'Schreib ihr. Das hilft.' : '(holt sein Handy raus) Ich schreib ihr.']] }] : []),
-        ...(m.k5PruefZahlen ? [{ t: '📎 „' + m.k5PruefZahlen.ja + ' Ja. ' + m.k5PruefZahlen.gs + ' gesehen.“', merke: 'k5NoahZahlen', dann: zaehlt }]
+        ...(m.k5AylaChat ? [{ t: '📎 „Ayla, Manon, Yusuf: nein.“', merke: 'k5NoahAyla', dann: [['noah', 'Drei. Im Chat. Für mich.'], ...zaehlt] }]
+          : m.k5AylaZusammen ? [{ t: '📎 „Ayla, Manon und ich: nein.“', merke: 'k5NoahAyla', dann: [['noah', 'Hab ich gesehen. … Danke.'], ...zaehlt] }]
+          : m.k5Ayla && !m.k5AylaNoah ? [{ t: '📎 „Ayla war nicht dafür.“', merke: 'k5NoahAyla', dann: [['noah', 'Ayla? … Echt?'], ...zaehlt, ['noah', du ? 'Schreib ihr. Das hilft.' : '(holt sein Handy raus) Ich schreib ihr.']] }] : []),
+        ...(m.k5PruefZahlen ? [{ t: '📎 „Endstand: ' + m.k5PruefZahlen.ja + ' Ja. ' + m.k5PruefZahlen.gs + ' gesehen.“', merke: 'k5NoahZahlen', dann: [...zaehlt,
+          ...(m.k5PruefZahlen.gs - n > 0 ? [['noah', '(rechnet) Und ' + (m.k5PruefZahlen.gs - n) + ' haben gar nichts gedrückt.']] : [])] }]
           : nein.includes('Yusuf') ? [{ t: '📎 „Yusuf hat Nein gedrückt.“', merke: 'k5NoahYusuf', dann: [['noah', 'Yusuf?'], ...zaehlt, ['noah', du ? 'Yusuf. Hätte ich nicht gedacht.' : 'Montag nick ich ihm zu.']] }] : []),
         { t: '„Alle? Wer genau?“', merke: 'k5NoahWerGenau', dann: zaehlt },
         { t: '(Nichts sagen.)', merke: 'k5NoahStill', dann: [['erzaehler', 'Ihr sitzt still. Dann zählt Noah. Allein.'], ...zaehlt] },
@@ -681,6 +704,7 @@ export const tunN5 = (c) => {
       return [['erzaehler', 'Freitag, 17:00. Haltestelle. Es wird dunkel. Auf der Bank: Noah.'],
         ...(m.k5NoahGewunken ? [['noah', 'Du hast gewunken. Auf dem Eis.']] : m.k5NoahGeholt ? [['noah', 'Die Runde vorhin. Danke.']] : []),
         ...(m.k5Verteidigt && !du ? [['noah', 'Einer hat geschrieben: „noah war’s nicht.“ … Das warst du.']] : []),
+        ...(m.k5AylaNoah && !du ? [['noah', 'Ayla hat mir geschrieben. „bin nicht dafür.“']] : []),
         ...(vorwurf ? [['noah', '(ohne dich anzuschauen) ' + vorwurf], { fest: true, wahl: [
           { t: '„Stimmt. War falsch. Sorry.“', merke: 'k5NoahGutgemacht', staerke: 'mut', herz: { noah: 2 }, dann: [['noah', '(lange still) … Okay. Danke, dass du’s sagst.']] },
           { t: '„War nicht so gemeint.“', merke: 'k5NoahNichtGemeint', dann: [['noah', 'Kam aber so an.']] },
@@ -709,7 +733,7 @@ export const tunN5 = (c) => {
       m.k5SatzAlt = 'Alle denken, ich bin’s.';
       return [];
     },
-    n5_eisCheck: () => {
+    n5_eisCheckAlt: () => {
       const m = M(), fiel = (m.k5RennenGefallen || 0) > 0;
       const echt = fiel ? 'Einmal hingefallen. Wieder aufgestanden.' : m.k5RennenSieg ? 'Gewonnen. ' + (m.k5RennenSek ? m.k5RennenSek + ' s. ' : '') + (m.k5Bande ? 'An der Bande.' : 'Ohne Bande.') : 'Eine Runde. Ohne Sturz.';
       return [{ handy: { wer: '📷 Kamera-Check', wann: 'Eisbahn', chat: [{ wer: 'Echt', t: echt }, ...(fiel ? [{ wer: 'Gelacht', t: '0' }] : []), ...(fiel ? [{ wer: 'Ayla', t: '„Uff.“' }] : [])] } },

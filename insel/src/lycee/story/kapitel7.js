@@ -176,7 +176,7 @@ export const GESPRAECHE_N7 = {
     ] },
     ['luca', 'Ich kann das ändern. Heute noch.'],
     ['luca', 'Morgen, Kantine. Jemand bringt Noah ein Geschenk.'],
-    { szene: 'druck', id: 'druck7', def: DRUCK7, ausgang: (r) => (r.ich >= r.druck ? 'stark' : 'schwer'), folgen: { stark: { staerke: 'ruhig' }, schwer: {} } },
+    { szene: 'druck', id: 'druck7', def: (m) => ({ ...DRUCK7, anker: m.k6SaAddKlar ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein. Frag nicht nochmal.“' : m.k6SaAddNein ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein.“' : DRUCK7.anker }), ausgang: (r) => (r.ich >= r.druck ? 'stark' : 'schwer'), folgen: { stark: { staerke: 'ruhig' }, schwer: {} } },
     { warum: true, fest: true, wahl: [
       { t: '„Nein.“', staerke: 'klar', herz: { noah: 1 }, merke: 'k7Nein', dann: [] },
       { t: '„Nein. Aber ich bleib hier stehen.“', staerke: 'mut', herz: { noah: 1, kenan: 1 }, merke: ['k7Nein', 'k7NeinBleiben'], dann: [] },
@@ -313,13 +313,13 @@ export const tunN7 = (c) => ({
       ...(m.k6SaScreen ? [['kaya', '(im Gang, kurz) Dein Screenshot vom Samstag: Der Account ist gesperrt. Danke.']] : []),
       { blende: 'März' },
       ['erzaehler', fuer.includes('ben') || m.k5BenGefragt ? 'März. Ben winkt. Von weitem.' : 'März. Ben schaut weg, wenn du kommst.'],
-      ['erzaehler', 'Dazwischen gründet Luca eine große Gruppe. „Ecke 2.0“. Du bist nicht drin.'],
+      ['erzaehler', m.k6SaDrin ? 'Seit tom dich reingeholt hat, liest du in der Ecke mit. Dann gründet Luca „Ecke 2.0“.' : 'Dazwischen gründet Luca eine große Gruppe. „Ecke 2.0“. Du bist nicht drin.'],
       // Der Wenn-dann-Plan aus Kapitel 5 wird gebraucht: der Auslöser kommt, das kleine 📷 auch (Fach-Panel K5 R3)
       { szene: 'blase', id: 'k7BlaseEcke', pruefe: false, def: { t: 'Alle sind drin. Nur ich nicht.', stufe: 'klein', zeit: 5 },
         ausgang: (r, mm) => { mm.k7EckeGeprueft = !!(r && r.geprueft); return mm.k7EckeGeprueft ? 'ja' : 'nein'; },
         folgen: { ja: { dann: [['du', m.k5AlleChat ? '(denkt) Im Chat. Da zähl ich nach. Mila, Noah, Ayla: auch nicht drin.' : '(denkt) Nachzählen. Mila: nicht drin. Noah: nicht drin. Ayla: auch nicht.']] }, nein: { dann: [] } } },
       // Fach-Panel K5 R4 (E1): wo das Kind „alle“ denkt (Mila, Freitag im Bus) steht klein unter dem Satz
-      ...(satz ? [['erzaehler', 'Auf deinem Spiegel klebt ein Zettel: „' + satz + '“' + (m.k5AlleTuer ? ' Darunter, klein: „An der Tür: nachzählen.“' : m.k5AlleChat ? ' Darunter, klein: „Im Chat: nachzählen.“' : m.k5AlleLachen ? ' Darunter, klein: „Wenn einer lacht: nachzählen.“' : '')]] : []),
+      ...(satz ? [['erzaehler', 'Auf deinem Spiegel klebt ein Zettel: „' + satz + '“' + (m.k5MilaAuch ? ' Darunter, klein: „Mila auch.“' : m.k5MilaTuer ? ' Darunter, klein: „7:55 mit Mila rein.“' : m.k5AlleTuer ? ' Darunter, klein: „An der Tür: nachzählen.“' : m.k5AlleChat ? ' Darunter, klein: „Im Chat: nachzählen.“' : m.k5AlleLachen ? ' Darunter, klein: „Wenn einer lacht: nachzählen.“' : '')]] : []),
       { blende: 'April' },
       ['erzaehler', fuer.includes('mila') || m.k6Stopp || m.k6Komm ? 'April. Mila zeigt dir die erste Seite vom Würfel.' : 'April. Mila sitzt im CDI. Allein. Wie immer.'],
       { blende: 'Mai' },

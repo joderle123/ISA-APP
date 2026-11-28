@@ -770,3 +770,30 @@ Fehler bekommen eine faire Folge UND eine zweite Chance; überall, wo jemand blo
   - **Neu Samstag:** danach still der eigene Stopp-Plan (Handy · Spitzname · Drängeln · Online).
   - **Mittwoch:** Aufnahme mit Live-Zähler, startet nach dem Lesen, 16 s – auch schwache Leser können früh stoppen.
   - **Allgemein:** Nebenmeldungen warten, bis keine Story-Szene offen ist.
+- **K5 Runde 5 (Fach- und Jugend-Panel, letzte Runde für K5):**
+  - **Gestrichen:** die Endstand-Karte mit Kopf-Blase nach dem Chat, Milas Frage im Bus „wann denkst du ‚alle‘?“ (wirkte wie ein Arbeitsblatt), die Kopf-Blase nach dem Eis-Rennen,
+    Mme Tidderichs Montags-Satz „Wer etwas weiß: zu mir.“, „Dachte, alle starren. Waren zwei.“, „Tut weh? Darf es.“
+  - **Neu nach dem Chat „Aylas Entwurf“:** Ayla zeigt ihren Entwurf „bin nicht dafür. weiß nicht was schreiben.“ – an Noah schicken, in den Chat stellen (Manon und Yusuf ziehen mit),
+    zusammen schreiben oder nichts sagen. Freitag hat Noah dann einen echten Satz, kein „alle“.
+  - **Neu auf der Eisbahn „Noch eine?“:** Yusuf will Revanche – ohne Bande, schneller oder „Reicht für heute.“. Hinfallen: „Gelacht hat keiner.“
+  - **Neu am Freitag:** Mila schreibt „an der tür denk ich jeden morgen, alle starren 🙃 – montag 7:55 zusammen rein?“ (Ja · „Ich auch.“ · allein · Daumen). K7 nimmt es auf.
+    Wer „Geht so.“ gesagt hat, wird in K6 am Montag von Herrn Kuedes zu den zehn Minuten abgeholt (Versprechen eingelöst).
+  - **Eine Zahl, die stimmt (Fach):** die Kopf-Blase im Chat kommt erst nach Milas Stimme, nicht nach Zeit. Wer den Chat früh verlässt, bekommt den echten Endstand
+    (restliche Stimmen nachgetragen). Jede Prüf-Karte zeigt drei Zeilen: 🗳 gezählt · 📢 gehört, nicht gesehen · ❤️ Gefühl – echt, kein Beweis.
+  - **Zeit abgelaufen ≠ Entscheidung:** Lou, Lachen und Mme Rantini merken „zu langsam“; Lehrer-Ansicht „⏱ zu langsam – Lou las Ja“.
+  - **Fair:** Spott-Karte nur, wenn der Spott im Chat wirklich kam. „Alles okay?“ auch nach Spott, „Du“ als Ziel und Rauswurf. Tür-Check zählt nur, wenn er etwas zeigt.
+  - **Lehrer-Ansicht:** Kernzeile Gerüchte kompakt („‚Beweis für was?‘ ✓ · Lou ✓ · Ben ✗“), Gesprächsfrage kürzer (Ben zu zweit + Chiara), Rückblick kennt Screenshot/Hingelegt/Stumm.
+  - **Nachtrag K5 (Bot-Läufe Runde 6):** Manons „(Später.)“ hat ein Später („C’est quand, « später » ?“ – wer weiterfährt, lässt sie allein). Yusuf zählt beide Rennen richtig.
+    Vor Milas „7:55“-Frage steht der passende Gedanke (nicht mehr „von jo“).
+- **K6 Runde 3 (Fach- und Jugend-Panel):**
+  - **Gestrichen:** die Samstag-Frage „Wo brauch ich diese Woche ein Stopp?“ (Arbeitsblatt), die Büro-Nachsätze (doppeltes Echo, Lob „Heute nicht.“ auch nach dem Weiterleiten),
+    der leere Dienstag-Weg „Jo sitzt allein“, die „Noch mal“-Karte bei Jo, „Danke, dass ich durfte.“, „Es ist nicht sein Video. Es ist ihr Gesicht.“, „Hilfe holen geht immer.“, „drama 🍿“.
+  - **Neu Samstag „Soll ich dich adden?“:** tom fragt dich, was Luca Mila gefragt hat. „haha“ oder Schweigen = du bist drin (verlassen oder bleiben); „Nein. Frag nicht nochmal.“ wird
+    in K7 dein Satz in der Druck-Runde. Bild: Samstagabend im Dorf.
+  - **Neu Büro „Die Uhr“:** Herr Kuedes antwortet kurz, sagt seinen Satz zum Donnerstag, dann zeigt eine Karte, wann das Video weg war und wie viele es gesehen haben –
+    je nach Antwort (Screenshot · tom · Luca · weiß nicht) andere Uhrzeit und Zahl. An der Tür ein Satz mit SePAS, auch für alle, die am Mittwoch weggeschaut haben.
+  - **Neu Mauer nach dem Weiterleiten:** Mila nimmt dich nicht mit, sie will, dass du löschst („Okay. Lösch ich.“ stoppt die Ecke, U14 läuft weiter).
+  - **Zweite Chancen:** „War mein Nein zu leise?“ → Freitag „Stimmt. Es war klar.“; Wort-Schere nach Gift „Noch mal – ohne Gift“ (Teile und Wünsche wie im Heft #05).
+  - **Neu Dienstag „Ohne zu fragen“:** Hat Jo am Montag dichtgemacht, schreibt er selbst über „hinten links“ – „Frag mich vorher.“ → „sorry. hätt fragen sollen.“
+  - **Folgen für jede Donnerstag-Antwort** (Mila sitzt jetzt sichtbar auf der Bank). K8: auf Milas Nein „Okay.“ sagen können.
+  - **Lehrer-Ansicht:** Gesprächsfrage zum Donnerstag (Finger 1–4, „Warum ist 1 so leicht?“, still: „Mein Nein, wenn es klar sein soll: ___“); „👌 kein Okay auf ‚bitte nicht‘“; Kenans „Reicht.“.

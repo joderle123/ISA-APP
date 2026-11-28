@@ -183,7 +183,12 @@ export function situationen(ui, { name = () => 'Du', ersetze = (t) => t, speech 
     };
     const fertig = () => {
       if (zu) return; zu = true; loesche();
-      ui.ebeneZu(); ok({ flags, aktionen: gemacht, lacher: lach.reduce((s, l) => s + Math.round(l.n), 0), ich: lacher, stimmen: umf ? Object.fromEntries(umf.opts.map((o) => [o.id, o.namen.length])) : null, namen: umf ? Object.fromEntries(umf.opts.map((o) => [o.id, o.namen.slice()])) : null, gesehen: gesehenJetzt() });
+      const offen = (n) => !(n.wennNicht && [].concat(n.wennNicht).some((f) => flags[f])) && !(n.wenn && ![].concat(n.wenn).every((f) => flags[f]));
+      const namenEnde = umf ? (() => { const N = Object.fromEntries(umf.opts.map((o) => [o.id, o.namen.slice()])), da = new Set(Object.values(N).flat());
+        schlange.filter((n) => n.stimme && offen(n)).sort((a, b) => a.at - b.at).forEach((n) => { const w = ersetze(n.stimme.wer); if (!da.has(w) && N[n.stimme.opt]) { N[n.stimme.opt].push(w); da.add(w); } });
+        return N; })() : null;
+      const spaeter = schlange.filter((n) => n.setzt && offen(n)).map((n) => n.setzt);   // z. B. „raus“: was ohne dich noch passiert ist
+      ui.ebeneZu(); ok({ flags, aktionen: gemacht, lacher: lach.reduce((s, l) => s + Math.round(l.n), 0), ich: lacher, stimmen: umf ? Object.fromEntries(umf.opts.map((o) => [o.id, o.namen.length])) : null, namen: umf ? Object.fromEntries(umf.opts.map((o) => [o.id, o.namen.slice()])) : null, namenEnde, spaeter, gesehen: gesehenJetzt() });
     };
     // E = schneller (nächste Nachricht sofort; am Ende: weiter). Nur Esc oder der Knopf legen das Handy weg – sonst
     // würde, wer aus Gewohnheit E drückt, still eine Entscheidung verlieren.
@@ -212,7 +217,7 @@ export function situationen(ui, { name = () => 'Du', ersetze = (t) => t, speech 
         flags.geprueft = true; ton && ton('kamera');
         const ja = stimmen(B.ja || 'ja'), nein = stimmen(B.nein || 'nein'), gs = gesehenJetzt(), still = Math.max(0, gs - ja - nein - stimmen('weiss'));
         flags.pruefZahlen = { ja, gs, still };
-        const zeilen = [['📷 Echt', ersetze(B.echt || '')], ['🗳 Ja', String(ja)], ['👁 Gesehen', String(gs)], ['🤐 Nichts gedrückt', String(still)], ...(B.gehoert ? [['📢 Nur gehört', ersetze(B.gehoert)]] : [])];
+        const zeilen = [['📷 Echt', ersetze(B.echt || '')], ['🗳 Gezählt', ja + ' Ja · ' + gs + ' gesehen · ' + still + ' nichts gedrückt'], ...(B.gehoert ? [['📢 Gehört, nicht gesehen', ersetze(B.gehoert)]] : []), ...(B.gefuehl ? [['❤️ Gefühl', ersetze(B.gefuehl)]] : [])];
         box.innerHTML = '<div class="k5-check"><b class="k5-c-titel">📷 Kamera-Check</b>' + zeilen.map(([a, b], i) => '<div class="k5-c-zeile" style="animation-delay:' + (i * 0.35) + 's"><small>' + esc(a) + '</small><b>' + esc(b) + '</b></div>').join('') +
           (B.ungelesen ? '<button type="button" class="k5-c-ungelesen" data-b="u">✉️ 1 ungelesen · ' + esc(B.ungelesen.wer) + ' (privat)</button>' : '') + '<p class="k5-c-kopf">' + esc(ersetze(B.kopf || 'Was sie denken, sieht keine Kamera.')) + '</p>' +
           '<div class="k5-cb-knoepfe"><button type="button" class="sz-weiter" data-b="w">Weiter <kbd>E</kbd></button></div></div>';
@@ -253,7 +258,7 @@ export function situationen(ui, { name = () => 'Du', ersetze = (t) => t, speech 
       }
       for (const l of lach) { if (l.stopp && [].concat(l.stopp).some((f) => flags[f])) continue; l.n += l.proSek * dt * (1 + lacher); if (l.el) l.el.textContent = '😂 ' + Math.round(l.n); }
       k.querySelector('.sz-uhr').textContent = (klingel ? '🔔 ' + Math.max(0, Math.ceil(klingel - t)) + ' s · ' : '') + 'gesehen von ' + gesehenJetzt();
-      if (def.blase && !blaseDa && t >= def.blase.ab && !endet) { blaseDa = true; blaseZeigen(); }
+      if (def.blase && !blaseDa && !endet && (def.blase.wenn ? flags[def.blase.wenn] || t >= def.blase.ab + 12 : t >= def.blase.ab)) { blaseDa = true; blaseZeigen(); }
       else if (def.stoerung && !stoerDa && t >= def.stoerung.ab && !endet && !pause && !wahlOffen && ![].concat(def.stoerung.wennNicht || []).some((f) => flags[f])) { stoerDa = true; stoerZeigen(); }
       if (klingel && t >= klingel) { flags.klingel = true; fertig(); return; }
       if (!klingel && t > dauer && !schlange.length && t >= wartBis + 1.5) { fertig(); return; }   // die letzte Nachricht noch lesen lassen
