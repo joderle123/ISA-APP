@@ -6,7 +6,7 @@
 // gestoppt wird, sehen wenige; was weitergeleitet ist, sehen alle. Samstag kommt es wieder – ein Stopp für dich selbst.
 // K6 Runde 1 (Fach + Jugend): Donnerstag durch Milas Augen (statt Rede), „War mein Nein zu leise?“ (statt Würfel und Stein),
 // Wort-Schere (statt Ich-Botschaft-Bauplan), „Okay. Lösch ich.“ auf Milas Nein.
-import { S6_SAGEN, S6_WUT_FAMILIE } from './skills-j1.js';
+import { S6_SAGEN, S6_ABSTAND } from './skills-j1.js';
 const pult = (r, c, s) => [-24.25 + r * 2.1, -27.2 + c * 3.4 + s * 0.62, -Math.PI / 2, 'sitzt'];
 const KLASSE = { ayla: pult(0, 0, -1), ben: pult(1, 2, 1), chiara: pult(2, 1, -1), yusuf: pult(1, 0, 1), jo: pult(3, 2, -1), lina: pult(3, 0, 1), noah: pult(0, 1, 1), mila: pult(2, 2, 1) };
 // Stuhlkreis vorne in der Aula (Mitte −14.5 | −63.4), Lücke im Süden für den Spieler
@@ -285,7 +285,7 @@ export const GESPRAECHE_N6 = {
     ['kaya', 'Mission: Einmal ein Giftwort weglassen. Und sagen, was du dir wünschst.'],
   ],
   n6_ende: [
-    { szene: 'skillsStunde', id: 's6_wut', def: S6_WUT_FAMILIE, ausgang: (r) => (r.check ? 'gut' : 'weiter'),
+    { szene: 'skillsStunde', id: 's6_wut', def: S6_ABSTAND, ausgang: (r) => (r.check ? 'gut' : 'weiter'),
       folgen: { gut: { staerke: 'ruhig', merke: 's6Wut' }, weiter: { merke: 's6Wut' } } },
     // Heft #05: Niemand sagt allein etwas vor allen – nur im Chor, im Sitzen. Der eigene Stopp-Satz bleibt im Kopf.
     ['kaya', 'Letzte Übung. Alle zusammen, im Sitzen. Ich sag einen Stopp-Satz. Ihr antwortet: „Okay.“'],
@@ -342,7 +342,7 @@ export const tunN6 = (c) => { const T6 = {
   },
   zahl: (stopp, uhr = '12:41', plus = 2) => {
     const m = c.S.merke, n = bisZuletzt(m, stopp, plus); m.k6Gesehen = n; m.k6GesehenStopp = stopp;
-    const G = (m.k6Video && m.k6Video.gruppen) || {}, schonWeg = !!m.k6Video && !Object.values(G).some((g) => g.da && g.aktiv);
+    const schonWeg = !!(m.k6Video && m.k6Video.wie);   // nur wenn jemand es im Chat gelöscht hat (beim Gehen mit Mila stoppt der Chat nur – Bot-Lauf K6 R5 A)
     m.k6WegUm = schonWeg ? null : stopp === 'app' ? '16:00' : uhr;
     const weg = schonWeg ? 'Schon weg, bevor ihr hier wart.' : stopp === 'app' ? 'Die App löscht es nach vier Stunden.' : 'Überall weg: ' + uhr + '.';
     return [{ handy: { wer: '🕐 Das Video', wann: m.k6WegUm || '', chat: [{ wer: '🗑', t: weg }, { wer: '👁', t: n + ' haben es gesehen.' }] } }, { handy: null }];

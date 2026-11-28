@@ -704,6 +704,41 @@ export const S6_WUT_FAMILIE = {
       { t: 'Runterschlucken und nie wieder darüber reden.', warum: 'Dann bleibt die Wut im Rucksack. Besser: runterkommen, dann ansprechen.' }] },
 };
 
+// Heft #05, Stunde 3 „Mein Abstand“ (Jugend- und Fach-Panel K6 R3: die Wut-Familie gehört zu #02/#03, nicht zu #05 Grenzen)
+export const S6_ABSTAND = {
+  kap: 6, titel: 'Mein Abstand: zu viel, verschieden, vorher fragen', lehrer: KUEDES,
+  anlass: 'Wéi geet et? Diese Woche: ein Video, eine Gruppe, in die man einfach reingeholt wird, ein „haha“, das kein Ja war. Was für dich okay ist, ist für andere zu viel – und umgekehrt. Woher weiß man das?',
+  karten: [
+    { sy: '🔔', titel: 'Dein Signal für „zu viel“', text: 'Der Körper merkt es zuerst: Knoten im Bauch, Herz klopft, Kiefer fest, ein Schritt zurück, komisches Lachen.',
+      beispiel: 'Mila am Donnerstag: „Mein Bauch ist ein Knoten.“ Geschrieben hat sie „haha“.', gegen: 'Lachen heißt nicht immer: okay.' },
+    { sy: '📏', titel: 'Grenzen liegen verschieden', text: 'Es gibt drei Arten:',
+      punkte: [['Körper:', 'Arm um die Schulter, Haare anfassen, zu nah stehen, deine Sachen.'], ['Privates:', 'ein Geheimnis, ein Spitzname, Fragen vor allen.'], ['Online:', 'Fotos, Videos, Gruppen, Passwörter.']],
+      gegen: 'Wer bei etwas 5 Finger zeigt, hat nicht unrecht. Wer 1 zeigt, auch nicht. Jede Grenze zählt.' },
+    { sy: '❓', titel: '„Ist das okay?“', text: 'Weil Grenzen verschieden liegen, kann man es nicht wissen. Man kann fragen.',
+      punkte: [['Vorher:', '„Ist das okay?“'], ['Dabei:', '„Sag, wenn’s nervt.“'], ['Hören:', 'Ein Nein heißt: „Okay.“ Ohne Diskussion.']],
+      beispiel: 'Jo am Dienstag: „Da kommt ‚hinten links‘ vor. Darf ich?“' },
+  ],
+  uebung: [
+    { art: 'unterscheiden', frage: 'Welche Grenze ist das?', einleitung: 'Sechs Momente. Körper, Privates oder Online?',
+      kategorien: [{ id: 'k', t: 'Körper', sy: '🤚', f: '#e9734a' }, { id: 'i', t: 'Privates', sy: '🔒', f: '#7b61c9' }, { id: 'd', t: 'Online', sy: '📱', f: '#2e86de' }],
+      faelle: [
+        { text: 'Jemand legt dir den Arm um die Schulter.', ziel: 'k', warum: 'Körper. Nett gemeint – und darf trotzdem stören. Dein Bauch entscheidet.' },
+        { text: 'Jemand fügt dich in eine Gruppe ein, ohne zu fragen.', ziel: 'd', warum: 'Online. Wie tom am Samstag. Fragen hätte eine Sekunde gedauert.' },
+        { text: 'Jemand fragt vor allen, warum du gefehlt hast.', ziel: 'i', warum: 'Privates. Vor allen ist es zu viel. Unter vier Augen vielleicht nicht.' },
+        { text: 'Jemand nimmt dein Ladekabel, ohne zu fragen.', ziel: 'k', warum: 'Deine Sachen gehören zu deinem Raum. „Frag bitte vorher.“' },
+        { text: 'Jemand postet ein Video von dir.', ziel: 'd', warum: 'Online. Dein Gesicht gehört dir. Ohne dein Ja: nicht posten.' },
+        { text: 'Jemand gibt dir einen Spitznamen, den du nicht magst.', ziel: 'i', warum: 'Privates. Wie du heißt, entscheidest du.' },
+      ] },
+  ],
+  ich: { frage: 'Woran merkt dein Körper „zu viel“ zuerst?', mehrfach: true, optionen: ['Knoten im Bauch', 'Herz klopft', 'Kiefer fest', 'Ich werde still', 'Ich lache komisch', 'Ich will weg'],
+    antwort: () => 'Danke. Das ist dein Signal. Wenn es kommt: kurz stoppen. Du darfst „zu viel“ finden – auch wenn andere es okay finden.' },
+  merk: { titel: 'Mein Abstand', punkte: ['Mein Körper merkt „zu viel“ zuerst. Das ist mein Signal.', 'Grenzen liegen bei jedem woanders: Körper, Privates, Online.', 'Weil man es nicht wissen kann: „Ist das okay?“', 'Ein Nein hören: „Okay.“ Ohne Diskussion.'] },
+  check: { frage: 'Du willst ein lustiges Foto von Ayla in die Gruppe stellen. Auf dem Foto lacht sie. Was machst du?',
+    optionen: [{ t: 'Posten. Sie lacht ja.', warum: 'Lachen auf dem Foto heißt nicht: Ja zum Posten. Mila hat auch „haha“ geschrieben.' },
+      { t: 'Sie vorher fragen: „Ist das okay?“', ok: true, warum: 'Genau. Nur sie weiß, wo ihre Grenze liegt.' },
+      { t: 'Posten. Und löschen, wenn sie sich beschwert.', warum: 'Dann haben es schon alle gesehen. Erst fragen.' }] },
+};
+
 export const S7_TRAUER_FAMILIE = {
   kap: 7, titel: 'Gefühls-Kompass: Enttäuschung, Traurigkeit, Trauer, Einsamkeit', lehrer: KUEDES,
   anlass: 'Wéi geet et? Wer aus einer Gruppe fliegt, ist nicht nur wütend. Oft kommt etwas Leiseres dazu. Die Trauer-Familie ist still – darum übersieht man sie leicht. Bei anderen und bei sich selbst.',
