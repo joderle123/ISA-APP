@@ -50,7 +50,7 @@ export function onlineSpiel({ R, stand, sichern, fertig }) {
   async function kette() {
     R.hilfe('Du schickst ein lustiges Bild an eine Person. Dann wandert es weiter. Tipp jede Kopie an, um sie zu löschen – 10 Sekunden lang.');
     await R.einmal('kette', { emoji: '🔗', titel: 'Die Versteck-Kette', punkte: ['Du schickst ein lustiges Bild – nur an eine Person.', 'Dann tauchen Kopien auf. Tipp jede Kopie an, um sie zu löschen.', 'Du hast 10 Sekunden. Schaffst du es, alle zurückzuholen?'] });
-    const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 1 · Die Versteck-Kette</span><span class="qz-punkte on-zeit">10 s</span></div><div class="on-bild">🤡<small>Strichfigur mit Clownsnase</small></div>' +
+    const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 1 · Die Versteck-Kette</span><span class="qz-punkte on-zeit">10 s</span></div><div class="on-bild">🤡<small>Dein Foto mit Clownsnase</small></div>' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="senden">📤 An eine Person schicken</button></div><div class="on-feld"></div><div class="on-stand"></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp „An eine Person schicken“. Dann tipp jede Kopie an, die auftaucht.' });
     await R.warte(el, '[data-w="senden"]');
     el.querySelector('[data-w="senden"]').disabled = true;
@@ -60,7 +60,7 @@ export function onlineSpiel({ R, stand, sichern, fertig }) {
     const dauer = 10000 * schnell(), t0 = performance.now();
     const neu = () => {
       if (!laeuft) return; kopien++;
-      const k = document.createElement('button'); k.type = 'button'; k.className = 'on-kopie'; k.textContent = '🤡'; k.style.left = (5 + Math.random() * 82) + '%'; k.style.top = (5 + Math.random() * 78) + '%';
+      const k = document.createElement('button'); k.type = 'button'; k.className = 'on-kopie'; k.textContent = '🤡'; k.style.left = (5 + Math.random() * 82) + '%'; k.style.top = (4 + Math.random() * 70) + '%';
       const heimlich = kopien === 4;
       k.addEventListener('click', () => { if (!laeuft || k.disabled) return; k.disabled = true; k.classList.add('weg'); geloescht++; R.ton('klack'); standEl.textContent = '🗑 ' + geloescht + ' gelöscht · ' + (kopien - geloescht) + ' noch da'; setTimeout(() => k.remove(), 250); });
       if (heimlich) { setTimeout(() => { if (k.isConnected && !k.disabled) { k.disabled = true; k.classList.add('versteckt'); versteckt++; k.textContent = '📸'; } }, 700 * schnell() + 60); }

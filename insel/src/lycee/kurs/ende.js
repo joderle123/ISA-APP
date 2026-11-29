@@ -19,6 +19,13 @@ export const TUER = [
   { w: 'egal', t: 'nichts sagen – ist ja ihre Sache', r: 'g' },
   { w: 'lach', t: '„Stell dich nicht so an, ist doch nur die letzte Stunde.“', r: 'g' },
 ];
+// „hört zu“ → „Du hörst zu“: aus der Er-Form die Du-Form machen.
+const DU = { ist: 'bist', hat: 'hast', kann: 'kannst', hilft: 'hilfst', gibt: 'gibst', hält: 'hältst', weiß: 'weißt' };
+export function duForm(s) {
+  const m = String(s).match(/^(\S+?)(,?)(\s.*)?$/); if (!m) return s;
+  const v = m[1], v2 = DU[v] || (/t$/.test(v) ? v.replace(/t$/, 'st') : v);
+  return v2 + m[2] + (m[3] || '').replace(/(^|\s)sich(?=\s|$)/g, '$1dich');
+}
 export const STAERKEN = ['hört zu', 'ist ehrlich', 'bringt andere zum Lachen', 'gibt nicht auf', 'ist mutig', 'hilft', 'bleibt ruhig', 'hat gute Ideen', 'ist fair', 'traut sich was', 'kann sich entschuldigen', 'ist da, wenn es brennt', 'sagt, was los ist', 'macht mit', 'ist geduldig'];
 export const STUEHLE = [
   { n: 'Lea', x: 'Hat bei der Grenz-Skala als Erste gesagt: „Für mich ist das eine 5.“', passt: ['traut sich was', 'sagt, was los ist', 'ist ehrlich', 'ist mutig'] },
@@ -87,7 +94,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
       const s = (await R.warte(el, '.en-staerken [data-s]')).knopf.dataset.s;
       const passt = p.passt.includes(s);
       el.querySelectorAll('.en-staerken .kr-chip').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.s === s ? (passt ? 'richtig' : 'auch') : p.passt.includes(b.dataset.s) ? 'aus' : 'aus'); });
-      el.querySelector('.en-blatt').insertAdjacentHTML('beforeend', '<div class="en-zettel">✍️ „Du ' + esc(s) + '.“</div>');
+      el.querySelector('.en-blatt').insertAdjacentHTML('beforeend', '<div class="en-zettel">✍️ „Du ' + esc(duForm(s)) + '.“</div>');
       el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (passt ? 'gut' : '') + '">' + (passt ? '✓ Passt genau zu dem, was ' + esc(p.n) + ' gemacht hat.' : 'Das ist eine Stärke – aber passt sie zu dem, was ' + esc(p.n) + ' gemacht hat? Noch genauer wäre: „' + esc(p.passt[0]) + '“.') + '</div>';
       R.ton(passt ? 'pling' : 'klick');
       await weiter(el, erg.length < 4 ? 'Musik an ➜' : 'Dein Blatt lesen ➜');
@@ -99,7 +106,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     const zahl = quellen.filter(([c]) => gespielt(c)).length;
     if ((T().tuer || {}).erg && T().tuer.erg.geholt) meine.unshift(['Chloé', 'ist da, wenn es brennt']);
     if (meine.length < 4) [['Lea', 'macht mit'], ['Ben', 'gibt nicht auf'], ['Tom', 'hilft'], ['Malik', 'ist geduldig']].forEach((x) => { if (meine.length < 4 && !meine.some((m) => m[1] === x[1])) meine.push(x); });
-    const el2 = R.seite('<span class="kr-kicker">Teil 2 · Dein Blatt</span><p class="kr-lead">Die Musik ist aus. Du gehst zu deinem Stuhl. Auf deinem Blatt steht:</p><div class="en-meins">' + meine.slice(0, 5).map(([n, s], i) => '<div class="en-zettel" style="--i:' + i + '"><small>' + esc(n) + '</small>„Du ' + esc(s) + '.“</div>').join('') + '</div>' +
+    const el2 = R.seite('<span class="kr-kicker">Teil 2 · Dein Blatt</span><p class="kr-lead">Die Musik ist aus. Du gehst zu deinem Stuhl. Auf deinem Blatt steht:</p><div class="en-meins">' + meine.slice(0, 5).map(([n, s], i) => '<div class="en-zettel" style="--i:' + i + '"><small>' + esc(n) + '</small>„Du ' + esc(duForm(s)) + '.“</div>').join('') + '</div>' +
       '<p class="kr-leise">' + (zahl ? 'Die Stärken passen zu dem, was du in ' + zahl + ' Mission' + (zahl > 1 ? 'en' : '') + ' gemacht hast.' : 'Je mehr Missionen du spielst, desto genauer wird dieses Blatt.') + '</p>' +
       '<h3 class="kt-frage">Welche Stärke hat dich überrascht?</h3><div class="kr-chips en-ueber">' + meine.slice(0, 5).map(([, s]) => '<button type="button" class="kr-chip" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('') + '<button type="button" class="kr-chip" data-s="keine">keine</button></div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies dein Blatt. Tipp die Stärke, die dich überrascht hat.' });
@@ -193,7 +200,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     let y = 250;
     schrift(c, 18, 900, '#8a90a2'); c.fillText('MEINE STÄRKEN-POST', L0, y); y += 22;
     const meine = stand.meine || [];
-    meine.forEach(([n, s], i) => { const xx = L0 + (i % 2) * (B / 2 + 10), yy = y + Math.floor(i / 2) * 110, w = B / 2 - 10; c.save(); c.translate(xx + w / 2, yy + 48); c.rotate((i % 2 ? 1 : -1) * 0.02); c.fillStyle = ['#fff3d6', '#e8f7ef', '#fdecea', '#eef0ff', '#f1ecff'][i % 5]; rund(c, -w / 2, -46, w, 96, 14); c.fill(); schrift(c, 16, 900, '#8a90a2'); c.fillText(n.toUpperCase() + ' SCHREIBT', -w / 2 + 18, -16); schrift(c, 28, 1000, '#1d2233'); c.fillText('„Du ' + s + '.“', -w / 2 + 18, 24); c.restore(); });
+    meine.forEach(([n, s], i) => { const xx = L0 + (i % 2) * (B / 2 + 10), yy = y + Math.floor(i / 2) * 110, w = B / 2 - 10; c.save(); c.translate(xx + w / 2, yy + 48); c.rotate((i % 2 ? 1 : -1) * 0.02); c.fillStyle = ['#fff3d6', '#e8f7ef', '#fdecea', '#eef0ff', '#f1ecff'][i % 5]; rund(c, -w / 2, -46, w, 96, 14); c.fill(); schrift(c, 16, 900, '#8a90a2'); c.fillText(n.toUpperCase() + ' SCHREIBT', -w / 2 + 18, -16); schrift(c, 28, 1000, '#1d2233'); c.fillText('„Du ' + duForm(s) + '.“', -w / 2 + 18, 24); c.restore(); });
     y += Math.ceil(Math.max(1, meine.length) / 2) * 110 + 20;
     c.fillStyle = '#1d2233'; rund(c, L0, y, B, 140, 24); c.fill();
     schrift(c, 21, 900, '#ffd166'); c.fillText('DER KLOSS IM HALS IST EIN KOMPLIMENT.', L0 + 28, y + 52);
@@ -209,7 +216,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     fuss(c, 'Annexe Junglinster · REAL TALK #08 · Letzte Stunde · „nur für mich“ steht nicht hier');
     return cv;
   }
-  function qrText() { const { liste } = felder(); return ['STÄRKEN-POST' + (R.spielerName ? ' · ' + R.spielerName : ''), ...(stand.meine || []).map(([n, s]) => n + ': „Du ' + s + '.“'), ...liste.filter((f) => f.zeigen).map((f) => f.titel + ': ' + f.wert), 'Hilfe: SePAS · 116 111 · BEE SECURE 8002 1234'].join('\n').slice(0, 1200); }
+  function qrText() { const { liste } = felder(); return ['STÄRKEN-POST' + (R.spielerName ? ' · ' + R.spielerName : ''), ...(stand.meine || []).map(([n, s]) => n + ': „Du ' + duForm(s) + '.“'), ...liste.filter((f) => f.zeigen).map((f) => f.titel + ': ' + f.wert), 'Hilfe: SePAS · 116 111 · BEE SECURE 8002 1234'].join('\n').slice(0, 1200); }
   function eintragSichern() {
     const t = (T().tuer || {}).erg, p = (T().post || {}).erg, k = (T().kreis || {}).erg;
     const ab = abzeichen(), { liste } = felder();

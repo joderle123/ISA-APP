@@ -69,7 +69,7 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
       versucht.push(w);
       el.querySelector('.eu-saetze [data-w="' + w + '"]').disabled = true;
       rest = Math.max(0, rest - l.sek); uhr.textContent = '⏱ ' + rest + ' s';
-      chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>' + esc(l.t) + '</p></div><div class="kt-blase"><b>Malik</b><p>' + esc(l.a) + '</p></div>'); chat.scrollTop = 9999;
+      chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>' + esc(l.t) + '</p></div><div class="kt-blase"><b>Malik</b><p>' + esc(l.a.replace(/^Malik: /, '')) + '</p></div>'); chat.scrollTop = 9999;
       R.ton(l.sieg ? 'melodie2' : 'klack');
       if (l.sieg) { sieg = true; el.querySelector('.eu-feld').classList.add('getauscht'); }
       else if (l.tipp) R.meldung('Spannend: Malik will genau dasselbe wie du.');
@@ -150,8 +150,8 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
     const passt = e[2] === 'beide' || e[2] === p.wer.toLowerCase();
     el.querySelectorAll('.eu-eule .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
     const ende = stopp <= 5
-      ? [['', p.wer + ': ' + e[1]], [p.wer === 'Finn' ? 'Lina' : 'Finn', p.wer === 'Finn' ? '„Die Fotos. Die hab ich selbst gemacht.“' : '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
-      : [['', p.wer + ': ' + e[1]], ['', 'Das hilft noch ein bisschen. Aber drei Wochen Wut gehen nicht mit einem Satz weg.'], ['Abgabe', 'Linas Teil fehlt trotzdem. Beide reden danach.']];
+      ? [[p.wer, e[1]], [p.wer === 'Finn' ? 'Lina' : 'Finn', p.wer === 'Finn' ? '„Die Fotos. Die hab ich selbst gemacht.“' : '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
+      : [[p.wer, e[1]], ['', 'Das hilft noch ein bisschen. Aber drei Wochen Wut gehen nicht mit einem Satz weg.'], ['Abgabe', 'Linas Teil fehlt trotzdem. Beide reden danach.']];
     el.querySelector('.tk-rueck').innerHTML = (passt ? '' : '<div class="kr-hinweis">Der Satz passt besser zu ' + (e[2] === 'finn' ? 'Finn' : 'Lina') + ' – aber jeder Eulen-Satz hilft.</div>') + '<div class="eu-neu"><b>🎬 Neues Ende</b>' + ende.map(([k, t]) => '<p>' + (k ? '<small>' + esc(k) + '</small> ' : '') + esc(t) + '</p>').join('') + '</div>' +
       R.fakt('Der Konfliktforscher Friedrich Glasl beschreibt neun Stufen, wie ein Streit eskaliert. Auf den ersten Stufen können die Beteiligten ihn noch selbst lösen. Weiter oben braucht es meistens Hilfe von außen.', 'Glasl, 1980, Konfliktmanagement');
     R.ton(stopp <= 5 ? 'melodie2' : 'klick');

@@ -40,8 +40,8 @@ export function scrollSpiel({ R, stand, sichern, fertig }) {
   async function abend() {
     R.hilfe('Du bist Sami. Es ist 23:10. Du willst um 23:20 aufhören. Tipp „Handy weg“, wenn du aufhören willst. Schau genau, was die App macht.');
     await R.einmal('feed', { emoji: '📱', titel: 'Samis Abend', punkte: ['Du bist Sami. 23:10 Uhr. „Nur kurz nachschauen.“', 'Dein Ziel: Um 23:20 legst du das Handy weg. Jeder Clip kostet etwa 5 Minuten.', 'Tipp „Handy weg“, sobald du aufhören willst.', 'Achte darauf, was die App macht, damit du bleibst.'] });
-    const el = R.seite('<span class="kr-kicker">Teil 1 · Samis Abend</span><div class="scr-handy"><div class="scr-kopf"><span class="scr-uhr">23:10</span><span class="scr-serie">🔥 41</span></div><div class="scr-clip"></div><div class="scr-ping" hidden></div><div class="scr-auto"><i></i><small>Nächster Clip in 3 …</small></div></div>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weg">📵 Handy weg</button></div><div class="scr-frage"></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Du willst um 23:20 aufhören. Tipp „Handy weg“, wenn du aufhören willst.' });
+    const el = R.seite('<span class="kr-kicker">Teil 1 · Samis Abend</span><div class="scr-handy"><div class="scr-kopf"><span class="scr-uhr">23:10</span><span class="scr-serie">🔥 41</span></div><div class="scr-clip"></div><div class="scr-ping" hidden></div><div class="scr-auto"><i></i><small>Nächster Clip in 3 …</small></div><div class="scr-frage"></div></div>' +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weg">📵 Handy weg</button></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Du willst um 23:20 aufhören. Tipp „Handy weg“, wenn du aufhören willst.' });
     let min = 0, nr = 0, weg = false, gesehen = new Set(['auto', 'endlos']), versuche = 0;
     const clip = el.querySelector('.scr-clip'), auto = el.querySelector('.scr-auto i'), ping = el.querySelector('.scr-ping');
     const zeigen = () => { const [sy, t] = CLIPS[nr % CLIPS.length]; clip.innerHTML = '<span>' + sy + '</span><b>' + esc(t) + '</b><small>❤ ' + (1200 + nr * 377) + ' · 💬 ' + (80 + nr * 13) + '</small>'; clip.classList.remove('neu'); void clip.offsetWidth; clip.classList.add('neu'); el.querySelector('.scr-uhr').textContent = uhr(min); };
@@ -59,9 +59,11 @@ export function scrollSpiel({ R, stand, sichern, fertig }) {
         gesehen.add(f[0]);
         el.querySelector('.scr-frage').innerHTML = '<div class="scr-falle"><p>' + esc(f[1]) + '</p><div class="kr-knoepfe"><button type="button" class="kr-btn" data-w="bleiben">Na gut, noch einer</button><button type="button" class="kr-btn haupt" data-w="wirklich">Nein. Handy weg.</button></div></div>';
         R.ton('pling');
-        R.aufgabe('Die App will dich halten. Was machst du?');
+        R.aufgabe('Die App will dich halten. Tipp im Handy, was du machst.');
+        el.querySelector('[data-w="weg"]').disabled = true;
         const a = (await R.warte(el, '.scr-falle [data-w]')).w;
         el.querySelector('.scr-frage').innerHTML = '';
+        el.querySelector('[data-w="weg"]').disabled = false;
         R.aufgabe('Du willst um 23:20 aufhören. Tipp „Handy weg“, wenn du aufhören willst.');
         if (a === 'wirklich') { weg = true; break; }
       }

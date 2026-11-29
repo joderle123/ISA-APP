@@ -66,7 +66,7 @@ export function nachtSpiel({ R, stand, sichern, fertig }) {
       reg.addEventListener('input', () => { wert.textContent = zeit(+reg.value); R.ton('klick'); });
       await R.warte(el, '[data-w="los"]');
       reg.disabled = true; werte[q.id] = +reg.value;
-      el.querySelector('.na-npc').innerHTML = NPC.map((n, i) => '<span style="left:' + (q.npc[i] / 300 * 100) + '%">' + n[0] + '</span>').join('') + '<span class="du" style="left:' + (+reg.value / 300 * 100) + '%">du</span>';
+      el.querySelector('.na-npc').innerHTML = (() => { const g = {}; NPC.forEach((n, i) => { (g[q.npc[i]] = g[q.npc[i]] || []).push(n); }); return Object.keys(g).map(Number).sort((x, y) => x - y).map((m, j) => '<span style="left:' + (m / 300 * 100) + '%;--r:' + (j % 2) + '">' + g[m].join(' · ') + '</span>').join(''); })() + '<span class="du" style="left:' + (+reg.value / 300 * 100) + '%">du</span>';
       let txt = '';
       if (q.id === 'schaetz') txt = 'Viele 13-Jährige schlafen an Schultagen erst <b>nach 22:30 Uhr</b> ein.';
       if (q.id === 'wochenende') txt = 'Am Wochenende werden die meisten <b>noch später</b> müde. Das ist die innere Uhr.';

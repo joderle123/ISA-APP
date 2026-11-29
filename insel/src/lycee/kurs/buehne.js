@@ -35,7 +35,7 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
   stand.t0 = stand.t0 || Date.now();
   const T = () => stand.teile || {};
   const weiter = async (el, t, aufgabe) => { el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + t + '</button>'; R.aufgabe(aufgabe || 'Lies das. Dann tipp „' + t.replace(/[➜]/g, '').trim() + '“.'); el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); await R.warte(el, '[data-w="ok"]'); };
-  const klammern = (n) => '<div class="bn-lea"><div class="bn-leakarte">LEA</div><div class="bn-klammern">' + Array.from({ length: Math.max(0, n) }, (_, i) => '<span style="--i:' + i + '">📎</span>').join('') + '</div><b class="bn-zahl">' + n + ' schauen zu</b></div>';
+  const klammern = (n) => '<div class="bn-lea"><div class="bn-leakarte">LEA</div><div class="bn-klammern">' + Array.from({ length: Math.max(0, n) }, (_, i) => '<span style="--i:' + i + '">📎</span>').join('') + '</div><b class="bn-zahl">Bühne: ' + n + '</b></div>';
 
   // ---------- Teil 1: Noahs Klick ----------
   async function klick() {
@@ -98,8 +98,8 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 3: Der Klassenchat in Zeitlupe ----------
   async function zeitlupe() {
-    R.hilfe('Fünf Momente von Freitag bis Mittwoch. Tipp jedes Mal, was du machst. Die Büroklammern sind Leas Publikum: 😂 und Weiterleiten legen eine dazu, jede Hilfe nimmt eine weg.');
-    await R.einmal('klammern', { emoji: '📎', titel: 'Der Klassenchat in Zeitlupe', punkte: ['Bei Lea liegen Büroklammern. Jede Büroklammer ist eine Person, die zuschaut.', 'Am Anfang sind es 10.', 'Fünf Momente. Du wählst, was du machst. Tom, Malik, Chloé und Ben wählen auch.', '😂 und Weiterleiten: +1. Jede Hilfe: −1. Nichts tun: bleibt gleich.', 'Es gibt keine Heldenkarte. Die kleinste Hilfe nimmt auch eine Büroklammer weg.'] });
+    R.hilfe('Fünf Momente von Freitag bis Mittwoch. Tipp jedes Mal, was du machst. Die Büroklammern zeigen, wie groß die Bühne gegen Lea ist: 😂 und Weiterleiten legen eine dazu, jede Hilfe nimmt eine weg.');
+    await R.einmal('klammern', { emoji: '📎', titel: 'Der Klassenchat in Zeitlupe', punkte: ['Bei Lea liegen Büroklammern. Sie zeigen, wie groß die Bühne gegen Lea ist.', 'Am Anfang sind es 10.', 'Fünf Momente. Du wählst, was du machst. Tom, Malik, Chloé und Ben wählen auch.', '😂 und Weiterleiten: +1. Jede Hilfe: −1. Nichts tun: bleibt gleich.', 'Es gibt keine Heldenkarte. Die kleinste Hilfe nimmt auch eine Büroklammer weg.'] });
     let n = 10; const meine = [];
     for (let i = 0; i < ZEIT.length; i++) {
       const z = ZEIT[i];

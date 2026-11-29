@@ -1480,3 +1480,19 @@
 .kr .gr-spur{position:absolute;left:0;right:0;top:30px;bottom:64px}
 .kr .gr-spur .gr-person{transform:translate(-50%,0);margin-bottom:0;line-height:1}
 .kr .gr-spur .gr-skala span{transform:translateY(50%)}
+:where(.kr) input[type="range"]{accent-color:var(--a1)}
+.kr .scr-handy .scr-frage:not(:empty){position:absolute;left:8px;right:8px;bottom:44px;z-index:3}
+.kr .scr-handy .scr-falle{margin:0;max-width:none;font-size:15px}
+.kr .scr-handy .scr-falle .kr-knoepfe{flex-direction:column;gap:6px;margin:0}
+.kr .scr-handy .scr-falle .kr-btn{width:100%;min-height:0;padding:10px 12px;font-size:15px}
+.kr .scr-vgl small{min-height:2.6em}
+.kr .kr-chip.richtig:disabled,.kr .kr-chip.falsch:disabled{color:var(--text)}
+/* Die Spiel-Regel .falsch (stil.css, heller Grund mit !important) passt nicht zum dunklen Kurs-Fenster. */
+.kr .falsch{background:linear-gradient(160deg,color-mix(in srgb,var(--schlecht) 22%,transparent),rgba(255,255,255,.03))!important;border-color:var(--schlecht)!important}
+.kr .qz-a.falsch{background:var(--q)!important}
+.kr b.falsch,.kr span.falsch{background:none!important}
+.kr .na-linie{padding-bottom:96px}
+.kr .na-npc{bottom:10px;height:80px}
+.kr .na-npc span{width:auto;height:22px;padding:0 9px;border-radius:99px;top:calc(var(--r,0) * 26px);white-space:nowrap}
+.kr .na-npc span.du{width:auto;height:26px;padding:0 10px;top:52px;z-index:2}
+.kr .en-ring small{white-space:nowrap}
