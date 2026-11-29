@@ -228,38 +228,45 @@ const KAP = {
       : m.k6VLucaBeleidigt ? 'Du hast geschrieben – mit Giftwörtern („Typisch Luca …“). Danach wollten alle das Video sehen.'
       : m.k6VOeffentlichMila ? 'Du hast vor allen geschrieben: „@Mila alles okay?“' : (m.k6VChiara || m.k6VApp || m.k6VNoahGefragt) ? 'Du hast es gemeldet.'
       : m.k6VGefragt ? 'Du hast Mila privat gefragt, was sie braucht.' : m.k6VBeleg ? 'Du hast einen Screenshot für Herrn Kuedes gemacht.'
-      : m.k6VLucaDm ? 'Du hast Luca privat geschrieben: „Lösch das.“' : 'Du hast nichts gemacht.' + (m.k6VAngesehen ? ' Angesehen hast du es.' : ''))
+      : m.k6VLucaDm ? 'Du hast Luca privat geschrieben: „Lösch das.“' : m.k6VWeg ? 'Du hast das Handy weggelegt.' : 'Du hast nichts gemacht.' + (m.k6VAngesehen ? ' Angesehen hast du es.' : ''))
       + (m.k6VOkayMila ? ' Auf Milas „bitte nicht“: „Okay. Lösch ich.“' : '');
     return [
-      K(1, eins(m, [['k6Datei', 'Montag: Du hast Dario gedrängt. Er hat dir die Datei geschickt – und dich nicht mehr angeschaut.'], ['k6DarioGeschuetzt', 'Montag: Du hast Dario nicht gedrängt. Am Freitag schrieb er dir: „kommt nicht in die ecke.“']])),
-      m.k6JoGeprueft ? '📷 Jos Sprachnachricht selbst geprüft: eine Idee, kein „Ich war’s“.' : null,
-      eins(m, [['k6JoVerstanden', 'Jo hast du nachgefragt statt ausgefragt. Er hat alles erzählt.'], ['k6JoGehoert', 'Jo hat dir einen Teil erzählt.'], ['k6JoZu', 'Jo hat dichtgemacht.']]),
-      K(2, eins(m, [['k6DateiGepostet', 'Dienstag: Jos Sprachnachricht hast du in den Klassenchat gestellt. Ohne ihn zu fragen. Jo: „Das ist meine Stimme.“'],
-        ['k6JoMitName', 'Dienstag: Jo fragte, ob er „hinten links“ schreiben darf. Du: „Ja. Mit meinem Namen.“'], ['k6JoOhneName', 'Dienstag: Jo fragte, ob er „hinten links“ schreiben darf. Du: „Ja. Aber ohne mich.“'],
+      // Jugend K6 R4: Reihenfolge wie die Woche (Jo-Zeilen am Montag, Mauer und Büro am Freitag)
+      K(1, (() => { const d = eins(m, [['k6Datei', 'Montag: Du hast Dario gedrängt. Er hat dir die Datei geschickt – und dich nicht mehr angeschaut.'], ['k6DarioGeschuetzt', 'Montag: Du hast Dario nicht gedrängt. Am Freitag schrieb er dir: „kommt nicht in die ecke.“']]);
+        const j = (m.k6JoGeprueft ? ' 📷 Jos Sprachnachricht selbst geprüft: eine Idee, kein „Ich war’s“.' : '') + (eins(m, [['k6JoVerstanden', ' Bei Jo nachgefragt statt ausgefragt: Er hat alles erzählt.'], ['k6JoGehoert', ' Jo hat dir einen Teil erzählt.'], ['k6JoZu', ' Jo hat dichtgemacht.']]) || '');
+        return d ? d + j : null; })()),
+      K(2, (() => { const t = eins(m, [['k6DateiGepostet', 'Dienstag: Jos Sprachnachricht hast du in den Klassenchat gestellt. Ohne ihn zu fragen. Jo: „Das ist meine Stimme.“'],
+        ['k6JoMitName', 'Dienstag: Jo zeigte dir seinen Entwurf (mit „hinten links“): „Darf ich das so schicken?“ Du: „Ja. Schick.“'], ['k6JoOhneName', 'Dienstag: Jo zeigte dir seinen Entwurf: „Darf ich das so schicken?“ Du: „Ja. Ohne ‚hinten links‘.“'],
         ['k6JoFragMich', 'Dienstag: Jo schrieb über „hinten links“, ohne zu fragen. Du privat: „Frag mich vorher.“ – Jo: „sorry.“'],
         ['k6JoDanke', 'Dienstag: Jo schrieb über „hinten links“, ohne zu fragen. Du: „Danke, Jo.“'],
         ['k6JoSelbst', 'Dienstag: Du hast Jo gebeten, es selbst zu schreiben.'],
         ['k6KuedesDatei', (m.k6Datei ? 'Dienstag: Mit der Sprachnachricht bist du zu Herrn Kuedes gegangen.' : 'Dienstag: Du bist zu Herrn Kuedes gegangen.') + (m.k6DarioGesagt ? ' Du hast gesagt, dass sie von Dario ist.' : m.k6DarioGeheim ? ' Von wem sie ist, hast du nicht gesagt.' : '')],
-        ['k6NurMila', 'Dienstag: Du hast es nur Mila gesagt.'], ['k6BeweisStill', 'Dienstag: Jo schrieb über „hinten links“, ohne zu fragen. Du hast nichts getan.']])),
+        ['k6NurMila', 'Dienstag: Du hast es nur Mila gesagt.'], ['k6BeweisStill', 'Dienstag: Jo schrieb über „hinten links“, ohne zu fragen. Du hast nichts getan.']]);
+        const r = m.k6DateiGepostet ? (m.k6JoSorryStimme ? ' Danach: „Sorry, Jo.“' : m.k6DateiGeloescht ? ' Danach gelöscht – 54 hatten es schon.' : '') : '';
+        return t ? t + r : null; })()),
       K(3, (() => { const t = eins(m, [['k6Stopp', 'Mittwoch, Luca filmt Mila: Du hast Stopp gesagt.'], ['k6Linse', 'Mittwoch, Luca filmt Mila: Du hast dich vor die Linse gestellt.'], ['k6Kenan', 'Mittwoch, Luca filmt Mila: Du hast Kenan angesprochen.'],
         ['k6Rantini', 'Mittwoch, Luca filmt Mila: Du hast Mme Rantini geholt.'], ['k6Komm', 'Mittwoch, Luca filmt Mila: „Komm?“ – Hand hingehalten.'], ['k6Arm', 'Mittwoch, Luca filmt Mila: am Arm weggezogen. Ohne zu fragen.'], ['k6Weggeschaut', 'Mittwoch, Luca filmt Mila: Du hast weggeschaut.']]);
         const n = eins(m, [['k6NeinKlar', ' Mila: „War mein Nein zu leise?“ – „Dein Nein war klar.“'], ['k6NeinIgnoriert', ' Mila: „War mein Nein zu leise?“ – „Luca hat’s ignoriert.“'], ['k6NeinLeise', ' Mila: „War mein Nein zu leise?“ – „Bisschen leise vielleicht.“'], ['k6NeinStill', ' Mila: „War mein Nein zu leise?“ – du hast nichts gesagt.']]) || '';
         const k = m.k6NeinKorrigiert ? ' Freitag: „Stimmt. Es war klar.“' : '', ke = m.k6Eingegriffen ? ' Kenan danach: „Reicht.“' : '';
         return t ? t + ke + ' Das Video: ' + L + '.' + n + k : null; })()),
       K(4, (() => { const t = eins(m, [['k6MilaNein', 'Donnerstag, als Mila: „Nein. Lösch es. Jetzt.“'], ['k6MilaLassMal', 'Donnerstag, als Mila: „haha lass mal“ – am Freitag hieß es „sie fand’s selbst lustig“. Herr Kuedes: „Kein Ja.“'], ['k6MilaScreen', 'Donnerstag, als Mila: Screenshot gemacht.'], ['k6MilaStill', 'Donnerstag, als Mila: nicht geantwortet.']]);
-        const d = eins(m, [['k6DoGefragt', ' Danach, als du selbst: „Willst du’s mir zeigen?“ – sie hat es gezeigt.'], ['k6DoGeschaut', ' Danach aufs Display geschaut. Mila: „Frag halt.“'], ['k6DoAllesGut', ' Danach: „Alles gut?“ – „ok.“ Das Handy blieb weggedreht.'], ['k6DoSitzen', ' Danach einfach neben ihr gesessen.']]) || '';
+        const d = eins(m, [['k6DoGefragt', ' Danach, als du selbst: „Willst du’s mir zeigen?“ – sie hat es gezeigt.'], ['k6DoGeschaut', ' Danach aufs Display geschaut. Mila: „Frag halt.“' + (m.k6DoSorry ? ' Du: „Okay. Sorry.“' : m.k6DoSpaetGefragt ? ' Dann gefragt: „Willst du’s mir zeigen?“' : '')], ['k6DoAllesGut', ' Danach: „Alles gut?“ – „ok.“ Das Handy blieb weggedreht.'], ['k6DoSitzen', ' Danach einfach neben ihr gesessen.']]) || '';
         return t ? t + d : null; })()),
-      K(5, tat ? '📹 Freitag: Lucas Video von Mila ging herum. ' + tat + (m.k6Gesehen ? ' 👁 ' + m.k6Gesehen + (m.k6VGeteilt ? '.' : ' (mit Weiterleiten: um die 70).') : '') : null),
+      K(5, (() => {
+        if (!tat) return null;
+        const buero = eins(m, [['k6BueroGefragt', ' Im Büro: „Willst du, oder soll ich?“ – Mila hat selbst erzählt.'], ['k6BueroGewartet', ' Im Büro hast du gewartet. Mila hat selbst erzählt.'],
+          ['k6BueroErzaehlt', ' Im Büro hast du alles erzählt. Mila: „Das wollte ich selbst sagen.“'], ['k6WerBeleg', ' Im Büro: dein Screenshot. Um 12:31 war das Video weg.']]) || '';
+        const mauer = eins(m, [['k6EckeSpaetGeloescht', ' Danach auf der Mauer: Mila: „Lösch es.“ – „Okay. Lösch ich.“ Die Ecke stoppte, U14 lief weiter.'], ['k6MilaGefragtSpaet', ' Danach auf der Mauer: „Was brauchst du?“ Du bist mit Mila zu Herrn Kuedes.'],
+          ['k6MilaOkay', ' Danach auf der Mauer: „Aber frag mich vorher. Okay?“ – „Okay.“'], ['k6MilaSorry', m.k6VGeteilt ? ' Danach auf der Mauer: Mila: „Lösch es.“ – „Sorry.“ Mila: „Sorry löscht nichts.“' : ' Danach auf der Mauer: „Sorry. Ich wollte helfen.“'],
+          ['k6MilaKleingeredet', m.k6VGeteilt ? ' Danach auf der Mauer: Mila: „Lösch es.“ – „Ist doch nicht so schlimm.“ Nicht gelöscht.' : ' Danach auf der Mauer: „Ist doch nicht so schlimm.“ Mila: „Für dich nicht.“'],
+          ['k6MilaDaneben', ' Danach auf der Mauer: „Darf ich mich setzen?“ – „Ja.“']]) || '';
+        return '📹 Freitag: Lucas Video von Mila ging herum. ' + tat + (m.k6Gesehen ? ' 👁 ' + m.k6Gesehen + (m.k6VGeteilt ? '.' : ' (mit Weiterleiten: um die 70).') : '') + mauer + buero; })()),
       m.k6Video && (m.k6VKommentar || m.k6VLucaBeleidigt || m.k6VOeffentlichMila || m.k6VGeteilt) ? 'Was Mila wollte: dass es weg ist. Ohne Kommentare.' : null,
-      eins(m, [['k6WerBeleg', 'Bei Herrn Kuedes („wer, wann?“): dein Screenshot. Um 12:31 war das Video weg.'], ['k6WerTom', 'Bei Herrn Kuedes („wer, wann?“): „tom hat’s gepostet.“ Um 12:41 war es weg.'], ['k6WerLuca', 'Bei Herrn Kuedes („wer, wann?“): „Luca hat gefilmt.“ Bis tom gefunden war: 12:55.'], ['k6WerWeiss', 'Bei Herrn Kuedes („wer, wann?“): „Weiß ich nicht genau.“ Es dauerte bis 13:30.']]),
-      eins(m, [['k6EckeSpaetGeloescht', 'Danach auf der Mauer: Mila: „Lösch es.“ – „Okay. Lösch ich.“ Die Ecke stoppte, U14 lief weiter.'], ['k6MilaGefragtSpaet', 'Danach auf der Mauer: „Was brauchst du?“ Du bist mit Mila zu Herrn Kuedes.'], ['k6MilaOkay', 'Danach auf der Mauer: „Nächstes Mal: frag mich kurz. Okay?“ – „Okay.“'], ['k6MilaSorry', m.k6VGeteilt ? 'Danach auf der Mauer: Mila: „Lösch es.“ – „Sorry.“ Mila: „Sorry löscht nichts.“' : 'Danach auf der Mauer: „Sorry. Ich wollte helfen.“'],
-        ['k6MilaKleingeredet', 'Danach auf der Mauer: „Ist doch nicht so schlimm.“ Mila: „Für dich nicht.“'], ['k6MilaDaneben', 'Danach hast du dich neben Mila gesetzt. Ohne etwas zu sagen.']]),
-      K(6, (() => { const t = eins(m, [['k6SaScreen', 'Samstag, 20:14, das Video kam wieder: 📸 Screenshot, Montag zu Herrn Kuedes.'], ['k6SaLoesch', 'Samstag, 20:14, das Video kam wieder: „Lösch das. Sie wollte nicht.“'], ['k6SaAngesehen', 'Samstag, 20:14, das Video kam wieder. Du hast es angesehen.'], ['k6SaAyla', 'Samstag, 20:14, das Video kam wieder. Du hast es Ayla weitergeleitet.']]);
-        const g = m.k6SaRaus ? ' Du bist rausgegangen.' : m.k6SaDrin ? ' Du bist drin geblieben.' : '';
-        const p = eins(m, [['k6SaAddKlar', ' 20:31, tom: „soll ich dich in die ecke adden?“ – „Nein. Frag nicht nochmal.“'], ['k6SaAddNein', ' 20:31, tom: „soll ich dich in die ecke adden?“ – „Nein.“'],
-          ['k6SaAddHaha', ' 20:31, tom: „soll ich dich in die ecke adden?“ – „haha lass mal“. Er hat dich hinzugefügt.' + g], ['k6SaAddStill', ' 20:31, tom: „soll ich dich in die ecke adden?“ – keine Antwort. Er hat dich hinzugefügt.' + g],
-          ['k6PlanHandy', ' Dein Stopp diese Woche: „Wenn wer mein Handy nimmt.“'], ['k6PlanName', ' Dein Stopp diese Woche: „Bei einem Spitznamen.“'], ['k6PlanDraengeln', ' Dein Stopp diese Woche: „Wenn wer drängelt.“'], ['k6PlanOnline', ' Dein Stopp diese Woche: „Online.“']]) || '';
-        return t ? t + p : null; })()),
+      K(6, (() => {
+        const sa = 'Samstag, 20:31, Luca: „neue gruppe. soll ich dich adden?“ – ';
+        const danach = (m.k6SaScreen ? ' 📸 Screenshot, raus.' : m.k6SaRaus ? ' Du bist raus.' : m.k6SaAngesehen ? ' Du hast das Video angesehen.' : m.k6SaDrin ? ' Du bist drin geblieben.' : '') + (m.k6SaKlarSpaet ? ' Dann: „Nein. Frag nicht nochmal.“' : '');
+        return eins(m, [['k6SaAddKlar', sa + '„Nein. Frag nicht nochmal.“ Dein Handy blieb still.'], ['k6SaAddNein', sa + '„Nein.“ Dein Handy blieb still.'],
+          ['k6SaAddHaha', sa + '„haha lass mal“. Er hat dich trotzdem hinzugefügt – oben: das Video.' + danach], ['k6SaAddStill', sa + 'keine Antwort. Er hat dich trotzdem hinzugefügt – oben: das Video.' + danach]]); })()),
     ];
   },
   7: (m) => [
@@ -356,10 +363,12 @@ export const SKILLKURZ = {
     m.k6Weggeschaut ? '✋ Mi: weggeschaut' : m.k6Stopp ? '✋ Mi: Stopp gesagt' : m.k6Komm ? '✋ Mi: „Komm?“' : m.k6Rantini ? '✋ Mi: Hilfe geholt' : m.k6Arm ? '✋ Mi: am Arm gezogen' : m.k6Linse ? '✋ Mi: vor die Linse' : null,
     m.k6MilaLassMal ? '🪜 Do: „haha lass mal“' : m.k6MilaNein ? '🪜 Do: klar Nein' : m.k6MilaScreen ? '🪜 Do: Screenshot' : m.k6MilaStill ? '🪜 Do: still' : null,
     m.k6VGefragt ? '🙋 Mila gefragt: sofort' : m.k6MilaGefragtSpaet ? '🙋 Mila gefragt: spät' : '🙋 Mila nicht gefragt',
+    m.k6BueroGefragt || m.k6BueroGewartet ? '🤝 Büro: Mila erzählt selbst' : m.k6BueroErzaehlt ? '🤝 Büro: für Mila erzählt' : null,
     m.k6Gesehen != null ? '👁 ' + m.k6Gesehen : null,
     m.k6VOkayMila || m.k6MilaOkay || m.k6EckeSpaetGeloescht ? '👌 „Okay“ auf Milas Nein' : m.k6VMilaNein ? '👌 kein Okay auf „bitte nicht“' : null,
-    m.k6SaAddKlar ? '🪜 Sa: Nein, klar' : m.k6SaAddNein ? '🪜 Sa: Nein' : m.k6SaAddHaha ? '🪜 Sa: „haha“ → drin' + (m.k6SaRaus ? ', raus' : '') : m.k6SaAddStill ? '🪜 Sa: still → drin' + (m.k6SaRaus ? ', raus' : '') : m.k6PlanHandy ? '📝 Stopp: Handy' : m.k6PlanName ? '📝 Stopp: Spitzname' : m.k6PlanDraengeln ? '📝 Stopp: drängeln' : m.k6PlanOnline ? '📝 Stopp: online' : m.k6StoppFoto ? '🛑 Stopp-Satz: Fotos' : m.k6StoppUmarmen ? '🛑 Stopp-Satz: Umarmen' : m.k6StoppAllen ? '🛑 Stopp-Satz: nicht vor allen' : null,
-    m.k6SaScreen ? '📸 Sa: Screenshot → Kuedes' : m.k6SaLoesch ? '🗣 Sa: „Lösch das.“' : m.k6SaAngesehen ? '👁 Sa: angesehen' : m.k6SaAyla ? '↗️ Sa: weitergeleitet' : null,
+    m.k6SaAddKlar ? '🪜 Sa: Nein, klar' : m.k6SaAddNein ? '🪜 Sa: Nein' : (m.k6SaAddHaha || m.k6SaAddStill) ? '🪜 Sa: ' + (m.k6SaAddHaha ? '„haha“' : 'still') + ' → drin' + (m.k6SaKlarSpaet ? ', dann klar Nein' : m.k6SaRaus ? ', raus' : '') : null,
+    m.k6SaScreen ? '📸 Sa: Screenshot' : m.k6SaAngesehen ? '👁 Sa: angesehen' : null,
+    m.k6StoppFoto ? '🛑 Stopp-Satz: Fotos' : m.k6StoppUmarmen ? '🛑 Stopp-Satz: Umarmen' : m.k6StoppAllen ? '🛑 Stopp-Satz: nicht vor allen' : null,
   ],
 };
 
@@ -371,7 +380,7 @@ export const GESPRAECH_ZUSATZ = {
   5: (m) => (m.k5ZielDu || m.k5Rausgeflogen === 'du' ? '(Lieber einzeln:) Die Umfrage im Spiel ging über dich. Wie war das?' : m.k5ChatAbgewartet || m.k5ChatStumm ? 'Was hätte gefehlt, damit du etwas tust?' : m.k5ChatGepostet ? 'Du hattest den Beweis. Wohin gehört er – Chat oder Erwachsene?'
     : m.k5ChatVerteidigt || m.k5ChatNein ? 'Wer hätte mitgemacht – und woher hättest du’s gewusst?' : m.k5LouKlar || m.k5BenGeruecht ? 'Ein Wort privat – und es zählt im Chat. Wie schnell geht das?' : m.k5LouZeitUm ? 'Lou hat nicht gewartet. Wie schnell muss man antworten?' : m.k5LouStill ? 'Lou hat dein Schweigen als „Ja“ gelesen. Ist Schweigen ein Ja?' : ''),
   4: (m) => (m.k4Explodiert ? '(Lieber einzeln:) Was bremst dich nächstes Mal früher?' : m.k4Niemand || (m.k4Plan && !m.k4Plan.zu) ? '(Lieber einzeln:) Wer aus der Schule kommt auf Zeile drei?' : m.k4ZaehlenRot || m.k4ParkenRot ? 'Was geht bei dir, wenn der Kopf zu ist?' : ''),
-  6: (m) => (m.k6NeinLeise && !m.k6NeinKorrigiert ? '(Lieber einzeln:) Kann ein Nein zu leise sein?' : m.k6SaAddHaha || m.k6SaAddStill ? '(Lieber einzeln:) tom hat dich einfach hinzugefügt. Wie sagt man Nein – ohne „haha“?' : m.k6VGeteilt ? '(Lieber einzeln:) „Luca ist fies!“ – und trotzdem um die 70. Wie kommt das?' : m.k6Weggeschaut ? 'Am Mittwoch hat keiner gestoppt. Was hätte dir geholfen?' : m.k6SaAngesehen ? 'Samstag kam es wieder. Was macht weiterleiten, was ein Screenshot?' : ''),
+  6: (m) => (m.k6VGeteilt ? '(Lieber einzeln:) „Luca ist fies!“ – und trotzdem um die 70. Wie kommt das?' : m.k6NeinLeise && !m.k6NeinKorrigiert ? '(Lieber einzeln:) Kann ein Nein zu leise sein?' : m.k6SaAddHaha || m.k6SaAddStill ? '(Lieber einzeln:) Luca hat dich trotz „haha“ hinzugefügt. War das okay von ihm? Was schreibst du nächstes Mal?' : m.k6BueroErzaehlt ? '(Lieber einzeln:) Du hast für Mila erzählt. Wann hilft das – und wann nimmt es ihr etwas weg?' : m.k6Weggeschaut ? 'Am Mittwoch hat keiner gestoppt. Was hätte dir geholfen?' : m.k6SaAngesehen ? 'Samstag kam es wieder. Was macht weiterleiten, was ein Screenshot?' : ''),
   2: (m) => (m.k2BusNichts ? '(Lieber einzeln:) Dein Satz stand in der Story. Wem würdest du das zeigen?' : m.k2DarioSahBeweis ? '(Lieber einzeln:) Dario hat bei dir einen Beweis gesehen. Stimmt er?' : m.listeGelacht ? 'Was hat dir das Mitlachen gegeben – und was eine Stunde später?' : m.gegenlisteGepostet ? 'Noah: „Jetzt bin ich auf zwei Listen.“ War die nette Liste nett?' : ''),
 };
 
@@ -382,7 +391,7 @@ export const GESPRAECH = {
   3: 'Yusuf schreit: „Was glotzt ihr alle so?!“ Was war drunter – und woran hätte man es sehen können? Auf drei zeigt jede Person, wo sie Wut zuerst merkt (Faust = sag ich nicht). Still auf einen Zettel: Mein lauter Satz … – drunter war …',
   4: 'Auf drei zeigen alle gleichzeitig Finger: Wie hoch warst du beim Foto? (Mila: sieben.) Passt die Farbe im Rückblick dazu? Nur Daumen. Dann sammeln: Was hilft im Test, ohne dass es einer merkt? Still auf einen Zettel: Bei Rot hilft mir … – mein Zettel liegt …',
   5: 'Ben schreibt privat: „War er’s?“ Du weißt es nicht. Zu zweit: A fragt wie Ben, B antwortet ohne Gerücht („Weiß ich nicht.“ · „Woher weißt du das?“). Tauschen. Dann Chiara: „Wenn ich nichts mache, bin ich die Nächste.“ Stimmt das? Still für dich: Wo denkst du „alle“ – und was machst du dann? Wenn es echt fies ist: Screenshot, Lehrperson oder SePAS.',
-  6: 'Donnerstag, 7:50 – alle waren Mila. Luca: „soll ich’s posten?“ Auf drei zeigen alle Finger: Was ist am leichtesten zu schreiben? 1 „haha lass mal“ · 2 „Nein. Lösch es. Jetzt.“ · 3 Screenshot · 4 nichts. Warum ist 1 so leicht? Was hat tom am Freitag daraus gemacht? Am Samstag hat tom dich selbst gefragt. Still auf einen Zettel: Mein Nein, wenn es klar sein soll: ___.',
+  6: 'Donnerstag, 7:50 – alle waren Mila. Luca: „soll ich’s posten?“ Auf drei zeigen alle Finger: 1 „haha lass mal“ · 2 „Nein. Lösch es. Jetzt.“ · 3 Screenshot · 4 nichts. Warum ist 1 so leicht? Was macht einer wie Luca aus „haha“? Wer hätte nachfragen müssen – Mila oder Luca? Zu zweit auf Zetteln: A schreibt ein Nein, B antwortet nur „Okay.“ Tauschen. Still: Mein Nein, wenn es klar sein soll: ___. (Für die Leitung: Wer „haha“ oder nichts schreibt, ist nicht schuld.)',
   7: 'Was hat es gekostet, sich zu Noah zu setzen? Was hat es gekostet, sitzen zu bleiben?',
   8: 'Woran hast du den Fake erkannt? Was hat Teilen „zum Prüfen“ trotzdem gemacht?',
   9: 'Welches Geheimnis darf man brechen? Woran merkst du es?',

@@ -125,7 +125,7 @@ export function mechanikenK6(ui, { ersetze = (t) => t, ton = () => {} } = {}) {
         { t: 'Ecke 🔥: „Luca ist fies!“', tu: () => {
           flags.geteilt = true; const e = G[1]; zeig({ system: 'Du hast das Video weitergeleitet: ' + e.t });
           if (!e.da) { e.da = true; e.v = 0; } e.aktiv = true; e.v = Math.min(e.n, e.v + 6); wegNeu(); ton('pling');
-          plan({ nach: 2.8, privat: 'Mila', text: '{name}?? bitte nicht.', setzt: 'milaNein' }, t);
+          plan(def.milaNah ? { nach: 1.6, system: 'Mila, neben dir, laut: „Ey. Nicht.“', setzt: 'milaNein' } : { nach: 2.8, privat: 'Mila', text: '{name}?? bitte nicht.', setzt: 'milaNein' }, t);
         } },
         { t: 'An Mila: „Hast du das gesehen?“', tu: () => {
           flags.anMila = true; zeig({ system: 'An Mila geschickt.' });
@@ -164,6 +164,10 @@ export function mechanikenK6(ui, { ersetze = (t) => t, ton = () => {} } = {}) {
         if (flags.geteilt && G[1].aktiv) { G[1].aktiv = false; wegNeu(); zeig({ system: 'Deine Weiterleitung in „' + G[1].t + '“ ist gelöscht.' }); }
         else zeig({ system: 'Gelöscht.' });
         plan({ nach: 2, privat: 'Mila', text: 'danke.' }, t);
+      } },
+      { id: 'okFrage', sy: '💬', t: 'Mila: „Wie meinst du ‚ok‘?“', wenn: 'milaOk', wennNicht: 'gefragt', tu: () => {
+        flags.gefragt = true; zeig({ privat: 'Mila', ich: true, text: 'wie meinst du ok?' });
+        plan({ nach: 2, privat: 'Mila', text: 'nicht ok. es ist das video.' }, t); plan({ nach: 3.8, privat: 'Mila', text: 'kommst du mit zu kuedes?', setzt: 'milaWill' }, t);
       } },
       { id: 'mitMila', sy: '🚶', t: 'Mit Mila zu Herrn Kuedes', wenn: 'milaWill', ende: true, tu: () => {
         flags.mitMila = true; zeig({ system: 'Du steckst das Handy ein. Mila steht schon auf.' }); quelleStopp();

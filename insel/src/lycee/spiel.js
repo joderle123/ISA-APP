@@ -663,7 +663,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // Nebenmeldungen nie mitten in eine Story-Szene (Jugend-Panel K6 R2: „Wette am Spielplatz ⚡“ mitten in Milas Nein) – warten, bis frei
   function leiseWennFrei(html, n = 0) {
-    let besetzt = false; try { besetzt = imGespraech || !!ui.ebeneArt(); } catch (e) { besetzt = false; }
+    let besetzt = false; try { besetzt = imGespraech || !!ui.ebeneArt() || !!(S && SCHRITTE[S.schritt] && SCHRITTE[S.schritt].ruhig && !S.fertig); } catch (e) { besetzt = false; }
     if (besetzt && n < 150) { setTimeout(() => leiseWennFrei(html, n + 1), 2000); return; }
     ui.toastLeise(html);
   }
@@ -2510,10 +2510,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     orte: 'Such dir einen Ort aus. Nur einen. Was an den anderen Orten passiert, verpasst du.',
     verdacht: 'An der Wand hängen die Spuren, die du gefunden hast. Wähl, wem du es zutraust – oder sag: Noch zu früh. Ein Verdacht ist kein Beweis.',
     spuren: 'Eine Karte nach der anderen. Frag dich: Zeigt das wirklich etwas? Oder fühlt es sich nur so an? 📌 heißt: das zählt. 🗑️ heißt: das beweist nichts. Am Ende ziehst du einen Schluss – nur einen, für den du Spuren hast.',
-    mut: 'Alle Wege sind sofort da. Der Balken ist die Aufnahme: Je länger keiner was tut, desto länger wird das Video. Auch Wegschauen ist eine Wahl.',
+    mut: 'Alle Wege sind sofort da. Du kannst jederzeit tippen.',
     druck: 'Mehrere reden auf dich ein. Oben siehst du zwei Balken: den Druck der Gruppe und dein Ich. Wähl deine Antwort, bevor die Zeit um ist. Einmal darfst du den Anker ⚓ werfen: dann hält die Zeit an.',
     atem: 'Halte den Knopf (oder die Leertaste) gedrückt: einatmen, zwei, drei Sekunden. Loslassen: lange ausatmen, länger als das Einatmen. Dann wieder halten. Nur ruhige Atemzüge zählen.',
-    nachhaken: 'Du stellst Fragen. Fragen mit „Wie“, „Was“ oder „Warum“ öffnen ein Gespräch. Fragen mit Ja oder Nein machen es oft zu. Der Balken zeigt, wie viel die Person erzählt.',
+    nachhaken: 'Du stellst Fragen. Fragen mit „Wie“ oder „Was“ öffnen ein Gespräch. „Warum machst du …?“ klingt schnell nach Vorwurf. Fragen mit Ja oder Nein machen es oft zu. Der Balken zeigt, wie viel die Person erzählt.',
     antippen: 'Ein Gedanke ist laut. Tipp ihn an. Dann siehst du, was wirklich dahintersteckt.',
     weiche: 'Wähl den Gedanken, der zuerst kommt. Der Zug fährt los: Gedanke, Gefühl, Körper, was du tust. Danach kannst du zurückspulen und einen anderen Gedanken ausprobieren.',
     satz: 'Bau einen Satz aus den Teilen. Tipp in jeder Reihe einen Teil an. Die Haken zeigen, was ein guter Satz braucht. Ändern geht immer.',
@@ -4046,7 +4046,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let laufZeit = 0, spielerBlickV = null, hsPartner = null;
   // Steuerung lernen beim Tun (AAA: Hinweise genau dann, wenn sie passen – jeder nur einmal, dann gemerkt)
   let freiZeit = 0, stillZeit = 0, zielSchrittAlt = -1, zielZeit = 0, spielZeit = 0, pauseErinnert = false;
-  const tipp = (id, html) => { if (!S || !S.merke || S.merke['tipp_' + id]) return; S.merke['tipp_' + id] = true; ui.toast('<b>💡 Tipp</b><span>' + html + '</span>'); };
+  const tipp = (id, html) => { if (!S || !S.merke || S.merke['tipp_' + id]) return; if (SCHRITTE[S.schritt] && SCHRITTE[S.schritt].ruhig && !S.fertig) return; S.merke['tipp_' + id] = true; ui.toast('<b>💡 Tipp</b><span>' + html + '</span>'); };
   function tippTick(dt) {
     if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei) return;   // keine Tipps in Minispielen
     freiZeit += dt;

@@ -27,16 +27,16 @@ export const SCHRITTE_N6 = [
     start: { teleport: 'eingangHof' },
     leute: { jo: [29, 14.5, Math.PI] },
     fertig: { reden: 'jo', gespraech: 'n6_jo' } },
-  { id: 'k6_beweis', kap: 6, tag: 'Dienstag', uhr: 12.17, titel: 'Darf ich?', ziel: 'Kantine. Mila tippt auf ihrem Handy. Jo hat sein Tablett in der Hand.', marker: 'mila',
+  { id: 'k6_beweis', kap: 6, tag: 'Dienstag', uhr: 12.17, titel: 'Darf ich?', ziel: 'Kantine. Jo sitzt am Tisch. Sein Handy liegt vor ihm.', marker: 'jo',
     start: { teleport: 'kantineTuer' },
     leute: { mila: [10.75, -10.1, Math.PI / 2, 'sitzt'], noah: [10.75, -11.1, Math.PI / 2, 'sitzt'], jo: [16.65, -10.1, Math.PI / 2, 'sitzt'], ben: [16.65, -11.1, Math.PI / 2, 'sitzt'], kremer: [26.8, -9, -Math.PI / 2] },
-    fertig: { reden: 'mila', gespraech: 'n6_beweis' } },
-  { id: 'k6_hof', kap: 6, tag: 'Mittwoch', uhr: 13.33, titel: 'Nein', ziel: 'Hof. Luca hält sein Handy hoch. Mila steht vor ihm.', marker: 'mila',
+    fertig: { reden: 'jo', gespraech: 'n6_beweis' } },
+  { id: 'k6_hof', kap: 6, tag: 'Mittwoch', uhr: 13.33, ruhig: true, titel: 'Nein', ziel: 'Hof. Luca hält sein Handy hoch. Mila steht vor ihm.', marker: 'mila',
     start: { teleport: 'eingangHof' },
     leute: { mila: [1.2, 18.2, -0.9], luca: [3.2, 19.6, 2.3, 'handy'], kenan: [4.4, 17.0, -1.7] },
     fertig: { reden: 'mila', gespraech: 'n6_luca' } },
   // Donnerstag 7:50 (Jugend-Panel K6 R1: statt Mme Tidderichs Rede): 20 Sekunden durch Milas Augen. Luca hat noch das Video.
-  { id: 'k6_rede', kap: 6, tag: 'Donnerstag', uhr: 7.83, titel: 'Milas Handy', ziel: 'Haltestelle. Mila wartet auf den Bus.', marker: null,
+  { id: 'k6_rede', kap: 6, tag: 'Donnerstag', uhr: 7.83, ruhig: true, titel: 'Milas Handy', ziel: 'Haltestelle. Mila wartet auf den Bus.', marker: null,
     start: { teleport: 'busAnkunft', gespraech: 'n6_rede' },
     leute: { mila: [-20.8, 41.85, 0, 'sitzt'], fahrer: [-11.2, 44.6, -Math.PI / 2] },
     fertig: { nachStart: true } },
@@ -44,7 +44,7 @@ export const SCHRITTE_N6 = [
     start: { teleport: 'eingangHof' },
     leute: { kaya: [-14.50, -65.40, 0.00], ...AULA },
     fertig: { reden: 'kaya', gespraech: 'n6_ende' } },
-  { id: 'k6_abstimmung', kap: 6, tag: 'Freitag', uhr: 12.0, titel: 'Das Video', ziel: 'Mittagspause. Noah sitzt auf der Bank am Hof.', marker: 'noah',
+  { id: 'k6_abstimmung', kap: 6, tag: 'Freitag', uhr: 12.0, ruhig: true, titel: 'Das Video', ziel: 'Mittagspause. Noah sitzt auf der Bank am Hof.', marker: 'noah',
     start: { teleport: 'eingangHof' },
     leute: { noah: [-20, 11.6, Math.PI, 'sitzt'], mila: [-16.4, 13.2, -2.3, 'handy'] },
     fertig: { reden: 'noah', gespraech: 'n6_abstimmung' } },
@@ -91,7 +91,7 @@ const JO_FRAGEN = {
       { t: 'Egal jetzt.', art: 'zu', offen: 0, antwort: 'Okay.' },
     ] },
   ],
-  stufen: ['Jo macht dicht.', 'Jo sagt ein bisschen.', 'Jo erzählt.', 'Jo erzählt.', 'Jo erzählt alles.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.'],
+  stufen: ['Jo macht dicht.', 'Jo sagt ein bisschen.', 'Jo erzählt.', 'Jo erzählt.', 'Jo erzählt mehr.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.', 'Jo erzählt alles. Und er hört dir zu.'],
 };
 
 // ---------- Dienstag: Jo fragt, ob er deinen Namen sagen darf (Jugend-Panel K6 R2: statt Fakten-Chat – Einverständnis von der anderen Seite) ----------
@@ -121,7 +121,7 @@ const helferVon = (m) => [
   (m.wahlYusuf || m.k3YusufGeschickt || m.k3Uhr || m.k5YusufSorry) ? { id: 'yusuf', wer: 'Yusuf', text: '+1. weg damit.' } : null,
 ].filter(Boolean);
 const VIDEO = (m) => ({
-  gruppe: '7P2 🏫', mitglieder: 21, dauer: 30, regel: !!m.k6RegelVideo, duDrin: !!m.k6Linse,
+  gruppe: '7P2 🏫', mitglieder: 21, dauer: 30, regel: !!m.k6RegelVideo, duDrin: !!m.k6Linse, milaNah: !!m.k6DoSitzen,
   post: { wer: 'tom_7p2', laenge: laenge6(m),
     bild: m.k6Linse ? 'Erst Mila. Dann nur noch du.' : 'Mila. Die Hand vor dem Gesicht.', text: m.k6Linse ? 'hinten links als bodyguard 😂' : m.k6MilaLassMal ? 'sie fand’s selbst lustig 😂' : 'mila dreht durch 😂' },
   untertitel: m.k6Weggeschaut ? ['„Hör auf zu filmen.“', '„Ist doch nur ein Video.“', '„Ich hab Nein gesagt.“', '(Lachen.)', '„Ich hab Nein gesagt.“']
@@ -137,7 +137,7 @@ const VIDEO = (m) => ({
     ...(m.k6DarioGeschuetzt ? [{ nach: 2.5, privat: 'Dario', text: 'kommt nicht in die ecke. pass ich auf.' },
       { nach: 13.5, system: 'In „Ecke 🔥“: Dario hat das Video gelöscht. „nicht hier rein.“', wennDa: 'ecke', stoppGruppe: 'ecke' }] : []),
     ...(m.k6DoGefragt ? [{ nach: 4, privat: 'Mila', text: 'du weißt es ja. hilfst du?', setzt: 'milaWill', wennNicht: 'gefragt' }] : []),
-    ...(m.k6DoGeschaut ? [{ nach: 4, privat: 'Mila', text: 'frag halt.', wennNicht: 'gefragt' }] : m.k6DoAllesGut ? [{ nach: 4, privat: 'Mila', text: 'ok.', wennNicht: 'gefragt' }] : []),
+    ...(m.k6DoGeschaut && !m.k6DoGefragt ? [{ nach: 1.6, privat: 'Mila', text: 'frag halt.' }] : m.k6DoAllesGut ? [{ nach: 4, privat: 'Mila', text: 'ok.', setzt: 'milaOk', wennNicht: 'gefragt' }] : []),
     { nach: 11, system: 'tom_7p2 hat das Video weitergeleitet: Ecke 🔥', gruppe: 'ecke', wennNicht: 'geloescht' },
     { nach: 14, system: 'Mila ist online.', wennNicht: 'gefragt' },
     { nach: 17.5, system: 'Mila ist offline.', wennNicht: 'gefragt' },
@@ -164,8 +164,7 @@ const bisZuletzt = (m, stopp, plus = 2) => {
 export const GESPRAECHE_N6 = {
   n6_dario: [
     ['erzaehler', 'Montag. Dario hält dir einen Ohrstöpsel hin.'],
-    ['dario', 'Die ging im Dezember in einer Gruppe rum.'],
-    ['erzaehler', 'Er drückt auf Play.'],
+    ['dario', 'Die ging im Dezember in einer Gruppe rum. Hör mal.'],
     ['jo', '(Sprachnachricht) Stellt euch vor: Hinten links ist die Cam. Ein Screenshot, und alle glauben’s. Haha.'],
     ['erzaehler', 'Hinten lachen ältere Stimmen. Sieben Sekunden. Dann ist es still.'],
     { szene: 'blase', id: 'k6BlaseJo', pruefe: false, def: { t: 'Jo hat den Screenshot gebaut.', stufe: 'klein', zeit: 5 },
@@ -195,8 +194,6 @@ export const GESPRAECHE_N6 = {
     { tu: 'n6_joFolge' },
   ],
   n6_beweis: [
-    ['mila', 'Ich stell es rein. Jetzt. Fakten, keine Meinung.'],
-    ['erzaehler', 'Im Klassenchat: Milas Fakten zum Foto. Darunter tom: „mila hält zu hinten links 😂“.'],
     { tu: 'n6_joFrage' },
   ],
   // Mittwoch 13:20 (Fable, Schlüsselszene K6): Kenans Satz fällt nur, wenn vorher jemand etwas gesagt oder getan hat.
@@ -217,7 +214,6 @@ export const GESPRAECHE_N6 = {
       } },
     { tu: 'n6_kenan' },
     ['luca', 'Entspann dich. Ich lösch’s ja.'],
-    ['erzaehler', 'Er steckt das Handy ein. Er löscht nichts.'],
     { tu: 'n6_video' },
     // Jugend-Panel K6 R1 (statt Würfel und Stein): Wer gefilmt wird, fragt sich, ob das Nein gereicht hat. (Heft #05: Wer erstarrt, ist nicht schuld.)
     ['mila', '(leise) War mein Nein zu leise?'],
@@ -246,7 +242,11 @@ export const GESPRAECHE_N6 = {
     { wahl: [
       { t: '„Willst du’s mir zeigen?“', merke: 'k6DoGefragt', staerke: 'lesen', herz: { mila: 2 }, dann: [['mila', '(dreht das Handy um) Luca. Er will’s posten.'],
         { wenn: (m) => !!m.k6MilaLassMal, dann: [['mila', 'Ich hab „haha“ geschrieben. Mir war schlecht dabei.']] }] },
-      { t: '(Aufs Display schauen.)', merke: 'k6DoGeschaut', herz: { mila: -1 }, dann: [['mila', '(zieht das Handy weg) Frag halt.']] },
+      { t: '(Aufs Display schauen.)', merke: 'k6DoGeschaut', herz: { mila: -1 }, dann: [['mila', '(zieht das Handy weg) Frag halt.'], { wahl: [
+        { t: '„Okay. Sorry.“', merke: 'k6DoSorry', staerke: 'lesen', herz: { mila: 1 }, dann: [['mila', 'Schon gut.']] },
+        { t: '„Willst du’s mir zeigen?“', merke: ['k6DoGefragt', 'k6DoSpaetGefragt'], staerke: 'lesen', herz: { mila: 1 }, dann: [['mila', '(zögert, dreht das Handy um) Luca. Er will’s posten.']] },
+        { t: '(Nichts sagen.)', dann: [] },
+      ] }] },
       { t: '„Alles gut?“', merke: 'k6DoAllesGut', dann: [['mila', 'ok.'], ['erzaehler', 'Das Handy bleibt weggedreht.']] },
       { t: '(Neben ihr sitzen.)', merke: 'k6DoSitzen', herz: { mila: 1 }, dann: [['erzaehler', 'Der Bus kommt. Mila atmet aus.']] },
     ] },
@@ -305,23 +305,39 @@ export const GESPRAECHE_N6 = {
 export const tunN6 = (c) => { const T6 = {
   // Herr Kuedes fragt zuerst Mila. Er erklärt nicht lange: Es ist ihr Gesicht.
   // Jugend-Panel K6 R2: kein Vortrag nach dem Video – Herr Kuedes braucht etwas von dir: wer, wann. Was du mitbringst, entscheidet die Uhr.
+  // Jugend K6 R4 „Wer erzählt?“: Helfen heißt nicht übernehmen. Mila schaut zu dir – fragen, warten oder alles erzählen.
   kuedes: (spaet) => {
     const m = c.S.merke;
     return [{ blende: 'Büro von Herrn Kuedes · ' + (spaet ? '12:35' : '12:24') },
-      ['kaya', 'Mila. Was soll jetzt passieren?'],
-      ['mila', 'Dass es weg ist. Überall.'],
-      ['kaya', '(zu dir) Dann brauch ich: wer und wann.'],
+      ['kaya', 'Mila. Was ist passiert?'],
+      ['erzaehler', 'Mila schaut zu dir.'],
       { fest: true, wahl: [
-        ...(m.k6VBeleg ? [{ t: '📸 „Screenshot: tom, 12:00.“', merke: 'k6WerBeleg', staerke: 'hilfe', dann: [['kaya', 'Das reicht. Ich ruf jetzt an.']] }] : []),
-        { t: '„tom hat’s gepostet.“', merke: 'k6WerTom', dann: [['kaya', 'Gut. Ich hol tom.']] },
-        { t: '„Luca hat gefilmt. Mittwoch.“', merke: 'k6WerLuca', dann: [['kaya', 'Gut. Ich red heute mit Luca.']] },
-        { t: '„Weiß ich nicht genau.“', merke: 'k6WerWeiss', dann: [['kaya', 'Dann such ich. Das dauert.']] },
+        { t: '„Willst du, oder soll ich?“', merke: 'k6BueroGefragt', staerke: 'lesen', herz: { mila: 2 }, dann: [['mila', '(atmet) Ich mach’s.'], ...T6.milaSagt(), ...T6.kuedesSagt()] },
+        { t: '(Warten.)', merke: 'k6BueroGewartet', staerke: 'warten', herz: { mila: 1 }, dann: [...T6.milaSagt(), ['mila', '(leise, zu dir) Danke fürs Warten.'], ...T6.kuedesSagt()] },
+        { t: '(Alles erzählen.)', merke: 'k6BueroErzaehlt', herz: { mila: -1 }, dann: [['erzaehler', 'Du erzählst alles. Schnell. Auch das vom Donnerstag.'], ['mila', '(leise) Das wollte ich selbst sagen.'], ...T6.kuedesSagt()] },
+        ...(m.k6VBeleg ? [{ t: '📎 (Screenshot zeigen.)', merke: 'k6WerBeleg', staerke: 'hilfe', dann: [['kaya', '(schaut lange drauf) Das reicht. Ich ruf jetzt an.'], ...T6.milaSagt(), ...T6.kuedesSagt()] }] : []),
       ] },
       { tu: 'n6_nachKuedes' }];
   },
-  // Was die Spielfigur am Mittwoch zu Mila gesagt hat, sagt Mila am Freitag selbst (Jugend-Panel K6 R2: sonst war die Wahl egal)
-  neinEcho: () => {
+  // Was Mila am Donnerstag selbst geschrieben hat – sie sagt es Herrn Kuedes selbst (nur dann darf er es zitieren)
+  milaSagt: () => {
     const m = c.S.merke;
+    return [['mila', m.k6MilaLassMal ? 'Luca wollte es posten. Ich hab „haha lass mal“ geschrieben. Mir war schlecht dabei.'
+      : m.k6MilaNein ? 'Luca wollte es posten. Ich hab „Nein. Lösch es.“ geschrieben.'
+      : m.k6MilaScreen ? 'Luca wollte es posten. Ich hab einen Screenshot gemacht.'
+      : m.k6MilaStill ? 'Luca wollte es posten. Ich hab nicht geantwortet.' : 'Luca hat mich gefilmt. Ich hab Nein gesagt.']];
+  },
+  kuedesSagt: () => {
+    const m = c.S.merke;
+    return [['kaya', m.k6MilaNein ? '„Nein. Lösch es.“ Klarer geht’s nicht. Das liegt nicht an dir, Mila.'
+      : m.k6MilaLassMal ? '„haha lass mal“ ist kein Ja. Das liegt nicht an dir, Mila.'
+      : m.k6MilaScreen ? 'Dein Screenshot hilft. Und: Das liegt nicht an dir, Mila.'
+      : m.k6MilaStill ? 'Nicht antworten ist okay. Das liegt nicht an dir, Mila.' : 'Mila, das liegt nicht an dir.']];
+  },
+  // Was die Spielfigur am Mittwoch zu Mila gesagt hat, sagt Mila am Freitag selbst (Jugend-Panel K6 R2: sonst war die Wahl egal)
+  neinEcho: (nurKorrektur) => {
+    const m = c.S.merke;
+    if (nurKorrektur && (!(m.k6NeinLeise || m.k6NeinStill) || m.k6NeinKorrigiert)) return [];
     // Fach K6 R3 (E2): Wer am Mittwoch „zu leise“ gesagt oder geschwiegen hat, kann es heute geraderücken – das Video beweist das Nein
     const nochmal = { fest: true, wahl: [
       { t: '„Stimmt. Es war klar.“', merke: 'k6NeinKorrigiert', staerke: 'klar', herz: { mila: 2 }, dann: [['mila', '(nickt) Ja.']] },
@@ -331,35 +347,31 @@ export const tunN6 = (c) => { const T6 = {
       : m.k6NeinLeise ? [['mila', 'Mein Nein am Mittwoch? Im Video hört man’s. Zweimal.'], nochmal]
       : m.k6NeinStill ? [['mila', 'Mittwoch hab ich dich was gefragt. Im Video hört man mein Nein. Zweimal.'], nochmal] : [];
   },
-  // Was Mila am Donnerstag (durch ihre Augen) geantwortet hat – Herr Kuedes sagt, an wem es liegt
-  donnerstag: (ohneMila) => {
-    const m = c.S.merke;
-    return [...(m.k6MilaLassMal && !m.k6DoGefragt && !ohneMila ? [['mila', 'Ich hab „haha“ geschrieben. Mir war schlecht dabei.']] : []),
-      ['kaya', m.k6MilaNein ? '„Nein. Lösch es.“ Klarer geht’s nicht. Das liegt nicht an dir, Mila.'
-        : m.k6MilaLassMal ? '„haha lass mal“ ist kein Ja. Das liegt nicht an dir, Mila.'
-        : m.k6MilaScreen ? 'Dein Screenshot hilft, Mila. Und: Das liegt nicht an dir.'
-        : m.k6MilaStill ? 'Nicht antworten ist okay. Das liegt nicht an dir, Mila.' : 'Mila, das liegt nicht an dir.']];
-  },
-  zahl: (stopp, uhr = '12:41', plus = 2) => {
+  // Wie viele es gesehen haben (für die Lehrer-Ansicht) – im Spiel nur noch die Uhrzeit, keine Zahl ohne Vergleich (Jugend K6 R4)
+  weg: (stopp, uhr, plus = 2) => {
     const m = c.S.merke, n = bisZuletzt(m, stopp, plus); m.k6Gesehen = n; m.k6GesehenStopp = stopp;
-    const schonWeg = !!(m.k6Video && m.k6Video.wie);   // nur wenn jemand es im Chat gelöscht hat (beim Gehen mit Mila stoppt der Chat nur – Bot-Lauf K6 R5 A)
+    const schonWeg = !!(m.k6Video && m.k6Video.wie);
     m.k6WegUm = schonWeg ? null : stopp === 'app' ? '16:00' : uhr;
-    const weg = schonWeg ? 'Schon weg, bevor ihr hier wart.' : stopp === 'app' ? 'Die App löscht es nach vier Stunden.' : 'Überall weg: ' + uhr + '.';
-    return [{ handy: { wer: '🕐 Das Video', wann: m.k6WegUm || '', chat: [{ wer: '🗑', t: weg }, { wer: '👁', t: n + ' haben es gesehen.' }] } }, { handy: null }];
+    return schonWeg ? 'Das Video war da schon weg.' : stopp === 'app' ? 'Die App löscht das Video erst nach vier Stunden.' : 'Um ' + uhr + ' ist das Video überall weg.';
   },
 }; return ({
   // Dienstag: Jo kommt an deinen Tisch – außer er hat am Montag dichtgemacht
   n6_joFrage: () => {
     const m = c.S.merke;
     const gepostet = [{ handy: { wer: '7P2 🏫', wann: '12:20', chat: [{ wer: 'Du', t: '🎤 Sprachnachricht · 0:07' }, { wer: 'sami.lu', t: 'JO???' }, { wer: 'unbekannt_09', t: 'also jo UND hinten links? 😂' }, { wer: '7P2', t: '+ 54 neue Nachrichten' }] } },
-      ['du', '(denkt) Jetzt reden alle nur über Jo.'], { handy: null }];
+      ['du', '(denkt) Jetzt reden alle nur über Jo.'], { handy: null },
+      { wahl: [
+        { t: '„Sorry, Jo.“', merke: 'k6JoSorryStimme', herz: { jo: 1 }, dann: [['jo', '(schaut weg) … Hm.']] },
+        { t: '(Löschen.)', merke: 'k6DateiGeloescht', dann: [['erzaehler', '54 haben es schon. Jo nickt trotzdem. Kurz.']] },
+        { t: '(Nichts tun.)', dann: [] },
+      ] }];
     const zuKuedes = [{ blende: 'Büro von Herrn Kuedes · 12:40' }, ['kaya', 'Ich red mit Jo. Heute noch. Und bevor ich etwas mache, sag ich es dir.'],
       ...(m.k6Datei ? [['kaya', 'Von wem hast du die Sprachnachricht?'], { wahl: [
         { t: '„Sag ich nicht.“', merke: 'k6DarioGeheim', dann: [['kaya', 'Okay. Dann frag ich nicht weiter.']] },
         { t: '„Von Dario.“', merke: 'k6DarioGesagt', dann: [['kaya', 'Danke. Ich sag ihm nicht, dass du’s warst.']] },
       ] }] : [])];
     // Jugend K6 R3 (statt „Jo sitzt allein“ ohne Folge): Jo schreibt es selbst – ohne zu fragen. Man spürt den Unterschied zu „Darf ich?“.
-    if (m.k6JoZu) return [{ handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. über hinten links. war dumm.' }, { wer: 'sami.lu', t: 'oha 👀' }] } },
+    if (m.k6JoZu) return [['erzaehler', 'Jo schaut nicht hoch. Dann summt dein Handy.'], { handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. über hinten links. war dumm.' }, { wer: 'sami.lu', t: 'oha 👀' }] } },
       ['du', '(denkt) „Hinten links“. Das bin ich. Gefragt hat er nicht.'], { fest: true, wahl: [
       { t: '(Privat: „Frag mich vorher.“)', merke: ['k6JoFragMich', 'k6JoSelbst'], staerke: 'klar', dann: [{ handy: { wer: 'Jo (privat)', wann: '12:23', chat: [{ wer: 'Du', t: 'frag mich vorher.' }, { wer: 'Jo', t: 'sorry. hätt fragen sollen.' }] } }, { handy: null }] },
       { t: '„Danke, Jo.“', merke: ['k6JoDanke', 'k6JoSelbst'], herz: { jo: 1 }, dann: [{ handy: { wer: 'Jo (privat)', wann: '12:23', chat: [{ wer: 'Du', t: 'danke, jo.' }, { wer: 'Jo', t: 'hm. ok.' }] } }, { handy: null }] },
@@ -367,22 +379,22 @@ export const tunN6 = (c) => { const T6 = {
         : [{ t: '(Nichts tun.)', merke: 'k6BeweisStill', dann: [{ handy: null }] }]),
       { t: '(Zu Herrn Kuedes gehen.)', merke: 'k6KuedesDatei', staerke: 'hilfe', dann: [{ handy: null }, ...zuKuedes] },
     ] }];
-    return [{ hin: { jo: 'du' } }, ['jo', '(stellt sein Tablett ab, leise) Ich schreib in den Chat, dass es meine Idee war.'], ['jo', 'Da kommt „hinten links“ vor. Darf ich?'],
+    return [['jo', '(hält dir sein Handy hin) Hab’s geschrieben. Noch nicht geschickt.'],
+      { handy: { wer: 'Jo · Entwurf', wann: '12:20', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. über hinten links. war dumm. gebaut hab ich nix.' }, { wer: '⏸', t: 'Senden' }] } },
+      ['jo', 'Darf ich das so schicken?'],
       { fest: true, wahl: [
-        { t: '„Ja. Mit meinem Namen.“', merke: ['k6JoSelbst', 'k6JoMitName'], staerke: 'klar', herz: { jo: 2 }, dann: [
-          { handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. über hinten links. war dumm. gebaut hab ich nix.' }, { wer: 'sami.lu', t: 'sorry hinten links 🙏' }] } }, ['jo', '(setzt sich) Okay. Danke.'], { handy: null }] },
-        { t: '„Ja. Aber ohne mich.“', merke: ['k6JoSelbst', 'k6JoOhneName'], staerke: 'klar', herz: { jo: 2 }, dann: [
-          { handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. war dumm. gebaut hab ich nix.' }, { wer: 'tom_7p2', t: 'und wer war’s dann 👀' }] } }, ['jo', '(setzt sich) Ohne dich. Okay.'], { handy: null }] },
-        { t: '„Nein. Erst zu Kuedes.“', merke: 'k6KuedesDatei', staerke: 'hilfe', dann: [['jo', 'Okay. … Kommst du mit?'], ...zuKuedes] },
-        ...(m.k6Datei ? [{ t: '„Ich stell deine Nachricht rein.“', merke: 'k6DateiGepostet', herz: { jo: -3 }, dann: [['jo', '(starrt dich an) Das ist meine Stimme.'], ...gepostet] }] : []),
+        { t: '„Ja. Schick.“', merke: ['k6JoSelbst', 'k6JoMitName'], staerke: 'klar', herz: { jo: 2 }, dann: [
+          { handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. über hinten links. war dumm. gebaut hab ich nix.' }, { wer: 'sami.lu', t: 'sorry hinten links 🙏' }] } }, ['jo', '(drückt auf Senden) Okay. Danke.'], { handy: null }] },
+        { t: '„Ja. Ohne ‚hinten links‘.“', merke: ['k6JoSelbst', 'k6JoOhneName'], staerke: 'klar', herz: { jo: 2 }, dann: [
+          { handy: { wer: '7P2 🏫', wann: '12:21', chat: [{ wer: 'Jo', t: 'das mit dem screenshot war meine idee. war dumm. gebaut hab ich nix.' }, { wer: 'tom_7p2', t: 'und wer war’s dann 👀' }] } }, ['jo', '(löscht drei Wörter, drückt auf Senden) So.'], { handy: null }] },
+        { t: '„Nein. Erst zu Kuedes.“', merke: 'k6KuedesDatei', staerke: 'hilfe', dann: [{ handy: null }, ['jo', 'Okay. … Kommst du mit?'], ...zuKuedes] },
+        ...(m.k6Datei ? [{ t: '„Ich stell deine Nachricht rein.“', merke: 'k6DateiGepostet', herz: { jo: -3 }, dann: [{ handy: null }, ['jo', '(starrt dich an) Das ist meine Stimme.'], ...gepostet] }] : []),
       ] }];
   },
-  // Nach „wer, wann?“: höchstens zwei Sätze, dann die Uhr
+  // Nach dem Büro: zweite Chance für „zu leise“ (nur wer mit Mila direkt hin ist), eine Zeile Uhrzeit, ein Satz an der Tür
   n6_nachKuedes: () => {
     const m = c.S.merke;
-    const [stopp, uhr, plus] = m.k6WerBeleg ? ['jetzt', '12:31', 2] : m.k6WerTom ? ['jetzt', '12:41', 6] : m.k6WerLuca ? ['spaet', '12:55', 0] : ['lang', '13:30', 0];
-    const echo = m.k6VMitMila ? T6.neinEcho() : [];   // höchstens eine Mila-Zeile im Büro (Jugend K6 R3)
-    return [...echo, ...T6.donnerstag(echo.length > 0), ...T6.zahl(stopp, uhr, plus),
+    return [...(m.k6VMitMila ? T6.neinEcho(true) : []), ['erzaehler', T6.weg('jetzt', m.k6WerBeleg ? '12:31' : '12:41', m.k6WerBeleg ? 2 : 6)],
       ['kaya', m.k6Weggeschaut ? '(an der Tür, zu dir) Nächstes Mal: hol mich. Oder ins SePAS.' : '(an der Tür, zu dir) Wenn es wieder auftaucht: zu mir. Oder ins SePAS.']];
   },
   // Wer weitergeleitet hat, löscht es auf der Mauer doch noch: die Ecke stoppt, U14 läuft weiter (Jugend K6 R3)
@@ -410,7 +422,7 @@ export const tunN6 = (c) => { const T6 = {
     return [...(m.k6JoGesagt ? [['jo', '(sehr leise) Ich hab nicht gedacht, dass das einer ernst nimmt.']] : []), ['erzaehler', 'Jo wirft. Diesmal trifft er. Er freut sich nicht.']];
   },
   n6_kenan: () => (c.S.merke.k6Eingegriffen ? [['kenan', 'Lass, Luca. Reicht.']] : [['erzaehler', 'Kenan sagt nichts. Er schaut weg. Wie alle.']]),
-  n6_video: () => { const l = laenge6(c.S.merke); return [['erzaehler', 'Das Video gibt es trotzdem. ' + (l === '0:10' ? 'Zehn' : l === '0:25' ? 'Fünfundzwanzig' : 'Vierzig') + ' Sekunden lang.']]; },
+  n6_video: () => { const l = laenge6(c.S.merke); return [['erzaehler', 'Er steckt das Handy ein. Gelöscht hat er nichts: ' + (l === '0:10' ? 'zehn' : l === '0:25' ? 'fünfundzwanzig' : 'vierzig') + ' Sekunden Video.']]; },
   // Donnerstag 7:50: Lucas Nachricht an Mila (die Länge kommt vom Mittwoch)
   n6_milaHandy: () => { const l = laenge6(c.S.merke); return [{ handy: { wer: 'Luca → Mila', wann: '7:50', chat: [{ wer: 'Luca', t: 'hab noch ' + l.replace('0:', '') + ' sek von dir 😂' }, { wer: 'Luca', t: 'soll ich’s posten?' }] } }]; },
   // Nach dem Video: mit Mila zu Herrn Kuedes – oder Mila auf der Mauer (zweite Chance: „Was brauchst du?“)
@@ -427,39 +439,41 @@ export const tunN6 = (c) => { const T6 = {
       ] });
       return z;
     }
+    z.push(...T6.neinEcho());   // Fach K6 R4: zuerst das Echo, damit Milas Frage direkt über der Wahl steht
     if (m.k6VOkayMila) z.push(['mila', m.k6VGeteilt ? 'Du hast es gelöscht. In der Ecke. Danke.' : 'Du hast es gelöscht. Danke.']);
     else if (m.k6VGeteilt) z.push(['mila', 'Du hast es weitergeleitet. In die Ecke.']);
     else if (m.k6VLucaBeleidigt) z.push(['mila', m.k6VSchereSauber ? 'Dein zweiter Satz war gut. Der erste nicht.' : '„Ekelhaft.“ Dann wollten alle das Video sehen.']);
     else if (m.k6VAnMila) z.push(['mila', 'Du hast es mir geschickt. Ich hatte es schon.']);
     else if (m.k6VOeffentlichMila) z.push(['mila', '„@Mila alles okay?“ Vor allen. Jetzt haben alle zu mir geschaut.']);
-    else if (m.k6VKommentar && !m.k6VGefragt) z.push(['mila', 'Danke für den Satz im Chat.'], ['mila', 'Nächstes Mal: frag mich kurz. Okay?']);
+    else if (m.k6VKommentar && !m.k6VGefragt) z.push(['mila', 'Danke. Aber frag mich vorher. Okay?']);
     else if (m.k6VGefragt && geschrieben) z.push(['mila', 'Du hast gefragt. Und dann doch geschrieben.']);
     else if (m.k6VGefragt) z.push(['mila', 'Du hast gefragt. Das hat heute sonst keiner.']);
     else if (m.k6VLucaDm) z.push(['mila', 'Du hast Luca geschrieben. Gelöscht hat er nichts.']);
     else if (m.k6VAngesehen) z.push(['mila', '(hält ihr Handy hoch) „Gesehen von: … und dir.“']);
+    else if (m.k6VWeg) z.push(['mila', 'Du hast das Handy weggelegt. Ich auch.']);
     else z.push(['mila', '(schaut dich an) Du hast es auch gesehen. Oder?']);
-    z.push(...T6.neinEcho());
     z.push({ wahl: [
       ...(okayFrage ? [{ t: '„Okay.“', merke: 'k6MilaOkay', staerke: 'lesen', herz: { mila: 1 }, dann: [['mila', 'Gut.'], { tu: 'n6_milaAllein' }] }] : []),
       { t: '„Was brauchst du?“', merke: 'k6MilaGefragtSpaet', staerke: 'lesen', herz: { mila: 2 }, dann: [['mila', '(atmet aus) Dass es weg ist. Kommst du mit? Zu Kuedes.'], { tu: 'n6_kuedesSpaet' }] },
       ...(m.k6VGeteilt || m.k6VAnMila || m.k6VOeffentlichMila ? [{ t: '„Sorry. Ich wollte helfen.“', merke: 'k6MilaSorry', herz: { mila: 1 },
         dann: [['mila', m.k6VGeteilt ? 'Ich weiß. Aber drauf bin ich. Nicht Luca.' : 'Ich weiß. Frag mich das nächste Mal. Kurz.'], { tu: 'n6_milaAllein' }] }] : []),
       { t: '„Ist doch nicht so schlimm.“', merke: 'k6MilaKleingeredet', herz: { mila: -2 }, dann: [['mila', '(steht auf) Für dich nicht.'], { tu: 'n6_milaAllein' }] },
-      { t: '(Neben ihr sitzen.)', merke: 'k6MilaDaneben', herz: { mila: 1 }, dann: [['erzaehler', 'Ihr sitzt da. Nach einer Weile atmet sie aus. Lange.'], { tu: 'n6_milaAllein' }] },
+      { t: '„Darf ich mich setzen?“', merke: 'k6MilaDaneben', staerke: 'lesen', herz: { mila: 1 }, dann: [['mila', '(rückt ein Stück) Ja.'], ['erzaehler', 'Ihr sitzt da. Nach einer Weile atmet sie aus. Lange.'], { tu: 'n6_milaAllein' }] },
     ] });
     return z;
   },
   n6_kuedesSpaet: () => T6.kuedes(true),
-  // Mila geht ohne dich zu Herrn Kuedes. Was er sagt, erzählt sie dir danach. Hilfe gibt es für alle (Fach K6 R1/R2): an der Tür, ein Satz.
+  // Mila geht ohne dich zu Herrn Kuedes (Jugend K6 R4): „Währenddessen“ im Büro – sie erzählt selbst; dir erzählt sie nichts.
   n6_milaAllein: () => {
     const m = c.S.merke, dabei = m.k6MilaOkay || m.k6MilaDaneben || m.k6MilaSorry || m.k6EckeSpaetGeloescht;
-    const sie = m.k6MilaNein ? 'Er sagt: Klarer als mein Nein geht’s nicht. Es liegt nicht an mir.' : m.k6MilaLassMal ? 'Er sagt: „haha lass mal“ ist kein Ja. Es liegt nicht an mir.'
-      : m.k6MilaScreen ? 'Mein Screenshot hilft, sagt er. Es liegt nicht an mir.' : m.k6MilaStill ? 'Er sagt: Nicht antworten ist okay. Es liegt nicht an mir.' : 'Er sagt: Es liegt nicht an mir.';
-    return [{ blende: 'Freitag · 13:10' }, ['erzaehler', dabei ? 'Mila klopft bei Herrn Kuedes. Du wartest ein paar Meter weg.' : 'Mila geht allein zu Herrn Kuedes.'],
-      ...(m.k6VBeleg ? [['mila', '(dreht sich um) Schick mir deinen Screenshot. Den nehm ich mit.']] : []),
-      ['mila', '(kommt raus) ' + sie],
-      ...T6.zahl(m.k6VApp ? 'app' : 'spaet', '14:05', 0),
-      ['kaya', m.k6Weggeschaut ? '(an der Tür, zu dir) Nächstes Mal: hol mich. Oder ins SePAS.' : '(an der Tür, zu dir) Wenn was ist: zu mir. Oder ins SePAS.']];
+    T6.weg(m.k6VApp ? 'app' : 'spaet', '14:05', 0);
+    const hilfe = m.k6Weggeschaut ? 'Nächstes Mal: hol mich. Oder ins SePAS.' : 'Wenn was ist: zu mir. Oder ins SePAS.';
+    return [{ blende: 'Freitag · 13:10' },
+      ...(m.k6VBeleg ? [['mila', '(steht auf) Schick mir deinen Screenshot. Den nehm ich mit.']] : []),
+      ['erzaehler', dabei ? 'Mila klopft bei Herrn Kuedes. Du wartest ein paar Meter weg.' : 'Mila geht allein zu Herrn Kuedes.'],
+      { blende: 'Währenddessen · Büro von Herrn Kuedes' }, ...T6.milaSagt(), ...T6.kuedesSagt(),
+      ...(dabei ? [['erzaehler', 'Mila kommt raus. Sie nickt dir zu.'], ...T6.neinEcho(true), ['kaya', '(an der Tür, zu dir) ' + hilfe]]
+        : [['kaya', '(später, im Gang, zu dir) Mila war bei mir. ' + hilfe]])];
   },
   // Wer mit dir war (kommt in Kapitel 7 in der Montage und in Kapitel 10 zurück)
   n6_fuer: () => {
@@ -470,28 +484,33 @@ export const tunN6 = (c) => { const T6 = {
     m.k6Fuer = [...s];
     return [];
   },
-  // Samstag 20:14 (Jugend-Panel K6 R1, statt „38 neue Nachrichten“): Es ist wieder da. Kein Lob vom Erzähler. Danach still: dein Stopp (Fach K6 R2, Heft #05 St. 4).
+  // Samstag 20:31 „Drin“ (Jugend K6 R4): dieselbe Frage wie Donnerstag, jetzt an dich. Ein Nein = ruhiger Abend. „haha“/Schweigen = drin, das Video wieder vor der Nase.
+  // Fach K6 R4 (E1): Wer rausgeht, kann das klare Nein noch selbst schreiben – der Satz kommt in K7 zurück.
   n6_handy: () => {
     const m = c.S.merke, l = laenge6(m);
-    const drin = (vorher, gedanke) => [{ handy: { wer: 'tom_7p2 (privat)', wann: '20:31', chat: [...vorher, { wer: '🔔', t: 'tom hat dich zu „Ecke 🔥“ hinzugefügt.' }] } },
-      ['du', gedanke], { fest: true, wahl: [
-        { t: '(Gruppe verlassen.)', merke: 'k6SaRaus', staerke: 'klar', dann: [{ handy: { wer: 'Ecke 🔥', wann: '20:32', chat: [{ wer: '🚪', t: 'Du hast die Gruppe verlassen.' }, { wer: 'tom_7p2', t: '?? 🙄' }] } }, { handy: null }] },
-        { t: '(Drinbleiben.)', merke: 'k6SaDrin', dann: [{ handy: { wer: 'Ecke 🔥', wann: '20:32', chat: [{ wer: 'Ecke 🔥', t: '41 Mitglieder · 12 neue Nachrichten' }] } }, { handy: null }] },
+    const nachRaus = [{ handy: { wer: 'Luca (privat)', wann: '20:34', chat: [{ wer: 'Luca', t: '?? 🙄 wieso raus' }] } }, { fest: true, wahl: [
+      { t: '„Nein. Frag nicht nochmal.“', merke: 'k6SaKlarSpaet', staerke: 'klar', dann: [{ handy: { wer: 'Luca (privat)', wann: '20:34', chat: [{ wer: 'Du', t: 'nein. frag nicht nochmal.' }, { wer: 'Luca', t: 'chill. ok.' }] } }, { handy: null }] },
+      { t: '(Nichts mehr schreiben.)', dann: [{ handy: null }] },
+    ] }];
+    const raus = (mit) => ({ handy: { wer: 'Ecke 2.0 🔥', wann: '20:33', chat: [...mit, { wer: '🚪', t: 'Du hast die Gruppe verlassen.' }] } });
+    const drin = (vorher, gedanke) => [{ handy: { wer: 'Luca (privat)', wann: '20:31', chat: [...vorher, { wer: '🔔', t: 'Luca hat dich zu „Ecke 2.0“ hinzugefügt.' }] } },
+      ['du', gedanke],
+      { handy: { wer: 'Ecke 2.0 🔥', wann: '20:32', chat: [{ wer: 'Luca', t: '▶ Mila · ' + l }, { wer: 'Luca', t: 'ist wieder da 😂' }] } },
+      { fest: true, wahl: [
+        { t: '📸 Screenshot. Raus.', merke: ['k6SaScreen', 'k6SaRaus'], staerke: 'ruhig', dann: [raus([{ wer: '📸', t: 'Screenshot gespeichert.' }]), ...nachRaus] },
+        { t: '(Raus.)', merke: 'k6SaRaus', staerke: 'klar', dann: [raus([]), ...nachRaus] },
+        { t: '(Anschauen.)', merke: ['k6SaAngesehen', 'k6SaDrin'], dann: [{ handy: { wer: 'Ecke 2.0 🔥', wann: '20:33', chat: [{ wer: '👁', t: 'Gesehen von: … und dir.' }] } }, { handy: null }] },
+        { t: '(Drinbleiben.)', merke: 'k6SaDrin', dann: [{ handy: { wer: 'Ecke 2.0 🔥', wann: '20:33', chat: [{ wer: 'Ecke 2.0 🔥', t: '41 Mitglieder · 12 neue Nachrichten' }] } }, { handy: null }] },
       ] }];
-    return [{ tu: 'n6_nacht' }, { blende: 'Samstag · 20:14 · abends' },
-      { handy: { wer: 'unbekannt_09', wann: '20:14', chat: [{ wer: 'unbekannt_09', t: '▶ Mila · ' + l }, { wer: 'unbekannt_09', t: 'hast du das schon? 😂' }] } },
+    const still = (antwort, rueck) => [{ handy: { wer: 'Luca (privat)', wann: '20:31', chat: [{ wer: 'Du', t: antwort }, { wer: 'Luca', t: rueck }] } }, { handy: null }, ['erzaehler', 'Dein Handy bleibt still.']];
+    return [{ tu: 'n6_nacht' }, { blende: 'Samstag · 20:31 · abends' },
+      ['erzaehler', 'Dein Handy summt. Luca. Privat.'],
+      { handy: { wer: 'Luca (privat)', wann: '20:31', chat: [{ wer: 'Luca', t: 'neue gruppe. ecke 2.0' }, { wer: 'Luca', t: 'soll ich dich adden? 😂' }] } },
       { fest: true, wahl: [
-        { t: '📸 Screenshot. Montag zu Kuedes.', merke: 'k6SaScreen', staerke: 'ruhig', dann: [{ handy: { wer: 'unbekannt_09', wann: '20:15', chat: [{ wer: '📸', t: 'Screenshot gespeichert.' }, { wer: '🔕', t: 'Stumm bis Montag.' }] } }, { handy: null }, ['erzaehler', 'Dein Handy ist still. Bis Montag.']] },
-        { t: '(Anschauen.)', merke: 'k6SaAngesehen', dann: [{ handy: { wer: 'unbekannt_09', wann: '20:15', chat: [{ wer: '👁', t: 'Gesehen von: … und dir.' }] } }, { handy: null }] },
-        { t: '„Lösch das. Sie wollte nicht.“', merke: 'k6SaLoesch', staerke: 'klar', dann: [{ handy: { wer: 'unbekannt_09', wann: '20:16', chat: [{ wer: 'Du', t: 'lösch das. sie wollte nicht.' }, { wer: 'unbekannt_09', t: 'was geht dich das an 😂' }] } }, { handy: null }] },
-        { t: '(An Ayla weiterleiten.)', merke: 'k6SaAyla', dann: [{ handy: { wer: 'Ayla (privat)', wann: '20:17', chat: [{ wer: 'Ayla', t: 'warum schickst du mir das?' }] } }, { handy: null }] },
-      ] },
-      { handy: { wer: 'tom_7p2 (privat)', wann: '20:31', chat: [{ wer: 'tom_7p2', t: 'soll ich dich in die ecke adden? 😂' }] } },
-      { fest: true, wahl: [
-        { t: '„haha lass mal“', merke: 'k6SaAddHaha', dann: drin([{ wer: 'Du', t: 'haha lass mal' }, { wer: 'tom_7p2', t: 'lol ok 😂' }], '(denkt) „haha“. Für ihn ein Ja. Wie bei Mila.') },
-        { t: '„Nein.“', merke: 'k6SaAddNein', staerke: 'klar', dann: [{ handy: { wer: 'tom_7p2 (privat)', wann: '20:31', chat: [{ wer: 'Du', t: 'nein.' }, { wer: 'tom_7p2', t: 'ok 🙄' }] } }, { handy: null }] },
-        { t: '„Nein. Frag nicht nochmal.“', merke: 'k6SaAddKlar', staerke: 'klar', dann: [{ handy: { wer: 'tom_7p2 (privat)', wann: '20:31', chat: [{ wer: 'Du', t: 'nein. frag nicht nochmal.' }, { wer: 'tom_7p2', t: 'chill. ok.' }] } }, { handy: null }] },
-        { t: '(Nicht antworten.)', merke: 'k6SaAddStill', dann: drin([{ wer: 'tom_7p2', t: '??' }, { wer: 'tom_7p2', t: 'ok dann halt 😂' }], '(denkt) Nichts geschrieben. Für ihn ein Ja.') },
+        { t: '„haha lass mal“', merke: 'k6SaAddHaha', dann: drin([{ wer: 'Du', t: 'haha lass mal' }, { wer: 'Luca', t: 'lol ok 😂' }], '(denkt) „haha“ ist kein Ja. Er addet trotzdem.') },
+        { t: '„Nein.“', merke: 'k6SaAddNein', staerke: 'klar', dann: still('nein.', 'ok 🙄') },
+        { t: '„Nein. Frag nicht nochmal.“', merke: 'k6SaAddKlar', staerke: 'klar', dann: still('nein. frag nicht nochmal.', 'chill. ok.') },
+        { t: '(Nicht antworten.)', merke: 'k6SaAddStill', dann: drin([{ wer: 'Luca', t: '??' }, { wer: 'Luca', t: 'ok dann halt 😂' }], '(denkt) Nichts ist kein Ja. Er addet trotzdem.') },
       ] },
     ];
   },

@@ -797,3 +797,11 @@ Fehler bekommen eine faire Folge UND eine zweite Chance; überall, wo jemand blo
   - **Neu Dienstag „Ohne zu fragen“:** Hat Jo am Montag dichtgemacht, schreibt er selbst über „hinten links“ – „Frag mich vorher.“ → „sorry. hätt fragen sollen.“
   - **Folgen für jede Donnerstag-Antwort** (Mila sitzt jetzt sichtbar auf der Bank). K8: auf Milas Nein „Okay.“ sagen können.
   - **Lehrer-Ansicht:** Gesprächsfrage zum Donnerstag (Finger 1–4, „Warum ist 1 so leicht?“, still: „Mein Nein, wenn es klar sein soll: ___“); „👌 kein Okay auf ‚bitte nicht‘“; Kenans „Reicht.“.
+- **K6 Runde 4 (Fach- und Jugend-Panel):**
+  - **Gestrichen:** Büro-Uhr-Karte und „wer, wann?“ (Zahl ohne Vergleich, Antwort als versteckter Test), Milas Bericht nach dem Büro, Samstag 20:14 (Freitag als Multiple Choice),
+    Milas Fakten am Dienstag, „Für ihn ein Ja. Wie bei Mila.“, „Auch Wegschauen ist eine Wahl.“, „Warum“ als Öffner im Hilfetext, das Drei-Felder-Sortieren in der Skills-Stunde.
+  - **Neu Büro „Wer erzählt?“:** Mila schaut zu dir – fragen, warten oder alles erzählen. Helfen heißt nicht übernehmen. Herr Kuedes zitiert Milas „haha“ erst, wenn sie es selbst sagt.
+  - **Neu Samstag „Drin“:** Luca fragt „soll ich dich adden?“ – „haha“ oder Schweigen = drin, das Video ist wieder da; wer rausgeht, kann das klare Nein noch schreiben (Anker in K7).
+  - **Neu Dienstag „Jos Entwurf“:** Man sieht, wozu man Ja sagt. Nach „Das ist meine Stimme.“ gibt es eine Reparatur.
+  - **„Okay“ für alle:** Donnerstag „Okay. Sorry.“ auf „Frag halt.“; Freitag „Wie meinst du ‚ok‘?“; Mauer „Darf ich mich setzen?“. Handy weglegen zählt.
+  - **Ruhe:** In Mittwoch, Donnerstag und Freitag keine Tipps oder Nebenmeldungen. Lehrer-Ansicht in Wochen-Reihenfolge.

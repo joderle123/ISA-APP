@@ -176,7 +176,7 @@ export const GESPRAECHE_N7 = {
     ] },
     ['luca', 'Ich kann das ändern. Heute noch.'],
     ['luca', 'Morgen, Kantine. Jemand bringt Noah ein Geschenk.'],
-    { szene: 'druck', id: 'druck7', def: (m) => ({ ...DRUCK7, anker: m.k6SaAddKlar ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein. Frag nicht nochmal.“' : m.k6SaAddNein ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein.“' : DRUCK7.anker }), ausgang: (r) => (r.ich >= r.druck ? 'stark' : 'schwer'), folgen: { stark: { staerke: 'ruhig' }, schwer: {} } },
+    { szene: 'druck', id: 'druck7', def: (m) => ({ ...DRUCK7, anker: m.k6SaAddKlar || m.k6SaKlarSpaet ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein. Frag nicht nochmal.“' : m.k6SaAddNein ? 'Füße auf den Boden. Ausatmen. Dein Satz: „Nein.“' : DRUCK7.anker }), ausgang: (r) => (r.ich >= r.druck ? 'stark' : 'schwer'), folgen: { stark: { staerke: 'ruhig' }, schwer: {} } },
     { warum: true, fest: true, wahl: [
       { t: '„Nein.“', staerke: 'klar', herz: { noah: 1 }, merke: 'k7Nein', dann: [] },
       { t: '„Nein. Aber ich bleib hier stehen.“', staerke: 'mut', herz: { noah: 1, kenan: 1 }, merke: ['k7Nein', 'k7NeinBleiben'], dann: [] },
@@ -310,10 +310,10 @@ export const tunN7 = (c) => ({
       { blende: 'Februar' },
       ['erzaehler', fuer.includes('noah') || m.k4NoahVerteidigt || m.manonListeFalsch ? 'Februar. Noah hält dir einen Platz frei. Jeden Tag.' : 'Februar. Du isst meistens allein. Mit Kopfhörern.'],
       // Kapitel 6, Samstag: wer den Screenshot gemacht hat, hört, was daraus wurde
-      ...(m.k6SaScreen ? [['kaya', '(im Gang, kurz) Dein Screenshot vom Samstag: Der Account ist gesperrt. Danke.']] : []),
+      ...(m.k6SaScreen ? [['kaya', '(im Gang, kurz) Dein Screenshot vom Samstag: Das Video ist gelöscht. Mit Luca hab ich geredet. Danke.']] : []),
       { blende: 'März' },
       ['erzaehler', fuer.includes('ben') || m.k5BenGefragt ? 'März. Ben winkt. Von weitem.' : 'März. Ben schaut weg, wenn du kommst.'],
-      ['erzaehler', m.k6SaDrin ? 'Seit tom dich reingeholt hat, liest du in der Ecke mit. Dann gründet Luca „Ecke 2.0“.' : 'Dazwischen gründet Luca eine große Gruppe. „Ecke 2.0“. Du bist nicht drin.'],
+      ['erzaehler', m.k6SaDrin ? '„Ecke 2.0“, Lucas Gruppe, wird groß. Du bist seit Januar drin. Du liest nur mit.' : '„Ecke 2.0“, Lucas Gruppe, wird groß. Du bist nicht drin.'],
       // Der Wenn-dann-Plan aus Kapitel 5 wird gebraucht: der Auslöser kommt, das kleine 📷 auch (Fach-Panel K5 R3)
       { szene: 'blase', id: 'k7BlaseEcke', pruefe: false, def: { t: 'Alle sind drin. Nur ich nicht.', stufe: 'klein', zeit: 5 },
         ausgang: (r, mm) => { mm.k7EckeGeprueft = !!(r && r.geprueft); return mm.k7EckeGeprueft ? 'ja' : 'nein'; },
@@ -346,7 +346,7 @@ export const tunN7 = (c) => ({
   n7_clip: () => {
     const m = c.S.merke;
     if (m.k7Gesetzt) return [{ blende: 'Dienstag · 21:00' }, ['erzaehler', 'Der Clip am Abend heißt „zwei babys“.'], ['erzaehler', 'Noah schreibt dir. Zum ersten Mal: „danke.“']];
-    if (m.k7Gefilmt) return [{ blende: 'Dienstag · 21:00' }, ['erzaehler', 'Dein Video ist der Clip. 600 Aufrufe.'], ['erzaehler', '„Luca hat dich zu Ecke 2.0 hinzugefügt.“'], ['erzaehler', 'Du bist wieder in einer Gruppe.']];
+    if (m.k7Gefilmt) return [{ blende: 'Dienstag · 21:00' }, ['erzaehler', 'Dein Video ist der Clip. 600 Aufrufe.'], ...(m.k6SaDrin ? [['erzaehler', 'Luca pinnt es in „Ecke 2.0“. Ganz oben.']] : [['erzaehler', '„Luca hat dich zu Ecke 2.0 hinzugefügt.“'], ['erzaehler', 'Du bist wieder in einer Gruppe.']])];
     return [{ blende: 'Dienstag · 21:00' }, ['erzaehler', 'Der Clip am Abend: Noah und die Tüte. 300 Aufrufe.']];
   },
   n7_sockel: () => {

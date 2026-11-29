@@ -707,28 +707,33 @@ export const S6_WUT_FAMILIE = {
 // Heft #05, Stunde 3 „Mein Abstand“ (Jugend- und Fach-Panel K6 R3: die Wut-Familie gehört zu #02/#03, nicht zu #05 Grenzen)
 export const S6_ABSTAND = {
   kap: 6, titel: 'Mein Abstand: zu viel, verschieden, vorher fragen', lehrer: KUEDES,
-  anlass: 'Wéi geet et? Diese Woche: ein Video, eine Gruppe, in die man einfach reingeholt wird, ein „haha“, das kein Ja war. Was für dich okay ist, ist für andere zu viel – und umgekehrt. Woher weiß man das?',
+  anlass: 'Wéi geet et? Am Mittwoch hat Luca Mila gefilmt. Sie hat Nein gesagt. Was für dich okay ist, ist für andere zu viel – und umgekehrt. Woher weiß man das?',
   karten: [
     { sy: '🔔', titel: 'Dein Signal für „zu viel“', text: 'Der Körper merkt es zuerst: Knoten im Bauch, Herz klopft, Kiefer fest, ein Schritt zurück, komisches Lachen.',
-      beispiel: 'Mila am Donnerstag: „Mein Bauch ist ein Knoten.“ Geschrieben hat sie „haha“.', gegen: 'Lachen heißt nicht immer: okay.' },
+      beispiel: 'Mila am Mittwoch: Hand vor dem Gesicht. Ein Schritt zurück.', gegen: 'Lachen heißt nicht immer: okay.' },
     { sy: '📏', titel: 'Grenzen liegen verschieden', text: 'Es gibt drei Arten:',
       punkte: [['Körper:', 'Arm um die Schulter, Haare anfassen, zu nah stehen, deine Sachen.'], ['Privates:', 'ein Geheimnis, ein Spitzname, Fragen vor allen.'], ['Online:', 'Fotos, Videos, Gruppen, Passwörter.']],
       gegen: 'Wer bei etwas 5 Finger zeigt, hat nicht unrecht. Wer 1 zeigt, auch nicht. Jede Grenze zählt.' },
     { sy: '❓', titel: '„Ist das okay?“', text: 'Weil Grenzen verschieden liegen, kann man es nicht wissen. Man kann fragen.',
       punkte: [['Vorher:', '„Ist das okay?“'], ['Dabei:', '„Sag, wenn’s nervt.“'], ['Hören:', 'Ein Nein heißt: „Okay.“ Ohne Diskussion.']],
-      beispiel: 'Jo am Dienstag: „Da kommt ‚hinten links‘ vor. Darf ich?“' },
+      beispiel: 'Luca hat nicht gefragt. Ein Satz hätte gereicht: „Darf ich filmen?“ – und dann ein Nein hören.' },
   ],
   uebung: [
-    { art: 'unterscheiden', frage: 'Welche Grenze ist das?', einleitung: 'Sechs Momente. Körper, Privates oder Online?',
-      kategorien: [{ id: 'k', t: 'Körper', sy: '🤚', f: '#e9734a' }, { id: 'i', t: 'Privates', sy: '🔒', f: '#7b61c9' }, { id: 'd', t: 'Online', sy: '📱', f: '#2e86de' }],
-      faelle: [
-        { text: 'Jemand legt dir den Arm um die Schulter.', ziel: 'k', warum: 'Körper. Nett gemeint – und darf trotzdem stören. Dein Bauch entscheidet.' },
-        { text: 'Jemand fügt dich in eine Gruppe ein, ohne zu fragen.', ziel: 'd', warum: 'Online. Wie tom am Samstag. Fragen hätte eine Sekunde gedauert.' },
-        { text: 'Jemand fragt vor allen, warum du gefehlt hast.', ziel: 'i', warum: 'Privates. Vor allen ist es zu viel. Unter vier Augen vielleicht nicht.' },
-        { text: 'Jemand nimmt dein Ladekabel, ohne zu fragen.', ziel: 'k', warum: 'Deine Sachen gehören zu deinem Raum. „Frag bitte vorher.“' },
-        { text: 'Jemand postet ein Video von dir.', ziel: 'd', warum: 'Online. Dein Gesicht gehört dir. Ohne dein Ja: nicht posten.' },
-        { text: 'Jemand gibt dir einen Spitznamen, den du nicht magst.', ziel: 'i', warum: 'Privates. Wie du heißt, entscheidest du.' },
-      ] },
+    // Heft #05 St. 3 „Grenz-Skala“: Finger liegen weit auseinander – was hätte die andere Person tun können? (kein Sortieren in Felder)
+    { art: 'quiz', frage: 'Die Grenz-Skala', fragen: [
+      { frage: 'Jemand legt dir den Arm um die Schulter. Mila zeigt 5 Finger, Ben 1, Noah 3. Was hätte er tun können?', optionen: [
+        { t: 'Fragen: „Ist das okay?“', ok: true, warum: 'Bei Mila 5, bei Ben 1. Man kann es nicht wissen. Fragen geht immer.' },
+        { t: 'Einfach machen. Ben findet’s okay.', warum: 'Ben ist nicht Mila. Jede Grenze zählt.' },
+        { t: 'Nichts. Nett gemeint ist nett gemeint.', warum: 'Nett gemeint darf trotzdem stören. Ihr Bauch entscheidet.' }] },
+      { frage: 'Jemand fügt dich in eine Gruppe ein. Mila zeigt 4 Finger, Ben 2, Noah 5. Was hätte er tun können?', optionen: [
+        { t: 'Vorher fragen. Und ein Nein hören.', ok: true, warum: 'Eine Sekunde. Und wenn Nein kommt: „Okay.“' },
+        { t: 'Einfach adden. Raus geht ja immer.', warum: 'Raus geht. Aber dann hast du schon alles gesehen.' },
+        { t: 'Nur Leute adden, die „haha“ schreiben.', warum: '„haha“ ist kein Ja.' }] },
+      { frage: 'Jemand fragt vor allen, warum du gefehlt hast. Mila zeigt 5 Finger, Ben 0, Noah 4. Was hätte er tun können?', optionen: [
+        { t: 'Später fragen. Unter vier Augen.', ok: true, warum: 'Vor allen ist es für viele zu viel. Allein ist es oft okay.' },
+        { t: 'Laut fragen. Ben stört’s ja nicht.', warum: 'Ben ist nicht alle. Mila zeigt 5.' },
+        { t: 'Nie wieder etwas fragen.', warum: 'Fragen ist nicht verboten. Wo und wie macht den Unterschied.' }] },
+    ] },
   ],
   ich: { frage: 'Woran merkt dein Körper „zu viel“ zuerst?', mehrfach: true, optionen: ['Knoten im Bauch', 'Herz klopft', 'Kiefer fest', 'Ich werde still', 'Ich lache komisch', 'Ich will weg'],
     antwort: () => 'Danke. Das ist dein Signal. Wenn es kommt: kurz stoppen. Du darfst „zu viel“ finden – auch wenn andere es okay finden.' },
