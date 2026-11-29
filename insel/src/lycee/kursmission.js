@@ -19,6 +19,7 @@
 // f = Merkzettel über alle Missionen (S.merke.kmf): Entscheidungen wirken in späteren Missionen weiter.
 // Keine echten Namen, keine Familie des Spielers, Hilfe: 116 111 · 112 · BEE SECURE 8002 1234. Belohnungen nur verdient.
 import * as THREE from 'three';
+import { createKurs } from './kurs/index.js';
 import INFO from './kurs-missionen.json';
 import H00 from './missionen/h00.js';
 import H01 from './missionen/h01.js';
@@ -70,6 +71,7 @@ function setzKeys(def) {
 export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib = () => {}, zustand, sichern, api }) {
   const M = () => { const S = zustand(); S.merke.km = S.merke.km || { frei: [], aktiv: null }; S.merke.kmf = S.merke.kmf || {}; return S.merke.km; };
   const F = () => (zustand().merke.kmf = zustand().merke.kmf || {});
+  const kurs = createKurs({ ui, ton, vib, zustand, sichern, api });   // REAL-TALK-Aktivitäten im eigenen Fenster (kurs/)
 
   // ---------- Wegweiser: violetter Lichtstrahl, Ring, Symbol, Pfeil unter den Füßen ----------
   const mat = (o) => new THREE.MeshBasicMaterial({ color: VIOLETT, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...o });
@@ -228,6 +230,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     e.skillJa === 0 ? 'Diesmal hast du den Skill noch nicht eingesetzt. Das ist ein Anfang: Jetzt weißt du, wo er gefehlt hätte.' :
     'Du hast den Skill ' + e.skillJa + ' von ' + e.skillVon + ' Mal angewendet.';
   function resuemeeHtml(e, { mitFeld = false, name = '' } = {}) {
+    if (e.art === 'spiel') return kurs.resuemeeHtml(e, { name });
     const d = new Date(e.datum);
     const gut = e.entscheidungen.filter((x) => x.skill === 1), probier = e.entscheidungen.filter((x) => x.skill === 0 && x.besser);
     return '<div class="km-res"><div class="km-res-kopf"><span class="km-kicker">Resümee · REAL TALK #' + esc(e.heft) + ' · Stunde ' + e.nr + (name ? ' · ' + esc(name) : '') + '</span><h2>' + esc(e.titel) + '</h2>' +
@@ -253,7 +256,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
       k.querySelector('[data-a="ok"]').onclick = () => { const s = satz().trim(); ui.ebeneZu(); ok(s); };
     });
   }
-  const alsText = (e, name) => [
+  const alsText = (e, name) => e.art === 'spiel' ? kurs.text(e, name) : [
     'REAL TALK – Mission „' + e.titel + '“ (#' + e.heft + ', Stunde ' + e.nr + ')' + (name ? ' · ' + name : ''),
     'Skill: ' + e.skill + ' · ' + new Date(e.datum).toLocaleDateString('de-LU') + ' · ' + e.min + ' Min.',
     'Entscheidungen:', ...e.entscheidungen.map((x, i) => (i + 1) + '. ' + x.t + (x.folge ? ' → ' + x.folge : '') + (x.skill === 1 ? ' ✓' : '')),
@@ -369,6 +372,15 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
   function karte(code) {
     const x = infoVon(code), def = SKRIPTE[code];
     if (!x) return fenster();
+    if (kurs.hat(code)) {
+      const ki = kurs.info(code), e = (M().fertig || {})[code];
+      const k = ui.ebeneAuf('km', '<div class="km-karte"><span class="km-kicker">REAL TALK #' + x.heft + ' · Stunde ' + x.nr + '</span><h2>' + esc(x.titel) + '</h2>' +
+        '<p class="km-kurz">' + esc(x.kurz) + '</p><ul class="km-fakten"><li>📱 eigenes Fenster</li><li>🧠 Skill: ' + esc(x.skill) + '</li><li>🎁 ' + esc(x.belohnung) + (e && e.spiel ? ' · ⭐ ' + e.skillJa + '/' + e.skillVon : '') + '</li><li>⏱ ' + esc(ki.dauer) + '</li></ul>' +
+        '<div class="km-knoepfe"><button type="button" class="ly-btn" data-a="zurueck">Später</button><button type="button" class="ly-btn ly-primaer" data-a="los">' + (e ? 'Weiterspielen' : 'Starten') + '</button></div></div>');
+      k.querySelector('[data-a="zurueck"]').onclick = () => fenster();
+      k.querySelector('[data-a="los"]').onclick = () => { ui.dialogZu(); spielStart(code); };
+      return;
+    }
     const k = ui.ebeneAuf('km', '<div class="km-karte"><span class="km-kicker">Mission · REAL TALK #' + x.heft + ' · Stunde ' + x.nr + '</span><h2>' + esc(x.titel) + '</h2>' +
       '<p class="km-kurz">' + esc(x.kurz) + '</p><ul class="km-fakten"><li>📍 ' + esc(x.ort) + '</li><li>🧠 Skill: ' + esc(x.skill) + '</li><li>🎁 ' + esc(x.belohnung) + '</li><li>⏱ etwa ' + (def ? Math.max(8, def.schritte.length * 3) : 10) + ' Minuten</li></ul>' +
       (def ? '' : '<p class="km-meldung">Diese Mission ist noch in Arbeit.</p>') +
@@ -376,8 +388,28 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     k.querySelector('[data-a="zurueck"]').onclick = () => fenster();
     const los = k.querySelector('[data-a="los"]'); if (los) los.onclick = () => { ui.ebeneZu(); start(code); };
   }
+  // REAL-TALK-Aktivität (kurs/): Resümee speichern, Belohnung beim ersten Mal, Kappe erst mit allen Sternen
+  async function spielStart(code) {
+    if (lauf) pausieren();
+    const info = infoVon(code), m = M();
+    if (!m.frei.includes(code)) m.frei.push(code);
+    const vorher = (m.fertig || {})[code], hatteItem = !!(vorher && vorher.spiel && vorher.spiel.belohnt), warFertig = !!vorher;
+    const erg = await kurs.starten(code, { fertig: (e) => {
+      m.fertig = m.fertig || {};
+      m.fertig[code] = { ...e, titel: info.titel, skill: info.skill, heft: info.heft, nr: info.nr, ort: info.ort };
+      m.verlauf = (m.verlauf || []).concat([{ code, datum: e.datum }]).slice(-80);
+      sichern();
+    } });
+    const jetzt = (m.fertig || {})[code];
+    if (!jetzt) return erg;
+    const belohnt = !!(jetzt.spiel && jetzt.spiel.belohnt);
+    if (!warFertig) api.belohnung(info, { jetons: 5, item: belohnt, titel: 'Geschafft: ' + info.titel, text: belohnt ? '' : 'Mit allen ' + jetzt.skillVon + ' Sternen gibt es die ' + info.belohnung + '. Jede Runde kannst du nochmal spielen.' });
+    else if (belohnt && !hatteItem) api.belohnung(info, { jetons: 0, item: true });
+    return erg;
+  }
   function pausieren() { if (!lauf) return; lauf = null; verstecken(); api.crew({}); sichern(); }
   async function start(code) {
+    if (kurs.hat(code)) return spielStart(code);
     const def = SKRIPTE[code]; if (!def) return;
     if (lauf && lauf.code !== code) pausieren();
     const m = M();
@@ -398,7 +430,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     const k = ui.ebeneAuf('km', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><div class="km-fenster"><span class="km-kicker">' + (lehrer ? 'Für die Lehrperson' : 'Für dich') + '</span><h2>' + (lehrer ? 'Resümees von ' + esc(name || 'diesem Gerät') : 'Meine Resümees') + '</h2>' +
       (lehrer ? '<p class="km-leer">Alles bleibt auf diesem Gerät. „Alle teilen“ öffnet AirDrop, Mail oder Nachrichten. Gut fürs Gespräch: erst die Entscheidungen ansehen, dann die Frage für die Gruppe.</p>' : '') +
       geschichteHtml(gb, lehrer) + '<h3 class="km-h3">🎟 Missionen</h3>' +
-      (alle.length ? '<ul class="km-liste">' + alle.map((e) => '<li class="fertig"><span class="km-heft">#' + e.heft + '·' + e.nr + '</span><div><b>' + esc(e.titel) + '</b><small>' + new Date(e.datum).toLocaleDateString('de-LU') + ' · Skill ' + e.skillJa + '/' + e.skillVon + (e.satz ? ' · „' + esc(e.satz.slice(0, 40)) + (e.satz.length > 40 ? '…' : '') + '“' : '') + '</small></div><button type="button" class="ly-btn" data-res="' + e.code + '">Ansehen</button></li>').join('') + '</ul>' : '<p class="km-leer">Noch keine Mission abgeschlossen.</p>') +
+      (alle.length ? '<ul class="km-liste">' + alle.map((e) => '<li class="fertig"><span class="km-heft">#' + e.heft + '·' + e.nr + '</span><div><b>' + esc(e.titel) + '</b><small>' + new Date(e.datum).toLocaleDateString('de-LU') + (e.art === 'spiel' ? ' · ⭐ ' + e.skillJa + '/' + e.skillVon : ' · Skill ' + e.skillJa + '/' + e.skillVon) + (e.satz ? ' · „' + esc(e.satz.slice(0, 40)) + (e.satz.length > 40 ? '…' : '') + '“' : '') + '</small></div><button type="button" class="ly-btn" data-res="' + e.code + '">Ansehen</button></li>').join('') + '</ul>' : '<p class="km-leer">Noch keine Mission abgeschlossen.</p>') +
       '<div class="km-knoepfe">' + (alle.length || mitG ? '<button type="button" class="ly-btn" data-a="teilen">Alle teilen</button>' : '') + '<button type="button" class="ly-btn ly-primaer" data-a="zurueck">Zurück</button></div></div>');
     k.querySelector('.ly-zu').onclick = () => ui.ebeneZu();
     k.querySelector('[data-a="zurueck"]').onclick = () => fenster();

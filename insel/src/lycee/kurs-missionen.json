@@ -5,9 +5,9 @@
     "00": [
       {
         "code": "REGEL-12",
-        "titel": "Was im Jugendhaus bleibt",
-        "ort": "Jugendhaus",
-        "kurz": "Jade erzählt dir im Jugendhaus etwas Persönliches. Später wollen es drei Leute aus dir herausholen. Bleibst du dicht – ohne zu lügen?",
+        "titel": "Was hier bleibt",
+        "ort": "Eigenes Fenster",
+        "kurz": "Tom hat im Kurs etwas erzählt. Drei Leute wollen es aus dir herausholen – und du siehst, wie weit es wandert. Dazu neun Grauzonen, der heiße Stuhl und 5-4-3-2-1 in echt. Am Ende: dein Gruppen-Vertrag.",
         "belohnung": "Rucksack „Verschwiegen“",
         "skill": "Was hier bleibt",
         "item": {
@@ -49,9 +49,9 @@
     "01": [
       {
         "code": "TANK-6",
-        "titel": "Tankwart",
-        "ort": "Dorf und Bäcker",
-        "kurz": "Drei Leute im Dorf sind heute gereizt. Finde heraus, welcher Tank bei wem leer ist – und bring jeder Person eine echte Tankstelle. Achtung: Eine will eine Fake-Tankstelle.",
+        "titel": "Reserve",
+        "ort": "Eigenes Fenster",
+        "kurz": "Drei Schultage, sechs Tanks. Fake-Karten wirken sofort – die Rechnung kommt später. Bei leerem Tank ist „ruhig bleiben“ gesperrt. Danach: dein ehrlicher Tank-Check und dein Blatt fürs Gespräch.",
         "belohnung": "Tankwart-Kappe",
         "skill": "Tanks und Tankstellen",
         "item": {

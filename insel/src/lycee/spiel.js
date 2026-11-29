@@ -3579,12 +3579,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
     crew: kmCrew,
     ersetze: (t) => ersetze(t),
-    belohnung: (info) => {
-      jetons(3, 'Mission „' + info.titel + '“');
+    belohnung: (info, o = {}) => {   // o: { jetons, item: false = Teil noch nicht (Aktivitäten: erst mit allen Sternen), titel, text }
+      const n = o.jetons ?? 3; if (n) jetons(n, 'Mission „' + info.titel + '“');
       const g = GARDEROBE.find((x) => x.id === 'km_' + info.code);
-      if (g) ui.belohnung({ sy: g.sy, name: g.name, art: 'Mission geschafft', onKnopf: () => gleichAnziehen(g.id) });
-      else ui.toast('<b>🎟 Mission geschafft</b><span>' + info.belohnung + '</span>', 'ly-t-ent');
+      if (g && o.item !== false) ui.belohnung({ sy: g.sy, name: g.name, art: o.titel || 'Mission geschafft', onKnopf: () => gleichAnziehen(g.id) });
+      else ui.toast('<b>🎟 ' + (o.titel || 'Mission geschafft') + '</b><span>' + (o.text || info.belohnung) + '</span>', 'ly-t-ent');
     },
+    look: () => { const f = { ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}) }; let g = {}; try { g = garderobeLook() || {}; } catch (e) { g = {}; } return { haut: f.haut, haar: f.haar, oben: g.oben || f.oben }; },
   };
   // ---------- Freiwillige Stunden (🎟 → Stunden): Fachstunden im eigenen Modul und die Skills-Stunden mit der Klasse ----------
   const FACH_RAUM = { deutsch: 'k1_deutsch', mathe: 'k2_mathe', francais: 'k3_franz' };
@@ -4453,7 +4454,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const drin = !!welt.raumBei(steuerung.pos.x, steuerung.pos.z), u = sky.snow.material.uniforms;
     u.uAmt.value = drin ? 0 : schneeJetzt; sky.snow.visible = !drin; u.uTime.value = performance.now() / 1000; u.uCam.value.copy(camera.position);
   }
-  const loop = createLoop({ render: () => { if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); } });
+  const loop = createLoop({ render: () => { if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); } });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest

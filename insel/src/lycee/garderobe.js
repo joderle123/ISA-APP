@@ -110,7 +110,7 @@ const lv = (S) => levelVon(S.jetonsGesamt || 0).level;
 import KURS from './kurs-missionen.json';
 for (const [heft, liste] of Object.entries(KURS.hefte)) for (const [i, k] of liste.entries()) {
   GARDEROBE.push({ id: 'km_' + k.code, ...k.item, name: k.belohnung, hinweis: 'Mission „' + k.titel + '“ (REAL TALK #' + heft + ', Stunde ' + (i + 1) + ')',
-    test: (S) => !!(S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[k.code]) });
+    test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[k.code]; return !!e && (!e.spiel || !!e.spiel.belohnt); } });   // Aktivitäten (kurs/): erst mit allen Sternen
 }
 GARDEROBE.push(
   { id: 'l_brett_gold', art: 'fahrt', ziel: 'deck', wert: '#ffd166', sy: '✨', name: 'Brett „Gold“', hinweis: 'Dorf-Level 11', level: 11, test: (S) => lv(S) >= 11 },

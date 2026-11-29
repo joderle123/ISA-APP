@@ -14,7 +14,8 @@ const result = await build({
   logLevel: 'warning',
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const css = readFileSync(join(root, 'src/lycee/stil.css'), 'utf8').replace(/url\((["']?)fonts\/([\w.-]+\.woff2)\1\)/g, (m, q, file) => {
+const kursCss = existsSync(join(root, 'src/lycee/kurs/kurs.css')) ? '\n' + readFileSync(join(root, 'src/lycee/kurs/kurs.css'), 'utf8') : '';   // Kurs-Aktivitäten (REAL TALK)
+const css = (readFileSync(join(root, 'src/lycee/stil.css'), 'utf8') + kursCss).replace(/url\((["']?)fonts\/([\w.-]+\.woff2)\1\)/g, (m, q, file) => {
   const p = join(root, 'src/ui/fonts', file);
   return existsSync(p) ? `url(data:font/woff2;base64,${readFileSync(p).toString('base64')})` : m;
 });
