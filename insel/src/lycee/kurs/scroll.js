@@ -119,9 +119,9 @@ export function scrollSpiel({ R, stand, sichern, fertig }) {
     for (const [id, t] of DG) {
       const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 3 · Der Ping-Turm · ' + esc(t) + '</span><span class="qz-punkte scr-zeit">15 s</span></div>' +
         '<div class="scr-turmfeld"><div class="scr-turm"></div>' + (id === 'schachtel' ? '<div class="scr-box">📦<small>Handy</small></div>' : '') + '<div class="scr-pingbox" hidden><button type="button" class="kr-btn" data-p>🔔 Ping! Wegtippen</button></div></div>' +
-        '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="start">▶ Los</button><button type="button" class="kr-btn haupt scr-drauf" data-b hidden>🥤 Becher drauf</button></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp „Los“. Dann tipp so schnell du kannst „Becher drauf“.' + (id === 'ping' ? ' Wenn es pingt: erst den Ping wegtippen.' : '') });
-      await R.warte(el, '[data-w="start"]');
-      el.querySelector('[data-w="start"]').hidden = true;
+        '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="turmstart">▶ Los</button><button type="button" class="kr-btn haupt scr-drauf" data-b hidden>🥤 Becher drauf</button></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp „Los“. Dann tipp so schnell du kannst „Becher drauf“.' + (id === 'ping' ? ' Wenn es pingt: erst den Ping wegtippen.' : '') });
+      await R.warte(el, '[data-w="turmstart"]');
+      el.querySelector('[data-w="turmstart"]').remove();
       const drauf = el.querySelector('[data-b]'); drauf.hidden = false;
       R.aufgabe(id === 'ping' ? 'Bau! Wenn es pingt, tipp den Ping weg – vorher geht nichts.' : 'Bau! Tipp so schnell du kannst „Becher drauf“.');
       let n = 0, pingOffen = false, laeuft = true;

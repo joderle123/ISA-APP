@@ -416,8 +416,8 @@
       {
         "code": "NACHT-8",
         "titel": "Acht Stunden",
-        "ort": "zu Hause",
-        "kurz": "Eine Woche bis zum Test – und Amiras Zimmer um 1:50. Drei Züge, damit der Akku morgens voll ist.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Amira war um zehn im Bett und um 1:50 noch wach. Schieb die Schlaf-Linie, prüf Amiras Ausreden und bau ihr Zimmer mit genau drei Zügen um – dann läuft die Nacht.",
         "belohnung": "Beanie „Nachtmodus“",
         "skill": "Schlaf",
         "item": {
@@ -430,8 +430,8 @@
       {
         "code": "FUTTER-2",
         "titel": "Treibstoff",
-        "ort": "Kantine und Bäcker",
-        "kurz": "Stell dein Essen für einen Turniertag zusammen – und spür im Spiel den Unterschied.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Yusuf brüllt um 14:50 – und es hat mit seinem Frühstück zu tun. Lies seinen Tank, mach den Treppen-Test und renn mit einem Rucksack voller Leer-Macher.",
         "belohnung": "Sportrucksack mit Flasche",
         "skill": "Essen und Trinken",
         "item": {
@@ -444,8 +444,8 @@
       {
         "code": "BLEIBT-3",
         "titel": "Das Jahres-Museum",
-        "ort": "Aula und Campus",
-        "kurz": "Stell ein Stück aus diesem Jahr aus, zeig es einem Neuen – und hör, was sich bei dir verändert hat.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lio merkt nicht, wie sehr er sich verändert hat – Jana schon. Find die Unterschiede, stell zwei Stücke aus dem Jahr aus, führ einen Neuen herum und schreib Post für den Herbst.",
         "belohnung": "Jacke „Erinnerung“",
         "skill": "Rückblick",
         "item": {
@@ -457,8 +457,8 @@
       {
         "code": "ENDE-4",
         "titel": "Stärken-Post zum Abschied",
-        "ort": "Innenhof",
-        "kurz": "Verteile Stärken-Post, hol Chloé zurück – und schreib eine Postkarte an dich für den Herbst.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Chloé will an der letzten Tür umdrehen. Hol sie zurück, verteil Stärken-Post, lies deine eigene, bau dein Netz für die Zeit nach dem Kurs – und mach den letzten Kreis.",
         "belohnung": "Jahrgangs-Jacke",
         "skill": "Abschied",
         "item": {

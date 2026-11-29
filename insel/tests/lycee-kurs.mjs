@@ -26,6 +26,9 @@ import { SZENEN as BN_S } from '../src/lycee/kurs/buehne.js';
 import { AUSSAGEN as SCR_A } from '../src/lycee/kurs/scroll.js';
 import { SENDEN as ON_S, SAETZE as ON_T } from '../src/lycee/kurs/online.js';
 import { SCHLAGZEILEN as FK_Z } from '../src/lycee/kurs/fake.js';
+import { AMIRA as NA_A } from '../src/lycee/kurs/nacht.js';
+import { LEER as FU_L } from '../src/lycee/kurs/futter.js';
+import { STUEHLE as EN_S } from '../src/lycee/kurs/ende.js';
 import { SKILLS as AM_SKILLS, passt as amPasst } from '../src/lycee/kurs/ampel.js';
 const AMPEL_OK = Object.fromEntries(AM_SKILLS.map((k) => [k.id, { gruen: amPasst(k.id, 'gruen'), gelb: amPasst(k.id, 'gelb'), rot: amPasst(k.id, 'rot') }]));
 
@@ -83,7 +86,7 @@ const ZIEL = Object.fromEntries(Object.values(TAGE).flatMap((t) => t.abschnitte.
 const GEF = Object.fromEntries(Object.values(T).map((t) => [t.gef, t.id]));
 GEF.muede = 'koerper';
 async function aktion() {
-  return L(({ ART, ECHT, FAKE, ZIEL, GEF, SZENEN, KEHR, MARKT, MOMENTE, LEITERN, REGLER, WER, NOAH, WETTE, KARTEN, LAEUFE, WUTKARTEN, ZONEN_CHECK, DINGE, AMPEL_OK, UMBAU, LIO, KLEIN, KO, ICH, SP, EU, AN, BN, SCR, ON, FK }) => {
+  return L(({ ART, ECHT, FAKE, ZIEL, GEF, SZENEN, KEHR, MARKT, MOMENTE, LEITERN, REGLER, WER, NOAH, WETTE, KARTEN, LAEUFE, WUTKARTEN, ZONEN_CHECK, DINGE, AMPEL_OK, UMBAU, LIO, KLEIN, KO, ICH, SP, EU, AN, BN, SCR, ON, FK, NA, FU, EN }) => {
     const s = document.querySelector('.kr-buehne .kr-seite'); if (!s) return 'leer';
     const ueber = document.querySelector('.kr-ueber'); if (ueber) { const b = ueber.querySelector('[data-e="ok"], [data-u="zu"], [data-f="1"]'); if (b) { b.click(); return 'ueber'; } }
     const k = (x) => s.querySelector(x);
@@ -330,6 +333,40 @@ async function aktion() {
     const nk = s.querySelector('.ne-k[data-st="0"]'); if (nk) { [...s.querySelectorAll('.ne-k[data-st="0"]')].forEach((b, i) => { for (let q = 0; q <= (ART === 'gut' ? i % 3 : 0); q++) b.click(); }); return 'mut-karten'; }
     if (s.querySelector('.ne-schritt') && !s.querySelector('.ne-schritt .an')) return druck(s.querySelector('.ne-schritt [data-s]'), 'schritt');
     const wenn = s.querySelector('.ne-plan [data-f="wenn"]'); if (wenn && !wenn.value) { wenn.value = 'Dienstag in der Pause bei Malik'; wenn.dispatchEvent(new Event('input', { bubbles: true })); return 'wenn'; }
+    // BLEIBT-3: Lio, Museum, Kurve, Post
+    if (ART === 'gut' && s.querySelector('.bl-anders [data-k]:not([disabled])') && !s.querySelector('.bl-anders .an')) { ['neben', 'erklaert', 'woerter', 'dumm'].forEach((k) => s.querySelector('.bl-anders [data-k="' + k + '"]').click()); return 'lio'; }
+    if (s.querySelector('.bl-warum [data-w]:not([disabled])')) return druck(s.querySelector('.bl-warum [data-w="' + (ART === 'gut' ? 'klein' : 'nichts') + '"]'), 'warum');
+    if (s.querySelector('.bl-stueck') && s.querySelectorAll('.bl-stueck.an').length < 2) { const b = [...s.querySelectorAll('.bl-stueck:not(.an)')][ART === 'gut' ? 5 : 0]; return druck(b, 'stueck'); }
+    if (s.querySelector('.bl-opt [data-w]:not([disabled])')) return druck(s.querySelector('.bl-opt [data-w="0"]'), 'schild');
+    if (s.querySelector('.bl-antwort [data-w]:not([disabled])')) return druck(s.querySelector('.bl-antwort [data-w="' + (ART === 'gut' ? 'erklaeren' : 'egal') + '"]'), 'fuehrung');
+    if (s.querySelector('.bl-heft') && s.querySelector('[data-w="ok"][disabled]')) return druck(s.querySelector('.bl-heft[data-h="#03"]'), 'muenze');
+    const blt = s.querySelector('.bl-karte.post:not(.weg) textarea'); if (blt && !window.__auto.post) { window.__auto.post = 1; blt.value = ART === 'gut' ? 'Das stimmt wirklich: Die Wort-Schere hilft beim Streiten.' : ''; return 'post'; }
+    // ENDE-4: Tür, Stärken-Post, Netz, Kreis
+    if (s.querySelector('.en-wahl [data-w]:not([disabled])')) { const b = ART === 'gut' ? s.querySelector('.en-wahl [data-w="bleib"]') : (s.querySelector('.en-wahl [data-w="egal"]:not([disabled])') || s.querySelector('.en-wahl [data-w]:not([disabled])')); return druck(b, 'tuer'); }
+    const enz = s.querySelector('[data-w="zurueck"]'); if (enz) return druck(enz, 'nochmal-tuer');
+    if (s.querySelector('.en-stuhl') && s.querySelector('.en-stuhl').hidden) return 'warten';
+    if (s.querySelector('.en-staerken [data-s]:not([disabled])')) { const n = (s.querySelector('.en-blatt b') || {}).textContent; const p = EN.s.find((x) => x.n === n); return druck(s.querySelector('.en-staerken [data-s="' + (ART === 'gut' && p ? p.passt[0] : 'ist pünktlich') + '"]') || s.querySelector('.en-staerken [data-s]'), 'staerke'); }
+    if (s.querySelector('.en-ueber [data-s]:not([disabled])')) return druck(s.querySelector('.en-ueber [data-s]'), 'ueberrascht');
+    if (s.querySelector('.en-ringe') && s.querySelector('[data-w="ok"][disabled]')) { const frei = s.querySelector('.en-leute [data-n]:not(.drin):not(.an)'); const an = s.querySelector('.en-leute .an'); if (an) return druck(s.querySelector('.en-ring[data-r="' + ({ freund: 'nah', klasse: 'mitte', sepas: 'profi' })[an.dataset.n] + '"]') || s.querySelector('.en-ring[data-r="mitte"]'), 'ring'); return druck(s.querySelector('.en-leute [data-n="' + (['freund', 'klasse', 'sepas'].find((x) => !s.querySelector('.en-leute [data-n="' + x + '"].drin')) || frei.dataset.n) + '"]'), 'person'); }
+    const ens = s.querySelector('.en-sinn:not([disabled])'); if (ens) return druck(ens, 'sinn');
+    if (s.querySelector('.en-mitw [data-w]:not([disabled])')) return druck(s.querySelector('.en-mitw [data-w="' + (ART === 'gut' ? 'gruppe' : 'weiter') + '"]'), 'mitnehmen');
+    // FUTTER-2: Tank, Treppe, Rucksack
+    if (s.querySelector('.fu-zeit [data-v]:not([disabled])') && s.querySelector('[data-w="check"][disabled]')) { const soll = ART === 'gut' ? ['halb', 'leer', 'leer', 'leer'] : ['voll', 'voll', 'voll', 'voll']; s.querySelectorAll('.fu-zeit').forEach((z, i) => z.querySelector('[data-v="' + soll[i] + '"]').click()); return 'tank'; }
+    if (s.querySelector('.fu-art [data-w]:not([disabled])')) return druck(s.querySelector('.fu-art [data-w="' + (ART === 'gut' ? 'nicht' : 'ja') + '"]'), 'art');
+    const fuf = s.querySelector('.fu-fuesse [data-f]:not([disabled])'); if (fuf) { for (let i = 0; i < 40; i++) s.querySelector('.fu-fuesse [data-f="' + (i % 2 ? 'r' : 'l') + '"]').click(); return 'stufen'; }
+    const fur = s.querySelector('[data-r="nach"]'); if (fur && !window.__auto.nach) { window.__auto.nach = 1; fur.value = 8; fur.dispatchEvent(new Event('input', { bubbles: true })); return 'akku-nach'; }
+    const fus = s.querySelector('[data-w="schritt"]:not([disabled])'); if (fus) { for (let i = 0; i < 40; i++) fus.click(); return 'rennen'; }
+    if (s.querySelector('.fu-buch:not([disabled])')) { const b = s.querySelector('.fu-buch:not([disabled])'); if (!b.classList.contains('an')) return druck(b, 'buch'); const l = FU.l.find((x) => x.id === b.dataset.l); return druck(s.querySelector('[data-la="' + (ART === 'gut' || window.__auto.fehl ? l.passt[0] : 'licht') + '"]'), 'lader') + ((window.__auto.fehl = 1) ? '' : ''); }
+    // NACHT-8: Schlaf-Linie, Amira, Zimmer
+    const nar = s.querySelector('.na-regler:not([disabled])'); if (nar) { if (/neun Stunden/.test(s.textContent) && +nar.value !== (ART === 'gut' ? 90 : 210)) { nar.value = ART === 'gut' ? 90 : 210; nar.dispatchEvent(new Event('input', { bubbles: true })); return 'regler'; } return druck(s.querySelector('[data-w="los"]'), 'hier-stehe-ich'); }
+    if (s.querySelector('.na-std [data-w]:not([disabled])')) return druck(s.querySelector('.na-std [data-w="' + (ART === 'gut' ? '4' : '9') + '"]'), 'stunden');
+    if (s.querySelector('.na-recht [data-w]:not([disabled])')) { const t = ((s.querySelector('.na-amira p') || {}).textContent || ''); const a = NA.a.find((x) => x.t === t); return druck(s.querySelector('.na-recht [data-w="' + ((ART === 'gut') === !!(a && a.recht) ? 'ja' : 'nein') + '"]'), 'amira'); }
+    if (/Ermitteln/.test(s.textContent) && s.querySelector('.na-ding:not([disabled])')) return druck(s.querySelector('.na-ding[data-d="' + (ART === 'gut' ? 'handy' : 'chips') + '"]'), 'ermitteln');
+    if (s.querySelector('[data-zug]')) return druck(s.querySelector('[data-zug]'), 'zug');
+    if (/Umbau/.test(s.textContent) && s.querySelector('.na-ding:not([disabled])') && s.querySelector('[data-w="nacht"][disabled]')) { const n = s.querySelectorAll('.na-ding.umgebaut').length; const plan = ART === 'gut' ? ['handy', 'tv', 'energy'] : ['chips', 'kopfhoerer', 'buch']; return druck(s.querySelector('.na-ding[data-d="' + plan[n] + '"]'), 'ding'); }
+    const nan = s.querySelector('[data-w="nacht"]:not([disabled])'); if (nan) return druck(nan, 'nacht');
+    if (s.querySelector('.na-sim') && !s.querySelector('.tk-knoepfe [data-w]')) return 'warten';
+    const nno = s.querySelector('.tk-knoepfe [data-w="nochmal"]'); if (nno) return druck(ART === 'gut' ? nno : s.querySelector('.tk-knoepfe [data-w="ok"]'), 'nochmal-umbauen');
     // FAKE-3: Daumen, Spuren, Schlagzeilen, Fake-Fabrik
     if (s.querySelector('.fk-daumen [data-w]:not([disabled])')) { if (ART === 'gut') return druck(s.querySelector('.fk-daumen [data-w="bremsen"]'), 'bremsen'); return druck(s.querySelector('.fk-daumen [data-w="teilen"]'), 'teilen'); }
     const fks = s.querySelector('.fk-spur:not(.offen)'); if (fks) return druck(fks, 'spur');
@@ -359,7 +396,7 @@ async function aktion() {
     const scw = s.querySelector('[data-w="weg"]:not([disabled])'); if (scw && s.querySelector('.scr-handy:not(.aus)')) { if (ART === 'gut' || (window.__auto.clips = (window.__auto.clips || 0) + 1) > 30) return druck(scw, 'handy-weg'); return 'warten'; }
     if (ART === 'gut' && s.querySelector('.scr-tricks [data-k]:not([disabled])') && !s.querySelector('.scr-tricks .an')) { ['auto', 'endlos', 'ping', 'serie', 'wirklich'].forEach((k) => s.querySelector('.scr-tricks [data-k="' + k + '"]').click()); return 'tricks'; }
     if (s.querySelector('.scr-sw [data-w]:not([disabled])')) { const t = ((s.querySelector('.scr-aussage p') || {}).textContent || ''); const a = SCR.a.find((x) => x.t === t); return druck(s.querySelector('.scr-sw [data-w="' + ((ART === 'gut') === !!(a && a.w) ? 'ja' : 'nein') + '"]'), 'aussage'); }
-    const sst = s.querySelector('.scr-turmfeld') && s.querySelector('[data-w="start"]:not([hidden])'); if (sst) return druck(sst, 'turm-start');
+    const sst = s.querySelector('[data-w="turmstart"]'); if (sst) return druck(sst, 'turm-start');
     const scd = s.querySelector('.scr-drauf:not([hidden])'); if (scd && !s.querySelector('[data-w="ok"]')) { const p = s.querySelector('.scr-pingbox:not([hidden]) [data-p]'); if (p) return druck(p, 'ping-weg'); if (!scd.disabled) { scd.click(); scd.click(); } return 'warten'; }
     if (s.querySelector('.kr-chips[data-teil="wenn"]') && !s.querySelector('[data-teil="wenn"] .an')) { s.querySelector('[data-teil="wenn"] [data-v="22"]').click(); s.querySelector('[data-teil="dann"] [data-v="flur"]').click(); return 'wenn-dann'; }
     // BUEHNE-3: Klick, Merkmale, Klassenchat
@@ -513,7 +550,7 @@ async function aktion() {
     for (const w of ['ok', 'los', 'weiter', 'fertig', 'check']) { const b = knopf(w); if (b) return druck(b, w); }
     const irgend = s.querySelector('.kr-knoepfe [data-w]:not([disabled])'); if (irgend) return druck(irgend, 'knopf:' + irgend.dataset.w);
     return 'nichts';
-  }, { ART, ECHT, FAKE, ZIEL, GEF, SZENEN, KEHR, MARKT, MOMENTE, LEITERN, REGLER, WER, NOAH, WETTE, KARTEN, LAEUFE, WUTKARTEN, ZONEN_CHECK, DINGE, AMPEL_OK, UMBAU, LIO, KLEIN, KO: { m: KO_M, r: KO_R, b: KO_B }, ICH: { f: ICH_F, st: ICH_S }, SP: { m: SP_M, s: SP_S }, EU: { p: EU_P }, AN: { l: AN_L }, BN: { s: BN_S }, SCR: { a: SCR_A }, ON: { s: ON_S, t: ON_T }, FK: { z: FK_Z } });
+  }, { ART, ECHT, FAKE, ZIEL, GEF, SZENEN, KEHR, MARKT, MOMENTE, LEITERN, REGLER, WER, NOAH, WETTE, KARTEN, LAEUFE, WUTKARTEN, ZONEN_CHECK, DINGE, AMPEL_OK, UMBAU, LIO, KLEIN, KO: { m: KO_M, r: KO_R, b: KO_B }, ICH: { f: ICH_F, st: ICH_S }, SP: { m: SP_M, s: SP_S }, EU: { p: EU_P }, AN: { l: AN_L }, BN: { s: BN_S }, SCR: { a: SCR_A }, ON: { s: ON_S, t: ON_T }, FK: { z: FK_Z }, NA: { a: NA_A }, FU: { l: FU_L }, EN: { s: EN_S } });
 }
 
 const protokoll = [];
@@ -530,6 +567,21 @@ for (let i = 0; i < 2500; i++) {
     if (s.querySelector('.tk-tanks:not(.zwei)')) return 'sechs';
     if (s.querySelector('.tk-test')) return 'testlauf';
     if (s.querySelector('.tk-regler')) return 'tankcheck';
+    if (s.querySelector('.bl-anders .richtig') && s.querySelector('.kr-fakt')) return 'lio';
+    if (s.querySelectorAll('.bl-stueck.an').length === 2) return 'museum-stuecke';
+    if (s.querySelector('.bl-fuehrung .kt-blase.ich')) return 'fuehrung';
+    if (s.querySelector('.bl-svg polyline')) return 'jahreskurve';
+    if (s.querySelector('.en-tuer') && s.querySelector('.en-kloss')) return 'chloe-tuer';
+    if (s.querySelector('.en-meins')) return 'staerken-post';
+    if (s.querySelectorAll('.en-ring span').length >= 3) return 'mein-netz';
+    if (s.querySelector('.en-ende')) return 'letzter-kreis';
+    if (s.querySelector('.fu-zeit .richtig') && s.querySelector('.kr-fakt')) return 'yusufs-tank';
+    if (s.querySelector('.fu-figur') && /🙌/.test(s.querySelector('.fu-figur').textContent)) return 'treppe';
+    if (s.querySelectorAll('.fu-buch.raus').length >= 3) return 'lader';
+    if (s.querySelector('.fu-bahn') && s.querySelector('.fu-vgl')) return 'rucksack-rennen';
+    if (s.querySelector('.na-npc span.du') && /neun Stunden/.test(s.textContent)) return 'schlaf-linie';
+    if (s.querySelector('.na-amira') && s.querySelector('.kr-fakt')) return 'innere-uhr';
+    if (s.querySelector('.na-akku') && /Akku/.test((s.querySelector('.tk-rueck .kr-hinweis') || {}).textContent || '')) return 'nacht-akku';
     if (s.querySelectorAll('.fk-spur.offen').length === 3 && s.querySelector('.fk-u .richtig')) return 'drei-spuren';
     if (s.querySelector('.fk-finger .gewaehlt')) return 'schlagzeile';
     if (s.querySelector('.fk-npc')) return 'fake-fabrik';
@@ -649,7 +701,7 @@ for (let i = 0; i < 2500; i++) {
   if (sicht) await merkeBild(sicht);
   if (sicht === 'blatt') break;
   const a = await aktion();
-  protokoll.push(a);
+  protokoll.push(a); if (protokoll.length % 20 === 0) writeFileSync(join(SHOTS, 'kurs-' + CODE + '-' + ART + '-protokoll.txt'), protokoll.join('\n'));
   if (a === 'uebersicht-fertig') { const c = await page.$('.tk-check-karte:not(.zu)'); if (c) { await c.click(); protokoll.push('check-start'); } else break; }
   if (a === 'warten') { await page.waitForTimeout(60); continue; }
   if (a === 'nichts' || a === 'leer') { await page.waitForTimeout(400); if (protokoll.slice(-6).every((x) => x === 'nichts' || x === 'leer')) break; }

@@ -30,6 +30,10 @@ import { buehneSpiel } from './buehne.js';
 import { scrollSpiel } from './scroll.js';
 import { onlineSpiel } from './online.js';
 import { fakeSpiel } from './fake.js';
+import { nachtSpiel } from './nacht.js';
+import { futterSpiel } from './futter.js';
+import { bleibtSpiel } from './bleibt.js';
+import { endeSpiel } from './ende.js';
 
 export const KURSSPIELE = {
   'REGEL-12': { titel: 'Was hier bleibt', kicker: 'REAL TALK #00 · Stunde 1 · Die Regeln', a1: '#8ea2ff', a2: '#b48cff', runden: ['Die Kette', 'Bleibt das hier?', 'Der heiße Stuhl', '5-4-3-2-1', 'Mein Vertrag'], dauer: 'etwa 20 Minuten · 4 Teile, dann dein Gruppen-Vertrag', spiel: regelSpiel },
@@ -60,6 +64,10 @@ export const KURSSPIELE = {
   'SCROLL-1': { titel: 'Wer scrollt wen?', kicker: 'REAL TALK #07 · Stunde 1 · Tricks der Apps', a1: '#7cc7ff', a2: '#c39bff', runden: ['Samis Abend', 'Stimmt das?', 'Der Ping-Turm', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: scrollSpiel },
   'ONLINE-2': { titel: 'Nur für mich', kicker: 'REAL TALK #07 · Stunde 2 · Für immer online', a1: '#c39bff', a2: '#ff8a8a', runden: ['Die Versteck-Kette', 'Janas Chat', 'Die Handgriffe', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: onlineSpiel },
   'FAKE-3': { titel: 'Die Schlagzeile', kicker: 'REAL TALK #07 · Stunde 3 · Echt oder fake?', a1: '#ffd166', a2: '#ff6b6b', runden: ['Das Bild im Klassenchat', 'Der Schlagzeilen-Check', 'Die Fake-Fabrik', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: fakeSpiel },
+  'NACHT-8': { titel: 'Acht Stunden', kicker: 'REAL TALK #08 · Stunde 1 · Nachtmodus', a1: '#7c8cff', a2: '#c39bff', runden: ['Die Schlaf-Linie', 'Amira wehrt sich', 'Amiras Zimmer um 1:50', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: nachtSpiel },
+  'FUTTER-2': { titel: 'Treibstoff', kicker: 'REAL TALK #08 · Stunde 2 · Essen, Trinken, Bewegen', a1: '#7dffb0', a2: '#ffd166', runden: ['Yusufs Tank', 'Der Treppen-Test', 'Das Rucksack-Rennen', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: futterSpiel },
+  'BLEIBT-3': { titel: 'Das Jahres-Museum', kicker: 'REAL TALK #08 · Stunde 3 · Was bleibt', a1: '#ffd166', a2: '#c39bff', runden: ['Lio im September und im Juni', 'Das Jahres-Museum', 'Kurve und Post', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: bleibtSpiel },
+  'ENDE-4': { titel: 'Stärken-Post zum Abschied', kicker: 'REAL TALK #08 · Stunde 4 · Letzte Stunde', a1: '#ff8a8a', a2: '#ffd166', runden: ['Chloé an der Tür', 'Die Stärken-Post', 'Mein Netz und der letzte Kreis', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: endeSpiel },
   'TANK-6': { titel: 'Reserve', kicker: 'REAL TALK #01 · Stunde 1 · Leerer Tank', a1: '#ffb35c', a2: '#ff6f61', runden: ['Montag', 'Dienstag', 'Mittwoch', 'Mein Tag', 'Mein Tank-Check'], dauer: 'etwa 30 Minuten · 4 Runden, dann dein Tank-Check', spiel: tankSpiel },
 };
 
