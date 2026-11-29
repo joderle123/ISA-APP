@@ -49,6 +49,7 @@ import { createBuchstaben } from './buchstaben.js';
 import { tanzSpiel } from './tanz.js';
 import { createDosen } from './dosen.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
+import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
 import { createSchneemann } from './schneemann.js';
 import { createLaubhaufen } from './laubhaufen.js';
@@ -1102,6 +1103,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { const ha = gdDing(an.haar); if (ha) o.haar = ha.wert; }
     if (sc) o.schuhe = sc.wert;
     { const r = gdDing(an.ruecken); if (r) { o.ruecken = r.wert; o.rueckenFarbe = r.farbe; } }
+    { const h = gdDing(an.hals); if (h) { o.hals = h.wert; o.halsFarbe = h.farbe; } }
+    { const h = gdDing(an.huefte); if (h) { o.huefte = h.wert; o.huefteFarbe = h.farbe; } }
     return o;
   }
   // Schulter der Spielfigur (Knochen „UpperArm.L“) – dort sitzen Ratte, Hamster und Wellensittich, wenn man stillsteht
@@ -1203,7 +1206,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onGarderobe = async () => {
     if (!S || !laeuft || imGespraech || ui.ebeneArt() || foto) return;
     const G = gd(), hab = new Set(freigeschaltet(S));
-    const liste = () => GARDEROBE.map((d) => ({ id: d.id, art: d.art, sy: d.sy, name: d.name, hinweis: d.hinweis, hab: hab.has(d.id), an: G.an[d.art] === d.id, neu: G.neu.includes(d.id), fort: hab.has(d.id) ? null : fortschritt(d.id, S) }));
+    const shopCtx = () => ({ kap: (SCHRITTE[S.schritt] || {}).kap || 1, km: Object.keys((S.merke.km && S.merke.km.fertig) || {}).length, lernen: S.merke.lernen || 0, level: levelVon(S.jetonsGesamt || 0).level });
+    const liste = () => { const ctx = shopCtx(); return GARDEROBE.map((d) => {
+      const x = { id: d.id, art: d.art, sy: d.sy, name: d.name, hinweis: d.hinweis, hab: hab.has(d.id), an: G.an[d.art] === d.id, neu: G.neu.includes(d.id), fort: hab.has(d.id) ? null : fortschritt(d.id, S) };
+      if (d.preis) { const sp = shopSperre(d, ctx); x.preis = d.preis; x.satz = d.satz; x.sperre = sp ? sp.text : null; if (!x.hab && sp) x.fort = sp.fort; }
+      return x; }); };
     let umziehen = false;
     input.setEnabled(false);
     // Kamera von vorn auf die Figur (rechts im Bild, links ist das Fenster); hochkant: Figur oben
@@ -1224,7 +1231,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     try {
       const st = levelVon(S.jetonsGesamt || 0), preis = GARDEROBE.find((g) => g.level === st.level + 1);
       const woche = aufgabenStand(S, wochenaufgaben());
-      await ui.garderobe({ arten: GD_ARTEN, liste: liste(), woche, stufe: { ...st, preis: preis ? preis.sy + ' ' + preis.name : null, pokale: pokale.anzahl }, wahl: async (id) => {
+      await ui.garderobe({ arten: GD_ARTEN, liste: liste(), jetons: () => S.jetons || 0, woche, stufe: { ...st, preis: preis ? preis.sy + ' ' + preis.name : null, pokale: pokale.anzahl }, wahl: async (id) => {
         if (id === '__zufall') {   // Zufalls-Look: je Art ein verdientes Teil (Kopf, Brille, Rücken auch mal ohne)
           for (const art of ['kopf', 'haar', 'brille', 'oben', 'schuhe', 'ruecken']) {
             const wahlen = GARDEROBE.filter((x) => x.art === art && hab.has(x.id)).map((x) => x.id);
@@ -1232,6 +1239,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
             G.an[art] = wahlen.length ? wahlen[Math.floor(Math.random() * wahlen.length)] : null;
           }
           S.merke.zufallsLook = (S.merke.zufallsLook || 0) + 1; sichern(); await umbau(); ton('pling'); return liste();
+        }
+        if (id.startsWith('__kauf:')) {   // Shop: kaufen (die Oberfläche fragt vorher nach), dann gleich anziehen
+          const t = gdDing(id.slice(7)); if (!t || !t.preis || hab.has(t.id) || shopSperre(t, shopCtx()) || (S.jetons || 0) < t.preis) return liste();
+          S.jetons -= t.preis; S.besitz = [...(S.besitz || []), t.id]; hab.add(t.id); S.merke.shopKaeufe = (S.merke.shopKaeufe || 0) + 1;
+          if (!G.gesehen.includes(t.id)) G.gesehen.push(t.id);   // keine zweite „Neu freigeschaltet“-Karte für Gekauftes
+          ui.toast('<b>' + t.sy + ' ' + t.name + '</b><span>Gekauft für ' + t.preis + ' Jetons. ' + (t.satz || '') + '</span>', 'ly-t-ent');
+          id = t.id;   // gleich anziehen (unten)
         }
         const d = gdDing(id); if (!d || !hab.has(id)) return liste();
         if (d.art === 'emote') { G.neu = G.neu.filter((x) => x !== id); emoteSpielen(d.wert, { vorschau: true }); sichern(); return liste(); }

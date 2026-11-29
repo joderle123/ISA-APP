@@ -7,7 +7,7 @@ import { pokaleVon } from './pokale.js';
 const pokale = (S) => pokaleVon(S).length;
 const herzen = (S, ab) => Object.values(S.herz || {}).filter((h) => h >= ab).length;
 
-export const ARTEN = [['kopf', '🧢 Kopf'], ['haar', '💇 Haarfarbe'], ['brille', '🕶️ Brille'], ['oben', '👕 Oberteil'], ['schuhe', '👟 Schuhe'], ['fahrt', '🛹 Brett & Trotti'], ['tier', '🐾 Haustier'], ['ruecken', '🎒 Rücken'], ['spur', '✨ Spur'], ['emote', '🙌 Emotes']];
+export const ARTEN = [['kopf', '🧢 Kopf'], ['haar', '💇 Haarfarbe'], ['brille', '🕶️ Brille'], ['oben', '👕 Oberteil'], ['schuhe', '👟 Schuhe'], ['fahrt', '🛹 Brett & Trotti'], ['tier', '🐾 Haustier'], ['ruecken', '🎒 Rücken'], ['hals', '🧣 Hals'], ['huefte', '🩲 Hüfte'], ['spur', '✨ Spur'], ['emote', '🙌 Emotes']];
 
 export const GARDEROBE = [
   // Kopf
@@ -128,6 +128,10 @@ GARDEROBE.push(
   { id: 'l_goldbrille', art: 'brille', wert: 'sonne', farbe: '#ffd166', sy: '😎', name: 'Goldene Sonnenbrille', hinweis: 'Dorf-Level 13', level: 13, test: (S) => lv(S) >= 13 },
   { id: 'l_krone', art: 'kopf', wert: 'krone', farbe: '#b197fc', sy: '👑', name: 'Krone „Level 15“', hinweis: 'Dorf-Level 15 (höchstes)', level: 15, test: (S) => lv(S) >= 15 },
 );
+
+// Shop (shop.js): gekaufte Teile gehören einem für immer – sie liegen in S.besitz (wie die Dinge von Kenan, Lina, Ayla …).
+import { SHOP } from './shop.js';
+for (const t of SHOP) GARDEROBE.push({ ...t, hinweis: '🛒 Shop · ' + t.preis + ' Jetons', test: (S) => (S.besitz || []).includes(t.id) });
 
 // Fortschritt für gesperrte Teile („3/5“) wie bei großen Spielen: [ist, soll]. Nur zählbare Ziele – Zeitrennen
 // und Einmal-Dinge (Igel, Schneemann, Trottinette-Rennen) haben keinen Balken.

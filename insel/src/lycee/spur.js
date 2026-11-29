@@ -9,6 +9,9 @@ const FARBEN = {
   sterne: ['#ffd23f', '#ffe98a', '#fff3c4'],
   schnee: ['#ffffff', '#dff3ff', '#bfe6ff'],
   regenbogen: null,   // Farbe läuft durch alle Töne
+  konfetti: ['#ff5d73', '#ffd166', '#3ddc97', '#5ec8ff', '#b197fc', '#ff9f1c'],
+  noten: ['#ffffff', '#ffd166', '#b197fc'],
+  blasen: ['#dff3ff', '#bfe6ff', '#ffffff'],
 };
 export const SPUR_ARTEN = Object.keys(FARBEN);
 
@@ -20,6 +23,9 @@ function form(art) {
   else if (art === 'sterne') stern(5, 24, 10);
   else if (art === 'herzen') { g.beginPath(); g.moveTo(0, 20); g.bezierCurveTo(-30, 0, -18, -26, 0, -10); g.bezierCurveTo(18, -26, 30, 0, 0, 20); g.fill(); }
   else if (art === 'schnee') { g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24); g.moveTo(0, -14); g.lineTo(-7, -20); g.moveTo(0, -14); g.lineTo(7, -20); g.stroke(); g.restore(); } }
+  else if (art === 'konfetti') { g.rotate(0.5); g.fillRect(-16, -9, 32, 18); }
+  else if (art === 'noten') { g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 0, 2); }
+  else if (art === 'blasen') { g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(-8, -8, 5, 0, Math.PI * 2); g.fill(); }
   else { const v = g.createRadialGradient(0, 0, 2, 0, 0, 26); v.addColorStop(0, 'rgba(255,255,255,1)'); v.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = v; g.beginPath(); g.arc(0, 0, 26, 0, Math.PI * 2); g.fill(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }

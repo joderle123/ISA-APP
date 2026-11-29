@@ -1180,6 +1180,13 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-gd-ding.an { border-color: var(--blau); background: #eef5ff; }
 .ly-gd-ding.zu { background: #f4f4f2; cursor: default; opacity: .85; }
 .ly-gd-ding.zu .ly-gd-sy { filter: grayscale(1); }
+/* Shop in der Garderobe (Auftrag #186) */
+.ly-gd-jetons { display: inline-block; margin-left: 10px; padding: 3px 12px; border-radius: 99px; background: #fff4cc; color: #7a5b00; font-size: 15px; font-weight: 900; vertical-align: middle; }
+.ly-gd-shopinfo { margin: 4px 0 10px; padding: 8px 12px; border-radius: 12px; background: #f3f7ff; color: #3a4252; font-size: 13px; line-height: 1.35; }
+.ly-gd-ding.shop:not(.zu) { border-color: #f2c94c; background: #fffbea; }
+.ly-gd-ding.shop.teuer { opacity: .8; }
+.ly-gd-ding.shop.frage { border-color: #e0a12e; box-shadow: 0 0 0 3px rgba(224, 161, 46, .35); background: #fff4cc; }
+.ly-gd-ding.shop em { font-size: 12px; font-style: italic; color: #5d4a12; line-height: 1.25; }
 .ly-gd-level { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; margin: 2px 0 8px; }
 .ly-gd-level small { grid-column: 1 / -1; color: #5d6573; font-size: 12px; }
 .ly-gd-balken { height: 10px; border-radius: 999px; background: #e6e2d8; overflow: hidden; }

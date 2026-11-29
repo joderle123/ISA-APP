@@ -23,7 +23,7 @@ function zusatzClips() {
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getMaterial } from '../actors/humanoid/base.js';
 import { baueFrisur } from './frisur.js';
-import { baueRuecken } from './ruecken.js';
+import { baueRuecken, baueHals, baueHuefte } from './ruecken.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import menschenBin from './modelle/menschen.glb';   // = respawn/modelle/menschen.glb, mit Meshopt gepackt
 import frauenBin from './modelle/frauen.glb';
@@ -44,7 +44,7 @@ function baustein(o) {
   return null;
 }
 
-export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', haut, haar, oben, unten, schuhe, hoehe = 1.72, frisur = null, kopf = null, kopfFarbe = null, brille = null, brilleArt = null, ruecken = null, rueckenFarbe = null, winter = null } = {}) {
+export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', haut, haar, oben, unten, schuhe, hoehe = 1.72, frisur = null, kopf = null, kopfFarbe = null, brille = null, brilleArt = null, ruecken = null, rueckenFarbe = null, hals = null, halsFarbe = null, huefte = null, huefteFarbe = null, winter = null } = {}) {
   if (!cache.has(modell)) cache.set(modell, new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(puffer(DATEN[modell]), '', ok, nein)));
   const gltf = await cache.get(modell);
   const mat = getMaterial(veil);
@@ -163,6 +163,18 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       halter.add(rk); cb.add(halter); rueckenTeil = rk;   // rk schwingt beim Laufen leicht (update)
     }
   }
+  // Hals- und Hüft-Teil aus der Garderobe (Schal, Kette, Fliege; Superhelden-Unterhose): am Hals- bzw. Hüftknochen, in Ruhelage
+  // ausgerichtet wie das Rücken-Teil – ohne Schwingen.
+  const anKnochen = (re, teil) => {
+    if (!teil) return; let kn = null; group.traverse((o) => { if (o.isBone && re.test(o.name)) kn = o; }); if (!kn) return;
+    huelle.updateMatrixWorld(true);
+    const wq = new THREE.Quaternion(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), gs = new THREE.Vector3();
+    huelle.getWorldQuaternion(wq); kn.getWorldQuaternion(bq); kn.getWorldScale(bs); huelle.getWorldScale(gs);
+    const halter = new THREE.Group(); halter.quaternion.copy(bq.invert().multiply(wq)); halter.scale.setScalar(gs.x / (bs.x || 1));
+    halter.add(teil); kn.add(halter);
+  };
+  if (hals) anKnochen(/^neck$/i, baueHals(hals, halsFarbe, mat));
+  if (huefte) anKnochen(/^hips$/i, baueHuefte(huefte, huefteFarbe, mat));
   // Teile mit gleicher Ruhelage (gleiche inverseBindMatrices) zu EINEM Netz zusammenfassen (gleiches Material):
   // statt 4–8 nur noch 1–3 Zeichenaufrufe je Figur. Jede Gruppe wird nachgeprüft (Stichproben vorher/nachher).
   try {

@@ -994,25 +994,50 @@ export function createUI({ root, input, speech }) {
 
   // Garderobe (garderobe.js): Belohnungen anziehen. Reiter je Art; gesperrte Teile zeigen, wie man sie bekommt.
   // wahl(id) → neue Liste (an/aus umgeschaltet). Offen, bis „Fertig“ (oder G / Escape).
-  ui.garderobe = ({ arten, liste, wahl, start = null, stufe = null, woche = null }) => new Promise((ok) => {
-    let reiter = start || (liste.find((x) => x.neu) || {}).art || arten[0][0], daten = liste;
+  // Garderobe mit Shop (Reiter „🛒 Shop“, Auftrag #186): Shop-Teile kosten Jetons. Kaufen nur mit zweitem Tippen (kein Versehen);
+  // gesperrte Teile zeigen, ab wann es sie gibt. Gekauftes gehört einem für immer.
+  ui.garderobe = ({ arten, liste, wahl, start = null, stufe = null, woche = null, jetons = () => 0 }) => new Promise((ok) => {
+    const reiterAlle = [['shop', '🛒 Shop'], ...arten];
+    let reiter = start || (liste.find((x) => x.neu) || {}).art || arten[0][0], daten = liste, frage = null;
     const zu = () => { document.removeEventListener('keydown', taste, true); ebeneZu(); ok(); };
     const taste = (e) => { if (e.code === 'Escape' || e.code === 'KeyG') { e.preventDefault(); e.stopPropagation(); zu(); } };
     document.addEventListener('keydown', taste, true);
+    const fortBalken = (x) => (x.fort && x.fort[0] ? '<i class="ly-gd-fort" title="' + x.fort[0] + ' von ' + x.fort[1] + '"><i style="width:' + Math.round((x.fort[0] / x.fort[1]) * 100) + '%"></i></i>' : '');
+    const karte = (x, j) => {
+      if (x.preis && !x.hab) {   // Shop-Teil, noch nicht gekauft
+        const fehlt = x.preis - j, gefragt = frage === x.id;
+        const unten = x.sperre ? '🔒 ' + esc(x.sperre) + (x.fort ? ' · ' + x.fort[0] + '/' + x.fort[1] : '') : gefragt ? (fehlt > 0 ? '🪙 ' + x.preis + ' · dir fehlen ' + fehlt + ' – Jetons gibt es fürs Lernen' : '👉 Nochmal tippen: kaufen für 🪙 ' + x.preis) : fehlt > 0 ? '🪙 ' + x.preis + ' · dir fehlen ' + fehlt : '🪙 ' + x.preis + ' · antippen = kaufen';
+        return '<button type="button" class="ly-gd-ding shop' + (x.sperre ? ' zu' : '') + (gefragt ? ' frage' : '') + (!x.sperre && fehlt > 0 ? ' teuer' : '') + '" data-id="' + esc(x.id) + '"' + (x.sperre ? ' disabled' : '') + '>' +
+          '<span class="ly-gd-sy">' + (x.sperre ? '🔒' : x.sy) + '</span><b>' + esc(x.name) + '</b>' + (x.sperre ? fortBalken(x) : '') + '<small>' + unten + '</small>' + (gefragt && x.satz ? '<em>„' + esc(x.satz) + '“</em>' : '') + '</button>';
+      }
+      return '<button type="button" class="ly-gd-ding' + (x.hab ? '' : ' zu') + (x.an ? ' an' : '') + '" data-id="' + esc(x.id) + '"' + (x.hab ? '' : ' disabled') + '>' +
+        '<span class="ly-gd-sy">' + (x.hab ? x.sy : '🔒') + '</span><b>' + esc(x.name) + '</b>' + fortBalken(x) + '<small>' + (x.hab ? (x.art === 'emote' ? (x.neu ? 'NEU · antippen = zeigen' : 'Antippen = zeigen') : x.an ? '✔ An' : (x.neu ? 'NEU · antippen' : 'Antippen = anziehen')) : esc(x.hinweis) + (x.fort && x.fort[0] && x.fort[1] <= 10 ? ' · ' + x.fort[0] + '/' + x.fort[1] : x.fort && x.fort[0] ? ' · ' + Math.round((x.fort[0] / x.fort[1]) * 100) + ' %' : '')) + '</small></button>';
+    };
     const zeig = () => {
-      const hab = daten.filter((x) => x.hab).length;
+      const hab = daten.filter((x) => x.hab).length, j = jetons();
       const lv = stufe ? '<div class="ly-gd-level"><b>⭐ Dorf-Level ' + stufe.level + '</b><span class="ly-gd-balken"><i style="width:' + Math.round(stufe.anteil * 100) + '%"></i></span><small>' + (stufe.naechste == null ? 'Höchstes Level erreicht!' : 'Noch ' + stufe.fehlt + ' Jetons bis Level ' + (stufe.level + 1) + (stufe.preis ? ' · dann: ' + esc(stufe.preis) : '') + ' · Jetons gibt es für Lernen und Aufgaben') + (stufe.pokale != null ? ' · 🏆 ' + stufe.pokale + ' von 10 Pokalen' : '') + '</small></div>' : '';
       const wo = woche && woche.length ? '<div class="ly-gd-woche"><b>📅 Wochenaufgaben</b>' + woche.map((a) => '<span class="' + (a.fertig ? 'ok' : '') + '">' + (a.fertig ? '✅' : a.sy) + ' ' + esc(a.text) + ' <i>' + a.ist + '/' + a.soll + '</i></span>').join('') + '</div>' : '';
-      const k = ebeneAuf('garderobe', '<div class="ly-t-kicker">Garderobe · ' + hab + ' von ' + daten.length + ' freigeschaltet</div><h2>Dein Style</h2>' + lv + wo +
-        '<div class="ly-gd-reiter">' + arten.map(([a, t]) => '<button type="button" class="ly-ed-wort' + (a === reiter ? ' an' : '') + '" data-r="' + a + '">' + t + (daten.some((x) => x.art === a && x.neu) ? ' •' : '') + '</button>').join('') + '</div>' +
-        '<div class="ly-gd-gitter">' + daten.filter((x) => x.art === reiter).map((x) => '<button type="button" class="ly-gd-ding' + (x.hab ? '' : ' zu') + (x.an ? ' an' : '') + '" data-id="' + esc(x.id) + '"' + (x.hab ? '' : ' disabled') + '>' +
-          '<span class="ly-gd-sy">' + (x.hab ? x.sy : '🔒') + '</span><b>' + esc(x.name) + '</b>' + (x.fort && x.fort[0] ? '<i class="ly-gd-fort" title="' + x.fort[0] + ' von ' + x.fort[1] + '"><i style="width:' + Math.round((x.fort[0] / x.fort[1]) * 100) + '%"></i></i>' : '') + '<small>' + (x.hab ? (x.art === 'emote' ? (x.neu ? 'NEU · antippen = zeigen' : 'Antippen = zeigen') : x.an ? '✔ An' : (x.neu ? 'NEU · antippen' : 'Antippen = anziehen')) : esc(x.hinweis) + (x.fort && x.fort[0] && x.fort[1] <= 10 ? ' · ' + x.fort[0] + '/' + x.fort[1] : x.fort && x.fort[0] ? ' · ' + Math.round((x.fort[0] / x.fort[1]) * 100) + ' %' : '')) + '</small></button>').join('') + '</div>' +
-        '<p class="ly-leer">Alles hier wird verdient – durch Nebenaufgaben im Dorf. Kein Zufall, kein Geld. ← → dreht die Ansicht.</p>' +
-        '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zufall" title="Nur aus deinen verdienten Teilen">🎲 Zufalls-Look</button><button type="button" class="ly-btn ly-primaer" data-a="ok">Fertig <kbd>G</kbd></button></div>');
-      k.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { reiter = b.dataset.r; zeig(); }; });
-      k.querySelectorAll('[data-id]').forEach((b) => { b.onclick = async () => { daten = (await wahl(b.dataset.id)) || daten; zeig(); }; });
+      const imShop = reiter === 'shop';
+      const shopListe = daten.filter((x) => x.preis).map((x, i) => ({ x, i, rang: x.hab ? 3 : x.sperre ? 2 : x.preis <= j ? 0 : 1 })).sort((a, b) => a.rang - b.rang || a.x.preis - b.x.preis || a.i - b.i).map((o) => o.x);
+      const sichtbar = imShop ? shopListe : daten.filter((x) => x.art === reiter);
+      const k = ebeneAuf('garderobe', '<div class="ly-t-kicker">Garderobe · ' + hab + ' von ' + daten.length + ' freigeschaltet</div><h2>Dein Style <span class="ly-gd-jetons" title="Jetons gibt es fürs Lernen, für Missionen und Aufgaben">🪙 ' + j + ' Jetons</span></h2>' + lv + wo +
+        '<div class="ly-gd-reiter">' + reiterAlle.map(([a, t]) => '<button type="button" class="ly-ed-wort' + (a === reiter ? ' an' : '') + '" data-r="' + a + '">' + t + (daten.some((x) => x.art === a && x.neu) ? ' •' : '') + '</button>').join('') + '</div>' +
+        (imShop ? '<p class="ly-gd-shopinfo">Hier kaufst du mit deinen Jetons. Faire Regeln: keine Zufallskisten, keine Angebote auf Zeit – was du kaufst, bleibt für immer. Manche Teile gibt es erst später in der Geschichte.</p>' : '') +
+        '<div class="ly-gd-gitter">' + sichtbar.map((x) => karte(x, j)).join('') + '</div>' +
+        '<p class="ly-leer">' + (imShop ? 'Gekauftes findest du auch in seinem Reiter (z. B. 🧣 Hals). ' : 'Fast alles hier wird verdient – durch Nebenaufgaben im Dorf. Kein Zufall, kein echtes Geld. ') + '← → dreht die Ansicht.</p>' +
+        '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zufall" title="Nur aus deinen Teilen">🎲 Zufalls-Look</button><button type="button" class="ly-btn ly-primaer" data-a="ok">Fertig <kbd>G</kbd></button></div>');
+      k.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { reiter = b.dataset.r; frage = null; zeig(); }; });
+      k.querySelectorAll('[data-id]').forEach((b) => { b.onclick = async () => {
+        const x = daten.find((y) => y.id === b.dataset.id);
+        if (x && x.preis && !x.hab) {   // Shop: erstes Tippen fragt, zweites kauft
+          if (x.sperre) return;
+          if (frage !== x.id) { frage = x.id; zeig(); return; }
+          if (x.preis > jetons()) { frage = null; zeig(); return; }
+          frage = null; daten = (await wahl('__kauf:' + x.id)) || daten; zeig(); return;
+        }
+        frage = null; daten = (await wahl(b.dataset.id)) || daten; zeig(); }; });
       k.querySelector('[data-a="ok"]').onclick = zu;
-      k.querySelector('[data-a="zufall"]').onclick = async () => { daten = (await wahl('__zufall')) || daten; zeig(); };
+      k.querySelector('[data-a="zufall"]').onclick = async () => { frage = null; daten = (await wahl('__zufall')) || daten; zeig(); };
     };
     zeig();
   });
