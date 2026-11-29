@@ -151,7 +151,8 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
     const fazit = maxD <= 0 ? 'Du bist nie runtergegangen. Frag dich: Welche Info hätte dich überzeugt?'
       : top.length === erg.length ? 'Überall gleich weit runter – jedes Mal um ' + maxD + '.'
       : top.length > 2 ? 'Am meisten bewegt hast du dich bei ' + top.length + ' Sachen – jedes Mal um ' + maxD + '.'
-      : 'Am meisten bewegt hast du dich bei „' + top.map((x) => ohne(x.sache)).join('“ und „') + '“ – um ' + maxD + '.';
+      : top.length === 1 ? 'Am meisten bewegt hast du dich bei „' + ohne(top[0].sache) + '“ – von ' + top[0].vor + ' auf ' + top[0].nach + ' %.'
+      : 'Am meisten bewegt hast du dich bei „' + top.map((x) => ohne(x.sache)).join('“ und „') + '“ – jedes Mal um ' + maxD + '.';
     const el = R.seite('<span class="kr-kicker">Teil 3 · Auswertung</span><h2 class="kr-h2" data-vor>Vor der Info: im Schnitt ' + schnitt('vor') + ' %. Danach: ' + schnitt('nach') + ' %.</h2>' +
       '<div class="fi-bars">' + erg.map((x) => '<div><small>' + esc(x.sache) + '</small><div class="fi-bar"><i class="vor" style="width:' + x.vor + '%"></i><i class="nach" style="width:' + x.nach + '%"></i></div></div>').join('') + '</div>' +
       '<p class="kr-lead" data-vor>' + fazit + ' Der dunkle Gedanke fühlt sich an wie 100 Prozent – bis man mehr weiß.</p>' +

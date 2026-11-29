@@ -275,7 +275,7 @@ async function aktion() {
     // ATEM-48: Modus, Puls tippen, Signale, Tipp, Warten bei Zeit-Übungen
     if (s.querySelector('.at-kreis-box') || (s.querySelector('.at-wuerfel') && !s.querySelector('[data-w="los"]'))) return 'warten';
     const modusB = s.querySelector('.kr-raster [data-w="echt"]:not([disabled])'); if (modusB) return druck(ART === 'gut' ? modusB : s.querySelector('.kr-raster [data-w="sami"]'), 'modus');
-    const herzB = s.querySelector('[data-herz]:not([disabled])'); if (herzB) { const nachB = /nach der Bremse/.test(s.querySelector('h2')?.textContent || ''); const n = nachB ? ({ A: 3, B: 2, C: 3 })[((s.querySelector('.kr-kicker')?.textContent || '').match(/Bremse ([ABC])/) || [])[1]] || 3 : 4; for (let q = 0; q < n; q++) herzB.click(); return 'herz'; }
+    const herzB = s.querySelector('[data-herz]:not([disabled])'); if (herzB) { const nachB = /nach der Bremse/.test(s.querySelector('h2')?.textContent || ''); const br = ((s.querySelector('.kr-kicker')?.textContent || '').match(/Bremse ([ABC])/) || [])[1]; const vorB = /nach Vollgas/.test(s.querySelector('h2')?.textContent || ''); const muster = nachB ? ({ A: [4], B: [4, 3], C: [5, 4] })[br] || [4] : vorB ? [5] : [4]; const n = muster[(window.__hz = (window.__hz || 0) + 1) % muster.length]; for (let q = 0; q < n; q++) herzB.click(); return 'herz'; }
     const startB = s.querySelector('[data-w="start"]'); if (startB) return druck(startB, 'puls-start');
     if (s.querySelector('.at-sig') && !s.querySelector('.at-sig .an') && s.querySelector('.at-sig [data-s]:not([disabled])')) { [...s.querySelectorAll('.at-sig [data-s]')].forEach((b, i) => { if (ART === 'gut' ? [0, 1, 2, 4].includes(i) : [0, 3].includes(i)) b.click(); }); return 'signale'; }
     const tippB = s.querySelector('.at-tipp [data-w="etwas"]'); if (tippB) return druck(tippB, 'tipp');
@@ -343,7 +343,7 @@ async function aktion() {
     const blt = s.querySelector('.bl-karte.post:not(.weg) textarea'); if (blt && !window.__auto.post) { window.__auto.post = 1; blt.value = ART === 'gut' ? 'Das stimmt wirklich: Die Wort-Schere hilft beim Streiten.' : ''; return 'post'; }
     // ENDE-4: Tür, Stärken-Post, Netz, Kreis
     if (s.querySelector('.en-wahl [data-w]:not([disabled])')) { const b = ART === 'gut' ? s.querySelector('.en-wahl [data-w="bleib"]') : (s.querySelector('.en-wahl [data-w="egal"]:not([disabled])') || s.querySelector('.en-wahl [data-w]:not([disabled])')); return druck(b, 'tuer'); }
-    const enz = s.querySelector('[data-w="zurueck"]'); if (enz) return druck(enz, 'nochmal-tuer');
+    const enz = [...s.querySelectorAll('[data-w="zurueck"]')].find((b) => /Chloé/.test(b.textContent)); if (enz) return druck(enz, 'nochmal-tuer');
     if (s.querySelector('.en-stuhl') && s.querySelector('.en-stuhl').hidden) return 'warten';
     if (s.querySelector('.en-staerken [data-s]:not([disabled])')) { const n = (s.querySelector('.en-blatt b') || {}).textContent; const p = EN.s.find((x) => x.n === n); return druck(s.querySelector('.en-staerken [data-s="' + (ART === 'gut' && p ? p.passt[0] : 'ist pünktlich') + '"]') || s.querySelector('.en-staerken [data-s]'), 'staerke'); }
     if (s.querySelector('.en-ueber [data-s]:not([disabled])')) return druck(s.querySelector('.en-ueber [data-s]'), 'ueberrascht');
@@ -662,7 +662,7 @@ for (let i = 0; i < 2500; i++) {
     if (s.querySelector('.sa-s.top')) return 'zaehlung';
     if (s.querySelector('.sa-daumen')) return 'freundes-saetze';
     if (s.querySelector('.sa-karte.geklebt')) return 'karte';
-    if (s.querySelector('.am-wann .gewaehlt')) return 'finn-zeitlupe';
+    if (s.querySelector('.am-wann .richtig, .am-wann .falsch')) return 'finn-zeitlupe';
     if (s.querySelector('.am-karte.richtig, .am-karte.falsch')) return 'notruf';
     if (s.querySelector('.am-plan')) return 'ampelplan';
     if (s.querySelector('.sc-ele-knopf') && s.querySelector('.kr-fakt')) return 'elefant';

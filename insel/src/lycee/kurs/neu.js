@@ -42,7 +42,7 @@ export function neuSpiel({ R, stand, sichern, fertig }) {
       window.addEventListener('pointerup', los);
     });
     R.ton('melodie2');
-    el.querySelector('.ne-alt').classList.add('leise');
+    el.querySelector('.ne-alt').classList.add('leise'); el.querySelector('.ne-alt').style.transform = 'scale(.94)';
     el.querySelector('.tk-rueck').innerHTML = '<div class="kt-blase ich"><b>Mia</b><p>„Was, wenn wir es in drei Teile machen – jeder malt einen?“</p></div><div class="kt-blase"><b>Malik</b><p>Oh. Das ist gut. Machen wir so.</p></div>' +
       '<div class="ne-stempel">🏅 Beweis Nummer eins</div>' +
       '<h3 class="kt-frage">War Mia mutig?</h3><div class="kr-raster ne-mutig">' + [['ja', 'Ja – mit Herzklopfen'], ['nein', 'Nein – sie hatte ja Angst']].map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + t + '</b></button>').join('') + '</div>';
@@ -104,8 +104,8 @@ export function neuSpiel({ R, stand, sichern, fertig }) {
     const reihenfolge = MUT.map((t, i) => i).sort((a, b) => W[a] - W[b]);
     const unterschied = MUT.map((t, i) => i).filter((i) => Math.abs(W[i] - MIA[i]) >= 2 || Math.abs(W[i] - FINN[i]) >= 2 || Math.abs(MIA[i] - FINN[i]) >= 2);
     const S = stand.schritt = stand.schritt || { m: null, wenn: '', dann: '' };
-    const el2 = R.seite('<span class="kr-kicker">Teil 3 · Meine Mut-Leiter</span><div class="ne-leiter">' + reihenfolge.slice().reverse().map((i) => '<div class="ne-sprosse" data-st="' + W[i] + '"><span>' + esc(MUT[i]) + '</span><em>Mia ' + '●'.repeat(MIA[i]) + ' · Finn ' + '●'.repeat(FINN[i]) + '</em></div>').join('') + '</div>' +
-      '<div class="kr-hinweis">Oben schwer, unten leicht. Bei <b>' + esc(MUT[unterschied[0]] || MUT[3]) + '</b> liegen ihr weit auseinander – für die einen leicht, für die anderen schwer. Beides stimmt.</div>' +
+    const el2 = R.seite('<span class="kr-kicker">Teil 3 · Meine Mut-Leiter</span><h2 class="kr-h2" data-vor>Deine Leiter: oben schwer, unten leicht</h2><p class="kr-leise">Die Punkte rechts zeigen, wie schwer es für Mia und Finn ist: ● leicht · ●● mittel · ●●● schwer.</p><div class="ne-leiter">' + reihenfolge.slice().reverse().map((i) => '<div class="ne-sprosse" data-st="' + W[i] + '"><span>' + esc(MUT[i]) + '</span><em>Mia ' + '●'.repeat(MIA[i]) + ' · Finn ' + '●'.repeat(FINN[i]) + '</em></div>').join('') + '</div>' +
+      '<div class="kr-hinweis">Bei <b>' + esc(MUT[unterschied[0]] || MUT[3]) + '</b> liegen ihr weit auseinander – für die einen leicht, für die anderen schwer. Beides stimmt.</div>' +
       '<h3 class="kt-frage">Dein Schritt für diese Woche – aus der leichten Hälfte:</h3><div class="kr-chips ne-schritt">' + reihenfolge.slice(0, 8).map((i) => '<button type="button" class="kr-chip ' + (S.m === i ? 'an' : '') + '" data-s="' + i + '">' + esc(MUT[i]) + '</button>').join('') + '</div>' +
       '<section class="kr-frage ne-plan"><h3>Mein Wenn-dann-Plan</h3><label>Wenn (wann, wo, bei wem):<input type="text" class="kr-feld" data-f="wenn" maxlength="70" placeholder="z. B. Dienstag in der Pause bei Malik" value="' + esc(S.wenn) + '"></label><label>dann (mein Schritt):<input type="text" class="kr-feld" data-f="dann" maxlength="70" placeholder="… wird ausgefüllt, wenn du einen Schritt wählst" value="' + esc(S.dann) + '"></label></section>' +
       R.fakt('Ein Wenn-dann-Plan („Wenn Dienstag Pause ist, dann frage ich Malik …“) macht es viel wahrscheinlicher, dass man etwas wirklich tut. Das zeigt eine Auswertung von fast 100 Studien.', 'Gollwitzer & Sheeran, 2006, Advances in Experimental Social Psychology') +

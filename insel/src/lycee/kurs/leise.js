@@ -137,6 +137,7 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
       tisch();
     }
     if (!entschieden) entschieden = L.einwand ? 'plakat' : 'video';
+    el.querySelector('.ld-zug').textContent = 'Abgestimmt nach ' + L.zug + (L.zug === 1 ? ' Zug.' : ' Zügen.');
     const klappt = entschieden === 'plakat';
     const sum = Object.values(L.rede).reduce((s, v) => s + v, 0) || 1;
     const amiraAnteil = Math.round(L.rede.Amira / sum * 100);
