@@ -97,7 +97,7 @@ export function grenzeSpiel({ R, stand, sichern, fertig }) {
     const cm = {};
     for (const p of LEUTE) {
       const el2 = R.seite('<span class="kr-kicker">Teil 2 · Mein Abstand · ' + (Object.keys(cm).length + 1) + ' von 3</span><h3 class="kt-frage">' + p.sy + ' ' + esc(p.t[0].toUpperCase() + p.t.slice(1)) + ' kommt auf dich zu.</h3>' +
-        '<div class="gr-bahn"><div class="gr-skala">' + [300, 200, 100, 0].map((v) => '<span style="bottom:' + (v / 300 * 100) + '%">' + (v ? (v / 100) + ' m' : '') + '</span>').join('') + '</div><div class="gr-person" style="bottom:100%">' + p.sy + '</div><div class="gr-ich">🙂<small>du</small></div><div class="gr-cm">3,00 m</div></div>' +
+        '<div class="gr-bahn"><div class="gr-spur"><div class="gr-skala">' + [300, 200, 100, 0].map((v) => '<span style="bottom:' + (v / 300 * 100) + '%">' + (v ? (v / 100) + ' m' : '') + '</span>').join('') + '</div><div class="gr-person" style="bottom:100%">' + p.sy + '</div></div><div class="gr-ich">🙂<small>du</small></div><div class="gr-cm">3,00 m</div></div>' +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt gr-stopp" data-w="stopp">✋ Stopp – hier!</button></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Die Person kommt näher. Tipp „Stopp“, wenn sie stehen bleiben soll.' });
       let pos = 300, gestoppt = false;
       const fig = el2.querySelector('.gr-person'), anz = el2.querySelector('.gr-cm');

@@ -1472,3 +1472,11 @@
 .kr .en-sinn:disabled{opacity:.4;cursor:default}
 .kr .en-sinn.fertig{opacity:1;background:rgba(125,255,176,.15);border-color:#7dffb0}
 .kr .en-ende{text-align:center;background:linear-gradient(135deg,rgba(255,138,138,.25),rgba(255,209,102,.2));border-radius:18px;padding:18px;margin:12px 0;font-size:1.2rem;animation:kr-pop .5s both}
+
+/* Kompakte Antwort-Knöpfe in den Missionen #05–#08: Text-Antworten brauchen keine 112 px Höhe */
+.kr :is(.ich-wunsch,.ich-erst,.ich-lneu,.ich-gift,.gr-darf,.gr-recht,.gr-satz,.sp-nochmal,.sp-hoeren,.sp-mw,.eu-saetze,.eu-eule,.an-wer,.an-ben,.an-angst,.an-erst,.an-tun,.an-abc,.bn-was,.bn-warum,.bn-treppe,.bn-hand,.on-tun,.on-wem,.on-send,.on-od,.fk-zuerst,.fk-daumen,.fk-u,.fk-wz,.fk-finger,.en-wahl,.en-mitw,.bl-warum,.bl-antwort,.bl-opt,.fu-art,.na-std,.na-recht,.ko-passt,.ko-nichts,.ko-bed,.scr-sw,.eu-wahl,.eu-fehlt,.ich-finger,.gr-finger,.sp-punkte) .kr-wahl{min-height:0;padding:12px 16px}
+.kr :is(.ich-finger,.gr-finger,.sp-punkte) .kr-wahl{padding:10px 4px}
+/* GRENZE-3: Person steht mit den Füßen genau auf ihrem Abstand */
+.kr .gr-spur{position:absolute;left:0;right:0;top:30px;bottom:64px}
+.kr .gr-spur .gr-person{transform:translate(-50%,0);margin-bottom:0;line-height:1}
+.kr .gr-spur .gr-skala span{transform:translateY(50%)}
