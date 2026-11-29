@@ -533,7 +533,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
   const privatKnopf = (id) => { const a = stand.check || {}; const p = !!(a.__privat || {})[id]; return '<span class="kr-privat" data-privat="' + id + '"><button type="button" data-p="0" class="' + (p ? '' : 'an') + '">👥 für die Gruppe</button><button type="button" data-p="1" class="' + (p ? 'an' : '') + '">🔒 nur für mich</button></span>'; };
 
   // ===================== Mein Tank-Profil (A4) =====================
-  const minText = (w) => { const m = MINUTEN.find((x) => x.w === w); return !m ? '' : m.w === '0' ? '0 Min' : m.t + ' ' + (m.s || ''); };
+  const minText = (w) => { const m = MINUTEN.find((x) => x.w === w); return !m ? '' : m.w === '0' ? 'gerade nie' : m.t + ' ' + (m.s || '') + ' am Tag'; };
   function profilDaten() {
     const a = stand.check || {}, p = a.__privat || {}, gruppe = (id) => !p[id];
     const ok = (v) => beantwortet(v) && v !== NEIN;
