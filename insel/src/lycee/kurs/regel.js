@@ -71,7 +71,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
       const el = R.seite('<span class="kr-kicker">Teil 1 · Die Kette · ' + k.uhr + '</span><div class="kt-handy"><div class="kt-kopf">' + esc(k.wo) + '</div>' +
         '<div class="kt-blase"><b>' + esc(k.wer) + '</b><p data-vor>' + esc(k.text) + '</p></div><div class="kt-antwort"></div></div>' +
         '<h3 class="kt-frage">Was schreibst du?</h3><div class="kr-raster">' + k.ab.map((a, i) => '<button type="button" class="kr-wahl" data-w="' + i + '"><span class="sy">💬</span><b>' + esc(a.t) + '</b></button>').join('') + '</div>' +
-        '<div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true });
+        '<div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies die Nachricht. Tipp auf das, was du zurückschreibst.' });
       R.ton('summen');
       const { w } = await R.warte(el, '.kr-raster [data-w]');
       const a = k.ab[+w];
@@ -79,6 +79,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
       el.querySelectorAll('.kr-raster .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
       el.querySelector('.kt-antwort').innerHTML = (a.t.startsWith('(') ? '' : '<div class="kt-blase ich"><p>' + esc(a.t.replace(/[„“]/g, '')) + '</p></div>') + '<div class="kt-blase"><p>' + esc(a.folge) + '</p></div>';
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
+      R.aufgabe('Lies die Antwort. Dann tipp „Weiter“.');
       R.ton(a.w === 'leck' ? 'summen' : 'pling');
       await R.warte(el, '[data-w="ok"]');
     }
@@ -87,7 +88,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
     const ring = lecks.length ? (lecks.some((x) => x.id === 'chat') ? [1, 17, 40, 63] : lecks.length > 1 ? [2, 6, 18, 41] : [1, 3, 9, 27]) : [0, 0, 0, 0];
     const el = R.seite('<span class="kr-kicker">Teil 1 · Die Kette · eine Woche später</span><h2 class="kr-h2" data-vor>' + (lecks.length ? 'So weit ist es gewandert.' : 'Es ist bei dir geblieben.') + '</h2>' +
       '<div class="kt-netz">' + netzSvg(ring) + '<div class="kt-zahl"><b data-zahl>0</b><span>wissen es</span></div></div>' +
-      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true });
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Schau zu: Wie viele Leute wissen es nach einer Woche? Dann tipp „Weiter“.' });
     let n = 0;
     for (let i = 0; i < ring.length; i++) {
       await R.pause(lecks.length ? 900 : 350);

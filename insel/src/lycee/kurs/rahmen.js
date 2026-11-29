@@ -26,15 +26,18 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
       '<div class="kr-titel"><small>' + esc(kicker) + '</small><b>' + esc(titel) + '</b></div>' +
       '<div class="kr-fort">' + runden.map((r) => '<i title="' + esc(r) + '"></i>').join('') + '</div>' +
       '<button type="button" class="kr-rund" data-k="vor" aria-label="Vorlesen">🔊</button><button type="button" class="kr-rund" data-k="hilfe" aria-label="Hilfe">?</button></header>' +
+      '<div class="kr-aufgabe" hidden><span>👉</span><p></p><button type="button" class="kr-rund klein" data-k="avor" aria-label="Aufgabe vorlesen">🔊</button></div>' +
       '<main class="kr-buehne"></main></div>');
-    const wurzel = k.querySelector('.kr'), buehne = k.querySelector('.kr-buehne');
+    const wurzel = k.querySelector('.kr'), buehne = k.querySelector('.kr-buehne'), aufgabeEl = k.querySelector('.kr-aufgabe');
     const warten = new Set();
     let hilfeText = hilfe, meldUhr = 0;
     const eigen = {
       ZU, code, wurzel, buehne, esc, sichern: () => sichern(),
       ton: (n) => ton(n), vib: (n) => vib(n),
       // eine neue Seite auf die Bühne (mit Einblenden), nach oben scrollen
-      seite(html, { schmal = false, klasse = '' } = {}) {
+      // aufgabe: ein klarer Satz, was jetzt zu tun ist – steht immer sichtbar über der Seite
+      seite(html, { schmal = false, klasse = '', aufgabe = '' } = {}) {
+        eigen.aufgabe(aufgabe);
         buehne.innerHTML = '<div class="kr-seite' + (schmal ? ' schmal' : '') + (klasse ? ' ' + klasse : '') + '">' + html + '</div>';
         buehne.scrollTop = 0;
         return buehne.firstChild;
@@ -57,6 +60,21 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
       },
       // kurze Pause, die beim Schließen abbricht
       pause(ms) { return new Promise((ok, nein) => { const f = { nein }; warten.add(f); setTimeout(() => { warten.delete(f); ok(); }, ms); }); },
+      aufgabe(t) { aufgabeEl.hidden = !t; aufgabeEl.querySelector('p').innerHTML = t ? '<b>Deine Aufgabe:</b> ' + t : ''; },
+      // Neues Spielprinzip: beim ersten Mal kurz erklären (Schritte), danach nie wieder (über alle Aktivitäten)
+      async einmal(id, { titel, punkte, emoji = '💡' }) {
+        const S = zustand(); S.merke.km = S.merke.km || { frei: [], aktiv: null };
+        const g = (S.merke.km.gesehen = S.merke.km.gesehen || {});
+        if (g[id]) return;
+        await new Promise((ok, nein) => {
+          const f = { nein }; warten.add(f);
+          const u = eigen.ueber('<div class="kr-einmal"><span class="sy">' + emoji + '</span><h3>' + esc(titel) + '</h3><ol>' + punkte.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+            '<div class="kr-knoepfe"><button type="button" class="kr-btn" data-e="vor">🔊 Vorlesen</button><button type="button" class="kr-btn haupt" data-e="ok">Verstanden</button></div></div>');
+          u.querySelector('[data-e="vor"]').onclick = () => { if (ui.vorlesen) ui.vorlesen(titel + '. ' + [...u.querySelectorAll('li')].map((x) => x.textContent).join('. ')); };
+          u.querySelector('[data-e="ok"]').onclick = () => { warten.delete(f); eigen.ueberZu(); ok(); };
+        });
+        g[id] = 1; sichern();
+      },
       fortschritt(i) { wurzel.querySelectorAll('.kr-fort i').forEach((x, j) => { x.className = j < i ? 'fertig' : j === i ? 'jetzt' : ''; }); },
       hilfe(t) { hilfeText = t || ''; },
       meldung(t, ms = 2600) {
@@ -70,13 +88,14 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
         const wahl = [...buehne.querySelectorAll('.kr-wahl')].filter(sicht).map((x) => (x.querySelector('b') || x).textContent.trim()).filter(Boolean);
         const text = t || (haupt.length ? haupt.join('. ') + (wahl.length ? '. Du kannst wählen: ' + wahl.join('. Oder: ') : '') :
           [...buehne.querySelectorAll('h2, .kr-lead, .kr-wahl b, .kr-fakt p')].map((x) => x.textContent.trim()).join('. '));
-        if (ui.vorlesen) ui.vorlesen(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
+        const auf = !t && !aufgabeEl.hidden ? aufgabeEl.querySelector('p').textContent + '. ' : '';
+        if (ui.vorlesen) ui.vorlesen((auf + text).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
       },
       // Überlagerung im Fenster (Hilfe, Bestätigen, QR)
       ueber(html) {
         eigen.ueberZu();
         const u = document.createElement('div'); u.className = 'kr-ueber'; u.innerHTML = '<div>' + html + '</div>'; wurzel.appendChild(u);
-        u.addEventListener('click', (e) => { if (e.target === u || e.target.closest('[data-u="zu"]')) eigen.ueberZu(); });
+        u.addEventListener('click', (e) => { if ((e.target === u && !u.querySelector('.kr-einmal')) || e.target.closest('[data-u="zu"]')) eigen.ueberZu(); });
         return u.firstChild;
       },
       ueberZu() { const u = wurzel.querySelector('.kr-ueber'); if (u) u.remove(); },
@@ -108,6 +127,7 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k === 'zu') { eigen.frage('Pausieren?', 'Dein Stand bleibt gespeichert. Du kannst später genau hier weitermachen.', 'Pausieren', 'Weiterspielen').then((ja) => { if (ja) eigen.schliessen(); }); }
       else if (b.dataset.k === 'vor') eigen.vorlesen();
+      else if (b.dataset.k === 'avor') { if (ui.vorlesen) ui.vorlesen(aufgabeEl.querySelector('p').textContent); }
       else if (b.dataset.k === 'hilfe') eigen.hilfeZeigen();
       else if (b.hasAttribute('data-fq')) b.closest('.kr-fakt').classList.toggle('offen');
       else if (b.hasAttribute('data-fv')) { const p = b.closest('.kr-fakt').querySelector('p').cloneNode(true); const q = p.querySelector('.q'); if (q) q.remove(); eigen.vorlesen(p.textContent); }
@@ -286,7 +306,7 @@ export async function blattZeigen(R, { cv, titel, datei, qrText, text = '', weit
     '<button type="button" class="kr-btn" data-b="druck">🖨 Drucken</button>' +
     (qrText ? '<button type="button" class="kr-btn" data-b="qr">▣ QR-Code zeigen</button>' : '') +
     '<p class="kr-leise">' + (privatAnzahl ? '🔒 ' + privatAnzahl + (privatAnzahl === 1 ? ' Antwort ist' : ' Antworten sind') + ' „nur für mich“ und stehen nicht auf dem Blatt. ' : '') + 'Das Blatt bleibt auch unter 🎟 → Meine Resümees.</p>' +
-    '<button type="button" class="kr-btn" data-w="fertig">' + esc(weiter) + '</button></div></div>');
+    '<button type="button" class="kr-btn" data-w="fertig">' + esc(weiter) + '</button></div></div>', { aufgabe: 'Schick dein Blatt an die Lehrperson („Teilen als PDF“), druck es – oder tipp „' + esc(weiter.replace(/[➜←]/g, '').trim()) + '“.' });
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-b]'); if (!b) return;
     const art = b.dataset.b;

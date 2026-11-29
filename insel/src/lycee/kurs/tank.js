@@ -99,7 +99,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       if (r.nach) L.offen.push({ ...r.nach, von: r.von });
       const el = R.seite(tagHtml(L, '<div class="tk-rechnung"><div class="kopf">🧾 Rechnung <small>für ' + esc(r.vonT) + ' um ' + esc(r.vonUhr) + '</small></div><p data-vor>' + esc(r.t) + '</p>' +
         '<div class="posten">' + Object.entries(r.wirkt).map(([k, n]) => '<span>' + T[k].sy + ' ' + esc(T[k].t) + ' <b>' + plus(n) + '</b></span>').join('') + '</div></div>' + faktHtml(r.fakt) +
-        '<div class="kr-knoepfe kr-mitte" style="justify-content:center"><button type="button" class="kr-btn haupt" data-w="ok">Weiter</button></div>'));
+        '<div class="kr-knoepfe kr-mitte" style="justify-content:center"><button type="button" class="kr-btn haupt" data-w="ok">Weiter</button></div>'), { aufgabe: 'Das ist die Rechnung für deine Fake-Karte: Jetzt wird etwas von deinen Tanks abgezogen. Lies sie, dann tipp „Weiter“.' });
       R.ton('falsch'); R.vib(60);
       tanksAnimieren(el, L);
       await R.warte(el);
@@ -127,7 +127,9 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       a.einmal ? '' : '<button type="button" class="kr-btn' + (gewaehlt.size && (a.zeit == null || rest <= 0) ? ' haupt' : '') + '" data-w="weiter">' + (gewaehlt.size ? 'Weiter ➜' : 'Nichts davon ➜') + '</button>' +
       (L.tag.sichtbar === 'versteckt' && !L.check ? '<button type="button" class="kr-btn" data-w="check"' + (a.zeit != null && rest < 1 ? ' disabled' : '') + '>🔍 Tank-Check (1 Min)</button>' : '');
     const el = R.seite(tagHtml(L, ereignisHtml(L, a.ereignis) + (L.ereignisFakt ? faktHtml(L.ereignisFakt) : '') + '<div class="tk-wahlkopf">' + kopfHtml() + '</div>' +
-      '<div class="kr-raster">' + a.karten.map(karteHtml).join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe">' + knoepfe() + '</div>'));
+      '<div class="kr-raster">' + a.karten.map(karteHtml).join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe">' + knoepfe() + '</div>'), { aufgabe: a.einmal ? 'Was machst du? Tipp auf eine Karte.' :
+      L.tag.sichtbar === 'versteckt' ? 'Die Tanks sind versteckt. Schau auf Gesicht und Satz deiner Figur: Was fehlt ihr? Dann tipp auf eine Karte. Fertig? „Weiter“.' :
+      'Schau: Welcher Tank ist fast leer? Tipp auf Karten, um zu tanken – jede kostet Minuten (⏱). Fertig? „Weiter“.' });
     tanksAnimieren(el, L);
     const neu = (rueck, fertigJa = false) => auffrischen(el, L, { '.tk-wahlkopf': kopfHtml(), '.kr-raster': a.karten.map(karteHtml).join(''), '.tk-rueck': rueck, '.tk-knoepfe': knoepfe(fertigJa) });
     for (;;) {
@@ -161,7 +163,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
         if (treffer) L.treffer++;
         rueck = '<div class="kr-hinweis ' + (treffer ? 'gut' : 'schlecht') + '">' + (treffer ? '🎯 Treffer: ' + esc(T[signal.tank].t) + ' war leer.' : k.ziel === signal.tank ? '🎯 Richtiger Tank – aber eine Fake-Karte.' : '❌ Daneben: Leer war ' + esc(T[signal.tank].t) + '.') + '</div>' + rueck;
       }
-      if (a.einmal) { neu(rueck, true); el.querySelectorAll('.kr-wahl').forEach((b) => { b.disabled = true; }); await R.warte(el, '[data-w="weiter"]'); break; }
+      if (a.einmal) { neu(rueck, true); R.aufgabe('Lies, was passiert. Dann tipp „Weiter“.'); el.querySelectorAll('.kr-wahl').forEach((b) => { b.disabled = true; }); await R.warte(el, '[data-w="weiter"]'); break; }
       neu(rueck + (a.zeit != null && rest <= 0 ? '<p class="kr-leise" style="margin-top:8px">⏱ Zeit ist um.</p>' : ''));
     }
     L.check = false;
@@ -186,7 +188,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
     };
     R.ton(a.ereignis.ton || 'klatsch'); R.vib(40);
     const start = !offen() ? '<div class="kr-hinweis schlecht">🔒 <b>Ruhig bleiben ist gesperrt.</b> ' + (L.tag.sichtbar === 'versteckt' ? 'Ein Tank ist fast leer. Welcher? Schau auf deine Figur.' : 'Dein ' + esc(tankName(tank)) + '-Tank ist fast leer.') + '</div>' : '';
-    const el = R.seite(tagHtml(L, ereignisHtml(L, a.ereignis) + '<div class="tk-wahlkopf"><h3>Was sagst du?</h3></div><div class="kr-raster">' + karten() + '</div><div class="tk-rueck">' + start + '</div><div class="kr-knoepfe tk-knoepfe"></div>'));
+    const el = R.seite(tagHtml(L, ereignisHtml(L, a.ereignis) + '<div class="tk-wahlkopf"><h3>Was sagst du?</h3></div><div class="kr-raster">' + karten() + '</div><div class="tk-rueck">' + start + '</div><div class="kr-knoepfe tk-knoepfe"></div>'), { aufgabe: offen() ? 'Wie reagierst du? Tipp auf eine Karte.' : a.tankenWahl ? '„Ruhig“ ist gesperrt 🔒. Welcher Tank ist leer? Schau auf deine Figur – und tipp auf die passende „Erst tanken“-Karte.' : '„Ruhig“ ist gesperrt 🔒. Tipp zuerst auf „Erst tanken“ – dann geht ruhig.' });
     tanksAnimieren(el, L);
     let w;
     for (;;) {
@@ -198,6 +200,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       protokoll(L, { art: 'karte', sy: '⛽', t: w === 'tanken' ? a.tanken.t : 'Erst tanken: ' + SCHNELL[id].t, wirkt: {} });
       L.ersttanken++;
       R.ton(offen() ? 'pling' : 'klick');
+      R.aufgabe(offen() ? 'Jetzt ist „ruhig“ frei. Tipp auf eine Antwort.' : 'Noch gesperrt. ' + (a.tankenWahl ? 'Schau auf deine Figur: Welcher Tank ist leer?' : 'Tipp auf „Kurz weggehen“ oder eine andere Karte.'));
       auffrischen(el, L, { '.kr-raster': karten(), '.tk-rueck': offen() ? '<div class="kr-hinweis gut">🔓 <b>Frei.</b> Jetzt geht ruhig.</div>' : '<div class="kr-hinweis schlecht">' + (w === 'tanken' ? 'Noch zu leer. Ruhig geht immer noch nicht.' : 'Falscher Tank. Ruhig geht immer noch nicht.' + (getankt >= 2 ? ' Dann: erst weg, später reden.' : ' Schau auf die Figur.')) + '</div>' });
     }
     const r = w === 'laut' ? a.laut : w === 'ruhig' ? a.ruhig : a.weg;
@@ -208,6 +211,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       '.tk-knoepfe': '<button type="button" class="kr-btn haupt" data-w="ok">' + (w === 'laut' ? '⏪ Zurückspulen' : 'Weiter ➜') + '</button>' },
       w === 'laut' ? { gef: 'wuetend', sprech: r.t.replace(/[„“]/g, ''), laut: true, wack: true } : { gef: 'ok', sprech: '' });
     el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    R.aufgabe(w === 'laut' ? 'Lies, was passiert ist. Dann tipp „Zurückspulen“.' : 'Lies, was passiert. Dann tipp „Weiter“.');
     R.ton(w === 'laut' ? 'herz' : 'pling'); if (w === 'laut') R.vib([60, 40, 60]);
     await R.warte(el, '[data-w="ok"]');
     if (w === 'laut') await rueckspulen(L, tank);
@@ -217,7 +221,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
   async function zeitleiste(liste, { kopf, richtig, falsch, schluss = '' }) {
     let fehl = 0, erst = null;
     const zeile = (x, i, aus) => '<button type="button" class="tk-moment ' + (x.geloest ? x.art : '') + '" data-w="' + i + '"' + (aus ? ' disabled' : '') + '><time>' + esc(x.uhr) + '</time><span>' + x.sy + '</span><b>' + esc(x.t) + '</b></button>';
-    const el = R.seite('<span class="kr-kicker">⏪ Rückspulen</span><h2 class="kr-h2">Wo hat es angefangen?</h2>' + kopf + '<div class="tk-zeitleiste">' + liste.map((x, i) => zeile(x, i)).join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, klasse: 'tk-spulen' });
+    const el = R.seite('<span class="kr-kicker">⏪ Rückspulen</span><h2 class="kr-h2">Wo hat es angefangen?</h2>' + kopf + '<div class="tk-zeitleiste">' + liste.map((x, i) => zeile(x, i)).join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, klasse: 'tk-spulen', aufgabe: 'Oben ist jetzt, unten ist früher. Tipp auf den Moment, an dem dein Tank leer wurde – nicht auf den Streit selbst.' });
     R.ton('rueck');
     for (;;) {
       const { w } = await R.warte(el, '.tk-moment');
@@ -230,6 +234,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
     }
     R.ton('pling');
     el.querySelector('.tk-knoepfe').innerHTML = schluss || '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>';
+    R.aufgabe('Gefunden! Lies die Erklärung. Dann tipp den Knopf ganz unten.');
     el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     await R.warte(el, '.tk-knoepfe [data-w]');
     return { fehl, erst };
@@ -263,7 +268,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       if (a.art === 'tanken') await tanken(L, a);
       else if (a.art === 'konflikt') await konflikt(L, a);
       else {   // nur ein Moment
-        const el = R.seite(tagHtml(L, ereignisHtml(L, a.ereignis) + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>'));
+        const el = R.seite(tagHtml(L, ereignisHtml(L, a.ereignis) + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>'), { aufgabe: 'Schau auf deine Tanks: Was hat sich verändert? Dann tipp „Weiter“.' });
         tanksAnimieren(el, L);
         await R.warte(el);
       }
@@ -279,10 +284,11 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
     // kalter Einstieg
     let el = R.seite('<div class="tk-kalt"><div class="tk-figur gross">' + figurSvg(look, 'wuetend', { px: 220, wackeln: true }) + '<div class="kr-sprech laut">Boah, pass doch auf!</div></div>' +
       '<div><span class="kr-kicker">Montag · 10:15 · Flur</span><h2 class="kr-h2" data-vor>Ben hat dich angerempelt. Du hast ihn angeschrien. Vor allen.</h2>' +
-      '<p class="kr-lead" data-vor>Ben: „Was ist denn mit dir los?“ Gute Frage.</p><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">⏪ Zurückspulen</button></div></div></div>');
+      '<p class="kr-lead" data-vor>Ben: „Was ist denn mit dir los?“ Gute Frage.</p><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">⏪ Zurückspulen</button></div></div></div>', { aufgabe: 'Lies, was passiert ist. Dann tipp „Zurückspulen“ – du suchst, wo es angefangen hat.' });
     R.ton('herz'); R.vib([60, 40, 60]);
     await R.warte(el);
     // Rückspulen
+    await R.einmal('spulen', { emoji: '⏪', titel: 'Zurückspulen', punkte: ['Die Liste zeigt deinen Tag rückwärts: oben jetzt, unten früher.', 'Der Streit ist nur der <b>Auslöser</b> – der letzte Tropfen.', 'Such die <b>Ursache</b>: den Moment, an dem es wirklich angefangen hat. Tipp ihn an.'] });
     const liste = MO_RUECK.map((x) => ({ ...x }));
     const { fehl, erst } = await zeitleiste(liste, {
       kopf: '<p class="kr-lead" data-vor>Tipp auf den Moment, an dem es wirklich angefangen hat.</p>',
@@ -293,6 +299,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       schluss: '<button type="button" class="kr-btn haupt" data-w="los">Montag nochmal ➜</button>',
     });
     // Montag nochmal
+    await R.einmal('tanks', { emoji: '⛽', titel: 'So funktionieren die Tanks', punkte: ['Rechts siehst du deine Tanks. Voll = gut. Rot blinkend = fast leer.', 'Unten liegen Karten. Jede Karte füllt einen Tank – und kostet Zeit (⏱ Minuten).', 'Du hast nur so viele Minuten, wie oben steht. Bist du fertig, tipp „Weiter“.', 'Kommt ein Streit und ein Tank ist fast leer, ist „ruhig bleiben“ gesperrt 🔒. Dann: erst tanken.'] });
     const L = await tagSpielen('mo', TAGE.mo.start);
     const morgens = (L.log.find((x) => x.id === 'eine') ? 1 : L.log.find((x) => x.id === 'scroll') ? 3 : 5);
     const st = [
@@ -314,8 +321,10 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       : '<p class="kr-lead" data-vor>Heute sind die Anzeigen aus. Wie im echten Leben. Lies deine Figur: Gesicht und Satz zeigen, was fehlt. 🔍 Tank-Check zeigt alles – kostet aber eine Minute.</p>' +
         (stand.runden.di ? '<div class="kr-hinweis">' + (start.koerper <= 1 ? '🌙 Dienstagabend hast du lange gezockt oder gescrollt. Das merkst du jetzt.' : start.koerper >= 5 ? '🌙 Dienstagabend Handy raus: Du startest ausgeschlafen.' : '🌙 Die Nacht war okay.') + '</div>' : '');
     const el = R.seite('<div class="kr-hero"><span class="kr-emoji">' + RUNDEN[tag.nr - 1].sy + '</span><span class="kr-kicker">Runde ' + tag.nr + '</span><h2 class="kr-h2">' + esc(tag.titel) + '</h2>' + intro +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">Starten</button></div></div>', { schmal: true });
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">Starten</button></div></div>', { schmal: true, aufgabe: 'Lies kurz, was heute anders ist. Dann tipp „Starten“.' });
     await R.warte(el);
+    if (id === 'di') await R.einmal('fake', { emoji: '🧾', titel: 'Fake-Karten', punkte: ['Manche Karten sind <b>Fake</b>: Sie füllen sofort viel ⚡.', 'Später kommt eine 🧾 <b>Rechnung</b>. Dann wird wieder etwas abgezogen – oft mehr, als du bekommen hast.', 'Und nicht jede Karte füllt den Tank, der gerade leer ist. Schau genau hin.'] });
+    if (id === 'mi') await R.einmal('versteckt', { emoji: '🙈', titel: 'Anzeigen aus', punkte: ['Heute siehst du die Tanks nicht – wie im echten Leben.', 'Schau auf deine Figur: Gesicht und Satz zeigen, was fehlt. Zum Beispiel „Kopf tut weh“ = Körper.', '🔍 Tank-Check zeigt alle Tanks. Er kostet aber 1 Minute.', 'Sterne gibt es, wenn du oft den richtigen Tank triffst.'] });
     const L = await tagSpielen(id, start);
     let st;
     if (id === 'di') st = [
@@ -365,6 +374,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
         (c.fertig ? '<div class="tk-pruef"><span class="' + (c.passt ? 'ja' : 'nein') + '">' + (c.passt ? '✓ Passt: beides ' + esc(T[c.s.tank].t) + '.' : '⚠️ „' + esc(c.s.t) + '“ heißt oft: ' + esc(T[c.s.tank].t) + ' leer. Das hier füllt ' + esc(T[c.ts.tank].t) + '. Wenn das bei dir so ist: okay.') + '</span>' +
           '<span class="' + (c.klein ? 'ja' : 'nein') + '">' + (c.klein ? '✓ Klein genug für jeden Tag.' : '⚠️ Zu groß für einen normalen Tag (' + c.ts.min + ' Min). Was ist die 10-Minuten-Version?') + '</span></div>' : '') + '</section>';
     };
+    await R.einmal('plan', { emoji: '🛠', titel: 'Ein Plan, der von selbst anspringt', punkte: ['Ein Plan hat zwei Teile: „Wenn ich merke, dass …“ und „… dann tanke ich so“.', 'Wähl zuerst ein Warnsignal. Dann eine Tankstelle.', 'Gut ist ein Plan, wenn er zum leeren Tank passt und klein ist – höchstens 10 Minuten.'] });
     for (;;) {
       // 1) Werkstatt
       const okPlaene = () => D.plaene.every((p) => planPruefen(p).fertig);
@@ -372,6 +382,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
         D.plaene.map(planHtml).join('') +
         '<div class="kr-zeile" style="margin-top:12px"><span class="kr-leise">Deine Pläne aufs Blatt?</span><span class="kr-privat" data-privat="plaene"><button type="button" data-p="0" class="' + (D.planPrivat ? '' : 'an') + '">👥 für die Gruppe</button><button type="button" data-p="1" class="' + (D.planPrivat ? 'an' : '') + '">🔒 nur für mich</button></span></div>' +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter"' + (okPlaene() ? '' : ' disabled') + '>Weiter: dein Tag ➜</button></div>', { schmal: true });
+      R.aufgabe('Bau zwei Pläne. Bei jedem Plan: 1. Tipp, woran du merkst, dass dein Tank leer wird. 2. Tipp, was du dann machst. Dann „Weiter: dein Tag“.');
       el.addEventListener('input', (e) => { const t = e.target.closest('[data-pe]'); if (t) D.plaene[+t.dataset.pe].eigen.t = t.value; });
       el.addEventListener('keydown', (e) => e.stopPropagation());
       for (;;) {
@@ -394,6 +405,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       el = R.seite('<span class="kr-kicker">🔒 Nur für dich</span><h2 class="kr-h2">Dein normaler Schultag</h2><p class="kr-lead" data-vor>Wie geht es dir meistens zu diesen Zeiten? Das sieht niemand. Dann testen wir deine Pläne daran.</p>' +
         MEIN_TAG.map((z) => '<section class="kr-frage" data-zeit="' + z.id + '"><h3>' + z.sy + ' ' + esc(z.t) + ' <small class="kr-leise">· ' + z.zeit + ' Min frei</small></h3><div class="kr-chips">' + TAG_LAGEN.map((l) => '<button type="button" class="kr-chip ' + (D.tag[z.id] === l.w ? 'an' : '') + '" data-l="' + l.w + '">' + l.sy + ' ' + esc(l.t) + '</button>').join('') + '</div></section>').join('') +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn" data-w="zurueck">← Pläne ändern</button><button type="button" class="kr-btn haupt" data-w="test"' + (tagFertig() ? '' : ' disabled') + '>▶ Testlauf</button></div>', { schmal: true });
+      R.aufgabe('Tipp für jede Tageszeit, wie es dir meistens geht. Dann „Testlauf“.');
       let w;
       for (;;) {
         const { knopf: b } = await R.warte(el, 'button');
@@ -419,6 +431,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
         (erg.some((x) => x.art === 'kein') ? '<div class="kr-hinweis">∅ Für einen Moment hast du keinen Plan. Vielleicht ist genau das dein nächster Plan.</div>' : '') +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn" data-w="zurueck">← Pläne ändern</button><button type="button" class="kr-btn haupt" data-w="fertig">Fertig ➜</button></div>', { schmal: true });
       R.ton('trommel');
+      R.aufgabe('Schau, ob deine Pläne greifen: ⚡ klappt · 📏 zu groß · ∅ kein Plan. Dann „Fertig“ – oder „Pläne ändern“.');
       ({ w } = await R.warte(el));
       if (w === 'zurueck') continue;
       D.test = erg.map((x) => ({ zeit: x.z.id, art: x.art }));
@@ -449,6 +462,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       (!besser ? '<p class="kr-leise" style="margin-top:10px">Dein bestes Ergebnis bleibt: ' + alt.sterne + ' Sterne.</p>' : '') +
       '<div class="kr-knoepfe kr-mitte"><button type="button" class="kr-btn" data-w="nochmal">↺ Runde nochmal</button><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button></div>', { schmal: true });
     R.ton(n >= 2 ? 'melodie2' : 'pling');
+    R.aufgabe('Das sind deine Sterne. Tipp „Weiter“ – oder „Runde nochmal“, um mehr Sterne zu holen.');
     const { w } = await R.warte(el);
     return w;
   }
@@ -458,6 +472,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
     R.fortschritt(4);
     R.hilfe('Jetzt geht es um dich, nicht um die Figur. Es gibt kein Richtig oder Falsch. Bei jeder Frage kannst du „Möchte ich nicht sagen“ tippen. Und du entscheidest, was aufs Blatt kommt: 👥 für die Gruppe oder 🔒 nur für mich.');
     const a = stand.check = stand.check || { __privat: { merkt: true, schuld: true, ernstwer: true, festtank: true } };
+    await R.einmal('privat', { emoji: '🔒', titel: 'Jetzt geht es um dich', punkte: ['Es gibt kein Richtig und kein Falsch. Antworte ehrlich – oder tipp „Möchte ich nicht sagen“.', 'Bei jeder Frage gibt es zwei Knöpfe: 👥 für die Gruppe und 🔒 nur für mich.', '👥: Die Antwort kommt auf dein Blatt. Das Blatt kann die Gruppe sehen.', '🔒: Die Antwort bleibt nur bei dir. Sie steht nicht auf dem Blatt.'] });
     a.woche = a.woche || {};
     // Seite 1: deine Woche
     const regler = () => '<div class="tk-regler">' + TANKS.map((t) => { const v = a.woche[t.id]; return '<div class="tk-r" data-rt="' + t.id + '" style="--f:' + t.farbe + '"><span class="sy">' + t.sy + '</span><div class="rohr">' + Array.from({ length: MAX }, (_, i) => '<button type="button" data-rv="' + (MAX - i) + '" class="' + (v != null && v >= MAX - i ? 'an' : '') + '" aria-label="' + esc(t.t) + ' ' + (MAX - i) + '"></button>').join('') + '<button type="button" data-rv="0" class="null ' + (v === 0 ? 'an' : '') + '">leer</button></div><b>' + t.kurz + '</b></div>'; }).join('') + '</div>';
@@ -470,6 +485,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
         frageHtml({ id: 'signal', titel: 'Woran merkst du das zuerst – bei dir?', text: 'Mehrere gehen.', art: 'chips', mehr: true, optionen: SIGNALE_ICH, eigen: 'Oder in deinen Worten …' }, a) +
         frageHtml({ id: 'merkt', titel: 'Wer merkt es zuerst, wenn dein Tank leer ist?', art: 'chips', optionen: MERKT }, a) +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button></div>', { schmal: true });
+      R.aufgabe('Tipp in jeden Tank: Wie voll war er bei dir diese Woche? Ganz unten = leer. Dann beantworte die Fragen darunter.');
       binde(el, a, () => sichern());
       el.addEventListener('click', (e) => { const b = e.target.closest('[data-rv]'); if (!b) return; const id = b.closest('[data-rt]').dataset.rt; a.woche[id] = +b.dataset.rv; a.woche_nein = null; R.ton('klick');
         b.closest('.rohr').querySelectorAll('[data-rv]').forEach((x) => x.classList.toggle('an', +x.dataset.rv === 0 ? a.woche[id] === 0 : +x.dataset.rv <= a.woche[id] && a.woche[id] > 0));
@@ -483,6 +499,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       '<div class="kr-eimer-reihe">' + EIMER.map((e) => '<div class="kr-eimer" data-eimer="' + e.id + '"><h4>' + e.sy + ' ' + esc(e.t) + '</h4><div class="kr-stapel">' + SORT_DINGE.filter((d) => a.sort[d.id] === e.id).map(dingHtml).join('') + '</div></div>').join('') + '</div>' +
       '<p class="kr-leise" style="margin-top:10px">' + privatKnopf('sort') + '</p>' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button></div>', { schmal: true });
+    R.aufgabe('Zieh jede Karte in einen Eimer. Oder: erst die Karte antippen, dann den Eimer. Was nicht zu dir passt, bleibt liegen.');
     sortieren(el, { werte: a.sort, aenderung: () => sichern() });
     binde(el, a, () => sichern());
     await R.warte(el, '[data-w="weiter"]');
@@ -491,7 +508,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       (sortiert.length ? sortiert.map((d) => '<section class="kr-frage tk-min"><div class="kr-zeile"><h3>' + d.sy + ' ' + esc(d.t) + ' <small class="kr-leise">· ' + EIMER.find((e) => e.id === a.sort[d.id]).sy + '</small></h3></div><div class="kr-stufen" data-gruppe="min_' + d.id + '" data-mehr="0">' + MINUTEN.map((m) => '<button type="button" class="' + (a['min_' + d.id] === m.w ? 'an' : '') + '" data-v="' + m.w + '">' + m.t + (m.s ? '<small>' + m.s + '</small>' : '') + '</button>').join('') + '</div></section>').join('') : '<p class="kr-hinweis">Du hast nichts einsortiert. Auch okay.</p>') +
       frageHtml({ id: 'fakeehrlich', titel: 'Welche deiner Tankstellen ist eigentlich Fake – auch wenn du sie magst?', art: 'feld', platz: 'Zum Beispiel: Scrollen im Bett. Ich mag es, aber …' }, a) +
       frageHtml({ id: 'fehlen', titel: 'Was würde dir fehlen, wenn du sie weglässt?', art: 'feld', platz: 'Ehrlich: Was gibt sie dir?' }, a) +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button></div>', { schmal: true });
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Tipp bei jeder Karte: Wie viel Zeit am Tag? Dann die zwei Fragen unten.' });
     binde(el, a, () => sichern());
     await R.warte(el, '[data-w="weiter"]');
     // Seite 3: ehrlich
@@ -500,7 +517,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       frageHtml({ id: 'ernstwer', titel: 'Gibt es jemanden, der deinen Tank „Ernst genommen“ füllt?', art: 'chips', optionen: [{ w: 'eine', t: 'Ja, eine Person' }, { w: 'mehrere', t: 'Ja, mehrere' }, { w: 'kaum', t: 'Nicht wirklich' }], nach: '<textarea class="kr-feld" data-feld="ernstrolle" rows="1" maxlength="80" placeholder="Was für eine Person? Ohne Namen – z. B. Trainer, Freundin, Lehrerin" style="min-height:52px">' + esc(a.ernstrolle || '') + '</textarea>' }, a) +
       frageHtml({ id: 'festtank', titel: 'Welcher Tank ist leer, weil du daran gerade nichts ändern kannst?', art: 'chips', optionen: TANKS.map((t) => ({ w: t.id, t: t.t, sy: t.sy })).concat([{ w: 'keiner', t: 'Gerade keiner' }]) }, a) +
       frageHtml({ id: 'trotzdem', titel: 'Was kannst du trotzdem tun – auch nur ein bisschen?', art: 'feld', platz: 'Eine kleine Sache reicht.' }, a) +
-      '<div class="tk-hilfe-platz"></div><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Mein Tank-Profil ➜</button></div>', { schmal: true });
+      '<div class="tk-hilfe-platz"></div><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Mein Tank-Profil ➜</button></div>', { schmal: true, aufgabe: 'Drei schwere Fragen. Du kannst jede überspringen („Möchte ich nicht sagen“). Dann „Mein Tank-Profil“.' });
     const hilfeZeigen = () => {
       const w = a.woche || {}, leer = TANKS.filter((t) => w[t.id] != null && w[t.id] <= 1).length;
       const schwer = leer >= 3 || (a.ernstwer === 'kaum' && (w.ernst != null && w.ernst <= 1)) || (a.festtank && T[a.festtank] && w[a.festtank] === 0);
@@ -621,7 +638,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       }).join('') +
       '<button type="button" class="kr-wahl tk-check-karte' + (alleRunden ? '' : ' zu') + '" data-w="check" data-zu-text="Erst alle vier Runden."><span class="preis">' + (stand.check && stand.profil ? '✓ fertig' : '≈ 8 Min') + '</span><span class="sy">🪞</span><b>Mein Tank-Check</b><small>Jetzt du: deine Tanks, deine Tankstellen, drei ehrliche Fragen. Danach dein Blatt zum Drucken.</small></button>' +
       (stand.profil ? '<button type="button" class="kr-wahl" data-w="blatt"><span class="sy">📄</span><b>Mein Tank-Profil</b><small>Nochmal ansehen, teilen, drucken.</small></button>' : '') +
-      '</div>', { schmal: false });
+      '</div>', { schmal: false, aufgabe: alleRunden ? 'Alle Runden gespielt. Tipp auf „Mein Tank-Check“ – oder spiel eine Runde nochmal für mehr Sterne.' : 'Tipp auf die nächste Runde. Nach jeder Runde kannst du aufhören – dein Stand bleibt gespeichert.' });
     const { w } = await R.warte(el);
     return w;
   }

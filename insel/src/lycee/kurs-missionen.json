@@ -19,9 +19,9 @@
       },
       {
         "code": "BUS-12",
-        "titel": "Linie 12",
-        "ort": "Bushaltestelle",
-        "kurz": "An der Haltestelle stehen drei Neue. Eine kleine Frage, einmal nachhaken – und du findest, was man nicht sieht.",
+        "titel": "Mehr, als man sieht",
+        "ort": "Eigenes Fenster",
+        "kurz": "Fünfzehn Fragen: Welche geht hier wirklich – für alle? Dann drei Leute, von denen man nur die Spitze sieht. Mit der passenden Nachfrage kommst du unter Wasser. Am Ende: deine Fragen-Ampel.",
         "belohnung": "Busfahrer-Kappe",
         "skill": "Fragen und nachhaken",
         "item": {
@@ -33,9 +33,9 @@
       },
       {
         "code": "LOTSE-3",
-        "titel": "Nebel im Wald",
-        "ort": "Waldweg",
-        "kurz": "Mia hat sich im Nebel auf dem Waldweg verlaufen. Lotse sie am Telefon zurück – nur mit deiner Stimme, ehrlich und Schritt für Schritt.",
+        "titel": "Wer führt, trägt",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lotse Jana mit verbundenen Augen zum Ball – und lass den Lacher an der Bank liegen. Dann wirst du selbst gelotst: folgen oder Stopp? Dazu: zu sechst bis 20 zählen. Am Ende: dein Team-Ausweis.",
         "belohnung": "Stirnlampe",
         "skill": "Wer führt, trägt",
         "item": {
@@ -64,8 +64,8 @@
       {
         "code": "LEISE-4",
         "titel": "Die stille Idee",
-        "ort": "Jugendhaus",
-        "kurz": "Im Jugendhaus wird das Sommerfest geplant. Die beste Idee hat jemand, der nichts sagt. Sorg dafür, dass sie gehört wird.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Erst laut, dann still: Wie viele Ideen kommen zusammen – und von wem? Dann leitest du eine Gruppe, in der Amira den rettenden Einwand hat, aber schweigt. Dazu: Mythos oder Fakt im Quiz-Tempo.",
         "belohnung": "Kopfhörer „Leise“",
         "skill": "Alle kommen zu Wort",
         "item": {
@@ -78,8 +78,8 @@
       {
         "code": "STARK-24",
         "titel": "Was nicht drinsteht",
-        "ort": "Campus",
-        "kurz": "Vier Leute auf dem Campus. Finde bei jeder Person eine Stärke, die in keinem Zeugnis steht – mit Beweis.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Yusufs Akte zeigt nur, was schiefläuft. Finde, was nicht drinsteht, verschenke Stärken mit Beweis – und gestalte deinen eigenen Baum der Stärken.",
         "belohnung": "Stärken-Jacke",
         "skill": "Stärken sehen",
         "item": {
@@ -93,8 +93,8 @@
       {
         "code": "WORT-6",
         "titel": "Mehr als zwei Wörter",
-        "ort": "Schulhof",
-        "kurz": "Auf dem Hof sagen alle nur „gut“ oder „scheiße“. Finde in echten Gesprächen die genauen Gefühlswörter – und finde heraus, was jedes Gefühl melden will.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lio sagt den ganzen Tag nur „beschissen“. Übersetze seine fünf Momente in genaue Wörter und sieh, was sich ändert. Dann drei Laut-Leitern und Gefühlswörter aus aller Welt.",
         "belohnung": "Spur „Gefühle“",
         "skill": "Gefühle benennen",
         "item": {
@@ -106,8 +106,8 @@
       {
         "code": "STEUER-5",
         "titel": "Wer fährt?",
-        "ort": "Skate-Ecke",
-        "kurz": "An der Skate-Ecke kippt die Stimmung. Erkenne, welches Gefühl bei wem am Steuer sitzt – bevor es kracht.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Ein Satz, sechs Fahrer: Probier das Steuerpult im Kopf aus. Dann schau unter Noahs „mir egal“ – und wette mit der Klasse, wo die Münzen landen.",
         "belohnung": "Brett „Lenkrad“",
         "skill": "Steuer-Check",
         "item": {
@@ -120,8 +120,8 @@
       {
         "code": "ALARM-3",
         "titel": "Das erste Signal",
-        "ort": "Sportplatz",
-        "kurz": "Beim Elfmeter-Turnier achtest du auf Körpersignale – deine und die der anderen. Wer das erste Signal erkennt, verhindert den Streit.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Mal deine Körper-Karte für Wut, Angst und Freude. Scanne Linas Lächeln nach versteckten Signalen – und drück STOPP genau beim ersten Signal.",
         "belohnung": "Sportbrille „Puls“",
         "skill": "Körpersignale",
         "item": {
@@ -134,8 +134,8 @@
       {
         "code": "MISCH-10",
         "titel": "Der Deckel",
-        "ort": "Aula und Innenhof",
-        "kurz": "Amira schreit „Dann geh doch!“. Finde heraus, was unter ihrer Wut liegt – und hilf zwei Freundinnen, sich beides zu sagen.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Back Ines’ Gefühls-Torte, übersetze acht wütende Sätze und schau unter Amiras „Dann geh doch!“. Am Ende baust du deinen eigenen Wut-Übersetzer zum Knicken.",
         "belohnung": "Mütze „Deckel“",
         "skill": "Unter die Wut schauen",
         "item": {
@@ -150,8 +150,8 @@
       {
         "code": "ZAHL-100",
         "titel": "Das Thermometer",
-        "ort": "Campus",
-        "kurz": "Ein ganzer Schultag: Dein Thermometer zeigt, wie der Druck steigt. Bleib unter Rot – mit kleinen Pausen an den richtigen Stellen.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Grün, Gelb oder Rot? Spiel einen Druck-Tag mit Karten – erst nur Glück, dann mit Plan. Und spul Finns Tag zurück, bis der Tisch stehen bleibt.",
         "belohnung": "Sneaker „Thermometer“",
         "skill": "Druck messen",
         "item": {
