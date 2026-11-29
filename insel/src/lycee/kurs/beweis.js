@@ -38,7 +38,7 @@ export function beweisSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 1: Zeigen oder fühlen? ----------
   const zeigen = () => quiz(R, { kicker: 'Teil 1 · Zeigen oder fühlen?', titel: 'Beweis, Gefühl oder Meinung?', intro: 'Ein Beweis kann man sehen oder zählen. Ein Gefühl ist echt – aber kein Beweis. Und manches sagt nur jemand. Acht Sätze – was ist was?',
-    fragen: ZEIGEN.map(([t, r]) => ({ t: '„' + t + '“', antworten: ARTEN, richtig: r, sy: '🤔' })), zeit: 12 });
+    fragen: ZEIGEN.map(([t, r]) => ({ t: '„' + t + '“', antworten: ARTEN, richtig: r, sy: '🤔', warum: ['Das kann man nachzählen oder sehen – ein Beweis.', 'Das ist ein Gefühl. Es ist echt – aber kein Beweis.', 'Das sagt jemand. Eine Meinung ist kein Beweis.'][r] })), zeit: 12 });
 
   // ---------- Teil 2: Lio auf der Wippe ----------
   function wippeSvg(l, r, laut) {

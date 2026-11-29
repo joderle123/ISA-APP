@@ -136,14 +136,14 @@ export function schiffSpiel({ R, stand, sichern, fertig }) {
       const b = el.querySelector('.sc-nacht [data-w="' + id + '"]'); b.disabled = true; b.classList.add(n.weg === 'falle' ? 'falle' : 'gewaehlt');
       el.querySelector('.sc-uhr').textContent = uhr(); el.querySelector('.sc-uhr').classList.toggle('spaet', min >= 24 * 60 + 30);
       el.querySelector('.sc-schlaf i').style.width = schlaf + '%';
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (n.weg === 'falle' ? 'schlecht' : 'gut') + '">' + n.sy + ' ' + esc(n.text) + ' <small>(+' + n.min + ' Min.)</small></div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (n.weg === 'falle' ? 'schlecht' : 'gut') + '">' + n.sy + ' ' + esc(n.text) + ' <small>(' + (n.weg === 'falle' ? 'kostet ' : 'dauert ') + n.min + ' Min.)</small></div>';
       R.ton(n.weg === 'falle' ? 'falsch' : 'pling');
       if (schlaf < 100 && min < 25 * 60) R.aufgabe('Es ist ' + uhr() + '. Was tut Mia jetzt?');
     }
     const geschafft = schlaf >= 100 && min <= 25 * 60;
     el.querySelectorAll('.sc-nacht .kr-wahl').forEach((b) => { b.disabled = true; });
     el.querySelector('.sc-mia').innerHTML = geschafft ? '😴<small>Mia schläft. Um ' + uhr() + '.</small>' : '😩<small>1:00. Mia ist immer noch wach.</small>';
-    el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (geschafft ? 'gut' : '') + '">' + (geschafft ? '✓ <b>Mia schläft vor 1:00.</b> ' : '<b>Mia ist um 1:00 noch wach.</b> Die Fallen (Handy, Wegdrücken, Grübeln) kosten viel Zeit und bringen keinen Schlaf. ') + 'Was am besten gewirkt hat: Kopf beschäftigen, Gedanken parken, ein Plan fürs Reden.</div>' +
+    el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (geschafft ? 'gut' : '') + '">' + (geschafft ? '✓ <b>Mia schläft um ' + uhr() + ' – vor 1:00.</b> ' : '<b>Mia ist um 1:00 noch wach.</b> Die Fallen (Handy, Wegdrücken, Grübeln) kosten viel Zeit und bringen keinen Schlaf. ') + 'Was am besten gewirkt hat: Kopf beschäftigen, Gedanken parken, ein Plan fürs Reden.</div>' +
       R.fakt('Wer vor dem Schlafen fünf Minuten lang aufschreibt, was morgen zu tun ist, schläft schneller ein – in einem Schlaflabor im Schnitt etwa neun Minuten schneller.', 'Scullin et al., 2018, Journal of Experimental Psychology: General'));
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Mein Parkschein ➜</button>';
     R.aufgabe('Lies, wie Mias Nacht ausgeht. Dann tipp „Mein Parkschein“.');

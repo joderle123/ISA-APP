@@ -122,8 +122,8 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 3: Die Wie-wahrscheinlich-Linie ----------
   async function linie() {
-    R.hilfe('Stell dich auf die Linie: Wie wahrscheinlich stimmt der dunkle Gedanke? Dann kommt eine neue Info – und du darfst umziehen.');
-    await R.einmal('linie', { emoji: '📏', titel: 'Die Wie-wahrscheinlich-Linie', punkte: ['Du siehst eine Sache und den dunklen Gedanken dazu.', 'Tipp auf die Linie: Wie wahrscheinlich stimmt der Gedanke? 0 % bis 100 %.', 'Dann kommt eine neue Info. Du darfst umziehen.', 'Es gibt kein Falsch. Du stellst dich für die Figur, nicht für dich.'] });
+    R.hilfe('Stell dich auf die Linie: Wie wahrscheinlich stimmt der dunkle Gedanke? Dann kommt eine neue Info – und du darfst deinen Platz ändern.');
+    await R.einmal('linie', { emoji: '📏', titel: 'Die Wie-wahrscheinlich-Linie', punkte: ['Du siehst eine Sache und den dunklen Gedanken dazu.', 'Tipp auf die Linie: Wie wahrscheinlich stimmt der Gedanke? 0 % bis 100 %.', 'Dann kommt eine neue Info. Du darfst deinen Platz ändern.', 'Es gibt kein Falsch. Du stellst dich für die Figur, nicht für dich.'] });
     const erg = [];
     const STUFEN = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     for (const p of PAARE) {
@@ -134,7 +134,7 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
       el.querySelector('.fi-punkt[data-p="' + vor + '"]').classList.add('vor');
       el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis fi-info">🆕 <b>Neue Info:</b> ' + esc(p.info) + '</div>';
       el.querySelector('.fi-frage').textContent = 'Und jetzt? Wo stehst du?';
-      R.aufgabe('Lies die neue Info. Tipp neu auf die Linie – du darfst umziehen.');
+      R.aufgabe('Lies die neue Info. Tipp neu auf die Linie – du darfst deinen Platz ändern.');
       R.ton('pling');
       const nach = +(await R.warte(el, '.fi-punkt')).knopf.dataset.p;
       el.querySelectorAll('.fi-punkt').forEach((b) => { b.disabled = true; });
@@ -146,14 +146,19 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
       erg.push({ sache: p.sache, vor, nach });
     }
     const schnitt = (k) => Math.round(erg.reduce((s, x) => s + x[k], 0) / erg.length);
-    const weit = erg.reduce((a, b) => ((b.vor - b.nach) > (a.vor - a.nach) ? b : a));
+    const dif = (x) => x.vor - x.nach, maxD = Math.max(...erg.map(dif)), top = erg.filter((x) => dif(x) === maxD);
+    const ohne = (t) => esc(t.replace(/[.!?]$/, ''));
+    const fazit = maxD <= 0 ? 'Du bist nie runtergegangen. Frag dich: Welche Info hätte dich überzeugt?'
+      : top.length === erg.length ? 'Überall gleich weit runter – jedes Mal um ' + maxD + '.'
+      : top.length > 2 ? 'Am meisten bewegt hast du dich bei ' + top.length + ' Sachen – jedes Mal um ' + maxD + '.'
+      : 'Am meisten bewegt hast du dich bei „' + top.map((x) => ohne(x.sache)).join('“ und „') + '“ – um ' + maxD + '.';
     const el = R.seite('<span class="kr-kicker">Teil 3 · Auswertung</span><h2 class="kr-h2" data-vor>Vor der Info: im Schnitt ' + schnitt('vor') + ' %. Danach: ' + schnitt('nach') + ' %.</h2>' +
       '<div class="fi-bars">' + erg.map((x) => '<div><small>' + esc(x.sache) + '</small><div class="fi-bar"><i class="vor" style="width:' + x.vor + '%"></i><i class="nach" style="width:' + x.nach + '%"></i></div></div>').join('') + '</div>' +
-      '<p class="kr-lead" data-vor>Am weitesten umgezogen bist du bei: „' + esc(weit.sache) + '“. Der dunkle Gedanke fühlt sich an wie 100 Prozent – bis man mehr weiß.</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Schau dir an, wie weit du umgezogen bist. Dann tipp „Weiter“.' });
+      '<p class="kr-lead" data-vor>' + fazit + ' Der dunkle Gedanke fühlt sich an wie 100 Prozent – bis man mehr weiß.</p>' +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Schau dir an, wie weit du deinen Platz geändert hast. Dann tipp „Weiter“.' });
     R.ton('melodie2');
     await R.warte(el, '[data-w="ok"]');
-    return { erg, vor: schnitt('vor'), nach: schnitt('nach'), runter: erg.filter((x) => x.nach < x.vor).length, weit: weit.sache };
+    return { erg, vor: schnitt('vor'), nach: schnitt('nach'), runter: erg.filter((x) => x.nach < x.vor).length, weit: maxD > 0 ? top.map((x) => x.sache).join(' / ') : '–' };
   }
 
   // ---------- Abschluss ----------
@@ -229,7 +234,7 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
       ['Zwei Filme', f ? 'Ben denkt im zweiten Film: „' + BEN_ANDERS.find((x) => x.id === f.erst).t + '“' + (f.direkt ? '' : ' (dann umgedacht)') : '–'],
       ['Kette', k ? k.ketten + ' von 3 gelegt' : '–'],
       ['Linie', l ? 'vorher im Schnitt ' + l.vor + ' %, nachher ' + l.nach + ' % · ' + l.runter + ' von 8 runter' : '–'],
-      ['Weitester Umzug', l ? l.weit : '–'],
+      ['Am meisten bewegt', l ? l.weit : '–'],
       ['Erster Gedanke meistens', ((liste.find((x) => x.id === 'erst') || {}).zeigen && liste.find((x) => x.id === 'erst').wert) || 'nicht geteilt'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),

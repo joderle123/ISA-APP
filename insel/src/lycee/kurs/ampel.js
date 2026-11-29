@@ -25,7 +25,7 @@ export const passt = (id, zone) => {
   return true;
 };
 const WARUM = { rot: 'Bei Rot denkt keiner mehr. Es zählen nur Körper, Sinne, rausgehen – oder zu jemandem gehen, dem du vertraust.', gelb: 'Bei Gelb hilft alles, was dich schnell runterholt. Aufräumen oder Parkschein dauert zu lange.', gruen: 'Bei Grün tankst du auf – fast alles passt.' };
-export const NOTRUF = ['Jemand beleidigt deine Familie.', 'Du hast kaum geschlafen. Erste Stunde: Test.', 'Du wartest auf ein Gespräch mit der Klassenlehrerin.', 'Dein Handy wird eingesammelt.', 'Im Chat wird über dich gelästert.', 'Es ist nachts. Du kannst nicht schlafen.', 'Jemand rempelt dich im Flur an – mit Absicht.', 'Du sollst vor allen etwas vortragen.'];
+export const NOTRUF = ['Jemand macht sich vor allen über dich lustig.', 'Du hast kaum geschlafen. Erste Stunde: Test.', 'Du wartest auf ein Gespräch mit der Klassenlehrerin.', 'Dein Handy wird eingesammelt.', 'Im Chat wird über dich gelästert.', 'Es ist nachts. Du kannst nicht schlafen.', 'Jemand rempelt dich im Flur an – mit Absicht.', 'Du sollst vor allen etwas vortragen.'];
 const ZONEN = { gruen: { t: 'Grün', farbe: '#3ddc97' }, gelb: { t: 'Gelb', farbe: '#ffd166' }, rot: { t: 'Rot', farbe: '#ff5d73' } };
 const FRAGEN_GRUPPE = ['Was war bei Finn diesmal anders als beim Tisch?', 'Welche Karte hat fast immer gepasst – und welche ging bei Rot nicht mehr?', 'Was ist schwerer: bei Gelb reagieren oder bei Grün auftanken?'];
 
@@ -72,13 +72,14 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
     R.aufgabe('Wähl, was Finn bei Gelb tut.');
     R.ton(gut ? 'pling' : 'klick');
     const g = (await R.warte(el, '.am-gelb [data-w]')).w;
-    el.querySelectorAll('.am-gelb .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === g); });
-    const GT = { faeuste: ['✓ So hat Finn es gemacht. Keiner merkt etwas – und Finn bleibt bei Gelb.', 'gut'], diskutieren: ['Bei 60 und steigend wird aus Diskutieren schnell Rot. Reden ist wichtig – aber später, bei Grün.', 'schlecht'], raus: ['Rausgehen ist bei Rot richtig. Bei Gelb geht es meistens noch leiser – ohne Ärger wegen Weglaufen.', ''] };
+    const GK = { faeuste: 'richtig', diskutieren: 'falsch', raus: 'mittel' };
+    el.querySelectorAll('.am-gelb .kr-wahl').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.w === g ? GK[g] : b.dataset.w === 'faeuste' ? 'auch' : 'aus'); });
+    const GT = { faeuste: ['✓ So hat Finn es gemacht. Keiner merkt etwas – und Finn bleibt bei Gelb.', 'gut'], diskutieren: ['Bei 60 und steigend wird aus Diskutieren schnell Rot. Reden ist wichtig – aber später, bei Grün.', 'schlecht'], raus: ['Rausgehen ist bei Rot richtig. Bei Gelb geht es meistens noch leiser – ohne Ärger wegen Weglaufen.', 'mittel'] };
     el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + GT[g][1] + '">' + GT[g][0] + '</div><h3 class="kt-frage">Und wann redet Finn mit dem Lehrer?</h3><div class="kr-raster am-wann">' + [['sofort', '⚡', 'Sofort, noch in der Stunde'], ['nachher', '🟢', 'Nach der Stunde, wenn er wieder bei Grün ist'], ['nie', '🤐', 'Gar nicht – ist ja nichts passiert']].map(([w, sy, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><span class="sy">' + sy + '</span><b>' + esc(t) + '</b></button>').join('') + '</div>');
     R.aufgabe('Wähl, wann Finn mit dem Lehrer redet.');
     el.querySelector('.am-wann').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const wann = (await R.warte(el, '.am-wann [data-w]')).w;
-    el.querySelectorAll('.am-wann .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === wann); });
+    el.querySelectorAll('.am-wann .kr-wahl').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.w === wann ? (wann === 'nachher' ? 'richtig' : 'falsch') : b.dataset.w === 'nachher' ? 'auch' : 'aus'); });
     el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (wann === 'nachher' ? 'gut' : '') + '">' + (wann === 'nachher' ? '✓ <b>Bei Grün.</b> Finn sagt: „Ich war kurz davor. Können wir das anders regeln?“ Der Lehrer ist so überrascht, dass er Ja sagt.' : wann === 'sofort' ? 'In der Stunde, bei Gelb, wird es schnell ein Streit vor allen. Besser: nachher, bei Grün.' : 'Dann passiert es nächste Woche wieder. Reden bei Grün ändert etwas.') + '</div>');
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     R.aufgabe('Lies, was passiert. Dann tipp „Weiter“.');
@@ -134,8 +135,9 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
       ['gruen', 'gelb', 'rot'].map((z) => '<section class="am-feld" style="--zf:' + ZONEN[z].farbe + '"><h3>' + (z === 'gruen' ? '🟢' : z === 'gelb' ? '🟡' : '🔴') + ' ' + ZONEN[z].t + ' – ' + (z === 'gruen' ? 'so tanke ich auf' : z === 'gelb' ? 'mein Skill bei Warnsignal' : 'mein Notausgang') + '</h3><div class="am-wahl" data-z="' + z + '">' +
         SKILLS.filter((k) => passt(k.id, z)).sort((a, b) => (vor.find((v) => v[0] === b.id) ? 1 : 0) - (vor.find((v) => v[0] === a.id) ? 1 : 0)).map((k) => '<button type="button" class="kr-chip ' + (P[z] === k.id ? 'an' : '') + '" data-s="' + k.id + '">' + k.sy + ' ' + esc(k.t) + (vor.find((v) => v[0] === k.id) ? ' ⭐' : '') + '</button>').join('') + '</div>' +
         (z === 'gelb' ? '<input type="text" class="kr-feld" data-f="signal" maxlength="50" placeholder="Mein Warnsignal: z. B. Kiefer fest, heißes Gesicht" value="' + esc(P.signal) + '">' : z === 'rot' ? '<input type="text" class="kr-feld" data-f="person" maxlength="50" placeholder="Bei Rot gehe ich zu: z. B. Herr Kuedes (SePAS), Raum …" value="' + esc(P.person) + '">' : '') + '</section>').join('') +
+      '<div class="kr-hinweis am-gleich" hidden>💡 Überall dieselbe Karte? Das geht. Aber oft hilft bei Rot etwas anderes als bei Grün – zum Beispiel rausgehen statt atmen.</div>' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="probe" disabled>Zur Probe ➜</button></div>', { schmal: true, aufgabe: 'Tipp für jede Zone eine Karte an. Schreib bei Gelb dein Warnsignal und bei Rot, zu wem du gehst. Dann „Zur Probe“.' });
-    const pruef = () => { el.querySelector('[data-w="probe"]').disabled = !(P.gruen && P.gelb && P.rot && P.person.trim()); };
+    const pruef = () => { el.querySelector('[data-w="probe"]').disabled = !(P.gruen && P.gelb && P.rot && P.person.trim()); el.querySelector('.am-gleich').hidden = !(P.gruen && P.gruen === P.gelb && P.gelb === P.rot); };
     pruef();
     el.addEventListener('keydown', (e) => e.stopPropagation());
     el.addEventListener('input', (e) => { const t = e.target.closest('[data-f]'); if (t) { P[t.dataset.f] = t.value; pruef(); sichern(); } });

@@ -305,7 +305,7 @@ export async function blattZeigen(R, { cv, titel, datei, qrText, text = '', weit
     '<button type="button" class="kr-btn" data-b="png">🖼 Als Bild teilen</button>' +
     '<button type="button" class="kr-btn" data-b="druck">🖨 Drucken</button>' +
     (qrText ? '<button type="button" class="kr-btn" data-b="qr">▣ QR-Code zeigen</button>' : '') +
-    '<p class="kr-leise">' + (privatAnzahl ? '🔒 ' + privatAnzahl + (privatAnzahl === 1 ? ' Antwort ist' : ' Antworten sind') + ' „nur für mich“ und stehen nicht auf dem Blatt. ' : '') + 'Das Blatt bleibt auch unter 🎟 → Meine Resümees.</p>' +
+    '<p class="kr-leise">' + (privatAnzahl ? '🔒 ' + privatAnzahl + (privatAnzahl === 1 ? ' Antwort ist „nur für mich“ und steht' : ' Antworten sind „nur für mich“ und stehen') + ' nicht auf dem Blatt. ' : '') + 'Das Blatt bleibt auch unter 🎟 → Meine Resümees.</p>' +
     '<button type="button" class="kr-btn" data-w="fertig">' + esc(weiter) + '</button></div></div>', { aufgabe: 'Schick dein Blatt an die Lehrperson („Teilen als PDF“), druck es – oder tipp „' + esc(weiter.replace(/[➜←]/g, '').trim()) + '“.' });
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-b]'); if (!b) return;

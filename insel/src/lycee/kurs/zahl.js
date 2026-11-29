@@ -35,8 +35,8 @@ const FINN = [
   { id: 'nacht', uhr: 'Nacht', t: 'Finn hat kaum geschlafen.', d: 20, tat: { t: 'früher ins Bett, Handy aus dem Zimmer', d: -15 } },
   { id: 'morgen', uhr: 'Morgen', t: 'Kein Frühstück. Nur ein Energy-Drink.', d: 15, tat: { t: 'etwas essen und Bescheid sagen: „Heute ist schwer.“', d: -25 } },
   { id: 'pause', uhr: '10-Uhr-Pause', t: 'Jemand macht einen Witz über seine Schuhe.', d: 10, tat: { t: 'fünf Minuten raus an die frische Luft', d: -20 } },
-  { id: 'sechs', uhr: '6. Stunde', t: 'Laut, heiß, Mathe. Finn ist schon ganz oben bei Gelb.', d: 10, tat: { t: 'Hand heben: „Darf ich kurz raus?“ – „Gleich.“', d: -5 } },
-  { id: 'handy', uhr: '2 Sekunden', t: '„Handy weg.“ Der Lehrer greift danach. Der Tisch liegt auf der Seite.', d: 15, tat: null },
+  { id: 'sechs', uhr: '6. Stunde', t: (z) => 'Laut, heiß, Mathe. ' + (z >= 55 ? 'Finn ist schon ganz oben bei Gelb.' : z >= 30 ? 'Finn ist bei Gelb – aber er hat noch Luft.' : 'Finn bleibt ruhig.'), d: 10, tat: { t: 'Hand heben: „Darf ich kurz raus?“ – „Gleich.“', d: -5 } },
+  { id: 'handy', uhr: '2 Sekunden', t: (z) => '„Handy weg.“ Der Lehrer greift danach. ' + (z >= 70 ? 'Der Tisch liegt auf der Seite.' : 'Finn ärgert sich – aber der Tisch bleibt stehen.'), d: 15, tat: null },
 ];
 const FRAGEN_GRUPPE = ['Kennt ihr Tage, an denen schon morgens alles schiefgeht – und dann reicht ein kleiner Satz?', 'Woran merken andere bei euch, dass ihr bei Gelb seid?', 'Wann habt ihr eure Minus-Karten gespielt – früh oder kurz vor Rot?'];
 
@@ -96,6 +96,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
           const m = hand.find((x) => x.id === knopf.dataset.spiel); knopf.disabled = true; knopf.classList.add('gespielt');
           gespielt.push({ id: m.id, bei: z }); z = Math.max(0, z + m.d); zeigen(); R.ton('pling');
           el.querySelector('.za-aktuell').innerHTML = '<div class="za-karte minus offen"><span>' + m.sy + '</span><b>' + esc(m.t) + '</b><em>' + m.d + '</em></div>';
+          el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis gut">✓ <b>' + esc(m.t) + ': jetzt ' + z + '.</b> ' + (zone(z) === 'gruen' ? 'Zurück bei Grün.' : 'Mehr Luft bis Rot.') + '</div>';
           continue;
         }
         void w;
@@ -132,7 +133,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
   async function finn() {
     R.hilfe('Finns Tag endet mit einem umgeworfenen Tisch. Spul zurück: Tipp einen Moment und schau, was eine kleine Tat dort ändert.');
     let z = 10; const verlauf = FINN.map((f) => { z += f.d; return z; });
-    const zeile = (zahlen, tatBei = null) => FINN.map((f, i) => '<div class="za-finn' + (zahlen[i] >= 70 ? ' rot' : '') + (tatBei === f.id ? ' tat' : '') + '" data-f="' + f.id + '"><small>' + esc(f.uhr) + '</small><p>' + esc(f.t) + '</p>' + thermo(Math.min(100, zahlen[i]), true) + '</div>').join('');
+    const zeile = (zahlen, tatBei = null) => FINN.map((f, i) => '<div class="za-finn' + (zahlen[i] >= 70 ? ' rot' : '') + (tatBei === f.id ? ' tat' : '') + '" data-f="' + f.id + '"><small>' + esc(f.uhr) + '</small><p>' + esc(tatBei === f.id ? '⏪ Neu: ' + f.tat.t : typeof f.t === 'function' ? f.t(zahlen[i]) : f.t) + '</p>' + thermo(Math.min(100, zahlen[i]), true) + '</div>').join('');
     const el = R.seite('<span class="kr-kicker">Teil 3 · Finns Tag</span><h2 class="kr-h2" data-vor>Finn sagt: „Ich wollte das gar nicht.“</h2><p class="kr-lead" data-vor>Ein Tag, fünf Momente. Schau, wie die Zahl steigt.</p>' +
       '<div class="za-finns">' + zeile(verlauf) + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">⏪ Zurückspulen</button></div>', { schmal: true, aufgabe: 'Schau Finns Tag an: Die Zahl steigt bis Rot. Dann tipp „Zurückspulen“.' });
     R.ton('falsch');

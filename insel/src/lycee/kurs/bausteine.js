@@ -208,7 +208,7 @@ export async function quiz(R, { kicker, titel, intro, fragen, zeit = 15 }) {
     uhr.style.transition = 'none';
     el.querySelectorAll('.qz-a').forEach((b) => { b.disabled = true; const j = +b.dataset.w; b.classList.add(j === f.richtig ? 'richtig' : j === wahl ? 'falsch' : 'aus'); });
     R.ton(ok ? 'pling' : 'falsch'); if (!ok) R.vib(60);
-    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (wahl < 0 ? '⏱ <b>Zeit um.</b> ' : ok ? '✓ <b>+' + p + (serie >= 3 ? ' +100 Serie' : '') + '</b> ' : '✗ <b>Daneben.</b> ') + '</div>' + (f.fakt ? R.fakt(f.fakt, f.quelle || '') : '');
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (wahl < 0 ? '⏱ <b>Zeit um.</b> ' : ok ? '✓ <b>+' + p + (serie >= 3 ? ' +100 Serie' : '') + '</b> ' : '✗ <b>Daneben.</b> ') + (f.warum ? esc(f.warum) : '') + '</div>' + (f.fakt ? R.fakt(f.fakt, f.quelle || '') : '');
     el.querySelector('.qz-punkte').textContent = punkte + ' Punkte' + (serie >= 2 ? ' · 🔥 ' + serie : '');
     R.aufgabe('Lies die Auflösung. Dann tipp „' + (i < fragen.length - 1 ? 'Nächste Frage' : 'Ergebnis') + '“.');
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">' + (i < fragen.length - 1 ? 'Nächste Frage ➜' : 'Ergebnis ➜') + '</button>';

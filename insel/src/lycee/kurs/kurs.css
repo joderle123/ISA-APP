@@ -1496,3 +1496,7 @@
 .kr .na-npc span{width:auto;height:22px;padding:0 9px;border-radius:99px;top:calc(var(--r,0) * 26px);white-space:nowrap}
 .kr .na-npc span.du{width:auto;height:26px;padding:0 10px;top:52px;z-index:2}
 .kr .en-ring small{white-space:nowrap}
+.eb-spitze small{padding:0 25%}
+.az-b{padding:0 22px;white-space:nowrap}
+.kr .kr-hinweis.mittel{border-left-color:#ffd166}
+.kr .kr-wahl.mittel{box-shadow:0 0 0 3px #ffd166}

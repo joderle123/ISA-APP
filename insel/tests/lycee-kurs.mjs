@@ -245,7 +245,7 @@ async function aktion() {
     }
     const scanZ = s.querySelector('.al-scanfig') && !s.querySelector('.tk-knoepfe [data-w]');
     if (scanZ) { const reihe = ART === 'gut' ? ['bauch', 'handL', 'kopf', 'brust', 'hals'] : ['beinL', 'armL', 'bauch', 'kopf', 'brust', 'hals']; const z = reihe.map((id) => s.querySelector('.al-scanfig .al-zone[data-z="' + id + '"]:not(.gescannt)')).find(Boolean); if (z) { z.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'scan'; } }
-    const lina = s.querySelector('.kr-raster [data-w="raus"]:not([disabled])'); if (lina) return druck(ART === 'gut' ? lina : s.querySelector('.kr-raster [data-w="laecheln"]'), 'lina');
+    const lina = s.querySelector('.kr-raster:not(.am-gelb) [data-w="raus"]:not([disabled])'); if (lina && s.querySelector('.kr-raster [data-w="laecheln"]')) return druck(ART === 'gut' ? lina : s.querySelector('.kr-raster [data-w="laecheln"]'), 'lina');
     const stoppB = s.querySelector('.al-stopp:not([disabled])');
     if (stoppB && s.querySelector('.al-leiter')) {
       const l = LAEUFE.find((x) => ((s.querySelector('.kr-h2') || {}).textContent || '').includes(x.t)); const i = s.querySelectorAll('.al-stufe:not([hidden])').length - 1;
@@ -275,7 +275,7 @@ async function aktion() {
     // ATEM-48: Modus, Puls tippen, Signale, Tipp, Warten bei Zeit-Übungen
     if (s.querySelector('.at-kreis-box') || (s.querySelector('.at-wuerfel') && !s.querySelector('[data-w="los"]'))) return 'warten';
     const modusB = s.querySelector('.kr-raster [data-w="echt"]:not([disabled])'); if (modusB) return druck(ART === 'gut' ? modusB : s.querySelector('.kr-raster [data-w="sami"]'), 'modus');
-    const herzB = s.querySelector('[data-herz]:not([disabled])'); if (herzB) { for (let q = 0; q < 4; q++) herzB.click(); return 'herz'; }
+    const herzB = s.querySelector('[data-herz]:not([disabled])'); if (herzB) { const nachB = /nach der Bremse/.test(s.querySelector('h2')?.textContent || ''); const n = nachB ? ({ A: 3, B: 2, C: 3 })[((s.querySelector('.kr-kicker')?.textContent || '').match(/Bremse ([ABC])/) || [])[1]] || 3 : 4; for (let q = 0; q < n; q++) herzB.click(); return 'herz'; }
     const startB = s.querySelector('[data-w="start"]'); if (startB) return druck(startB, 'puls-start');
     if (s.querySelector('.at-sig') && !s.querySelector('.at-sig .an') && s.querySelector('.at-sig [data-s]:not([disabled])')) { [...s.querySelectorAll('.at-sig [data-s]')].forEach((b, i) => { if (ART === 'gut' ? [0, 1, 2, 4].includes(i) : [0, 3].includes(i)) b.click(); }); return 'signale'; }
     const tippB = s.querySelector('.at-tipp [data-w="etwas"]'); if (tippB) return druck(tippB, 'tipp');
@@ -287,7 +287,7 @@ async function aktion() {
       if (d) { const r = d.getBoundingClientRect(); const ev = (t) => d.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: r.left + 5, clientY: r.top + 5, pointerId: 1, button: 0 })); ev('pointerdown'); ev('pointerup'); s.querySelector('.kr-eimer[data-eimer="' + (ART === 'gut' ? DINGE[+d.dataset.ding][1] : 'runter') + '"]').click(); return 'eimer'; }
     }
     if (s.querySelector('.kl-platz') && !s.querySelector('.tk-knoepfe [data-w]') && !s.querySelector('.kl-urteil')) return 'warten';
-    const urt = s.querySelector('.kl-urteil [data-w]:not([disabled])'); if (urt) return druck(s.querySelector('.kl-urteil [data-w="' + (ART === 'gut' ? 'beruhigt' : 'nervt') + '"]'), 'urteil');
+    const urt = s.querySelector('.kl-urteil [data-w]:not([disabled])'); if (urt) return druck(s.querySelector('.kl-urteil [data-w="' + (ART === 'gut' ? ['beruhigt', 'beruhigt', 'wach', 'beruhigt', 'wach'][+(((s.querySelector('.kr-kicker')?.textContent || '').match(/Platz (\d)/) || [])[1] || 1) - 1] : 'nervt') + '"]'), 'urteil');
     if (s.querySelector('.kl-dinge') && s.querySelectorAll('.kl-dinge .an').length < (ART === 'gut' ? 3 : 2)) return druck(s.querySelector('.kl-dinge [data-d]:not(.an)'), 'set');
     // SCHIFF-7: Elefant, Kopf-Zirkel, Mias Nacht, Parkschein
     const ele = s.querySelector('[data-ele]:not([disabled])'); if (ele) { if ((window.__auto.ele = (window.__auto.ele || 0) + 1) <= 4) ele.click(); return 'warten'; }
@@ -305,13 +305,13 @@ async function aktion() {
     const wurf = s.querySelector('[data-w="wurf"]'); if (wurf) return druck(wurf, 'wurf');
     const hand = s.querySelector('.am-hand:not([hidden])');
     if (hand && hand.querySelector('[data-k]:not([disabled])')) { const z = hand.dataset.zone; const ks = [...hand.querySelectorAll('[data-k]')]; const k = ks.find((b) => ART === 'gut' ? AMPEL_OK[b.dataset.k][z] : !AMPEL_OK[b.dataset.k][z]) || ks[0]; return druck(k, 'karte:' + k.dataset.k); }
-    const amWahl = [...s.querySelectorAll('.am-wahl[data-z]')].find((w) => !w.querySelector('.an')); if (amWahl) return druck(amWahl.querySelector('[data-s]'), 'plan:' + amWahl.dataset.z);
+    const amWahl = [...s.querySelectorAll('.am-wahl[data-z]')].find((w) => !w.querySelector('.an')); if (amWahl) { const schon = [...s.querySelectorAll('.am-wahl .an')].map((x) => x.dataset.s); return druck([...amWahl.querySelectorAll('[data-s]')].find((x) => !schon.includes(x.dataset.s)) || amWahl.querySelector('[data-s]'), 'plan:' + amWahl.dataset.z); }
     const pers = s.querySelector('[data-f="person"]'); if (pers && !pers.value) { pers.value = 'Herr Kuedes (SePAS)'; pers.dispatchEvent(new Event('input', { bubbles: true })); const sg = s.querySelector('[data-f="signal"]'); sg.value = 'Kiefer fest'; sg.dispatchEvent(new Event('input', { bubbles: true })); return 'person'; }
     const probe = s.querySelector('.am-probe [data-w]:not([disabled])'); if (probe) return druck(s.querySelector('.am-probe [data-w="ja"]'), 'probe');
     // FILM-1: zweiter Film, Kette, Linie
     const fg = [...s.querySelectorAll('.fi-ged [data-w]:not([disabled])')]; if (fg.length) { const b = ART === 'gut' ? fg.find((x) => x.dataset.w === 'training') || fg[0] : fg.find((x) => x.dataset.w === 'dunkel') || fg[0]; return druck(b, 'gedanke:' + b.dataset.w); }
     const fz = s.querySelector('.fi-zwei [data-w]:not(.gewaehlt)'); if (fz && !s.querySelector('.tk-knoepfe [data-w]')) return druck(fz, 'kette:' + fz.dataset.w);
-    if (s.querySelector('.fi-punkt:not([disabled])')) { const p = s.querySelector('.fi-punkt.vor') ? (ART === 'gut' ? 20 : 50) : (ART === 'gut' ? 80 : 50); return druck(s.querySelector('.fi-punkt[data-p="' + p + '"]'), 'linie:' + p); }
+    if (s.querySelector('.fi-punkt:not([disabled])')) { const nr = +(((s.querySelector('.kr-kicker')?.textContent || '').match(/(\d) von 8/) || [])[1] || 1); const p = s.querySelector('.fi-punkt.vor') ? (ART === 'gut' ? [20, 40, 10, 30, 30, 50, 20, 40][nr - 1] : 50) : (ART === 'gut' ? [80, 70, 60, 90, 70, 80, 90, 60][nr - 1] : 50); return druck(s.querySelector('.fi-punkt[data-p="' + p + '"]'), 'linie:' + p); }
     // SATZ-2: Spuren, Zählung, Umbau, Karte
     const saW = s.querySelector('.sa-wahl [data-w]:not([disabled])'); if (saW) return druck(s.querySelector('.sa-wahl [data-w="' + (ART === 'gut' ? 'zu' : 'dumm') + '"]'), 'lea-satz');
     const saS = s.querySelector('.sa-stimmt [data-w]:not([disabled])'); if (saS) return druck(s.querySelector('.sa-stimmt [data-w="' + (ART === 'gut' ? 'nein' : 'vielleicht') + '"]'), 'stimmt');
@@ -438,7 +438,7 @@ async function aktion() {
     if (ART === 'gut' && s.querySelector('.gr-zeichen [data-k]:not([disabled])') && !s.querySelector('.gr-zeichen .an')) { [0, 1, 2, 3].forEach((i) => s.querySelector('.gr-zeichen [data-k="' + i + '"]').click()); return 'zeichen'; }
     if (ART === 'gut' && s.querySelector('.gr-selbst [data-k]:not([disabled])') && !s.querySelector('.gr-selbst .an')) { [0, 1, 2].forEach((i) => s.querySelector('.gr-selbst [data-k="' + i + '"]').click()); return 'selbst'; }
     if (s.querySelector('.gr-koerper') && !s.querySelector('.gr-z.an') && ART === 'gut') { s.querySelector('.gr-z[data-z="bauch"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'signal'; }
-    const gst = s.querySelector('[data-w="stopp"]:not([disabled])'); if (gst) { const m = parseFloat(((s.querySelector('.gr-cm') || {}).textContent || '0').replace(',', '.')); const ziel = /Fremder/.test(s.textContent) ? 1.3 : /Klasse/.test(s.textContent) ? 0.8 : 0.3; if (m > ziel) return 'warten'; return druck(gst, 'stopp'); }
+    const gst = s.querySelector('.gr-cm') && s.querySelector('[data-w="stopp"]:not([disabled])'); if (gst) { const m = parseFloat(((s.querySelector('.gr-cm') || {}).textContent || '0').replace(',', '.')); const ziel = /Fremder/.test(s.textContent) ? 1.3 : /Klasse/.test(s.textContent) ? 0.8 : 0.3; if (m > ziel) return 'warten'; return druck(gst, 'stopp'); }
     if (s.querySelector('.gr-finger [data-w]:not([disabled])')) return druck(s.querySelector('.gr-finger [data-w="' + (ART === 'gut' ? 4 : 0) + '"]'), 'skala');
     if (s.querySelector('.gr-recht [data-w]:not([disabled])')) return druck(s.querySelector('.gr-recht [data-w="' + (ART === 'gut' ? 'beide' : 'junge') + '"]'), 'recht');
     if (s.querySelector('.gr-satz [data-w]:not([disabled])')) return druck(s.querySelector('.gr-satz [data-w="' + (ART === 'gut' ? 'okay' : 'machen') + '"]'), 'satz-karte');
@@ -456,7 +456,7 @@ async function aktion() {
     if (s.querySelector('.ich-streifen.ganz') && !s.querySelector('[data-w="ok"]')) return 'warten';
     if (s.querySelector('.ich-bau [data-b]:not([disabled])') && !s.querySelector('.ich-bau .an')) { (ART === 'gut' ? ['bus', 'sorry'] : ['nichts', 'allen']).forEach((b) => s.querySelector('.ich-bau [data-b="' + b + '"]').click()); return 'bausteine'; }
     const sag = s.querySelector('[data-w="sagen"]:not([disabled])'); if (sag) return druck(sag, 'sagen');
-    const nochm = s.querySelector('[data-w="nochmal"]:not([disabled])'); if (nochm) return druck(nochm, 'nochmal');
+    const nochm = s.querySelector('[data-w="nochmal"]:not([disabled])'); if (nochm && !s.querySelector('[data-w="weiter"]:not([disabled])')) return druck(nochm, 'nochmal');
     if (s.querySelector('.ich-lneu [data-w]:not([disabled])')) return druck(s.querySelector('.ich-lneu [data-w="' + (ART === 'gut' ? 'r' : 'g') + '"]'), 'lehrer-satz');
     // KOERPER-1: Tom, Kanäle, Rücken an Rücken
     if (s.querySelector('.ko-passt [data-w]:not([disabled])')) { const t = (s.querySelector('.gz-fall p') || {}).textContent || ''; const m = KO.m.find((x) => x.t === t); return druck(s.querySelector('.ko-passt [data-w="' + (ART === 'gut' && m && !m.passt ? 'nein' : 'ja') + '"]'), 'tom'); }

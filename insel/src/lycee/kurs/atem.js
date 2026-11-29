@@ -17,6 +17,7 @@ export const BREMSEN = [
   { id: 'b', t: '4 ein, 8 aus', sy: '🌬', wie: 'Atme 4 Sekunden durch die Nase ein. Dann 8 Sekunden langsam durch den Mund aus.', sami: 26 },
   { id: 'c', t: 'Fäuste an und los', sy: '✊', wie: 'Mach feste Fäuste, zähl bis 5. Dann lass ganz los. Immer wieder.', sami: 18 },
 ];
+const bremseT = (id) => (id === 'gleich' ? 'alle fast gleich' : (BREMSEN.find((b) => b.id === id) || { t: '–' }).t);
 const WUERFEL = { 1: 'Hampelmann', 2: 'Hampelmann', 3: 'Auf der Stelle laufen', 4: 'Auf der Stelle laufen', 5: 'Kniebeugen', 6: 'Kniebeugen' };
 export const SIGNALE = [{ t: 'Bein wippt', ja: true }, { t: 'Hände schwitzen', ja: true }, { t: 'Film im Kopf', ja: true }, { t: 'er gähnt', ja: false }, { t: 'Herz klopft', ja: true }, { t: 'er singt', ja: false }];
 const FRAGEN_GRUPPE = ['Welche Bremse geht im Unterricht, ohne dass es einer merkt?', 'Wirken alle Bremsen gleich? Was fühlt sich ruhiger an?', 'Wo wartet ihr ungern – und was macht euer Körper dann?'];
@@ -169,17 +170,20 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
       L[b.id] = { tipp, vor: vorW, nach: nachW, wurf }; sichern();
     }
     // Ergebnis
-    const best = BREMSEN.slice().sort((x, y) => (L[y.id].vor - L[y.id].nach) - (L[x.id].vor - L[x.id].nach))[0];
+    const diff = (b) => Math.max(0, L[b.id].vor - L[b.id].nach);
+    const best = BREMSEN.slice().sort((x, y) => diff(y) - diff(x))[0];
+    const spitze = BREMSEN.filter((b) => diff(b) >= diff(best) - 4);   // 4/min = 1 Schlag in 15 Sekunden: Messfehler, gilt als gleich
+    const titel = diff(best) <= 4 ? 'Kein klarer Unterschied – alle drei fast gleich' : spitze.length > 1 ? 'Fast gleich stark: ' + spitze.map((b) => b.sy + ' ' + esc(b.t)).join(' und ') : 'Am meisten gebremst hat: ' + best.sy + ' ' + esc(best.t);
     const max = Math.max(...BREMSEN.map((b) => L[b.id].vor), M.ruhe || 80);
-    const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Ergebnis' + (M.modus === 'sami' ? ' (mit Sami)' : '') + '</span><h2 class="kr-h2" data-vor>Am meisten gebremst hat: ' + best.sy + ' ' + esc(best.t) + '</h2>' +
-      '<div class="at-balken">' + BREMSEN.map((b) => { const x = L[b.id]; return '<div class="at-b"><small>' + b.sy + ' ' + esc(b.t) + '</small><div class="at-bar"><i class="vor" style="width:' + Math.round((x.vor / max) * 100) + '%">' + x.vor + '</i></div><div class="at-bar"><i class="nach" style="width:' + Math.round((x.nach / max) * 100) + '%">' + x.nach + '</i></div><em>−' + Math.max(0, x.vor - x.nach) + '</em></div>'; }).join('') + '</div>' +
+    const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Ergebnis' + (M.modus === 'sami' ? ' (mit Sami)' : '') + '</span><h2 class="kr-h2" data-vor>' + titel + '</h2>' +
+      '<div class="at-balken">' + BREMSEN.map((b) => { const x = L[b.id]; return '<div class="at-b"><small>' + b.sy + ' ' + esc(b.t) + '</small><div class="at-bar"><i class="vor" style="width:' + Math.round((x.vor / max) * 100) + '%">' + x.vor + '</i></div><div class="at-bar"><i class="nach" style="width:' + Math.round((x.nach / max) * 100) + '%">' + x.nach + '</i></div><em>' + (diff(b) ? '−' + diff(b) : '±0') + '</em></div>'; }).join('') + '</div>' +
       '<p class="kr-leise">Oben: nach Vollgas. Unten: nach der Bremse. Ruhepuls: ' + M.ruhe + '.</p>' +
       '<div class="kr-hinweis">Wirken alle ähnlich? Dann zählt, was sich ruhiger anfühlt. Und: Welche Bremse geht im Unterricht, ohne dass es einer merkt?</div>' +
       R.fakt('Langsames Atmen – unter etwa 10 Atemzügen pro Minute – beruhigt Herz und Nerven. Das zeigen viele Studien.', 'Zaccaro et al., 2018, Frontiers in Human Neuroscience') +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Vergleich die drei Bremsen. Dann tipp „Weiter“.' });
     R.ton('melodie2');
     await R.warte(el, '[data-w="ok"]');
-    return { best: best.id, labor: JSON.parse(JSON.stringify(L)), modus: M.modus };
+    return { best: diff(best) <= 4 ? 'gleich' : best.id, labor: JSON.parse(JSON.stringify(L)), modus: M.modus };
   }
 
   // ---------- Abschluss ----------
@@ -188,7 +192,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
     return [
       { t: '❤️ Puls gefunden', ja: !!f && !!f.ruhe, x: f ? (f.modus === 'sami' ? 'mit Sami gemessen' : 'Ruhepuls ' + f.ruhe) : '' },
       { t: '🌬 Mit Sami geatmet', ja: !!s && s.richtig >= 5, x: s ? s.richtig + ' von 6 Signalen erkannt' : '' },
-      { t: '🧪 Labor fertig', ja: !!l && !!l.best, x: l ? 'beste Bremse: ' + BREMSEN.find((b) => b.id === l.best).t : '' },
+      { t: '🧪 Labor fertig', ja: !!l && !!l.best, x: l ? 'beste Bremse: ' + bremseT(l.best) : '' },
     ];
   }
   const WIRKT = [{ w: 'wirkt', t: 'wirkt' }, { w: 'geht', t: 'geht so' }, { w: 'nichts', t: 'nichts für mich' }];
@@ -229,7 +233,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
       c.fillStyle = '#ffb3bd'; rund(c, bx, y + 4, bw * ((x.vor || 0) / max), 34, 10); c.fill();
       c.fillStyle = '#3ddc97'; rund(c, bx, y + 46, bw * ((x.nach || 0) / max), 34, 10); c.fill();
       schrift(c, 20, 900, '#1d2233'); c.fillText((x.vor || '–') + ' nach Vollgas', bx + 12, y + 28); c.fillText((x.nach || '–') + ' nach Bremse', bx + 12, y + 70);
-      schrift(c, 30, 1000, '#2f8a3e'); c.textAlign = 'right'; c.fillText(x.vor ? '−' + Math.max(0, x.vor - x.nach) : '', L0 + B, y + 56); c.textAlign = 'left';
+      schrift(c, 30, 1000, '#2f8a3e'); c.textAlign = 'right'; c.fillText(x.vor ? (x.vor - x.nach > 0 ? '−' + (x.vor - x.nach) : '±0') : '', L0 + B, y + 56); c.textAlign = 'left';
       y += 100;
     });
     // Atem-Kreis zum Mitnehmen
@@ -255,7 +259,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
       ['Messung', f ? (f.modus === 'sami' ? 'mit Sami (ohne eigene Bewegung)' : 'eigener Puls · Ruhepuls ' + f.ruhe) : '–'],
       ['Samis Signale', s ? s.richtig + ' von 6 · ' + s.zyklen + ' Atemzüge mitgemacht' : '–'],
       ['Labor', l ? BREMSEN.map((b) => b.t + ': ' + l.labor[b.id].vor + '→' + l.labor[b.id].nach + ' (Tipp: ' + TIPP[l.labor[b.id].tipp] + ')').join(' · ') : '–'],
-      ['Beste Bremse', l ? BREMSEN.find((b) => b.id === l.best).t : '–'],
+      ['Beste Bremse', l ? bremseT(l.best) : '–'],
       ['Plan', ((liste.find((x) => x.id === 'wann') || {}).zeigen && liste.find((x) => x.id === 'wann').wert) || 'nicht geteilt'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),
@@ -269,7 +273,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
       teile: [
         { id: 'finden', t: 'Puls finden', sy: '❤️', x: 'Finger an den Hals – und mitzählen.', lauf: finden, marke: (e) => (e.modus === 'sami' ? 'mit Sami' : '❤️ ' + e.ruhe) },
         { id: 'sami', t: 'Sami vor dem Lehrerzimmer', sy: '🚪', x: 'Signale erkennen, dann mit Sami atmen.', lauf: sami, marke: (e) => e.richtig + '/6 Signale' },
-        { id: 'labor', t: 'Das Puls-Labor', sy: '🧪', x: 'Drei Bremsen. Welche wirkt bei dir?', lauf: labor, marke: (e) => 'beste: ' + BREMSEN.find((b) => b.id === e.best).t },
+        { id: 'labor', t: 'Das Puls-Labor', sy: '🧪', x: 'Drei Bremsen. Welche wirkt bei dir?', lauf: labor, marke: (e) => 'beste: ' + bremseT(e.best) },
       ],
       schluss: { sy: '📄', t: 'Mein Puls-Labor', x: 'Vier kurze Fragen, dann dein Blatt mit Atem-Kreis.' },
       abschluss, nachTeil: () => { if (stand.fertig) eintragSichern(); },

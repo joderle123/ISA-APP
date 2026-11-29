@@ -115,7 +115,7 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
     const tisch = () => {
       const sum = Object.values(L.rede).reduce((s, v) => s + v, 0) || 1;
       el.querySelector('.ld-tisch').innerHTML = Object.entries(L.rede).map(([n, v]) => '<div class="ld-p"><span>' + ({ Sami: '🗣️', Ben: '🧢', Amira: '✏️', Noah: '🎧' })[n] + '</span><b>' + n + '</b><i><em style="width:' + Math.round(v / sum * 100) + '%"></em></i><small>' + Math.round(v / sum * 100) + ' %</small></div>').join('') +
-        '<div class="ld-p laune"><span>' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, L.laune))] + '</span><b>Sami</b><small>Laune</small></div>';
+        '<div class="ld-p laune"><span>' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, L.laune))] + '</span><b>Samis Laune</b></div>';
       el.querySelector('.ld-zug').textContent = 'Zug ' + Math.min(L.zug + 1, 8) + ' von 8 – was machst du?';
     };
     sag('Sami', 'Wir drehen ein Video! Ich hab schon die Idee, wir brauchen nur …'); sag('Ben', 'Ja, Video ist cool.'); sag('Amira', '(denkt) Ein Video bis morgen? Das schaffen wir nie.', 'denkt');
