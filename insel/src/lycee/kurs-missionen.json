@@ -163,8 +163,8 @@
       {
         "code": "ATEM-48",
         "titel": "Vier ein, acht aus",
-        "ort": "vor dem Sekretariat",
-        "kurz": "Du wartest vor dem Sekretariat und weißt nicht, warum. Miss deinen Puls, wähl eine Bremse – und schau, was sich ändert.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Heute glauben wir nichts – wir messen. Finde deinen Puls, atme mit Sami vor dem Lehrerzimmer und teste drei Bremsen an dir selbst.",
         "belohnung": "Spur „Atem“",
         "skill": "Bremse im Körper",
         "item": {
@@ -176,8 +176,8 @@
       {
         "code": "KALT-30",
         "titel": "Das Notfall-Set",
-        "ort": "Épicerie und Brunnen",
-        "kurz": "Teste Kälte, Saures und Duft: Was wirkt bei dir? Nur das kommt ins Set. Dann drei Druck-Momente.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Brems Amiras Gedanken-Wirbel, trenn stark von schädlich und teste fünf Sinne in echt. Was wirkt, kommt in dein Notfall-Set – mit Karte zum Ausschneiden.",
         "belohnung": "Notfall-Täschchen",
         "skill": "Sinne nutzen",
         "item": {
@@ -190,8 +190,8 @@
       {
         "code": "SCHIFF-7",
         "titel": "Gedanken parken",
-        "ort": "Innenhof",
-        "kurz": "Nachts dreht Mias Kopf. Beschäftigen, parken oder reden – finde mit ihr den Weg, der hilft.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Denk nicht an einen blauen Elefanten – und zähl, wie oft er kommt. Dann drei Kopf-Runden gegen die Uhr, Mias Nacht vor 1:00 und dein eigener Parkschein.",
         "belohnung": "Papierschiff-Hut",
         "skill": "Gedanken beobachten",
         "item": {
@@ -204,8 +204,8 @@
       {
         "code": "AMPEL-3",
         "titel": "Dein Ampelplan",
-        "ort": "Campus und Dorf",
-        "kurz": "Drei Tage, drei schwierige Momente. Spiel deinen eigenen Ampelplan durch – Grün, Gelb, Rot.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Finn in Zeitlupe, dann der Skills-Notruf: Der Würfel sagt die Zone, du spielst die passende Karte. Am Ende dein eigener Ampelplan – aus dem, was bei dir gewirkt hat.",
         "belohnung": "Ampel-Sneaker",
         "skill": "Ampelplan",
         "item": {
@@ -219,8 +219,8 @@
       {
         "code": "FILM-1",
         "titel": "Zwei Filme",
-        "ort": "Kantine",
-        "kurz": "Jemand lacht, als du dein Tablett hinstellst. Spiel zwei Filme durch: Was denkst du – und was passiert dann?",
+        "ort": "Eigenes Fenster",
+        "kurz": "Zwei blaue Haken, keine Antwort: Spiel Bens Abend zweimal – mit seinem dunklen Gedanken und mit deinem. Dann die Kette und die Wie-wahrscheinlich-Linie.",
         "belohnung": "Regie-Kappe",
         "skill": "Erst der Gedanke, dann das Gefühl",
         "item": {
@@ -233,8 +233,8 @@
       {
         "code": "SATZ-2",
         "titel": "Der alte Satz",
-        "ort": "Werkstatt",
-        "kurz": "In der Werkstatt flüstert dir ein alter Satz: „Das kannst du eh nicht.“ Sammle drei Gegen-Beweise.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lies Leas Spuren und finde ihren alten Satz. Zähl geheim mit der Gruppe, welche Sätze alle kennen – und kleb einen Freundes-Satz, der stimmt, über einen alten.",
         "belohnung": "Weste „Werkstatt“",
         "skill": "Alte Sätze prüfen",
         "item": {
@@ -246,8 +246,8 @@
       {
         "code": "BEWEIS-3",
         "titel": "Wiegt das was?",
-        "ort": "Lesesaal und Werkstatt",
-        "kurz": "Lios Satz „Ich bin dumm“ kommt auf die Wippe. Nur Beweise wiegen – Gefühle und Meinungen sind Lautsprecher.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lios Satz „Ich bin dumm“ kommt auf die Wippe. Nur Beweise wiegen – Gefühle und Meinungen sind Lautsprecher. Dann bau ihm einen Satz, der beide Seiten trägt.",
         "belohnung": "Brille „Durchblick“",
         "skill": "Beweise wiegen",
         "item": {
@@ -260,8 +260,8 @@
       {
         "code": "NEU-4",
         "titel": "Neuer Satz, neuer Tag",
-        "ort": "Bushaltestelle",
-        "kurz": "Ein neuer Satz und eine Stufe von deiner Mut-Leiter – ausprobiert an einem echten Tag.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Hilf Mia gegen den alten Satz – mit Herzklopfen. Sortier, was klein genug ist, bau deine Mut-Leiter aus 16 Karten und schreib deinen Wenn-dann-Plan für diese Woche.",
         "belohnung": "Sonnenaufgang-Shirt",
         "skill": "Mut-Leiter",
         "item": {
@@ -275,8 +275,8 @@
       {
         "code": "KOERPER-1",
         "titel": "Ohne Worte",
-        "ort": "Schulhof",
-        "kurz": "Lies die Körpersprache von fünf Leuten auf dem Hof. Wer will wirklich reden – und wer will Abstand?",
+        "ort": "Eigenes Fenster",
+        "kurz": "Tom sagt „Ja“ – sein Körper sagt etwas anderes. Hör dieselbe Nachricht mit einem, zwei und drei Kanälen und zeichne Rücken an Rücken: erst ohne, dann mit Fragen.",
         "belohnung": "Sonnenbrille „Blick“",
         "skill": "Körpersprache lesen",
         "item": {
@@ -289,8 +289,8 @@
       {
         "code": "ICH-2",
         "titel": "Die Wort-Schere",
-        "ort": "Jugendhaus und Sportplatz",
-        "kurz": "Beim Billard knallt es. Schneid das Gift aus den Sätzen – der Kern darf bleiben.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Spür, welcher Satz trifft. Schneid das Gift aus fünf Streit-Sätzen – die Sache darf bleiben – und bau Yusuf einen Satz, bei dem der Lehrer zuhört.",
         "belohnung": "Hoodie „Ohne Gift“",
         "skill": "Ohne Gift reden",
         "item": {
@@ -302,8 +302,8 @@
       {
         "code": "GRENZE-3",
         "titel": "Bauchgefühl",
-        "ort": "Lichtung",
-        "kurz": "An der Lichtung wird es eng: Nähe, Abstand, Fragen. Merk, wo deine Grenze liegt – und wo die der anderen.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Chloé lacht – ihr Bauch sagt etwas anderes. Find dein Signal für „zu viel“, sag „Stopp“, wenn jemand auf dich zukommt, und sieh auf der Grenz-Skala, wie verschieden Grenzen sind.",
         "belohnung": "Spur „Kompass“",
         "skill": "Grenzen spüren",
         "item": {
@@ -315,8 +315,8 @@
       {
         "code": "STOPP-4",
         "titel": "Nein ist ein Satz",
-        "ort": "Dorf",
-        "kurz": "Drei Leute wollen heute etwas von dir. Sag dreimal Nein – ruhig und klar, ohne Entschuldigung. Und dann hörst du selbst eins.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Jana sagt zweimal dasselbe – mit anderem Ergebnis. Sei die Jury für drei Stopps, sag dreimal Nein mit Körper, Stimme und Worten – und dann hörst du selbst eins.",
         "belohnung": "Stopp-Kappe",
         "skill": "Nein sagen",
         "item": {
@@ -331,8 +331,8 @@
       {
         "code": "EULE-1",
         "titel": "Hai oder Eule",
-        "ort": "Sportplatz",
-        "kurz": "Beim Fußball wird gefoult. Erst runter. Dann den Streit in Zeitlupe anschauen: Wo war der billigste Stopp?",
+        "ort": "Eigenes Fenster",
+        "kurz": "Kann bei einem Streit jeder gewinnen? Probier es an der Linie, erkenn die fünf Streit-Tiere und schau dir Finns und Linas Plakat-Streit in Zeitlupe an: Wo ist der billigste Stopp?",
         "belohnung": "Eulen-Hoodie",
         "skill": "Ruhig bleiben",
         "item": {
@@ -344,8 +344,8 @@
       {
         "code": "ANFANG-2",
         "titel": "Einer fängt an",
-        "ort": "Gang mit Spinden",
-        "kurz": "Die anderen drängeln: „Komm, nur einmal.“ Finde ein Nein, das hält – und merk, dass einer reicht.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Lenk einen Schwarm, entscheide in drei Sekunden für Ben, mach den Linien-Test – und spiel Nein-Karten gegen Drängler. Am Ende merkst du: Einer reicht.",
         "belohnung": "Leuchtstreifen-Jacke",
         "skill": "Den Anfang machen",
         "item": {
@@ -357,8 +357,8 @@
       {
         "code": "BUEHNE-3",
         "titel": "Keine Bühne",
-        "ort": "Bushäuschen",
-        "kurz": "Am Bushäuschen startet ein Streit vor Publikum. Nimm ihm die Bühne – ohne selbst den Helden zu spielen.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Ein Klick, zwei Gruppen. Erkenn Mobbing an vier Merkmalen und spiel den Klassenchat in Zeitlupe: Mit jeder Entscheidung wird Leas Bühne größer – oder kleiner.",
         "belohnung": "Bandana „Vorhang“",
         "skill": "Kein Publikum",
         "item": {
@@ -373,8 +373,8 @@
       {
         "code": "SCROLL-1",
         "titel": "Wer scrollt wen?",
-        "ort": "Dorf und zu Hause",
-        "kurz": "Dein Handy will dich festhalten. Finde die drei Tricks der App – und schalte sie ab.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Du bist Sami und willst um 23:20 aufhören – die App hat andere Pläne. Entlarv ihre Tricks, prüf acht Aussagen, bau den Ping-Turm und schreib deinen Wenn-dann-Plan.",
         "belohnung": "Sneaker „Offline“",
         "skill": "Tricks der Apps",
         "item": {
@@ -386,8 +386,8 @@
       {
         "code": "ONLINE-2",
         "titel": "Nur für mich",
-        "ort": "Handy und Jugendhaus",
-        "kurz": "Im Spiel: Beim Zocken will einer ein Foto von Jade. „Nur für mich.“ Hilf ihr, den Druck zu erkennen – und den ersten Handgriff.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Hol alle Kopien eines Bildes zurück – wenn du kannst. Lies Janas Chat beim Zocken, erkenn Druck und mach die vier Handgriffe, wenn eine Drohung kommt.",
         "belohnung": "Mütze „Mond“",
         "skill": "Druck erkennen",
         "item": {
@@ -400,8 +400,8 @@
       {
         "code": "FAKE-3",
         "titel": "Die Schlagzeile",
-        "ort": "annexe.cam und Campus",
-        "kurz": "Ein Gerücht verbreitet sich auf annexe.cam. Prüf es, bevor du teilst – drei Spuren, ein Urteil.",
+        "ort": "Eigenes Fenster",
+        "kurz": "Ein Bild im Klassenchat, alle lachen. Prüf drei Spuren, check zwölf Schlagzeilen mit Daumen und Fingern – und bau in der Fake-Fabrik selbst ein Fake.",
         "belohnung": "Brille „Faktencheck“",
         "skill": "Fakes erkennen",
         "item": {
