@@ -39,7 +39,15 @@ export const PLAKAT = [
   { w: 'Abgabe', wer: 'Finn', t: '„Wo ist dein Teil?“', tier: 'hai', preis: 7 },
   { w: 'Abgabe', wer: 'Lina', t: 'lächelt: „Hab ich vergessen.“', tier: 'kroete', preis: 8 },
 ];
-export const EULENSAETZE = [['wichtig', '„Was ist dir daran wichtig?“', 'finn'], ['beides', '„Beides aufs Plakat?“', 'beide'], ['teilen', '„Du die Überschrift, ich die Bilder?“', 'beide'], ['sauer', '„Ich bin sauer. Kurz Pause.“', 'lina'], ['zuerst', '„Sag du zuerst.“', 'finn'], ['okay', '„Was wäre für dich okay?“', 'finn']];
+export const EULENSAETZE = [['wichtig', '„Was ist dir daran wichtig?“', 'finn'], ['beides', '„Beides aufs Plakat?“', 'beide'], ['teilen', '„Du machst das eine, ich das andere?“', 'beide'], ['sauer', '„Ich bin sauer. Kurz Pause.“', 'lina'], ['zuerst', '„Sag du zuerst.“', 'finn'], ['okay', '„Was wäre für dich okay?“', 'finn']];
+// Im Film hängt der Satz davon ab, wer spricht: Lina will die Fotos groß, Finn die Überschrift.
+const SATZ_IM_FILM = { teilen: { Lina: '„Du die Überschrift, ich die Bilder?“', Finn: '„Ich die Überschrift, du die Bilder?“' } };
+const satzFuer = (w, wer) => (SATZ_IM_FILM[w] && SATZ_IM_FILM[w][wer]) || (EULENSAETZE.find((x) => x[0] === w) || [, ''])[1];
+// Antwort der anderen Person auf den Eulen-Satz (Lina antwortet Finn, Finn antwortet Lina)
+const ANTWORT = {
+  Lina: { wichtig: '„Die Fotos. Die hab ich selbst gemacht.“', beides: '„Hm … wenn die Fotos groß sind – okay.“', teilen: '„Deal. Dann mach ich die Fotos richtig groß.“', sauer: '„… Okay. Fünf Minuten. Dann reden wir.“', zuerst: '„Ich will, dass meine Fotos drauf sind.“', okay: '„Wenn meine Fotos drauf sind, ist alles okay.“' },
+  Finn: { wichtig: '„Dass man es von Weitem lesen kann. Darum die große Überschrift.“', beides: '„Hm … wenn die Überschrift groß bleibt – okay.“', teilen: '„Deal. Dann mach ich die Überschrift richtig groß.“', sauer: '„… Okay. Fünf Minuten. Dann reden wir.“', zuerst: '„Ich will eine große Überschrift. Die liest man von Weitem.“', okay: '„Wenn die Überschrift groß bleibt, ist alles okay.“' },
+};
 const NPC_STOPP = { Lea: 1, Malik: 3, Tom: 6, Ben: 1 };
 const FRAGEN_GRUPPE = ['Was macht ihr öfter: durchdrücken oder nachgeben – und was kommt danach?', 'Warum hat Lina beim ersten Mal nicht gestoppt?', 'Muss man einen Streit gewinnen?'];
 const tier = (id) => TIERE.find((t) => t[0] === id);
@@ -142,7 +150,7 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
     const npc = Object.entries(NPC_STOPP).map(([n, i]) => '<span class="eu-npcstopp" style="left:' + ((i + 0.5) / 8 * 100) + '%">' + n + '</span>').join('');
     const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Stopp: ' + esc(p.w) + '</span>' + film(markiert, stopp, '<div class="eu-npcreihe">' + npc + '</div>') +
       '<div class="kr-hinweis">Hier liegen auch die Stopp-Karten von Lea, Malik, Tom und Ben. <b>' + (stopp <= 2 ? 'Früh gestoppt – billig. Noch ist kaum Wut da.' : stopp <= 5 ? 'Mittendrin – es hat sich schon Wut gesammelt.' : 'Spät – jetzt ist der Streit teuer. Beide sind wütend.') + '</b></div>' +
-      '<h3 class="kt-frage">Was hätte ' + esc(p.wer) + ' hier sagen können? Wähl einen Eulen-Satz.</h3><div class="kr-raster eu-eule">' + EULENSAETZE.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(t) + '</b></button>').join('') + '</div>' +
+      '<h3 class="kt-frage">Was hätte ' + esc(p.wer) + ' hier sagen können? Wähl einen Eulen-Satz.</h3><div class="kr-raster eu-eule">' + EULENSAETZE.map(([w]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(satzFuer(w, p.wer)) + '</b></button>').join('') + '</div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Wähl einen Eulen-Satz: Was hätte ' + p.wer + ' an dieser Stelle sagen können?' });
     R.ton('klack');
     const w = (await R.warte(el, '.eu-eule [data-w]')).w;
@@ -150,8 +158,8 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
     const passt = e[2] === 'beide' || e[2] === p.wer.toLowerCase();
     el.querySelectorAll('.eu-eule .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
     const ende = stopp <= 5
-      ? [[p.wer, e[1]], [p.wer === 'Finn' ? 'Lina' : 'Finn', ({ wichtig: '„Die Fotos. Die hab ich selbst gemacht.“', beides: '„Hm … wenn die Fotos groß sind – okay.“', teilen: '„Deal. Aber die Fotos mach ich.“', sauer: '„… Okay. Fünf Minuten. Dann reden wir.“', zuerst: '„Ich will, dass meine Fotos drauf sind.“', okay: '„Wenn meine Fotos drauf sind, ist alles okay.“' })[w] || '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
-      : [[p.wer, e[1]], ['', 'Das hilft noch ein bisschen. Aber drei Wochen Wut gehen nicht mit einem Satz weg.'], ['Abgabe', 'Linas Teil fehlt trotzdem. Beide reden danach.']];
+      ? [[p.wer, satzFuer(w, p.wer)], [p.wer === 'Finn' ? 'Lina' : 'Finn', ANTWORT[p.wer === 'Finn' ? 'Lina' : 'Finn'][w] || '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
+      : [[p.wer, satzFuer(w, p.wer)], ['', 'Das hilft noch ein bisschen. Aber drei Wochen Wut gehen nicht mit einem Satz weg.'], ['Abgabe', 'Linas Teil fehlt trotzdem. Beide reden danach.']];
     el.querySelector('.tk-rueck').innerHTML = (passt ? '' : '<div class="kr-hinweis">Der Satz passt besser zu ' + (e[2] === 'finn' ? 'Finn' : 'Lina') + ' – aber jeder Eulen-Satz hilft.</div>') + '<div class="eu-neu"><b>🎬 Neues Ende</b>' + ende.map(([k, t]) => '<p>' + (k ? '<small>' + esc(k) + '</small> ' : '') + esc(t) + '</p>').join('') + '</div>' +
       R.fakt('Der Konfliktforscher Friedrich Glasl beschreibt neun Stufen, wie ein Streit eskaliert. Auf den ersten Stufen können die Beteiligten ihn noch selbst lösen. Weiter oben braucht es meistens Hilfe von außen.', 'Glasl, 1980, Konfliktmanagement');
     R.ton(stopp <= 5 ? 'melodie2' : 'klick');

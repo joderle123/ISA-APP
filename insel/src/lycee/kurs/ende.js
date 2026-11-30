@@ -38,6 +38,8 @@ const NETZ = [['freund', '👫', 'ein Freund oder eine Freundin'], ['klasse', '�
 const RINGE = [['nah', 'ganz nah'], ['mitte', 'nah'], ['profi', 'Profis']];
 const SINNE = [['👀', 'fünf Dinge, die du siehst'], ['✋', 'vier Dinge, die du spürst'], ['👂', 'drei Dinge, die du hörst'], ['👃', 'zwei Dinge, die du riechst'], ['👅', 'eins, das du schmeckst']];
 const MIT = [['eule', '… die Eule: „Was ist dir daran wichtig?“'], ['atem', '… 4 ein, 8 aus'], ['nein', '… dass Nein ein ganzer Satz ist'], ['gruppe', '… dass ich nicht allein bin'], ['ich', '… dass ich mehr kann, als ich dachte']];
+// Schlusssatz in der Du-Form (die Karten oben sprechen in der Ich-Form)
+const MIT_DU = { eule: 'Du nimmst die Eule mit: „Was ist dir daran wichtig?“', atem: 'Du nimmst „4 ein, 8 aus“ mit.', nein: 'Du nimmst mit, dass Nein ein ganzer Satz ist.', gruppe: 'Du nimmst mit, dass du nicht allein bist.', ich: 'Du nimmst mit, dass du mehr kannst, als du dachtest.' };
 const FRAGEN_GRUPPE = ['Wie verabschiedet ihr euch meistens – richtig, kurz oder gar nicht?', 'Welche Stärke auf deinem Blatt hat dich überrascht?', 'An wen wendet ihr euch, wenn der Kurs vorbei ist?'];
 
 export function endeSpiel({ R, stand, sichern, fertig, andere }) {
@@ -154,7 +156,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     el2.querySelector('.en-mit').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const mit = (await R.warte(el2, '.en-mitw [data-w]')).w;
     el2.querySelectorAll('.en-mitw .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === mit); });
-    el2.querySelector('.tk-rueck').innerHTML = '<div class="en-ende">🎓 <b>Das war REAL TALK, Jahr 1.</b><p>' + (mit === 'weiter' ? 'Du gibst weiter, ohne Satz. Das ist erlaubt.' : 'Du nimmst mit ' + esc(MIT.find((x) => x[0] === mit)[1].replace('… ', '')) + '.') + ' Schöne Ferien.</p></div>';
+    el2.querySelector('.tk-rueck').innerHTML = '<div class="en-ende">🎓 <b>Das war REAL TALK, Jahr 1.</b><p>' + (mit === 'weiter' ? 'Du gibst weiter, ohne Satz. Das ist erlaubt.' : esc(MIT_DU[mit] || 'Du nimmst etwas mit.')) + ' Schöne Ferien.</p></div>';
     R.ton('melodie2');
     await weiter(el2, 'Weiter ➜');
     return { netz: Object.keys(netz).length, profi, mit };

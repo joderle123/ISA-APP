@@ -354,6 +354,7 @@ async function aktion() {
     if (s.querySelector('.fu-zeit [data-v]:not([disabled])') && s.querySelector('[data-w="check"][disabled]')) { const soll = ART === 'gut' ? ['halb', 'leer', 'leer', 'leer'] : ['voll', 'voll', 'voll', 'voll']; s.querySelectorAll('.fu-zeit').forEach((z, i) => z.querySelector('[data-v="' + soll[i] + '"]').click()); return 'tank'; }
     if (s.querySelector('.fu-art [data-w]:not([disabled])')) return druck(s.querySelector('.fu-art [data-w="' + (ART === 'gut' ? 'nicht' : 'ja') + '"]'), 'art');
     const fub = s.querySelector('.fu-bew [data-a]:not([disabled])'); if (fub) return druck(fub, 'bewegung');
+    if (s.querySelector('.fu-treppe:not([hidden])') && !s.querySelector('[data-r="nach"]')) return 'warten';   // die Bewegungs-Minute läuft (im Test 4,8 s)
     const fur = s.querySelector('[data-r="nach"]'); if (fur && !window.__auto.nach) { window.__auto.nach = 1; fur.value = 8; fur.dispatchEvent(new Event('input', { bubbles: true })); return 'akku-nach'; }
     const fus = s.querySelector('[data-w="schritt"]:not([disabled])'); if (fus) { for (let i = 0; i < 40; i++) fus.click(); return 'rennen'; }
     if (s.querySelector('.fu-buch:not([disabled])')) { const b = s.querySelector('.fu-buch:not([disabled])'); if (!b.classList.contains('an')) return druck(b, 'buch'); const l = FU.l.find((x) => x.id === b.dataset.l); return druck(s.querySelector('[data-la="' + (ART === 'gut' || window.__auto.fehl ? l.passt[0] : 'licht') + '"]'), 'lader') + ((window.__auto.fehl = 1) ? '' : ''); }
@@ -722,7 +723,8 @@ await page.click('.kr-blatt [data-w="fertig"]'); await page.waitForTimeout(1200)
 check('Fenster nach „Fertig“ zu', await L(() => LYCEE.ui.ebeneArt() !== 'kurs'));
 const e = await L((c) => JSON.parse(JSON.stringify(LYCEE.zustand.merke.km.fertig[c] || null)), CODE);
 check('Resümee gespeichert (art spiel)', e && e.art === 'spiel' && e.spiel && e.spiel.sterne.length >= 3, e && Object.keys(e));
-check('Lehrer-Zeilen vorhanden', e && e.spiel.lehrer.length >= 5);
+// BUEHNE-3 zeigt bewusst nur 4 Zeilen: die einzelnen Wahlen im Klassenchat bleiben privat
+check('Lehrer-Zeilen vorhanden', e && e.spiel.lehrer.length >= (CODE === 'BUEHNE-3' ? 4 : 5), e && e.spiel.lehrer.length);
 check('Privates fehlt im Resümee', e && !e.spiel.blatt.some(([k]) => /beschuldigt|Ernst genommen“ füllt|weitererzählt|mit mir gemacht/.test(k)), e && e.spiel.blatt);
 // Lehrer-Ansicht
 await L(() => { LYCEE.ui.ebeneZu(); });

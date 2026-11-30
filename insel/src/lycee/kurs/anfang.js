@@ -156,7 +156,7 @@ export function anfangSpiel({ R, stand, sichern, fertig }) {
     const plaetze = [...el.querySelectorAll('.an-einer .an-gelegt')];
     if (erst === 'ich') {
       el.querySelector('.an-einer').insertAdjacentHTML('afterbegin', '<div class="an-gelegt du"><small>du</small><b>„Ohne mich.“</b></div>');
-      for (const [i, t] of [[0, '„Ich auch nicht.“'], [1, '„Bin raus.“'], [2, '„Okay … ich komm mit.“']]) { await R.pause(600); plaetze[i].classList.remove('leer'); plaetze[i].querySelector('b').textContent = t; R.ton('pling'); }
+      for (const [i, t] of [[0, '„Ich auch nicht.“'], [1, '„Bin raus.“'], [2, '„Ja … ich komm mit dir.“']]) { await R.pause(600); plaetze[i].classList.remove('leer'); plaetze[i].querySelector('b').textContent = t; R.ton('pling'); }
     } else {
       for (let i = 0; i < 3; i++) { await R.pause(500); plaetze[i].querySelector('b').textContent = '…'; R.ton('klick'); }
       await R.pause(300); plaetze[2].classList.add('weg'); plaetze[2].querySelector('b').textContent = '„Na gut …“';

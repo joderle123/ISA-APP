@@ -197,7 +197,7 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
     const ab = abzeichen(), { liste } = felder();
     const lehrer = [
       ['Noahs Klick', k ? (k.was === 'publikum' ? 'erkannt: mehr Publikum' : 'meinte: nichts') : '–'],
-      ['Vier Merkmale', m ? m.merk + ' von 5 richtig eingeordnet' : '–'],
+      ['Merkmal-Karten (4 echte, 1 falsche)', m ? m.merk + ' von 5 richtig eingeordnet' : '–'],
       ['Spaß/Streit/Mobbing', m ? m.sort + ' von 5 Szenen' : '–'],
       ['Klassenchat (Büroklammern)', z ? '10 → ' + z.ende + ' (die einzelnen Wahlen bleiben privat)' : '–'],
     ];
