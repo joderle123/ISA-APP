@@ -151,12 +151,45 @@ const VERWECHSLER = {
   aller: { je: ['va', 'vas'], tu: ['va', 'vais'], il: ['vas', 'vont'], nous: ['allez', 'vont'], vous: ['allons', 'vont'], ils: ['vas', 'allons'] },
 };
 const SCHREIBFEHLER = { lundi: ['lindi', 'lundy'], mardi: ['mardie', 'marde'], mercredi: ['mecredi', 'mercrdi'], jeudi: ['jedi', 'jeudy'], vendredi: ['vendredie', 'vendrdi'], samedi: ['samdi', 'sammedi'], dimanche: ['dimanch', 'dimenche'] };
+// Consignes wie im Test (für „Wie im Test“ und den Test blanc)
 const CONSIGNE = {
-  jours: ['Écris le bon jour.', 'Schreib den richtigen Tag.'], heure: ['Quelle heure est-il ? Écris l’heure en lettres.', 'Wie spät ist es? Schreib die Uhrzeit in Buchstaben.'],
-  emploi: ['Regarde l’emploi du temps et réponds.', 'Schau in den Stundenplan und antworte.'], etre: ['Complète avec le verbe être ou avoir.', 'Ergänze mit être oder avoir.'],
-  aller: ['Complète avec le verbe aller au présent.', 'Ergänze mit aller in der Gegenwart.'], texte: ['Lis le texte, puis réponds avec des phrases complètes.', 'Lies den Text und antworte in ganzen Sätzen.'],
-  ecrit: ['Écris ton texte.', 'Schreib deinen Text.'],
+  heure: ['Quelle heure est-il ? Écris l’heure en lettres.', 'Wie spät ist es? Schreib die Uhrzeit in Wörtern.'],
+  emploi: ['Regarde l’emploi du temps et réponds.', 'Schau in den Stundenplan und beantworte die Frage.'],
+  texte: ['Lis le texte, puis réponds avec des phrases complètes.', 'Lies den Text und antworte in ganzen Sätzen.'],
 };
+// Jede Aufgabe hat ihre eigene Consigne: französisch wie im Test, dazu auf Deutsch, was genau gefragt ist
+function consigneFuer(A) {
+  const id = A.karte || '', t = A.typ;
+  if (id === 'j:ordre') return ['Mets les jours dans l’ordre.', 'Bring die sieben Tage in die richtige Reihenfolge.'];
+  if (id === 'j:apres') return ['Écris le jour qui vient après.', 'Welcher Tag kommt danach (après)?'];
+  if (id === 'j:avant') return ['Écris le jour qui vient avant.', 'Welcher Tag kommt davor (avant)?'];
+  if (/^j:(demain|hier|premier|entre)$/.test(id)) return ['Complète la phrase avec le bon jour.', 'Ergänze den Satz mit dem richtigen Tag.'];
+  if (id.startsWith('j:')) return t === 'wahl' ? ['Choisis la bonne orthographe.', 'Welche Schreibweise ist richtig?'] : ['Écris le jour en français.', 'Schreib den Tag auf Französisch – klein.'];
+  if (id.startsWith('h:')) return t === 'tippen' ? CONSIGNE.heure : ['Quelle heure est-il ?', 'Wie spät ist es auf der Uhr?'];
+  if (id === 'e:faecher') return ['Les matières', 'Die Fächer auf Französisch.'];
+  if (id.startsWith('e:')) return CONSIGNE.emploi;
+  if (id === 'v:etest') return ['Complète avec « est » ou « et ».', 'est (= ist) oder et (= und)?'];
+  if (id === 'v:nomen') return ['Remplace par il, elle, ils ou elles.', 'Welches Wort passt für das Nomen?'];
+  if (id.startsWith('v:etre:')) return ['Complète avec le verbe ÊTRE.', 'Setz die richtige Form von être (sein) ein.'];
+  if (id.startsWith('v:avoir:')) return ['Complète avec le verbe AVOIR.', 'Setz die richtige Form von avoir (haben) ein.'];
+  if (id.startsWith('v:aller:')) return ['Complète avec le verbe ALLER.', 'Setz die richtige Form von aller (gehen) ein.'];
+  if (id.startsWith('a:')) return ['Réponds avec une phrase complète.', t === 'kacheln' ? 'Bau einen ganzen Satz mit je vais.' : 'Antworte mit einem ganzen Satz – mit je vais.'];
+  if (id.startsWith('l:')) return ['Lis le texte et réponds avec une phrase complète.', 'Lies den Text. Finde die Stelle und antworte mit einem ganzen Satz.'];
+  if (id === 'w:luecke') return ['Complète ton texte.', 'Ergänze deinen eigenen Satz.'];
+  if (id === 'w:blind') return ['Écris ta phrase.', 'Schreib deinen Satz aus dem Kopf.'];
+  return null;
+}
+// So steht es im Test (Übersicht jeder Etappe)
+const IM_TEST = {
+  jours: [['Écris le jour qui vient avant et le jour qui vient après.', 'Schreib den Tag davor und den Tag danach.'], ['Complète les phrases avec le bon jour.', 'Ergänze die Sätze mit dem richtigen Tag.']],
+  heure: [['Quelle heure est-il ? Écris l’heure en lettres.', 'Wie spät ist es? Schreib die Uhrzeit in Wörtern – nicht in Zahlen.']],
+  emploi: [['Regarde l’emploi du temps et réponds aux questions.', 'Schau in den Stundenplan und beantworte die Fragen.']],
+  etre: [['Complète avec le verbe ÊTRE ou AVOIR.', 'Setz die richtige Form von être oder avoir ein.']],
+  aller: [['Complète avec le verbe ALLER au présent.', 'Setz die richtige Form von aller ein.'], ['Réponds avec une phrase complète et le verbe ALLER.', 'Antworte mit einem ganzen Satz und mit aller.']],
+  texte: [['Lis le texte, puis réponds avec des phrases complètes.', 'Lies den Text und antworte in ganzen Sätzen.']],
+  ecrit: [['Écris un texte de 8 à 10 phrases. Présente-toi, puis raconte ta semaine.', 'Schreib 8 bis 10 Sätze: Stell dich vor, dann erzähl von deiner Woche.']],
+};
+const fmt = (x) => String(x).replace('.', ',');
 const TEXT_FRAGE = { name: 'Wie heißt du?', age: 'Wie alt bist du?', classe: 'In welcher Klasse bist du?', cours: 'Wann beginnt der Unterricht?', jour: 'Was hast du am Montag?', prefere: 'Was ist dein Lieblingsfach?', ecole: 'Wie kommst du zur Schule?', apres: 'Wohin gehst du nach der Schule?', mercredi: 'Was machst du am Mittwochnachmittag?', humeur: 'Wie bist du in der Schule?' };
 const GEISTER = [['Ben', 9.8], ['Amira', 7.4], ['Malik', 6.1], ['Chloé', 5.2]];
 
@@ -170,6 +203,13 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
   const prognose = () => Math.round(D.STATIONEN.reduce((a, s) => a + s.punkte * anteil(s.id), 0));
   const test = () => { try { return /[?&]test\b/.test(location.search); } catch (e) { return false; } };
   const loesungZeigen = (x) => { if (test()) window.__pf = x; };
+  // Lernweg: 7 Etappen (= Teile des Tests), je ① Lernen → ② Üben → ③ Wie im Test. Neu (Dez. 2026), Lernkarten bleiben.
+  stand.weg = stand.weg || {};
+  const sitzungT0 = Date.now();
+  const REIHE = D.STATIONEN.map((s) => s.id);
+  const W = (st) => (stand.weg[st] = stand.weg[st] || { l: 0, u: 0, tn: 0, bp: 0, letzt: '' });
+  const schwelle = (st) => Math.ceil(STATION[st].punkte * 0.75 * 2) / 2;   // ab 3/4 der Punkte ist die Etappe geschafft
+  const geschafft = (st) => W(st).tn > 0 && W(st).bp >= schwelle(st);
 
   // Lernkarte nach einer Antwort weiterschalten
   function lernen(id, ok, eingabe = '', richtig = '') {
@@ -188,19 +228,19 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
   // ---------- Aufgaben erzeugen ----------
   const wahlAus = (richtig, falsche, n = 3) => mischen([richtig, ...mischen(falsche.filter((x) => x !== richtig)).slice(0, n - 1)]);
   function aufgabeFuer(id) {
-    const b = box(id), k = KARTE[id], A = { karte: id, st: k.st, consigne: CONSIGNE[k.st] };
+    const b = box(id), k = KARTE[id], A = { karte: id, st: k.st };
     // --- Tage ---
-    if (id === 'j:ordre') return { ...A, typ: 'kacheln', frage: 'Bring die Tage in die richtige Reihenfolge. Fang mit <b>lundi</b> an.', kacheln: mischen(D.JOURS), folge: D.JOURS, loesungen: [D.JOURS.join(' ')], muster: D.JOURS.join(' · '), warum: 'Eselsbrücke: lundi (Lune/Mond) · mardi (Mars) · mercredi (Merkur) · jeudi (Jupiter) · vendredi (Venus) · samedi · dimanche.' };
+    if (id === 'j:ordre') return { ...A, typ: 'kacheln', frage: 'Die Woche beginnt mit <b>lundi</b> …', kacheln: mischen(D.JOURS), folge: D.JOURS, loesungen: [D.JOURS.join(' ')], muster: D.JOURS.join(' · '), warum: 'Eselsbrücke: lundi (Lune/Mond) · mardi (Mars) · mercredi (Merkur) · jeudi (Jupiter) · vendredi (Venus) · samedi · dimanche.' };
     if (/^j:(apres|avant|demain|hier|premier|entre)$/.test(id)) {
-      const art = id.slice(2), i = Math.floor(Math.random() * 7);
-      let frage, r, hoerT;
-      if (art === 'apres') { r = D.JOURS[(i + 1) % 7]; frage = 'Quel jour vient <b>après</b> ' + D.JOURS[i] + ' ?'; hoerT = 'Quel jour vient après ' + D.JOURS[i] + ' ?'; }
-      else if (art === 'avant') { r = D.JOURS[(i + 6) % 7]; frage = 'Quel jour vient <b>avant</b> ' + D.JOURS[i] + ' ?'; hoerT = 'Quel jour vient avant ' + D.JOURS[i] + ' ?'; }
-      else if (art === 'demain') { r = D.JOURS[(i + 1) % 7]; frage = 'Aujourd’hui, c’est ' + D.JOURS[i] + '. <b>Demain</b>, c’est …'; hoerT = 'Aujourd’hui, c’est ' + D.JOURS[i] + '. Demain, c’est …'; }
-      else if (art === 'hier') { r = D.JOURS[(i + 6) % 7]; frage = 'Aujourd’hui, c’est ' + D.JOURS[i] + '. <b>Hier</b>, c’était …'; hoerT = 'Aujourd’hui, c’est ' + D.JOURS[i] + '. Hier, c’était …'; }
-      else if (art === 'premier') { const erst = Math.random() < 0.6; r = erst ? 'lundi' : 'dimanche'; frage = 'Le <b>' + (erst ? 'premier' : 'dernier') + '</b> jour de la semaine, c’est le …'; hoerT = 'Le ' + (erst ? 'premier' : 'dernier') + ' jour de la semaine, c’est le …'; }
-      else { const a = Math.floor(Math.random() * 5); r = D.JOURS[a + 1]; frage = 'Le jour <b>entre</b> ' + D.JOURS[a] + ' et ' + D.JOURS[a + 2] + ', c’est le …'; hoerT = 'Le jour entre ' + D.JOURS[a] + ' et ' + D.JOURS[a + 2] + ', c’est le …'; }
-      const warum = { apres: 'après = danach.', avant: 'avant = davor.', demain: 'demain = morgen → der Tag danach.', hier: 'hier = gestern → der Tag davor.', premier: 'Die Woche beginnt mit lundi und endet mit dimanche.', entre: 'entre = zwischen.' }[art] + ' Reihe: ' + D.JOURS.join(' · ') + '.';
+      const art = id.slice(2), i = Math.floor(Math.random() * 7), J = D.JOURS;
+      let frage, r, hoerT, warum;
+      if (art === 'apres') { r = J[(i + 1) % 7]; frage = 'Quel jour vient <b>après</b> ' + J[i] + ' ?'; hoerT = 'Quel jour vient après ' + J[i] + ' ?'; warum = '<b>après</b> = danach: ' + J[i] + ' ➜ <b>' + r + '</b>.'; }
+      else if (art === 'avant') { r = J[(i + 6) % 7]; frage = 'Quel jour vient <b>avant</b> ' + J[i] + ' ?'; hoerT = 'Quel jour vient avant ' + J[i] + ' ?'; warum = '<b>avant</b> = davor: <b>' + r + '</b> ➜ ' + J[i] + '.'; }
+      else if (art === 'demain') { r = J[(i + 1) % 7]; frage = 'Aujourd’hui, c’est ' + J[i] + '. <b>Demain</b>, c’est …'; hoerT = 'Aujourd’hui, c’est ' + J[i] + '. Demain, c’est …'; warum = '<b>demain</b> = morgen, also der Tag danach: ' + J[i] + ' ➜ <b>' + r + '</b>.'; }
+      else if (art === 'hier') { r = J[(i + 6) % 7]; frage = 'Aujourd’hui, c’est ' + J[i] + '. <b>Hier</b>, c’était …'; hoerT = 'Aujourd’hui, c’est ' + J[i] + '. Hier, c’était …'; warum = '<b>hier</b> = gestern, also der Tag davor: <b>' + r + '</b> ➜ ' + J[i] + '.'; }
+      else if (art === 'premier') { const erst = Math.random() < 0.6; r = erst ? 'lundi' : 'dimanche'; frage = 'Le <b>' + (erst ? 'premier' : 'dernier') + '</b> jour de la semaine, c’est le …'; hoerT = 'Le ' + (erst ? 'premier' : 'dernier') + ' jour de la semaine, c’est le …'; warum = '<b>' + (erst ? 'premier = erster' : 'dernier = letzter') + '</b>. Die Woche beginnt mit lundi und endet mit dimanche.'; }
+      else { const a = Math.floor(Math.random() * 5); r = J[a + 1]; frage = 'Le jour <b>entre</b> ' + J[a] + ' et ' + J[a + 2] + ', c’est le …'; hoerT = 'Le jour entre ' + J[a] + ' et ' + J[a + 2] + ', c’est le …'; warum = '<b>entre</b> = zwischen: ' + J[a] + ' ➜ <b>' + r + '</b> ➜ ' + J[a + 2] + '.'; }
+      warum += '<br><small>' + J.join(' · ') + '</small>';
       if (b === 0) return { ...A, typ: 'wahl', frage, hoer: hoerT, optionen: wahlAus(r, D.JOURS, 3), richtig: r, warum };
       return { ...A, typ: 'tippen', frage, hoer: hoerT, loesungen: [r], klein: true, warum };
     }
@@ -313,7 +353,9 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
   // ergibt { erg: 'ok'|'fast'|'falsch'|'hilfe', antwort }
   async function stelle(Aufg, { kopf = '', pruefung = false } = {}) {
     const A = Aufg, st = STATION[A.st];
-    const consigne = A.consigne ? '<p class="pf-consigne">' + esc(A.consigne[0]) + ' <small>' + esc(A.consigne[1]) + '</small></p>' : '';
+    // Consigne: französisch wie im Test (im Blatt) – was genau zu tun ist, steht auf Deutsch oben bei „Deine Aufgabe“
+    const c = A.consigne || consigneFuer(A);
+    const consigne = c ? '<p class="pf-consigne"><span class="pf-c-k">Consigne</span><span class="pf-c-fr">' + esc(c[0]) + '</span></p>' : '';
     let eingabe = '';
     if (A.typ === 'wahl') eingabe = '<div class="pf-optionen' + (A.optionen.length > 4 ? ' viele' : '') + '">' + A.optionen.map((o) => '<button type="button" class="pf-opt" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>' + (A.mehrfach ? '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button></div>' : '');
     else if (A.typ === 'zwei') eingabe = A.gruppen.map((g, i) => '<div class="pf-optionen" data-g="' + i + '">' + g.map((o) => '<button type="button" class="pf-opt" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>').join('') + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button></div>';
@@ -323,7 +365,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     else if (A.typ === 'kacheln') eingabe = '<div class="pf-zeile" aria-label="Deine Antwort"></div><div class="pf-kacheln">' + A.kacheln.map((t, i) => '<button type="button" class="pf-kachel" data-k="' + i + '">' + esc(t) + '</button>').join('') + '</div><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button><button type="button" class="kr-btn" data-w="leer">↺ Leeren</button></div>';
     else if (A.typ === 'lesen') eingabe = '<div class="pf-text"><h4>' + esc(A.T.titel) + ' ' + hoer(A.T.saetze.join(' ')) + '</h4><p>' + A.T.saetze.map((s, i) => '<button type="button" class="pf-satz" data-i="' + i + '">' + esc(s) + '</button>').join(' ') + '</p></div><p class="pf-schritt">🔎 <b>Schritt 1:</b> Tipp den Satz im Text an, in dem die Antwort steht.</p><div class="pf-bau" hidden></div>';
     const el = R.seite(kopf + consigne + '<div class="pf-aufgabe" style="--st:' + (st ? st.farbe : '#5ec8ff') + '">' + (A.bild ? '<div class="pf-bild">' + A.bild + '</div>' : '') +
-      '<div class="pf-frage" data-vor>' + A.frage + (A.hoer ? ' ' + hoer(A.hoer.replace(/ ?…$/, '')) : '') + '</div>' + eingabe + '<div class="pf-rueck"></div></div>', { schmal: true, aufgabe: aufgabeText(A) });
+      '<div class="pf-frage" data-vor>' + A.frage + (A.hoer ? ' ' + hoer(A.hoer.replace(/ ?…$/, '')) : '') + '</div>' + eingabe + '<div class="pf-rueck"></div></div>', { schmal: true, aufgabe: (c && c[1] ? esc(c[1]) + ' ' : '') + aufgabeText(A) });
     const rueck = el.querySelector('.pf-rueck');
     let erg = 'falsch', antwort = '', hilfe = false;
     // Lösung für Tests
@@ -412,7 +454,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     if (!pruefung) {
       const kopfT = erg === 'ok' ? zufall(['✓ Richtig!', '✓ Genau!', '✓ Parfait !', '✓ Super!', '✓ Bien joué !']) : erg === 'fast' ? '≈ Fast!' : erg === 'hilfe' ? '✓ Richtig – mit Tipp.' : '✗ Noch nicht.';
       rueck.innerHTML = '<div class="kr-hinweis ' + (erg === 'falsch' ? 'schlecht' : 'gut') + '" data-vor><b>' + kopfT + '</b> ' + (erg === 'fast' && A.grund ? A.grund + ' ' : '') +
-        (erg === 'falsch' ? 'Richtig ist: <b>' + esc(muster) + '</b>' + (A.vor === 'Il est' ? ' (Il est …)' : '') + '<br>' + (A.warum || '') : erg === 'ok' && box(A.karte) >= 1 ? '' : (A.warum ? '<span class="pf-leise">' + A.warum + '</span>' : '')) + '</div>';
+        (erg === 'falsch' ? 'Richtig ist: <b>' + esc(muster) + '</b>' + (A.vor === 'Il est' ? ' (Il est …)' : '') + '<br>' + (A.warum || '') : erg === 'ok' && box(A.karte) >= 2 ? '' : (A.warum ? '<span class="pf-leise">' + A.warum + '</span>' : '')) + '</div>';
       R.ton(erg === 'falsch' ? 'falsch' : 'pling'); if (erg === 'falsch') R.vib(40);
       // Nach einem Fehler beim Schreiben: einmal richtig abschreiben (so bleibt es hängen)
       if (erg === 'falsch' && A.typ === 'tippen') {
@@ -442,9 +484,9 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     if (/^tu vas/.test(a)) return { erg: 'falsch' };
     return { erg: 'falsch' };
   }
-  const aufgabeText = (A) => ({ wahl: A.mehrfach ? 'Tipp alle passenden Antworten an. Dann „Prüfen“.' : 'Tipp die richtige Antwort an.', zwei: 'Tipp einen Tag und eine Uhrzeit an. Dann „Prüfen“.', tippen: 'Schreib die Antwort ins Feld. Dann „Prüfen“.', kacheln: 'Tipp die Kacheln in der richtigen Reihenfolge an. Dann „Prüfen“.', lesen: 'Finde die Stelle im Text. Dann bau die Antwort.' }[A.typ] || '');
+  const aufgabeText = (A) => ({ wahl: A.mehrfach ? 'Tipp alle passenden an, dann „Prüfen“.' : 'Tipp die richtige Antwort an.', zwei: 'Tipp einen Tag und eine Uhrzeit an, dann „Prüfen“.', tippen: 'Schreib die Antwort ins Feld, dann „Prüfen“.', kacheln: 'Tipp die Kacheln der Reihe nach an, dann „Prüfen“.', lesen: 'Zuerst: Tipp den Satz im Text an, in dem die Antwort steht.' }[A.typ] || '');
 
-  // ---------- Erklärungen (einmal pro Station, jederzeit wieder) ----------
+  // ---------- Alles auf einen Blick (Spickzettel je Etappe; Ex. 6: Erklärung vor dem Textbauen) ----------
   const ERKLAERUNG = {
     jours: () => '<h2 class="kr-h2">📅 Les jours – die Wochentage</h2><p class="kr-lead">Sieben Tage, immer in derselben Reihe. Und: <b>klein</b> schreiben!</p>' +
       '<div class="pf-wochen">' + D.JOURS_HAKEN.map(([sy, j, t], i) => '<div><span>' + sy + '</span><b>' + j + '</b><small>' + D.JOURS_DE[i] + '</small><i>' + esc(t) + '</i>' + hoer(j) + '</div>').join('') + '</div>' +
@@ -467,107 +509,349 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
       '<ol class="pf-schritte"><li><b>Bauen</b> – Satz für Satz, mit deinen Antworten.</li><li><b>Lücken</b> – ein Wort fehlt, du schreibst es.</li><li><b>Blind</b> – ganzer Satz aus dem Kopf.</li></ol><p class="kr-leise">Pflicht im Test: <b>je suis</b>, <b>j’ai</b>, <b>je vais</b> und eine Uhrzeit. Dein Bauplan hat alles drin.</p>',
   };
   const verbTabelle = (vs) => '<div class="pf-verben">' + vs.map((v) => '<div><h4>' + D.VERBEN[v].name + ' <small>(' + D.VERBEN[v].de + ')</small> ' + hoer(D.PERSONEN.map((p) => D.VERBEN[v].zeigen[p].replace(' / elles', '').replace(' / elle', '')).join(', ')) + '</h4>' + D.PERSONEN.map((p) => '<p>' + D.VERBEN[v].zeigen[p].replace(/(\S+)$/, '<b>$1</b>') + '</p>').join('') + '</div>').join('') + '</div>';
-  async function erklaeren(st, { knopf = 'Verstanden – los! ➜' } = {}) {
-    const el = R.seite('<span class="kr-kicker">' + esc(STATION[st].ex) + ' · Erklärung</span>' + ERKLAERUNG[st]() + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">' + esc(knopf) + '</button></div>', { schmal: true, aufgabe: 'Lies die Erklärung. Tipp 🔊, um das Französische zu hören.' });
-    stand.erklaert[st] = true; sichern();
+  async function erklaeren(st, { knopf = 'Zurück ➜' } = {}) {
+    const el = R.seite('<span class="kr-kicker">' + STATION[st].sy + ' ' + esc(STATION[st].t) + ' · Alles auf einen Blick</span>' + ERKLAERUNG[st]() + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">' + esc(knopf) + '</button></div>', { schmal: true, aufgabe: 'Lies alles in Ruhe. Tipp 🔊, um das Französische zu hören.' });
     await R.warte(el, '[data-w="ok"]');
   }
 
-  // ---------- Startseite: Karte mit Boss, Prognose, Stationen ----------
+  // ---------- ① Lernen: Regel für Regel – Erklärung, Beispiel, „So fragt der Test“, Achtung, dann gleich ausprobieren ----------
+  const lead = (t) => '<p class="kr-lead">' + t + '</p>';
+  const achtung = (t) => '<p class="pf-achtung"><b>⚠️ Achtung:</b> ' + t + '</p>';
+  const trick = (t) => '<p class="pf-tipp-l">🧠 ' + t + '</p>';
+  const soTest = (fr, de, frage = '', antwort = '', h = '') => '<div class="pf-testbsp"><span class="pf-tb-k">📝 So fragt der Test</span><p class="pf-tb-c">' + esc(fr) + '</p><small>' + esc(de) + '</small>' +
+    (frage ? '<p class="pf-tb-f"><span class="pf-tb-q">' + frage + '</span>' + (h ? hoer(h) : '') + '<span class="pf-tb-p">➜</span><b>' + antwort + '</b></p>' : '') + '</div>';
+  const tagReihe = (tage, an) => '<div class="pf-reihe">' + tage.map(([k, j], i) => '<div class="' + (i === an ? 'an' : '') + '"><small>' + k + '</small><b>' + j + '</b></div>').join('') + '</div>';
+  const uhrBsp = (zs) => '<div class="pf-uhren">' + zs.map(([h, m]) => { const t = D.heureTexte(h, m)[0]; return '<div>' + uhrSvg(h, m, { px: 110 }) + '<small>' + h + ':' + String(m).padStart(2, '0') + '</small><b>Il est ' + t + '.</b>' + hoer('Il est ' + t) + '</div>'; }).join('') + '</div>';
+  const fragewoerter = (idx) => '<div class="pf-regeln">' + idx.map((i) => { const [f, de, a] = D.FRAGEWOERTER[i]; return '<p><b>' + esc(f) + '</b> = ' + esc(de) + ' <span class="pf-leise">' + esc(a) + '</span></p>'; }).join('') + '</div>';
+  const schwaechste = (ids, n) => mischen(ids).sort((a, b) => box(a) - box(b)).slice(0, n);
+  const P0 = D.PLAENE[0];   // Léa – das Beispiel in den Erklärungen
+  const LEKTION = {
+    jours: [
+      { t: 'Die sieben Tage', kurz: 'lundi · mardi · mercredi · jeudi · vendredi · samedi · dimanche – immer <b>klein</b>.',
+        html: () => lead('Die Woche hat sieben Tage, immer in derselben Reihe. Auf Französisch schreibt man sie <b>klein</b>: lundi – nicht Lundi.') +
+          '<div class="pf-wochen">' + D.JOURS_HAKEN.map(([sy, j, t], i) => '<div><span>' + sy + '</span><b>' + j + '</b><small>' + D.JOURS_DE[i] + '</small><i>' + esc(t) + '</i>' + hoer(j) + '</div>').join('') + '</div>' +
+          trick('Eselsbrücke: Die Tage heißen nach Planeten – lundi kommt von la Lune (Mond), mardi von Mars, mercredi von Merkur …') +
+          achtung('Die schweren Wörter: mer<b>c</b>redi (mit r und c) · sam<b>e</b>di (mit e in der Mitte) · dimanch<b>e</b> (mit e am Ende).'),
+        aufgaben: () => ['j:ordre', ...schwaechste(['j:mercredi', 'j:jeudi', 'j:vendredi', 'j:samedi', 'j:dimanche'], 2)] },
+      { t: 'avant und après', kurz: '<b>avant</b> = davor · <b>après</b> = danach. Nach dimanche kommt wieder lundi.',
+        html: () => lead('<b>avant</b> = davor · <b>après</b> = danach. Denk an die Reihe der Tage und geh einen Schritt nach links oder nach rechts.') +
+          tagReihe([['avant', 'mardi'], ['', 'mercredi'], ['après', 'jeudi']], 1) +
+          soTest('Écris le jour qui vient avant et le jour qui vient après.', 'Schreib den Tag davor und den Tag danach.', 'Quel jour vient <b>après</b> mercredi ?', 'jeudi', 'Quel jour vient après mercredi ?') +
+          achtung('Die Woche ist ein Kreis: Nach <b>dimanche</b> kommt wieder <b>lundi</b> – und vor lundi kommt dimanche.'),
+        aufgaben: () => [...mischen(['j:apres', 'j:avant']), ...schwaechste(['j:apres', 'j:avant'], 1)] },
+      { t: 'hier, aujourd’hui, demain', kurz: '<b>hier</b> = gestern · <b>aujourd’hui</b> = heute · <b>demain</b> = morgen.',
+        html: () => lead('<b>aujourd’hui</b> = heute · <b>demain</b> = morgen, also der Tag danach · <b>hier</b> = gestern, also der Tag davor.') +
+          tagReihe([['hier', 'lundi'], ['aujourd’hui', 'mardi'], ['demain', 'mercredi']], 1) +
+          soTest('Complète les phrases avec le bon jour.', 'Ergänze die Sätze mit dem richtigen Tag.', 'Aujourd’hui, c’est mardi. <b>Demain</b>, c’est …', 'mercredi', 'Aujourd’hui, c’est mardi. Demain, c’est mercredi') +
+          achtung('<b>hier</b> heißt nicht „hier“ wie auf Deutsch – es heißt <b>gestern</b>!'),
+        aufgaben: () => ['j:demain', 'j:hier'] },
+      { t: 'le premier, le dernier, entre', kurz: '<b>le premier jour</b> = lundi · <b>le dernier jour</b> = dimanche · <b>entre</b> = zwischen.',
+        html: () => lead('<b>le premier jour</b> = der erste Tag ➜ lundi · <b>le dernier jour</b> = der letzte Tag ➜ dimanche · <b>entre</b> = zwischen.') +
+          tagReihe([['', 'mardi'], ['entre', 'mercredi'], ['', 'jeudi']], 1) +
+          soTest('Complète les phrases avec le bon jour.', 'Ergänze die Sätze mit dem richtigen Tag.', 'Le jour <b>entre</b> mardi et jeudi, c’est le …', 'mercredi', 'Le jour entre mardi et jeudi, c’est le mercredi'),
+        aufgaben: () => ['j:premier', 'j:entre'] },
+    ],
+    heure: [
+      { t: 'Die volle Stunde', kurz: 'Il est huit heure<b>s</b>. · une heure (ohne s) · 12 Uhr mittags = <b>midi</b>.',
+        html: () => lead('Der <b>kurze</b> Zeiger zeigt die Stunde, der <b>lange</b> die Minuten. Steht der lange Zeiger oben auf der 12, ist es eine volle Stunde: <b>Il est</b> + Zahl + <b>heures</b>.') +
+          uhrBsp([[8, 0], [1, 0], [12, 0]]) +
+          '<p class="pf-zahlen">' + D.ZAHL.slice(1).map((z, i) => '<span><small>' + (i + 1) + '</small>' + z + '</span>').join('') + ' ' + hoer(D.ZAHL.slice(1).join(', ')) + '</p>' +
+          soTest(CONSIGNE.heure[0], 'Wie spät ist es? Schreib die Uhrzeit in Wörtern – nicht in Zahlen.', uhrSvg(8, 0, { px: 64 }) + ' Il est …', 'huit heures') +
+          achtung('<b>une heure</b> – ohne s. Ab zwei mit s: deux heure<b>s</b>. Und 12 Uhr mittags heißt <b>midi</b>.'),
+        aufgaben: () => schwaechste(['h:pile', 'h:une', 'h:midi'], 3) },
+      { t: 'Viertel nach und halb', kurz: ':15 ➜ <b>et quart</b> · :30 ➜ <b>et demie</b> (die Stunde bleibt).',
+        html: () => lead('Zeigt der lange Zeiger auf die 3, ist es Viertel nach: <b>et quart</b>. Zeigt er auf die 6, ist es halb: <b>et demie</b>.') + uhrBsp([[7, 15], [10, 30]]) +
+          achtung('Auf Deutsch sagt man „halb elf“. Auf Französisch bleibt die Stunde, die schon war: 10:30 = <b>dix heures et demie</b>.'),
+        aufgaben: () => ['h:quart', 'h:demie'] },
+      { t: 'Minuten nach der vollen Stunde', kurz: 'bis :30 ➜ Stunde + Minuten: 8:10 = huit heures <b>dix</b>.',
+        html: () => lead('Bis zur halben Stunde sagst du die Stunde und dann einfach die Minuten: <b>cinq</b>, <b>dix</b>, <b>vingt</b>, <b>vingt-cinq</b>.') + uhrBsp([[8, 10], [3, 20]]),
+        aufgaben: () => ['h:apres', 'h:apres'] },
+      { t: 'Minuten vor der vollen Stunde', kurz: 'nach :30 ➜ <b>nächste</b> Stunde <b>moins</b> …: 4:50 = cinq heures moins dix.',
+        html: () => lead('Nach halb zählt man von der <b>nächsten</b> Stunde zurück. <b>moins</b> heißt „weniger“: 9:45 = zehn Uhr weniger ein Viertel = <b>dix heures moins le quart</b>.') + uhrBsp([[9, 45], [4, 50]]) +
+          achtung('Nimm die <b>nächste</b> Stunde! 9:45 ➜ <b>dix</b> heures moins le quart – nicht neuf.'),
+        aufgaben: () => ['h:moinsquart', 'h:moins', 'h:moins'] },
+    ],
+    emploi: [
+      { t: 'Den Stundenplan lesen', kurz: 'Zeile = <b>Tag</b>, Spalte = <b>Uhrzeit</b>. Wo sie sich treffen, steht das Fach.',
+        html: () => lead('Links steht der <b>Tag</b>, oben die <b>Uhrzeit</b>. Wo sich Zeile und Spalte treffen, steht das Fach.') + planHtml(P0, ['mardi', '9h00']) +
+          soTest(CONSIGNE.emploi[0], CONSIGNE.emploi[1], 'Quelle matière a lieu le mardi à 9h00 ?', 'histoire') +
+          '<p class="pf-zahlen">' + Object.entries(D.FAECHER).map(([f, de]) => '<span><small>' + de + '</small>' + f + '</span>').join('') + '</p>',
+        aufgaben: () => ['e:faecher', 'e:matiere', 'e:matiere'] },
+      { t: 'Wann? Welcher Tag?', kurz: '<b>À quelle heure ?</b> = um wie viel Uhr · <b>Quel jour ?</b> = welcher Tag · <b>Quels jours ?</b> = welche Tage (mehrere).',
+        html: () => lead('Das Fragewort sagt dir, was du im Plan suchen musst:') + fragewoerter([1, 2, 3]) + planHtml(P0, ['jeudi', '10h30']) +
+          soTest(CONSIGNE.emploi[0], CONSIGNE.emploi[1], 'À quelle heure a lieu le cours de musique ?', '10h30') +
+          achtung('<b>Quels jours</b> – mit s – heißt: mehrere Tage. Dann tippst du alle passenden an.'),
+        aufgaben: () => ['e:heure', 'e:jour', 'e:quels'] },
+      { t: 'Zählen und Ja/Nein', kurz: '<b>Combien de … ?</b> = wie viele ➜ eine Zahl · <b>Y a-t-il … ?</b> = gibt es ➜ oui oder non.',
+        html: () => lead('Manche Fragen wollen eine <b>Zahl</b> – andere nur <b>oui</b> oder <b>non</b>:') + fragewoerter([4, 5]) + planHtml(P0, ['mercredi', '13h30']) +
+          soTest(CONSIGNE.emploi[0], CONSIGNE.emploi[1], 'Y a-t-il cours le mercredi à 13h30 ?', 'non') +
+          achtung('Ein Strich „–“ heißt: kein Unterricht. Er zählt nicht mit.'),
+        aufgaben: () => ['e:combien', 'e:yatil', 'e:nombre'] },
+      { t: 'Erstes, letztes, beginnt mit', kurz: '<b>première</b> = erste (links) · <b>dernière</b> = letzte (rechts) · <b>commence par</b> = beginnt mit.',
+        html: () => lead('<b>la première matière</b> = das erste Fach (ganz links) · <b>la dernière matière</b> = das letzte Fach (ganz rechts, ohne „–“) · <b>commence par</b> = beginnt mit.') + planHtml(P0, ['lundi', null]) +
+          soTest(CONSIGNE.emploi[0], CONSIGNE.emploi[1], 'Quelle est la dernière matière du lundi ?', 'sport'),
+        aufgaben: () => ['e:premiere', 'e:commence', 'e:jourheure'] },
+    ],
+    etre: [
+      { t: 'être = sein', kurz: 'je <b>suis</b> · tu <b>es</b> · il/elle <b>est</b> · nous <b>sommes</b> · vous <b>êtes</b> · ils/elles <b>sont</b>',
+        html: () => lead('<b>être</b> ist unregelmäßig. Lern die sechs Formen wie einen Rap – laut, Zeile für Zeile.') + verbTabelle(['etre']) +
+          soTest('Complète avec le verbe ÊTRE.', 'Setz die richtige Form von être ein.', 'Nous <span class="pf-luecke">___</span> au gymnase.', 'sommes', 'Nous sommes au gymnase') +
+          achtung('tu <b>es</b> und il <b>est</b> klingen gleich. Schau, wer davor steht.'),
+        aufgaben: () => schwaechste(D.PERSONEN.map((p) => 'v:etre:' + p), 3) },
+      { t: 'avoir = haben', kurz: 'j’<b>ai</b> · tu <b>as</b> · il/elle <b>a</b> · nous <b>avons</b> · vous <b>avez</b> · ils/elles <b>ont</b>',
+        html: () => lead('<b>avoir</b> = haben. Auch das Alter sagt man mit avoir: <b>J’ai treize ans.</b> (wörtlich: Ich habe dreizehn Jahre.)') + verbTabelle(['avoir']) +
+          soTest('Complète avec le verbe AVOIR.', 'Setz die richtige Form von avoir ein.', 'Les élèves <span class="pf-luecke">___</span> une pause.', 'ont', 'Les élèves ont une pause') +
+          achtung('<b>j’ai</b> – nie „je ai“. Und: ils <b>ont</b> (sie haben) ist nicht ils <b>sont</b> (sie sind).'),
+        aufgaben: () => schwaechste(D.PERSONEN.map((p) => 'v:avoir:' + p), 3) },
+      { t: 'Ein Nomen statt il oder elle', kurz: 'Ma trousse = <b>elle</b> ➜ est · Les élèves = <b>ils</b> ➜ sont',
+        html: () => lead('Im Test steht oft ein Nomen statt <b>il</b> oder <b>elle</b>. Frag dich zuerst: Welches Wort passt? Dann nimm dessen Form.') +
+          '<div class="pf-regeln"><p><b>Mon frère</b>, le prof ➜ <b>il</b> ➜ Mon frère <b>est</b> grand.</p><p><b>Ma trousse</b>, ma sœur ➜ <b>elle</b> ➜ Ma trousse <b>est</b> bleue.</p><p><b>Les élèves</b>, mes amis ➜ <b>ils</b> ➜ Les élèves <b>sont</b> en classe.</p><p><b>Mes sœurs</b>, les filles ➜ <b>elles</b> ➜ Mes sœurs <b>ont</b> un chat.</p></div>' +
+          trick('<b>le, mon</b> ➜ il · <b>la, ma</b> ➜ elle · <b>les, mes</b> (mehrere) ➜ ils oder elles.'),
+        aufgaben: () => ['v:nomen', 'v:nomen', ...schwaechste(['v:etre:il', 'v:etre:ils', 'v:avoir:il', 'v:avoir:ils'], 1)] },
+      { t: 'est oder et?', kurz: '<b>est</b> = ist (Verb) · <b>et</b> = und.',
+        html: () => lead('<b>est</b> und <b>et</b> klingen fast gleich – aber: <b>est</b> = ist · <b>et</b> = und.') +
+          '<div class="pf-regeln"><p>Il <b>est</b> grand <b>et</b> sympa. = Er <b>ist</b> groß <b>und</b> nett.</p></div>' +
+          trick('Setz auf Deutsch „ist“ ein. Passt es? ➜ <b>est</b>. Passt „und“? ➜ <b>et</b>.'),
+        aufgaben: () => ['v:etest', 'v:etest'] },
+    ],
+    aller: [
+      { t: 'aller = gehen, fahren', kurz: 'je <b>vais</b> · tu <b>vas</b> · il/elle <b>va</b> · nous <b>allons</b> · vous <b>allez</b> · ils/elles <b>vont</b>',
+        html: () => lead('<b>aller</b> heißt gehen oder fahren. Es ist ganz unregelmäßig – also auswendig, wie einen Rap.') + verbTabelle(['aller']) +
+          soTest('Complète avec le verbe ALLER au présent.', 'Setz die richtige Form von aller ein.', 'Nous <span class="pf-luecke">___</span> à la cantine à midi.', 'allons', 'Nous allons à la cantine à midi') +
+          achtung('ils <b>vont</b> – nicht „allent“. Nur nous <b>all</b>ons und vous <b>all</b>ez fangen mit all- an.'),
+        aufgaben: () => schwaechste(D.PERSONEN.map((p) => 'v:aller:' + p), 4) },
+      { t: 'Wie kommst du zur Schule?', kurz: 'Comment vas-tu à l’école ? ➜ <b>Je vais à l’école en bus.</b> (en bus · à pied)',
+        html: () => lead('Die Frage hat <b>tu vas</b> (du gehst). Deine Antwort hat <b>je vais</b> (ich gehe) – und zwar als <b>ganzer Satz</b>.') +
+          soTest('Réponds avec une phrase complète et le verbe ALLER.', 'Antworte mit einem ganzen Satz und mit aller.', 'Comment vas-tu à l’école ?', 'Je vais à l’école en bus.', 'Comment vas-tu à l’école ?') +
+          '<div class="pf-regeln"><p><b>en</b> bus · <b>en</b> voiture · <b>en</b> train</p><p><b>à</b> pied · <b>à</b> vélo · <b>à</b> trottinette</p></div>' +
+          achtung('Nur „en bus“ gibt keinen Punkt. Im Test zählt der <b>ganze Satz</b>.'),
+        aufgaben: () => ['a:comment', 'a:comment'] },
+      { t: 'Wohin gehst du?', kurz: 'Où vas-tu après l’école ? ➜ <b>Après l’école, je vais à la maison.</b>',
+        html: () => lead('<b>Où</b> = wohin. Nimm die Wörter aus der Frage und setz <b>je vais</b> + Ort dahinter.') +
+          soTest('Réponds avec une phrase complète et le verbe ALLER.', 'Antworte mit einem ganzen Satz und mit aller.', 'Où vas-tu après l’école ?', 'Après l’école, je vais à la maison.', 'Où vas-tu après l’école ?') +
+          '<div class="pf-regeln"><p><b>à la</b> maison · <b>à la</b> piscine · <b>au</b> parc · <b>au</b> foot · <b>chez</b> mon ami</p></div>',
+        aufgaben: () => ['a:ou', 'a:ou'] },
+    ],
+    texte: [
+      { t: 'Wie ein Detektiv: das Schlüsselwort', kurz: 'Frage lesen ➜ <b>Schlüsselwort</b> finden ➜ im Text den Satz mit diesem Wort suchen.',
+        html: () => lead('Du musst nicht jedes Wort verstehen. Such in der Frage das <b>Schlüsselwort</b> – und dann dieses Wort im Text. Dort steht die Antwort.') +
+          '<ol class="pf-schritte"><li><b>Frage lesen:</b> Quel <u>âge</u> a Marco ? ➜ âge = Alter ➜ such „ans“.</li><li><b>Im Text suchen:</b> „Salut, je m’appelle Marco et j’ai <u>douze ans</u>.“</li><li><b>Antworten</b> – mit einem ganzen Satz (Regel 2 und 3).</li></ol>' +
+          soTest(CONSIGNE.texte[0], CONSIGNE.texte[1]),
+        aufgaben: () => ['l:0'] },
+      { t: 'Aus je wird il oder elle', kurz: 'je suis ➜ <b>il est</b> · j’ai ➜ <b>il a</b> · je vais ➜ <b>il va</b> · mon/ma/mes ➜ <b>son/sa/ses</b>',
+        html: () => lead('Im Text spricht Marco selbst: <b>je</b>. Du schreibst <b>über</b> ihn: <b>il</b> – bei einem Mädchen <b>elle</b>.') +
+          '<div class="pf-regeln"><p>je suis ➜ <b>il est</b> · j’ai ➜ <b>il a</b> · je vais ➜ <b>il va</b> · j’habite ➜ <b>il habite</b></p><p>mon frère ➜ <b>son</b> frère · ma mère ➜ <b>sa</b> mère · mes parents ➜ <b>ses</b> parents</p></div>' +
+          soTest(CONSIGNE.texte[0], CONSIGNE.texte[1], 'Text: « J’ai douze ans. » – Quel âge a Marco ?', 'Il a douze ans.') +
+          achtung('„J’ai douze ans“ abschreiben gibt keinen Punkt. Im Test muss es heißen: <b>Il a douze ans.</b>'),
+        aufgaben: () => ['l:1', 'l:2'] },
+      { t: 'Immer ein ganzer Satz', kurz: 'Jede Antwort ist ein <b>ganzer Satz</b> – nimm die Wörter der Frage.',
+        html: () => lead('Für jede Antwort gibt es im Test <b>2 Punkte</b> – aber nur mit einem ganzen Satz. Trick: Nimm die Wörter aus der Frage.') +
+          '<div class="pf-regeln"><p>Que fait-il <b>le mercredi après-midi</b> ? ➜ <b>Le mercredi après-midi, il va</b> au foot.</p><p>Comment va-t-il à l’école et <b>pourquoi</b> ? ➜ … <b>parce que</b> … (= weil)</p></div>',
+        aufgaben: () => ['l:3', 'l:4'] },
+    ],
+  };
+  const MERKEN_ECRIT = ['Pflicht im Text: <b>je suis</b>, <b>j’ai</b>, <b>je vais</b> und eine Uhrzeit.', '8 bis 10 Sätze – jeder beginnt groß und endet mit einem Punkt.', 'Tage klein: le lundi, le mercredi …'];
+  const merkenHtml = (st) => '<div class="pf-merken"><h3>🧠 Das merkst du dir</h3><ul>' + (st === 'ecrit' ? MERKEN_ECRIT : LEKTION[st].map((b) => b.kurz)).map((t) => '<li>' + t + '</li>').join('') + '</ul></div>';
+  const fehlerHtml = (F, titel = 'Das war noch nicht richtig – so geht es:') => (F.length ? '<div class="pf-fehler"><h3>' + titel + '</h3><ul>' + F.slice(0, 10).map((f) => {
+    f = Array.isArray(f) ? { a: f[0], r: f[1] } : f;
+    return '<li><span>' + (f.t ? esc(f.t) + ': ' : '') + (f.a != null ? 'du: „' + esc(f.a || '(leer)') + '“' : '') + '</span><b>' + esc(f.r) + '</b>' + (f.w ? '<small>' + f.w + '</small>' : '') + '</li>';
+  }).join('') + '</ul></div>' : '');
+
+  // ---------- Der Weg: was kommt als Nächstes? ----------
+  const SCHRITT = { lernen: ['①', '📖', 'Lernen'], ueben: ['②', '✏️', 'Üben'], test: ['③', '📝', 'Wie im Test'] };
+  function schrittWas(art, st) {
+    const s = STATION[st], ab = 'Ab ' + fmt(schwelle(st)) + ' von ' + s.punkte + ' Punkten ist die Etappe geschafft.';
+    if (st === 'ecrit') return { lernen: 'Erst die Erklärung, dann baust du deinen eigenen Text – Satz für Satz.', ueben: 'Deinen Text lernen: erst mit Lücken, dann ganz aus dem Kopf.', test: 'Den ganzen Text frei schreiben – wie im Test. ' + ab }[art];
+    return { lernen: LEKTION[st].length + ' Regeln, jede mit Beispiel. Nach jeder Regel probierst du es gleich aus.', ueben: (st === 'texte' ? 5 : 8) + ' Aufgaben gemischt, mit Tipp und Erklärung. Was falsch war, kommt wieder.', test: 'Wie im echten Test: ohne Hilfe, mit Punkten. ' + ab }[art];
+  }
+  const wdhFaellig = () => { const h = tagHeute(); return stand.wdhTag !== h && stand.tage.some((t) => t !== h) && REIHE.some((st) => W(st).u > 0); };
+  function schrittVon(st) {
+    const w = W(st);
+    if (!w.l) return 'lernen';
+    if (!w.u) return 'ueben';
+    if (geschafft(st) || (w.tn >= 2 && w.letzt === 't')) return null;   // nicht festhängen: die Fehler kommen beim Wiederholen wieder
+    return w.letzt === 't' ? 'ueben' : 'test';
+  }
+  function naechster() {
+    if (wdhFaellig()) return { art: 'wdh' };
+    for (const st of REIHE) { const a = schrittVon(st); if (a) return { art: a, st }; }
+    if (!stand.proben.some((p) => p.s >= 45)) return { art: 'probe' };
+    return { art: 'wdh' };
+  }
+  function naechsterText(n) {
+    if (n.art === 'wdh') return { sy: '🔁', t: 'Aufwärmen: kurz wiederholen', was: '6 Aufgaben aus deinen Etappen – damit nichts verloren geht. Etwa 3 Minuten.', farbe: '#5ec8ff' };
+    if (n.art === 'probe') return stand.probe ? { sy: '🏁', t: 'Test blanc – weitermachen', was: 'Teil ' + (stand.probe.teil + 1) + ' von 7. Deine Punkte sind gespeichert.', farbe: '#ff5d73' }
+      : { sy: '🏁', t: 'Test blanc – der ganze Probe-Test', was: 'Alle Teile wie im echten Test, 60 Punkte. Etwa 30 Minuten – zwischen den Teilen kannst du Pause machen.', farbe: '#ff5d73' };
+    const s = STATION[n.st], [nr, sy, name] = SCHRITT[n.art];
+    return { sy: s.sy, t: 'Etappe ' + (REIHE.indexOf(n.st) + 1) + ' · ' + s.t, schritt: nr + ' ' + sy + ' ' + name, was: schrittWas(n.art, n.st), farbe: s.farbe };
+  }
   function serie() { let n = 0; const d = new Date(); const set = new Set(stand.tage); for (let i = 0; i < 60; i++) { const x = new Date(d); x.setDate(d.getDate() - i); const s = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (set.has(s)) n++; else if (i > 0) break; } return n; }
-  function fortschrittKopf() { R.wurzel.querySelectorAll('.kr-fort i').forEach((x, j) => { const s = D.STATIONEN[j]; x.className = s ? (sterne(s.id) === 3 ? 'fertig' : sterne(s.id) ? 'jetzt' : '') : (stand.proben.some((p) => p.s >= 45) ? 'fertig' : ''); }); }
+  function fortschrittKopf() {
+    const n = naechster();
+    R.wurzel.querySelectorAll('.kr-fort i').forEach((x, j) => { const st = REIHE[j]; x.className = st ? (geschafft(st) ? 'fertig' : n.st === st ? 'jetzt' : '') : (stand.proben.some((p) => p.s >= 45) ? 'fertig' : n.art === 'probe' ? 'jetzt' : ''); });
+  }
+  // Ende jedes Schritts: was du geschafft hast – und ein Knopf zum nächsten Schritt (der rote Faden)
+  async function schrittEnde({ kicker = '', titel = '', inhalt = '' }) {
+    fortschrittKopf();
+    const nt = naechsterText(naechster()), min = Math.round((Date.now() - sitzungT0) / 60000);
+    const el = R.seite('<div class="kr-mitte pf-ende">' + (kicker ? '<span class="kr-kicker">' + esc(kicker) + '</span>' : '') + (titel ? '<h2 class="kr-h2">' + titel + '</h2>' : '') + inhalt +
+      '<div class="pf-next klein" style="--st:' + nt.farbe + '"><span class="kr-kicker">Als Nächstes</span><p><b>' + nt.sy + ' ' + esc(nt.t) + (nt.schritt ? ' · ' + nt.schritt : '') + '</b><small>' + esc(nt.was) + '</small></p></div>' +
+      (min >= 20 ? '<p class="kr-leise">Du lernst schon ' + min + ' Minuten. Eine Pause ist auch Lernen – morgen geht es genau hier weiter.</p>' : '') +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button><button type="button" class="kr-btn" data-w="uebersicht">Zur Übersicht</button></div></div>',
+      { schmal: true, aufgabe: '„Weiter“ startet den nächsten Schritt – oder geh zur Übersicht.' });
+    const { w } = await R.warte(el, '[data-w]');
+    return w === 'weiter' ? 'weiter' : null;
+  }
+
+  // ---------- Übersicht: Gegner, „Als Nächstes“, der Weg ----------
   async function karte() {
     fortschrittKopf();
-    const prog = prognose(), beste = stand.proben.reduce((a, p) => Math.max(a, p.s), 0), sr = serie(), heute = stand.tage.includes(tagHeute());
-    const hp = Math.max(0, 60 - prog);
-    const el = R.seite('<div class="pf-boss"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Le Boss</span><h2>LE TEST · Module 1</h2><p>Les jours, l’heure et les verbes · 60 points</p></div></div>' +
-      '<div class="pf-hp"><i style="width:' + Math.round(hp / 60 * 100) + '%"></i><span>❤️ ' + hp + ' / 60 PV</span></div>' +
-      '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + prog + ' / 60</b>' + (stand.prog0 != null && prog > stand.prog0 ? ' <span class="pf-plus">▲ +' + (prog - stand.prog0) + ' seit dem Start</span>' : '') + (beste ? ' · Probe-Test: <b>' + beste + '</b>' : '') + '</p>' +
-      '<p class="pf-ziel">🎯 Ziel: ' + [30, 40, 45, 50].map((z) => '<button type="button" class="pf-zielk ' + (stand.ziel === z ? 'an' : '') + '" data-ziel="' + z + '">' + z + '</button>').join('') + ' · ' + (prog >= stand.ziel ? '<b class="pf-gut">geschafft – jetzt der Probe-Test!</b>' : 'noch ' + (stand.ziel - prog) + ' Punkte') + '</p></div>' +
-      '<div class="pf-heute"><button type="button" class="kr-btn haupt pf-los" data-w="heute">▶ ' + (heute ? 'Noch eine Runde' : 'Training von heute') + ' <small>12 Aufgaben · ca. 10 Min.</small></button>' +
+    const prog = prognose(), beste = stand.proben.reduce((a, p) => Math.max(a, p.s), 0), sr = serie(), hp = Math.max(0, 60 - prog);
+    const n = naechster(), nt = naechsterText(n), geuebt = REIHE.some((st) => W(st).u > 0 || W(st).tn > 0);
+    const zeile = (st, i) => {
+      const s = STATION[st], w = W(st), ok = geschafft(st), jetzt = n.st === st;
+      const stat = ok ? '✓ ' + fmt(w.bp) + ' / ' + s.punkte : jetzt ? '▶ jetzt' : w.tn ? fmt(w.bp) + ' / ' + s.punkte : w.l ? 'begonnen' : '';
+      return '<button type="button" class="pf-ez' + (ok ? ' fertig' : '') + (jetzt ? ' jetzt' : '') + '" data-w="et:' + st + '" style="--st:' + s.farbe + '"><span class="pf-ez-nr">' + (i + 1) + '</span><span class="pf-ez-sy">' + s.sy + '</span>' +
+        '<span class="pf-ez-t"><b>' + esc(s.t) + '</b><small>' + s.ex + ' · ' + s.punkte + ' Punkte im Test</small></span>' +
+        '<span class="pf-ez-r"><span class="pf-ez-s">' + [w.l, w.u, ok].map((x, j) => '<i class="' + (x ? 'ok' : '') + '" title="' + SCHRITT[['lernen', 'ueben', 'test'][j]][2] + '">' + (j + 1) + '</i>').join('') + '</span><span class="pf-ez-st">' + stat + '</span></span></button>';
+    };
+    const el = R.seite('<div class="pf-boss klein"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Dein Gegner</span><h2>LE TEST · Module 1</h2><p>Les jours, l’heure et les verbes · 60 Punkte</p></div>' +
       '<div class="pf-serie"><b>🔥 ' + sr + '</b><small>' + (sr === 1 ? 'Tag' : 'Tage') + ' in Folge</small></div></div>' +
-      '<div class="pf-pfad">' + D.STATIONEN.map((s, i) => { const a = anteil(s.id), n = sterne(s.id); return '<button type="button" class="pf-station' + (n === 3 ? ' fertig' : '') + '" data-w="st:' + s.id + '" style="--st:' + s.farbe + ';--i:' + i + '"><span class="pf-st-sy">' + s.sy + '</span><b>' + esc(s.t) + '</b><small>' + s.ex + ' · ' + s.punkte + ' P.</small><span class="pf-sterne">' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</span><i class="pf-bar"><i style="width:' + Math.round(a * 100) + '%"></i></i></button>'; }).join('') +
-      '<button type="button" class="pf-station boss" data-w="probe" style="--st:#ff5d73"><span class="pf-st-sy">🏁</span><b>Test blanc</b><small>Probe-Test · 60 P.</small><span class="pf-sterne">' + (beste ? beste + '/60' : 'Bosskampf') + '</span></button></div>' +
-      '<div class="pf-spiele"><h3>🎮 Minispiele</h3><div class="kr-raster">' +
-      '<button type="button" class="kr-wahl" data-w="sprint"><span class="sy">⏱</span><b>Tage-Sprint</b><small>Alle sieben Tage, so schnell du kannst.' + (stand.rek.sprint ? ' Rekord: ' + (stand.rek.sprint / 1000).toFixed(1) + ' s' : '') + '</small></button>' +
-      '<button type="button" class="kr-wahl" data-w="uhr"><span class="sy">🕹</span><b>Uhr stellen</b><small>Zieh die Zeiger auf die richtige Zeit.' + (stand.rek.uhr ? ' Rekord: ' + stand.rek.uhr + ' von 5' : '') + '</small></button>' +
-      '<button type="button" class="kr-wahl" data-w="blitz"><span class="sy">⚡</span><b>Verb-Blitz</b><small>60 Sekunden être, avoir, aller.' + (stand.rek.blitz ? ' Highscore: ' + stand.rek.blitz : '') + '</small></button></div></div>' +
-      '<div class="kr-knoepfe pf-fuss"><button type="button" class="kr-btn" data-w="blatt">📄 Lernblatt</button><button type="button" class="kr-btn" data-w="tricks">🧠 So lernst du hier</button></div>', { aufgabe: 'Tipp „' + (heute ? 'Noch eine Runde' : 'Training von heute') + '“ – oder such dir eine Station oder ein Minispiel aus.' });
-    el.addEventListener('click', (e) => { const z = e.target.closest('[data-ziel]'); if (!z) return; stand.ziel = +z.dataset.ziel; sichern(); el.querySelectorAll('[data-ziel]').forEach((b) => b.classList.toggle('an', b === z)); R.ton('klick'); });
+      '<div class="pf-hp"><i style="width:' + Math.round(hp / 60 * 100) + '%"></i><span>❤️ ' + hp + ' / 60 PV</span></div>' +
+      '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + prog + ' / 60</b>' + (stand.prog0 != null && prog > stand.prog0 ? ' <span class="pf-plus">▲ +' + (prog - stand.prog0) + ' seit dem Start</span>' : '') + (beste ? ' · Test blanc: <b>' + fmt(beste) + '</b>' : '') + '</p></div>' +
+      '<div class="pf-next" style="--st:' + nt.farbe + '"><span class="kr-kicker">Als Nächstes</span><div class="pf-next-in"><span class="pf-next-sy">' + nt.sy + '</span><div><b>' + esc(nt.t) + '</b>' + (nt.schritt ? '<span class="pf-chip">' + nt.schritt + '</span>' : '') + '<small>' + esc(nt.was) + '</small></div></div>' +
+      '<button type="button" class="kr-btn haupt pf-los" data-w="weiter">▶ Los geht’s</button></div>' +
+      '<h3 class="pf-weg-t">🗺 Dein Weg zum Test <small>7 Etappen = die Teile des Tests · jede mit ① Lernen ② Üben ③ Wie im Test</small></h3><div class="pf-weg">' + REIHE.map(zeile).join('') +
+      '<button type="button" class="pf-ez boss' + (n.art === 'probe' ? ' jetzt' : '') + (beste >= 45 ? ' fertig' : '') + '" data-w="probe" style="--st:#ff5d73"><span class="pf-ez-nr">🏁</span><span class="pf-ez-sy">👾</span><span class="pf-ez-t"><b>Test blanc</b><small>Der ganze Probe-Test · 60 Punkte</small></span><span class="pf-ez-r"><span class="pf-ez-st">' + (stand.probe ? '⏸ Teil ' + (stand.probe.teil + 1) + ' von 7' : beste >= 45 ? '👑 ' + fmt(beste) + ' / 60' : beste ? fmt(beste) + ' / 60' : 'ab 45 Punkten besiegt') + '</span></span></button></div>' +
+      '<div class="kr-knoepfe pf-fuss">' + (geuebt ? '<button type="button" class="kr-btn" data-w="wdh">🔁 Wiederholen</button>' : '') + '<button type="button" class="kr-btn" data-w="blatt">📄 Lernblatt</button><button type="button" class="kr-btn" data-w="tricks">🧠 So lernst du hier</button></div>',
+      { aufgabe: 'Tipp „Los geht’s“ – die App zeigt dir immer den nächsten Schritt.' });
     const { w } = await R.warte(el, '[data-w]');
     return w;
   }
 
-  // ---------- Training ----------
+  // ---------- Etappe: was im Test kommt, die drei Schritte, Bonus-Spiel ----------
+  async function etappe(st) {
+    fortschrittKopf();
+    const s = STATION[st], i = REIHE.indexOf(st), w = W(st), ok = geschafft(st), empf = schrittVon(st);
+    const karten = KARTEN.filter((k) => k.st === st), sicher = karten.filter((k) => box(k.id) === 3).length;
+    const zeile = (art, erledigt, status) => { const [, sy, name] = SCHRITT[art]; return '<button type="button" class="pf-sz' + (erledigt ? ' ok' : '') + (art === empf ? ' jetzt' : '') + '" data-w="' + art + ':' + st + '"><span class="pf-sz-nr">' + (['lernen', 'ueben', 'test'].indexOf(art) + 1) + '</span><span class="pf-sz-t"><b>' + sy + ' ' + name + '</b><small>' + esc(schrittWas(art, st)) + '</small></span><span class="pf-sz-st">' + status + '</span></button>'; };
+    const spiel = { jours: ['sprint', '⏱', 'Tage-Sprint', 'Alle sieben Tage, so schnell du kannst.'], heure: ['uhr', '🕹', 'Uhr stellen', 'Zieh die Zeiger auf die richtige Zeit.'], etre: ['blitz', '⚡', 'Verb-Blitz', '60 Sekunden être, avoir und aller.'], aller: ['blitz', '⚡', 'Verb-Blitz', '60 Sekunden être, avoir und aller.'] }[st];
+    const el = R.seite('<span class="kr-kicker">Etappe ' + (i + 1) + ' von ' + REIHE.length + ' · ' + s.ex + ' · ' + s.punkte + ' Punkte im Test</span>' +
+      '<h2 class="kr-h2">' + s.sy + ' ' + esc(s.t) + (ok ? ' <span class="pf-chip gut">✓ geschafft</span>' : '') + '</h2>' +
+      '<div class="pf-imtest"><span class="pf-tb-k">📝 So steht es im Test</span>' + IM_TEST[st].map(([fr, de]) => '<p class="pf-tb-c">' + esc(fr) + '</p><small>' + esc(de) + '</small>').join('') + '</div>' +
+      '<div class="pf-schritte-z" style="--st:' + s.farbe + '">' + zeile('lernen', w.l, w.l ? '✓' : '') + zeile('ueben', w.u, w.u ? '✓ ' + w.u + '×' : '') +
+      zeile('test', ok, w.tn ? (ok ? '✓ ' : 'beste: ') + fmt(w.bp) + ' / ' + s.punkte : '') + '</div>' +
+      (spiel ? '<div class="pf-bonus"><button type="button" class="kr-wahl" data-w="spiel:' + spiel[0] + ':' + st + '"><span class="sy">' + spiel[1] + '</span><b>Bonus-Spiel: ' + spiel[2] + '</b><small>' + spiel[3] + '</small></button></div>' : '') +
+      (st !== 'ecrit' ? '<details class="pf-kannst"><summary>Was du schon kannst: ' + sicher + ' von ' + karten.length + ' sicher</summary><div class="pf-karten">' + karten.map((k) => '<span class="b' + box(k.id) + '">' + esc(k.t) + '</span>').join('') + '</div><p class="kr-leise">Grau = neu · gelb = einmal richtig · hellgrün = geübt · grün = sicher (auch am nächsten Tag noch richtig).</p></details>' : '') +
+      '<div class="kr-knoepfe pf-fuss">' + (st === 'ecrit' ? (Object.keys(stand.text).length ? '<button type="button" class="kr-btn" data-w="text">📄 Mein Text</button>' : '') : '<button type="button" class="kr-btn" data-w="blick:' + st + '">📄 Alles auf einen Blick</button>') + '<button type="button" class="kr-btn" data-w="zurueck">← Übersicht</button></div>',
+      { schmal: true, aufgabe: empf ? 'Tipp den leuchtenden Schritt – oder wähl selbst einen.' : 'Geschafft! Du kannst alles nochmal machen – oder zurück zur Übersicht.' });
+    const { w: x } = await R.warte(el, '[data-w]');
+    if (x === 'zurueck') return null;
+    if (x.startsWith('blick:')) { await erklaeren(st); return 'et:' + st; }
+    return x;
+  }
+
+  // ---------- ① Lernen ----------
+  async function lektion(st) {
+    const s = STATION[st];
+    if (st === 'ecrit') {
+      const el = R.seite('<span class="kr-kicker">' + s.sy + ' ' + esc(s.t) + ' · ① Lernen</span>' + ERKLAERUNG.ecrit() + soTest(IM_TEST.ecrit[0][0], IM_TEST.ecrit[0][1]) + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Los – Text bauen ➜</button></div>', { schmal: true, aufgabe: 'Lies, wie es geht. Dann „Text bauen“.' });
+      await R.warte(el, '[data-w="ok"]');
+      await textBauen();
+    } else {
+      const L = LEKTION[st];
+      for (let i = 0; i < L.length; i++) {
+        const b = L[i], punkte = '<span class="pf-punkte">' + L.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</span>';
+        const el = R.seite('<div class="pf-runde"><span class="kr-kicker">' + s.sy + ' ' + esc(s.t) + ' · ① Lernen · Regel ' + (i + 1) + ' von ' + L.length + '</span>' + punkte + '</div><h2 class="kr-h2">' + b.t + '</h2>' + b.html() +
+          '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Verstanden – ausprobieren ➜</button></div>', { schmal: true, aufgabe: 'Lies die Regel. Tipp 🔊 zum Anhören. Dann „Verstanden“.' });
+        await R.warte(el, '[data-w="ok"]');
+        const ids = b.aufgaben(), n0 = ids.length;
+        for (let j = 0; j < ids.length; j++) {
+          const A = aufgabeFuer(ids[j]); if (!A) continue;
+          const kopf = '<div class="pf-runde"><span class="kr-kicker">① Lernen · Regel ' + (i + 1) + ': ' + b.t + ' · Aufgabe ' + (j + 1) + ' / ' + ids.length + '</span></div>';
+          const r = await stelle(A, { kopf });
+          lernen(ids[j], r.erg === 'hilfe' ? 'hilfe' : r.erg !== 'falsch', r.antwort, r.muster);
+          if (r.erg === 'falsch' && ids.length < n0 + 2) ids.push(ids[j]);   // falsch? gleich nochmal – bis es sitzt
+        }
+      }
+    }
+    if (!W(st).l) jetons(2, 'Regeln gelernt');   // nur beim ersten Mal
+    W(st).l = 1; stand.erklaert[st] = true; sichern(); eintrag();
+    R.ton('melodie2');
+    return schrittEnde({ kicker: s.sy + ' ' + s.t + ' · ① Lernen', titel: st === 'ecrit' ? '✍️ Schritt 1 geschafft: Dein Text steht!' : '📖 Schritt 1 geschafft: alle Regeln gelernt!', inhalt: merkenHtml(st) });
+  }
+
+  // ---------- ② Üben (und 🔁 Wiederholen) ----------
+  async function ueben(st) {
+    if (st === 'ecrit' && Object.keys(stand.text).length < 5) await textBauen();
+    return training({ station: st, n: st === 'texte' ? 5 : st === 'ecrit' ? 6 : 8 });
+  }
   function warteschlange(station, n) {
-    const kandidat = (k) => k.st !== 'ecrit' || (k.id !== 'w:bau' && Object.keys(stand.text).length >= 5);
+    const kandidat = (k) => k.id !== 'w:bau' && (k.st !== 'ecrit' || Object.keys(stand.text).length >= 5);
     const sortiert = (ks) => mischen(ks).sort((a, b) => box(a.id) - box(b.id));
     if (station) {
-      const ks = sortiert(KARTEN.filter((k) => k.st === station && kandidat(k) && k.id !== 'w:bau'));
+      const ks = sortiert(KARTEN.filter((k) => k.st === station && kandidat(k)));
       const out = []; while (out.length < n && ks.length) out.push(...ks.slice(0, n - out.length));
-      return out.map((k) => k.id);
+      return mischen(out).map((k) => k.id);
     }
-    const reihe = D.STATIONEN.filter((s) => s.id !== 'ecrit');
-    // neue Station, sobald die vorige einen Stern hat (der ganze Test zählt) – danach immer die schwächste
-    const fokus = (reihe.find((s) => anteil(s.id) < 0.3) || reihe.slice().sort((a, b) => anteil(a.id) - anteil(b.id))[0]).id;
-    const erlaubt = (k) => kandidat(k) && k.id !== 'w:bau' && (k.st === fokus || stand.erklaert[k.st]);
-    const offen = KARTEN.filter((k) => erlaubt(k) && box(k.id) < 3);
-    const f = sortiert(offen.filter((k) => k.st === fokus)).slice(0, 6);
-    const andere = sortiert(offen.filter((k) => k.st !== fokus)).slice(0, 4);
-    const sicher = mischen(KARTEN.filter((k) => erlaubt(k) && box(k.id) === 3)).slice(0, 2);
-    const ids = [...f, ...andere, ...sicher].map((k) => k.id);
-    const fuell = KARTEN.filter((k) => k.st === fokus && erlaubt(k));
-    while (ids.length < n) ids.push(sortiert(fuell)[ids.length % fuell.length].id);
-    return mischen(ids).slice(0, n);
+    // Wiederholen: aus allen Etappen, die schon geübt wurden – Schwaches zuerst, dann „fast sichere“ von früheren Tagen
+    const geuebt = REIHE.filter((st) => W(st).u > 0 || W(st).tn > 0);
+    const ks = KARTEN.filter((k) => geuebt.includes(k.st) && kandidat(k) && stand.k[k.id]);
+    return mischen([...sortiert(ks.filter((k) => box(k.id) < 3)), ...mischen(ks.filter((k) => box(k.id) === 3))].slice(0, n)).map((k) => k.id);
   }
-  async function training({ station = null, n = 12 } = {}) {
+  async function training({ station = null, n = 8, wdh = false } = {}) {
     const t0 = Date.now(), vorher = prognose(), sterneVor = Object.fromEntries(D.STATIONEN.map((s) => [s.id, sterne(s.id)]));
     if (stand.prog0 == null) stand.prog0 = vorher;
-    const liste = warteschlange(station, n), nochmal = {}, fehlerHeute = [];
+    const liste = warteschlange(station, n), nochmal = {}, fehlerHeute = [], s = station && STATION[station];
+    if (!liste.length) { R.meldung('Hier gibt es noch nichts zu wiederholen. Fang mit Etappe 1 an.'); return null; }
+    const name = s ? s.sy + ' ' + esc(s.t) + ' · ② Üben' : '🔁 Wiederholen';
     let richtig = 0, combo = 0, maxCombo = 0, gezaehlt = 0;
     for (let i = 0; i < liste.length; i++) {
-      const id = liste[i], st = KARTE[id].st;
-      if (!stand.erklaert[st]) await erklaeren(st);
+      const id = liste[i];
       const A = aufgabeFuer(id); if (!A) continue;
-      const kopf = '<div class="pf-runde"><span class="kr-kicker">' + (station ? esc(STATION[station].t) : 'Training von heute') + ' · ' + (i + 1) + ' / ' + liste.length + '</span>' +
+      const kopf = '<div class="pf-runde"><span class="kr-kicker">' + name + ' · ' + (i + 1) + ' / ' + liste.length + '</span>' +
         '<span class="pf-punkte">' + liste.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</span>' + (combo >= 2 ? '<span class="pf-combo">🔥 ' + combo + 'er-Combo</span>' : '') + '</div>';
       const r = await stelle(A, { kopf });
       const ok = r.erg !== 'falsch';
       lernen(id, r.erg === 'hilfe' ? 'hilfe' : ok, r.antwort, r.muster);
       gezaehlt++;
       if (ok) { richtig++; combo++; maxCombo = Math.max(maxCombo, combo); if (combo === 5 || combo === 10) R.meldung('🔥 <b>' + combo + ' richtig hintereinander!</b>'); }
-      else { combo = 0; fehlerHeute.push([KARTE[id].t, r.muster]); nochmal[id] = (nochmal[id] || 0) + 1; if (nochmal[id] <= 2 && liste.length < n + 6) liste.splice(Math.min(liste.length, i + 3), 0, id); }
+      else { combo = 0; fehlerHeute.push({ t: KARTE[id].t, a: r.antwort, r: r.muster, w: A.warum }); nochmal[id] = (nochmal[id] || 0) + 1; if (nochmal[id] <= 2 && liste.length < n + 6) liste.splice(Math.min(liste.length, i + 3), 0, id); }
     }
     const min = Math.max(1, Math.round((Date.now() - t0) / 60000)); stand.min += min;
-    const nachher = prognose(), neuSterne = D.STATIONEN.filter((s) => sterne(s.id) > sterneVor[s.id]);
-    const j = Math.min(6, Math.floor(richtig / 2)) + neuSterne.reduce((a, s) => a + 2 * (sterne(s.id) - sterneVor[s.id]), 0);
+    if (station) { const w = W(station); w.u = (w.u || 0) + 1; w.letzt = 'u'; }
+    if (wdh) stand.wdhTag = tagHeute();
+    const nachher = prognose(), neuSterne = D.STATIONEN.filter((x) => sterne(x.id) > sterneVor[x.id]);
+    const j = Math.min(6, Math.floor(richtig / 2)) + neuSterne.reduce((a, x) => a + 2 * (sterne(x.id) - sterneVor[x.id]), 0);
     if (j) jetons(j, 'Französisch-Training');
-    eintrag();
+    sichern(); eintrag();
     R.ton(nachher > vorher ? 'melodie2' : 'pling');
-    const el = R.seite('<div class="kr-mitte pf-ende"><span class="kr-kicker">Runde geschafft</span><div class="pf-gross">' + richtig + ' / ' + gezaehlt + '</div><p class="kr-lead">richtig' + (maxCombo >= 3 ? ' · beste Combo: 🔥 ' + maxCombo : '') + '</p>' +
-      '<div class="pf-hp gross"><i style="width:' + Math.round(Math.max(0, 60 - nachher) / 60 * 100) + '%"></i><span>👾 Le Test: ' + Math.max(0, 60 - nachher) + ' PV' + (nachher > vorher ? ' · −' + (nachher - vorher) + ' 💥' : '') + '</span></div>' +
-      '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + nachher + ' / 60</b>' + (nachher > vorher ? ' <span class="pf-plus">▲ +' + (nachher - vorher) + '</span>' : '') + '</p>' +
-      (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((s) => s.sy + ' ' + esc(s.t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">🪙 +' + j + ' Jetons für den Shop</p>' : '') +
-      (fehlerHeute.length ? '<div class="pf-fehler"><h3>Das kommt beim nächsten Mal wieder:</h3><ul>' + fehlerHeute.slice(0, 6).map(([t, m]) => '<li><span>' + esc(t) + '</span><b>' + esc(m) + '</b></li>').join('') + '</ul></div>' : '<p class="pf-neu">Keine Fehler. Stark!</p>') +
-      '<p class="kr-leise" style="margin-top:12px">' + (nachher >= stand.ziel ? '🎯 Dein Ziel ist erreicht. Zeit für den Probe-Test!' : 'Morgen wieder 10 Minuten – so bleibt es im Kopf. Sterne ⭐⭐⭐ gibt es erst, wenn du es auch am nächsten Tag noch kannst.') + '</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Zur Karte ➜</button></div></div>', { schmal: true, aufgabe: 'Schau, was du geschafft hast. Dann „Zur Karte“.' });
-    await R.warte(el, '[data-w]');
+    return schrittEnde({ kicker: (s ? s.sy + ' ' + s.t + ' · ② Üben' : '🔁 Wiederholen'), titel: 'Runde geschafft',
+      inhalt: '<div class="pf-gross">' + richtig + ' / ' + gezaehlt + '</div><p class="kr-lead">richtig' + (maxCombo >= 3 ? ' · beste Combo: 🔥 ' + maxCombo : '') + '</p>' +
+        '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + nachher + ' / 60</b>' + (nachher > vorher ? ' <span class="pf-plus">▲ +' + (nachher - vorher) + '</span>' : '') + '</p>' +
+        (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((x) => x.sy + ' ' + esc(x.t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">🪙 +' + j + ' Jetons für den Shop</p>' : '') +
+        (fehlerHeute.length ? fehlerHtml(fehlerHeute, 'Das übst du nochmal – es kommt wieder:') : '<p class="pf-neu">Keine Fehler. Stark!</p>') });
   }
 
-  // ---------- Station: Erklärung, üben, Spezialteile ----------
-  async function station(st) {
-    if (st === 'ecrit') return meinText();
-    const s = STATION[st], n = sterne(st);
-    const karten = KARTEN.filter((k) => k.st === st);
-    const el = R.seite('<span class="kr-kicker">' + esc(s.ex) + ' · ' + s.punkte + ' Punkte im Test</span><h2 class="kr-h2">' + s.sy + ' ' + esc(s.t) + ' <span class="pf-sterne gross">' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</span></h2>' +
-      '<div class="pf-karten">' + karten.map((k) => '<span class="b' + box(k.id) + '" title="' + esc(k.t) + '">' + esc(k.t) + '</span>').join('') + '</div><p class="kr-leise">Grau = neu · gelb = einmal richtig · hellgrün = geübt · grün = sicher (an zwei Tagen richtig).</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ueben">▶ 8 Aufgaben üben</button><button type="button" class="kr-btn" data-w="erkl">📖 Erklärung</button>' +
-      (st === 'jours' ? '<button type="button" class="kr-btn" data-w="sprint">⏱ Tage-Sprint</button>' : st === 'heure' ? '<button type="button" class="kr-btn" data-w="uhr">🕹 Uhr stellen</button>' : st === 'etre' || st === 'aller' ? '<button type="button" class="kr-btn" data-w="blitz">⚡ Verb-Blitz</button>' : '') +
-      '<button type="button" class="kr-btn" data-w="zurueck">← Karte</button></div>', { schmal: true, aufgabe: 'Üb 8 Aufgaben – oder lies zuerst die Erklärung.' });
-    const { w } = await R.warte(el, '[data-w]');
-    if (w === 'ueben') { if (!stand.erklaert[st]) await erklaeren(st); await training({ station: st, n: 8 }); }
-    else if (w === 'erkl') await erklaeren(st, { knopf: 'Zurück ➜' });
-    else if (w === 'sprint') await sprint(); else if (w === 'uhr') await uhrStellen(); else if (w === 'blitz') await blitz();
+  // ---------- ③ Wie im Test: genau der Teil des Tests, mit Punkten, ohne Hilfe – danach Fehler mit Erklärung ----------
+  async function etappenTest(st) {
+    const s = STATION[st], i = REIHE.indexOf(st), schw = schwelle(st);
+    const el = R.seite('<span class="kr-kicker">' + s.sy + ' ' + esc(s.t) + ' · ③ Wie im Test</span><h2 class="kr-h2">📝 ' + s.ex + ' – genau wie im Test</h2>' +
+      '<ul class="pf-regelliste"><li>Die gleichen Aufgaben wie im Test – mit neuen Sätzen.</li><li>Keine Tipps und keine Lösungen zwischendurch.</li><li>Am Ende siehst du deine Punkte und was falsch war – mit Erklärung.</li><li>Ab <b>' + fmt(schw) + ' von ' + s.punkte + ' Punkten</b> ist die Etappe geschafft.</li></ul>' +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">Los ➜</button><button type="button" class="kr-btn" data-w="ueben">Lieber noch üben</button></div>', { schmal: true, aufgabe: 'Tipp „Los“, wenn du bereit bist.' });
+    const { w: x } = await R.warte(el, '[data-w]');
+    if (x !== 'los') return 'ueben:' + st;
+    const P = probeBauen(), F = [], [name, max, f] = teileFuer(P, F)[i];
+    const kopf = '<div class="pf-runde"><span class="kr-kicker">' + s.sy + ' ' + esc(s.t) + ' · ③ Wie im Test · ' + max + ' Punkte</span></div>';
+    const pkt = Math.round((await f(kopf)) * 2) / 2;
+    const w = W(st), vorher = geschafft(st);
+    w.tn = (w.tn || 0) + 1; w.letzt = 't'; w.bp = Math.max(w.bp || 0, pkt); w.lp = pkt; sichern();
+    const jetzt = pkt >= schw;
+    if (geschafft(st) && !vorher) jetons(3, 'Etappe geschafft');
+    eintrag(); R.ton(jetzt ? 'melodie2' : 'pling');
+    return schrittEnde({ kicker: name, titel: jetzt ? '🎉 Etappe ' + (i + 1) + ' geschafft!' : 'Fast – noch nicht ganz',
+      inhalt: '<div class="pf-gross">' + fmt(pkt) + ' / ' + max + '</div><p class="kr-lead">' + (jetzt ? 'Das würde im Test so klappen.' : 'Ab ' + fmt(schw) + ' Punkten ist die Etappe geschafft. ' + (w.tn >= 2 ? 'Du kannst trotzdem weitergehen – deine Fehler kommen beim Wiederholen wieder.' : 'Üb jetzt deine Fehler – dann versuch es nochmal.')) + '</p>' +
+        (st === 'ecrit' ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : fehlerHtml(F)) + merkenHtml(st) });
   }
 
   // ---------- Minispiel: Tage-Sprint ----------
@@ -597,7 +881,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     sichern(); R.ton(rekord ? 'melodie2' : 'pling');
     const el2 = R.seite('<div class="kr-mitte"><span class="kr-kicker">Tage-Sprint</span><div class="pf-gross">' + s + ' s</div><p class="kr-lead">' + (rekord ? '🏆 Neuer Rekord!' : 'Rekord: ' + (stand.rek.sprint / 1000).toFixed(1).replace('.', ',') + ' s') + (fehler ? ' · ' + fehler + ' Fehler (+' + fehler + ' s)' : ' · ohne Fehler') + '</p>' +
       '<p class="pf-neu">' + (besiegt.length === GEISTER.length ? '👑 Du bist schneller als alle!' : besiegt.length ? 'Schneller als ' + besiegt.join(', ') + '. Nächster: ' + GEISTER[besiegt.length][0] + ' (' + String(GEISTER[besiegt.length][1]).replace('.', ',') + ' s)' : 'Nächstes Ziel: ' + GEISTER[0][0] + ' (' + String(GEISTER[0][1]).replace('.', ',') + ' s)') + '</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zur Karte</button></div></div>', { schmal: true, aufgabe: 'Nochmal versuchen – oder zurück zur Karte.' });
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zurück</button></div></div>', { schmal: true, aufgabe: 'Nochmal versuchen – oder zurück.' });
     const { w } = await R.warte(el2, '[data-w]');
     if (w === 'nochmal') return sprint();
   }
@@ -634,7 +918,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     }
     const rekord = punkte > (stand.rek.uhr || 0); if (rekord) stand.rek.uhr = punkte; sichern();
     if (punkte >= 4) jetons(1, 'Uhr stellen');
-    const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">Uhr stellen</span><div class="pf-gross">' + punkte + ' / ' + zeiten.length + '</div><p class="kr-lead">' + (punkte === zeiten.length ? '⏰ Perfekt – du kannst die Uhr!' : rekord ? '🏆 Neuer Rekord!' : 'Weiter so!') + '</p><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zur Karte</button></div></div>', { schmal: true, aufgabe: 'Nochmal – oder zurück zur Karte.' });
+    const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">Uhr stellen</span><div class="pf-gross">' + punkte + ' / ' + zeiten.length + '</div><p class="kr-lead">' + (punkte === zeiten.length ? '⏰ Perfekt – du kannst die Uhr!' : rekord ? '🏆 Neuer Rekord!' : 'Weiter so!') + '</p><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zurück</button></div></div>', { schmal: true, aufgabe: 'Nochmal – oder zurück.' });
     const { w } = await R.warte(el, '[data-w]');
     if (w === 'nochmal') return uhrStellen();
   }
@@ -677,22 +961,21 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     if (richtig >= 15) jetons(Math.min(3, Math.floor(richtig / 15)), 'Verb-Blitz');
     R.ton(rekord ? 'melodie2' : 'pling');
     const el2 = R.seite('<div class="kr-mitte"><span class="kr-kicker">Verb-Blitz</span><div class="pf-gross">' + punkte + '</div><p class="kr-lead">' + (rekord ? '🏆 Neuer Highscore!' : 'Highscore: ' + stand.rek.blitz) + ' · ' + richtig + ' richtig, ' + falsch + ' falsch · beste Combo ' + beste + '</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zur Karte</button></div></div>', { schmal: true, aufgabe: 'Nochmal – oder zurück zur Karte.' });
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="nochmal">↺ Nochmal</button><button type="button" class="kr-btn" data-w="ok">Zurück</button></div></div>', { schmal: true, aufgabe: 'Nochmal – oder zurück.' });
     const { w } = await R.warte(el2, '[data-w]');
     if (w === 'nochmal') return blitz();
   }
 
   // ---------- Mein Text (Ex. 6): bauen, Lücken, blind ----------
   async function meinText() {
-    if (!stand.erklaert.ecrit) await erklaeren('ecrit');
-    const fertigN = Object.keys(stand.text).length;
-    const el = R.seite('<span class="kr-kicker">Ex. 6 · Production écrite · 10 Punkte im Test</span><h2 class="kr-h2">✍️ Mon texte</h2>' +
-      (fertigN ? '<div class="pf-meintext">' + D.TEXT_BAU.filter((f) => stand.text[f.id]).map((f) => '<p>' + esc(textSatz(f)) + '</p>').join('') + '</div>' + hoer(D.TEXT_BAU.filter((f) => stand.text[f.id]).map(textSatz).join(' ')) + checkliste() : '<p class="kr-lead">Noch kein Text. Bau ihn jetzt – Satz für Satz. Dauert 5 Minuten.</p>') +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="bau">' + (fertigN ? '✏️ Text ändern' : '🧱 Text bauen') + '</button>' + (fertigN >= 5 ? '<button type="button" class="kr-btn" data-w="ueben">▶ Text lernen (Lücken + blind)</button>' : '') + '<button type="button" class="kr-btn" data-w="erkl">📖 Erklärung</button><button type="button" class="kr-btn" data-w="zurueck">← Karte</button></div>', { schmal: true, aufgabe: fertigN ? 'Lern deinen Text – oder ändere ihn.' : 'Tipp „Text bauen“.' });
+    const saetze = D.TEXT_BAU.filter((f) => stand.text[f.id]).map(textSatz);
+    const el = R.seite('<span class="kr-kicker">✍️ Mon texte · Ex. 6</span><h2 class="kr-h2">Mein Text</h2>' +
+      (saetze.length ? '<div class="pf-meintext">' + saetze.map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>' + hoer(saetze.join(' ')) + checkliste() : '<p class="kr-lead">Noch kein Text. Bau ihn jetzt – Satz für Satz. Dauert 5 Minuten.</p>') +
+      '<p class="kr-leise" style="margin-top:10px">Schreib ihn auch einmal mit der Hand ins Heft – im Test schreibst du auch mit der Hand.</p>' +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="bau">' + (saetze.length ? '✏️ Text ändern' : '🧱 Text bauen') + '</button><button type="button" class="kr-btn" data-w="zurueck">Zurück</button></div>', { schmal: true, aufgabe: 'Lies deinen Text. Tipp 🔊 zum Anhören.' });
     const { w } = await R.warte(el, '[data-w]');
     if (w === 'bau') { await textBauen(); return meinText(); }
-    if (w === 'ueben') { await training({ station: 'ecrit', n: 8 }); return meinText(); }
-    if (w === 'erkl') { await erklaeren('ecrit', { knopf: 'Zurück ➜' }); return meinText(); }
+    return 'et:ecrit';
   }
   function checkliste() {
     const saetze = D.TEXT_BAU.filter((f) => stand.text[f.id]), formen = new Set(saetze.map((f) => f.form).filter(Boolean));
@@ -734,58 +1017,57 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     const saetze = (v, n) => mischen(D.PERSONEN).slice(0, n).map((pp) => zufall(D.SAETZE.filter((x) => x.v === v && x.p === pp)));
     return { plan: D.PLAENE.indexOf(p), text: D.TEXTE.indexOf(T), tage3, zeiten, etre: saetze('etre', 5), avoir: saetze('avoir', 5), aller: saetze('aller', 6), teil: 0, p: [], fehler: [] };
   }
-  async function probe() {
-    if (!stand.probe) {
-      const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Bosskampf</span><h2>Test blanc – der Probe-Test</h2><p>Genau wie der echte Test: 6 Teile, 60 Punkte. Neue Aufgaben.</p></div></div>' +
-        '<ul class="pf-regelliste"><li>Keine Tipps, keine Lösungen zwischendurch – wie im Test.</li><li>Nach jedem Teil siehst du deine Punkte und deine Fehler.</li><li>Du kannst nach jedem Teil Pause machen und später weiter.</li><li>Ab <b>45 Punkten</b> ist der Boss besiegt: 👑 Krone „Bien joué“.</li></ul>' +
-        '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">⚔️ Bosskampf starten</button><button type="button" class="kr-btn" data-w="zurueck">← Lieber noch üben</button></div></div>', { schmal: true, aufgabe: 'Starte den Probe-Test – oder üb noch.' });
-      const { w } = await R.warte(el, '[data-w]'); if (w !== 'los') return;
-      stand.probe = probeBauen(); stand.probe.t0 = Date.now(); sichern();
-    }
-    const P = stand.probe, plan = D.PLAENE[P.plan], T = D.TEXTE[P.text];
-    const TEILE = [
+  // Die Teile des Tests – dieselben für „③ Wie im Test“ (ein Teil) und den Test blanc (alle). F sammelt die Fehler mit Erklärung.
+  function teileFuer(P, F) {
+    const plan = D.PLAENE[P.plan], T = D.TEXTE[P.text];
+    const punkt = (x, max, id, richtig, A) => {   // fast richtig = halbe Punkte
+      const ok = x.erg === 'ok' || x.erg === 'hilfe';
+      if (id) lernen(id, x.erg !== 'falsch', x.antwort, richtig);
+      if (!ok) F.push({ t: id && KARTE[id] ? KARTE[id].t : '', a: x.antwort, r: richtig + (x.erg === 'fast' ? ' (halber Punkt)' : ''), w: A && A.warum });
+      return ok ? max : x.erg === 'fast' ? max / 2 : 0;
+    };
+    return [
       ['Ex. 1 · Les jours', 10, async (kopf) => {
         let pkt = 0;
         for (const i of P.tage3) {
           for (const [art, r] of [['avant', D.JOURS[(i + 6) % 7]], ['après', D.JOURS[(i + 1) % 7]]]) {
-            const x = await stelle({ st: 'jours', consigne: ['Écris le jour qui vient avant et le jour qui vient après.', 'Schreib den Tag davor und danach.'], typ: 'tippen', frage: 'Quel jour vient <b>' + art + '</b> ' + D.JOURS[i] + ' ?', loesungen: [r], klein: true }, { kopf, pruefung: true });
-            pkt += punkt(x, 1, art === 'avant' ? 'j:avant' : 'j:apres', r);
+            const A = { st: 'jours', consigne: IM_TEST.jours[0], typ: 'tippen', frage: 'Quel jour vient <b>' + art + '</b> ' + D.JOURS[i] + ' ?', loesungen: [r], klein: true, warum: '<b>' + art + '</b> = ' + (art === 'avant' ? 'davor' : 'danach') + '. ' + D.JOURS.join(' · ') };
+            pkt += punkt(await stelle(A, { kopf, pruefung: true }), 1, art === 'avant' ? 'j:avant' : 'j:apres', r, A);
           }
         }
-        const b = [['demain', 'j:demain'], ['hier', 'j:hier'], ['premier', 'j:premier'], ['entre', 'j:entre']];
-        for (const [, id] of b) { const A = aufgabeFuer(id); const x = await stelle({ ...A, typ: 'tippen', consigne: ['Complète les phrases avec le bon jour.', 'Ergänze mit dem richtigen Tag.'], loesungen: [A.richtig || A.loesungen[0]], klein: true }, { kopf, pruefung: true }); pkt += punkt(x, 1, id, A.richtig || A.loesungen[0]); }
+        for (const id of ['j:demain', 'j:hier', 'j:premier', 'j:entre']) { const B = aufgabeFuer(id), A = { ...B, typ: 'tippen', consigne: IM_TEST.jours[1], loesungen: [B.richtig || B.loesungen[0]], klein: true }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 1, id, A.loesungen[0], A); }
         return pkt;
       }],
       ['Ex. 2 A · L’heure', 4, async (kopf) => {
         let pkt = 0;
-        for (const [h, m] of P.zeiten) { const ls = [...new Set(D.heureTexte(h, m))]; const x = await stelle({ st: 'heure', consigne: CONSIGNE.heure, typ: 'tippen', frage: 'Quelle heure est-il ?', bild: uhrSvg(h, m), vor: 'Il est', loesungen: ls, muster: ls[0] }, { kopf, pruefung: true }); pkt += punkt(x, 0.5, D.heureRegel(h, m), ls[0]); }
+        for (const [h, m] of P.zeiten) { const ls = [...new Set(D.heureTexte(h, m))]; const A = { st: 'heure', consigne: CONSIGNE.heure, typ: 'tippen', frage: 'Quelle heure est-il ?', bild: uhrSvg(h, m), vor: 'Il est', loesungen: ls, muster: ls[0], warum: uhrWarum(h, m, ls[0]) }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 0.5, D.heureRegel(h, m), ls[0], A); }
         return pkt;
       }],
       ['Ex. 2 B · L’emploi du temps', 6, async (kopf) => {
         let pkt = 0; const ids = ['e:matiere', 'e:heure', 'e:jour', 'e:combien', 'e:combien', 'e:yatil', 'e:premiere', 'e:quels', 'e:matiere', 'e:commence', 'e:nombre', 'e:jourheure'];
-        for (const id of ids) { const A = planAufgabe(id, 3, { karte: id, st: 'emploi', consigne: CONSIGNE.emploi }, plan); const x = await stelle(A, { kopf, pruefung: true }); pkt += punkt(x, 0.5, id, Array.isArray(A.richtig) ? A.richtig.join(', ') : A.richtig); }
+        for (const id of ids) { const A = planAufgabe(id, 3, { karte: id, st: 'emploi', consigne: CONSIGNE.emploi }, plan); pkt += punkt(await stelle(A, { kopf, pruefung: true }), 0.5, id, Array.isArray(A.richtig) ? A.richtig.join(', ') : A.richtig, A); }
         return pkt;
       }],
       ['Ex. 3 · Être et avoir', 10, async (kopf) => {
         let pkt = 0;
-        for (const s of [...P.etre, ...P.avoir]) { const r = D.VERBEN[s.v].formen[s.p]; const x = await stelle({ st: 'etre', consigne: ['Complète avec le verbe ' + (s.v === 'etre' ? 'ÊTRE' : 'AVOIR') + '.', 'Ergänze mit ' + D.VERBEN[s.v].name + '.'], typ: 'tippen', frage: esc(s.vor) + (s.vor.endsWith('’') ? '' : ' ') + '<span class="pf-luecke">___</span> ' + esc(s.nach), loesungen: [r] }, { kopf, pruefung: true }); pkt += punkt(x, 1, 'v:' + s.v + ':' + s.p, r); }
+        for (const s of [...P.etre, ...P.avoir]) { const r = D.VERBEN[s.v].formen[s.p]; const A = { st: 'etre', consigne: ['Complète avec le verbe ' + (s.v === 'etre' ? 'ÊTRE' : 'AVOIR') + '.', 'Setz die richtige Form von ' + D.VERBEN[s.v].name + ' ein.'], typ: 'tippen', frage: esc(s.vor) + (s.vor.endsWith('’') ? '' : ' ') + '<span class="pf-luecke">___</span> ' + esc(s.nach), loesungen: [r], warum: '<b>' + D.VERBEN[s.v].zeigen[s.p] + '</b>' + (s.nomen ? ' – ' + esc(s.nomen) : '') + '.' }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 1, 'v:' + s.v + ':' + s.p, r, A); }
         return pkt;
       }],
       ['Ex. 4 · Le verbe aller', 10, async (kopf) => {
         let pkt = 0;
-        for (const s of P.aller) { const r = D.VERBEN.aller.formen[s.p]; const x = await stelle({ st: 'aller', consigne: ['Complète avec le verbe ALLER au présent.', 'Ergänze mit aller.'], typ: 'tippen', frage: esc(s.vor) + ' <span class="pf-luecke">___</span> ' + esc(s.nach), loesungen: [r] }, { kopf, pruefung: true }); pkt += punkt(x, 1, 'v:aller:' + s.p, r); }
-        for (const q of [D.ALLER_FRAGEN[0], D.ALLER_FRAGEN[1]]) { const x = await stelle({ st: 'aller', consigne: ['Réponds avec une phrase complète et le verbe ALLER.', 'Antworte im ganzen Satz mit aller.'], typ: 'tippen', frage: '<b>' + esc(q.f) + '</b>', satz: q.id, loesungen: [q.muster], muster: q.muster, breit: true }, { kopf, pruefung: true }); pkt += punkt(x, 2, q.id === 'comment' ? 'a:comment' : 'a:ou', q.muster); }
+        for (const s of P.aller) { const r = D.VERBEN.aller.formen[s.p]; const A = { st: 'aller', consigne: IM_TEST.aller[0], typ: 'tippen', frage: esc(s.vor) + ' <span class="pf-luecke">___</span> ' + esc(s.nach), loesungen: [r], warum: '<b>' + D.VERBEN.aller.zeigen[s.p] + '</b>' + (s.nomen ? ' – ' + esc(s.nomen) : '') + '.' }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 1, 'v:aller:' + s.p, r, A); }
+        for (const q of [D.ALLER_FRAGEN[0], D.ALLER_FRAGEN[1]]) { const A = { st: 'aller', consigne: IM_TEST.aller[1], typ: 'tippen', frage: '<b>' + esc(q.f) + '</b>', satz: q.id, loesungen: [q.muster], muster: q.muster, breit: true, warum: 'Ganzer Satz mit <b>je vais</b>.' }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 2, q.id === 'comment' ? 'a:comment' : 'a:ou', q.muster, A); }
         return pkt;
       }],
       ['Ex. 5 · Texte inconnu', 10, async (kopf) => {
         let pkt = 0;
-        for (let i = 0; i < 5; i++) { const q = T.fragen[i]; const x = await stelle({ st: 'texte', consigne: CONSIGNE.texte, typ: 'lesen', T, q, frage: '<b>' + esc(q.f) + '</b>', loesungen: q.teile.map((t) => t.join(' ')), muster: q.teile[0].join(' ') }, { kopf, pruefung: true }); pkt += punkt(x, 2, 'l:' + i, q.teile[0].join(' ')); }
+        for (let i = 0; i < 5; i++) { const q = T.fragen[i]; const A = { st: 'texte', consigne: CONSIGNE.texte, typ: 'lesen', T, q, frage: '<b>' + esc(q.f) + '</b>', loesungen: q.teile.map((t) => t.join(' ')), muster: q.teile[0].join(' '), warum: 'Ganzer Satz mit <b>' + T.er + '</b> statt je.' }; pkt += punkt(await stelle(A, { kopf, pruefung: true }), 2, 'l:' + i, q.teile[0].join(' '), A); }
         return pkt;
       }],
       ['Ex. 6 · Production écrite', 10, async (kopf) => {
-        const el = R.seite(kopf + '<p class="pf-consigne">Écris un texte de 8 à 10 phrases. Présente-toi (nom, âge, classe), puis raconte ta semaine. <small>Utilise au moins une fois : je suis · j’ai · je vais · une heure.</small></p>' +
+        const el = R.seite(kopf + '<p class="pf-consigne"><span class="pf-c-k">Consigne</span><span class="pf-c-fr">Écris un texte de 8 à 10 phrases. Présente-toi (nom, âge, classe), puis raconte ta semaine. Utilise au moins une fois : je suis · j’ai · je vais · une heure.</span></p>' +
           '<textarea class="kr-feld pf-produktion" rows="10" maxlength="1400" placeholder="Je m’appelle …" spellcheck="false" autocapitalize="sentences"></textarea><p class="kr-leise pf-zaehler">0 Sätze</p>' +
-          '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="fertig">Abgeben ✓</button></div>', { schmal: true, aufgabe: 'Schreib deinen Text (8 bis 10 Sätze). Dann „Abgeben“.' });
+          '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="fertig">Abgeben ✓</button></div>', { schmal: true, aufgabe: 'Schreib 8 bis 10 Sätze über dich und deine Woche – mit je suis, j’ai, je vais und einer Uhrzeit. Dann „Abgeben“.' });
         const ta = el.querySelector('textarea'); ta.addEventListener('keydown', (e) => e.stopPropagation());
         const zaehlen = () => (ta.value.match(/[^.!?]+[.!?]/g) || []).filter((s) => s.trim().split(/\s+/).length >= 2).length;
         ta.addEventListener('input', () => { el.querySelector('.pf-zaehler').textContent = zaehlen() + ' Sätze'; });
@@ -794,50 +1076,56 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
         const t = ta.value, s = zaehlen(), l = lose(t);
         let pkt = s >= 8 ? 3 : s >= 5 ? 2 : s >= 2 ? 1 : 0;
         const formen = [[/\bje suis\b/, 'je suis'], [/\bj'ai\b/, 'j’ai'], [/\bje vais\b/, 'je vais'], [/\bheures?\b|\bmidi\b/, 'une heure']];
-        formen.forEach(([re]) => { if (re.test(l)) pkt++; });
+        formen.forEach(([re, f]) => { if (re.test(l)) pkt++; else F.push({ t: 'Pflicht im Text', r: f + ' fehlt noch' }); });
         if (/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/.test(l)) pkt++;
         if (t.split(/\s+/).filter(Boolean).length >= 60) pkt++;
         const satzAnfang = (t.match(/(^|[.!?]\s+)([a-zàâçéèêîôû])/g) || []).length; if (s >= 2 && satzAnfang === 0) pkt++;
-        P.text = t.slice(0, 1400); if (s >= 6) lernen('w:blind', true);
+        if (s < 8) F.push({ t: 'Länge', r: s + ' Sätze – im Test 8 bis 10' });
+        P.eigenText = t.slice(0, 1400); if (s >= 6) lernen('w:blind', true);
         return Math.min(10, pkt);
       }],
     ];
-    while (P.teil < TEILE.length) {
-      const [name, max, f] = TEILE[P.teil];
-      const kopf = '<div class="pf-runde"><span class="kr-kicker">⚔️ Bosskampf · ' + esc(name) + ' · ' + max + ' Punkte</span><span class="pf-hp mini"><i style="width:' + Math.round(Math.max(0, 60 - P.p.reduce((a, x) => a + x, 0)) / 60 * 100) + '%"></i></span></div>';
-      P.fehlerTeil = [];
+  }
+  async function probe() {
+    if (!stand.probe) {
+      const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Bosskampf</span><h2>Test blanc – der ganze Probe-Test</h2><p>Genau wie der echte Test: alle Teile, 60 Punkte, neue Aufgaben.</p></div></div>' +
+        '<ul class="pf-regelliste"><li>Keine Tipps, keine Lösungen zwischendurch – wie im Test.</li><li>Nach jedem Teil siehst du deine Punkte und deine Fehler – mit Erklärung.</li><li>Du kannst nach jedem Teil Pause machen und später weiter.</li><li>Ab <b>45 Punkten</b> ist der Boss besiegt: 👑 Krone „Bien joué“.</li></ul>' +
+        '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">⚔️ Bosskampf starten</button><button type="button" class="kr-btn" data-w="zurueck">← Lieber noch üben</button></div></div>', { schmal: true, aufgabe: 'Starte den Probe-Test – oder üb noch.' });
+      const { w } = await R.warte(el, '[data-w]'); if (w !== 'los') return null;
+      stand.probe = probeBauen(); stand.probe.t0 = Date.now(); sichern();
+    }
+    const P = stand.probe, NAMEN = teileFuer(P, []).map(([n, m]) => [n, m]);
+    while (P.teil < NAMEN.length) {
+      const F = (P.fehlerTeil = []), [name, max, f] = teileFuer(P, F)[P.teil];
+      const kopf = '<div class="pf-runde"><span class="kr-kicker">⚔️ Test blanc · ' + esc(name) + ' · ' + max + ' Punkte</span><span class="pf-hp mini"><i style="width:' + Math.round(Math.max(0, 60 - P.p.reduce((a, x) => a + x, 0)) / 60 * 100) + '%"></i></span></div>';
       const pkt = Math.round((await f(kopf)) * 2) / 2;
       P.p[P.teil] = pkt; P.teil++; sichern();
       const sum = P.p.reduce((a, x) => a + x, 0);
       R.ton(pkt >= max * 0.75 ? 'melodie2' : 'pling');
-      const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">' + esc(name) + '</span><div class="pf-gross">' + String(pkt).replace('.', ',') + ' / ' + max + '</div><p class="kr-lead">' + (pkt >= max * 0.9 ? '💥 Volltreffer!' : pkt >= max * 0.6 ? '💥 Treffer!' : 'Der Boss hält noch. Weiter!') + '</p>' +
-        '<div class="pf-hp gross"><i style="width:' + Math.round(Math.max(0, 60 - sum) / 60 * 100) + '%"></i><span>👾 ' + Math.max(0, 60 - sum) + ' PV übrig · du hast ' + String(sum).replace('.', ',') + ' Punkte</span></div>' +
-        (P.fehlerTeil.length ? '<div class="pf-fehler"><h3>Richtig wäre:</h3><ul>' + P.fehlerTeil.slice(0, 12).map(([a, r]) => '<li><span>' + esc(a || '(leer)') + '</span><b>' + esc(r) + '</b></li>').join('') + '</ul></div>' : (name.includes('Ex. 6') ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : '')) +
-        '<div class="kr-knoepfe">' + (P.teil < TEILE.length ? '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter: ' + esc(TEILE[P.teil][0]) + ' ➜</button><button type="button" class="kr-btn" data-w="pause">⏸ Pause – später weiter</button>' : '<button type="button" class="kr-btn haupt" data-w="weiter">Ergebnis ➜</button>') + '</div></div>', { schmal: true, aufgabe: 'Schau deine Punkte an. Dann weiter – oder Pause.' });
+      const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">' + esc(name) + '</span><div class="pf-gross">' + fmt(pkt) + ' / ' + max + '</div><p class="kr-lead">' + (pkt >= max * 0.9 ? '💥 Volltreffer!' : pkt >= max * 0.6 ? '💥 Treffer!' : 'Der Boss hält noch. Weiter!') + '</p>' +
+        '<div class="pf-hp gross"><i style="width:' + Math.round(Math.max(0, 60 - sum) / 60 * 100) + '%"></i><span>👾 ' + Math.max(0, 60 - sum) + ' PV übrig · du hast ' + fmt(sum) + ' Punkte</span></div>' +
+        (name.includes('Ex. 6') ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : '') + fehlerHtml(P.fehlerTeil, 'Richtig wäre:') +
+        '<div class="kr-knoepfe">' + (P.teil < NAMEN.length ? '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter: ' + esc(NAMEN[P.teil][0]) + ' ➜</button><button type="button" class="kr-btn" data-w="pause">⏸ Pause – später weiter</button>' : '<button type="button" class="kr-btn haupt" data-w="weiter">Ergebnis ➜</button>') + '</div></div>', { schmal: true, aufgabe: 'Schau deine Punkte an. Dann weiter – oder Pause.' });
       const { w } = await R.warte(el, '[data-w]');
-      if (w === 'pause') { eintrag(); return; }
+      if (w === 'pause') { eintrag(); return null; }
     }
     // Ergebnis wie das Deckblatt des Tests
     const sum = Math.round(P.p.reduce((a, x) => a + x, 0) * 2) / 2;
     const besiegt = sum >= 45, warBesiegt = stand.proben.some((x) => x.s >= 45);
     stand.proben.push({ datum: new Date().toISOString(), p: P.p.slice(), s: sum, min: Math.max(1, Math.round((Date.now() - (P.t0 || Date.now())) / 60000)) });
-    stand.probeText = P.text || stand.probeText; stand.probe = null; sichern();
+    stand.probeText = P.eigenText || stand.probeText; stand.probe = null; sichern();
     jetons(5 + (besiegt && !warBesiegt ? 10 : 0), besiegt ? 'Boss besiegt!' : 'Probe-Test');
     eintrag();
     R.ton(besiegt ? 'melodie2' : 'pling');
-    const namen = ['Ex. 1 Les jours', 'Ex. 2 A L’heure', 'Ex. 2 B Emploi du temps', 'Ex. 3 Être et avoir', 'Ex. 4 Aller', 'Ex. 5 Texte inconnu', 'Ex. 6 Production'], maxe = [10, 4, 6, 10, 10, 10, 10];
+    const namen = ['Ex. 1 Les jours', 'Ex. 2 A L’heure', 'Ex. 2 B Emploi du temps', 'Ex. 3 Être et avoir', 'Ex. 4 Aller', 'Ex. 5 Texte inconnu', 'Ex. 6 Production'], maxe = NAMEN.map((x) => x[1]);
+    const schwach = REIHE.filter((st, i) => P.p[i] < maxe[i] * 0.75).map((st) => STATION[st].sy + ' ' + STATION[st].t);
     const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">Test blanc · Ergebnis</span>' + (besiegt ? '<div class="pf-sieg">👑</div><h2 class="kr-h2">Boss besiegt!</h2>' : '<h2 class="kr-h2">Der Boss lebt noch – aber er wackelt.</h2>') +
-      '<div class="pf-deckblatt">' + namen.map((n, i) => '<div><small>' + esc(n) + '</small><b>' + String(P.p[i]).replace('.', ',') + ' / ' + maxe[i] + '</b></div>').join('') + '<div class="total"><small>TOTAL</small><b>' + String(sum).replace('.', ',') + ' / 60</b></div></div>' +
-      '<p class="kr-lead">' + (besiegt ? 'Mit diesem Ergebnis kannst du ruhig in den Test gehen. 👑 Die Krone „Bien joué“ wartet in der Garderobe.' : 'Ab 45 ist der Boss besiegt. Üb die Teile mit wenig Punkten – sie stehen auf der Karte ganz vorne im Training.') + '</p>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Zur Karte ➜</button></div></div>', { schmal: true, aufgabe: 'Schau dein Ergebnis an. Dann „Zur Karte“.' });
+      '<div class="pf-deckblatt">' + namen.map((n, i) => '<div class="' + (P.p[i] < maxe[i] * 0.75 ? 'schwach' : '') + '"><small>' + esc(n) + '</small><b>' + fmt(P.p[i]) + ' / ' + maxe[i] + '</b></div>').join('') + '<div class="total"><small>TOTAL</small><b>' + fmt(sum) + ' / 60</b></div></div>' +
+      '<p class="kr-lead">' + (besiegt ? 'Mit diesem Ergebnis kannst du ruhig in den Test gehen. 👑 Die Krone „Bien joué“ wartet in der Garderobe.' : 'Ab 45 ist der Boss besiegt.') + '</p>' +
+      (schwach.length ? '<p class="pf-neu">Hier holst du noch Punkte: ' + schwach.join(' · ') + '</p><p class="kr-leise">In der Übersicht: Etappe antippen ➜ ② Üben und ③ Wie im Test.</p>' : '') +
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Zur Übersicht ➜</button></div></div>', { schmal: true, aufgabe: 'Schau dein Ergebnis an. Dann „Zur Übersicht“.' });
     await R.warte(el, '[data-w]');
-  }
-  // Punkte im Probe-Test (fast = halbe Punkte) + Lernkarte + Fehlerliste
-  function punkt(x, max, id, richtig) {
-    const P = stand.probe; const ok = x.erg === 'ok' || x.erg === 'hilfe';
-    if (id) lernen(id, x.erg !== 'falsch', x.antwort, richtig);
-    if (!ok && P) P.fehlerTeil.push([x.antwort, richtig]);
-    return ok ? max : x.erg === 'fast' ? max / 2 : 0;
+    return null;
   }
 
   // ---------- Lernblatt (A4 zum Ausdrucken) ----------
@@ -865,10 +1153,10 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     const satz = D.TEXT_BAU.filter((f) => stand.text[f.id]).map(textSatz);
     y = titel('Mon texte', L, y, '#2f8a5a');
     if (satz.length) { schrift(c, 21, 700, '#1d2233'); y = umbruch(c, satz.join(' '), L, y, B, 31, 9); }
-    else { schrift(c, 20, 700, '#8a90a2'); y = umbruch(c, 'Noch leer – bau deinen Text in der App (Station ✍️ Mon texte).', L, y, B, 30, 2); }
+    else { schrift(c, 20, 700, '#8a90a2'); y = umbruch(c, 'Noch leer – bau deinen Text in der App (Etappe 7 ✍️ Mon texte).', L, y, B, 30, 2); }
     fuss(c, 'Annexe Junglinster · Prêt pour le test ! · Code TEST-FR1 · 10 Minuten am Tag reichen');
     void rund; void BLATT_H;
-    await blattZeigen(R, { cv, titel: 'Mon antisèche – Lernblatt', datei: 'lernblatt-francais-module-1', text: 'Zum Lernen: aufhängen, ins Heft legen, vor dem Test lesen. (Im Test selbst ist es natürlich verboten 😉)', weiter: 'Zur Karte' });
+    await blattZeigen(R, { cv, titel: 'Mon antisèche – Lernblatt', datei: 'lernblatt-francais-module-1', text: 'Zum Lernen: aufhängen, ins Heft legen, vor dem Test lesen. (Im Test selbst ist es natürlich verboten 😉)', weiter: 'Zur Übersicht' });
   }
 
   // ---------- So lernst du hier ----------
@@ -887,7 +1175,8 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     const sicher = D.STATIONEN.filter((s) => sterne(s.id) >= 2).map((s) => s.t);
     const lehrer = [
       ['Geübt', stand.tage.length + (stand.tage.length === 1 ? ' Tag' : ' Tage') + ' · ' + stand.min + ' Min. · ' + stand.anz + ' Aufgaben (' + (stand.anz ? Math.round(stand.richtig / stand.anz * 100) : 0) + ' % richtig)'],
-      ['Prognose für den Test', 'ca. ' + prog + ' / 60' + (stand.prog0 != null ? ' (beim Start ' + stand.prog0 + ')' : '') + ' · Ziel ' + stand.ziel],
+      ['Lernweg', REIHE.map((x, i) => (i + 1) + ' ' + STATION[x].t + ': ' + (geschafft(x) ? '✓ ' + fmt(W(x).bp) + '/' + STATION[x].punkte : W(x).tn ? fmt(W(x).bp) + '/' + STATION[x].punkte : W(x).u ? 'geübt' : W(x).l ? 'gelernt' : '–')).join(' · ')],
+      ['Prognose für den Test', 'ca. ' + prog + ' / 60' + (stand.prog0 != null ? ' (beim Start ' + stand.prog0 + ')' : '')],
       ['Probe-Test', letzte ? pr.map((x) => String(x.s).replace('.', ',') + '/60 am ' + new Date(x.datum).toLocaleDateString('de-LU')).join(' · ') + ' · zuletzt: ' + letzte.p.map((x, i) => ['Ex.1', 'Ex.2A', 'Ex.2B', 'Ex.3', 'Ex.4', 'Ex.5', 'Ex.6'][i] + ' ' + String(x).replace('.', ',')).join(' · ') : 'noch nicht gemacht'],
       ['Schon gut', sicher.length ? sicher.join(', ') : '– noch nichts mit ⭐⭐'],
       ['Übt noch', schwach.length ? schwach.map((k) => k.t + (stand.fehler[k.id] && stand.fehler[k.id].length ? ' (z. B. „' + stand.fehler[k.id][stand.fehler[k.id].length - 1][0] + '“ statt „' + stand.fehler[k.id][stand.fehler[k.id].length - 1][1] + '“)' : '')).join(' · ') : '–'],
@@ -908,26 +1197,32 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
       const b = [...R.buehne.querySelectorAll('.pf-hoer')].find((x) => !x.closest('[hidden]'));
       if (b) sprich(b.dataset.hoer); else R.vorlesen();
     };
-    R.hilfe('Hier lernst du für den Französisch-Test (Modul 1). Jeden Tag 10 Minuten „Training von heute“ – die App merkt sich, was du kannst, und fragt Fehler wieder ab. Die Prognose zeigt, wie viele Punkte du heute ungefähr schaffen würdest. Ab 45 Punkten im Probe-Test ist der Boss besiegt.');
-    await R.einmal('fr1-start', { emoji: '👾', titel: 'Prêt pour le test !', punkte: ['Der Boss heißt <b>Le Test</b> und hat 60 Lebenspunkte – so viele Punkte gibt es im Französisch-Test.', 'Jeden Tag ein <b>Training von heute</b> (10 Minuten). Was du falsch machst, kommt wieder – bis es sitzt.', 'Minispiele mit Rekorden: Tage-Sprint, Uhr stellen, Verb-Blitz.', 'Wenn du bereit bist: der <b>Probe-Test</b>. Ab 45 Punkten ist der Boss besiegt.'] });
-    // Jeder Teil kann mit ✕ → „Zur Übungs-Auswahl“ verlassen werden: zurück zur Karte statt ins Spiel (Stand ist gespeichert)
+    R.hilfe('Dein Weg zum Französisch-Test (Modul 1): 7 Etappen – genau die Teile des Tests. Jede Etappe hat drei Schritte: ① Lernen (Regel für Regel, mit Beispielen), ② Üben (mit Tipp und Erklärung) und ③ Wie im Test (ohne Hilfe, mit Punkten). Der große Knopf „Los geht’s“ zeigt immer den nächsten Schritt. Am Ende kommt der Test blanc: Ab 45 von 60 Punkten ist der Boss besiegt. An einem neuen Tag wärmst du dich zuerst kurz auf – so bleibt alles im Kopf.');
+    await R.einmal('fr1-weg', { emoji: '🗺', titel: 'Prêt pour le test !', punkte: ['Dein Weg zum Test hat <b>7 Etappen</b> – genau die Teile des Tests (Ex. 1 bis Ex. 6).', 'Jede Etappe hat drei Schritte: <b>① Lernen</b> – die Regeln mit Beispielen · <b>② Üben</b> – mit Hilfe · <b>③ Wie im Test</b> – mit Punkten.', 'Du musst nichts suchen: Tipp einfach immer auf <b>„Los geht’s“</b>.', 'Am Ende: der <b>Test blanc</b>. Ab 45 von 60 Punkten ist der Boss <b>Le Test</b> besiegt.'] });
+    // Jeder Teil kann mit ✕ → „Zur Übersicht“ verlassen werden (nicht zurück ins Spiel); der Stand ist gespeichert
     const teil = async (fn) => {
-      R.zurueckZu = 'Zur Übungs-Auswahl';
-      try { await fn(); } catch (e) { if (e !== R.ZURUECK) throw e; tonStopp(); sichern(); }
+      R.zurueckZu = 'Zur Übersicht';
+      try { return await fn(); } catch (e) { if (e !== R.ZURUECK) throw e; tonStopp(); sichern(); return null; }
       finally { R.zurueckZu = ''; }
     };
-    try { for (;;) {
-      const w = await karte();
-      if (w === 'heute') await teil(() => training({}));
-      else if (w.startsWith('st:')) await teil(() => station(w.slice(3)));
-      else if (w === 'probe') await teil(() => probe());
-      else if (w === 'sprint') await teil(() => sprint());
-      else if (w === 'uhr') await teil(() => uhrStellen());
-      else if (w === 'blitz') await teil(() => blitz());
-      else if (w === 'blatt') await teil(() => lernblatt());
-      else if (w === 'tricks') await teil(() => tricks());
-    } } finally { tonStopp(); }   // Fenster zu: Ton aus
+    // Jeder Schritt gibt zurück, wohin es weitergeht: 'weiter' (nächster Schritt auf dem Weg), 'et:<etappe>', … oder null (Übersicht)
+    async function tue(w) {
+      if (w === 'weiter') { const n = naechster(); w = n.st ? n.art + ':' + n.st : n.art; }
+      const [a, x, y] = String(w).split(':');
+      if (a === 'et') return etappe(x);
+      if (a === 'lernen') return lektion(x);
+      if (a === 'ueben') return ueben(x);
+      if (a === 'test') return etappenTest(x);
+      if (a === 'wdh') return training({ wdh: true, n: 6 });
+      if (a === 'probe') return probe();
+      if (a === 'spiel') { await ({ sprint, uhr: uhrStellen, blitz })[x](); return 'et:' + y; }
+      if (a === 'text') return meinText();
+      if (a === 'blatt') { await lernblatt(); return null; }
+      if (a === 'tricks') { await tricks(); return null; }
+      return null;
+    }
+    try { let w = null; for (;;) { if (!w) w = await karte(); w = await teil(() => tue(w)); } } finally { tonStopp(); }   // Fenster zu: Ton aus
   }
-  return { lauf, _test: { aufgabeFuer, prognose, anteil, lernen, KARTEN, ERKLAERUNG, probeBauen } };
+  return { lauf, _test: { aufgabeFuer, prognose, anteil, lernen, KARTEN, ERKLAERUNG, LEKTION, probeBauen, naechster, consigneFuer } };
 }
 export { KARTEN as FR1_KARTEN };

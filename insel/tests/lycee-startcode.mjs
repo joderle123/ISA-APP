@@ -89,7 +89,8 @@ async function schritt(falsch = 0) {
       return 'unbekannt:' + pf.typ;
     }
     if (pf.typ === 'lesen2') { const bau = s.querySelector('.pf-bau'); if (bau && !bau.dataset.t) { bau.dataset.t = 1; for (const t of pf.loesung) klick([...bau.querySelectorAll('.pf-kacheln .pf-kachel:not(.weg)')].find((b) => b.textContent === t)); klick(bau.querySelector('[data-w="pruefen"]')); return 'lesen2'; } }
-    if (s.querySelector('.pf-los')) return 'karte';
+    if (s.querySelector('.pf-weg')) return 'karte';
+    const ende = s.querySelector('.pf-ende [data-w="uebersicht"]'); if (ende) { ende.click(); return 'ende'; }   // Schritt fertig → zur Übersicht
     const ok = s.querySelector('[data-w="ok"], [data-w="weiter"]'); if (klick(ok)) return 'ok';
     return 'warte';
   }, falsch);
@@ -105,10 +106,9 @@ async function bisKarte(falsch = 0, max = 200, log = null) {
 }
 
 
-await page.click('[data-w="heute"]'); await page.waitForTimeout(400);
-await page.click('[data-w="ok"]'); await page.waitForTimeout(300);
+await page.click('.pf-next [data-w="weiter"]'); await page.waitForTimeout(400);   // Lernweg: Etappe 1 · ① Lernen
 const t1 = await bisKarte(0, 300);
-check('Training von heute läuft durch', t1.karte === 1, t1);
+check('Erster Schritt (Etappe 1 · ① Lernen) läuft durch', t1.karte === 1 && t1.ende === 1, t1);
 const jet = await L(() => LYCEE.zustand.jetons || 0);
 check('Jetons landen im Spielstand „Kim“', jet > 0, jet);
 await bild('04-nach-training');

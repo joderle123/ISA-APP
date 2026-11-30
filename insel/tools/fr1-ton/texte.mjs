@@ -25,6 +25,7 @@ for (let runde = 0; runde < 400; runde++) {
   try { for (const A of T.probeBauen().flatMap((t) => t.aufgaben || t)) ausAufgabe(A); } catch (e) { /* egal */ }
 }
 for (const f of Object.values(T.ERKLAERUNG)) hoerAus(f());
+for (const L of Object.values(T.LEKTION)) for (const b of L) hoerAus(b.html());   // ① Lernen: Regel für Regel
 for (const [h, m] of D.UHRZEITEN) roh.add('Il est ' + D.heureTexte(h, m)[0]);
 for (const f of D.TEXT_BAU) { if (f.wahl) for (const w of f.wahl) roh.add(f.vor + ' ' + w + (f.nach === '.' ? '.' : ' ' + f.nach)); else roh.add(f.vor); }
 const saetze = new Set();
