@@ -5,7 +5,7 @@
 import type { Baustein, Sprache } from './typen'
 import HOEREN from './hoeren.json'
 
-export const HOER_BASIS = 'https://joderle123.github.io/ISA-APP/h/'
+export const HOER_BASIS = 'https://joderle123.github.io/Annexe-Junglinster/h/'
 
 type Liste = Record<string, Partial<Record<Sprache, Record<string, string>>>>
 

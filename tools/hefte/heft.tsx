@@ -22,8 +22,8 @@ const ROOT = join(HIER, '..', '..')
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.NODE_PATH ? join(process.env.NODE_PATH.split(':')[0], 'playwright') : 'playwright')
 
-/** Adresse der Abspiel-Seite (GitHub Pages des Projekts). Der QR-Code enthält <BASIS>?<code>, z. B. …/h/?de1-01h */
-export const HOER_BASIS = process.env.HOER_BASIS || 'https://joderle123.github.io/ISA-APP/h/'
+/** Adresse der Abspiel-Seite (GitHub Pages im Projekt Annexe-Junglinster, Ordner h/). Der QR-Code enthält <BASIS>?<code>, z. B. …/h/?de1-01h */
+export const HOER_BASIS = process.env.HOER_BASIS || 'https://joderle123.github.io/Annexe-Junglinster/h/'
 
 // ---------------------------------------------------------------- Hilfen
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
