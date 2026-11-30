@@ -110,7 +110,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
   async function tanken(L, a) {
     let rest = a.zeit == null ? 99 : a.zeit;
     const gewaehlt = new Set();
-    const signal = gefuehl(L);   // was gerade fehlt (für Mittwoch: Treffer oder daneben)
+    const signal = gefuehl(L), signalW = { ...L.w };   // was gerade fehlt (für Mittwoch: Treffer oder daneben; bei Gleichstand zählt jeder leerste Tank)
     const zeigeZiel = !!L.tag.zielZeigen;
     const karteHtml = (k, i) => {
       const zuWenig = a.zeit != null && k.min > rest && !gewaehlt.has(i);
@@ -159,9 +159,10 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       // Mittwoch: Treffer oder daneben? (nur die erste Karte zählt)
       if (L.tag.sichtbar === 'versteckt' && signal.tank && k.ziel && L.zaehltSignal !== L.abschnitt) {
         L.zaehltSignal = L.abschnitt; L.signale++;
-        const treffer = k.ziel === signal.tank && !k.fake;
+        const gleichLeer = k.ziel === signal.tank || (k.ziel in signalW && signalW[k.ziel] === signalW[signal.tank]);
+        const treffer = gleichLeer && !k.fake;
         if (treffer) L.treffer++;
-        rueck = '<div class="kr-hinweis ' + (treffer ? 'gut' : 'schlecht') + '">' + (treffer ? '🎯 Treffer: ' + esc(T[signal.tank].t) + ' war leer.' : k.ziel === signal.tank ? '🎯 Richtiger Tank – aber eine Fake-Karte.' : '❌ Daneben: Leer war ' + esc(T[signal.tank].t) + '.') + '</div>' + rueck;
+        rueck = '<div class="kr-hinweis ' + (treffer ? 'gut' : 'schlecht') + '">' + (treffer ? '🎯 Treffer: ' + esc(T[k.ziel].t) + ' war leer.' : gleichLeer ? '🎯 Richtiger Tank – aber eine Fake-Karte.' : '❌ Daneben: Leer war ' + esc(T[signal.tank].t) + '.') + '</div>' + rueck;
       }
       if (a.einmal) { neu(rueck, true); R.aufgabe('Lies, was passiert. Dann tipp „Weiter“.'); el.querySelectorAll('.kr-wahl').forEach((b) => { b.disabled = true; }); await R.warte(el, '[data-w="weiter"]'); break; }
       neu(rueck + (a.zeit != null && rest <= 0 ? '<p class="kr-leise" style="margin-top:8px">⏱ Zeit ist um.</p>' : ''));
@@ -471,7 +472,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
   async function tankCheck() {
     R.fortschritt(4);
     R.hilfe('Jetzt geht es um dich, nicht um die Figur. Es gibt kein Richtig oder Falsch. Bei jeder Frage kannst du „Möchte ich nicht sagen“ tippen. Und du entscheidest, was aufs Blatt kommt: 👥 für die Gruppe oder 🔒 nur für mich.');
-    const a = stand.check = stand.check || { __privat: { merkt: true, schuld: true, ernstwer: true, festtank: true } };
+    const a = stand.check = stand.check || { __privat: { merkt: true, schuld: true, ernstwer: true, festtank: true, woche: true, leer: true, signal: true } };
     await R.einmal('privat', { emoji: '🔒', titel: 'Jetzt geht es um dich', punkte: ['Es gibt kein Richtig und kein Falsch. Antworte ehrlich – oder tipp „Möchte ich nicht sagen“.', 'Bei jeder Frage gibt es zwei Knöpfe: 👥 für die Gruppe und 🔒 nur für mich.', '👥: Die Antwort kommt auf dein Blatt. Das Blatt kann die Gruppe sehen.', '🔒: Die Antwort bleibt nur bei dir. Sie steht nicht auf dem Blatt.'] });
     a.woche = a.woche || {};
     // Seite 1: deine Woche

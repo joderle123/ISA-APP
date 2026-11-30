@@ -3,16 +3,16 @@
 // Mia am Montag (mutig mit Herzklopfen), klein genug oder zu groß, die Mut-Leiter, ein Wenn-dann-Plan. Das Spiel macht daraus:
 //   1 Mia am Montag – der alte Satz brüllt. Halt den Knopf gedrückt, bis Mia ihre Idee sagt. Beweis Nummer eins.
 //   2 Klein genug? – sechs Schritte sortieren: klein genug für diese Woche oder zu groß? Dazu „noch nicht“.
-//   3 Meine Mut-Leiter – 16 Mut-Karten nach leicht und schwer sortieren, vergleichen, deinen Schritt wählen, Wenn-dann-Plan.
+//   3 Meine Mut-Leiter – 10 Mut-Karten nach leicht und schwer sortieren, vergleichen, deinen Schritt wählen, Wenn-dann-Plan.
 // Fakten: Yeager et al. 2019 (Nature) – kurze Stunden über „Das Gehirn kann wachsen“ halfen schwächeren Schülern.
 //         Gollwitzer & Sheeran 2006 – Wenn-dann-Pläne machen es viel wahrscheinlicher, dass man etwas wirklich tut.
 import { esc, NEIN, beantwortet, blattZeigen, schriftBereit, blattNeu, schrift, rund, umbruch, kopfband, fuss, BLATT_B, BLATT_H, sortieren } from './rahmen.js';
 import { ablauf, fragenSeite } from './bausteine.js';
 
 const CODE = 'NEU-4';
-export const MUT = ['jemanden grüßen, den du kaum kennst', 'etwas fragen, das du nicht weißt', 'freundlich Nein sagen', 'um Hilfe bitten', 'einen Vorschlag machen', 'einen Fehler zugeben', 'jemandem etwas Nettes sagen', 'allein etwas bestellen', 'anrufen statt schreiben', 'in der Runde einen Satz sagen', 'jemand Neues ansprechen', 'sagen: „Das habe ich nicht verstanden.“', 'eine Idee in der Gruppe sagen', 'sich entschuldigen', 'um eine zweite Chance bitten', 'ein Lob annehmen: „Danke.“'];
+export const MUT = ['jemanden grüßen, den du kaum kennst', 'etwas fragen, das du nicht weißt', 'freundlich Nein sagen', 'um Hilfe bitten', 'einen Vorschlag machen', 'einen Fehler zugeben', 'jemandem etwas Nettes sagen', 'allein etwas bestellen', 'anrufen statt schreiben', 'in der Runde einen Satz sagen', 'jemand Neues ansprechen', 'sagen: „Das habe ich nicht verstanden.“', 'eine Idee in der Gruppe sagen', 'sich entschuldigen', 'um eine zweite Chance bitten', 'ein Lob annehmen: „Danke.“'].slice(0, 10);   // zehn Karten reichen – sonst wird es Fleißarbeit
 // Wie schwer es Mia und Finn finden (1 leicht … 3 schwer) – damit man sieht: für jeden ist etwas anderes schwer
-const MIA = [1, 2, 3, 1, 3, 2, 1, 2, 3, 3, 2, 2, 3, 2, 2, 1], FINN = [2, 1, 1, 3, 1, 2, 2, 1, 1, 2, 2, 3, 2, 3, 3, 3];
+const MIA = [1, 2, 3, 1, 3, 2, 1, 2, 3, 3], FINN = [2, 1, 1, 3, 1, 2, 2, 1, 1, 2];
 export const KLEIN = [['in der Pause eine Frage stellen', 'klein'], ['vor der ganzen Schule eine Rede halten', 'gross'], ['einmal freundlich Nein sagen', 'klein'], ['ab morgen nie mehr Angst haben', 'gross'], ['jemanden grüßen, den ich kaum kenne', 'klein'], ['in einer Woche der Beste in Mathe werden', 'gross']];
 const FRAGEN_GRUPPE = ['Wann habt ihr zuletzt etwas gemacht, obwohl das Herz geklopft hat?', 'Welche Mut-Karte ist für die einen leicht und für die anderen schwer?', 'Was passiert mit dem alten Satz, wenn du den Schritt gemacht hast?'];
 
@@ -90,23 +90,23 @@ export function neuSpiel({ R, stand, sichern, fertig }) {
   // ---------- Teil 3: Meine Mut-Leiter ----------
   async function leiter() {
     R.hilfe('Tipp jede Mut-Karte so oft an, bis die Farbe passt: grün = leicht, gelb = mittel, rot = schwer. Dann siehst du deine Leiter.');
-    await R.einmal('mutleiter', { emoji: '🪜', titel: 'Deine Mut-Leiter', punkte: ['16 Mut-Karten. Für jeden ist etwas anderes schwer.', 'Tipp eine Karte: grün = leicht. Nochmal: gelb = mittel. Nochmal: rot = schwer.', 'Dann baut sich deine Leiter – und du vergleichst mit Mia und Finn.'] });
+    await R.einmal('mutleiter', { emoji: '🪜', titel: 'Deine Mut-Leiter', punkte: ['Zehn Mut-Karten. Für jeden ist etwas anderes schwer.', 'Tipp eine Karte: grün = leicht. Nochmal: gelb = mittel. Nochmal: rot = schwer.', 'Dann baut sich deine Leiter – und du vergleichst mit Mia und Finn.'] });
     const W = stand.wert = stand.wert || {};
     const FARBE = { 1: 'leicht', 2: 'mittel', 3: 'schwer' };
     const el = R.seite('<span class="kr-kicker">Teil 3 · Meine Mut-Leiter</span><h2 class="kr-h2" data-vor>Wie schwer ist das für dich?</h2>' +
       '<div class="ne-karten">' + MUT.map((t, i) => '<button type="button" class="ne-k" data-m="' + i + '" data-st="' + (W[i] || 0) + '">' + esc(t) + '<small>' + (W[i] ? FARBE[W[i]] : 'antippen') + '</small></button>').join('') + '</div>' +
-      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="leiter" disabled>Meine Leiter bauen ➜</button></div>', { schmal: true, aufgabe: 'Tipp jede Karte an: 1× grün (leicht), 2× gelb (mittel), 3× rot (schwer). Wenn alle 16 eine Farbe haben: „Meine Leiter bauen“.' });
+      '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="leiter" disabled>Meine Leiter bauen ➜</button></div>', { schmal: true, aufgabe: 'Tipp jede Karte an: 1× grün (leicht), 2× gelb (mittel), 3× rot (schwer). Wenn alle zehn eine Farbe haben: „Meine Leiter bauen“.' });
     const pruef = () => { el.querySelector('[data-w="leiter"]').disabled = MUT.some((_, i) => !W[i]); };
     pruef();
     el.addEventListener('click', (e) => { const b = e.target.closest('.ne-k'); if (!b) return; const i = +b.dataset.m; W[i] = ((W[i] || 0) % 3) + 1; b.dataset.st = W[i]; b.querySelector('small').textContent = FARBE[W[i]]; R.ton('klick'); pruef(); sichern(); });
     await R.warte(el, '[data-w="leiter"]');
     // Leiter + Vergleich
     const reihenfolge = MUT.map((t, i) => i).sort((a, b) => W[a] - W[b]);
-    const unterschied = MUT.map((t, i) => i).filter((i) => Math.abs(W[i] - MIA[i]) >= 2 || Math.abs(W[i] - FINN[i]) >= 2 || Math.abs(MIA[i] - FINN[i]) >= 2);
+    const unterschied = MUT.map((t, i) => i).filter((i) => Math.abs(W[i] - MIA[i]) >= 2 || Math.abs(W[i] - FINN[i]) >= 2);   // nur, wo DU anders liegst als Mia oder Finn
     const S = stand.schritt = stand.schritt || { m: null, wenn: '', dann: '' };
     const el2 = R.seite('<span class="kr-kicker">Teil 3 · Meine Mut-Leiter</span><h2 class="kr-h2" data-vor>Deine Leiter: oben schwer, unten leicht</h2><p class="kr-leise">Die Punkte rechts zeigen, wie schwer es für Mia und Finn ist: ● leicht · ●● mittel · ●●● schwer.</p><div class="ne-leiter">' + reihenfolge.slice().reverse().map((i) => '<div class="ne-sprosse" data-st="' + W[i] + '"><span>' + esc(MUT[i]) + '</span><em>Mia ' + '●'.repeat(MIA[i]) + ' · Finn ' + '●'.repeat(FINN[i]) + '</em></div>').join('') + '</div>' +
-      '<div class="kr-hinweis">Bei <b>' + esc(MUT[unterschied[0]] || MUT[3]) + '</b> liegen ihr weit auseinander – für die einen leicht, für die anderen schwer. Beides stimmt.</div>' +
-      '<h3 class="kt-frage">Dein Schritt für diese Woche – aus der leichten Hälfte:</h3><div class="kr-chips ne-schritt">' + reihenfolge.slice(0, 8).map((i) => '<button type="button" class="kr-chip ' + (S.m === i ? 'an' : '') + '" data-s="' + i + '">' + esc(MUT[i]) + '</button>').join('') + '</div>' +
+      (unterschied.length ? '<div class="kr-hinweis">Bei <b>' + esc(MUT[unterschied[0]]) + '</b> liegt ihr weit auseinander: für dich ' + FARBE[W[unterschied[0]]] + ', für ' + (Math.abs(W[unterschied[0]] - MIA[unterschied[0]]) >= 2 ? 'Mia ' + FARBE[MIA[unterschied[0]]] : 'Finn ' + FARBE[FINN[unterschied[0]]]) + '. Beides stimmt.</div>' : '<div class="kr-hinweis">Bei dir, Mia und Finn liegt nichts weit auseinander. Trotzdem hat jede Leiter eine eigene Reihenfolge.</div>') +
+      '<h3 class="kt-frage">Dein Schritt für diese Woche – aus der leichten Hälfte:</h3><div class="kr-chips ne-schritt">' + reihenfolge.slice(0, 5).map((i) => '<button type="button" class="kr-chip ' + (S.m === i ? 'an' : '') + '" data-s="' + i + '">' + esc(MUT[i]) + '</button>').join('') + '</div>' +
       '<section class="kr-frage ne-plan"><h3>Mein Wenn-dann-Plan</h3><label>Wenn (wann, wo, bei wem):<input type="text" class="kr-feld" data-f="wenn" maxlength="70" placeholder="z. B. Dienstag in der Pause bei Malik" value="' + esc(S.wenn) + '"></label><label>dann (mein Schritt):<input type="text" class="kr-feld" data-f="dann" maxlength="70" placeholder="… wird ausgefüllt, wenn du einen Schritt wählst" value="' + esc(S.dann) + '"></label></section>' +
       R.fakt('Ein Wenn-dann-Plan („Wenn Dienstag Pause ist, dann frage ich Malik …“) macht es viel wahrscheinlicher, dass man etwas wirklich tut. Das zeigt eine Auswertung von fast 100 Studien.', 'Gollwitzer & Sheeran, 2006, Advances in Experimental Social Psychology') +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok" disabled>Mein Plan steht ➜</button></div>', { schmal: true, aufgabe: 'Wähl einen Schritt aus der leichten Hälfte. Schreib dazu, wann, wo und bei wem. Dann „Mein Plan steht“.' });
@@ -201,7 +201,7 @@ export function neuSpiel({ R, stand, sichern, fertig }) {
       teile: [
         { id: 'mia', t: 'Mia am Montag', sy: '💓', x: 'Der alte Satz brüllt. Halt durch.', lauf: mia, marke: (e) => (e.mutig ? 'Beweis Nr. 1' : 'gespielt') },
         { id: 'klein', t: 'Klein genug?', sy: '✅', x: 'Schritt oder Ziel? Und: „noch nicht“.', lauf: klein, marke: (e) => e.richtig + '/6' },
-        { id: 'leiter', t: 'Meine Mut-Leiter', sy: '🪜', x: '16 Karten, dein Schritt, dein Wenn-dann.', lauf: leiter, marke: () => 'Plan steht' },
+        { id: 'leiter', t: 'Meine Mut-Leiter', sy: '🪜', x: 'Zehn Karten, dein Schritt, dein Wenn-dann.', lauf: leiter, marke: () => 'Plan steht' },
       ],
       schluss: { sy: '📄', t: 'Mein Plan', x: 'Zwei Fragen, dann Leiter, Plan und Wochen-Kästchen.' },
       abschluss, nachTeil: () => { if (stand.fertig) eintragSichern(); },

@@ -86,7 +86,7 @@ export function wortSpiel({ R, stand, sichern, fertig }) {
         '<div class="wo-spalte ' + (gut ? 'ja' : treffer.length ? 'halb' : 'nein') + '"><small>Mit deinem Wort</small><div class="kt-blase ich"><p>' + esc(satz) + '</p></div><div class="kt-blase"><b>' + esc(m.wer) + '</b><p>' + esc(gut || treffer.length ? m.mit : '„' + gew[0] + '“? Hm. Ich versteh nicht ganz.') + '</p></div></div></div>' +
         '<div class="kr-hinweis ' + (gut ? 'gut' : treffer.length ? '' : 'schlecht') + '">' + (gut ? '✓ <b>Gut übersetzt.</b> ' : treffer.length ? '½ <b>Fast.</b> ' : '✗ <b>Passt nicht ganz.</b> ') +
         (zuLaut ? '„' + esc(zuLaut) + '“ wäre sehr laut. Lio ist eher ' + esc(m.zuLaut[zuLaut]) + '. Wie laut ein Gefühl ist, übst du in Teil 2. ' : '') +
-        'Passend: ' + esc(m.passt.join(', ')) + '.' + (NACHRICHT[m.passt[0]] ? ' Die Nachricht dahinter: <i>' + esc(NACHRICHT[m.passt[0]]) + '</i>' : '') + '</div>';
+        'Passend: ' + esc(m.passt.join(', ')) + '.' + (NACHRICHT[treffer[0] || m.passt[0]] ? ' Die Nachricht dahinter' + (treffer[0] ? ' („' + esc(treffer[0]) + '“)' : '') + ': <i>' + esc(NACHRICHT[treffer[0] || m.passt[0]]) + '</i>' : '') + '</div>';
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 4 ? 'Nächster Moment ➜' : 'Weiter ➜') + '</button>';
       R.aufgabe('Vergleich die zwei Antworten: Was ändert dein Wort? Dann tipp „' + (erg.length < 4 ? 'Nächster Moment' : 'Weiter') + '“.');
       R.ton(gut ? 'melodie2' : treffer.length ? 'pling' : 'falsch');
@@ -110,7 +110,9 @@ export function wortSpiel({ R, stand, sichern, fertig }) {
     await R.einmal('leiter', { emoji: '🪜', titel: 'Die Laut-Leiter', punkte: ['Gefühle haben eine Lautstärke: „genervt“ ist leise, „rasend“ ist laut.', 'Tipp unten ein Wort an. Dann tipp die Leiter, auf die es gehört.', 'Jede Leiter füllt sich von unten nach oben: zuerst das leiseste Wort.'] });
     const alle = LEITERN.flatMap((l) => l.woerter.map((w, i) => ({ w, l: l.id, i }))).sort(() => Math.random() - 0.5);
     const voll = Object.fromEntries(LEITERN.map((l) => [l.id, 0]));
-    let fehler = 0, gewaehlt = null;
+    let fehler = 0, gewaehlt = null, tausch = 0;
+    const gesetzt = {};   // je Leiter: schon gesetzte Stufen (Index)
+    const leisestes = (L) => Math.min(...L.woerter.map((_, i) => i).filter((i) => !(gesetzt[L.id] || []).includes(i)));
     const leiterHtml = (l) => '<div class="wo-leiter" data-l="' + l.id + '" style="--lf:' + l.farbe + '"><b>' + esc(l.t) + '</b><div class="wo-sprossen">' + l.woerter.map((w, i) => '<div class="wo-sprosse" data-i="' + i + '">' + (i < voll[l.id] ? esc(w) : '') + '</div>').reverse().join('') + '</div><small>⬆ laut · ⬇ leise</small></div>';
     const el = R.seite('<span class="kr-kicker">Teil 2 · Die Laut-Leiter</span><h2 class="kr-h2" data-vor>Elf Wörter, drei Leitern.</h2><p class="kr-lead" data-vor>Unten leise, oben laut. Bring jedes Wort auf seine Leiter – in der richtigen Reihenfolge.</p>' +
       '<div class="wo-leitern">' + LEITERN.map(leiterHtml).join('') + '</div>' +
@@ -126,15 +128,16 @@ export function wortSpiel({ R, stand, sichern, fertig }) {
         const L = LEITERN.find((l) => l.id === lt.dataset.l);
         const rueck = el.querySelector('.tk-rueck');
         if (gewaehlt.l !== L.id) { fehler++; lt.classList.add('kr-wackelt'); setTimeout(() => lt.classList.remove('kr-wackelt'), 500); R.ton('falsch'); rueck.innerHTML = '<div class="kr-hinweis schlecht">„' + esc(gewaehlt.w) + '“ gehört nicht zu ' + esc(L.t) + '.</div>'; return; }
-        if (gewaehlt.i !== voll[L.id]) { fehler++; lt.classList.add('kr-wackelt'); setTimeout(() => lt.classList.remove('kr-wackelt'), 500); R.ton('falsch'); rueck.innerHTML = '<div class="kr-hinweis">' + (gewaehlt.i > voll[L.id] ? 'Richtige Leiter! Aber auf ' + esc(L.t) + ' fehlt noch ein <b>leiseres</b> Wort.' : 'Das ist leiser als das, was schon dran ist.') + '</div>'; return; }
-        voll[L.id]++;
-        const sp = lt.querySelector('.wo-sprosse[data-i="' + gewaehlt.i + '"]'); sp.textContent = gewaehlt.w; sp.classList.add('neu');
+        if (gewaehlt.i > leisestes(L) + 1) { fehler++; lt.classList.add('kr-wackelt'); setTimeout(() => lt.classList.remove('kr-wackelt'), 500); R.ton('falsch'); rueck.innerHTML = '<div class="kr-hinweis">' + (gewaehlt.i > voll[L.id] ? 'Richtige Leiter! Aber auf ' + esc(L.t) + ' fehlt noch ein <b>leiseres</b> Wort.' : 'Das ist leiser als das, was schon dran ist.') + '</div>'; return; }
+        if (gewaehlt.i > voll[L.id]) tausch++;   // Nachbarstufe: darüber kann man streiten – zählt nicht als Fehler
+        const sp = lt.querySelector('.wo-sprosse[data-i="' + voll[L.id] + '"]'); sp.textContent = gewaehlt.w; sp.classList.add('neu');
+        voll[L.id]++; (gesetzt[L.id] = gesetzt[L.id] || []).push(gewaehlt.i);
         const pb = el.querySelector('.wo-pool [data-p="' + gewaehlt.w + '"]'); pb.disabled = true; pb.classList.remove('an'); pb.classList.add('weg');
         rueck.innerHTML = ''; gewaehlt = null; R.ton('pling'); R.aufgabe('Tipp das nächste Wort an. Dann die Leiter.');
         if (LEITERN.every((l) => voll[l.id] === l.woerter.length)) ok();
       });
     });
-    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis gut">✓ <b>Alle drei Leitern stehen.</b> ' + (fehler ? fehler + '× daneben.' : 'Ohne Fehler!') + ' Übrigens: Über manche Stufen kann man streiten. Das ist gut – dann redet ihr darüber.</div>' +
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis gut">✓ <b>Alle drei Leitern stehen.</b> ' + (fehler ? fehler + '× daneben.' : 'Ohne Fehler!') + (tausch ? ' ' + tausch + '× hast du zwei Nachbar-Stufen anders herum gelegt. Darüber kann man streiten – redet in der Gruppe darüber.' : ' Übrigens: Über manche Stufen kann man streiten. Das ist gut – dann redet ihr darüber.') + '</div>' +
       R.fakt('Wer Gefühle genau unterscheiden kann, steckt Stress besser weg: In einer Studie mit Jugendlichen schützten genaue Gefühlswörter davor, nach stressigen Zeiten niedergeschlagen zu werden.', 'Starr et al., 2020, Emotion');
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     R.aufgabe('Lies die Auflösung. Dann tipp „Weiter“.');

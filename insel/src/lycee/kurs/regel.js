@@ -3,7 +3,7 @@
 // und echte Grauzonen, über die man streiten kann. Vier Teile, dann „Mein Gruppen-Vertrag“ zum Drucken:
 //   1 Die Kette – Tom hat im Kurs etwas erzählt. Drei Leute wollen es wissen (aus Neugier, aus Sorge, für einen Witz).
 //     Danach sieht man, wohin es gewandert wäre – und ob Tom nächste Woche die Jacke auszieht.
-//   2 Bleibt das hier? – neun Fälle: bleibt hier · darf raus · Hilfe holen (die Ausnahme). Mit „wie sicher bist du?“.
+//   2 Bleibt das hier? – sieben Fälle: bleibt hier · darf raus · Hilfe holen (die Ausnahme). Mit „wie sicher bist du?“.
 //   3 Der heiße Stuhl – sechs Fragen, immer persönlicher. „Weiter“ muss man gedrückt halten, auch wenn jemand drängelt.
 //   4 5-4-3-2-1 in echt – Kopf vorher/nachher.
 import { esc, NEIN, beantwortet, blattAuto, blattZeigen } from './rahmen.js';
@@ -19,7 +19,7 @@ const KETTE = [
   { id: 'ben', uhr: '18:15', wo: '💬 Chat mit Ben', wer: 'Ben', text: 'sag mal ist tom ok? der wirkt so fertig. bin echt bisschen besorgt', ab: [
     { w: 'dicht', t: '„Frag ihn doch selbst. Er ist nett.“', folge: 'Ben: „ok mach ich morgen“' },
     { w: 'leck', t: '„Der ist sitzengeblieben, glaub deswegen.“', folge: 'Ben: „ahh ok, das erklärt’s. danke“' },
-    { w: 'zu', t: '„Keine Ahnung.“', folge: 'Ben: „hm ok“' },
+    { w: 'zu', t: '„Darüber red ich nicht. Ist seine Sache.“', folge: 'Ben: „hm ok, fair“' },
   ] },
   { id: 'chat', uhr: '21:02', wo: '👥 Klassenchat · 24 Leute', wer: 'Sami', text: 'wer is der stille typ der neu is 💀 hat der was angestellt oder was', ab: [
     { w: 'zu', t: '(Nichts schreiben.)', folge: 'Drei Leute schicken 💀. Dann geht es um Fußball.' },
@@ -36,9 +36,7 @@ const FAELLE = [
   { id: 'ball', sy: '🏐', t: 'Du erzählst einem Freund, dass ihr im Kurs einen Ball-Rekord geknackt habt.', richtig: 'raus', warum: 'Was ihr gemacht habt, ist kein Geheimnis. Geheim ist, was jemand über sich erzählt.' },
   { id: 'ohneName', sy: '🙊', t: 'Du erzählst deiner Freundin, was Mia im Kurs über ihre Angst gesagt hat. Ohne Namen. Deine Freundin kennt Mia.', richtig: 'bleibt', warum: '„Ohne Namen“ schützt nur, wenn niemand erraten kann, wer gemeint ist. Hier weiß sie es sofort.' },
   { id: 'abziehen', sy: '🚏', t: 'Jemand erzählt in der Runde: Ein Älterer nimmt ihm jeden Tag am Bus das Handy weg und gibt es erst gegen Geld zurück.', richtig: 'hilfe', warum: 'Das ist die Ausnahme: Jemand ist in Gefahr. Dann holt die Leitung Hilfe – und sagt es der Person vorher. Weitererzählen im Chat wäre trotzdem falsch.' },
-  { id: 'foto', sy: '📸', t: 'Du fotografierst das Plakat mit euren Regeln. Unten stehen alle Unterschriften.', richtig: 'bleibt', warum: 'Regel 6: Nichts von hier in Chats, keine Fotos. Ein Foto kann jeder weiterschicken. Frag erst – oder fotografier ohne Namen.' },
   { id: 'eigenes', sy: '🗣', t: 'Du erzählst Ben, was du selbst in der Runde über dich gesagt hast.', richtig: 'raus', warum: 'Deine eigene Geschichte gehört dir. Du entscheidest, wem du sie erzählst.' },
-  { id: 'heulen', sy: '😭', t: 'Im Klassenchat fragt jemand: „Was macht ihr eigentlich in dem Kurs? Heult ihr da?“ Du antwortest: „Wir spielen und reden. Mehr sag ich nicht.“', richtig: 'raus', warum: 'Was ihr allgemein macht, darf jeder wissen. Nichts über Personen – genau so.' },
   { id: 'weh', sy: '🫂', t: 'Jemand sagt in der Runde leise: „Manchmal tu ich mir selbst weh.“', richtig: 'hilfe', warum: 'Auch das ist die Ausnahme. Die Leitung holt Hilfe und sagt es der Person vorher. Du musst so etwas nicht allein tragen.', extra: '<div class="kr-hinweis tk-sanft">Wenn es dich selbst betrifft: Rede mit jemandem, dem du vertraust – oder ruf <b>116 111</b> an (anonym, kostenlos). Notfall: <b>112</b>.</div>' },
   { id: 'schwoeren', sy: '🤞', t: 'Deine beste Freundin schwört: „Ich sag’s echt keinem.“ Du erzählst ihr, was Tom gesagt hat.', richtig: 'bleibt', warum: 'Ihr Versprechen ändert nichts: Ab da entscheidet sie, nicht du. So fängt fast jede Kette an.' },
   { id: 'lehrerin', sy: '👩‍🏫', t: 'Eure Klassenlehrerin fragt dich: „Wie geht es Tom eigentlich im Kurs? Ich mache mir Sorgen.“', richtig: null, warum: 'Sie meint es gut. Trotzdem: Was Tom gesagt hat, ist seins. Ein Weg: „Fragen Sie ihn selbst – oder die Kursleitung.“', zwei: ['Sie ist Lehrerin und will helfen. Ihr kann man es sagen.', 'Gerade dann: Tom soll selbst entscheiden, wer es weiß.'] },
@@ -57,7 +55,7 @@ const BRAUCHE = [
 ];
 const WEITER_SATZ = [{ w: 'weiter', t: '„Weiter.“' }, { w: 'nix', t: '„Dazu sag ich nichts.“' }, { w: 'lass', t: '„Lass mal.“' }, { w: 'spaeter', t: '„Vielleicht später.“' }];
 const WANN = [{ w: 'bett', t: 'abends im Bett' }, { w: 'schule', t: 'in der Schule' }, { w: 'streit', t: 'nach Streit' }, { w: 'unterwegs', t: 'unterwegs' }, { w: 'test', t: 'vor einem Test' }];
-const FRAGEN_GRUPPE = ['Warum erzählen Leute Sachen weiter – was haben sie davon?', 'Bei der Lehrerin (Fall 9) gibt es kein klares Richtig. Was würdet ihr tun?', 'Was hilft, damit man einer Gruppe wieder vertraut, wenn etwas rausgekommen ist?'];
+const FRAGEN_GRUPPE = ['Warum erzählen Leute Sachen weiter – was haben sie davon?', 'Bei der Lehrerin (Fall 7) gibt es kein klares Richtig. Was würdet ihr tun?', 'Was hilft, damit man einer Gruppe wieder vertraut, wenn etwas rausgekommen ist?'];
 
 export function regelSpiel({ R, stand, sichern, fertig }) {
   stand.t0 = stand.t0 || Date.now();
@@ -123,7 +121,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 2: Grauzonen ----------
   async function teil2() {
-    const erg = await grauzone(R, { kicker: 'Teil 2 · Bleibt das hier?', titel: 'Bleibt das hier?', intro: 'Neun Fälle. Manche sind klar, manche nicht. Entscheide – und sag ehrlich, wie sicher du bist.', eimer: EIMER, faelle: FAELLE,
+    const erg = await grauzone(R, { kicker: 'Teil 2 · Bleibt das hier?', titel: 'Bleibt das hier?', intro: 'Sieben Fälle. Manche sind klar, manche nicht. Entscheide – und sag ehrlich, wie sicher du bist.', eimer: EIMER, faelle: FAELLE,
       hilfe: '🔒 Bleibt hier: Das gehört der Person, die es erzählt hat. ✅ Darf raus: Das ist kein Geheimnis oder es ist deins. 🆘 Hilfe holen: Jemand ist in Gefahr – dann holt die Leitung Hilfe und sagt es der Person vorher.' });
     const klar = erg.filter((x) => x.ok !== null), richtig = klar.filter((x) => x.ok).length;
     const sicherFalsch = erg.filter((x) => x.ok === false && x.sicher === 3);
@@ -196,7 +194,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
   function felder() {
     const a = stand.check || {}, p = a.__privat || {}, g = (id) => !p[id], ok = (v) => beantwortet(v) && v !== NEIN;
     const grau = ((T().grau || {}).erg || []);
-    const reden = grau.filter((x) => x.reden || (x.ok === false && x.sicher === 3) || x.ok === null).map((x) => FAELLE.find((f) => f.id === x.id).t);
+    const reden = grau.filter((x) => x.reden || (x.ok === false && x.sicher === 3) || x.ok === null).map((x) => (FAELLE.find((f) => f.id === x.id) || {}).t).filter(Boolean);
     const liste = [
       { id: 'brauche', titel: 'Damit ich rede, brauche ich', wert: [...(Array.isArray(a.brauche) ? a.brauche.map((w) => name(w, BRAUCHE)) : []), a.brauche_eigen || ''].filter(Boolean).slice(0, 4) },
       { id: 'weiterSatz', titel: 'Mein Weiter-Satz', wert: a.weiterSatz_eigen || (ok(a.weiterSatz) ? name(a.weiterSatz, WEITER_SATZ) : '') },
@@ -235,9 +233,9 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
     const { liste } = felder();
     const lehrer = [
       ['Die Kette', k ? k.wahl.map((x) => ({ lina: 'Lina', ben: 'Ben', chat: 'Klassenchat' })[x.id] + ': ' + ({ dicht: 'dicht', zu: 'nichts verraten', leck: 'weitererzählt', mut: '„Lasst ihn mal“' })[x.w]).join(' · ') + ' → ' + k.wissen + ' wissen es' : '–'],
-      ['Grauzonen', g.filter((x) => x.ok).length + ' von ' + g.filter((x) => x.ok !== null).length + ' klar richtig' + (g.some((x) => x.ok === false && x.sicher === 3) ? ' · sicher, aber anders als die Regel: ' + g.filter((x) => x.ok === false && x.sicher === 3).map((x) => 'Fall ' + (FAELLE.findIndex((f) => f.id === x.id) + 1)).join(', ') : '')],
-      ['Zum Reden markiert', g.filter((x) => x.reden).map((x) => 'Fall ' + (FAELLE.findIndex((f) => f.id === x.id) + 1)).join(', ') || 'nichts'],
-      ['Fall 9 (Lehrerin fragt)', (g.find((x) => x.id === 'lehrerin') || {}).w ? EIMER.find((e) => e.w === g.find((x) => x.id === 'lehrerin').w).t : '–'],
+      ['Grauzonen', g.filter((x) => x.ok).length + ' von ' + g.filter((x) => x.ok !== null).length + ' klar richtig' + (g.some((x) => x.ok === false && x.sicher === 3) ? ' · sicher, aber anders als die Regel: ' + g.filter((x) => x.ok === false && x.sicher === 3).map((x) => 'Fall ' + (FAELLE.findIndex((f) => f.id === x.id) + 1 || '?')).join(', ') : '')],
+      ['Zum Reden markiert', g.filter((x) => x.reden).map((x) => 'Fall ' + (FAELLE.findIndex((f) => f.id === x.id) + 1 || '?')).join(', ') || 'nichts'],
+      ['Fall 7 (Lehrerin fragt)', (g.find((x) => x.id === 'lehrerin') || {}).w ? EIMER.find((e) => e.w === g.find((x) => x.id === 'lehrerin').w).t : '–'],
       ['Heißer Stuhl', s.filter((x) => x.weiter).length + '× „Weiter“ von ' + s.length + (s.some((x) => x.gedraengt && x.weiter) ? ', auch unter Druck' : s.some((x) => x.gedraengt) ? ', unter Druck geantwortet' : '')],
       ['5-4-3-2-1', si ? 'Kopf ' + si.vorher + ' → ' + si.nachher : '–'],
     ];
@@ -252,7 +250,7 @@ export function regelSpiel({ R, stand, sichern, fertig }) {
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🎒 Rucksack „Verschwiegen“ verdient' : 'alle drei Abzeichen = Rucksack „Verschwiegen“'); } },
       teile: [
         { id: 'kette', t: 'Die Kette', sy: '🧥', x: 'Drei Leute wollen wissen, was Tom gesagt hat.', lauf: kette, marke: (e) => (e.wahl.some((x) => x.w === 'leck') ? e.wissen + ' wissen es' : 'dicht') },
-        { id: 'grau', t: 'Bleibt das hier?', sy: '⚖️', x: 'Neun Fälle zwischen dicht, raus und Hilfe holen.', lauf: teil2, marke: (e) => e.filter((x) => x.ok).length + '/' + e.filter((x) => x.ok !== null).length },
+        { id: 'grau', t: 'Bleibt das hier?', sy: '⚖️', x: 'Sieben Fälle zwischen dicht, raus und Hilfe holen.', lauf: teil2, marke: (e) => e.filter((x) => x.ok).length + '/' + e.filter((x) => x.ok !== null).length },
         { id: 'stuhl', t: 'Der heiße Stuhl', sy: '✋', x: 'Sechs Fragen. „Weiter“ gedrückt halten.', lauf: teil3, marke: (e) => e.filter((x) => x.weiter).length + '× Weiter' },
         { id: 'sinne', t: '5-4-3-2-1 in echt', sy: '🌿', x: 'Deine Sinne holen dich zurück.', lauf: teil4, marke: (e) => e.vorher + '→' + e.nachher },
       ],

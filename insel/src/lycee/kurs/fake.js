@@ -3,7 +3,7 @@
 // auf Klassenfahrt). Fakes wollen ein Gefühl, KI kann fälschen, zwei Fragen: Wer sagt das? Wer berichtet noch darüber?
 // Der Zwei-Minuten-Check. Der Schlagzeilen-Check mit Daumen und Fingern (wie sicher?). Die Fake-Fabrik. Das Spiel:
 //   1 Das Bild im Klassenchat – drei Sekunden: teilen oder bremsen? Dann drei Spuren prüfen und ein Urteil fällen.
-//   2 Der Schlagzeilen-Check – zwölf Schlagzeilen: Warnzeichen ja oder nein, und wie sicher bist du (1 bis 3 Finger)?
+//   2 Der Schlagzeilen-Check – acht Schlagzeilen: Warnzeichen ja oder nein, und wie sicher bist du (1 bis 3 Finger)?
 //   3 Die Fake-Fabrik – bau selbst eine Fake-Schlagzeile mit Warnzeichen. Merkst du, wie schnell das geht?
 // Fakten: Vosoughi, Roy & Aral 2018 (Science) – falsche Nachrichten verbreiten sich schneller und weiter als wahre.
 //         Pennycook et al. 2021 (Nature) – wer kurz an „Stimmt das?“ denkt, teilt danach weniger Falsches.
@@ -18,18 +18,14 @@ export const SPUREN = [
   { id: 'bild', sy: '🔍', t: 'Das Bild genau ansehen', x: 'Die Uhr an der Wand hat keine Zeiger. Eine Hand hat sechs Finger. So etwas passiert oft bei Bildern, die eine KI gemacht hat.', zeigt: 'fake' },
 ];
 export const SCHLAGZEILEN = [
-  ['SCHOCK!!! Schule ab Montag VERBOTEN – teilt das, bevor es gelöscht wird!!!', true],
-  ['Die Stadt sperrt die Brücke ab Montag für zwei Wochen. Quelle: Stadtverwaltung.', false],
-  ['Ein Arzt verrät: Dieses Getränk macht dich in drei Tagen schlau.', true],
-  ['Der Bus 12 fährt in den Ferien nur jede halbe Stunde, teilt das Busunternehmen mit.', false],
-  ['Eine Uni hat 2000 Jugendliche befragt: Wer länger schläft, lernt leichter. Die Studie ist verlinkt.', false],
-  ['Insider packt aus: Alle Handys werden nachts abgehört!', true],
-  ['Nur heute: Gratis-Handy für die ersten 100, die diesen Link teilen.', true],
-  ['Schulfest am 12. Juni – das Programm steht auf der Seite der Schule.', false],
-  ['Der Wetterdienst warnt vor Gewitter am Abend.', false],
-  ['SKANDAL! Lehrer verdienen heimlich das Zehnfache!!!', true],
-  ['Mein Cousin kennt einen bei der Polizei: Ab morgen Schulbus nur noch mit Ausweis!!!', true],
-  ['Ab nächster Woche gibt es in der Kantine täglich ein vegetarisches Essen, sagt die Schulleitung.', false],
+  ['SCHOCK!!! Schule ab Montag VERBOTEN – teilt das, bevor es gelöscht wird!!!', true, 'Großbuchstaben, !!!, „teilt das, bevor es gelöscht wird“ – und keine Quelle.'],
+  ['Die Stadt sperrt die Brücke ab Montag für zwei Wochen. Quelle: Stadtverwaltung.', false, 'Ruhiger Ton und eine Quelle, die man prüfen kann.'],
+  ['Ein Arzt verrät: Dieses Getränk macht dich in drei Tagen schlau.', true, 'Ein Wunder in drei Tagen – und „ein Arzt“ ohne Namen. Zu schön, um wahr zu sein.'],
+  ['Eine Uni hat 2000 Jugendliche befragt: Wer länger schläft, lernt leichter. Die Studie ist verlinkt.', false, 'Man kann die Studie selbst nachlesen.'],
+  ['Nur heute: Gratis-Handy für die ersten 100, die diesen Link teilen.', true, '„Nur heute“, gratis und „teilen“ – so locken Betrüger.'],
+  ['Der Wetterdienst warnt vor Gewitter am Abend.', false, 'Eine bekannte Stelle, ein ruhiger Satz.'],
+  ['Mein Cousin kennt einen bei der Polizei: Ab morgen Schulbus nur noch mit Ausweis!!!', true, '„Einer kennt einen“ ist keine Quelle. Dazu !!!.'],
+  ['Ab nächster Woche gibt es in der Kantine täglich ein vegetarisches Essen, sagt die Schulleitung.', false, 'Die Schulleitung kann man fragen.'],
 ];
 export const BAUTEILE = [['gross', 'GROSSBUCHSTABEN und !!!', true], ['teilen', '„Teilt das, bevor es gelöscht wird!“', true], ['insider', '„Ein Insider verrät …“', true], ['angst', 'etwas, das Angst macht', true], ['quelle', '„Quelle: Seite der Gemeinde“', false]];
 const THEMEN = [['kantine', 'Kantine', 'In der Kantine gibt es ab Montag nur noch Spinat'], ['bus', 'Bus', 'Der Schulbus fährt ab morgen nicht mehr'], ['wetter', 'Wetter', 'Morgen kommt ein Sturm über das Dorf']];
@@ -74,12 +70,12 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 2: Der Schlagzeilen-Check ----------
   async function check() {
-    R.hilfe('Zwölf Schlagzeilen. Tipp: Warnzeichen ja oder nein? Dann: Wie sicher bist du – 1, 2 oder 3 Finger? Wer sehr sicher ist und falsch liegt, verliert mehr.');
-    await R.einmal('check', { emoji: '📰', titel: 'Der Schlagzeilen-Check', punkte: ['Zwölf Schlagzeilen. Hat sie Warnzeichen – oder nicht?', 'Warnzeichen: GROSSBUCHSTABEN und !!! · macht wütend oder Angst · keine echte Quelle · „sofort teilen“ · Zeitdruck · zu krass.', 'Dann zeigst du, wie sicher du bist: 1, 2 oder 3 Finger.', 'Richtig: + so viele Punkte wie Finger. Falsch: − so viele Punkte. Sicher sein lohnt sich nur, wenn du wirklich sicher bist.'] });
+    R.hilfe('Acht Schlagzeilen. Tipp: Warnzeichen ja oder nein? Dann: Wie sicher bist du – 1, 2 oder 3 Finger? Wer sehr sicher ist und falsch liegt, verliert mehr.');
+    await R.einmal('check', { emoji: '📰', titel: 'Der Schlagzeilen-Check', punkte: ['Acht Schlagzeilen. Hat sie Warnzeichen – oder nicht?', 'Warnzeichen: GROSSBUCHSTABEN und !!! · macht wütend oder Angst · keine echte Quelle · „sofort teilen“ · Zeitdruck · zu krass.', 'Dann zeigst du, wie sicher du bist: 1, 2 oder 3 Finger.', 'Richtig: + so viele Punkte wie Finger. Falsch: − so viele Punkte. Sicher sein lohnt sich nur, wenn du wirklich sicher bist.'] });
     let punkte = 0, richtig = 0, sicherFalsch = 0;
     for (let i = 0; i < SCHLAGZEILEN.length; i++) {
-      const [t, warn] = SCHLAGZEILEN[i];
-      const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Schlagzeilen-Check · ' + (i + 1) + ' von 12</span><span class="qz-punkte">' + punkte + ' Punkte</span></div><div class="fk-zeile"><p>' + esc(t) + '</p></div>' +
+      const [t, warn, grund] = SCHLAGZEILEN[i];
+      const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Schlagzeilen-Check · ' + (i + 1) + ' von ' + SCHLAGZEILEN.length + '</span><span class="qz-punkte">' + punkte + ' Punkte</span></div><div class="fk-zeile"><p>' + esc(t) + '</p></div>' +
         '<div class="kr-raster fk-wz"><button type="button" class="kr-wahl" data-w="ja"><span class="sy">👎</span><b>Warnzeichen</b></button><button type="button" class="kr-wahl" data-w="nein"><span class="sy">👍</span><b>keine Warnzeichen</b></button></div>' +
         '<div class="fk-sicher" hidden><h3 class="kt-frage">Wie sicher bist du?</h3><div class="kr-raster fk-finger">' + [1, 2, 3].map((n) => '<button type="button" class="kr-wahl" data-w="' + n + '"><b>' + n + ' ' + (n === 1 ? 'Finger · weiß nicht genau' : n === 2 ? 'Finger · ziemlich sicher' : 'Finger · ganz sicher') + '</b></button>').join('') + '</div></div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Hat die Schlagzeile Warnzeichen? Tipp deine Antwort. Dann: Wie sicher bist du?' });
@@ -90,12 +86,12 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
       el.querySelectorAll('.fk-finger .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', +b.dataset.w === f); });
       const ok = (w === 'ja') === warn;
       if (ok) { richtig++; punkte += f; } else { punkte -= f; if (f === 3) sicherFalsch++; }
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ +' + f : '✗ −' + f) + ' · <b>' + (warn ? 'Warnzeichen.' : 'Keine Warnzeichen.') + '</b> ' + (warn ? 'Zu krass, Großbuchstaben, „teilen“, keine echte Quelle.' : 'Es gibt eine Quelle, die man prüfen kann.') + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ +' + f : '✗ −' + f) + ' · <b>' + (warn ? 'Warnzeichen.' : 'Keine Warnzeichen.') + '</b> ' + (grund || (warn ? 'Zu krass, keine echte Quelle.' : 'Es gibt eine Quelle, die man prüfen kann.')) + '</div>';
       el.querySelector('.qz-punkte').textContent = punkte + ' Punkte';
       R.ton(ok ? 'pling' : 'falsch');
-      await weiter(el, i < 11 ? 'Nächste Schlagzeile ➜' : 'Ergebnis ➜');
+      await weiter(el, i < SCHLAGZEILEN.length - 1 ? 'Nächste Schlagzeile ➜' : 'Ergebnis ➜');
     }
-    const el = R.seite('<span class="kr-kicker">Teil 2 · Ergebnis</span><div class="fk-ergebnis"><b>' + richtig + ' von 12</b><small>richtig · ' + punkte + ' Punkte</small></div>' +
+    const el = R.seite('<span class="kr-kicker">Teil 2 · Ergebnis</span><div class="fk-ergebnis"><b>' + richtig + ' von ' + SCHLAGZEILEN.length + '</b><small>richtig · ' + punkte + ' Punkte</small></div>' +
       '<p class="kr-lead">' + (sicherFalsch ? 'Du warst ' + sicherFalsch + '× ganz sicher – und lagst falsch. Das passiert allen. <b>Genau darum prüft man.</b>' : 'Du warst nie ganz sicher und falsch. Stark.') + '</p>' +
       R.fakt('In einem großen Versuch sollten Leute vor dem Teilen nur kurz bewerten, ob eine einzelne Meldung stimmt. Danach teilten sie deutlich weniger falsche Meldungen. Eine Sekunde „Stimmt das?“ hilft.', 'Pennycook et al., 2021, Nature') +
       '<div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Lies dein Ergebnis. Dann tipp „Weiter“.' });
@@ -120,8 +116,9 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
     const sek = Math.max(1, Math.round((performance.now() - t0) / 1000));
     el.querySelectorAll('[data-t],[data-b]').forEach((x) => { x.disabled = true; });
     const warn = [...gew.teile].filter((b) => BAUTEILE.find((x) => x[0] === b)[2]);
-    el.querySelector('.tk-rueck').innerHTML = '<div class="fk-npc">' + NPC.map((p, i) => '<div><small>' + p + '</small><b>' + (i === 2 ? '🤔 „Könnte stimmen …“' : '🚩 ' + esc(({ gross: 'GROSS und !!!', teilen: '„Teilt das!“', insider: '„Insider“?', angst: 'macht Angst', quelle: 'Quelle?' })[warn[i % warn.length]] || 'Warnzeichen')) + '</b></div>').join('') + '</div>' +
-      '<div class="kr-hinweis">⏱ Du hast <b>' + sek + (sek === 1 ? ' Sekunde' : ' Sekunden') + '</b> gebraucht. Drei von vier haben dein Fake erkannt – Tom wäre fast drauf reingefallen. <b>Ein Fake ist in Sekunden gebaut. Prüfen dauert länger.</b> ' + (gew.teile.has('quelle') ? 'Spannend: Mit einer erfundenen Quelle wirkt es echter. Darum: Quelle selbst nachschauen.' : '') + '</div>' +
+    const erkannt = Math.min(4, warn.length + 1);   // mehr Warnzeichen = leichter zu erkennen; ein ruhiges Fake rutscht durch
+    el.querySelector('.tk-rueck').innerHTML = '<div class="fk-npc">' + NPC.map((p, i) => '<div><small>' + p + '</small><b>' + (i >= erkannt ? '🤔 „Könnte stimmen …“' : '🚩 ' + esc(({ gross: 'GROSS und !!!', teilen: '„Teilt das!“', insider: '„Insider“?', angst: 'macht Angst', quelle: 'Quelle?' })[warn[i % warn.length]] || 'Warnzeichen')) + '</b></div>').join('') + '</div>' +
+      '<div class="kr-hinweis">⏱ Du hast <b>' + sek + (sek === 1 ? ' Sekunde' : ' Sekunden') + '</b> gebraucht. ' + (erkannt >= 4 ? 'Alle vier haben dein Fake erkannt – es hatte viele Warnzeichen.' : erkannt === 1 ? 'Nur eine Person hat dein Fake erkannt. Es hatte kaum Warnzeichen – <b>gute Fakes klingen ruhig.</b>' : erkannt + ' von 4 haben dein Fake erkannt.') + ' <b>Ein Fake ist in Sekunden gebaut. Prüfen dauert länger.</b> ' + (gew.teile.has('quelle') ? 'Spannend: Mit einer erfundenen Quelle wirkt es echter. Darum: Quelle selbst nachschauen.' : '') + '</div>' +
       '<h3 class="kt-frage">Das Fake landet in deinem Chat. Was machst du zuerst?</h3><div class="kr-raster fk-zuerst"><button type="button" class="kr-wahl" data-w="bremsen"><b>bremsen – und eine zweite Quelle suchen</b></button><button type="button" class="kr-wahl" data-w="teilen"><b>teilen, ist ja lustig</b></button></div><div class="fk-zrueck"></div>';
     el.querySelector('.tk-knoepfe').innerHTML = '';
     R.ton('klack'); R.aufgabe('Das Fake kommt in deinem Chat an. Was machst du zuerst?');
@@ -138,7 +135,7 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
     const b = (T().bild || {}).erg, c = (T().check || {}).erg, f = (T().fabrik || {}).erg;
     return [
       { t: '🔎 Spurensuche', ja: !!b && b.urteil === 'fake' && b.daumen !== 'teilen', x: b ? (b.daumen === 'teilen' ? 'erst geteilt' : 'gebremst') + ' · Urteil ' + b.urteil : '' },
-      { t: '🎯 Treffsicher', ja: !!c && c.richtig >= 10 && c.punkte > 15, x: c ? c.richtig + ' von 12 · ' + c.punkte + ' Punkte' : '' },
+      { t: '🎯 Treffsicher', ja: !!c && c.richtig >= SCHLAGZEILEN.length - 1 && c.punkte > 10, x: c ? c.richtig + ' von ' + SCHLAGZEILEN.length + ' · ' + c.punkte + ' Punkte' : '' },
       { t: '🏭 Fake-Fabrik', ja: !!f && f.warn >= 2 && f.zuerst === 'bremsen', x: f ? f.warn + ' Warnzeichen in ' + f.sek + ' s' : '' },
     ];
   }
@@ -182,7 +179,7 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
     y += 270;
     const f = (T().fabrik || {}).erg, ch = (T().check || {}).erg;
     if (f) { schrift(c, 17, 900, '#8a90a2'); c.fillText('MEIN FAKE AUS DER FAKE-FABRIK (NUR IM SPIEL)', L0, y); c.save(); c.fillStyle = '#fdecea'; rund(c, L0, y + 14, B, 110, 16); c.fill(); schrift(c, 22, 900, '#a3271a'); umbruch(c, f.schlagzeile, L0 + 20, y + 52, B - 40, 28, 3); c.restore(); y += 150; }
-    if (ch) { schrift(c, 22, 800, '#1d2233'); c.fillText('Schlagzeilen-Check: ' + ch.richtig + ' von 12 richtig.', L0, y); y += 40; }
+    if (ch) { schrift(c, 22, 800, '#1d2233'); c.fillText('Schlagzeilen-Check: ' + ch.richtig + ' von ' + SCHLAGZEILEN.length + ' richtig.', L0, y); y += 40; }
     const { liste } = felder();
     liste.filter((x) => x.zeigen).forEach((x) => { schrift(c, 17, 900, '#8a90a2'); c.fillText(x.titel.toUpperCase(), L0, y); schrift(c, 26, 800, '#1d2233'); y = umbruch(c, x.wert, L0, y + 34, B, 32, 2) + 14; });
     if (y < BLATT_H - 200) {
@@ -200,7 +197,7 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
     const lehrer = [
       ['Drei Sekunden', b ? ({ teilen: 'geteilt', bremsen: 'gebremst' })[b.daumen] || 'nichts getippt' : '–'],
       ['Urteil nach drei Spuren', b ? b.urteil : '–'],
-      ['Schlagzeilen-Check', c ? c.richtig + ' von 12 · ' + c.punkte + ' Punkte' + (c.sicherFalsch ? ' · ' + c.sicherFalsch + '× ganz sicher und falsch' : '') : '–'],
+      ['Schlagzeilen-Check', c ? c.richtig + ' von ' + SCHLAGZEILEN.length + ' · ' + c.punkte + ' Punkte' + (c.sicherFalsch ? ' · ' + c.sicherFalsch + '× ganz sicher und falsch' : '') : '–'],
       ['Fake-Fabrik', f ? f.warn + ' Warnzeichen · ' + f.sek + ' s' + (f.quelle ? ' · mit erfundener Quelle' : '') : '–'],
       ['Fake im Chat', f ? (f.zuerst === 'bremsen' ? 'bremst und prüft' : 'teilt') : '–'],
       ['Erkennt Fakes sofort?', ((liste.find((x) => x.id === 'sofort') || {}).zeigen && liste.find((x) => x.id === 'sofort').wert) || 'nicht geteilt'],
@@ -215,7 +212,7 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🕶 Brille „Faktencheck“ verdient' : 'alle drei = Brille „Faktencheck“'); } },
       teile: [
         { id: 'bild', t: 'Das Bild im Klassenchat', sy: '📷', x: 'Drei Sekunden, drei Spuren, ein Urteil.', lauf: bild, marke: (e) => e.urteil },
-        { id: 'check', t: 'Der Schlagzeilen-Check', sy: '📰', x: 'Zwölf Schlagzeilen. Wie sicher bist du?', lauf: check, marke: (e) => e.richtig + '/12' },
+        { id: 'check', t: 'Der Schlagzeilen-Check', sy: '📰', x: 'Acht Schlagzeilen. Wie sicher bist du?', lauf: check, marke: (e) => e.richtig + '/' + SCHLAGZEILEN.length },
         { id: 'fabrik', t: 'Die Fake-Fabrik', sy: '🏭', x: 'Bau selbst ein Fake. Wie lange dauert es?', lauf: fabrik, marke: (e) => e.sek + ' s' },
       ],
       schluss: { sy: '📄', t: 'Mein Blatt', x: 'Drei kurze Fragen, dann dein Blatt.' },

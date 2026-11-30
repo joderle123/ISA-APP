@@ -24,13 +24,10 @@ export const DARUNTER = [
 const D = Object.fromEntries(DARUNTER.map((d) => [d.id, d]));
 export const WUTKARTEN = [
   { id: 'mannschaft', laut: 'Lass mich!', was: 'nicht in die Mannschaft gewählt', oft: ['scham', 'enttaeuscht'], npc: ['scham', 'scham', 'trauer', 'enttaeuscht'] },
-  { id: 'spiel', laut: 'Mir doch egal!', was: 'Papa kommt nicht zum Spiel', oft: ['enttaeuscht', 'trauer'], npc: ['enttaeuscht', 'trauer', 'trauer', 'enttaeuscht'] },
   { id: 'fehler', laut: 'Lacht nicht!', was: 'ein Fehler vor allen', oft: ['scham'], npc: ['scham', 'scham', 'scham', 'angst'] },
   { id: 'wegzug', laut: 'Dann geh doch!', was: 'der beste Freund zieht weg', oft: ['trauer'], npc: ['trauer', 'trauer', 'angst', 'trauer'] },
   { id: 'termin', laut: 'Nie sagt mir jemand was!', was: 'morgen ein Termin, keiner erklärt was', oft: ['angst', 'hilflos'], npc: ['angst', 'hilflos', 'angst', 'hilflos'] },
-  { id: 'note', laut: 'Ist doch egal, die Note!', was: 'alle haben eine bessere Note', oft: ['scham'], npc: ['scham', 'scham', 'enttaeuscht', 'scham'] },
   { id: 'freundin', laut: 'Hau ab!', was: 'die beste Freundin sitzt jetzt bei einer anderen', oft: ['eifersucht'], npc: ['eifersucht', 'eifersucht', 'trauer', 'eifersucht'] },
-  { id: 'schwester', laut: 'Du nervst!', was: 'die kleine Schwester darf mit, du nicht', oft: ['eifersucht', 'enttaeuscht'], npc: ['eifersucht', 'enttaeuscht', 'eifersucht', 'enttaeuscht'] },
 ];
 const NPC = ['Lea', 'Tom', 'Malik', 'Ben'];
 const AMIRA = { haut: '#a8754a', haar: '#1b1410', oben: '#7a3fb0' }, CHLOE = { haut: '#f0cfae', haar: '#b5651d', oben: '#2f9c6b' };
@@ -65,13 +62,13 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     el.querySelectorAll('input[type="range"]').forEach((i) => { i.disabled = true; });
     el.querySelector('.tk-rueck').innerHTML = (anz < 4 ? '<div class="kr-hinweis">In deiner Torte ' + (anz === 1 ? 'ist nur ein Gefühl' : 'sind ' + anz + ' Gefühle') + '. Lies nochmal: Bei Ines sind es vier. Alle echt, alle gleichzeitig.</div>' : '<div class="kr-hinweis gut">✓ <b>Vier Gefühle in einer Torte.</b> Alle echt, alle gleichzeitig.</div>') +
       R.fakt('Forschende haben Studierende an dem Tag befragt, an dem sie aus ihrem Wohnheim ausgezogen sind. Viele fühlten sich gleichzeitig froh und traurig. Gemischte Gefühle sind normal – gerade bei großen Veränderungen.', 'Larsen, McGraw & Cacioppo, 2001, Journal of Personality and Social Psychology') +
-      '<h3 class="kt-frage">Alle sagen: „Freu dich doch!“ Muss Ines sich für ein Gefühl entscheiden?</h3><div class="kr-raster">' + [['nein', 'Nein. Alle Gefühle sind echt.'], ['ja', 'Ja. Sie übertreibt.']].map(([v, t]) => '<button type="button" class="kr-wahl" data-w="' + v + '"><b>' + t + '</b></button>').join('') + '</div>';
+      '<h3 class="kt-frage">Alle sagen: „Freu dich doch!“ Muss Ines sich für ein Gefühl entscheiden?</h3><div class="kr-raster">' + [['nein', 'Nein. Alle Gefühle sind echt.'], ['ja', 'Erst mal freuen. Den Rest kann sie später klären.']].map(([v, t]) => '<button type="button" class="kr-wahl" data-w="' + v + '"><b>' + t + '</b></button>').join('') + '</div>';
     el.querySelector('.tk-knoepfe').innerHTML = '';
     R.aufgabe('Lies den Fakt. Dann beantworte die Frage: Muss Ines sich entscheiden?');
     R.ton('pling');
     const ent = (await R.warte(el, '.kr-raster [data-w]')).w;
     el.querySelectorAll('.kr-raster .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === ent); });
-    el.querySelector('.tk-knoepfe').innerHTML = '<div class="kr-hinweis ' + (ent === 'nein' ? 'gut' : '') + '" style="flex:1">' + (ent === 'nein' ? '✓ Genau. „Freu dich doch!“ macht drei Gefühle unsichtbar – weg sind sie nicht.' : 'Hm. Ines übertreibt nicht. Wer nur die Freude zeigen darf, versteckt den Rest – und der kommt später raus.') + '</div><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
+    el.querySelector('.tk-knoepfe').innerHTML = '<div class="kr-hinweis ' + (ent === 'nein' ? 'gut' : '') + '" style="flex:1">' + (ent === 'nein' ? '✓ Genau. „Freu dich doch!“ macht drei Gefühle unsichtbar – weg sind sie nicht.' : 'Klingt vernünftig – aber dann bleibt der Rest unter dem Deckel. Wer nur die Freude zeigen darf, versteckt drei echte Gefühle. Die kommen später raus – oft als Wut.') + '</div><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     R.aufgabe('Lies die Antwort. Dann tipp „Weiter“.');
     R.ton(ent === 'nein' ? 'melodie2' : 'klick');
     await R.warte(el, '[data-w="ok"]');
@@ -84,7 +81,7 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     await R.einmal('wutkarte', { emoji: '🔄', titel: 'Der Wut-Übersetzer', punkte: ['Oben auf der Karte steht ein lauter, wütender Satz.', 'Darunter steht, was passiert ist.', 'Tipp, was unter der Wut liegen könnte: Scham, Angst, Trauer, Enttäuschung, Eifersucht oder hilflos.', 'Dann dreht sich die Karte um – und du siehst, wie Lea, Tom, Malik und Ben gelegt haben.'] });
     const erg = [];
     for (const k of WUTKARTEN) {
-      const el = R.seite('<span class="kr-kicker">Teil 2 · Der Wut-Übersetzer · ' + (erg.length + 1) + ' von 8</span>' +
+      const el = R.seite('<span class="kr-kicker">Teil 2 · Der Wut-Übersetzer · ' + (erg.length + 1) + ' von ' + WUTKARTEN.length + '</span>' +
         '<div class="mi-karte"><div class="mi-innen"><div class="mi-vorne"><p class="mi-laut">„' + esc(k.laut) + '“</p><small>' + esc(k.was) + '</small></div><div class="mi-hinten"><small>Darunter …</small><p class="mi-unten"></p></div></div></div>' +
         '<h3 class="kt-frage">Was liegt unter der Wut?</h3><div class="mi-darunter">' + DARUNTER.map((d) => '<button type="button" class="kr-chip" data-d="' + d.id + '">' + d.sy + ' ' + d.t + '</button>').join('') + '</div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies den lauten Satz und was passiert ist. Tipp, was darunter liegen könnte.' });
@@ -99,8 +96,8 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
       const oft = k.oft.includes(wahl);
       el.querySelector('.tk-rueck').innerHTML = '<div class="mi-gelegt">' + NPC.map((n, i) => '<span>' + n + ': ' + D[k.npc[i]].sy + ' ' + D[k.npc[i]].t + '</span>').join('') + '<span class="ich">Du: ' + D[wahl].sy + ' ' + D[wahl].t + '</span></div>' +
         '<div class="kr-hinweis ' + (oft ? 'gut' : '') + '">' + (oft ? '✓ <b>Das legen viele.</b> ' : '<b>Kann auch sein.</b> Häufig gelegt: ' + k.oft.map((o) => D[o].t).join(' oder ') + '. ') + 'Die Wut ist echt – darunter liegt noch mehr.</div>';
-      el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 7 ? 'Nächste Karte ➜' : 'Weiter ➜') + '</button>';
-      R.aufgabe('Schau, wie die anderen gelegt haben. Dann tipp „' + (erg.length < 7 ? 'Nächste Karte' : 'Weiter') + '“.');
+      el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < WUTKARTEN.length - 1 ? 'Nächste Karte ➜' : 'Weiter ➜') + '</button>';
+      R.aufgabe('Schau, wie die anderen gelegt haben. Dann tipp „' + (erg.length < WUTKARTEN.length - 1 ? 'Nächste Karte' : 'Weiter') + '“.');
       R.ton(oft ? 'pling' : 'klick');
       el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       await R.warte(el, '[data-w="ok"]');
@@ -131,11 +128,11 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     // Szene 2: Amira übersetzt
     el = R.seite('<span class="kr-kicker">Teil 3 · Amira und Chloé</span><div class="mi-zwei">' + fig(AMIRA, 'traurig', '') + '</div>' +
       '<p class="kr-lead" data-vor>Amira: „Und was soll ich ihr jetzt sagen? Ich hab sie angeschrien.“ Bau mit Amira einen Übersetzer-Satz.</p>' +
-      '<div class="mi-bau"><div><small>Anfang</small>' + [['nicht', 'Ich bin nicht sauer.'], ['sorry', 'Sorry wegen vorhin.'], ['du', 'Du bist echt fies, wegzugehen.']].map(([w, t]) => '<button type="button" class="kr-chip" data-a="' + w + '">' + esc(t) + '</button>').join('') + '</div>' +
+      '<div class="mi-bau"><div><small>Anfang</small>' + [['war', 'Ich war vorhin sauer.'], ['sorry', 'Sorry wegen vorhin.'], ['nicht', 'Ich bin gar nicht sauer.'], ['du', 'Du bist echt fies, wegzugehen.']].map(([w, t]) => '<button type="button" class="kr-chip" data-a="' + w + '">' + esc(t) + '</button>').join('') + '</div>' +
       '<div><small>Darunter</small>' + [['traurig', 'Ich bin traurig, dass du gehst.'], ['angst', 'Ich hab Angst, dass wir uns verlieren.'], ['egal', 'Ist mir eigentlich egal.']].map(([w, t]) => '<button type="button" class="kr-chip" data-b="' + w + '">' + esc(t) + '</button>').join('') + '</div></div>' +
       '<div class="mi-satz"></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="sagen" disabled>Amira sagt es Chloé ➜</button></div>', { schmal: true, aufgabe: 'Wähl einen Anfang und was darunter liegt. Dann „Amira sagt es Chloé“.' });
     let anf = null, unt = null;
-    const TA = { nicht: 'Ich bin nicht sauer.', sorry: 'Sorry wegen vorhin.', du: 'Du bist echt fies, wegzugehen.' }, TB = { traurig: 'Ich bin traurig, dass du gehst.', angst: 'Ich hab Angst, dass wir uns verlieren.', egal: 'Ist mir eigentlich egal.' };
+    const TA = { war: 'Ich war vorhin sauer.', sorry: 'Sorry wegen vorhin.', nicht: 'Ich bin gar nicht sauer.', du: 'Du bist echt fies, wegzugehen.' }, TB = { traurig: 'Ich bin traurig, dass du gehst.', angst: 'Ich hab Angst, dass wir uns verlieren.', egal: 'Ist mir eigentlich egal.' };
     el.addEventListener('click', (e) => {
       const x = e.target.closest('[data-a]'), y = e.target.closest('[data-b]');
       if (!x && !y) return;
@@ -146,8 +143,8 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     });
     await R.warte(el, '[data-w="sagen"]');
     el.querySelectorAll('[data-a],[data-b]').forEach((b) => { b.disabled = true; });
-    const gut = anf !== 'du' && unt !== 'egal';
-    el.querySelector('.tk-rueck').innerHTML = '<div class="mi-zwei">' + fig(CHLOE, gut ? 'froh' : 'gekraenkt', gut ? 'Ich auch. Wir schreiben jeden Tag. Versprochen.' : 'Okay … dann halt nicht.') + '</div><div class="kr-hinweis ' + (gut ? 'gut' : '') + '">' + (gut ? '✓ <b>Beide haben gesagt, was darunter liegt.</b> Der Deckel ist auf – und die Freundschaft ist noch da.' : '<b>Da ist der Deckel wieder drauf.</b> ' + (anf === 'du' ? 'Ein Vorwurf klingt wie Wut. ' : '') + (unt === 'egal' ? '„Egal“ versteckt, was darunter liegt. ' : '') + 'Probier es mit dem, was Amira wirklich fühlt.') + '</div>';
+    const gut = (anf === 'war' || anf === 'sorry') && unt !== 'egal';
+    el.querySelector('.tk-rueck').innerHTML = '<div class="mi-zwei">' + fig(CHLOE, gut ? 'froh' : 'gekraenkt', gut ? 'Ich auch. Wir schreiben jeden Tag. Versprochen.' : 'Okay … dann halt nicht.') + '</div><div class="kr-hinweis ' + (gut ? 'gut' : '') + '">' + (gut ? '✓ <b>Beide haben gesagt, was darunter liegt.</b> Der Deckel ist auf – und die Freundschaft ist noch da.' : '<b>Da ist der Deckel wieder drauf.</b> ' + (anf === 'du' ? 'Ein Vorwurf klingt wie Wut. ' : anf === 'nicht' ? '„Gar nicht sauer“ stimmt nicht – Chloé hat die Wut gehört. Ehrlich ist: „Ich war sauer.“ ' : '') + (unt === 'egal' ? '„Egal“ versteckt, was darunter liegt. ' : '') + 'Probier es mit dem, was Amira wirklich fühlt.') + '</div>';
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     R.aufgabe('Lies, wie Chloé reagiert. Dann tipp „Weiter“.');
     R.ton(gut ? 'melodie2' : 'falsch');
@@ -183,7 +180,7 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     const t = (T().torte || {}).erg, u = (T().uebersetzer || {}).erg, a = (T().amira || {}).erg;
     return [
       { t: '🥧 Gemischt', ja: !!t && t.anz >= 3 && t.ent === 'nein', x: t ? t.anz + ' Gefühle in Ines’ Torte' : '' },
-      { t: '🔄 Übersetzer', ja: !!u && u.oft >= 5, x: u ? u.oft + ' von 8 wie viele andere' : '' },
+      { t: '🔄 Übersetzer', ja: !!u && u.oft >= 3, x: u ? u.oft + ' von ' + u.erg.length + ' wie viele andere' : '' },
       { t: '💬 Deckel auf', ja: !!a && a.a1 === 'darunter' && a.gut, x: a ? (a.a1 === 'darunter' ? 'unter Amiras Wut geschaut' : 'auf die Wut geantwortet') + (a.gut ? ', beide haben es gesagt' : '') : '' },
     ];
   }
@@ -255,7 +252,7 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
     const ab = abzeichen(), { liste } = felder();
     const lehrer = [
       ['Ines’ Torte', t ? TORTE.map((x) => x.t + ' ' + (t.torte[x.id] || 0)).join(' · ') + ' · entscheiden: ' + (t.ent === 'nein' ? 'nein' : 'ja') : '–'],
-      ['Wut-Übersetzer', u ? u.oft + ' von 8 wie viele · am häufigsten gelegt: ' + D[u.meist].t : '–'],
+      ['Wut-Übersetzer', u ? u.oft + ' von ' + u.erg.length + ' wie viele · am häufigsten gelegt: ' + D[u.meist].t : '–'],
       ['Amira', a ? ({ chill: '„Chill mal“', wut: 'nach der Wut gefragt', darunter: 'unter die Wut geschaut' })[a.a1] + ' · Satz: ' + (a.gut ? 'trifft das darunter' : 'Deckel wieder drauf') : '–'],
       ['Eigene Klappkarte', (K.eigen || K.oben) ? '„' + ((K.eigen || '').trim() || K.oben) + '“ → ' + unterText(K.unten) : '–'],
       ['Leichter zu zeigen', ((liste.find((f) => f.id === 'leichter') || {}).zeigen && liste.find((f) => f.id === 'leichter').wert) || 'nicht geteilt'],
@@ -270,7 +267,7 @@ export function mischSpiel({ R, stand, sichern, fertig }) {
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🎚️ Mütze „Deckel“ verdient' : 'alle drei = Mütze „Deckel“'); } },
       teile: [
         { id: 'torte', t: 'Ines’ Torte', sy: '🥧', x: 'Vier Gefühle gleichzeitig. Wie groß ist jedes?', lauf: torte, marke: (e) => e.anz + ' Gefühle' },
-        { id: 'uebersetzer', t: 'Der Wut-Übersetzer', sy: '🔄', x: 'Acht laute Sätze. Was liegt darunter?', lauf: uebersetzer, marke: (e) => e.oft + '/8' },
+        { id: 'uebersetzer', t: 'Der Wut-Übersetzer', sy: '🔄', x: 'Fünf laute Sätze. Was liegt darunter?', lauf: uebersetzer, marke: (e) => e.oft + '/' + e.erg.length },
         { id: 'amira', t: 'Amira und Chloé', sy: '💬', x: '„Dann geh doch!“ – und dein eigener Übersetzer.', lauf: amira, marke: (e) => (e.gut ? 'Deckel auf' : 'gespielt') },
       ],
       schluss: { sy: '📄', t: 'Meine Klappkarte', x: 'Drei kurze Fragen, dann dein Übersetzer zum Knicken.' },

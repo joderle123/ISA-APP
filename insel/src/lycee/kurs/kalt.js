@@ -17,9 +17,11 @@ export const WIRBEL_WAHL = [
   { id: 'tuer', t: 'Die Tür knallen', sy: '🚪', d: 10, gut: false },
   { id: 'handy', t: 'Das Handy an die Wand werfen', sy: '📱', d: 20, gut: false },
   { id: 'chat', t: 'Im Chat weiterstreiten', sy: '💬', d: 15, gut: false },
+  { id: 'kissen', t: 'In ein Kissen boxen', sy: '🥊', d: 5, gut: false, warum: 'Fühlt sich kurz gut an. Aber „Dampf ablassen“ macht Wut eher größer – der Kopf bleibt beim Streit.' },
+  { id: 'musik', t: 'Ganz laute Musik aufdrehen', sy: '🔊', d: -5, gut: true, warum: 'Ein bisschen. Laute Musik lenkt ab – aber sie macht eher wach als ruhig.' },
 ];
 export const DINGE = [
-  ['kaltes Wasser ins Gesicht', 'runter'], ['ein saures Bonbon', 'wach'], ['ruhige Musik', 'runter'], ['mit der Faust gegen die Wand', 'schadet'], ['ein Duft, den du magst', 'runter'],
+  ['kaltes Wasser ins Gesicht', ['runter', 'wach']], ['ein saures Bonbon', ['wach', 'runter']], ['ruhige Musik', 'runter'], ['mit der Faust gegen die Wand', 'schadet'], ['ein Duft, den du magst', 'runter'],
   ['laute Musik mit Bass', 'wach'], ['ein Eiswürfel in der Hand', 'runter'], ['drei Energy-Drinks', 'schadet'], ['zehn Hampelmänner', 'wach'], ['an einer Vape ziehen', 'schadet'],
 ];
 export const PLAETZE = [
@@ -29,6 +31,8 @@ export const PLAETZE = [
   { id: 'hoeren', t: 'Hören', sy: '🎧', aufgabe: 'Kopfhörer auf: 30 Sekunden ein Lied, das du magst. Bringt es dich runter – oder lädt es dich auf?', ohne: 'Augen zu und 30 Sekunden nur hören: Wie viele Geräusche zählst du?' },
   { id: 'schmecken', t: 'Schmecken', sy: '🍋', aufgabe: 'Wenn du hast und darfst: ein Bonbon, Kaugummi oder ein Schluck kaltes Wasser. Achte nur auf den Geschmack.', ohne: 'Trink einen Schluck Wasser – ganz langsam.' },
 ];
+// welcher Sinn aus dem Labor zu welchem Ding passt (⭐ = hat bei dir gewirkt)
+const SINN = { duft: 'riechen', bonbon: 'schmecken', kaugummi: 'schmecken', stein: 'tasten', knete: 'tasten', gummi: 'tasten', kopfhoerer: 'hoeren' };
 export const SET = [
   { id: 'duft', t: 'Duftstreifen', sy: '🌿' }, { id: 'bonbon', t: 'saures Bonbon', sy: '🍬' }, { id: 'stein', t: 'glatter Stein', sy: '🪨' }, { id: 'knete', t: 'Knetball', sy: '🟣' },
   { id: 'kopfhoerer', t: 'Kopfhörer', sy: '🎧' }, { id: 'gummi', t: 'Haargummi zum Schnipsen', sy: '➰' }, { id: 'kaugummi', t: 'Kaugummi', sy: '🫧' }, { id: 'zettel', t: 'Zettel mit meinem Satz', sy: '📝' },
@@ -55,7 +59,7 @@ export function kaltSpiel({ R, stand, sichern, fertig }) {
       z = Math.max(20, Math.min(100, z + w.d));
       el.querySelector('.kl-buehne').innerHTML = html();
       el.querySelector('.kl-wahl [data-w="' + id + '"]').classList.add('gewaehlt'); el.querySelector('.kl-wahl [data-w="' + id + '"]').disabled = true;
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (w.gut ? 'gut' : 'schlecht') + '">' + (w.gut ? '✓ <b>Der Wirbel wird langsamer.</b> ' + (id === 'wasser' ? 'Kälte ist stark – und ungefährlich. Sie holt den Kopf ins Jetzt.' : id === 'fliesen' ? 'Zählen gibt dem Kopf etwas Einfaches zu tun.' : 'Reden mit jemandem, der zuhört, bremst stark.') : '✗ <b>Der Wirbel dreht schneller.</b> ' + (id === 'handy' ? 'Stark – aber es schadet. Und danach ist das Handy kaputt.' : id === 'tuer' ? 'Kurz fühlt es sich gut an. Dann dreht es weiter.' : 'Jede neue Nachricht ist neuer Treibstoff.')) + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (w.gut ? 'gut' : 'schlecht') + '">' + (w.gut ? '✓ <b>Der Wirbel wird langsamer.</b> ' + (w.warum ? w.warum : id === 'wasser' ? 'Kälte ist stark – und ungefährlich. Sie holt den Kopf ins Jetzt.' : id === 'fliesen' ? 'Zählen gibt dem Kopf etwas Einfaches zu tun.' : 'Reden mit jemandem, der zuhört, bremst stark.') : '✗ <b>Der Wirbel dreht schneller.</b> ' + (w.warum ? w.warum : id === 'handy' ? 'Stark – aber es schadet. Und danach ist das Handy kaputt.' : id === 'tuer' ? 'Kurz fühlt es sich gut an. Dann dreht es weiter.' : 'Jede neue Nachricht ist neuer Treibstoff.')) + '</div>';
       el.querySelector('.kl-frage').textContent = r < 2 ? 'Was tut Amira? (' + (r + 2) + ' von 3)' : 'Amira ist bei ' + z + '.';
       R.ton(w.gut ? 'pling' : 'falsch'); if (!w.gut) R.vib(50);
       if (r < 2) R.aufgabe('Wähl, was Amira als Nächstes tut (' + (r + 2) + ' von 3).');
@@ -84,8 +88,8 @@ export function kaltSpiel({ R, stand, sichern, fertig }) {
     sortieren(el, { werte, aenderung: () => { el.querySelector('[data-w="pruefen"]').disabled = DINGE.some((_, i) => !werte[i]); } });
     await R.warte(el, '[data-w="pruefen"]');
     let richtig = 0;
-    el.querySelectorAll('.kr-ding').forEach((b) => { const i = +b.dataset.ding, ok = werte[i] === DINGE[i][1]; if (ok) richtig++; b.classList.add(ok ? 'richtig' : 'falsch'); b.disabled = true; if (!ok) b.insertAdjacentHTML('beforeend', ' → ' + ({ runter: 'runter', wach: 'wach', schadet: 'schadet' })[DINGE[i][1]]); });
-    const schadFalsch = DINGE.filter(([, z], i) => z === 'schadet' && werte[i] !== 'schadet').length;
+    el.querySelectorAll('.kr-ding').forEach((b) => { const i = +b.dataset.ding, ok = [].concat(DINGE[i][1]).includes(werte[i]); if (ok) richtig++; b.classList.add(ok ? 'richtig' : 'falsch'); b.disabled = true; if (!ok) b.insertAdjacentHTML('beforeend', ' → ' + [].concat(DINGE[i][1]).join(' / ')); });
+    const schadFalsch = DINGE.filter(([, z], i) => [].concat(z).includes('schadet') && werte[i] !== 'schadet').length;
     el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (richtig >= 8 ? 'gut' : '') + '"><b>' + richtig + ' von 10 richtig.</b> ' + (schadFalsch ? 'Wichtig: Was schadet, ist nie eine Bremse – auch wenn es kurz „stark“ wirkt. ' : 'Du trennst stark und schädlich sauber. ') + 'Manches geht auch in zwei Eimer – kaltes Wasser macht runter <i>und</i> wach.</div>' +
       '<p class="kr-leise">Wenn du dir selbst wehtust, um Druck loszuwerden: Sag es jemandem, dem du vertraust. ' + HILFE_NUMMERN.filter((h) => h[0] === '116 111').map((h) => '<b>' + h[0] + '</b> – ' + h[1]).join('') + '</p>';
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
@@ -121,8 +125,8 @@ export function kaltSpiel({ R, stand, sichern, fertig }) {
     // Münze und Set
     const wirkt = PLAETZE.filter((p) => L[p.id] === 'beruhigt' || L[p.id] === 'wach');
     const S = stand.set = stand.set || { dinge: [], eigen: '' };
-    const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Notfall-Set</span><h2 class="kr-h2" data-vor>Pack dein Set für die Tasche.</h2><p class="kr-lead" data-vor>Nur, was bei dir gewirkt hat' + (wirkt.length ? ': ' + wirkt.map((p) => p.sy + ' ' + p.t).join(', ') : '') + '. Zwei bis fünf Dinge.</p>' +
-      '<div class="kl-set"><div class="kl-dose"><b>🧰 Mein Set</b><div class="kl-drin"></div></div><div class="kr-chips kl-dinge">' + SET.map((d) => '<button type="button" class="kr-chip ' + (S.dinge.includes(d.id) ? 'an' : '') + '" data-d="' + d.id + '">' + d.sy + ' ' + esc(d.t) + '</button>').join('') + '</div></div>' +
+    const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Notfall-Set</span><h2 class="kr-h2" data-vor>Pack dein Set für die Tasche.</h2><p class="kr-lead" data-vor>Nur, was bei dir gewirkt hat' + (wirkt.length ? ': ' + wirkt.map((p) => p.sy + ' ' + p.t).join(', ') : '') + '. ⭐ heißt: passt zu dem, was bei dir gewirkt hat. Zwei bis fünf Dinge.</p>' +
+      '<div class="kl-set"><div class="kl-dose"><b>🧰 Mein Set</b><div class="kl-drin"></div></div><div class="kr-chips kl-dinge">' + SET.map((d) => '<button type="button" class="kr-chip ' + (S.dinge.includes(d.id) ? 'an' : '') + '" data-d="' + d.id + '">' + (wirkt.some((p) => p.id === SINN[d.id]) ? '⭐ ' : '') + d.sy + ' ' + esc(d.t) + '</button>').join('') + '</div></div>' +
       '<input type="text" class="kr-feld kl-eigen" maxlength="30" placeholder="Etwas anderes? (z. B. Foto von meinem Hund)" value="' + esc(S.eigen) + '" style="min-height:50px;margin-top:10px">' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok" disabled>Mein Set ist gepackt ➜</button></div>', { schmal: true, aufgabe: 'Tipp zwei bis fünf Dinge an, die in dein Set kommen. Dann „Mein Set ist gepackt“.' });
     const zeigen = () => {

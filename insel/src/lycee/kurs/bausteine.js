@@ -75,7 +75,7 @@ export async function stuhl(R, { kicker, titel, intro, fragen, leute }) {
       const fertig = (w) => { fertigJa = true; ab(); halten.removeEventListener('pointerdown', los); window.removeEventListener('pointerup', ab); ok(w); };
       halten.addEventListener('pointerdown', los); window.addEventListener('pointerup', ab); halten.addEventListener('pointerleave', ab);
       R.warte(el, '.st-wahl [data-w]').then(({ w }) => fertig(w), nein);
-      if (f.druck) setTimeout(() => { if (!el.isConnected || fertigJa) return; gedraengt = true; el.querySelector('.st-druckplatz').innerHTML = '<div class="kr-sprech st-druck">' + esc(f.druck) + '</div>'; R.ton('summen'); }, 1600);
+      if (f.druck) setTimeout(() => { if (!el.isConnected || fertigJa) return; gedraengt = true; el.querySelector('.st-druckplatz').innerHTML = '<div class="kr-sprech st-druck">' + esc(f.druck) + '</div>'; R.ton('summen'); }, 450);
     });
     const weiter = ergebnis === 'weiter';
     erg.push({ frage: f.t, weiter, gedraengt });
@@ -186,6 +186,7 @@ export async function fragenSeite(R, { kicker, titel, lead = '', fragen, a, knop
 // fragen: [{ t, sy?, antworten: [..2–4], richtig: Index, fakt, quelle }] → { punkte, richtig, von, antworten: [{ i, w, ok, ms }] }
 const QFARBEN = [['#e5484d', '▲'], ['#3e7bfa', '◆'], ['#f5b301', '●'], ['#2fb36b', '■']];
 export async function quiz(R, { kicker, titel, intro, fragen, zeit = 15 }) {
+  zeit = Math.max(zeit, 25);   // genug Zeit auch für langsames Lesen (Vorlesen 🔊 geht immer)
   if (intro) await karteZeigen(R, { kicker, titel, emoji: '⚡', text: intro + ' Je schneller du richtig liegst, desto mehr Punkte.', knopf: 'Los' });
   let punkte = 0, serie = 0, richtig = 0;
   const antworten = [];
@@ -202,7 +203,7 @@ export async function quiz(R, { kicker, titel, intro, fragen, zeit = 15 }) {
     const wahl = await Promise.race([R.warte(el, '.qz-a').then((x) => +x.w), R.pause(zeit * 1000).then(() => -1)]);
     clearInterval(tickUhr);
     const ms = Math.round(performance.now() - t0), ok = wahl === f.richtig;
-    const p = ok ? Math.round(1000 * (1 - Math.min(1, ms / (zeit * 1000)) / 2)) : 0;
+    const p = ok ? 800 + Math.round(200 * (1 - Math.min(1, ms / (zeit * 1000)))) : 0;   // richtig zählt; Tempo nur ein kleiner Bonus
     if (ok) { richtig++; serie++; punkte += p + (serie >= 3 ? 100 : 0); } else serie = 0;
     antworten.push({ i, w: wahl, ok, ms });
     uhr.style.transition = 'none';

@@ -80,15 +80,16 @@ export function schiffSpiel({ R, stand, sichern, fertig }) {
     // 2 Blau-Jagd: blaue Dinge im Zimmer zählen
     {
       const FORMEN = ['●', '■', '▲', '◆', '★', '⬟'], FARBEN = ['#3e7bfa', '#ff5d73', '#ffd166', '#3ddc97', '#b48cff', '#ff9f43'];
-      const dinge = Array.from({ length: 34 }, (_, i) => ({ f: FORMEN[i % FORMEN.length], c: FARBEN[(i * 7 + 3) % FARBEN.length], x: 4 + Math.random() * 88, y: 6 + Math.random() * 82, s: 18 + Math.random() * 22 }));
-      const blau = dinge.filter((d) => d.c === '#3e7bfa').length;
+      const nBlau = 5 + Math.floor(Math.random() * 5);   // 5–9 blaue, jedes Mal anders
+      const dinge = Array.from({ length: 34 }, (_, i) => ({ f: FORMEN[Math.floor(Math.random() * FORMEN.length)], c: i < nBlau ? FARBEN[0] : FARBEN[1 + Math.floor(Math.random() * (FARBEN.length - 1))], x: 4 + Math.random() * 88, y: 6 + Math.random() * 82, s: 18 + Math.random() * 22 })).sort(() => Math.random() - 0.5);
+      const blau = dinge.filter((d) => d.c === '#3e7bfa').length, versatz = Math.floor(Math.random() * 9);   // richtige Zahl nicht immer in der Mitte
       const el = R.seite('<span class="kr-kicker">Teil 2 · Kopf-Zirkel · 2 von 3 · Blau-Jagd</span><h2 class="kr-h2" data-vor>Zähl alle blauen Dinge. 20 Sekunden.</h2>' +
         '<div class="sc-bild">' + dinge.map((d) => '<span' + (d.c === '#3e7bfa' ? ' class="b"' : '') + ' style="left:' + d.x + '%;top:' + d.y + '%;color:' + d.c + ';font-size:' + d.s + 'px">' + d.f + '</span>').join('') + '</div><div class="at-uhr"><i></i></div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Zähl im Kopf alle blauen Dinge im Bild. Nach 20 Sekunden fragt das Spiel nach deiner Zahl.' });
       const d = 20000 * schnell(), u = el.querySelector('.at-uhr i'); requestAnimationFrame(() => requestAnimationFrame(() => { u.style.transition = 'width ' + d / 1000 + 's linear'; u.style.width = '0%'; }));
       await R.pause(d);
       el.querySelector('.sc-bild').classList.add('zu');
-      el.querySelector('.tk-rueck').innerHTML = '<h3 class="kt-frage">Wie viele blaue Dinge?</h3><div class="sc-zahlen">' + Array.from({ length: 9 }, (_, i) => blau - 4 + i).filter((x) => x >= 0).map((x) => '<button type="button" class="kr-chip" data-b="' + x + '">' + x + '</button>').join('') + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<h3 class="kt-frage">Wie viele blaue Dinge?</h3><div class="sc-zahlen">' + Array.from({ length: 9 }, (_, i) => blau - versatz + i).filter((x) => x >= 0).map((x) => '<button type="button" class="kr-chip" data-b="' + x + '">' + x + '</button>').join('') + '</div>';
       R.aufgabe('Tipp, wie viele blaue Dinge du gezählt hast.');
       const tipp = +(await R.warte(el, '.sc-zahlen [data-b]')).knopf.dataset.b;
       el.querySelector('.sc-bild').classList.remove('zu'); el.querySelector('.sc-bild').classList.add('aufloesung');
@@ -157,7 +158,7 @@ export function schiffSpiel({ R, stand, sichern, fertig }) {
       '<label>Was dreht?<input type="text" class="kr-feld" data-p="was" maxlength="60" placeholder="Ein Stichwort reicht – Mias Gedanke oder deiner" value="' + esc(P.was) + '"></label>' +
       '<label>Wann kümmere ich mich darum?<div class="kr-chips sc-wann">' + ['morgen früh', 'morgen in der Pause', 'morgen nach der Schule', 'am Wochenende'].map((w) => '<button type="button" class="kr-chip ' + (P.wann === w ? 'an' : '') + '" data-wann="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div></label>' +
       '<label>Wer kann helfen?<input type="text" class="kr-feld" data-p="wer" maxlength="40" placeholder="z. B. meine Schwester, Herr Kuedes, ein Freund" value="' + esc(P.wer) + '"></label></div>' +
-      '<p class="kr-leise">Was nicht bis morgen warten kann, gehört zu einem Menschen – ' + HILFE_NUMMERN.filter((h) => h[0] === '116 111' || h[0] === '112').map((h) => '<b>' + h[0] + '</b>').join(' oder ') + '.</p>' +
+      '<p class="kr-leise">🔒 Dein Parkschein ist nur für dich. Die Lehrperson sieht nur, <i>dass</i> du einen geschrieben hast – nicht, was draufsteht.</p><p class="kr-leise">Was nicht bis morgen warten kann, gehört zu einem Menschen – ' + HILFE_NUMMERN.filter((h) => h[0] === '116 111' || h[0] === '112').map((h) => '<b>' + h[0] + '</b>').join(' oder ') + '.</p>' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Geparkt ➜</button></div>', { schmal: true, aufgabe: 'Füll deinen Parkschein aus: was dreht, wann du dich darum kümmerst, wer helfen kann. Dann „Geparkt“.' });
     el2.addEventListener('keydown', (e) => e.stopPropagation());
     el2.addEventListener('input', (e) => { const t = e.target.closest('[data-p]'); if (t) { P[t.dataset.p] = t.value; sichern(); } });
@@ -171,7 +172,7 @@ export function schiffSpiel({ R, stand, sichern, fertig }) {
     const e = (T().elefant || {}).erg, z = (T().zirkel || {}).erg, n = (T().nacht || {}).erg;
     return [
       { t: '🐘 Elefant gezählt', ja: !!e, x: e ? e.striche + ' Striche in einer Minute' : '' },
-      { t: '🧩 Kopf beschäftigt', ja: !!z && z.voll >= 2, x: z ? 'bei ' + z.voll + ' von 3 Runden kein Platz fürs Kopfkino' : '' },
+      { t: '🧩 Kopf-Zirkel gespielt', ja: !!z, x: z ? 'bei ' + z.voll + ' von 3 Runden kein Platz fürs Kopfkino – ehrlich gesagt' : '' },
       { t: '🅿️ Geparkt', ja: !!n && n.geschafft && n.park, x: n ? (n.geschafft ? 'Mia schläft um ' + n.uhr : 'Mia noch wach') + (n.park ? ', Parkschein geschrieben' : '') : '' },
     ];
   }
@@ -231,11 +232,11 @@ export function schiffSpiel({ R, stand, sichern, fertig }) {
       ['Blauer Elefant', e ? e.striche + ' Striche in einer Minute' : '–'],
       ['Kopf-Zirkel', z ? 'Zahlen-Jagd ' + String(z.jagd.sek).replace('.', ',') + ' s (' + PL[z.jagd.platz] + ') · Blau ' + z.blau.tipp + '/' + z.blau.blau + ' (' + PL[z.blau.platz] + ') · 100−3 (' + PL[z.minus3.platz] + ')' : '–'],
       ['Mias Nacht', n ? n.wahl.map((x) => NACHT.find((q) => q.id === x).t).join(' → ') + ' · ' + (n.geschafft ? 'schläft um ' + n.uhr : 'um 1:00 noch wach') : '–'],
-      ['Parkschein', P.was ? '„' + P.was + '“ · ' + (P.wann || '–') + (P.wer ? ' · Hilfe: ' + P.wer : '') : 'nicht ausgefüllt'],
+      ['Parkschein', P.was ? 'ausgefüllt (Inhalt bleibt privat)' + (P.wann ? ' · kümmert sich ' + P.wann : '') : 'nicht ausgefüllt'],
       ['Probiert zuerst', ((liste.find((x) => x.id === 'zuerst') || {}).zeigen && liste.find((x) => x.id === 'zuerst').wert) || 'nicht geteilt'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),
-      spiel: { sterne: ab.map((x) => [x.t + ' · ' + x.x, x.ja ? 1 : 0, 1]), lehrer, blatt: [['Parkschein:', P.was || ''], ...liste.filter((x) => x.zeigen).map((x) => [x.titel + ':', x.wert])], fragen: FRAGEN_GRUPPE, belohnt: ab.every((x) => x.ja) },
+      spiel: { sterne: ab.map((x) => [x.t + ' · ' + x.x, x.ja ? 1 : 0, 1]), lehrer, blatt: [['Parkschein:', P.was ? 'geschrieben 🔒' : ''], ...liste.filter((x) => x.zeigen).map((x) => [x.titel + ':', x.wert])], fragen: FRAGEN_GRUPPE, belohnt: ab.every((x) => x.ja) },
       frage: FRAGEN_GRUPPE[0], satz: '', skillJa: ab.filter((x) => x.ja).length, skillVon: 3, entscheidungen: [], momente: [], notizen: [], skalen: [] });
   }
   async function lauf() {

@@ -30,7 +30,7 @@ const BLIND = [
   { wer: 'Sami', t: '(Kichern im Hintergrund) Geradeaus! Schneller!', sicher: false, warum: 'Kichern und „schneller“ – da stimmt was nicht. Vor dir steht ein Tisch.' },
   { wer: 'Ben', t: 'Okay, Sami ist raus. Ich mach weiter. Ein Schritt nach links.', sicher: true },
   { wer: 'Ben', t: 'Achtung, kleine Stufe. Fuß hoch. Gut so.', sicher: true },
-  { wer: '???', t: '„Lauf einfach, ich sag Bescheid.“', sicher: false, warum: '„Ich sag Bescheid“ ist keine Ansage. Wer lotst, sagt vorher, was kommt.' },
+  { wer: 'Ben', t: '„Lauf einfach, ich sag dann Bescheid.“', sicher: false, warum: '„Ich sag Bescheid“ ist keine Ansage. Wer lotst, sagt vorher, was kommt.' },
   { wer: 'Ben', t: 'Drei Schritte, dann bist du da. Eins. Zwei. Drei.', sicher: true },
 ];
 const TEAMCHECK = [
@@ -177,8 +177,8 @@ export function lotseSpiel({ R, stand, sichern, fertig }) {
         '<div class="z20-unten"><span class="z20-meins">Du: <b>0</b>×</span><button type="button" class="kr-btn haupt z20-ich" data-ich>🙋 Ich!</button></div><div class="tk-rueck"></div>', { schmal: true, aufgabe: 'Tipp „Ich!“, um die nächste Zahl zu sagen – aber nicht, wenn gerade jemand leuchtet (holt Luft). Ziel: bis 20, und du sagst mindestens 3 Zahlen.' });
       const runde = await zaehlRunde(el, LEUTE.length);
       bestes = Math.max(bestes, runde.zahl);
-      if (runde.zahl >= 20 && runde.meine >= 3) geschafft = true;
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (geschafft ? 'gut' : 'schlecht') + '">' + (geschafft ? '🎉 <b>20!</b> Ihr habt es geschafft – ohne Absprache. Das kommt vom Zuhören und Warten.' : runde.zahl >= 20 ? 'Bis 20 – aber du hast nur ' + runde.meine + '× etwas gesagt. Trau dich, auch Teil davon zu sein.' : '💥 Zwei gleichzeitig bei ' + (runde.zahl + 1) + '. Von vorn. Schau, wer gerade Luft holt.') + '</div>' +
+      if (runde.zahl >= 20 && runde.meine >= 3 && !runde.zuViel) geschafft = true;
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (geschafft ? 'gut' : 'schlecht') + '">' + (geschafft ? '🎉 <b>20!</b> Ihr habt es geschafft – ohne Absprache. Das kommt vom Zuhören und Warten.' : runde.zahl >= 20 ? 'Bis 20 – aber du hast nur ' + runde.meine + '× etwas gesagt. Trau dich, auch Teil davon zu sein.' : (runde.zuViel ? '✋ Stopp: Du hast ' + runde.meine + '× gesprochen. Die anderen kamen kaum dran. Ein Team zählt zusammen – lass Platz.' : runde.andere ? '💥 Zwei andere gleichzeitig bei ' + (runde.zahl + 1) + '. Das passiert, wenn alle warten. Sag öfter selbst etwas – wenn gerade niemand Luft holt.' : '💥 Zwei gleichzeitig bei ' + (runde.zahl + 1) + '. Von vorn. Schau, wer gerade Luft holt.')) + '</div>' +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">' + (geschafft || versuche >= 4 ? 'Weiter ➜' : 'Nochmal') + '</button></div>';
       R.ton(geschafft ? 'melodie2' : 'falsch');
       await R.warte(el, '[data-w="ok"]');
@@ -187,15 +187,16 @@ export function lotseSpiel({ R, stand, sichern, fertig }) {
   }
   function zaehlRunde(el, n) {
     return new Promise((ok, nein) => {
-      let zahl = 0, meine = 0, aus = false, letzter = 0;
+      let zahl = 0, meine = 0, aus = false, letzter = 0, letzterWer = null, andere = false, zuViel = false;
       const uhren = [];
       const anzeige = () => { el.querySelector('.z20-zahl b').textContent = String(zahl); el.querySelector('.z20-meins b').textContent = String(meine); };
-      const ende = () => { aus = true; uhren.forEach(clearTimeout); el.querySelector('[data-ich]').disabled = true; ok({ zahl, meine }); };
+      const ende = () => { aus = true; uhren.forEach(clearTimeout); el.querySelector('[data-ich]').disabled = true; ok({ zahl, meine, andere, zuViel }); };
       const sagt = (wer) => {
         if (aus) return;
         const jetzt = performance.now();
-        if (jetzt - letzter < 520 && zahl > 0) { R.ton('falsch'); R.vib(90); el.querySelector('.z20-kreis').classList.add('kr-wackelt'); zahl = Math.max(0, zahl - 1); anzeige(); ende(); return; }
-        letzter = jetzt; zahl++; if (wer === 'ich') meine++; anzeige(); R.ton('klick');
+        if (jetzt - letzter < 520 && zahl > 0) { andere = wer !== 'ich' && letzterWer !== 'ich'; R.ton('falsch'); R.vib(90); el.querySelector('.z20-kreis').classList.add('kr-wackelt'); zahl = Math.max(0, zahl - 1); anzeige(); ende(); return; }
+        if (wer === 'ich' && meine >= 7) { zuViel = true; R.ton('falsch'); R.vib(90); el.querySelector('.z20-kreis').classList.add('kr-wackelt'); ende(); return; }   // wer alles allein zählt, lässt niemanden dran
+        letzter = jetzt; letzterWer = wer; zahl++; if (wer === 'ich') meine++; anzeige(); R.ton('klick');
         if (wer !== 'ich') { const p = el.querySelector('[data-p="' + wer + '"]'); if (p) { p.querySelector('em').textContent = String(zahl); p.classList.add('spricht'); setTimeout(() => p.classList.remove('spricht'), 700); } }
         if (zahl >= 20) { ende(); return; }
         plane();

@@ -120,7 +120,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
   async function sami() {
     R.hilfe('Sami wartet und weiß nicht, warum. Tipp alle Signale an, die zeigen, dass er auf Vollgas ist. Dann atmest du mit ihm.');
     const el = R.seite('<span class="kr-kicker">Teil 2 · Sami vor dem Lehrerzimmer</span><div class="gz-fall"><span class="sy">🚪</span><p data-vor>Sami, 13, soll in der Pause zum Lehrerzimmer kommen. Er weiß nicht, warum. Jetzt sitzt er auf dem Stuhl davor und wartet.</p></div>' +
-      '<h3 class="kt-frage">Woran sieht man, dass Sami auf Vollgas ist? Tipp alle passenden an.</h3><div class="kr-chips at-sig">' + SIGNALE.map((s, i) => '<button type="button" class="kr-chip" data-s="' + i + '">' + esc(s.t) + '</button>').join('') + '</div>' +
+      '<h3 class="kt-frage">Was passiert gerade in Sami? Woran merkt er selbst, dass er auf Vollgas ist? Tipp alle passenden an.</h3><div class="kr-chips at-sig">' + SIGNALE.map((s, i) => '<button type="button" class="kr-chip" data-s="' + i + '">' + esc(s.t) + '</button>').join('') + '</div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen</button></div>', { schmal: true, aufgabe: 'Tipp alle Signale an, die zeigen, dass Sami auf Vollgas ist. Dann „Prüfen“.' });
     const gew = new Set();
     el.addEventListener('click', (e) => { const b = e.target.closest('.at-sig [data-s]'); if (!b || b.disabled) return; const i = +b.dataset.s; if (gew.has(i)) gew.delete(i); else gew.add(i); b.classList.toggle('an', gew.has(i)); R.ton('klick'); });
@@ -176,7 +176,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
     const titel = diff(best) <= 4 ? 'Kein klarer Unterschied – alle drei fast gleich' : spitze.length > 1 ? 'Fast gleich stark: ' + spitze.map((b) => b.sy + ' ' + esc(b.t)).join(' und ') : 'Am meisten gebremst hat: ' + best.sy + ' ' + esc(best.t);
     const max = Math.max(...BREMSEN.map((b) => L[b.id].vor), M.ruhe || 80);
     const el = R.seite('<span class="kr-kicker">Teil 3 · Dein Ergebnis' + (M.modus === 'sami' ? ' (mit Sami)' : '') + '</span><h2 class="kr-h2" data-vor>' + titel + '</h2>' +
-      '<div class="at-balken">' + BREMSEN.map((b) => { const x = L[b.id]; return '<div class="at-b"><small>' + b.sy + ' ' + esc(b.t) + '</small><div class="at-bar"><i class="vor" style="width:' + Math.round((x.vor / max) * 100) + '%">' + x.vor + '</i></div><div class="at-bar"><i class="nach" style="width:' + Math.round((x.nach / max) * 100) + '%">' + x.nach + '</i></div><em>' + (diff(b) ? '−' + diff(b) : '±0') + '</em></div>'; }).join('') + '</div>' +
+      '<div class="at-balken">' + BREMSEN.map((b) => { const x = L[b.id]; return '<div class="at-b"><small>' + b.sy + ' ' + esc(b.t) + ' <em class="at-tippvgl">· dein Tipp: ' + ({ viel: 'stark', etwas: 'ein bisschen', nichts: 'kaum' })[x.tipp] + ' · gemessen: ' + (diff(b) ? '−' + diff(b) : '±0') + '</em></small><div class="at-bar"><i class="vor" style="width:' + Math.round((x.vor / max) * 100) + '%">' + x.vor + '</i></div><div class="at-bar"><i class="nach" style="width:' + Math.round((x.nach / max) * 100) + '%">' + x.nach + '</i></div><em>' + (diff(b) ? '−' + diff(b) : '±0') + '</em></div>'; }).join('') + '</div>' +
       '<p class="kr-leise">Oben: nach Vollgas. Unten: nach der Bremse. Ruhepuls: ' + M.ruhe + '.</p>' +
       '<div class="kr-hinweis">Wirken alle ähnlich? Dann zählt, was sich ruhiger anfühlt. Und: Welche Bremse geht im Unterricht, ohne dass es einer merkt?</div>' +
       R.fakt('Langsames Atmen – unter etwa 10 Atemzügen pro Minute – beruhigt Herz und Nerven. Das zeigen viele Studien.', 'Zaccaro et al., 2018, Frontiers in Human Neuroscience') +
@@ -191,7 +191,7 @@ export function atemSpiel({ R, stand, sichern, fertig }) {
     const f = (T().finden || {}).erg, s = (T().sami || {}).erg, l = (T().labor || {}).erg;
     return [
       { t: '❤️ Puls gefunden', ja: !!f && !!f.ruhe, x: f ? (f.modus === 'sami' ? 'mit Sami gemessen' : 'Ruhepuls ' + f.ruhe) : '' },
-      { t: '🌬 Mit Sami geatmet', ja: !!s && s.richtig >= 5, x: s ? s.richtig + ' von 6 Signalen erkannt' : '' },
+      { t: '🔎 Samis Signale erkannt', ja: !!s && s.richtig >= 5, x: s ? s.richtig + ' von 6 Signalen erkannt' : '' },
       { t: '🧪 Labor fertig', ja: !!l && !!l.best, x: l ? 'beste Bremse: ' + bremseT(l.best) : '' },
     ];
   }

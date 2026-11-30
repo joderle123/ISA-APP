@@ -150,7 +150,7 @@ async function aktion() {
     const az = s.querySelector('.az-dunkel');
     if (az && s.querySelector('.az-b:not([disabled])')) { const sicher = az.dataset.s === '1'; const w = ART === 'gut' ? (sicher ? 'folgen' : 'stopp') : 'folgen'; return druck(s.querySelector('.az-b[data-w="' + w + '"]'), 'augen:' + w); }
     const ich = s.querySelector('[data-ich]:not([disabled])');
-    if (ich) { if (!s.querySelector('.z20-p.luft, .z20-p.spricht') && (window.__auto.ichZeit || 0) < performance.now() - 1200) { window.__auto.ichZeit = performance.now(); ich.click(); return 'ich'; } return 'warten'; }
+    if (ich) { if (!s.querySelector('.z20-p.luft, .z20-p.spricht') && +(s.querySelector('.z20-meins b') || {}).textContent < 5 && (window.__auto.ichZeit || 0) < performance.now() - 1200) { window.__auto.ichZeit = performance.now(); ich.click(); return 'ich'; } return 'warten'; }
     // STARK-24: Akte, Kehrseite, Stärken-Markt, Baum
     const szk = [...s.querySelectorAll('.stk-karten [data-k]:not([disabled])')];
     if (szk.length) {
@@ -168,7 +168,7 @@ async function aktion() {
     const szK = [...s.querySelectorAll('.stk-k:not([disabled])')];
     if (szK.length) {
       const p = MARKT.find((m) => m.n === (s.querySelector('.stk-person h2') || {}).textContent);
-      if (!s.querySelector('.stk-k.an')) { const b = szK.find((x) => ART === 'gut' ? p.passt.includes(x.dataset.k) : !p.passt.includes(x.dataset.k)) || szK[0]; return druck(b, 'markt-karte:' + b.dataset.k); }
+      if (!s.querySelector('.stk-k.an')) { const b = szK.find((x) => ART === 'gut' ? (p.pb ? p.pb[0] : p.passt).includes(x.dataset.k) : !p.passt.includes(x.dataset.k)) || szK[0]; return druck(b, 'markt-karte:' + b.dataset.k); }
       if (!s.querySelector('.stk-b.an') && (ART === 'gut' || s.querySelector('.tk-rueck .kt-blase'))) return druck(s.querySelector('.stk-b'), 'markt-beweis');
     }
     const szw = [...s.querySelectorAll('.stk-wahl [data-s]')];
@@ -244,7 +244,7 @@ async function aktion() {
       return 'koerperkarte';
     }
     const scanZ = s.querySelector('.al-scanfig') && !s.querySelector('.tk-knoepfe [data-w]');
-    if (scanZ) { const reihe = ART === 'gut' ? ['bauch', 'handL', 'kopf', 'brust', 'hals'] : ['beinL', 'armL', 'bauch', 'kopf', 'brust', 'hals']; const z = reihe.map((id) => s.querySelector('.al-scanfig .al-zone[data-z="' + id + '"]:not(.gescannt)')).find(Boolean); if (z) { z.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'scan'; } }
+    if (scanZ) { const reihe = ART === 'gut' ? ['handL', 'hals', 'brust', 'bauch'] : ['beinL', 'armL', 'bauch', 'kopf', 'brust', 'hals']; const z = reihe.map((id) => s.querySelector('.al-scanfig .al-zone[data-z="' + id + '"]:not(.gescannt)')).find(Boolean); if (z) { z.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'scan'; } }
     const lina = s.querySelector('.kr-raster:not(.am-gelb) [data-w="raus"]:not([disabled])'); if (lina && s.querySelector('.kr-raster [data-w="laecheln"]')) return druck(ART === 'gut' ? lina : s.querySelector('.kr-raster [data-w="laecheln"]'), 'lina');
     const stoppB = s.querySelector('.al-stopp:not([disabled])');
     if (stoppB && s.querySelector('.al-leiter')) {
@@ -260,7 +260,7 @@ async function aktion() {
     const dar = s.querySelector('.mi-darunter [data-d]:not([disabled])');
     if (dar) { const k = WUTKARTEN.find((x) => ((s.querySelector('.mi-laut') || {}).textContent || '').includes(x.laut)); const d = ART === 'gut' ? k.oft[0] : (k.oft.includes('hilflos') ? 'scham' : 'hilflos'); return druck(s.querySelector('.mi-darunter [data-d="' + d + '"]'), 'darunter:' + d); }
     const antw = s.querySelector('.mi-antw [data-w]:not([disabled])'); if (antw) return druck(s.querySelector('.mi-antw [data-w="' + (ART === 'gut' ? 'darunter' : 'chill') + '"]'), 'amira');
-    if (s.querySelector('.mi-bau') && !s.querySelector('[data-a].an')) return druck(s.querySelector('[data-a="' + (ART === 'gut' ? 'nicht' : 'du') + '"]'), 'bau-a');
+    if (s.querySelector('.mi-bau') && !s.querySelector('[data-a].an')) return druck(s.querySelector('[data-a="' + (ART === 'gut' ? 'war' : 'du') + '"]'), 'bau-a');
     if (s.querySelector('.mi-bau') && !s.querySelector('[data-b].an')) return druck(s.querySelector('[data-b="' + (ART === 'gut' ? 'traurig' : 'egal') + '"]'), 'bau-b');
     if (s.querySelector('.mi-oben') && !s.querySelector('.mi-oben .an')) return druck(s.querySelector('.mi-oben [data-o]'), 'klapp-oben');
     if (s.querySelector('.mi-unten-w') && !s.querySelector('.mi-unten-w .an')) return druck(s.querySelector('.mi-unten-w [data-u]'), 'klapp-unten');
@@ -284,7 +284,7 @@ async function aktion() {
     if (kw) { const reihe = ART === 'gut' ? ['wasser', 'fliesen', 'cousine'] : ['handy', 'tuer', 'chat']; const id = reihe.find((x) => s.querySelector('.kl-wahl [data-w="' + x + '"]:not([disabled])')); return druck(s.querySelector('.kl-wahl [data-w="' + id + '"]'), 'wirbel:' + id); }
     if (s.querySelector('.kr-eimer[data-eimer="schadet"]')) {
       const d = s.querySelector('.kr-stapel[data-start] .kr-ding');
-      if (d) { const r = d.getBoundingClientRect(); const ev = (t) => d.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: r.left + 5, clientY: r.top + 5, pointerId: 1, button: 0 })); ev('pointerdown'); ev('pointerup'); s.querySelector('.kr-eimer[data-eimer="' + (ART === 'gut' ? DINGE[+d.dataset.ding][1] : 'runter') + '"]').click(); return 'eimer'; }
+      if (d) { const r = d.getBoundingClientRect(); const ev = (t) => d.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: r.left + 5, clientY: r.top + 5, pointerId: 1, button: 0 })); ev('pointerdown'); ev('pointerup'); s.querySelector('.kr-eimer[data-eimer="' + (ART === 'gut' ? [].concat(DINGE[+d.dataset.ding][1])[0] : 'runter') + '"]').click(); return 'eimer'; }
     }
     if (s.querySelector('.kl-platz') && !s.querySelector('.tk-knoepfe [data-w]') && !s.querySelector('.kl-urteil')) return 'warten';
     const urt = s.querySelector('.kl-urteil [data-w]:not([disabled])'); if (urt) return druck(s.querySelector('.kl-urteil [data-w="' + (ART === 'gut' ? ['beruhigt', 'beruhigt', 'wach', 'beruhigt', 'wach'][+(((s.querySelector('.kr-kicker')?.textContent || '').match(/Platz (\d)/) || [])[1] || 1) - 1] : 'nervt') + '"]'), 'urteil');
@@ -302,7 +302,7 @@ async function aktion() {
     if (s.querySelector('.am-zeitlupe') && s.querySelector('[data-w="stopp"]')) { const i = s.querySelectorAll('.am-bild:not([hidden])').length - 1; const stopp = ART === 'gut' ? i === 1 : i === 3; return druck(s.querySelector('[data-w="' + (stopp ? 'stopp' : 'weiter') + '"]'), stopp ? 'stopp' : 'bild'); }
     const amG = s.querySelector('.am-gelb [data-w]:not([disabled])'); if (amG) return druck(s.querySelector('.am-gelb [data-w="' + (ART === 'gut' ? 'faeuste' : 'diskutieren') + '"]'), 'gelb');
     const amW = s.querySelector('.am-wann [data-w]:not([disabled])'); if (amW) return druck(s.querySelector('.am-wann [data-w="' + (ART === 'gut' ? 'nachher' : 'sofort') + '"]'), 'wann');
-    const wurf = s.querySelector('[data-w="wurf"]'); if (wurf) return druck(wurf, 'wurf');
+    const zw = s.querySelector('.am-zwahl [data-z]'); if (zw) { const z = (s.querySelector('.am-hand') || {}).dataset; const soll = z && z.zone; return druck(s.querySelector('.am-zwahl [data-z="' + (ART === 'gut' ? soll : 'gruen') + '"]') || zw, 'zone'); }
     const hand = s.querySelector('.am-hand:not([hidden])');
     if (hand && hand.querySelector('[data-k]:not([disabled])')) { const z = hand.dataset.zone; const ks = [...hand.querySelectorAll('[data-k]')]; const k = ks.find((b) => ART === 'gut' ? AMPEL_OK[b.dataset.k][z] : !AMPEL_OK[b.dataset.k][z]) || ks[0]; return druck(k, 'karte:' + k.dataset.k); }
     const amWahl = [...s.querySelectorAll('.am-wahl[data-z]')].find((w) => !w.querySelector('.an')); if (amWahl) { const schon = [...s.querySelectorAll('.am-wahl .an')].map((x) => x.dataset.s); return druck([...amWahl.querySelectorAll('[data-s]')].find((x) => !schon.includes(x.dataset.s)) || amWahl.querySelector('[data-s]'), 'plan:' + amWahl.dataset.z); }
@@ -311,7 +311,7 @@ async function aktion() {
     // FILM-1: zweiter Film, Kette, Linie
     const fg = [...s.querySelectorAll('.fi-ged [data-w]:not([disabled])')]; if (fg.length) { const b = ART === 'gut' ? fg.find((x) => x.dataset.w === 'training') || fg[0] : fg.find((x) => x.dataset.w === 'dunkel') || fg[0]; return druck(b, 'gedanke:' + b.dataset.w); }
     const fz = s.querySelector('.fi-zwei [data-w]:not(.gewaehlt)'); if (fz && !s.querySelector('.tk-knoepfe [data-w]')) return druck(fz, 'kette:' + fz.dataset.w);
-    if (s.querySelector('.fi-punkt:not([disabled])')) { const nr = +(((s.querySelector('.kr-kicker')?.textContent || '').match(/(\d) von 8/) || [])[1] || 1); const p = s.querySelector('.fi-punkt.vor') ? (ART === 'gut' ? [20, 40, 10, 30, 30, 50, 20, 40][nr - 1] : 50) : (ART === 'gut' ? [80, 70, 60, 90, 70, 80, 90, 60][nr - 1] : 50); return druck(s.querySelector('.fi-punkt[data-p="' + p + '"]'), 'linie:' + p); }
+    if (s.querySelector('.fi-punkt:not([disabled])')) { const nr = +(((s.querySelector('.kr-kicker')?.textContent || '').match(/(\d) von 8/) || [])[1] || 1); const p = s.querySelector('.fi-punkt.vor') ? (ART === 'gut' ? [20, 40, 10, 30, 80, 50, 90, 40][nr - 1] : 50) : (ART === 'gut' ? [80, 70, 60, 90, 70, 80, 90, 60][nr - 1] : 50); return druck(s.querySelector('.fi-punkt[data-p="' + p + '"]'), 'linie:' + p); }
     // SATZ-2: Spuren, Zählung, Umbau, Karte
     const saW = s.querySelector('.sa-wahl [data-w]:not([disabled])'); if (saW) return druck(s.querySelector('.sa-wahl [data-w="' + (ART === 'gut' ? 'zu' : 'dumm') + '"]'), 'lea-satz');
     const saS = s.querySelector('.sa-stimmt [data-w]:not([disabled])'); if (saS) return druck(s.querySelector('.sa-stimmt [data-w="' + (ART === 'gut' ? 'nein' : 'vielleicht') + '"]'), 'stimmt');
@@ -323,7 +323,7 @@ async function aktion() {
     const neuF = s.querySelector('[data-neu]'); if (neuF && !neuF.value) { neuF.value = 'Du darfst Platz brauchen.'; neuF.dispatchEvent(new Event('input', { bubbles: true })); return 'karte-neu'; }
     // BEWEIS-3: Wippe, Satz für Lio
     const bz = s.querySelector('.be-ziele [data-w]:not([disabled])');
-    if (bz) { const k = LIO.find((x) => ((s.querySelector('.be-k b') || {}).textContent || '') === x.t); const soll = k.art === 'beweis' ? k.seite : 'laut'; return druck(s.querySelector('.be-ziele [data-w="' + (ART === 'gut' ? soll : 'stimmt') + '"]'), 'wippe:' + soll); }
+    if (bz) { const k = LIO.find((x) => ((s.querySelector('.be-k b') || {}).textContent || '') === x.t); const soll = k.art === 'beweis' ? k.seite : 'laut'; const schonFalsch = window.__auto['bz' + k.t]; window.__auto['bz' + k.t] = 1; return druck(s.querySelector('.be-ziele [data-w="' + (ART === 'gut' || schonFalsch ? soll : 'stimmt') + '"]'), 'wippe:' + soll); }
     if (s.querySelector('.be-bau') && !s.querySelector('[data-l].an')) { const v = (window.__auto.beBau || 0); return druck(s.querySelector('[data-l="' + (ART === 'gut' || v > 0 ? 'schwer' : 'dumm') + '"]'), 'lio-links'); }
     if (s.querySelector('.be-bau') && !s.querySelector('[data-r].an')) { const v = (window.__auto.beBau = (window.__auto.beBau || 0) + 1); return druck(s.querySelector('[data-r="' + (ART === 'gut' || v > 1 ? 'rad' : 'egal') + '"]'), 'lio-rechts'); }
     // NEU-4: Mut, klein genug, Leiter, Plan
@@ -353,7 +353,7 @@ async function aktion() {
     // FUTTER-2: Tank, Treppe, Rucksack
     if (s.querySelector('.fu-zeit [data-v]:not([disabled])') && s.querySelector('[data-w="check"][disabled]')) { const soll = ART === 'gut' ? ['halb', 'leer', 'leer', 'leer'] : ['voll', 'voll', 'voll', 'voll']; s.querySelectorAll('.fu-zeit').forEach((z, i) => z.querySelector('[data-v="' + soll[i] + '"]').click()); return 'tank'; }
     if (s.querySelector('.fu-art [data-w]:not([disabled])')) return druck(s.querySelector('.fu-art [data-w="' + (ART === 'gut' ? 'nicht' : 'ja') + '"]'), 'art');
-    const fuf = s.querySelector('.fu-fuesse [data-f]:not([disabled])'); if (fuf) { for (let i = 0; i < 40; i++) s.querySelector('.fu-fuesse [data-f="' + (i % 2 ? 'r' : 'l') + '"]').click(); return 'stufen'; }
+    const fub = s.querySelector('.fu-bew [data-a]:not([disabled])'); if (fub) return druck(fub, 'bewegung');
     const fur = s.querySelector('[data-r="nach"]'); if (fur && !window.__auto.nach) { window.__auto.nach = 1; fur.value = 8; fur.dispatchEvent(new Event('input', { bubbles: true })); return 'akku-nach'; }
     const fus = s.querySelector('[data-w="schritt"]:not([disabled])'); if (fus) { for (let i = 0; i < 40; i++) fus.click(); return 'rennen'; }
     if (s.querySelector('.fu-buch:not([disabled])')) { const b = s.querySelector('.fu-buch:not([disabled])'); if (!b.classList.contains('an')) return druck(b, 'buch'); const l = FU.l.find((x) => x.id === b.dataset.l); return druck(s.querySelector('[data-la="' + (ART === 'gut' || window.__auto.fehl ? l.passt[0] : 'licht') + '"]'), 'lader') + ((window.__auto.fehl = 1) ? '' : ''); }
@@ -410,6 +410,7 @@ async function aktion() {
     // ANFANG-2: Schwarm, Ben, Linien, Nein-Karten, Einer reicht
     const ans = s.querySelector('.an-steuer [data-s]:not([disabled])'); if (ans) return druck(ans, 'schwarm');
     if (s.querySelector('.an-wer [data-w]:not([disabled])')) return druck(s.querySelector('.an-wer [data-w="' + (ART === 'gut' ? 'ich' : 'niemand') + '"]'), 'wer-lenkt');
+    if (s.querySelector('.an-los [data-w="los"]')) return druck(s.querySelector('.an-los [data-w="los"]'), 'ben-los');
     if (s.querySelector('.an-ben [data-w]:not([disabled])')) { if (ART === 'gut') return druck(s.querySelector('.an-ben [data-w="nee"]'), 'ben-nein'); return 'warten'; }
     if (s.querySelector('.an-angst [data-w]:not([disabled])')) return druck(s.querySelector('.an-angst [data-w="' + (ART === 'gut' ? 'lachen' : 'erwischt') + '"]'), 'angst');
     if (s.querySelector('.an-abc') && s.querySelector('.an-abc').hidden) return 'warten';
@@ -418,7 +419,7 @@ async function aktion() {
     const ank = s.querySelector('.an-hand:not([hidden]) .an-karte'); if (ank) return druck(ART === 'gut' ? s.querySelector('.an-hand .an-karte[data-k="nee"]') : ank, 'nein-karte');
     if (s.querySelector('.an-erst [data-w]:not([disabled])')) return druck(s.querySelector('.an-erst [data-w="' + (ART === 'gut' ? 'ich' : 'warten') + '"]'), 'einer');
     // EULE-1: Linie, Tiere, Zeitlupe
-    if (s.querySelector('.eu-saetze [data-w]:not([disabled])')) { const b = ART === 'gut' ? s.querySelector('.eu-saetze [data-w="tauschen"]') : s.querySelector('.eu-saetze [data-w]:not([disabled])'); return druck(b, 'linie'); }
+    if (s.querySelector('.eu-saetze [data-w]:not([disabled]):not([hidden])')) { const t = s.querySelector('.eu-saetze [data-w="tauschen"]:not([hidden])'); const b = ART === 'gut' ? (t || s.querySelector('.eu-saetze [data-w="fragen"]')) : s.querySelector('.eu-saetze [data-w]:not([disabled]):not([hidden])'); return druck(b, 'linie'); }
     if (s.querySelector('.eu-wahl [data-w]:not([disabled])')) { const f = s.querySelector('.eu-bild.fokus'); const soll = f ? EU.p[+f.dataset.i].tier : 'hai'; return druck(s.querySelector('.eu-wahl [data-w="' + (ART === 'gut' ? soll : 'fuchs') + '"]'), 'tier-legen'); }
     if (s.querySelector('.eu-fehlt [data-w]:not([disabled])')) return druck(s.querySelector('.eu-fehlt [data-w="' + (ART === 'gut' ? 'eule' : 'hai') + '"]'), 'tier-fehlt');
     if (/Deine Stopp-Karte/.test(s.textContent) && s.querySelector('.eu-bild') && !s.querySelector('[data-w="ok"]')) return druck(s.querySelector('.eu-bild[data-i="' + (ART === 'gut' ? 0 : 6) + '"]'), 'stopp-karte');

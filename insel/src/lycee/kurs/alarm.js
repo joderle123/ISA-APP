@@ -33,22 +33,22 @@ export const KARTEN = [
 export const SCAN = [
   { z: 'bauch', t: 'Ein Stein im Magen', echt: true },
   { z: 'handL', t: 'Eiskalte Hände', echt: true, auch: 'handR' },
-  { z: 'kopf', t: 'Die Zähne mahlen', echt: true },
-  { z: 'brust', t: 'Das Herz klopft schnell', echt: true },
+  { z: 'kopf', t: 'Das Gesicht lächelt. Sieht alles okay aus.', echt: false },
+  { z: 'brust', t: 'Sie hält die Luft an', echt: true },
   { z: 'beinL', t: 'nichts Besonderes', echt: false, auch: 'beinR' },
   { z: 'hals', t: 'ein Kloß im Hals', echt: true },
   { z: 'armL', t: 'nichts Besonderes', echt: false, auch: 'armR' },
 ];
 export const LAEUFE = [
-  { id: 'foul', t: 'Fußball in der Pause', sy: '⚽', gef: 'Wut', schritte: [
+  { id: 'foul', t: 'Fußball in der Pause', sy: '⚽', gef: 'Wut', passt: ['atmen', 'raus', 'faeuste', 'sagen'], schritte: [
     { t: 'Ihr spielt. Es steht 2:2. Alles gut.', signal: false },
-    { t: 'Ben foult dich. Der Schiri pfeift nicht.', signal: false },
-    { t: 'Dein Kiefer wird hart. Deine Hände werden zu Fäusten.', signal: true },
+    { t: 'Ben foult dich. Der Schiri pfeift nicht. Dein Kiefer wird hart.', signal: true },
+    { t: 'Deine Hände werden zu Fäusten.', signal: true },
     { t: 'Ben grinst: „Heul doch.“ Dein Kopf wird heiß.', signal: true },
     { t: 'Du stehst direkt vor ihm. Du schreist.', signal: true },
     { t: 'Ihr schubst euch. Frau Kremer pfeift. Beide raus.', signal: true },
   ] },
-  { id: 'referat', t: 'Referat in Deutsch', sy: '🎤', gef: 'Angst', schritte: [
+  { id: 'referat', t: 'Referat in Deutsch', sy: '🎤', gef: 'Angst', passt: ['atmen', 'faeuste', 'sagen', 'handy'], schritte: [
     { t: 'Montag. Du weißt: Freitag ist dein Referat.', signal: false },
     { t: 'Donnerstagabend. Du gehst ins Bett.', signal: false },
     { t: 'Du kannst nicht einschlafen. Dein Bauch zieht sich zusammen.', signal: true },
@@ -56,12 +56,12 @@ export const LAEUFE = [
     { t: 'Du stehst vorne. Dein Herz rast, die Stimme zittert.', signal: true },
     { t: 'Dein Kopf ist leer. Du rennst raus.', signal: true },
   ] },
-  { id: 'chat', t: 'Der Klassenchat', sy: '📱', gef: 'Wut', schritte: [
+  { id: 'chat', t: 'Der Klassenchat', sy: '📱', gef: 'Wut', passt: ['atmen', 'raus', 'handy', 'sagen'], schritte: [
     { t: 'Abends. Im Klassenchat geht es um die Party am Samstag.', signal: false },
     { t: 'Jemand schickt ein Foto von dir – von früher, peinlich.', signal: false },
-    { t: 'Dein Gesicht wird heiß. Du tippst schnell.', signal: true },
-    { t: 'Du schreibst: „Lösch das, sonst …“ Die Finger zittern.', signal: true },
-    { t: 'Drei lachen mit Emojis. Du schreibst Beleidigungen.', signal: true },
+    { t: 'Drei Leute schicken 😂. Du starrst aufs Handy.', signal: false },
+    { t: 'Dein Gesicht wird heiß. Deine Finger zittern beim Tippen.', signal: true },
+    { t: 'Du schreibst: „Lösch das, sonst …“ Dann Beleidigungen.', signal: true },
     { t: 'Am nächsten Tag: Screenshot bei der Klassenlehrerin.', signal: true },
   ] },
 ];
@@ -102,7 +102,7 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
       await R.warte(el, '[data-w="fertig"]');
       el.querySelectorAll('.al-karte > .al-koerper .al-zone').forEach((z) => z.style.pointerEvents = 'none');
       const ref = {}; ZONEN.forEach((z) => { if (k.heiss.includes(gr(z.id))) ref[z.id] = 'rot'; else if (k.kalt.includes(gr(z.id))) ref[z.id] = 'blau'; });
-      const gleich = ZONEN.filter((z) => ref[z.id] === 'rot' && bem[z.id] === 'rot').map((z) => gr(z.id));
+      const gleich = ZONEN.filter((z) => ref[z.id] && bem[z.id] === ref[z.id]).map((z) => gr(z.id));
       el.querySelector('.al-vergleich').innerHTML = '<small>So geben es viele an</small>' + koerperSvg(ref, { klein: true });
       const NAME = { kopf: 'Kopf', hals: 'Hals', brust: 'Brust', bauch: 'Bauch', arme: 'Arme', haende: 'Hände', beine: 'Beine' };
       el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis">' + esc(k.text) + (gleich.length ? ' <b>Bei dir auch: ' + esc([...new Set(gleich)].map((g) => NAME[g]).join(', ')) + '.</b>' : ' <b>Bei dir ist es anders – das ist normal.</b> Jeder Körper meldet sich ein bisschen anders.') + '</div>' +
@@ -119,12 +119,12 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 2: Der Signal-Scanner ----------
   async function scanner() {
-    R.hilfe('Lina lächelt. Aber ihr Körper sendet Signale. Tipp Stellen an ihrem Körper, um sie zu scannen. Finde vier Signale – mit höchstens sechs Scans.');
-    await R.einmal('scanner', { emoji: '🔎', titel: 'Der Signal-Scanner', punkte: ['Linas Gesicht lächelt. Aber ihr Körper sagt etwas anderes.', 'Tipp eine Stelle an ihrem Körper: Der Scanner zeigt, was dort los ist.', 'Finde vier Signale. Du hast sechs Scans.'] });
-    const el0 = R.seite('<span class="kr-kicker">Teil 2 · Der Signal-Scanner</span><div class="gz-fall"><span class="sy">🏐</span><p data-vor>Lina, 13. Im Training sagt die Trainerin vor allen: „Aus dir wird nie was.“ Lina sagt: „Okay.“ Und lächelt.</p></div>' +
+    R.hilfe('Lina lächelt. Aber ihr Körper sendet Signale. Tipp Stellen an ihrem Körper, um sie zu scannen. Finde drei Signale – mit höchstens vier Scans. Lies den Text genau: Er verrät, wo du suchen musst.');
+    await R.einmal('scanner', { emoji: '🔎', titel: 'Der Signal-Scanner', punkte: ['Linas Gesicht lächelt. Aber ihr Körper sagt etwas anderes.', 'Tipp eine Stelle an ihrem Körper: Der Scanner zeigt, was dort los ist.', 'Finde drei Signale. Du hast nur vier Scans – lies den Text genau, er verrät dir, wo.'] });
+    const el0 = R.seite('<span class="kr-kicker">Teil 2 · Der Signal-Scanner</span><div class="gz-fall"><span class="sy">🏐</span><p data-vor>Lina, 13. Im Training sagt die Trainerin vor allen: „Aus dir wird nie was.“ Lina sagt: „Okay.“ Und lächelt. Ihre Hand krallt sich um die Wasserflasche. Sie schluckt zweimal. Sie atmet kaum.</p></div>' +
       '<div class="al-scan"><div class="al-scanfig">' + koerperSvg({}, { gesicht: '<path d="M84 60 q16 14 32 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="86" cy="44" r="4" fill="#fff"/><circle cx="114" cy="44" r="4" fill="#fff"/>' }) + '</div>' +
-      '<div class="al-funde"><div class="al-scans">Scans übrig: <b>6</b></div><ul></ul></div></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp Stellen an Linas Körper, um sie zu scannen. Finde vier Signale mit höchstens sechs Scans.' });
-    let scans = 6; const funde = []; const gescannt = new Set();
+      '<div class="al-funde"><div class="al-scans">Scans übrig: <b>4</b></div><ul></ul></div></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies den Text: Was verrät Linas Körper? Tipp dort, um zu scannen. Finde drei Signale mit höchstens vier Scans.' });
+    let scans = 4; const funde = []; const gescannt = new Set();
     await new Promise((ok, nein) => {
       R.warte(el0, '[data-w="nie"]').catch(nein);
       el0.addEventListener('click', (e) => {
@@ -139,13 +139,13 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
         el0.querySelector('.al-funde ul').insertAdjacentHTML('beforeend', '<li class="' + (treffer ? 'ja' : '') + '">' + (treffer ? '📡 ' : '· ') + esc(s ? s.t : 'nichts Besonderes') + '</li>');
         if (treffer) funde.push(s.t);
         R.ton(treffer ? 'pling' : 'klick'); if (treffer) R.vib(30);
-        if (funde.length >= 4 || scans <= 0) ok();
+        if (funde.length >= 3 || scans <= 0) ok();
       });
     });
-    el0.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (funde.length >= 4 ? 'gut' : '') + '">' + (funde.length >= 4 ? '✓ <b>Vier Signale gefunden.</b> ' : '<b>' + funde.length + ' von 4 gefunden.</b> ') + 'Linas Gesicht hat gelernt zu lächeln. Ihr Körper nicht. Später, allein, zittert sie – und weiß nicht, warum.</div>';
+    el0.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (funde.length >= 3 ? 'gut' : '') + '">' + (funde.length >= 3 ? '✓ <b>Drei Signale gefunden.</b> ' : '<b>' + funde.length + ' von 3 gefunden.</b> Der Text hatte Hinweise: Hand, schlucken, atmen. ') + 'Linas Gesicht hat gelernt zu lächeln. Ihr Körper nicht. Später, allein, zittert sie – und weiß nicht, warum.</div>';
     el0.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     R.aufgabe('Lies, was Linas Körper sagt. Dann tipp „Weiter“.');
-    R.ton(funde.length >= 4 ? 'melodie2' : 'klick');
+    R.ton(funde.length >= 3 ? 'melodie2' : 'klick');
     await R.warte(el0, '[data-w="ok"]');
     // Was kann Lina tun?
     const el = R.seite('<span class="kr-kicker">Teil 2 · Der Signal-Scanner</span><h2 class="kr-h2" data-vor>Lina merkt den Stein im Magen. Was kann sie tun?</h2>' +
@@ -158,13 +158,13 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
     R.aufgabe('Lies, was passiert. Dann tipp „Weiter“.');
     R.ton(w === 'raus' ? 'melodie2' : 'klick');
     await R.warte(el, '[data-w="ok"]');
-    return { funde: funde.length, scans: 6 - scans, tat: w };
+    return { funde: funde.length, scans: 4 - scans, tat: w };
   }
 
   // ---------- Teil 3: Das erste Signal ----------
   async function signal() {
     R.hilfe('Die Geschichte läuft Schritt für Schritt. Drück STOPP, sobald der Körper das erste Signal sendet – nicht zu früh, nicht zu spät.');
-    await R.einmal('erstes', { emoji: '🚨', titel: 'Das erste Signal', punkte: ['Eine Situation wird Schritt für Schritt schlimmer.', 'Tipp „Weiter“, um den nächsten Schritt zu sehen.', 'Sobald der Körper ein Signal sendet (Kiefer, Hände, Bauch, Herz …): Drück STOPP.', 'Je früher du stoppst, desto mehr kannst du noch tun.'] });
+    await R.einmal('erstes', { emoji: '🚨', titel: 'Das erste Signal', punkte: ['Eine Situation wird Schritt für Schritt schlimmer.', 'Tipp „Weiter“, um den nächsten Schritt zu sehen.', 'Sobald der Körper ein Signal sendet (Kiefer, Hände, Bauch, Herz …): Drück STOPP.', 'Stopp genau beim ersten Signal im Körper – nicht schon bei der Situation.'] });
     const erg = [];
     for (const l of LAEUFE) {
       const el = R.seite('<span class="kr-kicker">Teil 3 · Das erste Signal · ' + (erg.length + 1) + ' von 3</span><h2 class="kr-h2">' + l.sy + ' ' + esc(l.t) + '</h2>' +
@@ -185,18 +185,19 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
       const erst = l.schritte.findIndex((s) => s.signal);
       const urteil = stopp < 0 ? 'nie' : stopp < erst ? 'frueh' : stopp === erst ? 'perfekt' : stopp === erst + 1 ? 'knapp' : 'spaet';
       el.querySelectorAll('.al-stufe').forEach((s, k) => { s.hidden = false; s.classList.toggle('signal', l.schritte[k].signal); s.classList.toggle('erst', k === erst); s.classList.toggle('stopp', k === stopp); });
-      const TEXT = { perfekt: '✓ <b>Genau beim ersten Signal.</b> Hier hast du noch alle Möglichkeiten.', knapp: '½ <b>Einen Schritt später.</b> Noch okay – aber das erste Signal war früher.', spaet: '<b>Zu spät.</b> Jetzt fährt das Gefühl schon allein. Das erste Signal kam bei Schritt ' + (erst + 1) + '.', frueh: '<b>Zu früh.</b> Da war noch kein Körpersignal – nur die Situation. Das erste Signal kam bei Schritt ' + (erst + 1) + '.', nie: '<b>Kein Stopp.</b> Das erste Signal kam bei Schritt ' + (erst + 1) + '.' };
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (urteil === 'perfekt' ? 'gut' : urteil === 'knapp' ? '' : 'schlecht') + '">' + TEXT[urteil] + '</div><h3 class="kt-frage">Was tust du beim ersten Signal?</h3><div class="kr-chips al-taten">' + TATEN.map((t) => '<button type="button" class="kr-chip" data-t="' + t.w + '">' + t.sy + ' ' + esc(t.t) + '</button>').join('') + '</div>';
+      const TEXT = { perfekt: '✓ <b>Genau beim ersten Signal.</b> Hier hast du noch alle Möglichkeiten.', knapp: '½ <b>Einen Schritt später.</b> Noch okay – aber das erste Signal war früher.', spaet: '<b>Zu spät.</b> Jetzt fährt das Gefühl schon allein. Das erste Signal kam bei Schritt ' + (erst + 1) + '.', frueh: '<b>Wachsam!</b> Aber da war noch kein Körpersignal – nur die Situation. Das erste Signal im Körper kam bei Schritt ' + (erst + 1) + '.', nie: '<b>Kein Stopp.</b> Das erste Signal kam bei Schritt ' + (erst + 1) + '.' };
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (urteil === 'perfekt' ? 'gut' : urteil === 'knapp' || urteil === 'frueh' ? '' : 'schlecht') + '">' + TEXT[urteil] + '</div><h3 class="kt-frage">Was tust du beim ersten Signal?</h3><div class="kr-chips al-taten">' + TATEN.map((t) => '<button type="button" class="kr-chip" data-t="' + t.w + '">' + t.sy + ' ' + esc(t.t) + '</button>').join('') + '</div>';
       el.querySelector('.tk-knoepfe').innerHTML = '';
       R.aufgabe('Wähl, was du beim ersten Signal tun würdest.');
       R.ton(urteil === 'perfekt' ? 'melodie2' : urteil === 'knapp' ? 'pling' : 'falsch');
       el.querySelector('.tk-rueck').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       const tat = (await R.warte(el, '.al-taten [data-t]')).knopf.dataset.t;
       el.querySelectorAll('.al-taten [data-t]').forEach((b) => { b.disabled = true; b.classList.toggle('an', b.dataset.t === tat); });
-      el.querySelector('.tk-knoepfe').innerHTML = '<div class="kr-hinweis gut" style="flex:1">Mit „' + esc(TATEN.find((t) => t.w === tat).t) + '“ bei Schritt ' + (erst + 1) + ' endet ' + (l.id === 'foul' ? 'das Spiel ohne Rauswurf.' : l.id === 'referat' ? 'der Freitag anders: Du hältst das Referat – zittrig, aber du hältst es.' : 'der Abend ohne Beleidigung – und ohne Screenshot.') + '</div><button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 2 ? 'Nächste Situation ➜' : 'Weiter ➜') + '</button>';
+      const tatT = TATEN.find((t) => t.w === tat).t, passtTat = l.passt.includes(tat);
+      el.querySelector('.tk-knoepfe').innerHTML = (passtTat ? '' : '<div class="kr-hinweis" style="flex-basis:100%">Hm – „' + esc(tatT) + '“ hilft hier wenig. Besser passt: ' + esc(l.passt.map((w) => TATEN.find((t) => t.w === w).t).slice(0, 2).join(' oder ')) + '. Damit:</div>') + '<div class="kr-hinweis gut" style="flex:1">Mit „' + esc(passtTat ? tatT : TATEN.find((t) => t.w === l.passt[0]).t) + '“ bei Schritt ' + (erst + 1) + ' endet ' + (l.id === 'foul' ? 'das Spiel ohne Rauswurf.' : l.id === 'referat' ? 'der Freitag anders: Du hältst das Referat – zittrig, aber du hältst es.' : 'der Abend ohne Beleidigung – und ohne Screenshot.') + '</div><button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 2 ? 'Nächste Situation ➜' : 'Weiter ➜') + '</button>';
       R.aufgabe('Lies, was dein Stopp ändert. Dann tipp „' + (erg.length < 2 ? 'Nächste Situation' : 'Weiter') + '“.');
       await R.warte(el, '[data-w="ok"]');
-      erg.push({ id: l.id, stopp, erst, urteil, tat });
+      erg.push({ id: l.id, stopp, erst, urteil, tat, passt: l.passt.includes(tat) });
     }
     return { erg, perfekt: erg.filter((x) => x.urteil === 'perfekt').length, gut: erg.filter((x) => x.urteil === 'perfekt' || x.urteil === 'knapp').length };
   }
@@ -206,7 +207,7 @@ export function alarmSpiel({ R, stand, sichern, fertig }) {
     const k = (T().karte || {}).erg, s = (T().scanner || {}).erg, e = (T().signal || {}).erg;
     return [
       { t: '🗺 Körper-Karte', ja: !!k && k.alle, x: k ? 'drei Gefühle ausgemalt' : '' },
-      { t: '🔎 Signal-Scanner', ja: !!s && s.funde >= 4 && s.tat === 'raus', x: s ? s.funde + ' Signale bei Lina' + (s.tat === 'raus' ? ', Hilfe geholt' : '') : '' },
+      { t: '🔎 Signal-Scanner', ja: !!s && s.funde >= 3 && s.tat === 'raus', x: s ? s.funde + ' Signale bei Lina' + (s.tat === 'raus' ? ', Hilfe geholt' : '') : '' },
       { t: '🚨 Erstes Signal', ja: !!e && e.perfekt >= 2, x: e ? e.perfekt + ' von 3 genau beim ersten Signal' : '' },
     ];
   }

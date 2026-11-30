@@ -3,7 +3,7 @@
 // Chips, um 14:50 ein Rempler – und er brüllt. Hunger macht gereizt, zehn Minuten Bewegung reichen, Trinken zählt mit.
 // Der 10-Minuten-Test. Das Rucksack-Rennen mit Leer-Machern und Ladern. Mini-Schritt eine Stunde vorher. Das Spiel:
 //   1 Yusufs Tank – vier Uhrzeiten: Wie voll ist sein Tank? Wo kippt es? Hat die Sportlehrerin recht?
-//   2 Der Treppen-Test – Akku vorher, 40 Stufen tippen (oder wirklich gehen), Akku nachher.
+//   2 Der Treppen-Test – Akku vorher, eine Minute echte Bewegung, Akku nachher.
 //   3 Das Rucksack-Rennen – sechs Leer-Macher im Rucksack. Lauf 1, dann für jedes Buch einen Lader, der wirklich geht. Lauf 2.
 // Fakten: Thayer 1987 (Journal of Personality and Social Psychology) – zehn Minuten zügig gehen geben mehr Energie als ein
 // Schokoriegel. Armstrong et al. 2012 (Journal of Nutrition) – schon wenig zu trinken drückt Laune und Konzentration.
@@ -19,7 +19,7 @@ export const YUSUF = [
   { u: '14:50', t: 'Sport. Noah rempelt ihn an. Yusuf brüllt.', ok: ['leer'], auch: [] },
 ];
 export const LEER = [
-  { id: 'frueh', t: 'kein Frühstück', passt: ['brot', 'apfel', 'nuesse'] },
+  { id: 'frueh', t: 'kein Frühstück', passt: ['brot', 'apfel', 'nuesse', 'warm'] },
   { id: 'energy', t: 'zwei Energy-Drinks', passt: ['brunnen', 'flasche'] },
   { id: 'durst', t: 'den ganzen Vormittag nichts getrunken', passt: ['brunnen', 'flasche'] },
   { id: 'chips', t: 'mittags nur Chips', passt: ['warm', 'apfel', 'nuesse', 'brot'] },
@@ -61,28 +61,25 @@ export function futterSpiel({ R, stand, sichern, fertig }) {
 
   // ---------- Teil 2: Der Treppen-Test ----------
   async function treppe() {
-    R.hilfe('Erst schiebst du: Wie voll ist dein Akku? Dann gehst du 40 Stufen – tipp abwechselnd links und rechts. Oder geh wirklich eine Treppe. Dann nochmal schieben.');
-    await R.einmal('treppe', { emoji: '🚶', titel: 'Der Treppen-Test', punkte: ['Prüf selbst: Reichen ein paar Minuten Bewegung?', 'Erst: Wie voll ist dein Akku gerade? Nur für dich.', 'Dann: 40 Stufen. Tipp abwechselnd 🦶 links und 🦶 rechts. Wenn du kannst, steh dabei auf – oder geh wirklich eine Treppe.', 'Danach schiebst du nochmal.'] });
+    R.hilfe('Erst schiebst du: Wie voll ist dein Akku? Dann bewegst du dich eine Minute lang in echt – Treppe, Raum oder auf der Stelle. Dann nochmal schieben.');
+    await R.einmal('treppe', { emoji: '🚶', titel: 'Der Treppen-Test', punkte: ['Prüf selbst: Reichen ein paar Minuten Bewegung?', 'Erst: Wie voll ist dein Akku gerade? Nur für dich.', 'Dann: eine Minute echte Bewegung. Wenn du kannst, steh dabei auf – oder geh wirklich eine Treppe.', 'Danach schiebst du nochmal.'] });
     const el = R.seite('<span class="kr-kicker">Teil 2 · Der Treppen-Test · vorher</span><h3 class="kt-frage">Wie voll ist dein Akku gerade? 🔒 nur für dich</h3><div class="fu-regler"><input type="range" min="0" max="10" value="5" data-r="vor"><b>5</b></div>' +
       '<div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">Zur Treppe ➜</button></div>', { schmal: true, aufgabe: 'Schieb den Regler: Wie voll ist dein Akku gerade? Dann tipp „Zur Treppe“.' });
     const r1 = el.querySelector('[data-r]'); r1.addEventListener('input', () => { r1.nextElementSibling.textContent = r1.value; });
     await R.warte(el, '[data-w="los"]');
     const vor = +r1.value;
-    const el2 = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Der Treppen-Test · 40 Stufen</span><span class="qz-punkte fu-stufen">0 / 40</span></div><div class="fu-treppe"><div class="fu-figur">🧍</div>' + Array.from({ length: 10 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
-      '<div class="kr-knoepfe fu-fuesse"><button type="button" class="kr-btn haupt" data-f="l">🦶 links</button><button type="button" class="kr-btn haupt" data-f="r">rechts 🦶</button></div><p class="kr-leise" style="text-align:center">Abwechselnd tippen. Zweimal dieselbe Seite zählt nicht.</p><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn" data-w="echt">Ich gehe wirklich eine Treppe ✓</button></div>', { schmal: true, aufgabe: 'Tipp abwechselnd „links“ und „rechts“, bis du oben bist. Oder geh wirklich eine Treppe und tipp dann „Ich gehe wirklich“.' });
-    let stufen = 0, letzt = '', echt = false;
-    const fig = el2.querySelector('.fu-figur'), zahl = el2.querySelector('.fu-stufen');
-    await new Promise((ok) => {
-      el2.addEventListener('click', (e) => {
-        if (e.target.closest('[data-w="echt"]')) { echt = true; stufen = 40; ok(); return; }
-        const b = e.target.closest('[data-f]'); if (!b) return;
-        if (b.dataset.f === letzt) { R.ton('falsch'); return; }
-        letzt = b.dataset.f; stufen++; zahl.textContent = stufen + ' / 40'; fig.style.setProperty('--h', stufen / 40); R.ton('klick');
-        if (stufen >= 40) ok();
-      });
-    });
-    el2.querySelectorAll('[data-f],[data-w="echt"]').forEach((b) => { b.disabled = true; });
-    fig.style.setProperty('--h', 1); fig.textContent = '🙌';
+    // echte Bewegung statt Tippen: eine Minute, dann wieder schieben
+    const BEWEGUNG = [['treppe', '🪜', 'Eine Treppe hoch und runter'], ['gehen', '🚶', 'Zügig durch den Raum gehen'], ['platz', '🏃', 'Auf der Stelle laufen + 10 Hampelmänner']];
+    const el2 = R.seite('<span class="kr-kicker">Teil 2 · Der Treppen-Test · eine Minute</span><h2 class="kr-h2" data-vor>Steh auf. Eine Minute Bewegung – in echt.</h2>' +
+      '<div class="kr-raster fu-bew">' + BEWEGUNG.map(([w, sy, t]) => '<button type="button" class="kr-wahl" data-a="' + w + '"><span class="sy">' + sy + '</span><b>' + t + '</b></button>').join('') + '</div>' +
+      '<div class="fu-treppe" hidden><div class="fu-figur">🧍</div><div class="an-timer fu-uhr"><i></i><b>60</b></div></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Wähl, was du machst. Dann beweg dich eine Minute lang – das Spiel zählt mit.' });
+    const echt = (await R.warte(el2, '.fu-bew [data-a]')).knopf.dataset.a;
+    el2.querySelectorAll('.fu-bew .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.a === echt); });
+    el2.querySelector('.fu-treppe').hidden = false; R.aufgabe('Los! Beweg dich. Nach einer Minute geht es weiter.'); R.ton('trommel');
+    const dauer = 60000 * schnell(), bar = el2.querySelector('.fu-uhr i'), zahl = el2.querySelector('.fu-uhr b'), fig = el2.querySelector('.fu-figur');
+    bar.style.transition = 'width ' + (dauer / 1000) + 's linear'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));
+    let rest = 60; const iv = setInterval(() => { rest = Math.max(0, rest - 1); zahl.textContent = rest; fig.style.setProperty('--h', (60 - rest) / 60); fig.textContent = rest % 2 ? '🚶' : '🏃'; }, dauer / 60);
+    await R.pause(dauer); clearInterval(iv);
     el2.querySelector('.tk-rueck').innerHTML = '<h3 class="kt-frage">Und jetzt? Wie voll ist dein Akku?</h3><div class="fu-regler"><input type="range" min="0" max="10" value="' + vor + '" data-r="nach"><b>' + vor + '</b></div>';
     el2.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Vergleichen ➜</button>';
     R.ton('melodie2'); R.aufgabe('Schieb den Regler: Wie voll ist dein Akku jetzt? Dann tipp „Vergleichen“.');
@@ -90,7 +87,7 @@ export function futterSpiel({ R, stand, sichern, fertig }) {
     await R.warte(el2, '[data-w="ok"]');
     const nach = +r2.value;
     const el3 = R.seite('<span class="kr-kicker">Teil 2 · Der Treppen-Test · Ergebnis</span><div class="fu-vgl"><div><small>vorher</small><b>' + vor + '</b></div><span>➜</span><div><small>nachher</small><b>' + nach + '</b></div></div>' +
-      '<p class="kr-lead">' + (nach > vor ? 'Dein Akku ist gestiegen. ' : nach === vor ? 'Gleich geblieben – auch das ist ein Ergebnis. ' : 'Gesunken – auch das kommt vor. ') + 'Bei den meisten steigt er nach ein paar Minuten zügig gehen ein Stück. <b>Zehn Minuten reichen.</b></p>' +
+      '<p class="kr-lead">' + (nach > vor ? 'Dein Akku ist gestiegen. ' : nach === vor ? 'Gleich geblieben – auch das ist ein Ergebnis. ' : 'Gesunken – auch das kommt vor. ') + 'Im Versuch waren es zehn Minuten – du hattest nur eine. Bei vielen steigt der Akku trotzdem schon ein bisschen. <b>Zehn Minuten reichen.</b></p>' +
       R.fakt('In einem Versuch gingen Leute zehn Minuten zügig – an anderen Tagen aßen sie stattdessen einen Schokoriegel. Nach dem Gehen fühlten sie sich bis zu zwei Stunden lang energiegeladener und weniger angespannt. Nach dem Riegel fühlten sie sich eine Stunde später müder.', 'Thayer, 1987, Journal of Personality and Social Psychology') +
       '<div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Vergleich vorher und nachher. Dann tipp „Weiter“.' });
     R.ton('pling');
@@ -224,7 +221,7 @@ export function futterSpiel({ R, stand, sichern, fertig }) {
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🎒 Sportrucksack mit Flasche verdient' : 'alle drei = Sportrucksack mit Flasche'); } },
       teile: [
         { id: 'tank', t: 'Yusufs Tank', sy: '⛽', x: 'Vier Uhrzeiten. Wo kippt es?', lauf: tank, marke: (e) => e.richtig + '/4' },
-        { id: 'treppe', t: 'Der Treppen-Test', sy: '🚶', x: 'Akku vorher, 40 Stufen, Akku nachher.', lauf: treppe, marke: (e) => e.vor + ' → ' + e.nach },
+        { id: 'treppe', t: 'Der Treppen-Test', sy: '🚶', x: 'Akku vorher, eine Minute Bewegung, Akku nachher.', lauf: treppe, marke: (e) => e.vor + ' → ' + e.nach },
         { id: 'rucksack', t: 'Das Rucksack-Rennen', sy: '🎒', x: 'Sechs Leer-Macher – und Lader, die wirklich gehen.', lauf: rucksack, marke: (e) => e.lauf1 + ' → ' + e.lauf2 + ' s' },
       ],
       schluss: { sy: '📄', t: 'Mein Blatt', x: 'Drei kurze Fragen, dann dein Blatt.' },

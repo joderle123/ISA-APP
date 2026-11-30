@@ -87,11 +87,12 @@ export function baueRuecken(art, farbe, mat) {
       for (let i = 0; i < 4; i++) w.add(form(new THREE.SphereGeometry(1, 12, 8), i % 2 ? f : dunkler(f, 0.9), mat, [s * (0.12 + i * 0.04), 0.04 - i * 0.07, -i * 0.004], [0, 0, s * (0.25 - i * 0.12)], [0.17 - i * 0.015, 0.06, 0.012]));
     }
   } else if (art === 'umhang') {   // Superhelden-Umhang: offener Kegelmantel hinter dem Rücken, innen dunkler, zwei Spangen vorn
-    const f = farbe || '#d6452f', L = Math.PI * 0.9, H = 0.86;
-    const aussen = new THREE.CylinderGeometry(0.17, 0.33, H, 16, 1, true, Math.PI - L / 2, L);
-    g.add(form(aussen, f, mat, [0, 0.2 - H / 2, 0.01]));
-    const innen = new THREE.CylinderGeometry(0.165, 0.325, H - 0.01, 16, 1, true, Math.PI - L / 2, L); innen.scale(-1, 1, 1);
-    g.add(form(innen, dunkler(f, 0.55), mat, [0, 0.2 - H / 2, 0.01]));
+    const f = farbe || '#d6452f', L = Math.PI * 0.78, H = 0.86;
+    // Ursprung oben (an den Schultern), leicht nach hinten gekippt: der Umhang weht ein wenig statt steif zu hängen
+    const aussen = new THREE.CylinderGeometry(0.17, 0.35, H, 18, 1, true, Math.PI - L / 2, L); aussen.translate(0, -H / 2, 0); aussen.scale(1, 1, 0.62);
+    g.add(form(aussen, f, mat, [0, 0.2, 0.01], [0.12, 0, 0]));
+    const innen = new THREE.CylinderGeometry(0.165, 0.345, H - 0.01, 18, 1, true, Math.PI - L / 2, L); innen.scale(-1, 1, 1); innen.translate(0, -H / 2, 0); innen.scale(1, 1, 0.62);
+    g.add(form(innen, dunkler(f, 0.55), mat, [0, 0.2, 0.01], [0.12, 0, 0]));
     for (const sx of [-1, 1]) g.add(form(new THREE.SphereGeometry(0.022, 10, 8), '#ffd166', mat, [sx * 0.11, 0.19, 0.09]));
   } else if (art === 'jetpack') {   // Jetpack: zwei Tanks, Düsen, Flammen nach unten
     const f = farbe || '#5ec8ff';
@@ -139,9 +140,16 @@ export function baueHuefte(art, farbe, mat) {
   if (!HUEFTE_ARTEN.includes(art)) return null;
   const g = new THREE.Group(); g.name = 'huefte';
   const f = farbe || '#d6452f';
-  const band = new THREE.CylinderGeometry(0.168, 0.178, 0.13, 20, 1, true); band.scale(1, 1, 0.8);
-  g.add(form(band, f, mat, [0, -0.04, 0]));
+  const band = new THREE.CylinderGeometry(0.168, 0.176, 0.075, 20, 1, true); band.scale(1, 1, 0.8);
+  g.add(form(band, f, mat, [0, -0.02, 0]));
   const bund = new THREE.CylinderGeometry(0.171, 0.171, 0.028, 20, 1, true); bund.scale(1, 1, 0.8);
-  g.add(form(bund, '#f4f1ea', mat, [0, 0.03, 0]));
+  g.add(form(bund, '#f4f1ea', mat, [0, 0.025, 0]));
+  // Zwickel vorn und hinten (oben breit, unten schmal, leicht nach innen): so liest man „Unterhose“ statt „Rock“
+  const zwickel = (z, kipp) => {
+    const sh = new THREE.Shape(); sh.moveTo(-0.125, 0); sh.lineTo(0.125, 0); sh.lineTo(0.035, -0.115); sh.lineTo(-0.035, -0.115); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.018, bevelEnabled: false }); geo.translate(0, 0, -0.009);
+    return form(geo, f, mat, [0, -0.05, z], [kipp, 0, 0]);
+  };
+  g.add(zwickel(0.128, 0.28)); g.add(zwickel(-0.128, -0.28));
   return g;
 }

@@ -46,6 +46,8 @@ export const WETTE = [
   { id: 'sachen', sy: '🎒', t: 'Jemand hat in deinen Sachen gewühlt.', npc: { lea: 'wut', tom: 'wut', amira: 'ekel', malik: 'wut', ben: 'angst' }, sagt: ['Amira', 'Iiih. Fremde Hände in meinem Rucksack.'] },
 ];
 const LEUTE = [['lea', 'Lea'], ['tom', 'Tom'], ['amira', 'Amira'], ['malik', 'Malik'], ['ben', 'Ben']];
+// Was man über die fünf weiß – damit die Wette Schlussfolgern ist, nicht Raten
+const PROFIL = { lea: 'sorgt sich schnell · mag Bühne', tom: 'wird schnell sauer · hasst Vorne-Stehen', amira: 'vorsichtig · nimmt sich viel zu Herzen', malik: 'liebt Bühne · Unfairness macht ihn sauer', ben: 'gern vorne · oft unsicher, was andere denken' };
 const FRAGEN_GRUPPE = ['Welches Gefühl sitzt bei euch montagmorgens am Steuer?', 'Kennt ihr Leute, die immer „mir egal“ sagen? Was steckt oft dahinter?', 'Bei welcher Situation lagen eure Münzen am weitesten auseinander?'];
 
 export function steuerSpiel({ R, stand, look, sichern, fertig }) {
@@ -163,12 +165,12 @@ export function steuerSpiel({ R, stand, look, sichern, fertig }) {
   // ---------- Teil 3: Die Pult-Wette ----------
   async function wette() {
     R.hilfe('Zuerst tippst du, wo die meisten aus der Gruppe ihre Münze hinlegen. Dann legst du deine eigene Münze – ehrlich, wie es bei dir wäre.');
-    await R.einmal('wette', { emoji: '🪙', titel: 'Die Pult-Wette', punkte: ['Fünf Leute aus der Klasse spielen mit: Lea, Tom, Amira, Malik, Ben.', 'Du siehst eine Situation. Zuerst tippst du: Bei welchem Gefühl landen die meisten Münzen?', 'Dann legst du deine eigene Münze: Welches Gefühl käme bei dir ans Steuer?', 'Richtig getippt = 🪙. Deine eigene Münze ist nie falsch.'] });
+    await R.einmal('wette', { emoji: '🪙', titel: 'Die Pult-Wette', punkte: ['Fünf Leute aus der Klasse spielen mit: Lea, Tom, Amira, Malik, Ben. Unter jedem Namen steht, wie die Person so ist – das hilft beim Tippen.', 'Du siehst eine Situation. Zuerst tippst du: Bei welchem Gefühl landen die meisten Münzen?', 'Dann legst du deine eigene Münze: Welches Gefühl käme bei dir ans Steuer?', 'Richtig getippt = 🪙. Deine eigene Münze ist nie falsch.'] });
     const runden = []; let muenzen = 0;
     for (const s of WETTE) {
       const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 3 · Die Pult-Wette · ' + (runden.length + 1) + ' von 6</span><span class="qz-punkte">🪙 ' + muenzen + '</span></div>' +
         '<div class="gz-fall"><span class="sy">' + s.sy + '</span><p data-vor>' + esc(s.t) + '</p></div>' +
-        '<div class="stu-leute">' + LEUTE.map(([id, n]) => '<span data-l="' + id + '"><i>🙂</i>' + n + '</span>').join('') + '<span class="ich"><i>⭐</i>Du</span></div>' +
+        '<div class="stu-leute">' + LEUTE.map(([id, n]) => '<span data-l="' + id + '"><i>🙂</i>' + n + '<small>' + esc(PROFIL[id]) + '</small></span>').join('') + '<span class="ich"><i>⭐</i>Du</span></div>' +
         '<h3 class="kt-frage stu-schritt">1 · Dein Tipp: Wo landen die meisten Münzen?</h3>' + pultHtml(null, 'gross wette') +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Schritt 1: Tipp das Gefühl, bei dem die meisten aus der Gruppe ihre Münze hinlegen.' });
       const tipp = (await R.warte(el, '.stu-sitz')).knopf.dataset.p;
@@ -196,7 +198,7 @@ export function steuerSpiel({ R, stand, look, sichern, fertig }) {
       el.querySelectorAll('.stu-sitz').forEach((b) => b.classList.toggle('sieger', sieger.includes(b.dataset.p)));
       el.querySelector('.qz-punkte').textContent = '🪙 ' + muenzen;
       const verschieden = new Set([...Object.values(s.npc), meins]).size;
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (treffer ? 'gut' : '') + '">' + (treffer ? '✓ <b>Richtig getippt!</b> ' : '<b>Knapp daneben.</b> ') + 'Die meisten: ' + sieger.map((x) => P[x].sy + ' ' + P[x].t).join(', ') + '. ' + verschieden + ' verschiedene Gefühle am Tisch – bei derselben Situation.</div>' +
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (treffer ? 'gut' : '') + '">' + (treffer ? '✓ <b>Richtig getippt!</b> ' : '<b>Daneben.</b> ') + 'Die meisten: ' + sieger.map((x) => P[x].sy + ' ' + P[x].t).join(', ') + '. ' + verschieden + ' verschiedene Gefühle am Tisch – bei derselben Situation.</div>' +
         '<div class="kt-blase"><b>' + esc(s.sagt[0]) + '</b><p>' + esc(s.sagt[1]) + '</p></div>';
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (runden.length < 5 ? 'Nächste Situation ➜' : 'Auswertung ➜') + '</button>';
       R.aufgabe('Schau, wo die Münzen liegen. Dann tipp „' + (runden.length < 5 ? 'Nächste Situation' : 'Auswertung') + '“.');

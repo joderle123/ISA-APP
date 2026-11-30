@@ -10,15 +10,15 @@ import { ablauf, fragenSeite } from './bausteine.js';
 
 const CODE = 'FILM-1';
 export const PAARE = [
-  ['Gelesen. Keine Antwort.', 'Sie hat keinen Bock auf mich.', 'Sie hat gerade keine Zeit.', 'Ihr Akku war seit Mittag leer.'],
+  ['Gelesen. Keine Antwort.', 'Sie hat keinen Bock auf mich.', 'Sie hat gerade keine Zeit.', 'Abends schreibt sie: „Sorry, Akku war tot 😅“'],
   ['Zwei tuscheln und schauen zu dir.', 'Die lästern über mich.', 'Die reden über irgendwas.', 'Dann zeigen sie dir ein Video von ihrem Hund.'],
   ['Der Lehrer sagt: „Komm nach der Stunde zu mir.“', 'Jetzt gibt es Ärger.', 'Vielleicht will er nur etwas fragen.', 'Er fragt, ob du beim Schulfest hilfst.'],
   ['Du bist nicht zur Party eingeladen.', 'Keiner will mich dabeihaben.', 'Es war nur Platz für wenige.', 'Es war ein Geburtstag nur mit Familie.'],
-  ['Dein Freund geht ohne Gruß an dir vorbei.', 'Er ist sauer auf mich.', 'Er hat mich nicht gesehen.', 'Er hatte Kopfhörer drin und schaute aufs Handy.'],
+  ['Dein Freund geht ohne Gruß an dir vorbei.', 'Er ist sauer auf mich.', 'Er hat mich nicht gesehen.', 'Später schreibt er: „Bin noch sauer wegen gestern.“', true],
   ['Du bekommst den Test zurück: 22 von 60.', 'Ich bin dumm.', 'Diesmal habe ich zu wenig geübt.', 'Die halbe Klasse hat unter 30.'],
-  ['Jemand lacht, als du dein Tablett hinstellst.', 'Die lachen über mich.', 'Da war gerade ein Witz.', 'Auf dem Handy lief gerade ein Katzenvideo.'],
+  ['Jemand lacht, als du dein Tablett hinstellst.', 'Die lachen über mich.', 'Da war gerade ein Witz.', 'Später sagt Tom: „Sorry, wir haben über deine Mütze gelacht. War blöd.“', true],
   ['Der Trainer sagt nach dem Spiel nichts zu dir.', 'Ich war schlecht.', 'Er hatte den Kopf woanders.', 'Am Samstag stellt er dich wieder auf.'],
-].map(([sache, dunkel, anders, info]) => ({ sache, dunkel, anders, info }));
+].map(([sache, dunkel, anders, info, stuetzt]) => ({ sache, dunkel, anders, info, stuetzt: !!stuetzt }));
 const BEN_ANDERS = [
   { id: 'training', t: 'Vielleicht ist sie beim Training.' },
   { id: 'spaeter', t: 'Sie antwortet bestimmt später.' },
@@ -139,16 +139,19 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
       const nach = +(await R.warte(el, '.fi-punkt')).knopf.dataset.p;
       el.querySelectorAll('.fi-punkt').forEach((b) => { b.disabled = true; });
       el.querySelector('.fi-punkt[data-p="' + nach + '"]').classList.add('nach');
-      el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (nach < vor ? 'gut' : '') + '">' + (nach < vor ? '✓ Von ' + vor + ' auf ' + nach + ' – um ' + (vor - nach) + ' runter. ' : nach === vor ? 'Du bist stehen geblieben. ' : 'Du bist sogar hochgegangen. ') + 'Ein anderer Gedanke, der auch stimmen könnte: <i>„' + esc(p.anders) + '“</i></div>');
+      const richtig = p.stuetzt ? nach >= vor : nach < vor || (vor <= 10 && nach <= vor);
+      el.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (richtig ? 'gut' : '') + '">' + (p.stuetzt
+        ? (nach >= vor ? '✓ <b>Genau hingeschaut.</b> Diesmal spricht die Info <i>für</i> den Gedanken. Dunkle Gedanken sind nicht immer falsch – aber jetzt weißt du es und kannst handeln: fragen, reden.' : 'Hm. Diesmal spricht die Info eher <i>für</i> den Gedanken. Es geht nicht ums Runtergehen – sondern ums genaue Hinschauen.')
+        : (vor <= 10 && nach <= vor ? '✓ Du hast dem dunklen Gedanken gar nicht erst geglaubt. ' : nach < vor ? '✓ Von ' + vor + ' auf ' + nach + ' – um ' + (vor - nach) + ' runter. ' : nach === vor ? 'Du bist stehen geblieben – obwohl die Info dagegen spricht. ' : 'Du bist sogar hochgegangen – obwohl die Info dagegen spricht. ') + 'Ein anderer Gedanke, der auch stimmen könnte: <i>„' + esc(p.anders) + '“</i>') + '</div>');
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 7 ? 'Nächste Sache ➜' : 'Auswertung ➜') + '</button>';
       R.aufgabe('Lies die Rückmeldung. Dann tipp „' + (erg.length < 7 ? 'Nächste Sache' : 'Auswertung') + '“.');
       await R.warte(el, '[data-w="ok"]');
-      erg.push({ sache: p.sache, vor, nach });
+      erg.push({ sache: p.sache, vor, nach, richtig });
     }
     const schnitt = (k) => Math.round(erg.reduce((s, x) => s + x[k], 0) / erg.length);
     const dif = (x) => x.vor - x.nach, maxD = Math.max(...erg.map(dif)), top = erg.filter((x) => dif(x) === maxD);
     const ohne = (t) => esc(t.replace(/[.!?]$/, ''));
-    const fazit = maxD <= 0 ? 'Du bist nie runtergegangen. Frag dich: Welche Info hätte dich überzeugt?'
+    const fazit = maxD <= 0 ? 'Du bist nie runtergegangen. Frag dich: Welche Info hätte dich überzeugt? Und: Zweimal sprach die Info wirklich für den Gedanken.'
       : top.length === erg.length ? 'Überall gleich weit runter – jedes Mal um ' + maxD + '.'
       : top.length > 2 ? 'Am meisten bewegt hast du dich bei ' + top.length + ' Sachen – jedes Mal um ' + maxD + '.'
       : top.length === 1 ? 'Am meisten bewegt hast du dich bei „' + ohne(top[0].sache) + '“ – von ' + top[0].vor + ' auf ' + top[0].nach + ' %.'
@@ -159,7 +162,7 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Schau dir an, wie weit du deinen Platz geändert hast. Dann tipp „Weiter“.' });
     R.ton('melodie2');
     await R.warte(el, '[data-w="ok"]');
-    return { erg, vor: schnitt('vor'), nach: schnitt('nach'), runter: erg.filter((x) => x.nach < x.vor).length, weit: maxD > 0 ? top.map((x) => x.sache).join(' / ') : '–' };
+    return { erg, vor: schnitt('vor'), nach: schnitt('nach'), runter: erg.filter((x) => x.nach < x.vor).length, richtig: erg.filter((x) => x.richtig).length, weit: maxD > 0 ? top.map((x) => x.sache).join(' / ') : '–' };
   }
 
   // ---------- Abschluss ----------
@@ -168,7 +171,7 @@ export function filmSpiel({ R, stand, sichern, fertig }) {
     return [
       { t: '🎬 Zweiter Film', ja: !!f, x: f ? (f.direkt ? 'gleich einen anderen Gedanken gewählt' : 'im zweiten Anlauf umgedacht') : '' },
       { t: '🔗 Kette gelegt', ja: !!k && k.ketten >= 3, x: k ? k.ketten + ' Ketten gelegt' : '' },
-      { t: '📏 Umgezogen', ja: !!l && l.runter >= 6, x: l ? 'bei ' + l.runter + ' von 8 nach der Info runter' : '' },
+      { t: '📏 Genau hingeschaut', ja: !!l && (l.richtig != null ? l.richtig >= 6 : l.runter >= 6), x: l ? (l.richtig != null ? l.richtig + ' von 8 Infos richtig genutzt' : 'bei ' + l.runter + ' von 8 runter') : '' },
     ];
   }
   async function abschluss() {

@@ -102,12 +102,13 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     }
     // Das eigene Blatt – aus dem, was im Spiel wirklich passiert ist
     const quellen = [['STOPP-4', 'traut sich was', 'Ben'], ['EULE-1', 'ist fair', 'Malik'], ['BUEHNE-3', 'ist da, wenn es brennt', 'Lea'], ['KOERPER-1', 'hört zu', 'Tom'], ['ICH-2', 'sagt, was los ist', 'Chloé'], ['ATEM-48', 'bleibt ruhig', 'Malik'], ['NEU-4', 'ist mutig', 'Lea'], ['STARK-24', 'hat gute Ideen', 'Tom']];
-    const meine = quellen.filter(([c]) => gespielt(c)).slice(0, 4).map(([, s, n]) => [n, s]);
+    const TITEL = { 'STOPP-4': 'Nein ist ein Satz', 'EULE-1': 'Hai oder Eule', 'BUEHNE-3': 'Keine Bühne', 'KOERPER-1': 'Ohne Worte', 'ICH-2': 'Die Wort-Schere', 'ATEM-48': 'Vier ein, acht aus', 'NEU-4': 'Neuer Satz, neuer Tag', 'STARK-24': 'Was nicht drinsteht' };
+    const meine = quellen.filter(([c]) => gespielt(c)).slice(0, 4).map(([c, s, n]) => [n, s, 'geübt in „' + TITEL[c] + '“']);
     const zahl = quellen.filter(([c]) => gespielt(c)).length;
-    if ((T().tuer || {}).erg && T().tuer.erg.geholt) meine.unshift(['Chloé', 'ist da, wenn es brennt']);
-    if (meine.length < 4) [['Lea', 'macht mit'], ['Ben', 'gibt nicht auf'], ['Tom', 'hilft'], ['Malik', 'ist geduldig']].forEach((x) => { if (meine.length < 4 && !meine.some((m) => m[1] === x[1])) meine.push(x); });
-    const el2 = R.seite('<span class="kr-kicker">Teil 2 · Dein Blatt</span><p class="kr-lead">Die Musik ist aus. Du gehst zu deinem Stuhl. Auf deinem Blatt steht:</p><div class="en-meins">' + meine.slice(0, 5).map(([n, s], i) => '<div class="en-zettel" style="--i:' + i + '"><small>' + esc(n) + '</small>„Du ' + esc(duForm(s)) + '.“</div>').join('') + '</div>' +
-      '<p class="kr-leise">' + (zahl ? 'Die Stärken passen zu dem, was du in ' + zahl + ' Mission' + (zahl > 1 ? 'en' : '') + ' gemacht hast.' : 'Je mehr Missionen du spielst, desto genauer wird dieses Blatt.') + '</p>' +
+    if ((T().tuer || {}).erg && T().tuer.erg.geholt) meine.unshift(['Chloé', 'ist da, wenn es brennt', 'heute: du hast für Chloé Hilfe geholt']);
+    if (meine.length < 4) [['Lea', 'macht mit', 'zum Ausprobieren'], ['Ben', 'gibt nicht auf', 'zum Ausprobieren'], ['Tom', 'hilft', 'zum Ausprobieren'], ['Malik', 'ist geduldig', 'zum Ausprobieren']].forEach((x) => { if (meine.length < 4 && !meine.some((m) => m[1] === x[1])) meine.push(x); });
+    const el2 = R.seite('<span class="kr-kicker">Teil 2 · Dein Blatt</span><p class="kr-lead">Die Musik ist aus. Du gehst zu deinem Stuhl. Auf deinem Blatt steht:</p><div class="en-meins">' + meine.slice(0, 5).map(([n, s, q], i) => '<div class="en-zettel" style="--i:' + i + '"><small>' + esc(n) + '</small>„Du ' + esc(duForm(s)) + '.“' + (q ? '<small class="en-quelle">' + esc(q) + '</small>' : '') + '</div>').join('') + '</div>' +
+      '<p class="kr-leise">' + (zahl ? 'Diese Stärken hast du in ' + zahl + ' Mission' + (zahl > 1 ? 'en' : '') + ' geübt. Ob sie zu dir passen? Das entscheidest du.' : 'Du hast noch keine anderen Missionen gespielt. Diese Stärken sind zum Ausprobieren.') + '</p>' +
       '<h3 class="kt-frage">Welche Stärke hat dich überrascht?</h3><div class="kr-chips en-ueber">' + meine.slice(0, 5).map(([, s]) => '<button type="button" class="kr-chip" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('') + '<button type="button" class="kr-chip" data-s="keine">keine</button></div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies dein Blatt. Tipp die Stärke, die dich überrascht hat.' });
     R.ton('melodie2');
@@ -165,7 +166,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     return [
       { t: '🚪 Chloé geholt', ja: !!t && t.geholt, x: t ? (t.geholt ? 'beim ersten Satz' : 'beim zweiten Versuch') : '' },
       { t: '💌 Stärken-Post', ja: !!p && p.passend >= 4, x: p ? p.passend + ' von 5 Stärken passen genau' : '' },
-      { t: '🕸 Mein Netz', ja: !!k && k.netz >= 3 && k.profi, x: k ? k.netz + ' im Netz' + (k.profi ? ', mit Profi' : '') : '' },
+      { t: '🕸 Mein Netz', ja: !!k && k.netz >= 3, x: k ? 'Netz gebaut – wer drin ist, bleibt privat' : '' },
     ];
   }
   async function abschluss() {
@@ -225,7 +226,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
       ['Stärken-Post geschrieben', p ? p.erg.map((x) => x.n + ': ' + x.s).join(' · ') : '–'],
       ['Passende Stärken', p ? p.passend + ' von 5' : '–'],
       ['Überrascht hat', p ? (p.ueber === 'keine' ? 'keine' : '„' + p.ueber + '“') : '–'],
-      ['Netz', k ? k.netz + ' Personen/Stellen' + (k.profi ? ', mit Profi' : ', ohne Profi') : '–'],
+      ['Netz', k ? 'gebaut (wer drin ist, bleibt privat)' : '–'],
       ['Ich nehme mit', k ? (MIT.find((x) => x[0] === k.mit) || [, 'weitergegeben ohne Satz'])[1].replace('… ', '') : '–'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),

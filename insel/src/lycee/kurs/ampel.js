@@ -20,11 +20,11 @@ const S = Object.fromEntries(SKILLS.map((k) => [k.id, k]));
 // Was in welcher Zone zählt (Rot ist streng: nur Körper, Sinne, rausgehen, zu jemandem gehen)
 export const passt = (id, zone) => {
   const k = S[id]; if (!k) return false;
-  if (zone === 'rot') return k.art === 'Körper' || k.art === 'Sinne' || id === 'raus' || id === 'vertrauen';
+  if (zone === 'rot') return k.art === 'Körper' || k.art === 'Sinne' || id === 'raus' || id === 'vertrauen' || id === 'anrufen' || id === 'pause';
   if (zone === 'gelb') return id !== 'aufraeumen' && id !== 'park';
   return true;
 };
-const WARUM = { rot: 'Bei Rot denkt keiner mehr. Es zählen nur Körper, Sinne, rausgehen – oder zu jemandem gehen, dem du vertraust.', gelb: 'Bei Gelb hilft alles, was dich schnell runterholt. Aufräumen oder Parkschein dauert zu lange.', gruen: 'Bei Grün tankst du auf – fast alles passt.' };
+const WARUM = { rot: 'Bei Rot denkt keiner mehr. Es zählen nur Körper, Sinne, rausgehen – oder ein Mensch: zu jemandem gehen, anrufen, „Pause“ sagen.', gelb: 'Bei Gelb hilft alles, was dich schnell runterholt. Aufräumen oder Parkschein dauert zu lange.', gruen: 'Bei Grün tankst du auf – fast alles passt.' };
 export const NOTRUF = ['Jemand macht sich vor allen über dich lustig.', 'Du hast kaum geschlafen. Erste Stunde: Test.', 'Du wartest auf ein Gespräch mit der Klassenlehrerin.', 'Dein Handy wird eingesammelt.', 'Im Chat wird über dich gelästert.', 'Es ist nachts. Du kannst nicht schlafen.', 'Jemand rempelt dich im Flur an – mit Absicht.', 'Du sollst vor allen etwas vortragen.'];
 const ZONEN = { gruen: { t: 'Grün', farbe: '#3ddc97' }, gelb: { t: 'Gelb', farbe: '#ffd166' }, rot: { t: 'Rot', farbe: '#ff5d73' } };
 const FRAGEN_GRUPPE = ['Was war bei Finn diesmal anders als beim Tisch?', 'Welche Karte hat fast immer gepasst – und welche ging bei Rot nicht mehr?', 'Was ist schwerer: bei Gelb reagieren oder bei Grün auftanken?'];
@@ -91,8 +91,8 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
 
   // ---------- Teil 2: Der Skills-Notruf ----------
   async function notruf() {
-    R.hilfe('Ein Notruf kommt, der Würfel sagt die Zone. Spiel die Karte von deiner Hand, die in dieser Zone am besten hilft. Bei Rot ist es streng.');
-    await R.einmal('notruf', { emoji: '🃏', titel: 'Der Skills-Notruf', punkte: ['Du hast vier Skill-Karten auf der Hand.', 'Ein Notruf kommt. Der Würfel sagt, in welcher Zone du bist: Grün, Gelb oder Rot.', 'Spiel die Karte, die jetzt am besten hilft. Danach ziehst du eine neue.', 'Bei Rot ist es streng: Nur Körper, Sinne, rausgehen oder zu jemandem gehen, dem du vertraust. Bei Rot denkt keiner.'] });
+    R.hilfe('Ein Notruf kommt, dazu deine Zahl. Tipp die Zone: Grün (0–29), Gelb (30–69), Rot (70–100). Dann spiel die Karte, die in dieser Zone am besten hilft. Bei Rot ist es streng.');
+    await R.einmal('notruf', { emoji: '🃏', titel: 'Der Skills-Notruf', punkte: ['Du hast vier Skill-Karten auf der Hand.', 'Ein Notruf kommt – mit deiner Zahl. Erst tippst du die Zone: Grün (0–29), Gelb (30–69) oder Rot (70–100).', 'Spiel die Karte, die jetzt am besten hilft. Danach ziehst du eine neue.', 'Bei Rot ist es streng: Nur Körper, Sinne, rausgehen oder ein Mensch (hingehen, anrufen, „Pause“ sagen). Bei Rot denkt keiner.'] });
     const vor = vorher().map(([id]) => id);
     const stapel = [...vor, ...SKILLS.map((k) => k.id).filter((id) => !vor.includes(id)).sort(() => Math.random() - 0.5)];
     let hand = stapel.splice(0, 4); const erg = [];
@@ -100,12 +100,14 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
     const rufe = NOTRUF.slice().sort(() => Math.random() - 0.5).slice(0, 6);
     for (let r = 0; r < 6; r++) {
       const zone = zonen[r], Z = ZONEN[zone];
+      const BEREICH = { gruen: [8, 29], gelb: [30, 69], rot: [70, 95] }, zahl = BEREICH[zone][0] + Math.floor(Math.random() * (BEREICH[zone][1] - BEREICH[zone][0] + 1));
+      if (!hand.some((id) => passt(id, zone))) { const j = stapel.findIndex((id) => passt(id, zone)); if (j >= 0) { const neu = stapel.splice(j, 1)[0]; stapel.push(hand[3]); hand[3] = neu; } }   // mindestens eine passende Karte auf der Hand
       const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Skills-Notruf · ' + (r + 1) + ' von 6</span><span class="qz-punkte">✓ ' + erg.filter((x) => x.ok).length + '</span></div>' +
-        '<div class="gz-fall"><span class="sy">🚨</span><p data-vor>' + esc(rufe[r]) + '</p></div><div class="am-wurf"><button type="button" class="kr-btn haupt" data-w="wurf">🎲 Würfeln</button></div>' +
+        '<div class="gz-fall"><span class="sy">🚨</span><p data-vor>' + esc(rufe[r]) + ' <b>Deine Zahl: ' + zahl + '.</b></p></div><div class="am-wurf"><h3 class="kt-frage">In welcher Zone bist du bei ' + zahl + '?</h3><div class="kr-knoepfe am-zwahl">' + ['gruen', 'gelb', 'rot'].map((z) => '<button type="button" class="kr-btn" data-z="' + z + '" style="border-color:' + ZONEN[z].farbe + '">' + (z === 'gruen' ? '🟢' : z === 'gelb' ? '🟡' : '🔴') + ' ' + ZONEN[z].t + '</button>').join('') + '</div></div>' +
         '<h3 class="kt-frage am-handtitel" hidden>Deine Hand – welche Karte spielst du?</h3><div class="am-hand" data-zone="' + zone + '" hidden>' + kartenHtml(hand) + '</div>' +
-        '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies den Notruf. Tipp „Würfeln“ – der Würfel sagt die Zone.' });
-      await R.warte(el, '[data-w="wurf"]');
-      el.querySelector('.am-wurf').innerHTML = '<div class="am-zone" style="--zf:' + Z.farbe + '">🎲 ' + (zone === 'gruen' ? (r % 2 ? 1 : 2) : zone === 'gelb' ? (r % 2 ? 3 : 4) : (r % 2 ? 5 : 6)) + ' → <b>' + Z.t + '</b></div>';
+        '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies den Notruf und deine Zahl. Tipp die Zone: Grün (0–29), Gelb (30–69) oder Rot (70–100).' });
+      const zt = (await R.warte(el, '.am-zwahl [data-z]')).knopf.dataset.z, zoneOk = zt === zone;
+      el.querySelector('.am-wurf').innerHTML = '<div class="am-zone" style="--zf:' + Z.farbe + '">🌡 ' + zahl + ' → <b>' + Z.t + '</b>' + (zoneOk ? ' ✓' : ' <small>– nicht ' + ZONEN[zt].t + '. ' + Z.t + ' geht von ' + BEREICH[zone][0] + ' bis ' + BEREICH[zone][1] + '.</small>') + '</div>';
       el.querySelector('.am-hand').hidden = false; el.querySelector('.am-handtitel').hidden = false;
       R.ton(zone === 'rot' ? 'falsch' : 'klack');
       R.aufgabe('Du bist bei ' + Z.t + '. Tipp die Karte, die jetzt am besten hilft.');
@@ -114,13 +116,14 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
       el.querySelectorAll('.am-hand .am-karte').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.k === id ? (ok ? 'richtig' : 'falsch') : passt(b.dataset.k, zone) ? 'auch' : 'aus'); });
       const daumen = ok ? '👍👍👍' : '👎👎👍';
       el.querySelector('.tk-rueck').innerHTML = '<div class="am-daumen">Lea, Tom, Malik: ' + daumen + '</div><div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ <b>Passt bei ' + Z.t + '.</b> ' : '✗ <b>Bei ' + Z.t + ' eher nicht.</b> ') + esc(WARUM[zone]) + (ok ? '' : ' Gestrichelt: Karten auf deiner Hand, die gepasst hätten.') + '</div>';
+      el.querySelector('.qz-punkte').textContent = '✓ ' + (erg.filter((x) => x.ok).length + (ok ? 1 : 0));
       hand = hand.filter((x) => x !== id); stapel.push(id); hand.push(stapel.shift());
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (r < 5 ? 'Nächster Notruf ➜' : 'Weiter ➜') + '</button>';
       R.aufgabe('Lies, warum die Karte passt oder nicht. Dann tipp „' + (r < 5 ? 'Nächster Notruf' : 'Weiter') + '“.');
       R.ton(ok ? 'pling' : 'falsch');
       el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       await R.warte(el, '[data-w="ok"]');
-      erg.push({ ruf: rufe[r], zone, karte: id, ok });
+      erg.push({ ruf: rufe[r], zone, karte: id, ok, zahl, zoneOk });
     }
     return { erg, ok: erg.filter((x) => x.ok).length, rotOk: erg.filter((x) => x.zone === 'rot' && x.ok).length };
   }
@@ -134,13 +137,14 @@ export function ampelSpiel({ R, stand, sichern, fertig, andere = () => null }) {
       (vor.length ? '<div class="kr-hinweis gut"><b>Aus deinen Stunden davor:</b> ' + vor.map(([id, warum]) => S[id].sy + ' ' + esc(S[id].t) + ' – ' + esc(warum)).join(' · ') + '</div>' : '') +
       ['gruen', 'gelb', 'rot'].map((z) => '<section class="am-feld" style="--zf:' + ZONEN[z].farbe + '"><h3>' + (z === 'gruen' ? '🟢' : z === 'gelb' ? '🟡' : '🔴') + ' ' + ZONEN[z].t + ' – ' + (z === 'gruen' ? 'so tanke ich auf' : z === 'gelb' ? 'mein Skill bei Warnsignal' : 'mein Notausgang') + '</h3><div class="am-wahl" data-z="' + z + '">' +
         SKILLS.filter((k) => passt(k.id, z)).sort((a, b) => (vor.find((v) => v[0] === b.id) ? 1 : 0) - (vor.find((v) => v[0] === a.id) ? 1 : 0)).map((k) => '<button type="button" class="kr-chip ' + (P[z] === k.id ? 'an' : '') + '" data-s="' + k.id + '">' + k.sy + ' ' + esc(k.t) + (vor.find((v) => v[0] === k.id) ? ' ⭐' : '') + '</button>').join('') + '</div>' +
-        (z === 'gelb' ? '<input type="text" class="kr-feld" data-f="signal" maxlength="50" placeholder="Mein Warnsignal: z. B. Kiefer fest, heißes Gesicht" value="' + esc(P.signal) + '">' : z === 'rot' ? '<input type="text" class="kr-feld" data-f="person" maxlength="50" placeholder="Bei Rot gehe ich zu: z. B. Herr Kuedes (SePAS), Raum …" value="' + esc(P.person) + '">' : '') + '</section>').join('') +
+        (z === 'gelb' ? '<input type="text" class="kr-feld" data-f="signal" maxlength="50" placeholder="Mein Warnsignal: z. B. Kiefer fest, heißes Gesicht" value="' + esc(P.signal) + '">' : z === 'rot' ? '<input type="text" class="kr-feld" data-f="person" maxlength="50" placeholder="Bei Rot gehe ich zu: z. B. Herr Kuedes (SePAS), Raum …" value="' + esc(P.person) + '"><div class="kr-chips am-person">' + ['Herr Kuedes (SePAS)', 'meine Klassenleitung', '116 111 anrufen', 'weiß ich noch nicht'].map((t) => '<button type="button" class="kr-chip" data-person="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div><p class="kr-leise am-person-tipp" hidden>Das ist okay. Herr Kuedes (SePAS) und die 116 111 sind immer für dich da – auch ohne Termin.</p>' : '') + '</section>').join('') +
       '<div class="kr-hinweis am-gleich" hidden>💡 Überall dieselbe Karte? Das geht. Aber oft hilft bei Rot etwas anderes als bei Grün – zum Beispiel rausgehen statt atmen.</div>' +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="probe" disabled>Zur Probe ➜</button></div>', { schmal: true, aufgabe: 'Tipp für jede Zone eine Karte an. Schreib bei Gelb dein Warnsignal und bei Rot, zu wem du gehst. Dann „Zur Probe“.' });
     const pruef = () => { el.querySelector('[data-w="probe"]').disabled = !(P.gruen && P.gelb && P.rot && P.person.trim()); el.querySelector('.am-gleich').hidden = !(P.gruen && P.gruen === P.gelb && P.gelb === P.rot); };
     pruef();
     el.addEventListener('keydown', (e) => e.stopPropagation());
     el.addEventListener('input', (e) => { const t = e.target.closest('[data-f]'); if (t) { P[t.dataset.f] = t.value; pruef(); sichern(); } });
+    el.addEventListener('click', (e) => { const p = e.target.closest('[data-person]'); if (!p) return; P.person = p.dataset.person; const f = el.querySelector('[data-f="person"]'); f.value = P.person; el.querySelectorAll('[data-person]').forEach((x) => x.classList.toggle('an', x === p)); el.querySelector('.am-person-tipp').hidden = P.person !== 'weiß ich noch nicht'; R.ton('klick'); pruef(); sichern(); });
     el.addEventListener('click', (e) => { const b = e.target.closest('.am-wahl [data-s]'); if (!b) return; const z = b.parentElement.dataset.z; P[z] = b.dataset.s; b.parentElement.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('an', x === b)); R.ton('klick'); pruef(); sichern(); });
     await R.warte(el, '[data-w="probe"]');
     // Probe

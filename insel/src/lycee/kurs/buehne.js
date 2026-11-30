@@ -24,8 +24,8 @@ export const ZEIT = [
   { t: 'Fr 17:02', x: 'Der Clip von Lea ist im Klassenchat.', npc: ['lach', 'nichts', 'nichts', 'lach'] },
   { t: 'Fr 17:03', x: 'Drei 😂 darunter.', npc: ['lach', 'weiter', 'nichts', 'nichts'] },
   { t: 'Fr 17:10', x: 'Jemand: „Schickt das der 7b!“', npc: ['weiter', 'nichts', 'privat', 'nichts'] },
-  { t: 'Mo', x: 'Lea fehlt in der Kantine.', npc: ['nichts', 'nichts', 'privat', 'nichts'] },
-  { t: 'Mi', x: 'Lea sitzt allein auf der Treppe.', npc: ['nichts', 'privat', 'loesch', 'nichts'] },
+  { t: 'Mo', x: 'Lea fehlt in der Kantine.', npc: ['nichts', 'nichts', 'privat', 'nichts'], ohne: ['lach', 'weiter'] },
+  { t: 'Mi', x: 'Lea sitzt allein auf der Treppe.', npc: ['nichts', 'privat', 'loesch', 'nichts'], ohne: ['lach', 'weiter'] },
 ];
 const NPC = ['Tom', 'Malik', 'Chloé', 'Ben'];
 const TREPPE = [['hin', 'hingehen: „Das mit dem Clip war mies. Tut mir leid.“', 'r'], ['setzen', 'sich still dazusetzen', 'r'], ['nichts', 'so tun, als wäre nichts', 'g']];
@@ -42,10 +42,11 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
     R.hilfe('Lea hat eine Sprachnachricht geschickt. Jemand macht einen Clip daraus. Schau, was mit einem Klick passiert.');
     const el = R.seite('<span class="kr-kicker">Teil 1 · Noahs Klick</span><div class="gz-fall"><span class="sy">🎙</span><p data-vor>Lea schickt eine Sprachnachricht in den Klassenchat. Ihre Stimme zittert. Einer macht daraus einen Clip mit Quietschgeräuschen.</p></div>' +
       '<div class="bn-netz"><div class="bn-gruppe" data-g="klasse"><b>Klassenchat</b><small>24 Leute</small></div><div class="bn-gruppe zu" data-g="b7"><b>7b</b><small>26 Leute</small></div><div class="bn-gruppe zu" data-g="fuss"><b>Fußball-Gruppe</b><small>19 Leute</small></div></div>' +
-      '<p class="kr-lead">Noah findet den Clip lustig. Er hat nichts gegen Lea. Er klickt nur einmal.</p><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="klick">↪️ Weiterleiten (wie Noah)</button></div>' +
-      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp „Weiterleiten“ und schau, was ein Klick macht.' });
-    await R.warte(el, '[data-w="klick"]');
-    el.querySelector('[data-w="klick"]').disabled = true;
+      '<p class="kr-lead">Noah findet den Clip lustig. Er hat nichts gegen Lea. Er klickt nur einmal.</p><div class="kr-knoepfe"><button type="button" class="kr-btn" data-w="nicht">✋ Nicht weiterleiten</button><button type="button" class="kr-btn haupt" data-w="klick">↪️ Weiterleiten (wie Noah)</button></div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Was machst du mit dem Clip? Tipp „Nicht weiterleiten“ oder „Weiterleiten“ – dann schau, was Noahs Klick macht.' });
+    const ich = (await R.warte(el, '[data-w="klick"], [data-w="nicht"]')).w;
+    el.querySelectorAll('[data-w="klick"], [data-w="nicht"]').forEach((b) => { b.disabled = true; });
+    if (ich === 'nicht') el.querySelector('.kr-lead').insertAdjacentHTML('afterend', '<div class="kr-hinweis gut">✋ Du leitest nicht weiter. Gut. Aber Noah klickt. Schau, was ein einziger Klick macht:</div>');
     for (const g of ['b7', 'fuss']) { await R.pause(500); el.querySelector('[data-g="' + g + '"]').classList.remove('zu'); el.querySelector('[data-g="' + g + '"]').classList.add('neu'); R.ton('klack'); }
     el.querySelector('.tk-rueck').innerHTML = '<div class="bn-zahlen"><b>24</b> → <b>69</b> Leute können den Clip jetzt sehen.</div>' +
       '<h3 class="kt-frage">Noah hat „nur einmal geklickt“. Was hat der Klick gemacht?</h3><div class="kr-raster bn-was"><button type="button" class="kr-wahl" data-w="publikum"><b>Zwei Gruppen mehr lachen über Lea.</b></button><button type="button" class="kr-wahl" data-w="nichts"><b>Nichts. War ja nur ein Klick.</b></button></div><div class="bn-wrueck"></div>';
@@ -105,8 +106,8 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
       const z = ZEIT[i];
       const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 3 · Der Klassenchat in Zeitlupe · ' + (i + 1) + ' von 5</span><span class="qz-punkte">📎 ' + n + '</span></div>' +
         '<div class="bn-zeit"><b>' + esc(z.t) + '</b><p>' + esc(z.x) + '</p></div>' + klammern(n) +
-        '<h3 class="kt-frage">Was machst du – wirklich?</h3><div class="kr-raster bn-hand">' + HANDLUNG.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(t) + '</b></button>').join('') + '</div>' +
-        '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Was machst du an dieser Stelle wirklich? Tipp eine Handlung. Niemand sieht, was du wählst.' });
+        '<h3 class="kt-frage">Was machst du – wirklich?</h3><div class="kr-raster bn-hand">' + HANDLUNG.filter(([w]) => !(z.ohne || []).includes(w)).map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(t) + '</b></button>').join('') + '</div>' +
+        '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Was machst du an dieser Stelle wirklich? Tipp eine Handlung. Niemand aus der Klasse sieht deine Wahl – die Lehrperson sieht nur, wie viele Büroklammern am Ende übrig sind.' });
       const w = (await R.warte(el, '.bn-hand [data-w]')).w;
       el.querySelectorAll('.bn-hand .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
       const alle = [w, ...z.npc], delta = alle.reduce((s, x) => s + HANDLUNG.find((h) => h[0] === x)[2], 0);
@@ -198,9 +199,7 @@ export function buehneSpiel({ R, stand, sichern, fertig }) {
       ['Noahs Klick', k ? (k.was === 'publikum' ? 'erkannt: mehr Publikum' : 'meinte: nichts') : '–'],
       ['Vier Merkmale', m ? m.merk + ' von 5 richtig eingeordnet' : '–'],
       ['Spaß/Streit/Mobbing', m ? m.sort + ' von 5 Szenen' : '–'],
-      ['Klassenchat (Büroklammern)', z ? '10 → ' + z.ende + ' · ' + z.hilfe + '× Hilfe, ' + z.plus + '× 😂/weiter' : '–'],
-      ['Fr 17:03 gewählt', z ? (HANDLUNG.find((h) => h[0] === z.fr1703) || [, '–'])[1] : '–'],
-      ['Mittwoch Treppe', z ? (TREPPE.find((x) => x[0] === z.treppe) || [, '–'])[1] : '–'],
+      ['Klassenchat (Büroklammern)', z ? '10 → ' + z.ende + ' (die einzelnen Wahlen bleiben privat)' : '–'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),
       spiel: { sterne: ab.map((x) => [x.t + ' · ' + x.x, x.ja ? 1 : 0, 1]), lehrer, blatt: liste.filter((x) => x.zeigen).map((x) => [x.titel + ':', x.wert]), fragen: FRAGEN_GRUPPE, belohnt: ab.every((x) => x.ja) },

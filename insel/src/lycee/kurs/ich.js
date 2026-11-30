@@ -20,10 +20,6 @@ export const STREIFEN = [
     wunsch: [['Lass mich bitte ausreden.', 'r'], ['Hörst du mir kurz zu?', 'a'], ['Du bist so respektlos.', 'g']] },
   { w: [['Wegen', 'g'], ['dir', 'g'], ['kriegen', 'k'], ['wir', 'k'], ['eine', 'k'], ['schlechte', 'k'], ['Note.', 'k']], rest: 'Wir kriegen eine schlechte Note.',
     wunsch: [['Machen wir den Rest heute zusammen?', 'r'], ['Ich mach mir Sorgen um die Note.', 'a'], ['Du machst IMMER alles kaputt.', 'g']] },
-  { w: [['Schon', 'g'], ['wieder', 'g'], ['sitzt', 'k'], ['du', 'k'], ['auf', 'k'], ['meinem', 'k'], ['Platz!', 'k']], rest: 'Du sitzt auf meinem Platz.',
-    wunsch: [['Rutschst du bitte rüber?', 'r'], ['Da sitze ich normalerweise.', 'a'], ['Typisch, du nimmst dir alles.', 'g']] },
-  { w: [['Typisch.', 'g'], ['Du', 'k'], ['hast', 'k'], ['es', 'k'], ['IMMER', 'g'], ['weitererzählt.', 'k']], rest: 'Du hast es weitererzählt.',
-    wunsch: [['Das war nur für dich. Behalt es bitte für dich.', 'r'], ['Das hat mich echt verletzt.', 'a'], ['Du bist so eine Petze.', 'g']] },
 ];
 export const FALLE = [
   { t: 'Ich finde, du bist ein Lügner.', gift: true, x: '„du bist ein Lügner“ – das ist ein Urteil über die Person. „Ich finde“ davor macht es nicht netter.' },
@@ -69,7 +65,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
     let ok = 0;
     el.querySelectorAll('.ich-kreis [data-k]').forEach((b) => { const soll = KREIS[+b.dataset.k][1], an = b.classList.contains('an'); b.disabled = true; b.classList.add(soll === an ? (soll ? 'richtig' : 'aus') : (soll ? 'auch' : 'falsch')); if (soll === an) ok++; });
     el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok >= 3 ? 'gut' : '') + '"><b>' + ok + ' von 4 richtig.</b> <b>IMMER</b> und <b>Typisch du</b> treffen die Person. <b>Ladekabel</b> und <b>nimmst</b> sind die Sache – die dürfen bleiben. Diese Wörter heißen ab jetzt <b>Giftwörter</b>.</div>' +
-      R.fakt('Forschende haben 124 junge Ehepaare beim Streiten gefilmt. Schon die ersten drei Minuten – harter oder weicher Start – sagten voraus, welche Paare sich in den nächsten sechs Jahren trennten. Der erste Satz zählt.', 'Carrère & Gottman, 1999, Family Process');
+      R.fakt('Forschende haben Streitgespräche gefilmt. Schon die ersten drei Minuten – harter oder weicher Start – sagten voraus, wie der Streit weitergeht. Der erste Satz zählt.', 'Carrère & Gottman, 1999, Family Process');
     R.ton(ok >= 3 ? 'pling' : 'klack');
     await weiter(el, 'Weiter ➜');
     return { finger, kreis: ok };
@@ -92,16 +88,16 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
       await weiter(el, falle.length < 3 ? 'Nächster Satz ➜' : 'Zur Schere ✂️');
       falle.push(ok);
     }
-    await R.einmal('schere', { emoji: '✂️', titel: 'Die Wort-Schere', punkte: ['Fünf Streit-Sätze. Tipp jedes Giftwort an – es wird abgeschnitten und fällt in die Giftdose.', 'Giftwörter: immer, nie, typisch, schon wieder, du bist …, wegen dir.', 'Die Sache bleibt. Was übrig bleibt, darf hart sein. Nur das Gift muss weg.', 'Falsch geschnitten? Tipp das Wort nochmal – dann kommt es zurück.'] });
+    await R.einmal('schere', { emoji: '✂️', titel: 'Die Wort-Schere', punkte: ['Drei Streit-Sätze. Tipp jedes Giftwort an – es wird abgeschnitten und fällt in die Giftdose.', 'Giftwörter: immer, nie, typisch, schon wieder, du bist …, wegen dir.', 'Die Sache bleibt. Was übrig bleibt, darf hart sein. Nur das Gift muss weg.', 'Falsch geschnitten? Tipp das Wort nochmal – dann kommt es zurück.'] });
     const erg = []; let dose = 0;
     for (const st of STREIFEN) {
       const weg = new Set();
-      const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Die Wort-Schere · Streifen ' + (erg.length + 1) + ' von 5</span><span class="qz-punkte">☠️ Giftdose: <b class="ich-dosezahl">' + dose + '</b></span></div>' +
+      const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Die Wort-Schere · Streifen ' + (erg.length + 1) + ' von ' + STREIFEN.length + '</span><span class="qz-punkte">☠️ Giftdose: <b class="ich-dosezahl">' + dose + '</b></span></div>' +
         '<div class="ich-streifen">' + st.w.map(([t], i) => '<button type="button" class="ich-w" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
         '<p class="kr-leise ich-merk">Giftwörter: ' + GIFT.map((g) => '<s>' + esc(g) + '</s>').join(' · ') + '</p>' +
         '<div class="ich-rest"><small>Was übrig bleibt</small><p></p></div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="check">Schnitt prüfen ✂️</button></div>', { schmal: true, aufgabe: 'Tipp jedes Giftwort an. Die Sache bleibt stehen. Dann tipp „Schnitt prüfen“.' });
-      const restZeigen = () => { el.querySelector('.ich-rest p').textContent = st.w.filter((_, i) => !weg.has(i)).map(([t]) => t).join(' ') || '(nichts mehr übrig)'; };
+      const restZeigen = () => { el.querySelector('.ich-rest p').textContent = st.w.map(([t], i) => (weg.has(i) ? (st.nie && t === 'NIE' ? 'gerade nicht' : '') : t)).filter(Boolean).join(' ') || '(nichts mehr übrig)'; };   // NIE raus → „gerade nicht“ rein, sonst kippt der Sinn
       restZeigen();
       el.querySelector('.ich-streifen').addEventListener('click', (e) => { const b = e.target.closest('.ich-w'); if (!b || b.disabled) return; const i = +b.dataset.i; if (weg.has(i)) { weg.delete(i); b.classList.remove('weg'); R.ton('klick'); } else { weg.add(i); b.classList.add('weg'); R.ton('klack'); R.vib(15); } restZeigen(); });
       let versuch = 0, ersterOk = false, okJetzt = false;
@@ -131,7 +127,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
       el.querySelector('.ich-wrueck').innerHTML = '<div class="kr-hinweis ' + (art === 'g' ? 'schlecht' : 'gut') + '">' + (art === 'r' ? '✓ Genau: Der Wunsch sagt, was jetzt passieren soll.' : art === 'a' ? 'Geht auch – das ist ein Gefühl oder eine Info. Noch klarer ist ein Wunsch: „' + esc(st.wunsch.find((x) => x[1] === 'r')[0]) + '“' : '✗ Vorsicht: Da ist das Gift durch die Hintertür zurück.') + '</div>' +
         '<div class="ich-neu"><small>Dein neuer Satz</small><p>„' + esc(st.rest) + ' ' + esc(st.wunsch[art === 'g' ? st.wunsch.findIndex((x) => x[1] === 'r') : wi][0]) + '“</p></div>';
       R.ton(art === 'g' ? 'falsch' : 'pling');
-      await weiter(el, erg.length < 4 ? 'Nächster Streifen ➜' : 'Weiter ➜');
+      await weiter(el, erg.length < STREIFEN.length - 1 ? 'Nächster Streifen ➜' : 'Weiter ➜');
       erg.push({ ersterOk, wunsch: art });
     }
     const el = R.seite('<span class="kr-kicker">Teil 2 · Die Giftdose</span><div class="ich-dose"><span>☠️</span><b>' + dose + ' Giftwörter</b><small>aus fünf Sätzen</small></div>' +
@@ -208,7 +204,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
   function abzeichen() {
     const s = (T().schere || {}).erg, y = (T().yusuf || {}).erg, t = (T().treffer || {}).erg;
     return [
-      { t: '✂️ Gift raus', ja: !!s && s.sauber >= 4 && !s.gift, x: s ? s.sauber + ' von 5 sauber geschnitten' : '' },
+      { t: '✂️ Gift raus', ja: !!s && s.sauber >= STREIFEN.length - 1 && !s.gift, x: s ? s.sauber + ' von ' + STREIFEN.length + ' sauber geschnitten' : '' },
       { t: '🪤 Falle erkannt', ja: !!s && s.falle >= 3 && !!t && t.kreis >= 3, x: s ? s.falle + ' von 4 Ich-Sätzen' : '' },
       { t: '🗣 Yusufs Satz', ja: !!y && y.hoert && y.lehrer !== 'g', x: y ? (y.hoert ? 'Lehrer hört zu' : 'Lehrer hört nicht zu') + ' · ' + y.versuche + ' Versuch' + (y.versuche > 1 ? 'e' : '') : '' },
     ];
@@ -271,7 +267,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
     const lehrer = [
       ['Treffer (0–5)', t ? 'Satz mit Gift ' + t.finger[0] + ' · ohne Gift ' + t.finger[1] + ' · Giftwörter erkannt ' + t.kreis + '/4' : '–'],
       ['Ich-Falle', s ? s.falle + ' von 4 richtig' : '–'],
-      ['Wort-Schere', s ? s.sauber + ' von 5 im ersten Versuch sauber · Wunsch passend ' + s.wunsch + '/5' : '–'],
+      ['Wort-Schere', s ? s.sauber + ' von ' + STREIFEN.length + ' im ersten Versuch sauber · Wunsch passend ' + s.wunsch + '/' + STREIFEN.length : '–'],
       ['Yusuf', y ? (y.hoert ? 'Lehrer hört zu' : 'Lehrer hört nicht zu') + ' · ' + y.bausteine.map((w) => (BAUSTEINE.find((b) => b[0] === w) || [, w])[1]).join(' ') : '–'],
       ['Erstes Giftwort', y ? (y.erst === 'lehrer' ? 'beim Lehrer erkannt' : 'bei Yusuf gesucht') : '–'],
       ['Satz ohne Gift', ((liste.find((x) => x.id === 'satz') || {}).zeigen && liste.find((x) => x.id === 'satz').wert) || 'nicht geteilt'],

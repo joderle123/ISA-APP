@@ -82,12 +82,13 @@ export function scrollSpiel({ R, stand, sichern, fertig }) {
     el.querySelector('.scr-tricks').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) { b.classList.toggle('an'); R.ton('klick'); } });
     await R.warte(el, '[data-w="check"]');
     let gefunden = 0, falsch = 0;
-    el.querySelectorAll('.scr-tricks [data-k]').forEach((b) => { const tr = TRICKS.find((x) => x[0] === b.dataset.k), soll = tr[2], an = b.classList.contains('an'); b.disabled = true; b.classList.add(an ? (soll ? 'richtig' : 'falsch') : (soll ? 'auch' : 'aus')); if (an && soll) gefunden++; if (an && !soll) falsch++; });
-    el.querySelector('.scr-trueck').innerHTML = '<div class="kr-hinweis ' + (gefunden >= 4 && !falsch ? 'gut' : '') + '"><b>' + gefunden + ' von 5 Tricks gefunden.</b> Autoplay, endloser Feed, Benachrichtigung, Serie und „Wirklich gehen?“ – alle sind gebaut, damit du bleibst. Den dunkleren Bildschirm gibt es nicht. <b>Es liegt nicht an dir. Die App ist so gebaut.</b></div>';
+    el.querySelectorAll('.scr-tricks [data-k]').forEach((b) => { const tr = TRICKS.find((x) => x[0] === b.dataset.k), echt = tr[2], soll = echt && gesehen.has(tr[0]), an = b.classList.contains('an'); b.disabled = true; b.classList.add(an ? (soll ? 'richtig' : echt ? 'auch' : 'falsch') : (soll ? 'auch' : 'aus')); if (an && soll) gefunden++; if (an && !echt) falsch++; });   // gezählt wird nur, was bei dir wirklich vorkam
+    const von = TRICKS.filter((x) => x[2] && gesehen.has(x[0])).length;
+    el.querySelector('.scr-trueck').innerHTML = '<div class="kr-hinweis ' + (gefunden >= von - 1 && !falsch ? 'gut' : '') + '"><b>' + gefunden + ' von ' + von + ' Tricks gefunden, die bei dir vorkamen.</b>' + (von < 5 ? ' (Du bist früh raus – manche Tricks hast du gar nicht gesehen. Stark.)' : '') + ' Autoplay, endloser Feed, Benachrichtigung, Serie und „Wirklich gehen?“ – alle sind gebaut, damit du bleibst. Den dunkleren Bildschirm gibt es nicht. <b>Es liegt nicht an dir. Die App ist so gebaut.</b></div>';
     el.querySelector('.tk-knoepfe').innerHTML = '';
     R.ton(gefunden >= 4 ? 'pling' : 'klick');
     await weiter(el, 'Weiter ➜');
-    return { min, clips: nr + 1, versuche, gefunden, falsch, uhr: uhr(min) };
+    return { min, clips: nr + 1, versuche, gefunden, falsch, von, uhr: uhr(min) };
   }
 
   // ---------- Teil 2: Stimmt das? ----------
@@ -168,7 +169,7 @@ export function scrollSpiel({ R, stand, sichern, fertig }) {
   function abzeichen() {
     const a = (T().abend || {}).erg, s = (T().aussagen || {}).erg, t = (T().turm || {}).erg;
     return [
-      { t: '🕵️ Tricks entlarvt', ja: !!a && a.gefunden >= 4 && !a.falsch, x: a ? a.gefunden + ' von 5 Tricks' : '' },
+      { t: '🕵️ Tricks entlarvt', ja: !!a && a.gefunden >= (a.von || 5) - 1 && !a.falsch, x: a ? a.gefunden + ' von ' + (a.von || 5) + ' Tricks' : '' },
       { t: '🧠 Feed-Check', ja: !!s && s.richtig >= 6, x: s ? s.richtig + ' von 8 Aussagen' : '' },
       { t: '🗼 Wenn-dann', ja: !!t && !!planText(t.plan), x: t ? 'Türme ' + t.becher.ohne + ' / ' + t.becher.ping + ' / ' + t.becher.schachtel : '' },
     ];

@@ -612,6 +612,8 @@
 .stu-leute span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--karte); border: 1px solid var(--rand); font-size: 15px; }
 .stu-leute span.ich { border-color: var(--gelb); }
 .stu-leute i { font-style: normal; font-size: 20px; }
+.stu-leute span small { display: block; flex-basis: 100%; font-size: 12px; line-height: 1.25; color: var(--leise, #9aa3b5); }
+.stu-leute span:has(small) { flex-wrap: wrap; border-radius: 14px; max-width: 170px; }
 .stu-deckel { margin-top: 14px; }
 .stu-noah { margin: 4px auto 8px; }
 .stu-profil { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; margin: 12px 0; text-align: center; }
@@ -1500,3 +1502,7 @@
 .az-b{padding:0 22px;white-space:nowrap}
 .kr .kr-hinweis.mittel{border-left-color:#ffd166}
 .kr .kr-wahl.mittel{box-shadow:0 0 0 3px #ffd166}
+
+.at-tippvgl { font-style: normal; color: var(--leise); font-weight: 600; }
+.en-quelle { display: block; margin-top: 4px; font-size: 11px; opacity: .7; font-weight: 600; }
+.kr [hidden] { display: none !important; }

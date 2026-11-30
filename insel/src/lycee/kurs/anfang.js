@@ -62,10 +62,14 @@ export function anfangSpiel({ R, stand, sichern, fertig }) {
   // ---------- Teil 2: Bens drei Sekunden + Linien-Test ----------
   async function ben() {
     R.hilfe('Gleich hast du drei Sekunden. Tipp, was Ben macht. Wer nichts tippt, macht mit – so wie in echt oft auch.');
-    await R.einmal('drei', { emoji: '⏱', titel: 'Drei Sekunden', punkte: ['Samstag, Einkaufszentrum. Ben ist mit den anderen unterwegs.', 'Gleich hält ihm einer etwas hin. Du hast drei Sekunden, um für Ben zu entscheiden.', 'Wer nichts tippt, macht mit.'] });
+    await R.einmal('drei', { emoji: '⏱', titel: 'Drei Sekunden', punkte: ['Samstag, Einkaufszentrum. Ben ist mit den anderen unterwegs.', 'Erst liest du in Ruhe. Dann tippst du „los“ – und hast drei Sekunden, um für Ben zu entscheiden.', 'Wer nichts tippt, macht mit.'] });
     const el = R.seite('<span class="kr-kicker">Teil 2 · Bens drei Sekunden</span><div class="gz-fall"><span class="sy">🛍</span><p data-vor>Die anderen stecken Sachen ein. Einer hält Ben einen Kopfhörer hin: „Na los. Oder hast du Schiss?“ Niemand zwingt ihn. Alle schauen.</p></div>' +
-      '<div class="an-timer"><i></i><b>3</b></div><div class="kr-raster an-ben">' + BEN.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(t) + '</b></button>').join('') + '</div>' +
-      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Drei Sekunden! Tipp, was Ben macht.' });
+      '<div class="an-timer"><i></i><b>3</b></div><div class="kr-raster an-ben">' + BEN.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '" disabled><b>' + esc(t) + '</b></button>').join('') + '</div>' +
+      '<div class="kr-knoepfe an-los"><button type="button" class="kr-btn haupt" data-w="los">Gelesen – los! ⏱</button></div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies in Ruhe die Szene und die drei Möglichkeiten. Dann tipp „Gelesen – los!“ – ab dann hast du drei Sekunden.' });
+    await R.warte(el, '[data-w="los"]');   // erst lesen, dann läuft die Zeit – sonst gewinnt nur, wer schnell liest
+    el.querySelector('.an-los').remove(); el.querySelectorAll('.an-ben .kr-wahl').forEach((b) => { b.disabled = false; });
+    R.aufgabe('Drei Sekunden! Tipp, was Ben macht.');
     const bar = el.querySelector('.an-timer i'), zahl = el.querySelector('.an-timer b'), dauer = 3000 * schnell();
     bar.style.transition = 'width ' + (dauer / 1000) + 's linear'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));
     let s = 3; const iv = setInterval(() => { s--; if (s > 0) { zahl.textContent = s; R.ton('klick'); R.vib(40); } }, dauer / 3);
@@ -96,7 +100,7 @@ export function anfangSpiel({ R, stand, sichern, fertig }) {
       const a = (await R.warte(el2, '.an-abc [data-w]')).w, ok = a === 'ABC'[L.richtig];
       el2.querySelector('.an-stimme.du b').textContent = a;
       el2.querySelectorAll('.an-abc .kr-wahl').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.w === 'ABC'[L.richtig] ? 'richtig' : b.dataset.w === a ? 'falsch' : 'aus'); });
-      el2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : '') + '">' + (ok ? '✓ Du bist bei dem geblieben, was du siehst. ' : 'Du bist mit der Gruppe mitgegangen – das passiert fast allen. ') + (r === 0 ? 'Alle vier lagen falsch. Richtig war <b>' + 'ABC'[L.richtig] + '</b>.' : 'Diesmal hat <b>Lea</b> das Richtige gesagt. Mit einer zweiten Stimme ist es viel leichter.') + '</div>' +
+      el2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : '') + '">' + (ok ? '✓ Du bist bei dem geblieben, was du siehst. ' : L.npc.filter((x) => x === a).length >= 2 ? 'Du bist mit der Gruppe mitgegangen – das passiert fast allen. ' : 'Das war weder die richtige Linie noch die der Gruppe. Schau nochmal genau hin. ') + (r === 0 ? 'Alle vier lagen falsch. Richtig war <b>' + 'ABC'[L.richtig] + '</b>.' : 'Diesmal hat <b>Lea</b> das Richtige gesagt. Mit einer zweiten Stimme ist es viel leichter.') + '</div>' +
         (r === 1 ? R.fakt('In den berühmten Linien-Tests sagten Schauspieler mit Absicht die falsche Linie. Drei von vier echten Versuchspersonen gingen mindestens einmal mit. Sagte aber eine einzige zweite Person das Richtige, sanken die Fehler um mehr als drei Viertel.', 'Asch, 1956, Psychological Monographs') : '');
       R.ton(ok ? 'pling' : 'klack');
       await weiter(el2, r === 0 ? 'Runde 2 ➜' : 'Weiter ➜');

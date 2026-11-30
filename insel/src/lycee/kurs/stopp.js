@@ -34,9 +34,10 @@ const WORTE = [['hoer', '„Hör auf.“', 'k'], ['lass', '„Lass das.“', 'k'
 export const LEUTE = [
   { wer: 'Ben', sy: '📱', t: 'Ben nimmt dein Handy und scrollt durch deine Fotos.', weiter: 'Boah, chill. Ich schau doch nur.', ok: 'Okay, okay. Hier.' },
   { wer: 'Tom', sy: '🏷', t: 'Tom nennt dich wieder bei dem Spitznamen, den du hasst.', weiter: 'Ist doch nur Spaß, Spaßbremse.', ok: 'Okay. Sorry.' },
-  { wer: 'Malik', sy: '🥤', t: 'Malik drängt: „Komm schon, nur einmal. Alle machen mit.“', weiter: 'Komm schon. Nur einmal!', ok: 'Okay. Dann nicht.', draengt: true },
+  { wer: 'Malik', sy: '🚪', t: 'Malik will, dass du mit ihm die letzte Stunde schwänzt: „Komm schon, nur einmal. Alle machen mit.“', weiter: 'Komm schon. Nur einmal!', ok: 'Okay. Dann nicht.', draengt: true },
 ];
 const NOCHMAL = [['wieder', '„Nein. Ich sage es nicht noch einmal.“', 'r'], ['weg', 'weggehen', 'r'], ['ok', '„Na gut … einmal.“', 'g']];
+const nochText = (p, w, t) => (w === 'weg' && p.wer === 'Ben' ? 'Hand hinhalten: „Mein Handy. Jetzt.“' : t);   // bei Ben hast du kein Handy zum Weggehen
 const HOEREN = [['okay', '„Okay.“', 'r'], ['warum', '„Warum denn? Ist doch nur ein Foto!“', 'g'], ['chill', '„Boah, chill mal.“', 'g'], ['trotzdem', 'Du machst das Foto trotzdem.', 'g']];
 const NPC = ['Lea', 'Malik', 'Tom', 'Ben'];
 const FRAGEN_GRUPPE = ['Warum sagen viele „haha, lass mal“, wenn sie eigentlich „Hör auf“ meinen?', 'Was fällt euch am schwersten: Körper, Stimme oder Worte?', 'Wie fühlt es sich an, „Okay“ zu sagen, wenn man ein Nein hört?'];
@@ -170,12 +171,12 @@ export function stoppSpiel({ R, stand, sichern, fertig }) {
         chat.insertAdjacentHTML('beforeend', '<div class="kt-blase"><b>' + esc(p.wer) + '</b><p>„' + esc(p.weiter) + '“</p></div>');
         const fehlt = Object.keys(klar).filter((k) => !klar[k]).map((k) => ({ koerper: 'Körper', stimme: 'Stimme', worte: 'Worte' })[k]);
         el2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (alleKlar ? '' : 'schlecht') + '">' + (alleKlar ? 'Dein Stopp war klar. <b>Manche drängeln trotzdem.</b> Was jetzt?' : 'Nicht angekommen. Unklar war: <b>' + esc(fehlt.join(', ')) + '</b>. Was jetzt?') + '</div>' +
-          '<div class="kr-raster sp-nochmal">' + NOCHMAL.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(t) + '</b></button>').join('') + '</div>';
+          '<div class="kr-raster sp-nochmal">' + NOCHMAL.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + esc(nochText(p, w, t)) + '</b></button>').join('') + '</div>';
         el2.querySelector('.tk-knoepfe').innerHTML = '';
         R.aufgabe(esc(p.wer) + ' hört nicht auf. Was machst du jetzt? Tipp eine Antwort.'); R.ton('falsch');
         el2.querySelector('.sp-nochmal').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         zweites = await wahl(el2, '.sp-nochmal', NOCHMAL);
-        if (zweites.art === 'r') { if (zweites.w === 'wieder') sprich('Nein. Ich sage es nicht noch einmal.', { p: 0.85, r: 0.85 }); chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>' + esc(NOCHMAL.find((x) => x[0] === zweites.w)[1]) + '</p></div><div class="kt-blase"><b>' + esc(p.wer) + '</b><p>„' + esc(p.ok) + '“</p></div>'); }
+        if (zweites.art === 'r') { if (zweites.w === 'wieder') sprich('Nein. Ich sage es nicht noch einmal.', { p: 0.85, r: 0.85 }); chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>' + esc(nochText(p, zweites.w, NOCHMAL.find((x) => x[0] === zweites.w)[1])) + '</p></div><div class="kt-blase"><b>' + esc(p.wer) + '</b><p>„' + esc(p.ok) + '“</p></div>'); }
         else chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>„Na gut … einmal.“</p></div><div class="kt-blase tut"><b>Später</b><p>Du ärgerst dich über dich selbst.</p></div>');
         el2.querySelector('.tk-rueck').insertAdjacentHTML('beforeend', '<div class="kr-hinweis ' + (zweites.art === 'r' ? 'gut' : 'schlecht') + '">' + (zweites.art === 'r' ? '✓ ' + (zweites.w === 'weg' ? 'Weggehen ist klar. Danach kannst du es jemandem sagen.' : 'Einmal wiederholen – gleich ruhig, gleich klar. Kein Diskutieren.') : '✗ Wer drängelt, hofft genau darauf. Dein Nein gilt auch beim zweiten Mal.') + '</div>');
         R.ton(zweites.art === 'r' ? 'pling' : 'klack');

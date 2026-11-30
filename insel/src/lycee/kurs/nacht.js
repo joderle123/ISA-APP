@@ -24,7 +24,7 @@ export const AMIRA = [
   { t: '„Ich war um zehn im Bett. Ich bin nicht faul – ich war einfach nicht müde.“', recht: true, x: 'Stimmt. In der Pubertät geht die innere Uhr nach. Man wird später müde.', fakt: 'uhr' },
   { t: '„Das Handy ist mein Wecker.“', recht: false, x: 'Der echte Wecker liegt im Regal. Oder das Handy so weit weg legen, dass sie morgens aufstehen muss.' },
   { t: '„Am Wochenende schlafe ich alles nach.“', recht: false, x: 'Ein bisschen. Aber bis mittags schlafen verstellt die innere Uhr noch weiter.' },
-  { t: '„Ab dem Nachmittag trinke ich keinen Energy-Drink mehr.“', recht: true, x: 'Gute Idee. Koffein wirkt viele Stunden.' },
+  { t: '„Ein Energy-Drink am Abend macht mir nichts.“', recht: false, x: 'Doch. Koffein wirkt viele Stunden – auch wenn man es nicht merkt. Der halbe Drink auf ihrem Nachttisch ist von 21 Uhr.' },
   { t: '„Ich brauche eh nur fünf Stunden.“', recht: false, x: 'Aushalten ist nicht brauchen. Mit 13 sind es acht bis zehn Stunden.', fakt: 'schlaf' },
 ];
 // Zimmer: Ort im Plan, Zug, Punkte

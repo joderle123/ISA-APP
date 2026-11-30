@@ -10,7 +10,7 @@ import { esc, NEIN, beantwortet, blattZeigen, schriftBereit, blattNeu, schrift, 
 import { ablauf, fragenSeite, quiz } from './bausteine.js';
 
 const CODE = 'BEWEIS-3';
-const ARTEN = ['👆 kann man sehen oder zählen', '❤️ ein Gefühl', '🗣 jemand sagt das'];
+const ARTEN = ['👆 kann man sehen oder zählen', '❤️ ein Gefühl oder Gedanke', '🗣 jemand sagt das'];
 export const ZEIGEN = [
   ['Lio hat 22 Punkte.', 0], ['Ich fühle mich dumm.', 1], ['Alle sagen, er ist faul.', 2], ['Er hat zwei Fahrräder repariert.', 0],
   ['Ich bin so peinlich.', 1], ['Der Trainer sagt, ich bin zu langsam.', 2], ['Ich bin dreimal zu spät gekommen.', 0], ['Keiner mag mich.', 1],
@@ -63,13 +63,21 @@ export function beweisSpiel({ R, stand, sichern, fertig }) {
     for (let i = 0; i < LIO.length; i++) {
       const k = LIO[i];
       el.querySelector('.be-karte').innerHTML = '<div class="be-k"><small>Karte ' + (i + 1) + ' von 10</small><b>' + esc(k.t) + '</b></div>';
-      const w = (await R.warte(el, '.be-ziele [data-w]')).w;
       const soll = k.art === 'beweis' ? k.seite : 'laut';
-      const ok = w === soll;
-      if (!ok) fehler++;
+      const erkl = k.art === 'gefuehl' ? 'Ein Gefühl – echt, aber kein Beweis.' : k.art === 'meinung' ? 'Das sagt jemand. Man kann es nicht sehen oder zählen.' : 'Ein Beweis – das kann man sehen oder zählen.';
+      // falsch gelegt: die Karte springt zurück – erst wenn sie richtig liegt, bewegt sich die Wippe
+      for (;;) {
+        const w = (await R.warte(el, '.be-ziele [data-w]')).w;
+        if (w === soll) break;
+        fehler++;
+        const kk = el.querySelector('.be-k'); if (kk) { kk.classList.add('kr-wackelt'); setTimeout(() => kk.classList.remove('kr-wackelt'), 500); }
+        el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis schlecht">↩️ <b>Die Karte springt zurück.</b> ' + (w === 'laut' ? 'Das ist kein Gefühl und keine Meinung – das kann man sehen oder zählen.' : soll === 'laut' ? erkl + ' Das wiegt nichts auf der Wippe.' : 'Falsche Seite: Spricht die Karte für den Satz oder dagegen?') + ' Versuch es nochmal.</div>';
+        R.ton('falsch'); R.vib(40);
+      }
+      const ok = true;
       if (soll === 'stimmt') l++; else if (soll === 'nicht') r++; else laut++;
       el.querySelector('.be-buehne').innerHTML = wippeSvg(l, r, laut);
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : '✗ <b>Eher ' + (soll === 'laut' ? 'Lautsprecher' : soll === 'stimmt' ? 'links' : 'rechts') + '.</b> ') + (k.art === 'gefuehl' ? 'Ein Gefühl – echt, aber kein Beweis.' : k.art === 'meinung' ? 'Das sagt jemand. Man kann es nicht sehen oder zählen.' : 'Ein Beweis – das kann man sehen oder zählen.') + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : '✗ <b>Eher ' + (soll === 'laut' ? 'Lautsprecher' : soll === 'stimmt' ? 'links' : 'rechts') + '.</b> ') + erkl + '</div>';
       R.ton(soll === 'laut' ? 'trommel' : 'klack'); if (!ok) R.vib(40);
     }
     el.querySelectorAll('.be-ziele .kr-wahl').forEach((b) => { b.disabled = true; });

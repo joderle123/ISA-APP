@@ -80,11 +80,11 @@ export function satzSpiel({ R, stand, sichern, fertig }) {
     el.removeEventListener('click', klick2);
     const meineAnzahl = geheim.size;
     // Auszählen: Gruppe + du
-    const zahl = ZAEHLUNG.map((n, i) => n + (geheim.has(i) ? 1 : 0));
+    const zahl = ZAEHLUNG.slice();   // nur die Zettel der anderen – deine Kreuze tauchen nirgends auf (auch nicht als +1 für den Nachbarn)
     geheim = null;   // nicht aufheben
     el.querySelectorAll('.sa-s').forEach((b) => { b.disabled = true; b.classList.remove('geheim', 'geheim-modus'); });
     el.querySelector('.kr-kicker').textContent = 'Teil 2 · Die geheime Zählung · Frau Sommer zählt';
-    el.querySelector('.sa-schritt').textContent = 'Zehn Zettel in der Schachtel. Frau Sommer zählt …';
+    el.querySelector('.sa-schritt').textContent = 'Frau Sommer zählt die Zettel der anderen neun. Deiner bleibt geheim – auch hier.';
     el.querySelector('.tk-knoepfe').innerHTML = '';
     R.aufgabe('Schau zu, wie gezählt wird.');
     const max = Math.max(...zahl);
@@ -92,11 +92,11 @@ export function satzSpiel({ R, stand, sichern, fertig }) {
       el.querySelectorAll('.sa-s').forEach((b) => { const i = +b.dataset.s; if (zahl[i] >= runde) b.querySelector('.sa-strich').textContent = '|'.repeat(runde); });
       R.ton('klack'); await R.pause(240);
     }
-    const top = zahl.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x[1]);
+    const grenze = zahl.slice().sort((a, b) => b - a)[2], top = zahl.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).filter((x) => x[0] >= grenze).map((x) => x[1]);   // Gleichstand: alle mit gleich vielen Strichen zählen
     const treffer = [...wette].filter((i) => top.includes(i)).length;
     el.querySelectorAll('.sa-s').forEach((b) => { const i = +b.dataset.s; b.classList.toggle('top', top.includes(i)); });
     el.querySelector('.sa-schritt').textContent = 'Die meisten Striche: ' + top.map((i) => '„' + SAETZE[i] + '“').join(' · ');
-    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (treffer ? 'gut' : '') + '"><b>' + treffer + ' von 3 richtig gewettet.</b> „' + esc(SAETZE[top[0]]) + '“ kennen ' + zahl[top[0]] + ' von 10. Wer so einen Satz hat, ist damit nicht allein – auch wenn es sich so anfühlt.</div>' +
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (treffer ? 'gut' : '') + '"><b>' + treffer + ' von 3 richtig gewettet.</b> „' + esc(SAETZE[top[0]]) + '“ kennen ' + zahl[top[0]] + ' von den anderen neun. Wer so einen Satz hat, ist damit nicht allein – auch wenn es sich so anfühlt.</div>' +
       '<div class="kt-blase"><b>Finn</b><p>Echt? Ich dachte, das kenn nur ich.</p></div>' +
       R.fakt('Menschen unterschätzen, wie oft es anderen schlecht geht. Wer das glaubt, fühlt sich einsamer – und denkt, mit ihm stimmt etwas nicht.', 'Jordan et al., 2011, Personality and Social Psychology Bulletin');
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
@@ -152,7 +152,7 @@ export function satzSpiel({ R, stand, sichern, fertig }) {
     const s = (T().spuren || {}).erg, z = (T().zaehlung || {}).erg, u = (T().umbau || {}).erg;
     return [
       { t: '🕵️ Spur gefunden', ja: !!s && s.ok, x: s ? (s.ok ? 'Leas Satz erkannt – und: Er stimmt nicht' : 'Leas Satz gesucht') : '' },
-      { t: '📦 Nicht allein', ja: !!z && z.treffer >= 1, x: z ? z.treffer + ' von 3 richtig gewettet' : '' },
+      { t: '📦 Nicht allein', ja: !!z, x: z ? 'mitgezählt · ' + z.treffer + ' Wett-Treffer' : '' },
       { t: '🩹 Satz umgebaut', ja: !!u && u.richtig >= 2 && !!u.eigen.neu, x: u ? u.richtig + ' von 3 glaubwürdig erkannt, eigene Karte geklebt' : '' },
     ];
   }

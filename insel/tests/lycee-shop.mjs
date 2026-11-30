@@ -19,9 +19,30 @@ const L = (f, a) => page.evaluate(f, a);
 const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.env.SHOTS || SHOTS, 'shop-' + n + '.png') }) : null);
 
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
-await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.ia);
-for (let i = 0; i < 120 && await L(() => LYCEE.imGespraech || !!document.querySelector('.ly-dialog:not([hidden]), .ly-ebene:not([hidden])')); i++) { const w = await L(() => { const b = document.querySelector('.ly-ebene:not([hidden]) [data-a="w"], .ly-ebene:not([hidden]) [data-a="weg"]'); if (b) { b.click(); return true; } return false; }); if (!w) await page.keyboard.press('KeyE'); await page.waitForTimeout(250); }
-await page.waitForFunction(() => !LYCEE.imGespraech);
+await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.ia && LYCEE.ui);
+await L(() => { LYCEE.ui.atemMs = 30; });
+// Einstieg (Vorschau, Standbild, Gespräche) lösen, bis man frei laufen kann – wie in lycee-missionen.mjs
+for (let i = 0; i < 400; i++) {
+  const r = await L(() => {
+    const d = document.querySelector('.ly-dialog:not([hidden])');
+    if (d) { const o = d.querySelector('.ly-d-optionen [data-i]'); if (o) { o.click(); return 'wahl'; } const w = d.querySelector('.ly-d-weiter'); if (w) { w.click(); return 'weiter'; } }
+    const vo = document.querySelector('.mv-voraus'); if (vo) { vo.click(); return 'voraus'; }
+    const sb = document.querySelector('.mv-such .mv-bild');
+    if (sb && !sb.classList.contains('aus')) {
+      const z = JSON.parse(sb.dataset.ziele || '[]'); window.__sk = window.__sk || [];
+      const q = z.find((q) => q[3] && !window.__sk.includes(q[0]));
+      if (q) { window.__sk.push(q[0]); const b = sb.getBoundingClientRect(); sb.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: b.left + q[1] * b.width, clientY: b.top + q[2] * b.height })); }
+      return 'such';
+    }
+    const w = document.querySelector('.ly-ebene:not([hidden]) .sz-weiter, .ly-ebene:not([hidden]) .ly-primaer'); if (w) { w.click(); return 'weiter'; }
+    return LYCEE.imGespraech ? 'gespraech' : '';
+  });
+  if (!r) break;
+  if (process.env.DEBUG && i % 10 === 0) console.log('  · Einstieg', i, r);
+  await page.waitForTimeout(r === 'such' ? 700 : 150);
+}
+await L(() => { for (let i = 0; i < 5 && LYCEE.ui.ebeneArt(); i++) LYCEE.ui.ebeneZu(); });
+await page.waitForFunction(() => !LYCEE.imGespraech, null, { timeout: 60000 });
 
 // Spielstand: 80 Jetons, Kapitel 4 (nur Zähler, keine Szene), 5 Missionen, 6× gelernt
 await L(() => { const S = LYCEE.zustand; const i = LYCEE.daten.SCHRITTE.findIndex((x) => (x.kap || 1) >= 4); if (i > 0) S.schritt = i; S.jetons = 80; S.jetonsGesamt = 80; S.merke.lernen = 6; S.merke.km = S.merke.km || {}; S.merke.km.fertig = { A: {}, B: {}, C: {}, D: {}, E: {} }; });

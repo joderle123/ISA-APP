@@ -13,10 +13,10 @@ import { figurSvg } from './figur.js';
 const CODE = 'KOERPER-1';
 const TOM = { haut: '#d9a77c', haar: '#2a1d14', oben: '#3b4a6b' };
 export const MOMENTE = [
-  { t: 'Die Klassenlehrerin fragt in der Pause: „Alles klar bei dir?“', sagt: 'Ja.', koerper: 'Kapuze auf, Blick am Boden, Kiefer fest.', gef: 'gereizt', passt: false },
+  { t: 'Die Klassenlehrerin fragt in der Pause: „Alles klar bei dir?“', sagt: 'Ja.', koerper: 'Kapuze auf, Blick am Boden, Kiefer fest.', gef: 'gereizt', passt: false, rueck: 'Er sagt „Ja“. Kapuze, Blick, Kiefer sagen: <b>Gar nichts ist klar.</b>' },
   { t: 'Malik fragt: „Kommst du nachher mit zum Basketball?“', sagt: 'Klar!', koerper: 'Tom grinst, springt auf, schnappt den Ball.', gef: 'froh', passt: true },
-  { t: 'In Mathe fragt die Lehrerin: „Hast du es verstanden?“', sagt: 'Mhm.', koerper: 'Er schaut weg und kritzelt auf den Rand.', gef: 'gelangweilt', passt: false },
-  { t: 'Lea fragt: „Bist du sauer auf mich?“', sagt: 'Nee, passt schon.', koerper: 'Arme verschränkt, dreht sich weg.', gef: 'trotzig', passt: false },
+  { t: 'In Mathe fragt die Lehrerin: „Hast du es verstanden?“', sagt: 'Mhm.', koerper: 'Er schaut weg und kritzelt auf den Rand.', gef: 'gelangweilt', passt: false, rueck: '„Mhm“ heißt hier eher: <b>Nicht verstanden – und keine Lust, es zu sagen.</b>' },
+  { t: 'Lea fragt: „Bist du sauer auf mich?“', sagt: 'Nee, passt schon.', koerper: 'Arme verschränkt, dreht sich weg.', gef: 'trotzig', passt: false, rueck: '„Passt schon“ – aber Arme und Rücken sagen: <b>Ja, ich bin sauer.</b>' },
 ];
 const BED = [['freundlich', '🙂 freundlich'], ['genervt', '😤 genervt'], ['traurig', '😔 traurig'], ['weiss', '🤷 kann man nicht wissen']];
 const TON = { freundlich: { beschr: 'hoch, warm, mit Lächeln', p: 1.35, r: 1.0, gef: 'froh' }, genervt: { beschr: 'kurz, hart, mit Augenrollen', p: 0.75, r: 1.35, gef: 'gereizt' }, traurig: { beschr: 'leise, langsam, Blick nach unten', p: 0.65, r: 0.7, gef: 'traurig' } };
@@ -30,7 +30,7 @@ export const RUNDEN = [
 ];
 const FORMEN = { kreis: '●', dreieck: '▲', viereck: '■', stern: '★', linie: '━' };
 export const BILDER = [
-  { teile: { kreis: 0, dreieck: 5, viereck: 15, stern: 3, linie: 10 }, vage: { kreis: 'oben links', dreieck: 'irgendwo in der Mitte', viereck: 'unten', stern: 'oben', linie: 'unten links' } },
+  { teile: { kreis: 0, dreieck: 5, viereck: 15, stern: 3, linie: 10 }, vage: { kreis: 'oben links', dreieck: 'irgendwo in der Mitte', viereck: 'unten', stern: 'oben', linie: 'unten' } },
   { teile: { kreis: 12, dreieck: 2, viereck: 6, stern: 15, linie: 9 }, vage: { kreis: 'unten', dreieck: 'oben', viereck: 'in der Mitte', stern: 'unten', linie: 'links' } },
 ];
 const ORT = (z) => (['ganz oben', 'oben', 'unten', 'ganz unten'][Math.floor(z / 4)]) + ', ' + (['ganz links', 'links', 'rechts', 'ganz rechts'][z % 4]);
@@ -61,7 +61,7 @@ export function koerperSpiel({ R, stand, sichern, fertig }) {
       const w = (await R.warte(el, '.ko-passt [data-w]')).w;
       const ok = (w === 'ja') === m.passt;
       el.querySelectorAll('.ko-passt .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : '✗ ') + (m.passt ? 'Worte und Körper sagen dasselbe: Tom freut sich.' : 'Die Worte sagen „alles gut“. Der Körper sagt: <b>Nichts ist gut.</b> Wenn beides nicht passt, glauben die meisten dem Körper.') + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : '✗ ') + (m.passt ? 'Worte und Körper sagen dasselbe: Tom freut sich.' : (m.rueck || 'Die Worte sagen „alles gut“. Der Körper sagt etwas anderes.') + ' Wenn beides nicht passt, glauben die meisten dem Körper.') + '</div>';
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 3 ? 'Nächster Moment ➜' : 'Weiter ➜') + '</button>';
       R.aufgabe('Lies die Auflösung. Dann tipp „' + (erg.length < 3 ? 'Nächster Moment' : 'Weiter') + '“.');
       R.ton(ok ? 'pling' : 'falsch');
@@ -89,7 +89,7 @@ export function koerperSpiel({ R, stand, sichern, fertig }) {
       const ton = TON[r.echt];
       const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 2 · Runde ' + r.kanal + ' · ' + (r.kanal === 1 ? 'nur Text' : r.kanal === 2 ? 'mit Stimme' : 'mit Stimme und Körper') + '</span><span class="qz-punkte">' + '📡'.repeat(r.kanal) + '</span></div>' +
         '<div class="ko-nachricht">' + (r.kanal === 3 ? '<div class="tk-figur">' + figurSvg({ haut: '#e8c39e', haar: '#4a3020', oben: '#7a3fb0' }, ton.gef, { px: 130 }) + '</div>' : '') + '<div class="ko-bubble">„' + esc(r.t) + '“</div>' +
-        (r.kanal >= 2 ? '<button type="button" class="kr-btn ko-hoer" data-hoer>🔊 Nochmal hören</button><p class="kr-leise ko-ton">So klingt es: ' + esc(ton.beschr) + '</p>' : '<p class="kr-leise">Nur Text. Keine Stimme, kein Gesicht.</p>') + '</div>' +
+        (r.kanal >= 2 ? '<button type="button" class="kr-btn ko-hoer" data-hoer>🔊 Nochmal hören</button><p class="kr-leise ko-ton">Ton an und genau hinhören. Kein Ton? Wie es klingt, steht nach deinem Tipp.</p>' : '<p class="kr-leise">Nur Text. Keine Stimme, kein Gesicht.</p>') + '</div>' +
         '<div class="kr-raster ko-bed">' + BED.map(([w, t]) => '<button type="button" class="kr-wahl" data-w="' + w + '"><b>' + t + '</b></button>').join('') + '</div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: r.kanal === 1 ? 'Lies die Nachricht. Was bedeutet sie? Leg deine Münze.' : r.kanal === 2 ? 'Hör die Nachricht (Ton an). Was bedeutet sie? Leg deine Münze.' : 'Hör und schau. Was bedeutet die Nachricht? Leg deine Münze.' });
       if (r.kanal >= 2) { sprich(r.t, r.echt); el.querySelector('[data-hoer]').addEventListener('click', () => sprich(r.t, r.echt)); }
@@ -97,8 +97,9 @@ export function koerperSpiel({ R, stand, sichern, fertig }) {
       el.querySelectorAll('.ko-bed .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
       const alle = [...r.npc, w], z = {}; alle.forEach((x) => { z[x] = (z[x] || 0) + 1; });
       const ok = r.kanal === 1 ? (w === 'weiss' || w === r.echt) : w === r.echt;
+      if (r.kanal >= 2) el.querySelector('.ko-ton').innerHTML = 'So klang es: ' + esc(ton.beschr);
       el.querySelector('.tk-rueck').innerHTML = '<div class="ko-muenzen">' + BED.map(([b, t]) => '<div><small>' + t + '</small><b>' + '🪙'.repeat(z[b] || 0) + '</b></div>').join('') + '</div>' +
-        '<div class="kr-hinweis ' + (ok ? 'gut' : '') + '">' + (r.kanal === 1 ? 'Nur Text: Die Münzen liegen ' + (Object.keys(z).length >= 3 ? '<b>verstreut</b>' : 'fast zusammen') + '. Gemeint war: <b>' + esc(BED.find((b) => b[0] === r.echt)[1]) + '</b>. Aus zwei Buchstaben kann man das kaum wissen.' : 'Mit ' + (r.kanal === 2 ? 'Stimme' : 'Stimme und Körper') + ' liegen die Münzen ' + (Object.keys(z).length <= 2 ? '<b>fast alle zusammen</b>' : 'enger') + '. Gemeint war: <b>' + esc(BED.find((b) => b[0] === r.echt)[1]) + '</b>.') + '</div>';
+        '<div class="kr-hinweis ' + (ok ? 'gut' : '') + '">' + (r.kanal === 1 ? 'Nur Text: Die Münzen liegen ' + (Object.keys(z).length >= 3 ? '<b>verstreut</b>' : 'fast zusammen') + '. Gemeint war: <b>' + esc(BED.find((b) => b[0] === r.echt)[1]) + '</b>. Aus so wenig Text kann man das kaum wissen.' : 'Mit ' + (r.kanal === 2 ? 'Stimme' : 'Stimme und Körper') + ' liegen die Münzen ' + (Object.keys(z).length <= 2 ? '<b>fast alle zusammen</b>' : 'enger') + '. Gemeint war: <b>' + esc(BED.find((b) => b[0] === r.echt)[1]) + '</b>.') + '</div>';
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 5 ? 'Nächste Nachricht ➜' : 'Weiter ➜') + '</button>';
       R.aufgabe('Schau, wo die Münzen liegen. Dann tipp „' + (erg.length < 5 ? 'Nächste Nachricht' : 'Weiter') + '“.');
       R.ton(ok ? 'pling' : 'klack');

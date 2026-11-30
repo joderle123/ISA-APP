@@ -1,7 +1,7 @@
 // BUS-12 „Mehr, als man sieht“ – REAL TALK #00, Stunde 2 (Fragen und nachhaken). Auftrag 29.11.2026.
 // Was das Spiel kann: zeigen, dass dieselbe Frage für vier Leute vier Farben hat („Rot schlägt Grün“), und Nachhaken als
 // echtes Können üben – die passende Nachfrage bringt dich bei einer Person tiefer, eine wertende macht zu.
-//   1 Fragen-Ampel – 15 Karten einordnen, dann die Ampel der Gruppe: Welche Fragen darf man hier wirklich stellen?
+//   1 Fragen-Ampel – 10 Karten einordnen, dann die Ampel der Gruppe: Welche Fragen darf man hier wirklich stellen?
 //   2 Der Eisberg – drei Leute. Man sieht nur die Spitze (Kopfhörer, Pflaster, ein Heft). Mit einer passenden grünen Frage
 //     anfangen, dann nachhaken. Passt die Nachfrage, sinkt der Blick unter Wasser. Am Grund: etwas, das man nicht sieht.
 // Danach: „Meine Fragen-Ampel“ zum Drucken.
@@ -11,20 +11,15 @@ import { ablauf, fragenSeite, karteZeigen } from './bausteine.js';
 const CODE = 'BUS-12';
 const FRAGEN = [
   { id: 'serie', t: 'Welche Serie schaust du gerade?', npc: 'gggg' },
-  { id: 'weg', t: 'Wie lange brauchst du morgens hierher?', npc: 'gggg' },
   { id: 'gut', t: 'Was kannst du richtig gut?', npc: 'ggyg' },
-  { id: 'essen', t: 'Welches Essen magst du gar nicht?', npc: 'gggg' },
-  { id: 'spiel', t: 'Welches Spiel zockst du gerade?', npc: 'gggg' },
   { id: 'bus', t: 'Bist du schon mal in den falschen Bus gestiegen?', npc: 'gggg' },
+  { id: 'spiel', t: 'Welches Spiel zockst du gerade?', npc: 'gggg' },
   { id: 'sprachen', t: 'Welche Sprachen sprichst du?', npc: 'gggg' },
   { id: 'lied', t: 'Welches Lied hörst du gerade oft?', npc: 'gggg' },
   { id: 'wohnen', t: 'Wo wohnst du?', npc: 'rgyg', warum: 'Chloé: „Ich bin gerade umgezogen. Darüber will ich noch nicht reden.“' },
   { id: 'klasse', t: 'Warum bist du in dieser Klasse?', npc: 'yryy', warum: 'Ben: „Das ist eine lange Geschichte. Nicht für den ersten Tag.“' },
   { id: 'note', t: 'Welche Note hattest du zuletzt?', npc: 'yygr', warum: 'Malik: „Noten sind bei mir gerade ein wunder Punkt.“' },
-  { id: 'geld', t: 'Wie viel Taschengeld bekommst du?', npc: 'ryry' },
-  { id: 'peinlich', t: 'Was war dein peinlichster Moment?', npc: 'yryy' },
   { id: 'verliebt', t: 'Bist du verliebt?', npc: 'rrry' },
-  { id: 'zuhause', t: 'Wie ist es bei dir zu Hause?', npc: 'rrrr' },
 ];
 const LEUTE4 = [{ n: 'Chloé', sy: '🎧' }, { n: 'Ben', sy: '🧢' }, { n: 'Amira', sy: '✏️' }, { n: 'Malik', sy: '🏀' }];
 const FARBE = { g: { t: 'geht immer', sy: '🟢', f: '#3ddc97' }, y: { t: 'erst, wenn man sich kennt', sy: '🟡', f: '#ffd166' }, r: { t: 'geht keinen was an', sy: '🔴', f: '#ff5d73' } };
@@ -67,7 +62,7 @@ export function busSpiel({ R, stand, sichern, fertig }) {
   // ---------- Teil 1: Fragen-Ampel ----------
   async function ampel() {
     R.hilfe('Jede Frage kommt einzeln. Tipp auf die Farbe, die für DICH stimmt: 🟢 geht immer · 🟡 erst, wenn man sich kennt · 🔴 geht keinen was an. Danach siehst du die Ampel der Gruppe.');
-    await karteZeigen(R, { kicker: 'Teil 1 · Fragen-Ampel', titel: 'Welche Frage geht?', emoji: '🚦', text: 'Fünfzehn Fragen. Für jede Frage entscheidest du: Wie fühlt sie sich für dich an? Es gibt kein Richtig. Danach siehst du, was vier andere aus der Gruppe gesagt haben.' });
+    await karteZeigen(R, { kicker: 'Teil 1 · Fragen-Ampel', titel: 'Welche Frage geht?', emoji: '🚦', text: 'Zehn Fragen. Für jede Frage entscheidest du: Wie fühlt sie sich für dich an? Es gibt kein Richtig. Danach siehst du, was vier andere aus der Gruppe gesagt haben.' });
     await R.einmal('ampel', { emoji: '🚦', titel: 'Die Fragen-Ampel', punkte: ['🟢 <b>Grün:</b> Die Frage geht immer.', '🟡 <b>Gelb:</b> Die Frage geht erst, wenn man sich besser kennt.', '🔴 <b>Rot:</b> Die Frage geht keinen was an.', 'Es gibt kein Richtig – nur deine Farbe.'] });
     const ich = {};
     for (let i = 0; i < FRAGEN.length; i++) {
@@ -95,7 +90,7 @@ export function busSpiel({ R, stand, sichern, fertig }) {
     const ok = !zuViel.length && !fehlt.length;
     el.querySelectorAll('.bs-wahl').forEach((b) => { b.disabled = true; const id = b.dataset.f; b.classList.add(sollGruen.includes(id) ? 'gruen' : 'nicht'); });
     const unterschiede = FRAGEN.filter((f) => f.warum && ich[f.id] === 'g' && gruppe[f.id] !== 'g');
-    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '" data-vor>' + (ok ? '✓ <b>Genau.</b> ' + sollGruen.length + ' Fragen sind für alle grün. Mit denen fangt ihr an.' : (zuViel.length ? '✗ <b>Zu viel:</b> ' + zuViel.map((id) => '„' + esc(FRAGEN.find((f) => f.id === id).t) + '“').join(', ') + ' – für jemanden ist das gelb oder rot. ' : '') + (fehlt.length ? '<b>Vergessen:</b> ' + fehlt.length + ' Frage' + (fehlt.length === 1 ? '' : 'n') + ', die für alle grün ist.' : '')) + '</div>' +
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '" data-vor>' + (ok ? (sollGruen.length ? '✓ <b>Genau.</b> ' + sollGruen.length + (sollGruen.length === 1 ? ' Frage ist' : ' Fragen sind') + ' für alle grün. Mit ' + (sollGruen.length === 1 ? 'der' : 'denen') + ' fangt ihr an.' : '✓ <b>Genau.</b> Keine Frage ist für alle grün. Dann fangt ihr mit noch leichteren Fragen an – oder fragt erst: „Ist das okay für dich?“') : (zuViel.length ? '✗ <b>Zu viel:</b> ' + zuViel.map((id) => '„' + esc(FRAGEN.find((f) => f.id === id).t) + '“').join(', ') + ' – für jemanden ist das gelb oder rot. ' : '') + (fehlt.length ? '<b>Vergessen:</b> ' + fehlt.length + ' Frage' + (fehlt.length === 1 ? '' : 'n') + ', die für alle grün ist.' : '')) + '</div>' +
       (unterschiede.length ? '<div class="kr-hinweis">💬 Für dich grün, für jemand anderen nicht: ' + unterschiede.map((f) => '<br>„' + esc(f.t) + '“ – ' + esc(f.warum)).join('') + '</div>' : '');
     el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button>';
     el.querySelector('.tk-knoepfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -164,7 +159,7 @@ export function busSpiel({ R, stand, sichern, fertig }) {
       let rueck = '';
       if (o.k === 'gut') { tiefe++; passend++; funde.push(s.fund); verlauf.push({ t: s.a }); rueck = '<div class="kr-hinweis gut">🧊 Tiefer. Die Nachfrage hat genau zur Antwort gepasst.</div>'; R.ton('pling'); R.vib(20); }
       else if (o.k === 'ok') { verlauf.push({ t: s.ok[1] }); rueck = '<div class="kr-hinweis">Gute Frage – aber sie passt nicht genau zu dem, was gerade gesagt wurde. Kurze Antwort.</div>'; R.ton('klick'); }
-      else { zu++; verlauf.push({ t: zu >= 2 ? '… Egal. Ich muss los.' : 'Hm. Egal.' }); rueck = '<div class="kr-hinweis schlecht">🚪 Das macht zu. ' + (/😂|peinlich|langweilig|Kinder|Angeber|klein/.test(o.t) ? 'Werten tut weh – auch als Witz.' : /Warum/.test(o.t) ? '„Warum?“ klingt schnell nach Verhör.' : /Ich |Mir |nur /.test(o.t) ? 'Damit nimmst du das Gespräch an dich.' : 'Das würgt das Gespräch ab.') + '</div>'; R.ton('falsch'); }
+      else { zu++; verlauf.push({ t: zu >= 2 ? '… Egal. Ich muss los.' : 'Hm. Egal.' }); rueck = '<div class="kr-hinweis schlecht">🚪 Das macht zu. ' + (/😂|peinlich|langweilig|Kinder|Angeber|klein/.test(o.t) ? 'Werten tut weh – auch als Witz.' : /Warum/.test(o.t) ? '„Warum?“ klingt schnell nach Verhör.' : /^„(Ich|Mir) /.test(o.t) ? 'Damit nimmst du das Gespräch an dich.' : /Zeig mal/.test(o.t) ? 'Das drängt. Gerade wurde gesagt: Das zeig ich nicht jedem.' : /doch nur|halt |reicht doch|Cool/.test(o.t) ? 'Das macht klein, was der anderen Person wichtig ist.' : 'Das würgt das Gespräch ab.') + '</div>'; R.ton('falsch'); }
       el.querySelector('.tk-rueck').innerHTML = rueck;
     }
     // Ende bei dieser Person
@@ -265,7 +260,7 @@ export function busSpiel({ R, stand, sichern, fertig }) {
       hero: { emoji: '🧊', kicker: 'REAL TALK #00 · Stunde 2 · Linie 12', titel: 'Mehr, als man sieht', text: 'Von jedem Menschen sieht man nur die Spitze. Zwei Teile: Welche Fragen gehen hier wirklich? Und wie kommt man mit Nachhaken unter Wasser?',
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🧢 Busfahrer-Kappe verdient' : 'alle drei = Busfahrer-Kappe'); } },
       teile: [
-        { id: 'ampel', t: 'Fragen-Ampel', sy: '🚦', x: 'Fünfzehn Fragen. Deine Farbe – und die der Gruppe.', lauf: ampel, marke: (e) => (e.ok ? 'Rot respektiert' : 'gespielt') },
+        { id: 'ampel', t: 'Fragen-Ampel', sy: '🚦', x: 'Zehn Fragen. Deine Farbe – und die der Gruppe.', lauf: ampel, marke: (e) => (e.ok ? 'Rot respektiert' : 'gespielt') },
         { id: 'eisberg', t: 'Der Eisberg', sy: '🧊', x: 'Drei Leute. Passend fragen, dann nachhaken.', lauf: eisberg, marke: (e) => e.filter((x) => x.tiefe >= 3).length + '/3 am Grund' },
       ],
       schluss: { sy: '🚦', t: 'Meine Fragen-Ampel', x: 'Deine Ampel, deine Frage für diese Woche. Zum Drucken.' },

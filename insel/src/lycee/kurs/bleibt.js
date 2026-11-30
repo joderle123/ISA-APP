@@ -16,7 +16,7 @@ const LIO = { haut: '#d9a77c', haar: '#3a2618', oben: '#4f7f3a' };
 export const ANDERS = [['neben', 'setzt sich neben einen Neuen', true], ['erklaert', 'erklärt einen Skill: „4 ein, 8 aus“', true], ['woerter', 'hat mehr als zwei Wörter für Gefühle', true], ['dumm', 'sagt nicht mehr „Ich bin halt dumm“', true], ['zaubern', 'kann zaubern', false], ['groesser', 'ist zehn Zentimeter gewachsen', false]];
 export const STUECKE = [
   { id: 'regel', heft: '#00', sy: '🤝', t: 'Unsere Regeln', x: 'Was in der Gruppe gilt', code: 'REGEL-12', hilft: 'jemand Neues dazukommt' },
-  { id: 'sinne', heft: '#00', sy: '🖐', t: '5-4-3-2-1', x: 'Fünf Dinge sehen, vier spüren …', code: 'LEISE-4', hilft: 'der Kopf zu voll ist' },
+  { id: 'sinne', heft: '#00', sy: '🖐', t: '5-4-3-2-1', x: 'Fünf Dinge sehen, vier spüren …', code: 'REGEL-12', hilft: 'der Kopf zu voll ist' },
   { id: 'tank', heft: '#01', sy: '🔋', t: 'Der Tank-Check', x: 'Wie voll bin ich gerade?', code: 'TANK-6', hilft: 'ich gereizt bin und nicht weiß, warum' },
   { id: 'baum', heft: '#01', sy: '🌳', t: 'Baum der Stärken', x: 'Was ich kann – mit Beweisen', code: 'STARK-24', hilft: 'ich an mir zweifle' },
   { id: 'wort', heft: '#02', sy: '🪜', t: 'Die Wort-Leiter', x: 'Mehr Wörter als „scheiße“', code: 'WORT-6', hilft: 'ich sagen will, wie es mir geht' },
@@ -68,7 +68,7 @@ export function bleibtSpiel({ R, stand, sichern, fertig, andere }) {
   // ---------- Teil 2: Das Jahres-Museum ----------
   async function museum() {
     R.hilfe('Du stellst zwei Stücke aus dem Jahr aus. Tipp zwei Stücke an, schreib die Museumsschilder, dann kommt ein Neuer zur Führung.');
-    await R.einmal('museum', { emoji: '🏛', titel: 'Das Jahres-Museum', punkte: ['Zwölf Stücke aus dem Jahr. Ein ✓ heißt: Das hast du im Spiel gespielt.', 'Wähl zwei Stücke für deinen Tisch im Museum.', 'Für jedes Stück schreibst du ein Museumsschild: Wann hilft es?', 'Dann kommt der Neue zur Führung. Du bist der Profi.'] });
+    await R.einmal('museum', { emoji: '🏛', titel: 'Das Jahres-Museum', punkte: ['Zwölf Stücke aus dem Jahr. Ein ✓ heißt: Das hast du im Spiel gespielt.', 'Wähl zwei Stücke für deinen Tisch im Museum.', 'Für jedes Stück schreibst du ein Museumsschild: Wann hilft es?', 'Dann kommt der Neue zur Führung. Du kennst dich jetzt aus.'] });
     const el = R.seite('<span class="kr-kicker">Teil 2 · Das Jahres-Museum · Stücke wählen</span><div class="bl-stuecke">' + STUECKE.map((s) => '<button type="button" class="bl-stueck" data-s="' + s.id + '"><span>' + s.sy + '</span><b>' + esc(s.t) + '</b><small>' + s.heft + (gespielt(s.code) ? ' · ✓ gespielt' : '') + '</small></button>').join('') + '</div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok" disabled>Schilder schreiben ➜</button></div>', { schmal: true, aufgabe: 'Tipp zwei Stücke an, die du ausstellen willst. Dann tipp „Schilder schreiben“.' });
     const wahl = [];
@@ -101,7 +101,7 @@ export function bleibtSpiel({ R, stand, sichern, fertig, andere }) {
     el3.querySelectorAll('.bl-antwort .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === f); });
     const s0 = STUECKE.find((x) => x.id === wahl[0]);
     el3.querySelector('.bl-fuehrung').insertAdjacentHTML('beforeend', f === 'erklaeren' ? '<div class="kt-blase ich"><b>Du</b><p>„' + esc(s0.t) + '. Das hilft, wenn ' + esc(schilder[s0.id].satz) + '. Probier mal.“</p></div><div class="kt-blase"><b>Der Neue</b><p>„Hm. Okay … zeig nochmal.“ Er nimmt die Kapuze ab.</p></div>' : '<div class="kt-blase ich"><b>Du</b><p>„Keine Ahnung, war halt im Kurs.“</p></div><div class="kt-blase"><b>Der Neue</b><p>„Aha.“ Er geht weiter.</p></div>');
-    el3.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (f === 'erklaeren' ? 'gut' : '') + '">' + (f === 'erklaeren' ? '✓ <b>Du bist der Profi.</b> Was du erklären kannst, hast du wirklich gelernt. Genau wie Lio.' : 'Schade – du weißt mehr, als du sagst. Im September war es dir auch neu.') + '</div>';
+    el3.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (f === 'erklaeren' ? 'gut' : '') + '">' + (f === 'erklaeren' ? '✓ <b>Du kennst dich jetzt aus.</b> Was du erklären kannst, hast du wirklich gelernt. Genau wie Lio.' : 'Schade – du weißt mehr, als du sagst. Im September war es dir auch neu.') + '</div>';
     R.ton(f === 'erklaeren' ? 'melodie2' : 'klack');
     await weiter(el3, 'Münzen legen 🪙');
     // Münzen auf die Hefte
@@ -138,7 +138,7 @@ export function bleibtSpiel({ R, stand, sichern, fertig, andere }) {
     const text = ta.value.trim();
     stand.post = text;
     el2.querySelector('.bl-karte.post').classList.add('weg');
-    el2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (text.length >= 10 ? 'gut' : '') + '">' + (text.length >= 10 ? '📮 Eingeworfen. Im Herbst liest die Leitung der neuen Gruppe drei Karten vor – auch eine mit „Das war Quatsch“.' : 'Die Karte ist fast leer. Das ist okay – vielleicht fällt dir später noch etwas ein.') + '</div>';
+    el2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (text.length >= 10 ? 'gut' : '') + '">' + (text.length >= 10 ? '📮 Fertig. Die Karte steht unten auf deinem Blatt – zum Abschneiden, ohne Namen. Wenn du willst, gib sie der Leitung. Dann kann sie im Herbst der neuen Gruppe vorgelesen werden – auch, wenn draufsteht: „Das war Quatsch.“' : 'Die Karte ist fast leer. Das ist okay – vielleicht fällt dir später noch etwas ein.') + '</div>';
     R.ton('melodie2');
     await weiter(el2, 'Weiter ➜');
     const hoch = k.indexOf(Math.max(...k)), tief = k.indexOf(Math.min(...k));
@@ -193,7 +193,7 @@ export function bleibtSpiel({ R, stand, sichern, fertig, andere }) {
     schrift(c, 21, 900, '#ffd166'); c.fillText('WAS BLEIBT', L0 + 28, y + 50);
     schrift(c, 26, 800, '#ffffff'); umbruch(c, 'Kleine Schritte sieht man selbst kaum. Andere sehen sie oft zuerst. Was du erklären kannst, hast du wirklich gelernt.', L0 + 28, y + 92, B - 56, 32, 2);
     y += 200;
-    if (stand.post) { schrift(c, 17, 900, '#8a90a2'); c.fillText('POST FÜR DIE NEUEN (OHNE NAMEN)', L0, y); c.fillStyle = '#eef3ff'; rund(c, L0, y + 14, B, 130, 16); c.fill(); schrift(c, 22, 800, '#1d2233'); umbruch(c, stand.post, L0 + 20, y + 52, B - 40, 28, 3); y += 170; }
+    if (stand.post) { schrift(c, 17, 900, '#8a90a2'); c.fillText('POST FÜR DIE NEUEN – ZUM ABSCHNEIDEN, OHNE NAMEN', L0, y); c.fillStyle = '#eef3ff'; rund(c, L0, y + 14, B, 130, 16); c.fill(); schrift(c, 22, 800, '#1d2233'); umbruch(c, stand.post, L0 + 20, y + 52, B - 40, 28, 3); y += 170; }
     const { liste } = felder();
     liste.filter((f) => f.zeigen).forEach((f) => { schrift(c, 17, 900, '#8a90a2'); c.fillText(f.titel.toUpperCase(), L0, y); schrift(c, 26, 800, '#1d2233'); y = umbruch(c, f.wert, L0, y + 34, B, 32, 2) + 14; });
     fuss(c, 'Annexe Junglinster · REAL TALK #08 · Das Jahres-Museum · „nur für mich“ steht nicht hier');

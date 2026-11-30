@@ -85,7 +85,8 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
     const el3 = R.seite('<span class="kr-kicker">Teil 1 · Laut gegen still</span><h2 class="kr-h2">Zwei Runden, gleiche Leute</h2>' +
       '<div class="id-balken"><div><b>A · laut</b><div class="id-bar" style="--w:' + (a.ideen / max * 100) + '%"><span>' + a.ideen + ' Ideen · ' + a.leute + ' Leute</span></div></div>' +
       '<div><b>B · still</b><div class="id-bar still" style="--w:' + (b.ideen / max * 100) + '%"><span>' + b.ideen + ' Ideen · ' + b.leute + ' Leute</span></div></div></div>' +
-      '<div class="kr-hinweis">In Runde B kamen auch Amira, Noah und Lea vor – mit Ideen wie Kranich, Daumenkino, Pappmaché. Du hattest ' + a.meine + ' Idee' + (a.meine === 1 ? '' : 'n') + ' in Runde A und ' + b.meine + ' in Runde B.</div>' +
+      '<div class="kr-hinweis">In Runde B kamen auch Amira, Noah und Lea vor – mit Ideen wie Kranich, Daumenkino, Pappmaché.</div>' +
+      '<div class="kr-hinweis ' + (b.meine > a.meine ? 'gut' : '') + '">🧪 <b>Dein eigenes Ergebnis:</b> ' + a.meine + ' Idee' + (a.meine === 1 ? '' : 'n') + ' laut, ' + b.meine + ' still. ' + (b.meine > a.meine ? 'Bei dir hat die Stille geholfen.' : b.meine === a.meine ? 'Bei dir kein Unterschied.' : 'Bei dir war laut besser. Auch das gibt es – manche denken beim Reden.') + '</div>' +
       R.fakt('Wenn alle erst still aufschreiben, kommen meist mehr Ideen zusammen. Beim Reden muss man warten – und vergisst dabei die eigene Idee.', 'Diehl & Stroebe 1987, Journal of Personality and Social Psychology') +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Vergleich die beiden Runden: Wie viele Ideen – von wie vielen Leuten? Dann „Weiter“.' });
     R.ton('melodie2');
@@ -109,13 +110,13 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
       { id: 'abstimmen', sy: '🗳', t: 'Abstimmen. Jetzt entscheiden.' },
     ];
     const el = R.seite('<span class="kr-kicker">Teil 2 · Du leitest</span><div class="ld-tisch"></div><div class="ld-chat"></div><h3 class="kt-frage ld-zug"></h3><div class="kr-raster zwei ld-akt">' + AKT.map((a) => '<button type="button" class="kr-wahl" data-w="' + a.id + '"><span class="sy">' + a.sy + '</span><b>' + esc(a.t) + '</b></button>').join('') + '</div><div class="tk-rueck"></div>', { schmal: true });
-    R.aufgabe('Du leitest. Tipp in jedem Zug eine Aktion. Ziel: Amira sagt, was sie denkt – bevor abgestimmt wird. Und Sami soll nicht sauer werden.');
+    R.aufgabe('Du leitest. Tipp in jedem Zug eine Aktion. Ziel: Amira und Noah sagen, was sie denken – bevor abgestimmt wird. Und Sami soll nicht sauer werden.');
     const chat = el.querySelector('.ld-chat');
     const sag = (wer, t, art = '') => { chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ' + art + '"><b>' + esc(wer) + '</b><p>' + esc(t) + '</p></div>'); chat.scrollTop = chat.scrollHeight; };
     const tisch = () => {
       const sum = Object.values(L.rede).reduce((s, v) => s + v, 0) || 1;
       el.querySelector('.ld-tisch').innerHTML = Object.entries(L.rede).map(([n, v]) => '<div class="ld-p"><span>' + ({ Sami: '🗣️', Ben: '🧢', Amira: '✏️', Noah: '🎧' })[n] + '</span><b>' + n + '</b><i><em style="width:' + Math.round(v / sum * 100) + '%"></em></i><small>' + Math.round(v / sum * 100) + ' %</small></div>').join('') +
-        '<div class="ld-p laune"><span>' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, L.laune))] + '</span><b>Samis Laune</b></div>';
+        '<div class="ld-p laune"><span>' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, Math.round(L.laune)))] + '</span><b>Samis Laune</b></div>';
       el.querySelector('.ld-zug').textContent = 'Zug ' + Math.min(L.zug + 1, 8) + ' von 8 – was machst du?';
     };
     sag('Sami', 'Wir drehen ein Video! Ich hab schon die Idee, wir brauchen nur …'); sag('Ben', 'Ja, Video ist cool.'); sag('Amira', '(denkt) Ein Video bis morgen? Das schaffen wir nie.', 'denkt');
@@ -140,15 +141,16 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
     el.querySelector('.ld-zug').textContent = 'Abgestimmt nach ' + L.zug + (L.zug === 1 ? ' Zug.' : ' Zügen.');
     const klappt = entschieden === 'plakat';
     const sum = Object.values(L.rede).reduce((s, v) => s + v, 0) || 1;
-    const amiraAnteil = Math.round(L.rede.Amira / sum * 100);
+    const amiraAnteil = Math.round(L.rede.Amira / sum * 100), noahAnteil = Math.round(L.rede.Noah / sum * 100);
     el.querySelector('.ld-akt').innerHTML = '';
     el.querySelector('.tk-rueck').innerHTML = '<div class="kt-tom' + (klappt ? ' gut' : '') + '"><span>' + (klappt ? '🖼' : '📹') + '</span><p data-vor>' + (klappt ? 'Am nächsten Tag: Das Plakat hängt. Unten ein QR-Code zu einem 20-Sekunden-Clip, den Sami gedreht hat. Amira hat den Plan gerettet – und Sami hat sein Video.' : 'Am nächsten Tag: Das Video ist nicht fertig. Der Lehrer: „Amira, du musst mehr mitmachen.“ Dabei hatte sie es die ganze Zeit gewusst.') + '</p></div>' +
-      '<div class="kr-hinweis">Amira hat ' + amiraAnteil + ' % der Zeit geredet. Samis Laune: ' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, Math.round(L.laune)))] + '</div>' +
+      '<div class="kr-hinweis">Amira hat ' + amiraAnteil + ' % der Zeit geredet, Noah ' + noahAnteil + ' %. Samis Laune: ' + ['😠', '😕', '🙂', '😄'][Math.max(0, Math.min(3, Math.round(L.laune)))] + '</div>' +
+      (noahAnteil ? '' : '<div class="kr-hinweis schlecht">🎧 Noah kam gar nicht dran. Dabei hatte er auch eine Idee: „Vielleicht beides?“ Eine Runde reihum hätte ihn geholt.</div>') +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>';
     R.ton(klappt ? 'melodie2' : 'falsch');
     el.querySelector('.tk-rueck').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     await R.warte(el, '[data-w="ok"]');
-    return { klappt, einwand: L.einwand, laune: Math.round(L.laune), amiraAnteil, zuege: L.log };
+    return { klappt, einwand: L.einwand, laune: Math.round(L.laune), amiraAnteil, noahAnteil, zuege: L.log };
   }
 
   // ---------- Teil 3: Mythos oder Fakt ----------
@@ -158,8 +160,8 @@ export function leiseSpiel({ R, stand, sichern, fertig }) {
   function abzeichen() {
     const i = (T().ideen || {}).erg, l = (T().leiten || {}).erg, m = (T().mythen || {}).erg;
     return [
-      { t: '💡 Still gedacht', ja: !!i && i.b.meine >= 3, x: i ? i.b.meine + ' eigene Ideen in der stillen Runde' : '' },
-      { t: '🎙️ Alle gehört', ja: !!l && l.klappt && l.laune >= 1, x: l ? (l.klappt ? 'Amiras Einwand kam rechtzeitig' + (l.laune >= 1 ? '' : ', aber Sami war sauer') : 'Amira kam nicht zu Wort') : '' },
+      { t: '💡 Still gedacht', ja: !!i && i.b.meine >= 2, x: i ? i.b.meine + ' eigene Ideen in der stillen Runde' : '' },
+      { t: '🎙️ Alle gehört', ja: !!l && l.klappt && l.laune >= 1 && l.noahAnteil !== 0, x: l ? (l.klappt ? 'Amiras Einwand kam rechtzeitig' + (l.laune >= 1 ? '' : ', aber Sami war sauer') + (l.noahAnteil === 0 ? ', aber Noah kam nicht dran' : '') : 'Amira kam nicht zu Wort') : '' },
       { t: '🧠 Mythen-Jäger', ja: !!m && m.richtig >= 5, x: m ? m.richtig + ' von ' + m.von + ' richtig' : '' },
     ];
   }

@@ -160,7 +160,15 @@ export function onlineSpiel({ R, stand, sichern, fertig }) {
         if (art === 'antworten') { geantwortet = true; R.ton('falsch'); R.meldung('Nicht antworten! Jede Antwort gibt ihm neue Chancen für Druck.'); g.disabled = true; return; }
         if (reihe.includes(art)) return;
         if (art === 'screenshot') { const b = el.querySelector('.on-blitz'); b.classList.remove('an'); void b.offsetWidth; b.classList.add('an'); }
-        if (art === 'blockieren') el.querySelector('.on-hkopf b').textContent = 'Unbekannt · blockiert';
+        if (art === 'blockieren') {
+          el.querySelector('.on-hkopf b').textContent = 'Unbekannt · blockiert';
+          if (!reihe.includes('screenshot')) {   // zu früh blockiert: der Chat ist weg – kein Beweis mehr
+            el.querySelector('.on-hchat').innerHTML = '<div class="kt-blase tut"><b>System</b><p>Chat nicht mehr verfügbar.</p></div>';
+            const sb = el.querySelector('[data-g="screenshot"]'); if (sb) sb.disabled = true;
+            reihe.push('screenshot-verpasst'); const f = el.querySelector('[data-r="screenshot"]'); if (f) { f.classList.add('fertig'); f.querySelector('b').textContent = '✗'; }
+            R.meldung('Zu spät für den Screenshot – der Chat ist weg. Darum: erst Screenshot, dann blockieren.');
+          }
+        }
         if (art === 'melden') el.querySelector('.on-hchat').insertAdjacentHTML('beforeend', '<div class="kt-blase tut"><b>System</b><p>Danke. Die Meldung wurde gesendet.</p></div>');
         if (art === 'zeigen') { g.disabled = true; el.querySelector('.on-vertrauen').hidden = false; R.aufgabe('Wem zeigst du es? Tipp eine Person.'); const w = (await R.warte(el, '.on-wem [data-w]')).w; el.querySelectorAll('.on-wem .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); }); stand.wem = w; R.aufgabe('Mach die restlichen Handgriffe.'); }
         reihe.push(art); g.disabled = true;
@@ -170,11 +178,11 @@ export function onlineSpiel({ R, stand, sichern, fertig }) {
         if (reihe.length === 4) fertigG();
       });
     });
-    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (geantwortet ? '' : 'gut') + '">' + (geantwortet ? 'Fast. Du wolltest erst antworten – lass das beim nächsten Mal weg. ' : '✓ <b>Alle vier Handgriffe – ohne zu antworten.</b> ') + 'Deine Reihenfolge: ' + reihe.map((r) => GRIFFE.find((x) => x[0] === r)[2]).join(' → ') + '. Alle vier gehören dazu. Tipp: Screenshot zuerst, dann ist der Beweis sicher.</div>' +
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (geantwortet || reihe.includes('screenshot-verpasst') ? '' : 'gut') + '">' + (reihe.includes('screenshot-verpasst') ? '<b>Der Beweis fehlt.</b> Du hast blockiert, bevor du einen Screenshot gemacht hast – danach war der Chat weg. Reihenfolge merken: <b>erst Screenshot, dann blockieren.</b> ' : geantwortet ? 'Fast. Du wolltest erst antworten – lass das beim nächsten Mal weg. ' : '✓ <b>Alle vier Handgriffe – ohne zu antworten.</b> ') + 'Deine Reihenfolge: ' + reihe.map((r) => (GRIFFE.find((x) => x[0] === r) || [0, 0, '✗ Screenshot verpasst'])[2]).join(' → ') + '. Alle vier gehören dazu. Tipp: Screenshot zuerst, dann ist der Beweis sicher.</div>' +
       '<div class="on-hilfe"><b>Hilfe, wenn etwas schiefgeht</b><p>SePAS in der Schule · BEE SECURE Helpline <b>8002 1234</b> · Kinder- und Jugendtelefon <b>116 111</b> · Polizei <b>113</b> · in Gefahr <b>112</b></p><small>Ein Bild, auf dem jemand nackt ist, nicht speichern und nicht weiterschicken – das kann strafbar sein. Screenshot vom Chat und vom Profil reicht als Beweis.</small></div>';
     R.ton(geantwortet ? 'klick' : 'melodie2');
     await weiter(el, 'Weiter ➜');
-    return { reihe, geantwortet, ersterScreenshot: reihe[0] === 'screenshot', wem: stand.wem };
+    return { reihe, geantwortet, ersterScreenshot: reihe[0] === 'screenshot', verpasst: reihe.includes('screenshot-verpasst'), wem: stand.wem };
   }
 
   // ---------- Abschluss ----------
@@ -244,7 +252,7 @@ export function onlineSpiel({ R, stand, sichern, fertig }) {
       ['Bevor ich sende', k ? k.senden + ' von 6 wie empfohlen' : '–'],
       ['Warnzeichen im Chat', c ? c.warn + ' von 4' + (c.warnF ? ' · ' + c.warnF + ' falsch' : '') : '–'],
       ['Okay oder Druck', c ? c.richtig + ' von 8 · Jana: ' + (TUN.find((x) => x[0] === c.tun) || [, '–'])[1] : '–'],
-      ['Handgriffe', h ? h.reihe.map((r) => GRIFFE.find((x) => x[0] === r)[2]).join(' → ') + (h.geantwortet ? ' · wollte antworten' : '') : '–'],
+      ['Handgriffe', h ? h.reihe.map((r) => (GRIFFE.find((x) => x[0] === r) || [0, 0, '✗ Screenshot verpasst'])[2]).join(' → ') + (h.geantwortet ? ' · wollte antworten' : '') : '–'],
       ['Vor dem Posten fragen', ((liste.find((x) => x.id === 'fragen') || {}).zeigen && liste.find((x) => x.id === 'fragen').wert) || 'nicht geteilt'],
     ];
     fertig({ code: CODE, art: 'spiel', datum: new Date().toISOString(), min: Math.max(1, Math.round((Date.now() - stand.t0) / 60000)),

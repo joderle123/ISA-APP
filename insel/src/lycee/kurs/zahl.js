@@ -14,11 +14,9 @@ const zone = (z) => (z >= 70 ? 'rot' : z >= 30 ? 'gelb' : 'gruen');
 const ZONE = { gruen: { t: 'Grün', farbe: '#3ddc97' }, gelb: { t: 'Gelb', farbe: '#ffd166' }, rot: { t: 'Rot', farbe: '#ff5d73' } };
 export const ZONEN_CHECK = [
   { t: 'Ich kann noch Witze machen.', z: 'gruen' },
-  { t: 'Ich antworte nur noch kurz.', z: 'gelb' },
   { t: 'Ich höre nicht mehr, was jemand sagt.', z: 'rot' },
   { t: 'Ich werde ganz still.', z: 'gelb', warum: 'Viele denken: still = ruhig. Oft ist „ganz still“ aber Gelb – innen kocht es schon.' },
   { t: 'Ich kann noch fragen: „Was meinst du damit?“', z: 'gruen' },
-  { t: 'Alles nervt. Sogar Musik.', z: 'gelb' },
   { t: 'Ich schreie, bevor ich nachdenke.', z: 'rot' },
   { t: 'Mein Kiefer ist hart, die Hände sind Fäuste.', z: 'gelb', warum: 'Der Körper meldet: Achtung, gleich Rot. Genau jetzt ist der beste Moment für deinen Plan.' },
 ];
@@ -51,15 +49,15 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
     await R.einmal('thermometer', { emoji: '🌡', titel: 'Das Thermometer', punkte: ['Druck kann man messen – mit einer Zahl von 0 bis 100.', 'Grün (0–29): Du kannst noch denken, fragen, Witze machen.', 'Gelb (30–69): Es wird eng. Du merkst Signale.', 'Rot (ab 70): Der Kopf schaltet fast ab. Jetzt ist es zu spät für Pläne.'] });
     const erg = [];
     for (const f of ZONEN_CHECK) {
-      const el = R.seite('<span class="kr-kicker">Teil 1 · Der Zonen-Check · ' + (erg.length + 1) + ' von 8</span><div class="gz-fall"><span class="sy">💬</span><p data-vor>„' + esc(f.t) + '“</p></div>' +
+      const el = R.seite('<span class="kr-kicker">Teil 1 · Der Zonen-Check · ' + (erg.length + 1) + ' von ' + ZONEN_CHECK.length + '</span><div class="gz-fall"><span class="sy">💬</span><p data-vor>„' + esc(f.t) + '“</p></div>' +
         '<div class="za-zonen">' + Object.entries(ZONE).map(([id, z]) => '<button type="button" class="za-zone" data-z="' + id + '" style="--zf:' + z.farbe + '"><b>' + z.t + '</b><small>' + (id === 'gruen' ? '0–29' : id === 'gelb' ? '30–69' : 'ab 70') + '</small></button>').join('') + '</div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'In welcher Zone ist jemand, der das sagt? Tipp Grün, Gelb oder Rot.' });
       const w = (await R.warte(el, '.za-zone')).knopf.dataset.z;
       const ok = w === f.z;
       el.querySelectorAll('.za-zone').forEach((b) => { b.disabled = true; b.classList.add(b.dataset.z === f.z ? 'richtig' : b.dataset.z === w ? 'falsch' : 'aus'); });
       el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ <b>Richtig.</b> ' : '✗ <b>Eher ' + ZONE[f.z].t + '.</b> ') + esc(f.warum || '') + '</div>';
-      el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < 7 ? 'Nächster Satz ➜' : 'Weiter ➜') + '</button>';
-      R.aufgabe('Lies die Auflösung. Dann tipp „' + (erg.length < 7 ? 'Nächster Satz' : 'Weiter') + '“.');
+      el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="ok">' + (erg.length < ZONEN_CHECK.length - 1 ? 'Nächster Satz ➜' : 'Weiter ➜') + '</button>';
+      R.aufgabe('Lies die Auflösung. Dann tipp „' + (erg.length < ZONEN_CHECK.length - 1 ? 'Nächster Satz' : 'Weiter') + '“.');
       R.ton(ok ? 'pling' : 'falsch');
       await R.warte(el, '[data-w="ok"]');
       erg.push({ t: f.t, w, ok });
@@ -118,10 +116,10 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
       runden.push({ rot, gespielt });
     }
     // Auswertung
-    const g = runden[1].gespielt, frueh = g.filter((x) => x.bei < 50).length;
+    const g = runden[1].gespielt, frueh = g.filter((x) => x.bei >= 30 && x.bei < 70).length, ohneRot = runden[1].rot === 0;   // frueh = bei Gelb (30–69) gespielt
     const el = R.seite('<span class="kr-kicker">Teil 2 · Auswertung</span><h2 class="kr-h2" data-vor>Runde 1: ' + runden[0].rot + '× Rot. Runde 2: ' + runden[1].rot + '× Rot.</h2>' +
       '<p class="kr-lead" data-vor>' + (g.length ? 'Du hast deine Minus-Karten gespielt bei: ' + g.map((x) => x.bei).join(', ') + '.' : 'Du hast keine Minus-Karte gespielt.') + '</p>' +
-      '<div class="kr-hinweis ' + (frueh >= 2 ? 'gut' : '') + '">' + (frueh >= 2 ? '✓ <b>Früh gespielt.</b> Wer schon bei Gelb gegensteuert, kommt selten bei Rot an.' : '<b>Tipp:</b> Spiel Minus-Karten schon bei Gelb – nicht erst kurz vor Rot. Bei Rot klappt kaum noch ein Plan.') + '</div>' +
+      '<div class="kr-hinweis ' + (frueh >= 2 || ohneRot ? 'gut' : '') + '">' + (frueh >= 2 ? '✓ <b>Bei Gelb gespielt.</b> Wer schon bei Gelb gegensteuert, kommt selten bei Rot an.' : ohneRot ? '✓ <b>Kein Rot in Runde 2.</b> Dein Plan hat gehalten.' : '<b>Tipp:</b> Spiel Minus-Karten schon bei Gelb – nicht erst kurz vor Rot. Bei Rot klappt kaum noch ein Plan.') + '</div>' +
       R.fakt('Bei starkem Stress arbeitet der vordere Teil des Gehirns schlechter – genau der, der plant und bremst. Darum klappen Pläne bei Rot kaum noch. Man muss vorher handeln.', 'Arnsten, 2009, Nature Reviews Neuroscience') +
       '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Weiter ➜</button></div>', { schmal: true, aufgabe: 'Vergleich die beiden Runden. Dann tipp „Weiter“.' });
     R.ton('melodie2');
@@ -168,7 +166,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
   function abzeichen() {
     const c = (T().check || {}).erg, t = (T().tag || {}).erg, f = (T().finn || {}).erg;
     return [
-      { t: '🌡 Zonen-Kenner', ja: !!c && c.richtig >= 6, x: c ? c.richtig + ' von 8 Zonen richtig' : '' },
+      { t: '🌡 Zonen-Kenner', ja: !!c && c.richtig >= 5, x: c ? c.richtig + ' von ' + c.erg.length + ' Zonen richtig' : '' },
       { t: '🃏 Ohne Rot', ja: !!t && t.rot2 === 0, x: t ? 'Runde 2: ' + t.rot2 + '× Rot' : '' },
       { t: '⏪ Früh gehandelt', ja: !!f && f.gut, x: f ? (f.gut ? 'Finns Tisch bleibt stehen' : 'zu spät gehandelt') : '' },
     ];
@@ -240,7 +238,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
     const ch = (T().check || {}).erg, t = (T().tag || {}).erg, f = (T().finn || {}).erg;
     const ab = abzeichen(), { liste } = felder();
     const lehrer = [
-      ['Zonen-Check', ch ? ch.richtig + ' von 8 · „ganz still“ = ' + ZONE[(ch.erg.find((x) => x.t.includes('still')) || {}).w || 'gelb'].t : '–'],
+      ['Zonen-Check', ch ? ch.richtig + ' von ' + ch.erg.length + ' · „ganz still“ = ' + ZONE[(ch.erg.find((x) => x.t.includes('still')) || {}).w || 'gelb'].t : '–'],
       ['Druck-Tag', t ? 'ohne Plan ' + t.rot1 + '× Rot, mit Plan ' + t.rot2 + '× Rot' : '–'],
       ['Minus-Karten gespielt bei', t && t.gespielt.length ? t.gespielt.map((g) => (MINUS.find((m) => m.id === g.id) || {}).t + ' (' + g.bei + ')').join(' · ') : '–'],
       ['Finns Tag', f ? f.versuche.map((v) => FINN.find((q) => q.id === v.id).uhr + (v.tisch ? ' ✗' : ' ✓')).join(' · ') : '–'],
@@ -255,7 +253,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
       hero: { emoji: '🌡', kicker: 'REAL TALK #03 · Stunde 1 · Die Zahl', titel: 'Das Thermometer', text: 'Druck kann man messen – von 0 bis 100. Du lernst die drei Zonen, spielst einen ganzen Druck-Tag mit Karten und spulst Finns Tag zurück.',
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '👟 Sneaker „Thermometer“ verdient' : 'alle drei = Sneaker „Thermometer“'); } },
       teile: [
-        { id: 'check', t: 'Der Zonen-Check', sy: '🌡', x: 'Acht Sätze: Grün, Gelb oder Rot?', lauf: check, marke: (e) => e.richtig + '/8' },
+        { id: 'check', t: 'Der Zonen-Check', sy: '🌡', x: 'Sechs Sätze: Grün, Gelb oder Rot?', lauf: check, marke: (e) => e.richtig + '/' + e.erg.length },
         { id: 'tag', t: 'Der Druck-Tag', sy: '🃏', x: 'Zwei Runden: erst Glück, dann mit Plan.', lauf: tag, marke: (e) => e.rot2 + '× Rot mit Plan' },
         { id: 'finn', t: 'Finns Tag', sy: '⏪', x: 'Wo war der billigste Moment?', lauf: finn, marke: (e) => (e.gut ? 'Tisch bleibt stehen' : 'gespielt') },
       ],

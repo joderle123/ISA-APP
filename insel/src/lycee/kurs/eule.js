@@ -56,7 +56,7 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
     const el = R.seite('<div class="qz-kopf"><span class="kr-kicker">Teil 1 · Über die Linie</span><span class="qz-punkte eu-uhr">⏱ 30 s</span></div>' +
       '<div class="eu-feld"><div class="eu-seite du"><span class="eu-fig" data-f="du">🙂</span><small>deine Seite</small></div><div class="eu-strich"></div><div class="eu-seite malik"><span class="eu-fig" data-f="malik">😎</span><small>Maliks Seite</small></div></div>' +
       '<div class="kt-handy eu-chat"><div class="kt-blase"><b>Malik</b><p>„Komm rüber. Ich gewinne.“</p></div></div>' +
-      '<div class="kr-raster eu-saetze">' + LINIE.map((l) => '<button type="button" class="kr-wahl" data-w="' + l.w + '"><b>' + esc(l.t) + '</b></button>').join('') + '</div>' +
+      '<div class="kr-raster eu-saetze">' + LINIE.map((l) => '<button type="button" class="kr-wahl" data-w="' + l.w + '"' + (l.sieg ? ' hidden' : '') + '><b>' + esc(l.t) + '</b></button>').join('') + '</div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp, was du zu Malik sagst. Ziel: Malik auf deiner Seite. 30 Sekunden.' });
     let rest = 30, sieg = false; const versucht = [];
     const uhr = el.querySelector('.eu-uhr');
@@ -72,10 +72,10 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
       chat.insertAdjacentHTML('beforeend', '<div class="kt-blase ich"><b>Du</b><p>' + esc(l.t) + '</p></div><div class="kt-blase"><b>Malik</b><p>' + esc(l.a.replace(/^Malik: /, '')) + '</p></div>'); chat.scrollTop = 9999;
       R.ton(l.sieg ? 'melodie2' : 'klack');
       if (l.sieg) { sieg = true; el.querySelector('.eu-feld').classList.add('getauscht'); }
-      else if (l.tipp) R.meldung('Spannend: Malik will genau dasselbe wie du.');
+      else if (l.tipp) { R.meldung('Spannend: Malik will genau dasselbe wie du. Dir fällt etwas Neues ein …'); const t = el.querySelector('.eu-saetze [data-w="tauschen"]'); if (t) { t.hidden = false; t.classList.add('neu'); } }   // die Lösung erst, wenn man gefragt hat
     }
     clearInterval(iv);
-    el.querySelectorAll('.eu-saetze .kr-wahl').forEach((b) => { b.disabled = true; if (b.dataset.w === 'tauschen') b.classList.add('richtig'); });
+    el.querySelectorAll('.eu-saetze .kr-wahl').forEach((b) => { b.disabled = true; if (b.dataset.w === 'tauschen') { b.hidden = false; b.classList.add('richtig'); } });
     el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (sieg ? 'gut' : '') + '">' + (sieg ? '✓ <b>Beide gewonnen!</b> Ihr tauscht die Seiten – jeder steht auf der Seite des anderen.' : '⏱ <b>Zeit um.</b> Es gab einen Weg, bei dem beide gewinnen: <b>die Seiten tauschen.</b>') + ' Die meisten denken: Einer gewinnt, einer verliert. <b>Oft stimmt das nicht.</b> Das ist der Trick der Eule.</div>';
     await weiter(el, 'Weiter ➜');
     return { sieg, versucht, rest };
@@ -150,7 +150,7 @@ export function euleSpiel({ R, stand, sichern, fertig }) {
     const passt = e[2] === 'beide' || e[2] === p.wer.toLowerCase();
     el.querySelectorAll('.eu-eule .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
     const ende = stopp <= 5
-      ? [[p.wer, e[1]], [p.wer === 'Finn' ? 'Lina' : 'Finn', p.wer === 'Finn' ? '„Die Fotos. Die hab ich selbst gemacht.“' : '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
+      ? [[p.wer, e[1]], [p.wer === 'Finn' ? 'Lina' : 'Finn', ({ wichtig: '„Die Fotos. Die hab ich selbst gemacht.“', beides: '„Hm … wenn die Fotos groß sind – okay.“', teilen: '„Deal. Aber die Fotos mach ich.“', sauer: '„… Okay. Fünf Minuten. Dann reden wir.“', zuerst: '„Ich will, dass meine Fotos drauf sind.“', okay: '„Wenn meine Fotos drauf sind, ist alles okay.“' })[w] || '„Okay … was wäre dir wichtig?“'], ['', 'Sie teilen auf: Finn die Überschrift, Lina die Bilder.'], ['Abgabe', 'Das Plakat ist fertig. Keiner tobt.']]
       : [[p.wer, e[1]], ['', 'Das hilft noch ein bisschen. Aber drei Wochen Wut gehen nicht mit einem Satz weg.'], ['Abgabe', 'Linas Teil fehlt trotzdem. Beide reden danach.']];
     el.querySelector('.tk-rueck').innerHTML = (passt ? '' : '<div class="kr-hinweis">Der Satz passt besser zu ' + (e[2] === 'finn' ? 'Finn' : 'Lina') + ' – aber jeder Eulen-Satz hilft.</div>') + '<div class="eu-neu"><b>🎬 Neues Ende</b>' + ende.map(([k, t]) => '<p>' + (k ? '<small>' + esc(k) + '</small> ' : '') + esc(t) + '</p>').join('') + '</div>' +
       R.fakt('Der Konfliktforscher Friedrich Glasl beschreibt neun Stufen, wie ein Streit eskaliert. Auf den ersten Stufen können die Beteiligten ihn noch selbst lösen. Weiter oben braucht es meistens Hilfe von außen.', 'Glasl, 1980, Konfliktmanagement');
