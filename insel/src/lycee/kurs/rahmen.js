@@ -336,21 +336,21 @@ export async function blattZeigen(R, { cv, titel, datei, qrText, text = '', weit
 export function spielResuemeeHtml(e, { name = '', lehrer = false } = {}) {
   const s = e.spiel || {}, d = new Date(e.datum);
   const st = (s.sterne || []), summe = st.reduce((a, x) => a + x[1], 0), max = st.reduce((a, x) => a + x[2], 0);
-  return '<div class="km-res"><div class="km-res-kopf"><span class="km-kicker">REAL TALK #' + esc(e.heft) + ' · Stunde ' + e.nr + (name ? ' · ' + esc(name) : '') + '</span><h2>' + esc(e.titel) + '</h2>' +
+  return '<div class="km-res"><div class="km-res-kopf"><span class="km-kicker">' + esc(e.reihe || 'REAL TALK #' + e.heft + ' · Stunde ' + e.nr) + (name ? ' · ' + esc(name) : '') + '</span><h2>' + esc(e.titel) + '</h2>' +
     '<p class="km-skill">Skill: <b>' + esc(e.skill) + '</b> · ' + d.toLocaleDateString('de-LU') + ' · ' + e.min + ' Min.' + (max ? ' · ⭐ ' + summe + '/' + max : '') + '</p></div>' +
     (st.length ? '<section><h3>Runden</h3><ul class="km-mom">' + st.map(([r, n, m]) => '<li>' + esc(r) + ' <b>' + '★'.repeat(n) + '☆'.repeat(Math.max(0, m - n)) + '</b></li>').join('') + '</ul></section>' : '') +
     ((s.lehrer || []).length ? '<section><h3>' + (lehrer ? 'Was im Spiel passiert ist' : 'Was du im Spiel gemacht hast') + '</h3><ul class="km-mom">' + s.lehrer.map(([k, v]) => '<li>' + esc(k) + ': <b>' + esc(v) + '</b></li>').join('') + '</ul></section>' : '') +
     ((s.blatt || []).length ? '<section><h3>Vom Blatt (nur „für die Gruppe“)</h3><ul class="km-mom">' + s.blatt.map(([k, v]) => '<li>' + esc(k) + ' <i>' + esc(v) + '</i></li>').join('') + '</ul></section>' : '') +
-    ((s.fragen || []).length ? '<section class="km-gruppe"><h3>💬 Fragen für die Gruppe</h3><ol class="km-ent">' + s.fragen.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ol></section>' : '') + '</div>';
+    ((s.fragen || []).length ? '<section class="km-gruppe"><h3>💬 ' + esc(s.fragenTitel || 'Fragen für die Gruppe') + '</h3><ol class="km-ent">' + s.fragen.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ol></section>' : '') + '</div>';
 }
 export function spielText(e, name = '') {
   const s = e.spiel || {}, st = s.sterne || [];
-  return ['REAL TALK – „' + e.titel + '“ (#' + e.heft + ', Stunde ' + e.nr + ')' + (name ? ' · ' + name : ''),
+  return [(e.reihe ? e.reihe + ' – „' + e.titel + '“' : 'REAL TALK – „' + e.titel + '“ (#' + e.heft + ', Stunde ' + e.nr + ')') + (name ? ' · ' + name : ''),
     'Skill: ' + e.skill + ' · ' + new Date(e.datum).toLocaleDateString('de-LU') + ' · ' + e.min + ' Min.',
     ...st.map(([r, n, m]) => r + ': ' + n + '/' + m + ' Sterne'),
     ...(s.lehrer || []).map(([k, v]) => k + ': ' + v),
     ...((s.blatt || []).length ? ['Vom Blatt:', ...s.blatt.map(([k, v]) => '· ' + k + ' ' + v)] : []),
-    ...((s.fragen || []).length ? ['Fragen für die Gruppe:', ...s.fragen.map((f, i) => (i + 1) + '. ' + f)] : []),
+    ...((s.fragen || []).length ? [(s.fragenTitel || 'Fragen für die Gruppe') + ':', ...s.fragen.map((f, i) => (i + 1) + '. ' + f)] : []),
   ].join('\n');
 }
 

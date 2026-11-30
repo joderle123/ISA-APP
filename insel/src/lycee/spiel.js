@@ -3591,6 +3591,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     atem: async () => { ui.dialogZu(); await ui.atem(); staerke('atmen'); },
     szene: (art, def) => szeneSpielen(art, def),
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
+    jetons: (n, warum) => jetons(n, warum),   // Lern-Aktivitäten (TEST-FR1): Jetons nur fürs echte Üben
     crew: kmCrew,
     ersetze: (t) => ersetze(t),
     belohnung: (info, o = {}) => {   // o: { jetons, item: false = Teil noch nicht (Aktivitäten: erst mit allen Sternen), titel, text }

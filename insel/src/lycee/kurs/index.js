@@ -34,6 +34,7 @@ import { nachtSpiel } from './nacht.js';
 import { futterSpiel } from './futter.js';
 import { bleibtSpiel } from './bleibt.js';
 import { endeSpiel } from './ende.js';
+import { testFr1Spiel } from './fr1.js';
 
 export const KURSSPIELE = {
   'REGEL-12': { titel: 'Was hier bleibt', kicker: 'REAL TALK #00 · Stunde 1 · Die Regeln', a1: '#8ea2ff', a2: '#b48cff', runden: ['Die Kette', 'Bleibt das hier?', 'Der heiße Stuhl', '5-4-3-2-1', 'Mein Vertrag'], dauer: 'etwa 20 Minuten · 4 Teile, dann dein Gruppen-Vertrag', spiel: regelSpiel },
@@ -68,6 +69,8 @@ export const KURSSPIELE = {
   'FUTTER-2': { titel: 'Treibstoff', kicker: 'REAL TALK #08 · Stunde 2 · Essen, Trinken, Bewegen', a1: '#7dffb0', a2: '#ffd166', runden: ['Yusufs Tank', 'Der Treppen-Test', 'Das Rucksack-Rennen', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: futterSpiel },
   'BLEIBT-3': { titel: 'Das Jahres-Museum', kicker: 'REAL TALK #08 · Stunde 3 · Was bleibt', a1: '#ffd166', a2: '#c39bff', runden: ['Lio im September und im Juni', 'Das Jahres-Museum', 'Kurve und Post', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: bleibtSpiel },
   'ENDE-4': { titel: 'Stärken-Post zum Abschied', kicker: 'REAL TALK #08 · Stunde 4 · Letzte Stunde', a1: '#ff8a8a', a2: '#ffd166', runden: ['Chloé an der Tür', 'Die Stärken-Post', 'Mein Netz und der letzte Kreis', 'Mein Blatt'], dauer: 'etwa 15 Minuten · 3 Teile, dann dein Blatt', spiel: endeSpiel },
+  // Prüfungs-Training (Auftrag 30.11.2026): Français · Module 1 – kein REAL TALK, eigene Reihe (reihe/badge in kurs-missionen.json)
+  'TEST-FR1': { titel: 'Prêt pour le test !', kicker: 'Français · Module 1 · Prüfungs-Training', a1: '#5ec8ff', a2: '#b48cff', runden: ['Les jours', 'L’heure', 'Emploi du temps', 'Être et avoir', 'Aller', 'Texte inconnu', 'Mon texte', 'Test blanc'], dauer: 'jeden Tag etwa 10 Minuten · so oft du willst', spiel: testFr1Spiel },
   'TANK-6': { titel: 'Reserve', kicker: 'REAL TALK #01 · Stunde 1 · Leerer Tank', a1: '#ffb35c', a2: '#ff6f61', runden: ['Montag', 'Dienstag', 'Mittwoch', 'Mein Tag', 'Mein Tank-Check'], dauer: 'etwa 30 Minuten · 4 Runden, dann dein Tank-Check', spiel: tankSpiel },
 };
 
@@ -80,7 +83,7 @@ export function createKurs({ ui, ton, vib, zustand, sichern, api }) {
     const R = rahmen.oeffne({ code, kicker: k.kicker, titel: k.titel, a1: k.a1, a2: k.a2, runden: k.runden });
     R.spielerName = (zustand() || {}).name || '';
     const andere = (c) => { const km = (((zustand() || {}).merke || {}).km || {}); return (km.spiele || {})[c] || null; };
-    const spiel = k.spiel({ R, stand, look: api.look ? api.look() : {}, sichern, fertig, andere });
+    const spiel = k.spiel({ R, stand, look: api.look ? api.look() : {}, sichern, fertig, andere, jetons: (n, w) => { if (api.jetons) api.jetons(n, w); } });
     try {
       const erg = await spiel.lauf();
       R.schliessen();

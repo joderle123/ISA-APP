@@ -35,7 +35,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-a-ziel { margin-top: 4px; font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
 .ly-a-punkt { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(233, 185, 73, .3); vertical-align: 1px; }
 .ly-a-dist { margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: rgba(45, 61, 92, .08); font-size: 12.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
-.ly-uhr { position: absolute; right: max(178px, calc(env(safe-area-inset-right) + 178px)); top: max(16px, env(safe-area-inset-top)); padding: 8px 13px; border-radius: 99px; background: var(--karte); box-shadow: var(--schatten); font-weight: 900; font-size: 16px; color: var(--blau); font-variant-numeric: tabular-nums; pointer-events: none; }
+.ly-uhr { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 384px); top: max(16px, env(safe-area-inset-top)); padding: 8px 13px; border-radius: 99px; background: var(--karte); box-shadow: var(--schatten); font-weight: 900; font-size: 16px; color: var(--blau); font-variant-numeric: tabular-nums; pointer-events: none; }
 .ly-knoepfe { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 8px; }
 .ly-knoepfe button[data-k="handy"], .ly-knoepfe button[data-k="garderobe"] { position: relative; }
 .ly-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e85d75; color: #fff; font: 700 12px/20px system-ui, sans-serif; font-style: normal; box-shadow: 0 0 0 2px #fff; }
@@ -141,6 +141,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-akt { display: none; position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); width: 76px; height: 76px; border: 0; border-radius: 50%; background: var(--karte); box-shadow: var(--schatten); font: 900 26px var(--font); color: var(--blau); }
 .ly-touch .ly-akt { display: block; }
 .ly-touch .ly-hinweis { bottom: 124px; }
+@media (max-width: 900px) { .ly-uhr { right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); font-size: 14px; padding: 6px 11px; } }
 @media (max-width: 640px) {
   .ly-auftrag { max-width: calc(100vw - 150px); padding: 10px 12px; }
   .ly-a-titel { font-size: 16px; } .ly-a-ziel { font-size: 14px; }

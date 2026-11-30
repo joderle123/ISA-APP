@@ -149,7 +149,7 @@ export function zahlSpiel({ R, stand, sichern, fertig }) {
       el.querySelector('.za-finns').innerHTML = zeile(neu, f.id);
       el.querySelectorAll('.za-finn').forEach((b) => { if (FINN.find((q) => q.id === b.dataset.f).tat) b.classList.add('waehlbar'); });
       versuche.push({ id: f.id, tisch });
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (tisch ? 'schlecht' : 'gut') + '"><b>' + esc(f.uhr) + ': ' + esc(f.tat.t) + '</b> (' + f.tat.d + '). ' + (tisch ? 'Am Ende ist Finn trotzdem bei ' + neu[neu.length - 1] + ' – der Tisch fliegt. Zu spät oder zu wenig.' : 'Am Ende ist Finn bei ' + neu[neu.length - 1] + '. Er ärgert sich über „Handy weg“ – aber der Tisch bleibt stehen.') + '</div>' +
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (tisch ? 'schlecht' : 'gut') + '"><b>' + esc(f.uhr) + ': ' + esc(f.tat.t) + '</b> (' + String(f.tat.d).replace('-', '−') + '). ' + (tisch ? 'Am Ende ist Finn trotzdem bei ' + neu[neu.length - 1] + ' – der Tisch fliegt. Zu spät oder zu wenig.' : 'Am Ende ist Finn bei ' + neu[neu.length - 1] + '. Er ärgert sich über „Handy weg“ – aber der Tisch bleibt stehen.') + '</div>' +
         (versuche.length < 2 && !tisch ? '<p class="kr-leise">Probier ruhig noch einen anderen Moment.</p>' : '');
       el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="fertig">Weiter ➜</button>';
       R.aufgabe('Tipp einen anderen Moment zum Vergleichen – oder „Weiter“.');

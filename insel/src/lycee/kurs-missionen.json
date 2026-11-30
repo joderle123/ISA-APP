@@ -467,6 +467,24 @@
           "wert": "#ffd166"
         }
       }
+    ],
+    "FR": [
+      {
+        "code": "TEST-FR1",
+        "titel": "Prêt pour le test !",
+        "ort": "Eigenes Fenster",
+        "reihe": "Français · Prüfungs-Training",
+        "badge": "FR·1",
+        "kurz": "Training für den Französisch-Test Modul 1 (Les jours, l’heure et les verbes). Jeden Tag 10 Minuten, Fehler kommen wieder, Minispiele mit Rekorden – und am Ende der Bosskampf: ein Probe-Test über 60 Punkte.",
+        "belohnung": "Krone „Bien joué“",
+        "skill": "Für den Test lernen",
+        "item": {
+          "art": "kopf",
+          "sy": "👑",
+          "wert": "krone",
+          "farbe": "#ffd166"
+        }
+      }
     ]
   }
 }

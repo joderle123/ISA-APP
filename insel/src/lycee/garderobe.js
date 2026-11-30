@@ -109,7 +109,7 @@ const lv = (S) => levelVon(S.jetonsGesamt || 0).level;
 // Kurs-Missionen (REAL TALK ↔ Spiel, kursmission.js): jede geschaffte Mission bringt ihr Teil – fest, nicht zufällig
 import KURS from './kurs-missionen.json';
 for (const [heft, liste] of Object.entries(KURS.hefte)) for (const [i, k] of liste.entries()) {
-  GARDEROBE.push({ id: 'km_' + k.code, ...k.item, name: k.belohnung, hinweis: 'Mission „' + k.titel + '“ (REAL TALK #' + heft + ', Stunde ' + (i + 1) + ')',
+  GARDEROBE.push({ id: 'km_' + k.code, ...k.item, name: k.belohnung, hinweis: k.reihe ? k.titel + ' – Probe-Test ab 45 Punkten (' + k.reihe + ')' : 'Mission „' + k.titel + '“ (REAL TALK #' + heft + ', Stunde ' + (i + 1) + ')',
     test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[k.code]; return !!e && (!e.spiel || !!e.spiel.belohnt); } });   // Aktivitäten (kurs/): erst mit allen Sternen
 }
 GARDEROBE.push(
