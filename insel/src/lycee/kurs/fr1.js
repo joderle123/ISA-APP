@@ -43,7 +43,7 @@ function aehnlich(a, b) {
 // Vorlese-Text in Sätze teilen und vereinheitlichen – derselbe Schlüssel beim Aufnehmen (tools/fr1-ton) und beim Abspielen
 export const tonSchluessel = (x) => String(x).normalize('NFC').replace(/'/g, '’').replace(/_{2,}/g, ' … ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').replace(/[\s.…]+$/, '').trim();
 export function saetzeZumVorlesen(t) {
-  return String(t).normalize('NFC').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«„])/).map(tonSchluessel).filter((x) => x && /[a-zà-ÿ]/i.test(x));
+  return String(t).normalize('NFC').replace(/([.!?])\s+(?=[A-ZÀ-Ý«„])/g, '$1\u0000').split('\u0000').map(tonSchluessel)   // ohne Lookbehind (ältere iPads).filter((x) => x && /[a-zà-ÿ]/i.test(x));
 }
 export const tonName = (k) => { let h = 0x811c9dc5; for (const c of k) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 // Französisch vorlesen (eigene Stimme, fr-FR)

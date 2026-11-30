@@ -1792,3 +1792,8 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .k5-stoer > b { font-size: 18px; line-height: 1.3; }
 .k5-stoer-k { display: grid; gap: 8px; } .k5-stoer-k button { display: flex; gap: 8px; align-items: center; padding: 11px 12px; border: 1px solid #dde2ea; border-radius: 12px; background: #f8fafc; font: inherit; font-weight: 800; font-size: 15px; text-align: left; cursor: pointer; }
 .k5-stoer-k kbd { font-size: 12px; opacity: .6; }
+
+/* Sprachwahl auf dem Titelbild (Deutsch · Français) */
+.ly-t-sprache { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: rgba(255, 255, 255, .75); text-align: center; }
+.ly-t-sprache a { color: #fff; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; }
+.ly-t-sprache b { color: #ffd166; }

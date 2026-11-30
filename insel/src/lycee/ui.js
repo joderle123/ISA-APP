@@ -562,6 +562,11 @@ export function createUI({ root, input, speech }) {
     zeige('leute');
   };
 
+  // Sprachwahl (Auftrag 30.11.2026): jede Sprache ist eine eigene Datei, der Spielstand ist derselbe (gleicher Speicher)
+  const SPRACHE = typeof __LYCEE_SPRACHE__ === 'string' ? __LYCEE_SPRACHE__ : 'de';
+  const FERTIG = [];   // Sprachen, deren Datei schon online ist (sonst führt der Link ins Leere)
+  const SPRACHEN = [['de', /*!*/'Deutsch', 'lycee.html'], ['fr', /*!*/'Français', 'lycee-fr.html']].filter(([c]) => c === 'de' || c === SPRACHE || FERTIG.includes(c));
+  const sprachWahl = () => SPRACHEN.length < 2 ? '' : '<p class="ly-t-sprache">🌐 ' + SPRACHEN.map(([c, n, f]) => (c === SPRACHE ? '<b>' + n + '</b>' : '<a href="' + f + '" lang="' + c + '">' + n + '</a>')).join(' · ') + '</p>';
   // Titelbild: Weiter / Neu, Figur und Name wählen
   ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null }) => new Promise((ok) => {
    const platzInfo = () => (plaetze ? plaetze()[platz - 1] : null) || {};
@@ -577,7 +582,7 @@ export function createUI({ root, input, speech }) {
       // Sofort an einer Mission oder am Prüfungs-Training arbeiten – ohne die Geschichte zu starten (Jetons landen im Spielstand dieses Platzes)
       '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Du brauchst nur einen Namen.') + '</small></div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · ☰: Journal' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = reden · H = winken · X = Emotes · Tab = Journal') + '</p>' +
       '<button type="button" class="ly-link" data-a="einst">⚙ Einstellungen (Textgröße, Vorlesen)</button>' +
-      (lehrer ? '<button type="button" class="ly-link" data-a="lehrer">Für Lehrpersonen: eigene Aufgaben</button>' : ''));
+      (lehrer ? '<button type="button" class="ly-link" data-a="lehrer">Für Lehrpersonen: eigene Aufgaben</button>' : '') + sprachWahl());
     k.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { platz = +b.dataset.p; gespeichert = wechsle(platz); zeigeTitel(); }; });
     k.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => {
       if (b.dataset.a === 'weiter') { ebeneZu(); ok({ weiter: true }); return; }

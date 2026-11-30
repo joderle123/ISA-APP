@@ -1378,10 +1378,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Geste zum Satz: Nein → Kopf schütteln, Frage → Kopf neigen, Lachen → Kopf zurück, Seufzen/leise → Kopf senken
   function gesteZu(t) {
     const s = String(t || '').toLowerCase();
-    if (/\((lacht|grinst|kichert)|haha|😂|😭/.test(s)) return 'lachen';
-    if (/\((seufzt|leise|sehr leise|guckt weg|guckt auf|schaut auf den)/.test(s)) return 'senken';
-    if (/^(„)?(nein|nee|nö|nope|auf keinen fall|niemals)\b/.test(s)) return 'schuetteln';
-    if (/\((zuckt|schulterzucken)|^(„)?(keine ahnung|weiß nicht|weiss nicht|egal|vielleicht|mal sehen)\b/.test(s)) return 'zucken';
+    if (/\((lacht|grinst|kichert|rit|sourit|ricane|laughs|grins)|haha|mdr|😂|😭/.test(s)) return 'lachen';   // auch Französisch/Englisch (Sprachfassungen)
+    if (/\((seufzt|leise|sehr leise|guckt weg|guckt auf|schaut auf den|soupire|tout bas|à voix basse|regarde ailleurs|baisse les yeux|sighs|quietly|looks away|looks down)/.test(s)) return 'senken';
+    if (/^(„|« ?)?(nein|nee|nö|nope|auf keinen fall|niemals|non|nan|jamais|hors de question|no|nah|no way|never)\b/.test(s)) return 'schuetteln';
+    if (/\((zuckt|schulterzucken|hausse les épaules|shrugs)|^(„|« ?)?(keine ahnung|weiß nicht|weiss nicht|egal|vielleicht|mal sehen|aucune idée|je sais pas|je ne sais pas|bof|peut-être|on verra|no idea|dunno|whatever|maybe)\b/.test(s)) return 'zucken';
     if (/\?(“|\))?\s*$/.test(s) && s.length < 90) return 'neigen';
     if (s.length > 55) return 'erklaeren';   // längere Sätze: Hand erklärt mit
     return null;

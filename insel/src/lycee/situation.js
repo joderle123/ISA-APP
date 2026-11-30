@@ -891,9 +891,9 @@ export function situationen(ui, { name = () => 'Du', ersetze = (t) => t, speech 
       '<div class="sz-sb-karte"><div class="sz-sb-foto">' + (def.bildUrl ? '<img alt="Foto" src="' + def.bildUrl + '">' : '<i>' + esc(def.wer.name[0]) + '</i>') + '</div><div><b class="sz-sb-name" style="color:' + esc(def.wer.farbe) + '">' + esc(def.wer.name) + ' · 7P2</b><ol class="sz-sb-zeilen"></ol></div></div>' +
       '<p class="sz-info">Wähl ' + MAX + ' Sätze für den Steckbrief. Er hängt danach das ganze Jahr im Saal.</p><div class="sz-sb-fakten"></div><div class="sz-karten"></div></div>');
     const zeilen = k.querySelector('.sz-sb-zeilen'), fakten = k.querySelector('.sz-sb-fakten'), karten = k.querySelector('.sz-karten');
-    const allg = (t) => /\b(immer|alle|nie|niemand|jeder)\b/i.test(t);
+    const allg = (t) => /\b(immer|alle|nie|niemand|jeder|toujours|tous|toutes|jamais|personne|chacun|always|everyone|never|nobody|everybody)\b/i.test(t);
     const zeig = () => {
-      zeilen.innerHTML = [0, 1, 2].slice(0, MAX).map((i) => { const f = def.fakten[gew[i]]; return '<li class="' + (f ? '' : 'leer') + '">' + (f ? esc(ersetze(f.t)) + (allg(f.t) ? ' <em class="sz-sb-warn">„' + esc((/\b(immer|alle|nie|niemand|jeder)\b/i.exec(f.t) || [''])[0]) + '“ – stimmt das?</em>' : '') : '…') + '</li>'; }).join('');
+      zeilen.innerHTML = [0, 1, 2].slice(0, MAX).map((i) => { const f = def.fakten[gew[i]]; return '<li class="' + (f ? '' : 'leer') + '">' + (f ? esc(ersetze(f.t)) + (allg(f.t) ? ' <em class="sz-sb-warn">„' + esc((/\b(immer|alle|nie|niemand|jeder|toujours|tous|toutes|jamais|personne|chacun|always|everyone|never|nobody|everybody)\b/i.exec(f.t) || [''])[0]) + '“ – stimmt das?</em>' : '') : '…') + '</li>'; }).join('');
       fakten.innerHTML = def.fakten.map((f, i) => '<button type="button" data-i="' + i + '" class="' + (gew.includes(i) ? 'an' : '') + '"><span>' + esc(ersetze(f.t)) + '</span><small>' + (f.gesagt ? '💬 hat ' + esc(def.wer.name) + ' gesagt' : '💭 denkst du') + '</small></button>').join('');
       fakten.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const i = +b.dataset.i, j = gew.indexOf(i); if (j >= 0) gew.splice(j, 1); else if (gew.length < MAX) gew.push(i); zeig(); }; });
       karten.innerHTML = gew.length === MAX ? '<button type="button" class="sz-weiter" data-a="w">Aufhängen <kbd>E</kbd></button>' : '';

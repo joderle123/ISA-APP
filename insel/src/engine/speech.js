@@ -7,7 +7,11 @@
 //   Ereignisse: speech:start {id, text, who} · speech:end {id, text, done|cancelled}
 // Beim Sprechen wird die Musik leiser (audio.setDucking). Texte werden bereinigt (Symbole, „…“ → Pause).
 export const DEFAULT_RATE = 0.95;
-export const LANG = 'de-DE';
+// Sprache der Fassung (build-lycee.mjs setzt __LYCEE_SPRACHE__: de, fr oder en; sonst Deutsch)
+const SPRACHE = typeof __LYCEE_SPRACHE__ === 'string' ? __LYCEE_SPRACHE__ : 'de';
+export const LANG = { de: 'de-DE', fr: 'fr-FR', en: 'en-GB' }[SPRACHE] || 'de-DE';
+const LP = LANG.slice(0, 2), PASST = new RegExp('^' + LP + '[-_]', 'i'), HEIMAT = new RegExp('^' + LANG.replace('-', '[-_]'), 'i');
+const GUTE = { de: /anna|helena|petra|vicki|katja|google deutsch|marlene/i, fr: /amelie|amélie|audrey|aurelie|aurélie|thomas|marie|google français|google francais/i, en: /daniel|kate|serena|arthur|google uk|martha/i }[SPRACHE] || /anna/i;
 
 export function cleanText(t) {
   return String(t == null ? '' : t)
@@ -23,12 +27,12 @@ export function cleanText(t) {
 
 export function pickVoice(voices) {
   if (!voices || !voices.length) return null;
-  const de = voices.filter((v) => /^de[-_]/i.test(v.lang || ''));
+  const de = voices.filter((v) => PASST.test(v.lang || ''));
   const score = (v) => {
     let s = 0;
-    if (/^de[-_]DE/i.test(v.lang)) s += 4;
+    if (HEIMAT.test(v.lang)) s += 4;
     if (v.localService) s += 2;
-    if (/anna|helena|petra|vicki|katja|google deutsch|marlene/i.test(v.name || '')) s += 3;
+    if (GUTE.test(v.name || '')) s += 3;
     if (/siri|premium|enhanced|natural/i.test(v.name || '')) s += 2;
     if (v.default) s += 1;
     return s;
@@ -96,7 +100,7 @@ export function createSpeech({ synth = (typeof window !== 'undefined' ? window.s
   const speech = {
     settings: cfg,
     get available() { return !!S && !!Utter; },
-    get voices() { return voices.filter((v) => /^de/i.test(v.lang || '')); },
+    get voices() { return voices.filter((v) => PASST.test(v.lang || '')); },
     get voice() { return voice; },
     get speaking() { return !!current; },
     get queue() { return queue.length; },

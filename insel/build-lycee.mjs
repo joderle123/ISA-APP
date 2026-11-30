@@ -4,12 +4,17 @@ import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { i18nPlugin, woerterbuch, uebersetzeCss } from './tools/i18n/einsetzen.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
+// Sprache (Auftrag 30.11.2026): LYCEE_SPRACHE=fr → dist/lycee-fr.html (Texte aus tools/i18n/fr.json), en → lycee-en.html
+const SPRACHE = process.env.LYCEE_SPRACHE || 'de';
+const statistik = { dateien: 0, texte: 0 };
 const result = await build({
   entryPoints: [join(root, 'src/lycee/main.js')],
   bundle: true, format: 'iife', minify: !process.env.UNMIN, target: ['es2019', 'safari14.1'], write: false, legalComments: 'none',
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { 'process.env.NODE_ENV': '"production"', __LYCEE_SPRACHE__: JSON.stringify(SPRACHE) },
+  plugins: SPRACHE === 'de' ? [] : [i18nPlugin(SPRACHE, statistik)],
   loader: { '.glb': 'binary', '.wav': 'binary', '.ogg': 'binary' },
   logLevel: 'warning',
 });
@@ -19,10 +24,14 @@ const css = (readFileSync(join(root, 'src/lycee/stil.css'), 'utf8') + kursCss).r
   const p = join(root, 'src/ui/fonts', file);
   return existsSync(p) ? `url(data:font/woff2;base64,${readFileSync(p).toString('base64')})` : m;
 });
-const html = readFileSync(join(root, 'src/lycee/shell.html'), 'utf8').replace('/*__STYLE__*/', () => css).replace('/*__SCRIPT__*/', () => js);
+const cssSprache = SPRACHE === 'de' ? css : uebersetzeCss(css, woerterbuch(SPRACHE));
+// shell.html: die drei Texte des Hinweises „Neue Version“
+const shell = SPRACHE === 'de' ? readFileSync(join(root, 'src/lycee/shell.html'), 'utf8') : ['Neue Version ist da. Dein Spielstand bleibt.', 'Neu starten', 'Später'].reduce((h, t) => h.split("'" + t + "'").join("'" + (woerterbuch(SPRACHE)[t] || t).replace(/'/g, '\\\'') + "'").split('>' + t + '<').join('>' + (woerterbuch(SPRACHE)[t] || t) + '<'), readFileSync(join(root, 'src/lycee/shell.html'), 'utf8'));
+const html = shell.replace('<html lang="de">', '<html lang="' + SPRACHE + '">').replace('/*__STYLE__*/', () => cssSprache).replace('/*__SCRIPT__*/', () => js);
 mkdirSync(join(root, 'dist'), { recursive: true });
-const out = process.env.LYCEE_OUT || join(root, 'dist/lycee.html');
+const out = process.env.LYCEE_OUT || join(root, SPRACHE === 'de' ? 'dist/lycee.html' : 'dist/lycee-' + SPRACHE + '.html');
 writeFileSync(out, html);
+if (SPRACHE !== 'de') { console.log(out.replace(root + '/', ''), (Buffer.byteLength(html) / 1048576).toFixed(1) + ' MB · ' + statistik.texte + ' Texte übersetzt in ' + statistik.dateien + ' Dateien'); process.exit(0); }   // App-Dateien (PWA) nur mit der deutschen Fassung
 // iPad-App (PWA): Manifest, Service Worker und Symbole neben lycee.html. Wirken nur, wenn die Seite über http(s) läuft.
 const ziel = dirname(out), pwa = join(root, 'src/lycee/pwa');
 mkdirSync(join(ziel, 'lycee-pwa'), { recursive: true });
