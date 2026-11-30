@@ -335,7 +335,8 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     const zeile = (x) => '<li class="' + (fertig[x.code] ? 'fertig' : m.aktiv && m.aktiv.code === x.code ? 'aktiv' : '') + '"><span class="km-heft">' + esc(badge(x)) + '</span><div><b>' + esc(x.titel) + '</b><small>' + esc(x.skill) + ' · ' + esc(x.ort) + '</small></div>' +
       (fertig[x.code] ? '<button type="button" class="ly-btn" data-res="' + x.code + '">Resümee</button><button type="button" class="ly-btn" data-start="' + x.code + '">Nochmal</button>' : '<button type="button" class="ly-btn ly-primaer" data-start="' + x.code + '">' + (m.aktiv && m.aktiv.code === x.code ? 'Weiter' : 'Starten') + '</button>') + '</li>';
     const k = ui.ebeneAuf('km', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><div class="km-fenster"><span class="km-kicker">REAL TALK × Annexe</span><h2>🎟 Stunden und Missionen</h2>' +
-      (api.stundenHtml ? api.stundenHtml() : '') +
+      (api.stundenHtml && !api.titelModus ? api.stundenHtml() : '') +   // im Startmenü (nur Codes): keine Stunden in der Welt
+      (api.titelModus ? '<p class="km-leer">Du spielst als <b>' + esc(zustand().name || '') + '</b> · ' + (zustand().jetons || 0) + ' Jetons.</p>' : '') +
       '<p class="km-leer">Den Code findest du am Ende jeder Stunde in deinem REAL-TALK-Heft.</p>' +
       '<form class="km-code"><input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. TANK-6" maxlength="24" aria-label="Missions-Code"><button type="submit" class="ly-btn ly-primaer">Los</button></form>' +
       (meldung ? '<p class="km-meldung">' + meldung + '</p>' : '') +
@@ -351,7 +352,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     const p = k.querySelector('[data-a="pause"]'); if (p) p.onclick = () => { pausieren(); fenster('Mission pausiert. Du kannst sie jederzeit weiterspielen.'); };
     k.querySelector('[data-a="meine"]').onclick = () => lehrerAnsicht(false);
     const br = k.querySelector('[data-a="brief"]'); if (br) br.onclick = () => brief();
-    if (api.stundenBinden) api.stundenBinden(k, fenster);
+    if (api.stundenBinden && !api.titelModus) api.stundenBinden(k, fenster);
   }
   // Postkarte an mich (ENDE-4, Speicher-Schlüssel bleibt „briefe“): nur für die Person, mit Datum; Löschen möglich
   function brief() {
@@ -475,5 +476,5 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     if (lauf.i >= def.schritte.length) { abschluss(); return; }
     zeigeZiel();
   }
-  return { skripte: SKRIPTE, fenster, codeRein, start, tick, pausieren, fortsetzen, aktiv: () => !!lauf, imSzene: () => !!(lauf && lauf.inSzene), get lauf() { return lauf; }, teilen, resuemeeHtml, alsText };
+  return { skripte: SKRIPTE, fenster, codeRein, start, tick, pausieren, fortsetzen, kursOffen: () => kurs.offen(), aktiv: () => !!lauf, imSzene: () => !!(lauf && lauf.inSzene), get lauf() { return lauf; }, teilen, resuemeeHtml, alsText };
 }

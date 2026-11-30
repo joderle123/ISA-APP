@@ -3680,14 +3680,15 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   kmApi.stundenCode = (c) => {
     if (!S) return '';
     const m = /^SKILLS-?(\d{1,2})$/.exec(c);
-    if (m && +m[1] >= 1 && +m[1] <= 10) { S.merke.stundenFrei = { ...(S.merke.stundenFrei || {}), [+m[1]]: true }; sichern(); return 'Skills-Stunden aus Kapitel ' + (+m[1]) + ' sind frei. Unten in der Liste.'; }
+    if (m && +m[1] >= 1 && +m[1] <= 10) { S.merke.stundenFrei = { ...(S.merke.stundenFrei || {}), [+m[1]]: true }; sichern(); return 'Skills-Stunden aus Kapitel ' + (+m[1]) + ' sind frei. ' + (kmApi.titelModus ? 'Du findest sie im Spiel unter 🎟.' : 'Unten in der Liste.'); }
     const f = { DEUTSCH: 'deutsch', MATHE: 'mathe', MATHS: 'mathe', FRANCAIS: 'francais', FRANZOESISCH: 'francais', FRANZÖSISCH: 'francais' }[c];
+    if (f && kmApi.titelModus) return FACH_NAME[f] + ' ist eine Stunde in der Schule. Starte dazu das Spiel und gib den Code dort unter 🎟 ein.';   // Startmenü: die Welt läuft noch nicht
     if (f) { setTimeout(() => fachFreiwillig(f), 50); return FACH_NAME[f] + ': Die Stunde startet.'; }
     return '';
   };
   // Lehrer-Ansicht (Code LEHRER) und „Meine Resümees“: die Geschichte in einfachen Sätzen – was entschieden wurde, wo es gehakt hat, eine Frage fürs Gespräch
   kmApi.geschichteBericht = () => {
-    if (!S) return null;
+    if (!S || S.nurCodes) return null;   // nur Codes gespielt: noch keine Geschichte
     const ch = S.chronik || {}, fertigBis = Math.min(10, Math.max(S.kapitelFertig || 0, ...Object.keys(ch).map(Number), 0));
     // Auch das laufende Kapitel („bisher“): wer in der Stunde nicht fertig wird, liefert der Lehrperson trotzdem etwas
     const jetztK = S.fertig ? 0 : kapJetzt();
@@ -4706,6 +4707,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!S.merke['sit_' + id]) sitStart(id);
   }
   async function los(neu, figur, name, abKap, module) {
+    const frisch = !neu && !!(S && S.nurCodes);   // bisher nur Codes gespielt: Geschichte von vorn mit Einleitung, Jetons und Belohnungen bleiben
+    if (frisch) { delete S.nurCodes; sichern(); }
     if (neu) { fotosLoeschen(platz); for (const k of Object.keys(FOTOS)) delete FOTOS[k]; S = neuerStand(name, figur); if (abKap > 1) S.schritt = Math.max(0, kapStart(abKap)); if (module) for (const [f, n] of Object.entries(module)) if (n >= 1) fachStand(f).modul = n; sichern(); }
     await spielerFigur(S.figur);
     if (!neu) fotosLaden(platz).then((f) => { for (const k of Object.keys(FOTOS)) delete FOTOS[k]; Object.assign(FOTOS, f); });   // Fotos dieses Spielstands zurück
@@ -4721,11 +4724,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!neu && SCHRITTE[S.schritt] && SCHRITTE[S.schritt].neben && !imHauptweg(SCHRITTE[S.schritt])) { let j = S.schritt; while (j < SCHRITTE.length - 1 && !imHauptweg(SCHRITTE[j])) j++; S.schritt = j; S.schrittId = SCHRITTE[j].id; sichern(); }
     const st = SCHRITTE[S.schritt];
     const ort = welt.orte[(st.start && st.start.teleport) || (S.schritt ? 'halle' : 'busAnkunft')];
-    const pause = !neu && S.zuletzt ? Date.now() - S.zuletzt : 0;
+    const pause = !neu && !frisch && S.zuletzt ? Date.now() - S.zuletzt : 0;
     if (neu && abKap > 1) await vorspann(st);   // Einstieg über die Kapitelwahl: mit Vorspann
     if (neu && st && INHALT[st.kap || 1] && (st.kap || 1) !== 1) ui.toast('<b>ℹ️ In diesem Kapitel</b><span>' + INHALT[st.kap || 1] + ' Wenn es zu viel wird: ⏸ → Kurz raus.</span>');
-    await starteSchritt(S.schritt, neu ? true : false);
-    if (!neu && ort) steuerung.teleport(ort.x, ort.z, ort.yaw);
+    await starteSchritt(S.schritt, neu || frisch);
+    if (!neu && !frisch && ort) steuerung.teleport(ort.x, ort.z, ort.yaw);
     // Länger nicht gespielt (Unterricht ist oft eine Woche später): kurzer Rückblick, wo man steht
     if (pause > 18 * 3600 * 1000 && st) {
       const tage = Math.round(pause / 86400000), kap = st.kap || 1;
@@ -4761,9 +4764,25 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     zuruecksetzen: () => { speicherePaket(null); paket = GRUNDPAKET; } });
   ui.speicherName = () => speicherName();
   ui.sitListe = Object.entries(SZENEN).map(([id, sz]) => ({ id, titel: sz.titel[0] + ' ' + sz.titel[1], ab: sz.ab }));
-  const plaetze = () => [1, 2, 3].map((p) => { const s2 = lies(p); return s2 && s2.name ? { name: s2.name, kap: (SCHRITTE[s2.schritt] || {}).kap || 1, fertig: !!s2.fertig, zeit: s2.zeit || 0 } : null; });
-  const w = await ui.titel({ gespeichert: !!(S && S.name), figuren: FIGUREN, lehrer, platz, plaetze,
-    wechsle: (p) => { platz = p; try { localStorage.setItem('lycee.platz', String(p)); } catch (e) { /* privat */ } S = neuStart(lies()); return !!(S && S.name); } });
+  const plaetze = () => [1, 2, 3].map((p) => { const s2 = lies(p); return s2 && s2.name ? { name: s2.name, kap: (SCHRITTE[s2.schritt] || {}).kap || 1, fertig: !!s2.fertig, zeit: s2.zeit || 0, nurCodes: !!s2.nurCodes } : null; });
+  // Startmenü „🎟 Code eingeben“: Mission oder Training sofort, ohne die Geschichte zu starten. Danach zurück zum Startmenü.
+  async function codeModus(w) {
+    if (w.neu) { fotosLoeschen(platz); for (const k of Object.keys(FOTOS)) delete FOTOS[k]; S = neuerStand(w.name, w.figur); S.nurCodes = true; sichern(); }
+    if (!S) return;
+    kmApi.titelModus = true;
+    try {
+      km.fenster();
+      // fertig, wenn kein Fenster und keine Aktivität mehr offen ist (kurz stabil, damit Übergänge nicht zählen)
+      for (let ruhig = 0; ruhig < 3;) { await new Promise((r) => setTimeout(r, 250)); ruhig = ui.ebeneArt() || km.kursOffen() ? 0 : ruhig + 1; }
+    } finally { kmApi.titelModus = false; }
+  }
+  let w;
+  for (;;) {
+    w = await ui.titel({ gespeichert: !!(S && S.name), figuren: FIGUREN, lehrer, platz, plaetze,
+      wechsle: (p) => { platz = p; try { localStorage.setItem('lycee.platz', String(p)); } catch (e) { /* privat */ } S = neuStart(lies()); return !!(S && S.name); } });
+    if (!w.code) break;
+    await codeModus(w);
+  }
   if (w.weiter) await los(false);
   else if (w.situation && SZENEN[w.situation]) await situationProbieren(w);   // Lehrperson: eine schwierige Situation direkt ausprobieren
   else await los(true, w.figur, w.name, w.kapitel, w.module);   // Lehrperson kann direkt in einem Kapitel starten

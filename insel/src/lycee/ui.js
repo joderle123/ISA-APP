@@ -564,13 +564,18 @@ export function createUI({ root, input, speech }) {
 
   // Titelbild: Weiter / Neu, Figur und Name wählen
   ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null }) => new Promise((ok) => {
+   const platzInfo = () => (plaetze ? plaetze()[platz - 1] : null) || {};
+   const platzName = () => platzInfo().name || 'deinen Spielstand';
+   const nurCodes = () => !!platzInfo().nurCodes;
    const zeigeTitel = () => {
     const k = ebeneAuf('titel', '<div class="ly-t-kicker">Ein Jahr in der 7P2</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
       '<p class="ly-t-sub">Jemand postet heimlich Fotos aus der Schule. Am ersten Tag bist du drauf.</p>' +
-      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.fertig ? 'fertig' : 'Kapitel ' + x.kap) : 'frei') + '</span></button>').join('') + '</div>' : '') +
+      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.fertig ? 'fertig' : x.nurCodes ? 'nur Codes' : 'Kapitel ' + x.kap) : 'frei') + '</span></button>').join('') + '</div>' : '') +
       '<div class="ly-t-knoepfe">' +
-      (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">Weiterspielen</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
-      '</div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · ☰: Journal' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = reden · H = winken · X = Emotes · Tab = Journal') + '</p>' +
+      (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">' + (nurCodes() ? 'Geschichte starten' : 'Weiterspielen') + '</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
+      '</div>' +
+      // Sofort an einer Mission oder am Prüfungs-Training arbeiten – ohne die Geschichte zu starten (Jetons landen im Spielstand dieses Platzes)
+      '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Du brauchst nur einen Namen.') + '</small></div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · ☰: Journal' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = reden · H = winken · X = Emotes · Tab = Journal') + '</p>' +
       '<button type="button" class="ly-link" data-a="einst">⚙ Einstellungen (Textgröße, Vorlesen)</button>' +
       (lehrer ? '<button type="button" class="ly-link" data-a="lehrer">Für Lehrpersonen: eigene Aufgaben</button>' : ''));
     k.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { platz = +b.dataset.p; gespeichert = wechsle(platz); zeigeTitel(); }; });
@@ -578,6 +583,21 @@ export function createUI({ root, input, speech }) {
       if (b.dataset.a === 'weiter') { ebeneZu(); ok({ weiter: true }); return; }
       if (b.dataset.a === 'lehrer') { lehrer().then(zeigeTitel); return; }
       if (b.dataset.a === 'einst') { einstPanel(zeigeTitel); return; }
+      if (b.dataset.a === 'code') {
+        if (gespeichert) { ebeneZu(); ok({ code: true }); return; }
+        const k4 = ebeneAuf('wer', '<h2>Kurz anmelden</h2><p class="ly-leer">Deine Jetons und Belohnungen brauchen einen Spielstand. Die Geschichte startet erst, wenn du sie selbst startest.</p>' +
+          '<div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
+          '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="" placeholder="z. B. Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
+          '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-x="zurueck">Zurück</button><button type="button" class="ly-btn ly-primaer" data-x="ok">Weiter zum Code</button></div>');
+        let f4 = 0;
+        k4.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => { f4 = +x.dataset.f; k4.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', y === x)); }; });
+        const i4 = k4.querySelector('input');
+        k4.querySelector('[data-x="zurueck"]').onclick = zeigeTitel;
+        k4.querySelector('[data-x="ok"]').onclick = () => { const name = i4.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); ok({ code: true, neu: true, figur: f4, name }); };
+        i4.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') k4.querySelector('[data-x="ok"]').click(); });
+        setTimeout(() => i4.focus(), 80);
+        return;
+      }
       // Belegter Platz: erst nachfragen (auf geteilten Tablets löscht sonst ein Kind den Stand eines anderen)
       const belegt = plaetze ? plaetze()[platz - 1] : null;
       if (b.dataset.a === 'neu' && belegt && !b.dataset.ok) {

@@ -92,6 +92,10 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-t-sub { margin: 10px 0 0; font-weight: 800; color: var(--ink2); }
 .ly-t-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
 .ly-t-fuss { margin: 18px 0 0; font-size: 13px; color: var(--leise); font-weight: 600; }
+/* Startmenü: sofort einen Code eingeben (Mission, Prüfungs-Training) */
+.ly-t-code { margin: 14px auto 0; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ly-t-code .ly-btn { border: 2px dashed currentColor; }
+.ly-t-code small { font-size: 13px; color: var(--ink2); font-weight: 600; line-height: 1.35; }
 .ly-btn { min-height: 50px; padding: 0 24px; border: 2px solid var(--rand); border-radius: 14px; background: #fff; font-size: 17px; font-weight: 800; color: var(--blau); cursor: pointer; }
 .ly-primaer { border-color: var(--blau); background: var(--blau); color: #fff; }
 .ly-zu { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border: 0; border-radius: 12px; background: rgba(45, 61, 92, .08); font-size: 18px; cursor: pointer; color: var(--ink2); }
