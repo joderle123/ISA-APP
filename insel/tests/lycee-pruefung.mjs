@@ -129,10 +129,24 @@ await page.click('[data-w="st:heure"]'); await page.waitForTimeout(300);
 await page.click('[data-w="ueben"]'); await page.waitForTimeout(300);
 check('Erklärung L’heure mit Uhren', await L(() => document.querySelectorAll('.pf-uhren svg').length === 6));
 await bild('05-erklaerung-uhr');
+await page.click('.pf-uhren ~ * .pf-hoer, .pf-hoer'); await page.waitForTimeout(400);
 await page.click('[data-w="ok"]'); await page.waitForTimeout(300);
 await bild('06-uhr-aufgabe');
 const t2 = await bisKarte(0, 200);
 check('Station L’heure: 8 Aufgaben bis zur Karte', t2.karte === 1, t2);
+
+// ---------- Mitten in einem Teil aufhören: ✕ → zurück zur Übungs-Auswahl (nicht ins Spiel) ----------
+await page.click('[data-w="st:jours"]'); await page.waitForTimeout(300);
+await page.click('[data-w="ueben"]'); await page.waitForTimeout(300);
+await L(() => { const b = document.querySelector('.kr-seite [data-w="ok"]'); if (b && !document.querySelector('.pf-aufgabe')) b.click(); }); await page.waitForTimeout(300);
+await page.click('.kr [data-k="zu"]'); await page.waitForTimeout(300);
+check('✕ in einem Teil fragt: Zur Übungs-Auswahl / Ganz schließen / Weiterüben', await L(() => { const t = (document.querySelector('.kr-ueber') || {}).textContent || ''; return /Zur Übungs-Auswahl/.test(t) && /Ganz schließen/.test(t) && /Weiterüben/.test(t); }));
+await bild('06b-aufhoeren');
+await page.click('.kr-ueber [data-z="aus"]'); await page.waitForTimeout(600);
+check('„Zur Übungs-Auswahl“ führt zur Karte, Fenster bleibt offen', await L(() => !!document.querySelector('.pf-los') && LYCEE.ui.ebeneArt() === 'kurs'));
+await page.click('.kr [data-k="zu"]'); await page.waitForTimeout(300);
+check('✕ auf der Karte: wie bisher „Pausieren?“', await L(() => /Pausieren\?/.test((document.querySelector('.kr-ueber') || {}).textContent || '')));
+await page.click('.kr-ueber [data-f="0"]'); await page.waitForTimeout(300);
 
 // ---------- Stundenplan + Text (Station) ----------
 for (const st of ['emploi', 'texte', 'etre', 'aller']) {
@@ -233,6 +247,8 @@ await page.click('[data-res="TEST-FR1"]'); await page.waitForTimeout(300);
 const res = await L(() => document.querySelector('.km-res').textContent);
 check('Resümee: Prognose, Probe-Test, Sterne je Station', /Prognose für den Test/.test(res) && /Probe-Test/.test(res) && /Français · Prüfungs-Training/.test(res) && /Les jours/.test(res), res.slice(0, 300));
 await bild('17-lehrer');
+check('🔊 spielt die Aufnahme ab (nicht die Gerätestimme)', await L(() => (window.__tonGespielt || []).includes('aufnahme') && !(window.__tonGespielt || []).includes('geraet')), await L(() => window.__tonGespielt));
+check('Jeder 🔊-Satz hat eine Aufnahme (französische Stimme)', await L(() => !(window.__tonFehlt || []).length), await L(() => [...new Set(window.__tonFehlt || [])].slice(0, 8)));
 check('Keine Fehler', fehler.length === 0, fehler.slice(0, 3));
 console.log(ok + ' ok, ' + bad + ' falsch');
 await browser.close();

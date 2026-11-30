@@ -7,6 +7,7 @@
 // Erst erkennen (antippen), dann bauen (Kacheln), dann selbst schreiben (wie im Test).
 import { esc, schriftBereit, blattNeu, schrift, rund, umbruch, kopfband, fuss, blattZeigen, BLATT_B, BLATT_H } from './rahmen.js';
 import * as D from './fr1-daten.js';
+import { FR1_TON } from './fr1-ton.js';   // Aufnahmen (tools/fr1-ton/aufnehmen.py)
 
 const CODE = 'TEST-FR1';
 const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -39,15 +40,68 @@ function aehnlich(a, b) {
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return 1 - d[m][n] / Math.max(m, n);
 }
-// Französisch vorlesen (eigene Stimme, fr-FR)
-export function sprich(t) {
-  try {
-    const s = window.speechSynthesis; if (!s || !window.SpeechSynthesisUtterance) return;
-    s.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/_{2,}/g, ' … ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
-    u.lang = 'fr-FR'; const v = (s.getVoices() || []).find((x) => /^fr[-_]/i.test(x.lang || '')); if (v) u.voice = v; u.rate = 0.82; s.speak(u);
-  } catch (e) { /* ohne Ton */ }
+// Vorlese-Text in Sätze teilen und vereinheitlichen – derselbe Schlüssel beim Aufnehmen (tools/fr1-ton) und beim Abspielen
+export const tonSchluessel = (x) => String(x).normalize('NFC').replace(/'/g, '’').replace(/_{2,}/g, ' … ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').replace(/[\s.…]+$/, '').trim();
+export function saetzeZumVorlesen(t) {
+  return String(t).normalize('NFC').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«„])/).map(tonSchluessel).filter((x) => x && /[a-zà-ÿ]/i.test(x));
 }
-const hoer = (t) => '<button type="button" class="pf-hoer" data-hoer="' + esc(t) + '" aria-label="Auf Französisch vorlesen">🔊</button>';
+export const tonName = (k) => { let h = 0x811c9dc5; for (const c of k) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+// Französisch vorlesen (eigene Stimme, fr-FR)
+// Gerätestimme nur noch als Notlösung (z. B. für den eigenen Vornamen): beste französische Stimme, langsam
+const frStimme = () => {
+  const vs = (window.speechSynthesis.getVoices() || []).filter((x) => /^fr[-_]/i.test(x.lang || ''));
+  return vs.find((x) => /^fr[-_]FR/i.test(x.lang) && x.localService) || vs.find((x) => /^fr[-_]FR/i.test(x.lang)) || vs[0] || null;
+};
+function geraet(t, token) {
+  return new Promise((ok) => {
+    try {
+      const s = window.speechSynthesis; if (!s || !window.SpeechSynthesisUtterance || !t.trim()) { ok(); return; }
+      const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; const v = frStimme(); if (v) u.voice = v; u.rate = 0.8;
+      u.onend = u.onerror = () => ok(); if (token.aus) { ok(); return; } s.speak(u); setTimeout(ok, 8000);
+    } catch (e) { ok(); }
+  });
+}
+// Aufnahmen (tools/fr1-ton): ein gemeinsames Audio-Element – auf dem iPad gibt das erste Tippen den Ton frei
+let tonEl = null, tonJetzt = { aus: true };
+function spiele(b64, token) {
+  return new Promise((ok) => {
+    try {
+      if (!tonEl) tonEl = new Audio();
+      const fertig = () => { tonEl.onended = tonEl.onerror = null; ok(); };
+      tonEl.onended = tonEl.onerror = fertig; tonEl.src = 'data:audio/mpeg;base64,' + b64;
+      if (token.aus) { ok(); return; }
+      const p = tonEl.play(); if (p && p.catch) p.catch(fertig);
+    } catch (e) { ok(); }
+  });
+}
+export function tonStopp() {
+  tonJetzt.aus = true;
+  try { if (tonEl) tonEl.pause(); } catch (e) { /* egal */ }
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* egal */ }
+}
+const TESTMODUS = typeof location !== 'undefined' && /[?&]test\b/.test(location.search);
+// Satzanfänge mit Aufnahme, deren Rest die Person selbst schreibt („Je m’appelle …“)
+const ANFAENGE = D.TEXT_BAU.filter((f) => !f.wahl).map((f) => f.vor);
+// Französisch vorlesen: Satz für Satz die Aufnahme; fehlt eine, liest die Gerätestimme (fr-FR) diesen Satz
+export function sprich(t) {
+  tonStopp();
+  const token = { aus: false }; tonJetzt = token;
+  (async () => {
+    for (const satz of saetzeZumVorlesen(t)) {
+      if (token.aus) return;
+      const b = FR1_TON[tonName(satz)];
+      if (TESTMODUS) (window.__tonGespielt = window.__tonGespielt || []).push(b ? 'aufnahme' : 'geraet');
+      if (b) { await spiele(b, token); continue; }
+      const anf = ANFAENGE.find((a) => satz.startsWith(a) && FR1_TON[tonName(a)]);
+      if (anf) { await spiele(FR1_TON[tonName(anf)], token); await geraet(satz.slice(anf.length), token); } else await geraet(satz, token);
+    }
+  })();
+}
+// Test (?test): jeder 🔊-Satz ohne Aufnahme wird gemerkt (window.__tonFehlt) – der Test verlangt, dass nichts fehlt
+const hoer = (t) => {
+  if (TESTMODUS) for (const x of saetzeZumVorlesen(t)) if (!FR1_TON[tonName(x)] && !ANFAENGE.some((a) => x.startsWith(a))) (window.__tonFehlt = window.__tonFehlt || []).push(x);
+  return '<button type="button" class="pf-hoer" data-hoer="' + esc(t) + '" aria-label="Auf Französisch vorlesen">🔊</button>';
+};
 
 // ---------- Uhr ----------
 export function uhrSvg(h, m, { px = 210, klasse = '' } = {}) {
@@ -412,7 +466,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     ecrit: () => '<h2 class="kr-h2">✍️ Mon texte – dein Text</h2><p class="kr-lead">Im Test schreibst du 8 bis 10 Sätze über dich und deine Woche. Der Trick: Du baust deinen Text <b>jetzt</b> – und lernst ihn wie einen Song-Text. Dann ist er im Test schon fertig in deinem Kopf.</p>' +
       '<ol class="pf-schritte"><li><b>Bauen</b> – Satz für Satz, mit deinen Antworten.</li><li><b>Lücken</b> – ein Wort fehlt, du schreibst es.</li><li><b>Blind</b> – ganzer Satz aus dem Kopf.</li></ol><p class="kr-leise">Pflicht im Test: <b>je suis</b>, <b>j’ai</b>, <b>je vais</b> und eine Uhrzeit. Dein Bauplan hat alles drin.</p>',
   };
-  const verbTabelle = (vs) => '<div class="pf-verben">' + vs.map((v) => '<div><h4>' + D.VERBEN[v].name + ' <small>(' + D.VERBEN[v].de + ')</small> ' + hoer(D.PERSONEN.map((p) => D.VERBEN[v].zeigen[p].replace(' / elle', '').replace(' / elles', '')).join(', ')) + '</h4>' + D.PERSONEN.map((p) => '<p>' + D.VERBEN[v].zeigen[p].replace(/(\S+)$/, '<b>$1</b>') + '</p>').join('') + '</div>').join('') + '</div>';
+  const verbTabelle = (vs) => '<div class="pf-verben">' + vs.map((v) => '<div><h4>' + D.VERBEN[v].name + ' <small>(' + D.VERBEN[v].de + ')</small> ' + hoer(D.PERSONEN.map((p) => D.VERBEN[v].zeigen[p].replace(' / elles', '').replace(' / elle', '')).join(', ')) + '</h4>' + D.PERSONEN.map((p) => '<p>' + D.VERBEN[v].zeigen[p].replace(/(\S+)$/, '<b>$1</b>') + '</p>').join('') + '</div>').join('') + '</div>';
   async function erklaeren(st, { knopf = 'Verstanden – los! ➜' } = {}) {
     const el = R.seite('<span class="kr-kicker">' + esc(STATION[st].ex) + ' · Erklärung</span>' + ERKLAERUNG[st]() + '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">' + esc(knopf) + '</button></div>', { schmal: true, aufgabe: 'Lies die Erklärung. Tipp 🔊, um das Französische zu hören.' });
     stand.erklaert[st] = true; sichern();
@@ -849,20 +903,31 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
   // ---------- Ablauf ----------
   async function lauf() {
     R.wurzel.addEventListener('click', (e) => { const b = e.target.closest('[data-hoer]'); if (b) { e.stopPropagation(); sprich(b.dataset.hoer); } }, true);
+    // 🔊 oben im Fenster: Französisches mit der französischen Aufnahme (nicht mit der deutschen Vorlese-Stimme)
+    R.vorleser = () => {
+      const b = [...R.buehne.querySelectorAll('.pf-hoer')].find((x) => !x.closest('[hidden]'));
+      if (b) sprich(b.dataset.hoer); else R.vorlesen();
+    };
     R.hilfe('Hier lernst du für den Französisch-Test (Modul 1). Jeden Tag 10 Minuten „Training von heute“ – die App merkt sich, was du kannst, und fragt Fehler wieder ab. Die Prognose zeigt, wie viele Punkte du heute ungefähr schaffen würdest. Ab 45 Punkten im Probe-Test ist der Boss besiegt.');
     await R.einmal('fr1-start', { emoji: '👾', titel: 'Prêt pour le test !', punkte: ['Der Boss heißt <b>Le Test</b> und hat 60 Lebenspunkte – so viele Punkte gibt es im Französisch-Test.', 'Jeden Tag ein <b>Training von heute</b> (10 Minuten). Was du falsch machst, kommt wieder – bis es sitzt.', 'Minispiele mit Rekorden: Tage-Sprint, Uhr stellen, Verb-Blitz.', 'Wenn du bereit bist: der <b>Probe-Test</b>. Ab 45 Punkten ist der Boss besiegt.'] });
-    for (;;) {
+    // Jeder Teil kann mit ✕ → „Zur Übungs-Auswahl“ verlassen werden: zurück zur Karte statt ins Spiel (Stand ist gespeichert)
+    const teil = async (fn) => {
+      R.zurueckZu = 'Zur Übungs-Auswahl';
+      try { await fn(); } catch (e) { if (e !== R.ZURUECK) throw e; tonStopp(); sichern(); }
+      finally { R.zurueckZu = ''; }
+    };
+    try { for (;;) {
       const w = await karte();
-      if (w === 'heute') await training({});
-      else if (w.startsWith('st:')) await station(w.slice(3));
-      else if (w === 'probe') await probe();
-      else if (w === 'sprint') await sprint();
-      else if (w === 'uhr') await uhrStellen();
-      else if (w === 'blitz') await blitz();
-      else if (w === 'blatt') await lernblatt();
-      else if (w === 'tricks') await tricks();
-    }
+      if (w === 'heute') await teil(() => training({}));
+      else if (w.startsWith('st:')) await teil(() => station(w.slice(3)));
+      else if (w === 'probe') await teil(() => probe());
+      else if (w === 'sprint') await teil(() => sprint());
+      else if (w === 'uhr') await teil(() => uhrStellen());
+      else if (w === 'blitz') await teil(() => blitz());
+      else if (w === 'blatt') await teil(() => lernblatt());
+      else if (w === 'tricks') await teil(() => tricks());
+    } } finally { tonStopp(); }   // Fenster zu: Ton aus
   }
-  return { lauf, _test: { aufgabeFuer, prognose, anteil, lernen, KARTEN } };
+  return { lauf, _test: { aufgabeFuer, prognose, anteil, lernen, KARTEN, ERKLAERUNG, probeBauen } };
 }
 export { KARTEN as FR1_KARTEN };

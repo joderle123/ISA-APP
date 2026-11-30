@@ -1677,3 +1677,6 @@
   .pf-blitz-blasen { gap: 8px; } .pf-blase { min-height: 64px; font-size: 22px !important; }
   .pf-sprint-ziel i { font-size: 10px; min-height: 32px; }
 }
+/* ✕ in einem Teil: Zur Auswahl / Ganz schließen / Weiterüben untereinander */
+.kr .kr-knoepfe.kr-knoepfe-senk { flex-direction: column; align-items: stretch; }
+.kr .kr-knoepfe.kr-knoepfe-senk .kr-btn { width: 100%; }

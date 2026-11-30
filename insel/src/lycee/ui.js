@@ -375,7 +375,7 @@ export function createUI({ root, input, speech }) {
         'Vorlesen nutzt die Stimme deines Geräts.</p>' +
         '<p class="ly-leer"><b>Alle Personen sind erfunden.</b> Ähnlichkeiten mit echten Menschen sind Zufall.</p>' +
         '<p class="ly-leer"><b>3D-Modelle:</b> Quaternius (Figuren), Kenney (Bäume, Bänke, Stadt), KayKit (Möbel) – alle CC0 (gemeinfrei). ' +
-        '<b>3D-Technik:</b> three.js (MIT-Lizenz).</p>' +
+        '<b>3D-Technik:</b> three.js (MIT-Lizenz). <b>Französische Stimme</b> (Prüfungs-Training): Piper „fr_FR-siwis-medium“, Daten SIWIS (Universität Edinburgh), CC BY 4.0.</p>' +
         '<p class="ly-leer"><b>Echte Hilfe:</b> 116 111 (Kanner- a Jugendtelefon) · BEE SECURE 8002 1234 · Notruf 112.</p>' +
         '<button type="button" class="ly-btn ly-primaer" data-a="w">Zurück</button>');
       k2.querySelector('[data-a="w"]').onclick = () => einstPanel(zurueck);

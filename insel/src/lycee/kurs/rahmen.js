@@ -15,6 +15,8 @@ export const HILFE_NUMMERN = [
   ['8002 1234', 'BEE SECURE Helpline: Hilfe bei Problemen im Netz.'],
 ];
 const ZU = { zu: true, toString: () => 'Kurs-Fenster geschlossen' };
+// Aus einem Teil zurück zur Auswahl (z. B. Übungs-Karte in TEST-FR1): bricht das Warten ab, das Fenster bleibt offen
+const ZURUECK = { zurueck: true, toString: () => 'Zurück zur Auswahl' };
 
 export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, sichern }) {
   let R = null;
@@ -32,7 +34,11 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
     const warten = new Set();
     let hilfeText = hilfe, meldUhr = 0;
     const eigen = {
-      ZU, code, wurzel, buehne, esc, sichern: () => sichern(),
+      ZU, ZURUECK, code, wurzel, buehne, esc, sichern: () => sichern(),
+      // Steht hier ein Text (z. B. „Zur Übungs-Auswahl“), bietet ✕ zuerst diesen Weg an statt nur „Pausieren“
+      zurueckZu: '',
+      vorleser: null,
+      abbrechen() { for (const w of warten) w.nein(ZURUECK); warten.clear(); eigen.ueberZu(); },
       ton: (n) => ton(n), vib: (n) => vib(n),
       // eine neue Seite auf die Bühne (mit Einblenden), nach oben scrollen
       // aufgabe: ein klarer Satz, was jetzt zu tun ist – steht immer sichtbar über der Seite
@@ -125,8 +131,11 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
     };
     wurzel.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k === 'zu') { eigen.frage('Pausieren?', 'Dein Stand bleibt gespeichert. Du kannst später genau hier weitermachen.', 'Pausieren', 'Weiterspielen').then((ja) => { if (ja) eigen.schliessen(); }); }
-      else if (b.dataset.k === 'vor') eigen.vorlesen();
+      if (b.dataset.k === 'zu' && eigen.zurueckZu) {
+        const u = eigen.ueber('<h3>Aufhören?</h3><p class="kr-leise">Dein Stand ist gespeichert.</p><div class="kr-knoepfe kr-knoepfe-senk"><button type="button" class="kr-btn haupt" data-z="aus">← ' + esc(eigen.zurueckZu) + '</button><button type="button" class="kr-btn" data-z="zu">Ganz schließen</button><button type="button" class="kr-btn" data-z="weiter">Weiterüben</button></div>');
+        u.querySelectorAll('[data-z]').forEach((x) => { x.onclick = () => { eigen.ueberZu(); if (x.dataset.z === 'aus') eigen.abbrechen(); else if (x.dataset.z === 'zu') eigen.schliessen(); }; });
+      } else if (b.dataset.k === 'zu') { eigen.frage('Pausieren?', 'Dein Stand bleibt gespeichert. Du kannst später genau hier weitermachen.', 'Pausieren', 'Weiterspielen').then((ja) => { if (ja) eigen.schliessen(); }); }
+      else if (b.dataset.k === 'vor') { if (eigen.vorleser) eigen.vorleser(); else eigen.vorlesen(); }   // Aktivität kann eigenes Vorlesen setzen (TEST-FR1: Französisch)
       else if (b.dataset.k === 'avor') { if (ui.vorlesen) ui.vorlesen(aufgabeEl.querySelector('p').textContent); }
       else if (b.dataset.k === 'hilfe') eigen.hilfeZeigen();
       else if (b.hasAttribute('data-fq')) b.closest('.kr-fakt').classList.toggle('offen');
@@ -143,7 +152,7 @@ export function createKursRahmen({ ui, ton = () => {}, vib = () => {}, zustand, 
     const sp = (S.merke.km.spiele = S.merke.km.spiele || {});
     return (sp[code] = sp[code] || {});
   }
-  return { oeffne, speicher, sichern: () => sichern(), offen: () => !!R, get aktuell() { return R; }, ZU };
+  return { oeffne, speicher, sichern: () => sichern(), offen: () => !!R, get aktuell() { return R; }, ZU, ZURUECK };
 }
 
 // ---------- Bausteine für den ehrlichen Teil: alles mit „Möchte ich nicht sagen“, jede Antwort „für die Gruppe / nur für mich“ ----------
