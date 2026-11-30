@@ -49,6 +49,7 @@ export function uebersetzeJs(code, w, datei = 'x.js', sprache = '', ort = null) 
     if (ort && Object.prototype.hasOwnProperty.call(ort, t)) return ort[t];
     if (Object.prototype.hasOwnProperty.call(w, t)) return w[t];
     if (sprache === 'fr' && nurZeichen(t)) return guillemets(t, true);
+    if (sprache === 'en' && nurZeichen(t)) return t.replace(/“/g, '”').replace(/„/g, '“');   // deutsche „…“ → englische “…”
     return undefined;
   };
   // Einzelne Wörter, die kein Text sind (Schlüssel wie 'ja', 'gut'), nur an Anzeige-Stellen ersetzen (t: …) – oder per <sprache>-orte.json.

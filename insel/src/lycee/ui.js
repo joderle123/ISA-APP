@@ -354,7 +354,8 @@ export function createUI({ root, input, speech }) {
   ui.wendeEinst = wendeEinst;
   function einstSpeichern() { try { localStorage.setItem(EINST, JSON.stringify(einst)); } catch (e) { /* privat */ } wendeEinst(); }
   const einstPanel = (zurueck, scrollY = 0) => {
-    const an = (b) => (b ? 'an' : 'aus');
+    const AN = { t: 'an' }, AUS = { t: 'aus' };   // als Anzeige-Text (t:), damit die Übersetzung greift
+    const an = (b) => (b ? AN.t : AUS.t);
     const schalter = (liste) => liste.map(([k2, t]) => '<div><span>' + t + '</span><button type="button" data-b="' + k2 + '" class="' + (einst[k2] ? 'an' : '') + '">' + an(einst[k2]) + '</button></div>').join('');
     const regler = (k2, t, min = 0, max = 1) => '<label><span>' + t + '</span><input type="range" min="' + min + '" max="' + max + '" step="0.05" data-v="' + k2 + '" value="' + einst[k2] + '"></label>';
     const k = ebeneAuf('raus', '<div class="ly-t-kicker">Einstellungen</div><h2>So, wie es dir passt.</h2><div class="ly-einst">' +
@@ -575,7 +576,7 @@ export function createUI({ root, input, speech }) {
    const zeigeTitel = () => {
     const k = ebeneAuf('titel', '<div class="ly-t-kicker">Ein Jahr in der 7P2</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
       '<p class="ly-t-sub">Jemand postet heimlich Fotos aus der Schule. Am ersten Tag bist du drauf.</p>' +
-      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.fertig ? 'fertig' : x.nurCodes ? 'nur Codes' : 'Kapitel ' + x.kap) : 'frei') + '</span></button>').join('') + '</div>' : '') +
+      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.fertig ? 'Fertig' : x.nurCodes ? 'nur Codes' : 'Kapitel ' + x.kap) : 'Frei') + '</span></button>').join('') + '</div>' : '') +
       '<div class="ly-t-knoepfe">' +
       (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">' + (nurCodes() ? 'Geschichte starten' : 'Weiterspielen') + '</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
       '</div>' +

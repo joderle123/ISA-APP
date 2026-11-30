@@ -13,4 +13,15 @@ export const ICH_SPRACHEN = {
     kreis: [['TOUJOURS', true], ['chargeur', false], ['Typique de toi', true], ['prends', false]],
     yusuf: ['Vous', 'avez', 'de toute façon', 'un truc', 'contre', 'moi !'],
   },
+  en: {
+    gift: ['always', 'never', 'typical', 'again', 'you are …', 'because of you'],
+    nie: 'NEVER',
+    streifen: [
+      [['You', 'k'], ['are', 'k'], ['ALWAYS', 'g'], ['late,', 'k'], ['typical', 'g'], ['you!', 'g']],
+      [['You', 'k'], ['NEVER', 'g'], ['listen', 'k'], ['when', 'k'], ['I', 'k'], ['talk!', 'k']],
+      [['Because', 'g'], ['of you', 'g'], ['we’re', 'k'], ['getting', 'k'], ['a bad', 'k'], ['mark.', 'k']],
+    ],
+    kreis: [['ALWAYS', true], ['charger', false], ['Typical you', true], ['take', false]],
+    yusuf: ['You’ve', 'always', 'got', 'something', 'against', 'me!'],
+  },
 };

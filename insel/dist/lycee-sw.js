@@ -2,9 +2,10 @@
 // Strategie: erst aus dem Speicher starten (geht ohne Netz), im Hintergrund nach einer neuen Version schauen.
 // Ist eine neue da, wird sie gespeichert und die Seite bekommt die Nachricht 'neu' (Hinweis „Neue Version“).
 // Spielstände liegen NICHT hier, sondern im localStorage – ein Update löscht sie nicht.
-const CACHE = 'annexe-v1';
+const CACHE = 'annexe-v2';
 const KERN = ['lycee.html', 'lycee.webmanifest', 'lycee-pwa/icon-180.png', 'lycee-pwa/icon-192.png', 'lycee-pwa/icon-512.png'];
-const EIGEN = /\/(lycee\.html|lycee\.webmanifest|lycee-pwa\/[\w.-]+)$/;
+// Sprach-Fassungen (lycee-fr.html …) werden beim ersten Öffnen gespeichert, nicht vorab (je ~20 MB).
+const EIGEN = /\/(lycee(-[a-z]{2})?\.html|lycee(-[a-z]{2})?\.webmanifest|lycee-pwa\/[\w.-]+)$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(KERN)).then(() => self.skipWaiting()));
@@ -28,8 +29,8 @@ self.addEventListener('fetch', (e) => {
       if (r && r.ok) {
         const geaendert = !!alt && kennung(alt) !== kennung(r);
         await c.put(schluessel, r.clone());
-        if (geaendert && /lycee\.html$/.test(url.pathname)) {
-          for (const k of await self.clients.matchAll({ includeUncontrolled: true })) k.postMessage('neu');
+        if (geaendert && /lycee(-[a-z]{2})?\.html$/.test(url.pathname)) {
+          for (const k of await self.clients.matchAll({ includeUncontrolled: true })) if (new URL(k.url).pathname === url.pathname) k.postMessage('neu');
         }
       }
       return r;
