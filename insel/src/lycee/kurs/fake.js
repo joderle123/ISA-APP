@@ -208,7 +208,7 @@ export function fakeSpiel({ R, stand, sichern, fertig }) {
   }
   async function lauf() {
     return ablauf(R, stand, {
-      hero: { emoji: '📰', kicker: 'REAL TALK #07 · Stunde 3 · Woran merkst du, dass etwas nicht stimmt?', titel: 'Die Schlagzeile', text: 'Ein Bild im Klassenchat, alle lachen. Du prüfst drei Spuren, checkst zwölf Schlagzeilen mit Daumen und Fingern – und baust in der Fake-Fabrik selbst ein Fake.',
+      hero: { emoji: '📰', kicker: 'REAL TALK #07 · Stunde 3 · Woran merkst du, dass etwas nicht stimmt?', titel: 'Die Schlagzeile', text: 'Ein Bild im Klassenchat, alle lachen. Du prüfst drei Spuren, checkst acht Schlagzeilen mit Daumen und Fingern – und baust in der Fake-Fabrik selbst ein Fake.',
         unter: () => { const ab = abzeichen(); return ab.map((x) => (x.ja ? '' : '<span style="opacity:.45">') + x.t + (x.ja ? '' : '</span>')).join(' · ') + ' · ' + (ab.every((x) => x.ja) ? '🕶 Brille „Faktencheck“ verdient' : 'alle drei = Brille „Faktencheck“'); } },
       teile: [
         { id: 'bild', t: 'Das Bild im Klassenchat', sy: '📷', x: 'Drei Sekunden, drei Spuren, ein Urteil.', lauf: bild, marke: (e) => e.urteil },

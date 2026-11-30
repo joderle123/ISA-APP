@@ -205,7 +205,7 @@ export function futterSpiel({ R, stand, sichern, fertig }) {
     const t = (T().tank || {}).erg, tr = (T().treppe || {}).erg, r = (T().rucksack || {}).erg;
     const ab = abzeichen(), { liste } = felder();
     const lehrer = [
-      ['Yusufs Tank', t ? t.richtig + ' von 4 · Sportlehrerin hat recht? ' + (t.art === 'nicht' ? 'nicht ganz' : 'ja') : '–'],
+      ['Yusufs Tank', t ? t.richtig + ' von 4 · Sportlehrerin hat recht? ' + (t.art === 'nicht' ? 'nicht ganz' : 'Ja') : '–'],
       ['Treppen-Test', tr ? 'Akku ' + tr.vor + ' → ' + tr.nach + (tr.echt ? ' (echte Treppe)' : '') : '–'],
       ['Rucksack-Rennen', r ? 'Lauf 1 ' + r.lauf1 + ' s → Lauf 2 ' + r.lauf2 + ' s' : '–'],
       ['Lader gefunden', r ? r.raus + ' von 6 · ' + r.fehl + '× daneben' : '–'],

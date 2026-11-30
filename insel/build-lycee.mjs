@@ -27,7 +27,7 @@ const css = (readFileSync(join(root, 'src/lycee/stil.css'), 'utf8') + kursCss).r
 const cssSprache = SPRACHE === 'de' ? css : uebersetzeCss(css, woerterbuch(SPRACHE));
 // shell.html: die drei Texte des Hinweises „Neue Version“
 const shell = SPRACHE === 'de' ? readFileSync(join(root, 'src/lycee/shell.html'), 'utf8') : ['Neue Version ist da. Dein Spielstand bleibt.', 'Neu starten', 'Später'].reduce((h, t) => h.split("'" + t + "'").join("'" + (woerterbuch(SPRACHE)[t] || t).replace(/'/g, '\\\'') + "'").split('>' + t + '<').join('>' + (woerterbuch(SPRACHE)[t] || t) + '<'), readFileSync(join(root, 'src/lycee/shell.html'), 'utf8'));
-const html = shell.replace('<html lang="de">', '<html lang="' + SPRACHE + '">').replace('/*__STYLE__*/', () => cssSprache).replace('/*__SCRIPT__*/', () => js);
+const html = shell.replace('<html lang="de">', '<html lang="' + SPRACHE + '">').replace("l.href = 'lycee.webmanifest'", "l.href = '" + (SPRACHE === 'de' ? 'lycee' : 'lycee-' + SPRACHE) + ".webmanifest'").replace('/*__STYLE__*/', () => cssSprache).replace('/*__SCRIPT__*/', () => js);
 mkdirSync(join(root, 'dist'), { recursive: true });
 const out = process.env.LYCEE_OUT || join(root, SPRACHE === 'de' ? 'dist/lycee.html' : 'dist/lycee-' + SPRACHE + '.html');
 writeFileSync(out, html);
@@ -37,8 +37,9 @@ const ziel = dirname(out), pwa = join(root, 'src/lycee/pwa');
 mkdirSync(join(ziel, 'lycee-pwa'), { recursive: true });
 for (const n of [180, 192, 512]) copyFileSync(join(pwa, `icon-${n}.png`), join(ziel, `lycee-pwa/icon-${n}.png`));
 copyFileSync(join(pwa, 'sw.js'), join(ziel, 'lycee-sw.js'));
-writeFileSync(join(ziel, 'lycee.webmanifest'), JSON.stringify({
-  name: 'Annexe Junglinster', short_name: 'Annexe', lang: 'de', start_url: 'lycee.html', scope: './', display: 'standalone',
+// je Sprache ein Manifest (Start auf der richtigen Datei); die Sprach-Fassungen nutzen denselben Service Worker
+for (const [sp, datei, name] of [['de', 'lycee', 'Annexe Junglinster'], ['fr', 'lycee-fr', 'Annexe Junglinster'], ['en', 'lycee-en', 'Annexe Junglinster']]) writeFileSync(join(ziel, datei + '.webmanifest'), JSON.stringify({
+  name, short_name: 'Annexe', lang: sp, start_url: datei + '.html', scope: './', display: 'standalone',
   orientation: 'landscape', background_color: '#1b1830', theme_color: '#2d3d5c',
   icons: [{ src: 'lycee-pwa/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'lycee-pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
     { src: 'lycee-pwa/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],

@@ -597,7 +597,7 @@ export const tunN3 = (c) => ({
     const m = c.S.merke, st = m.k3Stand || '', id = m.k3Letzter, wer = id && F[id] ? F[id].name : '';
     const z = m.k3Gewonnen
       ? [['erzaehler', 'Abpfiff. ' + st + '. Ihr gewinnt!' + (wer ? ' Einmal ging der Ball verloren: bei ' + wer + '.' : '')], ['jo', 'FINALE! Um zehn nach drei!'], ['yusuf', '(schaut zur Uhr. Dann ist er draußen.)']]
-      : [['erzaehler', 'Abpfiff. ' + st + '. Verloren.' + (wer ? ' Den letzten Ball hat ' + wer + ' verloren.' : '')], ['sommer', 'Für euch ist Schluss. Siegerehrung um halb vier. Bis dahin bleiben alle hier.'], ['yusuf', '(tritt gegen die Bank. Dann ist er draußen.)']];
+      : [['erzaehler', 'Abpfiff. ' + st + '. Verloren.' + (wer ? ' Den letzten Ball hat {w} verloren.'.replace('{w}', wer) : '')], ['sommer', 'Für euch ist Schluss. Siegerehrung um halb vier. Bis dahin bleiben alle hier.'], ['yusuf', '(tritt gegen die Bank. Dann ist er draußen.)']];
     if (m.k3UebrigHin && m.k3Getauscht && F[m.k3UebrigId]) z.splice(1, 0, [m.k3UebrigId, m.k3UebrigId === 'manon' ? '(außer Atem, zu dir) Première mi-temps. Merci.' : '(außer Atem, zu dir) Ich war drin. Danke.']);
     return z;
   },

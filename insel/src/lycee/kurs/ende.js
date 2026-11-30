@@ -21,7 +21,10 @@ export const TUER = [
 ];
 // „hört zu“ → „Du hörst zu“: aus der Er-Form die Du-Form machen.
 const DU = { ist: 'bist', hat: 'hast', kann: 'kannst', hilft: 'hilfst', gibt: 'gibst', hält: 'hältst', weiß: 'weißt' };
+// Feste Du-Formen der Stärken (so lassen sie sich auch übersetzen); sonst wird die Form gebildet.
+const DU_FORM = { 'hört zu': 'hörst zu', 'ist ehrlich': 'bist ehrlich', 'bringt andere zum Lachen': 'bringst andere zum Lachen', 'gibt nicht auf': 'gibst nicht auf', 'ist mutig': 'bist mutig', 'hilft': 'hilfst', 'bleibt ruhig': 'bleibst ruhig', 'hat gute Ideen': 'hast gute Ideen', 'ist fair': 'bist fair', 'traut sich was': 'traust dich was', 'kann sich entschuldigen': 'kannst dich entschuldigen', 'ist da, wenn es brennt': 'bist da, wenn es brennt', 'sagt, was los ist': 'sagst, was los ist', 'macht mit': 'machst mit', 'ist geduldig': 'bist geduldig' };
 export function duForm(s) {
+  if (Object.prototype.hasOwnProperty.call(DU_FORM, s)) return DU_FORM[s];
   const m = String(s).match(/^(\S+?)(,?)(\s.*)?$/); if (!m) return s;
   const v = m[1], v2 = DU[v] || (/t$/.test(v) ? v.replace(/t$/, 'st') : v);
   return v2 + m[2] + (m[3] || '').replace(/(^|\s)sich(?=\s|$)/g, '$1dich');
@@ -110,7 +113,7 @@ export function endeSpiel({ R, stand, sichern, fertig, andere }) {
     if ((T().tuer || {}).erg && T().tuer.erg.geholt) meine.unshift(['Chloé', 'ist da, wenn es brennt', 'heute: du hast für Chloé Hilfe geholt']);
     if (meine.length < 4) [['Lea', 'macht mit', 'zum Ausprobieren'], ['Ben', 'gibt nicht auf', 'zum Ausprobieren'], ['Tom', 'hilft', 'zum Ausprobieren'], ['Malik', 'ist geduldig', 'zum Ausprobieren']].forEach((x) => { if (meine.length < 4 && !meine.some((m) => m[1] === x[1])) meine.push(x); });
     const el2 = R.seite('<span class="kr-kicker">Teil 2 · Dein Blatt</span><p class="kr-lead">Die Musik ist aus. Du gehst zu deinem Stuhl. Auf deinem Blatt steht:</p><div class="en-meins">' + meine.slice(0, 5).map(([n, s, q], i) => '<div class="en-zettel" style="--i:' + i + '"><small>' + esc(n) + '</small>„Du ' + esc(duForm(s)) + '.“' + (q ? '<small class="en-quelle">' + esc(q) + '</small>' : '') + '</div>').join('') + '</div>' +
-      '<p class="kr-leise">' + (zahl ? 'Diese Stärken hast du in ' + zahl + ' Mission' + (zahl > 1 ? 'en' : '') + ' geübt. Ob sie zu dir passen? Das entscheidest du.' : 'Du hast noch keine anderen Missionen gespielt. Diese Stärken sind zum Ausprobieren.') + '</p>' +
+      '<p class="kr-leise">' + (zahl ? (zahl > 1 ? 'Diese Stärken hast du in ' + zahl + ' Missionen geübt. Ob sie zu dir passen? Das entscheidest du.' : 'Diese Stärken hast du in einer Mission geübt. Ob sie zu dir passen? Das entscheidest du.') : 'Du hast noch keine anderen Missionen gespielt. Diese Stärken sind zum Ausprobieren.') + '</p>' +
       '<h3 class="kt-frage">Welche Stärke hat dich überrascht?</h3><div class="kr-chips en-ueber">' + meine.slice(0, 5).map(([, s]) => '<button type="button" class="kr-chip" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('') + '<button type="button" class="kr-chip" data-s="keine">keine</button></div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies dein Blatt. Tipp die Stärke, die dich überrascht hat.' });
     R.ton('melodie2');

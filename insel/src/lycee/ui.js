@@ -564,7 +564,7 @@ export function createUI({ root, input, speech }) {
 
   // Sprachwahl (Auftrag 30.11.2026): jede Sprache ist eine eigene Datei, der Spielstand ist derselbe (gleicher Speicher)
   const SPRACHE = typeof __LYCEE_SPRACHE__ === 'string' ? __LYCEE_SPRACHE__ : 'de';
-  const FERTIG = [];   // Sprachen, deren Datei schon online ist (sonst führt der Link ins Leere)
+  const FERTIG = ['fr'];   // Sprachen, deren Datei schon online ist (sonst führt der Link ins Leere)
   const SPRACHEN = [['de', /*!*/'Deutsch', 'lycee.html'], ['fr', /*!*/'Français', 'lycee-fr.html']].filter(([c]) => c === 'de' || c === SPRACHE || FERTIG.includes(c));
   const sprachWahl = () => SPRACHEN.length < 2 ? '' : '<p class="ly-t-sprache">🌐 ' + SPRACHEN.map(([c, n, f]) => (c === SPRACHE ? '<b>' + n + '</b>' : '<a href="' + f + '" lang="' + c + '">' + n + '</a>')).join(' · ') + '</p>';
   // Titelbild: Weiter / Neu, Figur und Name wählen

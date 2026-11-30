@@ -211,7 +211,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     const weiter = !Sx.weisseDrin && Sx.versenkt.some((k) => Sx.sorte[wer] && sorte(k.n) === Sx.sorte[wer]);
     const s = (w) => (Sx.sorte[w] === 'volle' ? 'Volle (1–7)' : Sx.sorte[w] === 'halbe' ? 'Halbe (9–15)' : 'noch offen');
     if (!weiter) Sx.dran = anderer;
-    const hinweis = Sx.weisseDrin ? 'Weiße in der Tasche. ' : weiter ? name + ' trifft – nochmal! ' : '';
+    const hinweis = Sx.weisseDrin ? 'Weiße in der Tasche. ' : weiter ? (wer === 'ich' ? 'Du triffst – nochmal! ' : name + ' trifft – nochmal! ') : '';
     if (!Sx.demo) ui.skate({ punkte: 15 - kugeln.filter((k) => !k.drin && k.n > 0).length, trick: hinweis + (Sx.dran === 'ich' ? 'Du bist dran' : Sx.gegner + ' ist dran') + ' · Du: ' + s('ich') + (Sx.sorte.ich && restEigen('ich') === 0 ? ' → jetzt die 8!' : '') });
     Sx.phase = 'zielen'; Sx.kiWarte = 1.4; Sx.kraft = 0;
     if (Sx.dran === 'ich') { const k = kugeln.find((q) => !q.drin && q !== weisse && (!Sx.sorte.ich || sorte(q.n) === Sx.sorte.ich)) || kugeln[8]; Sx.ri = Math.atan2(k.z - weisse.z, k.x - weisse.x); }

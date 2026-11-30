@@ -241,10 +241,10 @@ export function grenzeSpiel({ R, stand, sichern, fertig }) {
     const ch = (T().chloe || {}).erg, a = (T().abstand || {}).erg, s = (T().skala || {}).erg;
     const ab = abzeichen(), { liste } = felder();
     const lehrer = [
-      ['Chloé: darf es stören?', ch ? (ch.darf === 'ja' ? 'ja' : 'nein') + ' · ' + ch.zeichen + ' von 4 Zeichen' + (ch.zeichenFalsch ? ', ' + ch.zeichenFalsch + ' falsch' : '') : '–'],
+      ['Chloé: darf es stören?', ch ? (ch.darf === 'ja' ? 'Ja' : 'Nein') + ' · ' + ch.zeichen + ' von 4 Zeichen' + (ch.zeichenFalsch ? ', ' + ch.zeichenFalsch + ' falsch' : '') : '–'],
       ['Eigene Grenze merken', ch ? ch.selbst + ' von 3 Signale erkannt' : '–'],
       ['Abstand (F/K/B)', a ? a.cm.F + ' / ' + a.cm.K + ' / ' + a.cm.B + ' cm' : '–'],
-      ['Grenz-Skala', s ? s.versch + ' von 8 Karten „verschieden“ · „wer hat recht?“ ' + ({ beide: 'beide', chloe: 'Chloé', junge: 'der Junge' })[s.recht] : '–'],
+      ['Grenz-Skala', s ? s.versch + ' von 8 Karten „verschieden“ · „wer hat recht?“ ' + ({ beide: 'Beide', chloe: 'Chloé', junge: 'der Junge' })[s.recht] : '–'],
       ['Satz-Karten', s ? s.okay + '× „Ist das okay?“' + (s.machen ? ' · ' + s.machen + '× „einfach machen“' : '') : '–'],
       ['Mein Satz', ((liste.find((x) => x.id === 'frage') || {}).zeigen && liste.find((x) => x.id === 'frage').wert) || 'nicht geteilt'],
     ];

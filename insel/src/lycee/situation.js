@@ -1038,7 +1038,7 @@ export function situationen(ui, { name = () => 'Du', ersetze = (t) => t, speech 
         TEILE.forEach(([id]) => { offen[id] = true; }); zeig();
         const lupe = passt && auf <= 1; if (lupe) lupen++;
         pop(k, lupe ? '🔍' : passt ? '✅' : '🤔');
-        bühne.innerHTML = '<div class="sz-sys">' + (passt ? (lupe ? '🔍 Mit ' + auf + ' Hinweis' + (auf === 1 ? '' : 'en') + '! ' : '✓ ') : 'Du: ' + GEF[g][2] + ' ' + GEF[g][0] + ' · ') + esc(ersetze(p.aufloesung || '')) + '</div>';
+        bühne.innerHTML = '<div class="sz-sys">' + (passt ? (lupe ? (auf === 1 ? '🔍 Mit einem Hinweis! ' : '🔍 Mit ' + auf + ' Hinweisen! ') : '✓ ') : 'Du: ' + GEF[g][2] + ' ' + GEF[g][0] + ' · ') + esc(ersetze(p.aufloesung || '')) + '</div>';
         await warte(lesezeit(p.aufloesung || 'x x x x'));
       }
       weiterKnopf(karten, { richtig, falsch, lupen }, ok, '<div class="sz-sys">' + richtig.length + ' von ' + def.leute.length + ' gelesen' + (lupen ? ' · ' + lupen + '× 🔍' : '') + '.</div>');

@@ -5,7 +5,7 @@ const m = (S) => S.merke || {};
 export const AUFGABEN = [
   { id: 'lernen', sy: '📚', t: (n) => n + '× lernen (Arbeitsblatt oder Lektion)', zahl: (S) => m(S).lernen || 0, n: [1, 2], immer: true },
   { id: 'sticker', sy: '⭐', t: (n) => n + ' Sticker im Dorf finden', zahl: (S) => (m(S).sticker || []).length, n: [2, 3] },
-  { id: 'boten', sy: '📌', t: (n) => n + ' Botengang' + (n > 1 ? 'e' : '') + ' erledigen', zahl: (S) => (m(S).boten && m(S).boten.n) || 0, n: [1, 2] },
+  { id: 'boten', sy: '📌', t: (n) => n + (n > 1 ? ' Botengänge erledigen' : ' Botengang erledigen'), zahl: (S) => (m(S).boten && m(S).boten.n) || 0, n: [1, 2] },
   { id: 'kicker', sy: '⚽', t: (n) => n + '× Tischkicker spielen', zahl: (S) => m(S).kicker || 0, n: [1, 2] },
   { id: 'billard', sy: '🎱', t: (n) => n + '× Billard spielen', zahl: (S) => m(S).billard || 0, n: [1] },
   { id: 'tanz', sy: '💃', t: (n) => n + '× auf der Tanzfläche tanzen', zahl: (S) => m(S).tanz || 0, n: [1, 2] },

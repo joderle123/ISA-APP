@@ -87,4 +87,11 @@ Every German text of the source code has been extracted. You translate one part.
 | tippen (auf dem Bildschirm) | toucher |
 | Mme / Herr X / Frau X | Mme / M. X / Mme X |
 
+## Problems you cannot solve in the text
+
+Some fragments cannot work in French (German word order, German plural endings glued on by the code such as
+`'Spur' + (n > 1 ? 'en' : '')`, a fragment whose partner piece is not in your file). Translate as well as you can,
+and write each such case as one line into `/home/user/isa-app/tmp/i18n/hinweise-NN.txt`:
+`i | file:line | what goes wrong | what the code should do`. Do not change any code yourself.
+
 When you are done, reply with one line: how many entries, and that `pruefe.mjs` reports 0 errors.

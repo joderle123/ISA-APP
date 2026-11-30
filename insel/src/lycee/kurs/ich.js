@@ -9,9 +9,13 @@
 //         Gottman 1994 – Beschwerde (Sache) und Kritik (Person) sind nicht dasselbe.
 import { esc, NEIN, beantwortet, blattZeigen, schriftBereit, blattNeu, schrift, rund, umbruch, kopfband, fuss, BLATT_B, BLATT_H } from './rahmen.js';
 import { ablauf, fragenSeite } from './bausteine.js';
+import { ICH_SPRACHEN } from './ich-sprachen.js';
 
 const CODE = 'ICH-2';
-const GIFT = ['immer', 'nie', 'typisch', 'schon wieder', 'du bist …', 'wegen dir'];
+const SPRACHE = typeof __LYCEE_SPRACHE__ === 'string' ? __LYCEE_SPRACHE__ : 'de';
+const ANDERS = ICH_SPRACHEN[SPRACHE] || null;   // andere Sprache: eigene Wortlisten (Satzbau)
+const GIFT = ANDERS ? ANDERS.gift : ['immer', 'nie', 'typisch', 'schon wieder', 'du bist …', 'wegen dir'];
+const NIE_WORT = ANDERS ? ANDERS.nie : 'NIE';
 // Streifen: Wörter mit Art g = Gift, k = Sache (muss bleiben), f = Füllwort (egal). rest = so klingt der saubere Satz.
 export const STREIFEN = [
   { w: [['Du', 'k'], ['kommst', 'k'], ['IMMER', 'g'], ['zu', 'k'], ['spät,', 'k'], ['typisch', 'g'], ['du!', 'g']], rest: 'Du kommst zu spät.',
@@ -28,7 +32,8 @@ export const FALLE = [
   { t: 'Ich sag ja nur: Du bist peinlich.', gift: true, x: '„Du bist peinlich“ trifft die Person. „Ich sag ja nur“ ist eine Verpackung.' },
 ];
 const TREFFER = [{ t: 'Du nimmst IMMER mein Ladekabel. Typisch du.', npc: [4, 5, 3, 4] }, { t: 'Mein Ladekabel ist weg. Frag vorher.', npc: [1, 0, 2, 1] }];
-const KREIS = [['IMMER', true], ['Ladekabel', false], ['Typisch du', true], ['nimmst', false]];
+const KREIS = ANDERS ? ANDERS.kreis : [['IMMER', true], ['Ladekabel', false], ['Typisch du', true], ['nimmst', false]];
+if (ANDERS) STREIFEN.forEach((s, i) => { s.w = ANDERS.streifen[i]; });
 export const BAUSTEINE = [['bus', 'Der Bus ist ausgefallen.'], ['sorry', 'Sorry.'], ['mit', 'Kann ich trotzdem mitmachen?'], ['nachher', 'Können wir das nachher klären?'], ['allen', 'Nicht vor allen.'], ['nichts', 'Ich kann nichts dafür!']];
 const LEHRER_NEU = [['r', 'Du bist zu spät. Was ist los?'], ['g', 'Typisch. Jede Woche dasselbe.'], ['a', 'Du bist zu spät.']];
 const FRAGEN_GRUPPE = ['Welches Giftwort rutscht euch selbst am schnellsten raus?', 'Darf ein Satz ohne Gift trotzdem hart sein?', 'Was hätte der Sportlehrer anders sagen können?'];
@@ -97,7 +102,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
         '<p class="kr-leise ich-merk">Giftwörter: ' + GIFT.map((g) => '<s>' + esc(g) + '</s>').join(' · ') + '</p>' +
         '<div class="ich-rest"><small>Was übrig bleibt</small><p></p></div>' +
         '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="check">Schnitt prüfen ✂️</button></div>', { schmal: true, aufgabe: 'Tipp jedes Giftwort an. Die Sache bleibt stehen. Dann tipp „Schnitt prüfen“.' });
-      const restZeigen = () => { el.querySelector('.ich-rest p').textContent = st.w.map(([t], i) => (weg.has(i) ? (st.nie && t === 'NIE' ? 'gerade nicht' : '') : t)).filter(Boolean).join(' ') || '(nichts mehr übrig)'; };   // NIE raus → „gerade nicht“ rein, sonst kippt der Sinn
+      const restZeigen = () => { el.querySelector('.ich-rest p').textContent = st.w.map(([t], i) => (weg.has(i) ? (st.nie && t === NIE_WORT ? 'gerade nicht' : '') : t)).filter(Boolean).join(' ') || '(nichts mehr übrig)'; };   // NIE raus → „gerade nicht“ rein, sonst kippt der Sinn
       restZeigen();
       el.querySelector('.ich-streifen').addEventListener('click', (e) => { const b = e.target.closest('.ich-w'); if (!b || b.disabled) return; const i = +b.dataset.i; if (weg.has(i)) { weg.delete(i); b.classList.remove('weg'); R.ton('klick'); } else { weg.add(i); b.classList.add('weg'); R.ton('klack'); R.vib(15); } restZeigen(); });
       let versuch = 0, ersterOk = false, okJetzt = false;
@@ -152,7 +157,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
     R.ton(erst === 'lehrer' ? 'pling' : 'klack');
     await weiter(el, 'Yusufs Satz in die Schere ✂️');
     // Yusufs Satz in der Schere: nichts bleibt
-    const WORTE = ['Sie', 'haben', 'doch', 'eh', 'was', 'gegen', 'mich!'];
+    const WORTE = ANDERS ? ANDERS.yusuf : ['Sie', 'haben', 'doch', 'eh', 'was', 'gegen', 'mich!'];
     const el2 = R.seite('<span class="kr-kicker">Teil 3 · Yusufs Satz in der Schere</span><div class="ich-streifen ganz">' + WORTE.map((t, i) => '<span class="ich-w" data-i="' + i + '">' + esc(t) + '</span>').join('') + '</div>' +
       '<div class="ich-rest"><small>Was übrig bleibt</small><p>…</p></div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Schau zu: Was bleibt von Yusufs Satz übrig?' });
     for (const s of el2.querySelectorAll('.ich-w')) { await R.pause(260); s.classList.add('weg'); R.ton('klack'); }
@@ -206,7 +211,7 @@ export function ichSpiel({ R, stand, sichern, fertig }) {
     return [
       { t: '✂️ Gift raus', ja: !!s && s.sauber >= STREIFEN.length - 1 && !s.gift, x: s ? s.sauber + ' von ' + STREIFEN.length + ' sauber geschnitten' : '' },
       { t: '🪤 Falle erkannt', ja: !!s && s.falle >= 3 && !!t && t.kreis >= 3, x: s ? s.falle + ' von 4 Ich-Sätzen' : '' },
-      { t: '🗣 Yusufs Satz', ja: !!y && y.hoert && y.lehrer !== 'g', x: y ? (y.hoert ? 'Lehrer hört zu' : 'Lehrer hört nicht zu') + ' · ' + y.versuche + ' Versuch' + (y.versuche > 1 ? 'e' : '') : '' },
+      { t: '🗣 Yusufs Satz', ja: !!y && y.hoert && y.lehrer !== 'g', x: y ? (y.hoert ? 'Lehrer hört zu' : 'Lehrer hört nicht zu') + ' · ' + y.versuche + (y.versuche > 1 ? ' Versuche' : ' Versuch') : '' },
     ];
   }
   async function abschluss() {

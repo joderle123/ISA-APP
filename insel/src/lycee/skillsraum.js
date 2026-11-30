@@ -280,7 +280,7 @@ export function installSkillsRaum(ui, { vorlesen = () => {}, ton = () => {} } = 
         await knopf('So stark', 'ly-primaer', Math.min(2500, minLesen(f.text)));
         const zone = (v) => (v < 30 ? 'gruen' : v < 70 ? 'gelb' : 'rot'), passt = zone(wert) === zone(f.wert) || Math.abs(wert - f.wert) <= 15;
         erg.gesamt++; if (passt) erg.richtig++;
-        const t1 = (passt ? 'Passt gut. ' : 'Viele würden eher etwa ' + f.wert + ' sagen. ') + f.warum;
+        const t1 = (passt ? 'Passt gut. ' : 'Viele würden eher etwa {x} sagen. '.replace('{x}', f.wert)) + f.warum;
         buehne.insertAdjacentHTML('beforeend', '<div class="sr-rueck ' + (passt ? 'gut' : 'eher') + '">' + lehrer(esc(t1)) + '</div>'); vor(t1);
         const skills = misch(f.skills);
         const i = await wahl('<div class="sr-optionen">' + skills.map((s, j) => '<button type="button" class="ly-btn" data-i="' + j + '"><kbd>' + (j + 1) + '</kbd> ' + esc(s.t) + '</button>').join('') + '</div>', skills.length, null, { text: skills.map((x) => x.t).join(' '), lesen: sperreMs(t1) });

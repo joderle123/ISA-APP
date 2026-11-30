@@ -228,7 +228,7 @@ export function lotseSpiel({ R, stand, sichern, fertig }) {
     return [
       { t: '🧭 Sicher gelotst', ja: !!l && l.geschafft && !l.streich && l.stoesse <= 1, x: l ? (l.streich ? 'Den Lacher genommen.' : l.geschafft ? 'Jana am Ball, ' + l.stoesse + ' Zusammenstöße' : 'Noch nicht am Ball.') : '' },
       { t: '✋ Stopp gesagt', ja: !!a && a.gestoppt === a.unsicher, x: a ? a.gestoppt + ' von ' + a.unsicher + ' rechtzeitig' : '' },
-      { t: '🔢 Bis 20', ja: !!z && z.geschafft, x: z ? (z.geschafft ? 'geschafft im ' + z.versuche + '. Versuch' : 'bis ' + z.bestes) : '' },
+      { t: '🔢 Bis 20', ja: !!z && z.geschafft, x: z ? (z.geschafft ? (z.versuche === 1 ? 'geschafft im ersten Versuch' : 'geschafft im ' + z.versuche + '. Versuch') : 'bis ' + z.bestes) : '' },
     ];
   }
   async function abschluss() {
@@ -312,7 +312,7 @@ export function lotseSpiel({ R, stand, sichern, fertig }) {
     const lehrer = [
       ['Blind-Lotse', l ? (l.streich ? 'den Lacher an der Bank genommen' : l.geschafft ? 'Jana sicher am Ball · ' + l.ansagen + ' Ansagen, ' + l.stoesse + ' Zusammenstöße' + (l.vage ? ', ' + l.vage + '× „Geh einfach weiter“' : '') : 'nicht geschafft') : '–'],
       ['Augen zu', a ? a.gestoppt + ' von ' + a.unsicher + ' unsicheren Ansagen gestoppt' + (a.stoppZuViel ? ', ' + a.stoppZuViel + '× vorsichtshalber gestoppt' : '') : '–'],
-      ['Bis 20', z ? (z.geschafft ? 'geschafft (' + z.versuche + '. Versuch)' : 'bis ' + z.bestes) : '–'],
+      ['Bis 20', z ? (z.geschafft ? (z.versuche === 1 ? 'geschafft (erster Versuch)' : 'geschafft (' + z.versuche + '. Versuch)') : 'bis ' + z.bestes) : '–'],
       ['Team-Check', tc.filter((x) => x.ok).length + ' von ' + tc.length + ' richtig'],
       ['Team-Ausweis', (() => { const t = (stand.check || {}).team || {}, r = liste.find((f) => f.id === 'rolle'), sg = liste.find((f) => f.id === 'stoppsatz'); return ((t.logo || '') + ' ' + (t.name || 'ohne Namen')).trim() + (r && r.zeigen ? ' · Rolle: ' + r.wert : '') + (sg && sg.zeigen ? ' · Stopp-Signal: ' + sg.wert : ''); })()],
     ];

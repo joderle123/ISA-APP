@@ -1935,7 +1935,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     stufeVorschlag: () => {
       const l = S.leiter || [], b = l.indexOf('baecker'), k = l.indexOf('kantine');
       const leichter = b >= 0 && k >= 0 ? (b < k ? 'der Bäcker' : 'die Kantine') : 'der Bäcker';
-      return [['kaya', 'Auf deiner Liste ist ' + leichter + ' leichter.'], ['kaya', 'Du entscheidest.']];
+      return [['kaya', 'Auf deiner Liste ist {x} leichter.'.replace('{x}', leichter)], ['kaya', 'Du entscheidest.']];
     },
     probeBaecker: async () => {
       const vorher = await ui.skala({ frage: 'Wie stark ist die Anspannung jetzt?' });
@@ -2381,7 +2381,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       : typeof def.auf === 'string' && leute[def.auf] ? leute[def.auf].f.group.position.clone().add(new THREE.Vector3(0, 1.3, 0))
       : new THREE.Vector3(kopf.x + (def.auf || [0, 0, 3])[0], (def.auf || [0, 1.4])[1], kopf.z + (def.auf || [0, 0, 3])[2]);
     const sichtbar = p.f.group.visible; p.f.group.visible = false;   // die eigene Figur nicht im Bild
-    const el = document.createElement('div'); el.className = 'ly-sicht'; el.innerHTML = '<div class="ly-sicht-name">👁 ' + esc((def.name || p.def.name) + 's Sicht') + '</div><div class="ly-sicht-text"></div>';
+    const el = document.createElement('div'); el.className = 'ly-sicht'; el.innerHTML = '<div class="ly-sicht-name">👁 ' + esc('{n}s Sicht'.replace('{n}', def.name || p.def.name)) + '</div><div class="ly-sicht-text"></div>';
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('an'));
     const schwenk = ((def.schwenk || 14) * Math.PI) / 180, t0 = performance.now(), basis = Math.atan2(zielP.x - kopf.x, zielP.z - kopf.z);
     const dist = Math.hypot(zielP.x - kopf.x, zielP.z - kopf.z);
@@ -2848,7 +2848,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   function logMut(id, titel, vorher, nachher, r, notiz) {
     S.mutLog = (S.mutLog || []).filter((x) => !(x.id === id && x.kap === 6));
-    S.mutLog.push({ id, kap: 6, titel, vorher, nachher, geblieben: !!r.geblieben, notiz: notiz || (r.geblieben ? 'geblieben' : 'nach ' + r.sek + ' s gegangen – zählt trotzdem') });
+    S.mutLog.push({ id, kap: 6, titel, vorher, nachher, geblieben: !!r.geblieben, notiz: notiz || (r.geblieben ? 'geblieben' : 'nach {s} s gegangen – zählt trotzdem'.replace('{s}', r.sek)) });
     if (LEITER.some((l) => l.id === id)) logLeiter(id, r.geblieben ? 'ok' : 'halb');
     sichern();
   }
@@ -3219,7 +3219,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       hs.start(spieler, x);
       let folge = st.eigen || H.folge;
       const ueben = async (titel, opt) => { const l = hs.leiste({ titel, laenge: folge.length }); const ok = await hs.mitmachen(folge, l, opt); await new Promise((r) => setTimeout(r, 350)); l.zu(); return ok; };
-      const vormachen = async () => { const l = hs.leiste({ titel: 'Schau genau hin: ' + name + 's Handschlag', laenge: folge.length, modus: 'zeigen' }); await hs.zeigen(folge, l); l.zu(); };
+      const vormachen = async () => { const l = hs.leiste({ titel: 'Schau genau hin: {n}s Handschlag'.replace('{n}', name), laenge: folge.length, modus: 'zeigen' }); await hs.zeigen(folge, l); l.zu(); };
       if (!st.gelernt) {
         await sag(id, H.intro); ui.dialogZu();
         await vormachen();
@@ -3714,7 +3714,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       kapitel, laeuft: S.fertig ? 0 : kapJetzt(), fertig: !!S.fertig, zuZweit: S.partner && S.partner.a ? S.partner.a + ' und ' + S.partner.b : '',
       freunde: besteFreunde().slice(0, 3).map((id) => LEUTE[id].name),
       staerken: Object.entries(S.staerken || {}).filter(([k]) => STAERKEN[k]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => STAERKEN[k].name + ' (' + n + '×)'),
-      ende: em && LEUTE[em] ? LEUTE[em].name + '-Ende' + (S.merke.endeLina ? ' und Lina-Ende' : '') : '',
+      ende: em && LEUTE[em] ? '{n}-Ende'.replace('{n}', LEUTE[em].name) + (S.merke.endeLina ? ' und Lina-Ende' : '') : '',
       neben: gespielt.map((x) => x.wer + ' „' + x.titel + '“'), nebenVon: ng.length,
     };
   };

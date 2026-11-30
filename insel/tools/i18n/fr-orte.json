@@ -1,0 +1,18 @@
+{
+ "kurs/regel.js": {
+  "einmal": "une fois",
+  "-mal": " fois"
+ },
+ "kurs/futter.js": {
+  "HUNGER": "FAIM",
+  "TRINKEN": "BOIRE"
+ },
+ "kurs/ende.js": {
+  "hilft": "aide les autres",
+  "hilfst": "aides les autres"
+ },
+ "story/kapitel6.js": {
+  "zehn": "dix",
+  "vierzig": "quarante"
+ }
+}

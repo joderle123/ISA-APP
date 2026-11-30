@@ -330,7 +330,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
     let st;
     if (id === 'di') st = [
       { t: 'Kein Ausraster', ja: !L.ausraster.length, x: L.ausraster.length ? 'Laut geworden bei: ' + L.ausraster.map((a) => tankName(a.tank)).join(', ') : 'Den ganzen Tag ruhig.' },
-      { t: 'Höchstens eine Fake-Karte', ja: L.fakes.length <= 1, x: L.fakes.length + ' Fake-Karte' + (L.fakes.length === 1 ? '' : 'n') + ', ' + L.bezahlt.length + ' Rechnung' + (L.bezahlt.length === 1 ? '' : 'en') + ' bezahlt.' },
+      { t: 'Höchstens eine Fake-Karte', ja: L.fakes.length <= 1, x: L.fakes.length + (L.fakes.length === 1 ? ' Fake-Karte, ' : ' Fake-Karten, ') + L.bezahlt.length + (L.bezahlt.length === 1 ? ' Rechnung bezahlt.' : ' Rechnungen bezahlt.') },
       { t: 'Abends echt getankt', ja: L.log.some((x) => x.id === 'raus'), x: L.log.some((x) => x.id === 'raus') ? 'Handy raus. Mittwoch startet voller.' : 'Der Abend kostet dich den Mittwoch.' },
     ];
     else st = [
