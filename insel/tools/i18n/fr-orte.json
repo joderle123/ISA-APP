@@ -14,5 +14,8 @@
  "story/kapitel6.js": {
   "zehn": "dix",
   "vierzig": "quarante"
+ },
+ "kursmission.js": {
+  "niemandem": "personne"
  }
 }

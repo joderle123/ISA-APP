@@ -1,7 +1,27 @@
 {
- "kurs/regel.js": { "einmal": "once", "-mal": " times" },
- "kurs/futter.js": { "HUNGER": "HUNGER", "TRINKEN": "DRINKING" },
- "kurs/ende.js": { "hilft": "helps others", "hilfst": "help others" },
- "kurs/ich.js": { "gerade nicht": "don’t" },
- "story/kapitel6.js": { "zehn": "ten", "vierzig": "forty" }
+ "kurs/regel.js": {
+  "einmal": "once",
+  "-mal": " times"
+ },
+ "kurs/futter.js": {
+  "HUNGER": "HUNGER",
+  "TRINKEN": "DRINKING"
+ },
+ "kurs/ende.js": {
+  "hilft": "helps others",
+  "hilfst": "help others"
+ },
+ "kurs/ich.js": {
+  "gerade nicht": "don’t"
+ },
+ "story/kapitel6.js": {
+  "zehn": "ten",
+  "vierzig": "forty"
+ },
+ "kurs/nacht.js": {
+  " Uhr": ""
+ },
+ "kursmission.js": {
+  "niemandem": "nobody"
+ }
 }

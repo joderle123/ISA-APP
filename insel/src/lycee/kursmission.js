@@ -142,7 +142,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
       if (z.plus) { plus(z.plus); continue; }
       if (z.thermo) { if (typeof lauf.thermo === 'number') lauf.thermo = { name: 'Druck', wert: lauf.thermo };
         const v = Math.max(0, Math.min(100, F()[z.thermo] || 0)), hoch = z.voll ? 'Grün' : 'Rot', tief = z.voll ? 'Rot' : 'Grün';
-        const zone = v >= 70 ? hoch : v >= 30 ? 'Gelb' : tief, name = (z.text || 'Dein Druck').replace(/^Deine?\s+/, '').replace(/\s+jetzt$/, '');
+        const zone = v >= 70 ? hoch : v >= 30 ? 'Gelb' : tief, name = (z.text || 'Dein Druck').replace(/^(Deine?|Ton|Ta|Tes|Your)\s+/, '').replace(/\s+jetzt$/, '');
         await api.sag('e', (z.voll ? '🔋 ' : '🌡️ ') + (z.text || 'Dein Druck') + ': ' + v + ' von 100 – ' + zone + '.');
         if (z.voll) lauf.thermo = { name, wert: lauf.thermo && lauf.thermo.voll ? Math.min(lauf.thermo.wert, v) : v, voll: true };
         else lauf.thermo = { name, wert: Math.max(lauf.thermo ? lauf.thermo.wert : 0, v) };

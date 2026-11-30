@@ -23,12 +23,15 @@ export function guillemets(s, nurZeichen = false) {
   else x = x.replace(/(^|[\s(>\[\/–—-])“(?=[\wÀ-ÿ<¿¡$…]|$)/g, '$1«').replace(/[“”]/g, '»');
   return x.replace(/«[ \u00a0\u202f]*/g, '«' + NB).replace(/[ \u00a0\u202f]*»/g, NB + '»');
 }
+// Englische Anführungszeichen: deutsches „ → “; ein “ direkt hinter einem Wort (schließend) → ”.
+export const englisch = (s) => s.replace(/„/g, '“').replace(/^“(?=[\s.,!?;:)<…–-])/, '”').replace(/([^\s(\[>„“])“(?=[\s.,!?;:)<…–-]|$)/g, '$1”');
 const nurZeichen = (s) => /[„“]/.test(s) && !/[A-Za-zÄÖÜäöüßÀ-ÿ]{2}/.test(s);
 
 export function woerterbuch(sprache) {
   const w = {};
   for (const n of [sprache + '.json', sprache + '-extra.json']) { const p = join(HIER, n); if (existsSync(p)) Object.assign(w, JSON.parse(readFileSync(p, 'utf8'))); }
   if (sprache === 'fr') for (const k of Object.keys(w)) w[k] = guillemets(w[k]);
+  if (sprache === 'en') for (const k of Object.keys(w)) w[k] = englisch(w[k]);
   Object.assign(w, CODES[sprache] || {});
   return w;
 }

@@ -18,5 +18,15 @@
 "Opa Nik": "Papi Nik",
 "Ein Brot für Opa Nik. Krümel für Gerd inklusive.": "Un pain pour Papi Nik. Miettes pour Gerd incluses.",
 "Hier wartet Opa Nik jeden Morgen auf den Bus.": "Ici, Papi Nik attend le bus tous les matins.",
-"Frei": "Libre"
+"Frei": "Libre",
+"hörst zu": "écoutes les autres",
+"bist da, wenn es brennt": "es là quand ça chauffe",
+"bist fair": "es juste",
+"sagst, was los ist": "dis ce qui ne va pas",
+"traust dich was": "oses te lancer",
+"kannst dich entschuldigen": "sais t’excuser",
+"✗ <b>Eher Lautsprecher.</b> ": "✗ <b>Plutôt le haut-parleur.</b> ",
+"✗ <b>Eher links.</b> ": "✗ <b>Plutôt à gauche.</b> ",
+"✗ <b>Eher rechts.</b> ": "✗ <b>Plutôt à droite.</b> ",
+"🔒 Zu unsicher dafür. Erst {t} tanken.": "🔒 Trop incertain pour ça. Fais d’abord le plein : {t}."
 }

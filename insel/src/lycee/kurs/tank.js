@@ -118,7 +118,7 @@ export function tankSpiel({ R, stand, look, sichern, fertig }) {
       const cls = ['kr-wahl', gewaehlt.has(i) ? 'gewaehlt' : '', braucht ? 'zu' : ''].join(' ');
       const ziel = zeigeZiel ? Object.keys(k.wirkt).map((x) => T[x].sy).join(' ') : '';
       return '<button type="button" class="' + cls + '" data-w="' + i + '" data-id="' + k.id + '"' + (zuWenig || (gewaehlt.has(i)) ? ' disabled' : '') +
-        (braucht ? ' data-zu-text="' + esc('🔒 Zu unsicher dafür. Erst ' + tankName(k.braucht.tank) + ' tanken.') + '"' : '') + '>' +
+        (braucht ? ' data-zu-text="' + esc('🔒 Zu unsicher dafür. Erst {t} tanken.'.replace('{t}', tankName(k.braucht.tank))) + '"' : '') + '>' +
         (a.zeit != null ? '<span class="preis">⏱ ' + k.min + ' Min</span>' : '') + '<span class="sy">' + k.sy + '</span><b>' + esc(k.t) + '</b>' +
         (ziel ? '<small>füllt ' + ziel + '</small>' : '') + (braucht ? '<small>🔒 braucht ' + esc(tankName(k.braucht.tank)) + '</small>' : '') + '</button>';
     };

@@ -77,7 +77,7 @@ export function beweisSpiel({ R, stand, sichern, fertig }) {
       const ok = true;
       if (soll === 'stimmt') l++; else if (soll === 'nicht') r++; else laut++;
       el.querySelector('.be-buehne').innerHTML = wippeSvg(l, r, laut);
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : '✗ <b>Eher ' + (soll === 'laut' ? 'Lautsprecher' : soll === 'stimmt' ? 'links' : 'rechts') + '.</b> ') + erkl + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '">' + (ok ? '✓ ' : (soll === 'laut' ? '✗ <b>Eher Lautsprecher.</b> ' : soll === 'stimmt' ? '✗ <b>Eher links.</b> ' : '✗ <b>Eher rechts.</b> ')) + erkl + '</div>';
       R.ton(soll === 'laut' ? 'trommel' : 'klack'); if (!ok) R.vib(40);
     }
     el.querySelectorAll('.be-ziele .kr-wahl').forEach((b) => { b.disabled = true; });
