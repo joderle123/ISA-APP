@@ -262,3 +262,32 @@ export const HILFEN = [
   ['🎧', 'Musik hören'], ['🤝', 'Mit einem Freund reden'], ['🌳', 'Rausgehen'], ['🛌', 'Schlafen'], ['⚽', 'Sport'], ['🙋', 'Jemanden um Hilfe fragen'],
   ['🧍', 'Allein sein'], ['🎮', 'Zocken'], ['🍎', 'Etwas essen'], ['👨‍👩‍👧', 'Mit der Familie reden'], ['🐾', 'Mein Haustier'], ['🎨', 'Etwas Kreatives machen'],
 ];
+
+// ---------------------------------------------------------------- Fassung 4, Kapitel 1 (Feedback 1.12.: Molekül anschaulicher, Bewegungsspiel, Bingo, größere Übung, Achtsamkeit)
+export const IDEEN_GRUPPEN = [['🏠', 'Familie'], ['🗣️', 'Sprachen'], ['🌍', 'Herkunft'], ['📍', 'Wohnort'], ['⚽', 'Verein, Sport'], ['🎵', 'Musik'], ['🎮', 'Games'], ['👫', 'Freunde'], ['✨', 'Glaube'], ['🍝', 'Essen'], ['🎨', 'Hobby'], ['🐾', 'Tiere']];
+export const MARKER = [['⭐', 'darauf bin ich stolz'], ['🏠', 'zu Hause wichtig'], ['🏫', 'in der Schule wichtig'], ['❤️', 'teile ich mit Freunden']];
+export const WIND_SAETZE = [
+  'Geschwister haben.', 'gern zocken.', 'heute Turnschuhe tragen.', 'mehr als zwei Sprachen sprechen.', 'ein Haustier haben.', 'schon einmal umgezogen sind.',
+  'in einem anderen Land geboren sind.', 'lieber ausschlafen als früh aufstehen.', 'in einem Verein sind.', 'Pizza lieber mögen als Pommes.',
+  'sich manchmal zwischen zwei Gruppen fühlen.', 'auf etwas stolz sind, das man von außen nicht sieht.',
+];
+export const BINGO = [
+  ['🗣️', 'spricht mehr als zwei Sprachen'], ['🐾', 'hat ein Haustier'], ['⚽', 'ist in einem Verein'], ['🎂', 'hat im selben Monat Geburtstag wie du'],
+  ['🌍', 'hat schon in einem anderen Land gewohnt'], ['🎸', 'spielt ein Instrument'], ['🍕', 'hat dasselbe Lieblingsessen wie du'], ['👶', 'hat jüngere Geschwister'],
+  ['🍳', 'kocht gern'], ['🎤', 'stand schon mal auf einer Bühne'], ['🎧', 'mag dieselbe Musik wie du'], ['⏰', 'steht gern früh auf'],
+  ['🔧', 'hat schon mal etwas repariert'], ['🎮', 'hat ein Lieblingsspiel, das du nicht kennst'], ['📍', 'wohnt in einem anderen Ort als du'], ['👟', 'hat dieselbe Schuhgröße wie du'],
+];
+// Achtsamkeitsübung vor dem Zeichnen (Übung 1.3): Fantasiereise „Mein Wohlfühlort“, zum Vorlesen (… = 4–5 Sekunden Pause)
+export const WOHLFUEHLORT = [
+  'Setz dich bequem hin, beide Füße auf dem Boden. Wenn du magst, schließ die Augen. Du kannst auch auf einen Punkt am Boden schauen.',
+  'Atme ruhig ein … und aus. Noch einmal: ein … und aus.',
+  'Stell dir einen Ort vor, an dem du dich richtig wohlfühlst. Das kann ein echter Ort sein: dein Zimmer, ein Platz draußen, bei einem Menschen, den du magst. Oder ein Ort, den du dir ausdenkst.',
+  'Schau dich dort um. Was siehst du? Welche Farben gibt es? …',
+  'Was hörst du? Ist es still, oder hörst du Musik, Stimmen, Wind? …',
+  'Wie riecht es dort? Ist es warm oder kühl? …',
+  'Bist du allein, oder ist jemand bei dir? …',
+  'Was machst du dort am liebsten? …',
+  'Spür, wie dein Körper ruhiger wird. Hier musst du nichts leisten. Hier darfst du einfach sein. …',
+  'Merk dir diesen Ort. Du kannst jederzeit in Gedanken dorthin zurück.',
+  'Atme noch einmal tief ein … und aus. Beweg langsam Hände und Füße. Streck dich, wenn du magst. Öffne die Augen. Willkommen zurück.',
+];

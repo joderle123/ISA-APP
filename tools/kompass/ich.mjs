@@ -1,4 +1,4 @@
-// KOMPASS #01 „Ich“ – Fassung 3 (nach Feedback 1.12.: weniger schreiben, jede Übung eine Aktivität): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
+// KOMPASS #01 „Ich“ – Fassung 4 (Kapitel 1 nach zweitem Feedback; Fassung 3: weniger schreiben, jede Übung eine Aktivität): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
 // Vier Kapitel à Doppelstunde: 1 Wer bin ich? · 2 Was brauche ich? · 3 Was kann ich? · 4 Was ist mir wichtig?
 // Gebaut sind Kapitel 1 und 2 (Auftrag 1.12.2026: erst Feedback, dann 3 und 4).
 //   node tools/kompass/ich.mjs [<zielordner>]        (Standard: offline/kompass)
@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, STEH_AUF, KLASSE_HILFT, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN } from './ich-daten.mjs';
+import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, STEH_AUF, KLASSE_HILFT, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, BINGO, WOHLFUEHLORT } from './ich-daten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
@@ -322,6 +322,44 @@ ul.steh li { padding-left: 4mm; position: relative; } ul.steh li::before { conte
 .ecken > span { border-radius: 3mm; padding: 2mm; display: grid; justify-items: center; font: 700 10pt 'Bricolage'; text-align: center; }
 .ecken .e { font-family: 'Noto Color Emoji'; font-size: 16pt; }
 .klein { font-size: 9.5pt; color: var(--leise); }
+
+/* Fassung 4, Kapitel 1 */
+.ideen, .marker { display: flex; flex-wrap: wrap; gap: 1.4mm 1.6mm; align-items: center; flex: none; }
+.ideen .lab { font: 700 9pt 'Bricolage'; color: var(--k); text-transform: uppercase; letter-spacing: .06em; }
+.ideen > span:not(.lab) { background: var(--sanft); border-radius: 99px; padding: .7mm 2.6mm .7mm 1.6mm; font-size: 9.5pt; font-weight: 700; display: inline-flex; gap: 1mm; align-items: center; }
+.ideen .e, .marker .e { font-family: 'Noto Color Emoji'; font-size: 11pt; }
+.marker { background: var(--kz); border-radius: 3mm; padding: 2mm 3mm; gap: 2mm 6mm; }
+.marker > span { display: inline-flex; gap: 1.5mm; align-items: center; font-size: 10.5pt; font-weight: 700; color: var(--k); }
+.regel { display: flex; gap: 2mm; align-items: flex-start; border: 0.45mm solid var(--k); border-radius: 3mm; padding: 2.5mm 3.5mm; font-size: 10.5pt; flex: none; }
+.regel .ic { color: var(--k); }
+.wind { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm 3mm; flex: none; }
+.wind span { background: var(--kz); border-radius: 3mm; padding: 3.4mm 3.5mm; font-size: 11.5pt; font-weight: 700; }
+.bingo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; min-width: 0; border: 0.6mm solid var(--k); border-radius: 3mm; overflow: hidden; flex: 1 1 auto; }
+.bingo > div { border-right: 0.35mm solid var(--km); border-bottom: 0.35mm solid var(--km); padding: 2.2mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1mm; }
+.bingo > div:nth-child(4n) { border-right: 0; } .bingo > div:nth-last-child(-n+4) { border-bottom: 0; }
+.bingo > div:nth-child(odd) { background: #f8f7fe; }
+.bingo .e { font-family: 'Noto Color Emoji'; font-size: 17pt; line-height: 1.1; }
+.bingo .t { font-size: 9.8pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.bingo .name { margin-top: auto; align-self: stretch; text-align: left; font-size: 8pt; color: var(--leise); border-bottom: 0.3mm solid var(--linie); padding-bottom: 4mm; }
+.zeile-kurz { flex: 1; border-bottom: 0.3mm solid var(--linie); height: 6mm; min-width: 30mm; }
+.reise { display: flex; gap: 2.5mm; align-items: flex-start; background: #fdf0d8; border-radius: 3.5mm; padding: 3mm 4mm; font-size: 10.5pt; flex: none; }
+.reise .ic { color: #b36b00; }
+.vorhersage { display: flex; align-items: center; gap: 5mm; flex-wrap: wrap; background: #fdf0d8; border-radius: 3.5mm; padding: 3mm 4mm; font-size: 11pt; flex: none; }
+.vorhersage b { color: #a35f00; }
+.vorhersage span { display: inline-flex; align-items: center; gap: 1.6mm; }
+.vorhersage i { width: 5mm; height: 5mm; border: 0.45mm solid #a35f00; border-radius: 1.2mm; display: inline-block; }
+.runden { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; }
+.runde { border-radius: 4mm; padding: 3.5mm 4mm; display: grid; gap: 1.5mm; align-content: start; }
+.runde.laut { background: var(--k); color: #fff; } .runde.still { background: var(--kz); color: var(--tinte); }
+.runde .rn { font: 700 8.5pt 'Bricolage'; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+.runde h3 { font-size: 18pt; }
+.runde .auf { font-weight: 700; border-top: 0.3mm solid currentColor; padding-top: 1.5mm; }
+table.ergebnis { width: 100%; border-collapse: collapse; flex: none; }
+table.ergebnis th { font: 700 8.5pt 'Bricolage'; color: var(--k); text-align: center; padding: 1mm; text-transform: uppercase; letter-spacing: .04em; }
+table.ergebnis td { border-top: 0.3mm solid var(--linie); padding: 2.5mm 1mm; text-align: center; }
+table.ergebnis td.r { text-align: left; font-weight: 700; font-size: 11.5pt; white-space: nowrap; }
+table.ergebnis td i { display: inline-block; width: 16mm; height: 10mm; border: 0.45mm solid var(--k); border-radius: 2mm; }
+table.ergebnis td.gs { font-family: 'Noto Color Emoji'; font-size: 15pt; letter-spacing: 2mm; white-space: nowrap; }
 .plan { background: var(--kz); border-radius: 3.5mm; padding: 3mm 4mm; display: grid; gap: 1.5mm; flex: none; }
 .plan .satz { font-weight: 700; }
 `;
@@ -368,7 +406,7 @@ function molekuel(n, rx, ry, ri, rc, b, h, beschriftung) {
     const t = beschriftung ? beschriftung[i] : null;
     s += `<circle cx="${x}" cy="${y}" r="${ri}" fill="${t && t[1] ? '#cbc6f5' : '#fff'}" stroke="#5a4fcf" stroke-width="${gross ? 0.7 : 0.5}"/>`;
     if (t) t[0].split('|').forEach((z, j, all) => (s += `<text x="${x}" y="${y + (j - (all.length - 1) / 2) * 4 + 1.2}" text-anchor="middle" font-family="Atkinson" font-size="3.3" fill="#1b2233">${esc(z)}</text>`));
-    if (t && t[2]) s += `<text x="${x + ri * 0.72}" y="${y - ri * 0.55}" font-size="5" fill="#e08a0b">★</text>`;
+    if (t && t[2]) s += `<text x="${x + ri * 0.55}" y="${y - ri * 0.62}" font-family="Noto Color Emoji" font-size="4.6">${t[2]}</text>`;
   });
   s += `<circle cx="${cx}" cy="${cy}" r="${rc}" fill="#eceafc" stroke="#5a4fcf" stroke-width="${gross ? 1 : 0.7}"/><text x="${cx}" y="${cy - rc + (gross ? 7 : 5)}" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="${gross ? 4.6 : 3.4}" fill="#5a4fcf">ICH</text>`;
   if (beschriftung) s += `<text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-family="Atkinson" font-weight="700" font-size="4" fill="#1b2233">Malik</text>`;
@@ -428,10 +466,10 @@ function heft() {
 
   // ---------------- Kapitel 1
   s.push(opener(1, 'Du bist mehr als dein Name, deine Noten oder das, was andere über dich denken. In diesem Kapitel findest du heraus, wie du tickst, zu welchen Gruppen du gehörst, ob du eher laut oder eher leise bist und was dir in der Klasse hilft.', [
-    ['1.1', 'Dies oder das?', meta(['uhr', '15 Min'], ['allein', 'allein'], ['paar', 'zu zweit'])],
-    ['1.2', 'Mein Identitätsmolekül', meta(['uhr', '30 Min'], ['stift', 'zeichnen'], ['klasse', 'Klasse'], ['paar', 'zu zweit'])],
-    ['1.3', 'Eher laut, eher leise?', meta(['uhr', '30 Min'], ['raum', 'Raum'], ['allein', 'Test'])],
-    ['1.4', 'Was hilft mir in der Klasse?', meta(['uhr', '15 Min'], ['klasse', 'Klasse'])],
+    ['1.1', 'Dies oder das?', meta(['uhr', '12 Min'], ['allein', 'allein'], ['paar', 'zu zweit'])],
+    ['1.2', 'Ich bin viele: Molekül, Wind und Bingo', meta(['uhr', '32 Min'], ['stift', 'zeichnen'], ['raum', 'Raum'])],
+    ['1.3', 'Eher laut, eher leise? Mit Reise an den Wohlfühlort', meta(['uhr', '27 Min'], ['raum', 'Raum'], ['allein', 'Test'])],
+    ['1.4', 'Das Klassen-Experiment: laut gegen leise', meta(['uhr', '22 Min'], ['klasse', 'Klasse'])],
   ], 'Was macht mich zu mir?', 'k1-kopf'));
 
   const pill = ([e, t]) => `<span class="pill"><span class="e">${e}</span>${esc(t)}</span>`;
@@ -449,30 +487,41 @@ function heft() {
     ${wissen('Andere sehen manches an dir, was du selbst nicht siehst. Und manches weißt nur du. Beides gehört zu dir.')}
   `));
 
-  const bsp = [['große|Schwester', true, true], ['Fußball', false, true], ['Portu-|giesisch', false], ['Luxem-|burgisch', false], ['Gaming', false], ['Rap', false]];
+  const bsp = [['große|Schwester', true, '⭐🏠'], ['Fußball', false, '❤️'], ['Portu-|giesisch', false, '🏠'], ['Luxem-|burgisch', false, '🏫'], ['Gaming', false, '❤️'], ['Rap', false, '']];
   s.push(seite(1, `
-    ${ueb('1.2', 'Mein Identitätsmolekül', meta(['uhr', '30 Min'], ['stift', 'zeichnen'], ['klasse', 'Klasse'], ['paar', 'zu zweit']))}
+    ${ueb('1.2', 'Ich bin viele: mein Identitätsmolekül', meta(['uhr', '12 Min'], ['stift', 'zeichnen']))}
     <div class="mol-oben">
-      <div class="mol-bsp"><div class="lab">So kann es aussehen</div><div style="height:52mm">${molekuel(6, 42, 26, 10.5, 12, 120, 84, bsp)}</div></div>
-      <div style="display:grid;gap:2.5mm"><p>Du gehörst zu vielen Gruppen: Familie, Sprachen, Herkunft, Wohnort, Verein, Musik, Games, Freunde, Glaube … Zusammen ergeben sie dein <b>Identitätsmolekül</b>.</p>
-        <ol class="schritte"><li>In die Mitte kommt dein Name.</li><li>In die Kreise schreibst du Gruppen, zu denen du gehörst. <b>Du entscheidest, was du einträgst.</b></li><li>Mal den Kreis aus, der dir im Moment am wichtigsten ist.</li><li>Zeichne einen Stern an Kreise, auf die du stolz bist.</li></ol></div>
+      <div class="mol-bsp"><div class="lab">So sieht das Molekül von Malik aus</div><div style="height:50mm">${molekuel(6, 42, 26, 10.5, 12, 120, 84, bsp)}</div></div>
+      <div style="display:grid;gap:2mm"><p>Du bist nicht nur eine Sache. Du gehörst zu vielen Gruppen, und alle zusammen machen dich aus.</p>
+        <ol class="schritte"><li>In die Mitte: dein Name oder ein kleines Bild von dir.</li><li>In jeden Kreis: eine Gruppe, zu der du gehörst, und ein kleines Zeichen dazu. <b>Du entscheidest, was du einträgst.</b></li><li>Dann setzt du die Zeichen unten an deine Kreise.</li></ol></div>
     </div>
-    <div class="teil"><b>1</b> Dein Molekül</div>
-    <div style="flex:1 1 auto;min-height:0;display:flex">${molekuel(8, 66, 54, 17.5, 22, 184, 160)}</div>
+    <div class="ideen"><span class="lab">Ideen:</span>${IDEEN_GRUPPEN.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}</span>`).join('')}<span>… oder eigene</span></div>
+    <div class="marker">${MARKER.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>
+    <div style="flex:1 1 auto;min-height:0;display:flex">${molekuel(8, 66, 52, 18, 23, 184, 158)}</div>
   `));
 
   s.push(seite(1, `
-    <div class="teil"><b>2</b> Steh auf, wenn …</div>
-    <div class="box voll"><p>Ihr sitzt im Kreis. Eure Lehrerin oder euer Lehrer liest Sätze vor. Stimmt ein Satz für dich, stehst du kurz auf, schaust dich um und setzt dich wieder. <b>Du entscheidest selbst.</b> Niemand kommentiert.</p>
-      <ul class="steh">${STEH_AUF.map((x) => `<li><b>Steh auf, wenn</b> ${esc(x)}</li>`).join('')}</ul></div>
-    <div class="teil"><b>3</b> Molekül-Vergleich zu zweit</div>
-    <div class="zwei" style="grid-template-columns:1fr 60mm;align-items:start">
-      <ol class="schritte"><li>Legt eure Hefte nebeneinander.</li><li>Sucht Kreise, die ihr beide habt. Macht in beiden Molekülen einen Punkt hinein.</li><li>Fragt euch gegenseitig zu einem Kreis. Nehmt eine der Fragen unten.</li><li>Zählt eure gemeinsamen Kreise.</li></ol>
-      <div class="sprecher" style="justify-content:center">${peep('k1-molekuel', 46)}<div class="blase" style="margin-bottom:20mm">Seit wann spielst du schon Fußball?</div></div>
+    ${ueb('1.2', 'Der große Wind weht für alle, die …', meta(['uhr', '10 Min'], ['raum', 'Raum'], ['klasse', 'Klasse']))}
+    <div class="zwei" style="grid-template-columns:1fr 64mm;align-items:center">
+      <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('raum')} So geht das Spiel</p>
+        <ol class="schritte"><li>Ihr sitzt im Stuhlkreis. Es gibt einen Stuhl weniger als Spieler.</li><li>Wer in der Mitte steht, sagt: <b>„Der große Wind weht für alle, die …“</b> und etwas, das für ihn selbst stimmt.</li><li>Alle, für die es auch stimmt, stehen auf und suchen schnell einen neuen Platz. Nicht den Platz direkt daneben!</li><li>Wer keinen Platz findet, ist jetzt in der Mitte.</li></ol></div>
+      <div class="sprecher" style="justify-content:center">${peep('k1-gruppe-a', 52)}<div class="blase" style="margin-bottom:26mm">Der große Wind weht für alle, die Geschwister haben!</div></div>
     </div>
-    <div class="fragen">${['Seit wann gehört das zu dir?', 'Was magst du daran?', 'Wer gehört noch dazu?', 'Was würde dir ohne das fehlen?'].map((f) => `<span>${ic('ohr')} ${f}</span>`).join('')}</div>
-    <div style="display:flex;justify-content:flex-start">${kasten('Gemeinsame Kreise:', 18)}</div>
-    ${wissen('Identität ist kein fester Stempel. Sie wächst und verändert sich dein ganzes Leben lang. Zu Hause ist oft ein anderer Teil von dir vorne als in der Schule. Das ist normal.')}
+    <div class="regel">${ic('schloss')} <span><b>Regeln:</b> Nur Sätze über dich selbst. Nur Sätze, die niemanden bloßstellen. Wer nicht aufstehen will, bleibt sitzen.</span></div>
+    <div class="teil"><b>!</b> Dir fällt nichts ein? Nimm einen dieser Sätze.</div>
+    <div class="wind">${WIND_SAETZE.map((x) => `<span>… ${esc(x)}</span>`).join('')}</div>
+    ${wissen('Bei diesem Spiel siehst du schnell: Mit vielen in der Klasse hast du mehr gemeinsam, als du denkst. Und manches hast du nur mit wenigen gemeinsam. Beides ist gut.')}
+    <div class="ankreuzen"><b>Wie oft bist du aufgestanden?</b><span><i></i> 0–2</span><span><i></i> 3–5</span><span><i></i> mehr als 5</span></div>
+  `));
+
+  s.push(seite(1, `
+    ${ueb('1.2', 'Menschen-Bingo', meta(['uhr', '10 Min'], ['raum', 'Raum'], ['klasse', 'Klasse']))}
+    <div class="zwei" style="grid-template-columns:1fr 46mm;align-items:center">
+      <ol class="schritte"><li>Geh durch die Klasse und frag die anderen: „Sprichst du mehr als zwei Sprachen?“</li><li>Wenn jemand Ja sagt, schreibt er seinen Namen in das Feld.</li><li>Jeder Name darf höchstens zweimal auf deinem Blatt stehen.</li><li>Vier Felder in einer Reihe, Spalte oder Diagonale? Ruf <b>„Bingo!“</b> Dann spielst du weiter, bis alle Felder voll sind.</li></ol>
+      ${peep('k1-laut', 46)}
+    </div>
+    <div class="bingo">${BINGO.map(([e, t]) => `<div><span class="e">${e}</span><span class="t">… ${esc(t)}</span><span class="name">Name:</span></div>`).join('')}</div>
+    <div class="ankreuzen"><b>Mein Ergebnis:</b><span><i></i> Bingo!</span><span><i></i> volles Blatt</span><span>Mit wem hast du am meisten gemeinsam?</span><span class="zeile-kurz"></span></div>
   `));
 
   const aussagen = ['Nach einem langen Tag will ich vor allem meine Ruhe.', 'In einer neuen Gruppe rede ich schnell mit.', 'Ich denke lieber erst nach, bevor ich etwas sage.', 'Wenn es laut und voll ist, bekomme ich gute Laune.', 'Am Wochenende bin ich am liebsten mit vielen Leuten unterwegs.'];
@@ -509,17 +558,34 @@ function heft() {
     </div>
     <div class="ankreuzen"><b>Stimmt das für dich?</b><span><i></i> ja</span><span><i></i> ein bisschen</span><span><i></i> nein</span></div>
     ${wissen('Fachleute nennen das <b>Introversion</b> (eher leise) und <b>Extraversion</b> (eher laut). Es ist ein Teil deiner Persönlichkeit, kein Fehler und keine Note. Die meisten Menschen liegen irgendwo in der Mitte.')}
-    <div class="zeichnen"><div class="lab">${ic('stift')} <span><b>Zeichne den Ort, an dem du dich am besten erholst.</b> Mit allem, was dazugehört: Wer ist da? Was hörst du? Was machst du?</span></div></div>
+    <div class="reise">${ic('herz')} <span><b>4 Reise an deinen Wohlfühlort.</b> Deine Lehrerin oder dein Lehrer liest eine kurze Reise vor. Du schließt die Augen oder schaust auf einen Punkt am Boden und stellst dir einen Ort vor, an dem du dich richtig wohlfühlst. Danach zeichnest du ihn.</span></div>
+    <div class="zeichnen"><div class="lab">${ic('stift')} <span><b>Zeichne deinen Wohlfühlort.</b> Mit allem, was dazugehört: Wer ist da? Was hörst du? Was machst du?</span></div></div>
   `));
 
   s.push(seite(1, `
-    ${ueb('1.4', 'Was hilft mir in der Klasse?', meta(['uhr', '15 Min'], ['allein', 'allein'], ['klasse', 'Klasse']))}
-    <div class="teil"><b>1</b> Kreuz die drei Sätze an, die dir in der Klasse am meisten helfen.</div>
-    <div class="hilft">${KLASSE_HILFT.map(([e, t], i) => `<div><span class="n">${i + 1}</span><i></i><span class="e">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>
-    <div class="zwei" style="grid-template-columns:1fr 58mm;align-items:center">
-      <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('klasse')} <b>2</b> Punkte kleben</p><p>Auf dem Klassenplakat stehen dieselben zwölf Sätze. Jeder klebt drei Punkte zu seinen drei Kreuzen. Die drei Sätze mit den meisten Punkten werden eure <b>Klassen-Abmachung</b>.</p></div>
-      <div style="display:flex;align-items:flex-end;justify-content:center;gap:2mm">${peep('k1-gruppe-b', 40)}${peep('k1-gruppe-a', 42)}</div>
+    ${ueb('1.4', 'Das Klassen-Experiment: laut gegen leise', meta(['uhr', '12 Min'], ['klasse', 'Klasse']))}
+    <p class="lead">Wer kommt in der Klasse zu Wort? Das testet ihr jetzt mit einem Experiment in zwei Runden. Die Aufgabe ist beide Male gleich: <b>Sammelt so viele Ideen wie möglich.</b></p>
+    <div class="vorhersage"><b>Deine Vorhersage:</b> In welcher Runde gibt es mehr Ideen?<span><i></i> laut</span><span><i></i> still</span><span><i></i> gleich viele</span></div>
+    <div class="runden">
+      <div class="runde laut"><span class="rn">Runde 1</span><h3>🔊 Laut</h3><p>Alle rufen ihre Ideen in den Raum. Eure Lehrerin oder euer Lehrer schreibt an die Tafel, was er versteht. 2 Minuten.</p><p class="auf">Aufgabe: Was kann man alles mit einer Büroklammer machen?</p></div>
+      <div class="runde still"><span class="rn">Runde 2</span><h3>🤫 Still</h3><p>Jeder schreibt still eigene Ideen auf Zettel, eine Idee pro Zettel. Dann klebt ihr alle Zettel an die Tafel. 2 Minuten.</p><p class="auf">Aufgabe: Was kann man alles mit einem leeren Karton machen?</p></div>
     </div>
+    <div class="teil"><b>!</b> Zählt zusammen und tragt ein.</div>
+    <table class="ergebnis"><thead><tr><th></th><th>Wie viele Ideen?</th><th>Von wie vielen Personen?</th><th>Wie viele waren von mir?</th><th>So hat es sich angefühlt</th></tr></thead>
+      <tbody>${['🔊 Runde laut', '🤫 Runde still'].map((r) => `<tr><td class="r">${r}</td><td><i></i></td><td><i></i></td><td><i></i></td><td class="gs">😀 😐 🙁</td></tr>`).join('')}</tbody></table>
+    <div class="ankreuzen"><b>In welcher Runde hast du mehr beigetragen?</b><span><i></i> laut</span><span><i></i> still</span><span><i></i> gleich</span></div>
+    <div class="ankreuzen"><b>War deine Vorhersage richtig?</b><span><i></i> ja</span><span><i></i> nein</span></div>
+    ${wissen('In lauten Runden reden oft nur wenige, und viele Ideen gehen verloren. Wenn alle erst still schreiben, kommen meistens mehr Ideen von mehr Leuten. Beides hat seinen Platz: Laut macht Schwung, still lässt alle zu Wort kommen.')}
+    <div class="zwei" style="grid-template-columns:1fr 1fr;align-items:end;flex:1">
+      <div class="sprecher" style="justify-content:center">${peep('k1-leise', 42)}<div class="blase" style="margin-bottom:24mm">In der stillen Runde hatte ich vier Ideen!</div></div>
+      <div class="sprecher" style="justify-content:center">${peep('k1-laut', 48)}<div class="blase" style="margin-bottom:28mm">Und in der lauten war ich am lautesten.</div></div></div>
+  `));
+
+  s.push(seite(1, `
+    ${ueb('1.4', 'Was hilft mir in der Klasse?', meta(['uhr', '8 Min'], ['allein', 'allein'], ['klasse', 'Klasse']))}
+    <div class="teil"><b>1</b> Nach dem Experiment: Kreuz die drei Sätze an, die dir am meisten helfen.</div>
+    <div class="hilft">${KLASSE_HILFT.map(([e, t], i) => `<div><span class="n">${i + 1}</span><i></i><span class="e">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>
+    <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('klasse')} <b>2</b> Punkte kleben</p><p>Auf dem Klassenplakat stehen dieselben zwölf Sätze. Jeder klebt drei Punkte zu seinen drei Kreuzen. Die drei Sätze mit den meisten Punkten werden eure <b>Klassen-Abmachung</b>.</p></div>
     <div class="abmachung"><b>Unsere Klassen-Abmachung: Nummer</b><i></i><i></i><i></i></div>
     <div style="flex:1"></div>
     ${check(['Ich habe heute etwas Neues über mich erfahren.', 'Ich weiß, ob ich eher laut oder eher leise bin.', 'Ich habe etwas Neues über andere in der Klasse erfahren.'])}
@@ -712,49 +778,55 @@ ol.saetze { margin: 0; padding-left: 5mm; columns: 2; column-gap: 8mm; font-size
 function lehrer() {
   const kap = (n) => `style="${kv(n)}"`;
   return `
-  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 3</div><h1>Ich · Kapitel 1 und 2</h1>
+  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 4</div><h1>Ich · Kapitel 1 und 2</h1>
     <p>Vier Kapitel, je eine Doppelstunde. Jede Übung ist eine Aktivität mit klaren Schritten: aufstellen, Karten legen, raten, Punkte kleben, eine Treppe gehen. Im Heft wird fast nur angekreuzt, eingekreist, ausgemalt oder gezeichnet. Geredet wird zu zweit oder in kleinen Gruppen, nie in offenen Runden ohne Struktur.</p></div>
   <div class="ueberblick">
-    <div ${kap(1)}><b>1 · Wer bin ich?</b><br>Dies oder das? mit Partner-Raten · Identitätsmolekül, „Steh auf, wenn …“, Molekül-Vergleich zu zweit · Eher laut, eher leise? (Aufstellung, Selbsttest, Ergebnis, Erholungsort) · Was hilft mir in der Klasse? (Punktabfrage, Klassen-Abmachung)</div>
+    <div ${kap(1)}><b>1 · Wer bin ich?</b><br>Dies oder das? mit Partner-Raten · Identitätsmolekül mit Zeichen · Der große Wind weht · Menschen-Bingo · Eher laut, eher leise? (Aufstellung, Selbsttest, Ergebnis) · Reise an den Wohlfühlort und Zeichnung · Klassen-Experiment laut gegen leise · Klassen-Abmachung per Punkten</div>
     <div ${kap(2)}><b>2 · Was brauche ich?</b><br>Placemat und fünf Familien · Energiekurve, Energie-Bilder ausmalen, Energie-Barometer im Raum · Energieräuber sortieren: ändern oder aushalten? · Gefühle-Pantomime, Situationen mit Zahl und Buchstabe · Ich-Satz-Treppe auf dem Boden · Fünf Ecken und Bedürfnis-Kompass</div>
     <div ${kap(3)}><b>3 · Was kann ich?</b><br><span class="leise">folgt nach Ihrem Feedback</span></div>
     <div ${kap(4)}><b>4 · Was ist mir wichtig?</b><br><span class="leise">folgt nach Ihrem Feedback</span></div>
   </div>
   <div class="box warn"><b>Damit sich alle trauen:</b> Alles ist freiwillig, „Möchte ich nicht sagen“ ist immer eine gute Antwort. Die Hefte werden nicht eingesammelt und nicht bewertet; der Bedürfnis-Kompass ist nur für den Schüler. Erzählt jemand etwas Belastendes: ruhig zuhören, nichts versprechen, was Sie nicht halten können, nach der Stunde allein ansprechen und den SePAS einbeziehen.</div>
 
-  <h2 class="kap" ${kap(1)}>Kapitel 1 · Wer bin ich? <span>Doppelstunde · Heft S. 2–8</span></h2>
-  <p><b>Ziel:</b> Die Schüler entdecken, wie sie ticken und zu welchen Gruppen sie gehören, finden heraus, ob sie eher laut oder eher leise sind, und vereinbaren als Klasse, was allen hilft.</p>
-  <h3>Material</h3><ul><li>Heft S. 2–8, Buntstifte</li><li>Stuhlkreis für „Steh auf, wenn …“, Kreppband für eine Linie auf dem Boden (ca. 5 m)</li><li>Klassenplakat „Was hilft uns in der Klasse?“ (Kartenbogen S. 1, auf A3) und Klebepunkte, 3 pro Schüler</li><li>Ihr eigenes Identitätsmolekül auf einem Blatt (als Beispiel)</li></ul>
+  <h2 class="kap" ${kap(1)}>Kapitel 1 · Wer bin ich? <span>Doppelstunde · Heft S. 2–10</span></h2>
+  <p><b>Ziel:</b> Die Schüler entdecken, wie sie ticken und zu welchen Gruppen sie gehören, finden heraus, ob sie eher laut oder eher leise sind, und erleben in einem Experiment, warum beide Seiten Raum brauchen. Viele kurze Phasen mit Bewegung halten die Aufmerksamkeit.</p>
+  <h3>Material</h3><ul><li>Heft S. 2–10, Buntstifte</li><li>Stuhlkreis mit einem Stuhl weniger als Spieler, Kreppband für eine Linie auf dem Boden (ca. 5 m)</li><li>Zettel oder Haftnotizen für das Experiment (ca. 5 pro Schüler)</li><li>Klassenplakat „Was hilft uns in der Klasse?“ (Kopiervorlage S. 1, auf A3) und Klebepunkte, 3 pro Schüler</li><li>Ihr eigenes Identitätsmolekül auf einem Blatt (als Beispiel)</li></ul>
   <table><thead><tr><th>Zeit</th><th>Was passiert</th><th>Material</th></tr></thead><tbody>
-    <tr><td class="zeit">0–5</td><td><b>Einstieg.</b> Kapitelseite S. 2, die große Frage vorlesen. Drei Regeln an die Tafel: Du entscheidest, was du erzählst. Wir lachen über Witze, nicht über Menschen. Was hier erzählt wird, bleibt im Raum.</td><td class="mat">Heft S. 2</td></tr>
-    <tr><td class="zeit">5–20</td><td><b>1.1 Dies oder das?</b> 3 Minuten: jeder kreist in 15 Zeilen ein, was eher passt. Dann Partner-Raten: Der Partner rät Zeile für Zeile laut, der Schüler hakt Treffer ab; danach tauschen. Zum Schluss per Handzeichen: „Wer hatte mehr als 10 Treffer? Wer weniger als 5?“
-      <span class="sag">„Wo lag dein Partner daneben? Das ist spannend, nicht schlimm: Andere sehen nicht alles von uns.“</span></td><td class="mat">Heft S. 3</td></tr>
-    <tr><td class="zeit">20–50</td><td><b>1.2 Identitätsmolekül.</b> Ihr eigenes Molekül zeigen (1 Minute). 12 Minuten zeichnen (S. 4). Dann Stuhlkreis „Steh auf, wenn …“ mit den Sätzen von S. 5, von leicht zu tiefer: aufstehen, umschauen, setzen, niemand kommentiert (8 Minuten). Danach Molekül-Vergleich zu zweit (8 Minuten): gemeinsame Kreise markieren, eine Frage aus der Liste stellen, Zahl eintragen.</td><td class="mat">Heft S. 4–5, Stuhlkreis</td></tr>
-    <tr><td class="zeit">50–80</td><td><b>1.3 Eher laut, eher leise?</b> 8 Minuten Aufstellung auf der Linie mit den fünf Aussagen (nach jeder 30 Sekunden mit dem Nachbarn: „Warum stehst du hier?“), dann im Heft ankreuzen. 7 Minuten Selbsttest, A zählen. 5 Minuten S. 7: Zahl suchen, das Feld darunter lesen, „Stimmt das?“ ankreuzen. 10 Minuten Erholungsort zeichnen.
-      <span class="sag">„Leise ist nicht schüchtern, laut ist nicht nervig. Der Test ist keine Note, er zeigt nur eine Richtung.“</span></td><td class="mat">Kreppband, Heft S. 6–7</td></tr>
-    <tr><td class="zeit">80–95</td><td><b>1.4 Was hilft mir in der Klasse?</b> 3 Minuten: jeder kreuzt drei Sätze an (S. 8). 7 Minuten: alle kleben ihre drei Punkte auf das Klassenplakat. 5 Minuten: die drei Sätze mit den meisten Punkten vorlesen; sie sind ab jetzt die Klassen-Abmachung, jeder schreibt die Nummern ins Heft. Das Plakat bleibt hängen.</td><td class="mat">Klassenplakat A3, Klebepunkte</td></tr>
-    <tr><td class="zeit">95–100</td><td><b>Kapitel-Check.</b> Jeder kreist bei drei Sätzen ein Gesicht ein. Dann Daumen-Runde: Daumen hoch, Mitte oder runter für die Stunde. Niemand muss etwas sagen.</td><td class="mat">Heft S. 8</td></tr>
+    <tr><td class="zeit">0–3</td><td><b>Einstieg.</b> Kapitelseite S. 2, die große Frage vorlesen. Drei Regeln an die Tafel: Du entscheidest, was du erzählst. Wir lachen über Witze, nicht über Menschen. Was hier erzählt wird, bleibt im Raum.</td><td class="mat">Heft S. 2</td></tr>
+    <tr><td class="zeit">3–15</td><td><b>1.1 Dies oder das?</b> 3 Minuten einkreisen, dann Partner-Raten mit Treffern; danach tauschen. Zum Schluss per Handzeichen: „Wer hatte mehr als 10 Treffer?“
+      <span class="sag">„Wo lag dein Partner daneben? Andere sehen nicht alles von uns.“</span></td><td class="mat">Heft S. 3</td></tr>
+    <tr><td class="zeit">15–27</td><td><b>1.2 Ich bin viele.</b> Ihr eigenes Molekül zeigen (1 Minute), mit den Zeichen ⭐ 🏠 🏫 ❤️. Dann zeichnen die Schüler ihr Molekül (S. 4): Gruppen und kleine Zeichen in die Kreise, danach die vier Zeichen an die Kreise setzen.</td><td class="mat">Heft S. 4</td></tr>
+    <tr><td class="zeit">27–37</td><td><b>Der große Wind weht für alle, die …</b> Stuhlkreis, ein Stuhl fehlt. Sie beginnen in der Mitte. Wer keinen Platz findet, macht den nächsten Satz; Satz-Ideen stehen auf S. 5. Nach 6–8 Runden aufhören, solange es noch Spaß macht.
+      <span class="sag">„Nur Sätze über dich selbst, nichts, was jemanden bloßstellt.“</span></td><td class="mat">Stuhlkreis, Heft S. 5</td></tr>
+    <tr><td class="zeit">37–47</td><td><b>Menschen-Bingo.</b> Alle gehen mit dem Heft herum und fragen; Namen in die Felder, jeder Name höchstens zweimal. Wer vier in einer Reihe hat, ruft „Bingo!“ und spielt weiter. Nach 8 Minuten stoppen: Wer hat Bingo, wer ein volles Blatt? Ein, zwei überraschende Gemeinsamkeiten erzählen lassen.</td><td class="mat">Heft S. 6</td></tr>
+    <tr><td class="zeit">47–62</td><td><b>1.3 Eher laut, eher leise?</b> 6 Minuten Aufstellung auf der Linie mit den fünf Aussagen, danach ankreuzen. 6 Minuten Selbsttest, A zählen. 3 Minuten S. 8: Zahl suchen, Feld lesen, „Stimmt das?“ ankreuzen.
+      <span class="sag">„Leise ist nicht schüchtern, laut ist nicht nervig. Der Test ist keine Note, er zeigt nur eine Richtung.“</span></td><td class="mat">Kreppband, Heft S. 7–8</td></tr>
+    <tr><td class="zeit">62–74</td><td><b>Achtsamkeit: Reise an den Wohlfühlort.</b> Licht etwas dämpfen, Sie lesen die Fantasiereise unten langsam vor (ca. 3 Minuten). Danach zeichnen die Schüler still ihren Wohlfühlort (S. 8), gern mit leiser Musik.</td><td class="mat">Text unten, Heft S. 8</td></tr>
+    <tr><td class="zeit">74–86</td><td><b>1.4 Das Klassen-Experiment.</b> Runde 1 laut (2 Minuten): alle rufen Ideen zur Büroklammer, Sie schreiben an die Tafel, was Sie verstehen, und machen pro Sprecher einen Strich. Runde 2 still (2 Minuten): jeder schreibt Ideen zum leeren Karton auf Zettel, eine Idee pro Zettel, alle Zettel an die Tafel. Gemeinsam zählen und in die Tabelle (S. 9) eintragen. Fragen: „In welcher Runde gab es mehr Ideen? Von wie vielen Leuten?“</td><td class="mat">Tafel, Zettel, Heft S. 9</td></tr>
+    <tr><td class="zeit">86–96</td><td><b>Was hilft mir in der Klasse?</b> 2 Minuten ankreuzen (S. 10), 5 Minuten Punkte kleben, 3 Minuten: die drei Sätze mit den meisten Punkten werden die Klassen-Abmachung. Das Plakat bleibt hängen.</td><td class="mat">Klassenplakat A3, Klebepunkte</td></tr>
+    <tr><td class="zeit">96–100</td><td><b>Kapitel-Check.</b> Gesichter einkreisen, dann eine Daumen-Runde. Niemand muss etwas sagen.</td><td class="mat">Heft S. 10</td></tr>
   </tbody></table>
-  <div class="box" ${kap(1)}><b>Varianten.</b> Unruhige Klasse: „Steh auf, wenn …“ mit Handheben statt Aufstehen, nur 6 Sätze; Aufstellung mit 3 Aussagen. Wenig Zeit: Erholungsort zu Hause zeichnen.</div>
-  <div class="box warn"><b>Darauf achten.</b> „Steh auf, wenn …“ berührt Herkunft und Ausgrenzung: vorher klar sagen, dass niemand aufstehen muss, und die tieferen Sätze nur nehmen, wenn die Klasse sicher ist. Der Selbsttest ist eine Unterrichtsübung, kein geprüfter Fragebogen: keine Etiketten verteilen („Du bist introvertiert“).</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Dies oder das? mit Partner-Raten: angelehnt an das Johari-Fenster (Joseph Luft und Harry Ingham), Selbstbild und Fremdbild. · Identitätsmolekül und „Steh auf, wenn …“: Anti-Bias-Ansatz (Louise Derman-Sparks; in Deutschland u. a. Anti-Bias-Werkstatt). · Eher laut, eher leise: Extraversion aus dem Big-Five-Modell, als Tendenz, nicht als Typ. · Klassen-Abmachung mit Punkten: Punktabfrage (Moderationsmethode).</div>
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Menschen-Bingo oder der große Wind, nicht beides; das andere als Einstieg in Kapitel 2. Den Wohlfühlort zu Hause fertig zeichnen. <b>Wenn die Klasse sehr unruhig ist:</b> den großen Wind früh beenden und direkt zum Bingo; das Experiment funktioniert gerade in unruhigen Klassen gut, weil die laute Runde den Unterschied sichtbar macht.</div>
+  <div class="box warn"><b>Darauf achten.</b> Beim großen Wind berühren manche Sätze Herkunft oder Ausgrenzung: vorher klar sagen, dass niemand aufstehen muss, und Sätze stoppen, die jemanden bloßstellen. Bei der Fantasiereise dürfen alle die Augen offen lassen; wer keinen Wohlfühlort findet, darf sich einen ausdenken. Der Selbsttest ist eine Unterrichtsübung, kein geprüfter Fragebogen.</div>
+  <div class="box"><b>Fantasiereise „Mein Wohlfühlort“ zum Vorlesen</b> <span class="leise">(langsam, bei … 4–5 Sekunden Pause)</span><br>${WOHLFUEHLORT.map((z) => esc(z)).join('<br>')}</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Dies oder das? und Menschen-Bingo: Selbstbild und Fremdbild nach dem Johari-Fenster (Joseph Luft und Harry Ingham); Bingo und „Der große Wind weht“ sind bewährte Kennenlern- und Bewegungsspiele. · Identitätsmolekül: Anti-Bias-Ansatz (Louise Derman-Sparks; in Deutschland u. a. Anti-Bias-Werkstatt). · Eher laut, eher leise: Extraversion aus dem Big-Five-Modell, als Tendenz, nicht als Typ. · Wohlfühlort: Fantasiereise aus der Entspannungspädagogik, als kurze Achtsamkeitsübung. · Klassen-Experiment: In Gruppen bringt stilles Aufschreiben meist mehr Ideen als lautes Sammeln, weil beim Reden immer nur einer dran ist (Michael Diehl und Wolfgang Stroebe, 1987; Brainwriting). · Klassen-Abmachung: Punktabfrage.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${video('bigfive')}${video('cain')}${video('antibias')}${video('identitaet')}</div>
 
-  <h2 class="kap" ${kap(2)}>Kapitel 2 · Was brauche ich? <span>Doppelstunde · Heft S. 9–15</span></h2>
+  <h2 class="kap" ${kap(2)}>Kapitel 2 · Was brauche ich? <span>Doppelstunde · Heft S. 11–17</span></h2>
   <p><b>Ziel:</b> Die Schüler lernen die fünf Familien von Bedürfnissen kennen, finden ihre Kraftquellen und Energieräuber, verbinden Gefühle mit Bedürfnissen und üben, ein Bedürfnis ohne Vorwurf zu sagen.</p>
-  <h3>Material</h3><ul><li>Heft S. 9–15, grüne und rote Stifte</li><li>Placemat (Kartenbogen S. 2, A3) für jede Vierergruppe; an der Tafel fünf Spalten: Körper, Sicherheit, Miteinander, Ich selbst, Freude</li><li>Energieräuber-Karten und Matte „Ändern oder aushalten?“ (Kartenbogen S. 3–4), 1 Satz pro Paar</li><li>Gefühls- und Bedürfniskarten (S. 5–8), Vorwurf-Karten (S. 9), vier Bodenblätter der Ich-Satz-Treppe (S. 10–13), je 1 Satz pro Gruppe</li><li>Fünf Ecken-Plakate (S. 14–18) in die Ecken des Raums</li></ul>
+  <h3>Material</h3><ul><li>Heft S. 11–17, grüne und rote Stifte</li><li>Placemat (Kartenbogen S. 2, A3) für jede Vierergruppe; an der Tafel fünf Spalten: Körper, Sicherheit, Miteinander, Ich selbst, Freude</li><li>Energieräuber-Karten und Matte „Ändern oder aushalten?“ (Kartenbogen S. 3–4), 1 Satz pro Paar</li><li>Gefühls- und Bedürfniskarten (S. 5–8), Vorwurf-Karten (S. 9), vier Bodenblätter der Ich-Satz-Treppe (S. 10–13), je 1 Satz pro Gruppe</li><li>Fünf Ecken-Plakate (S. 14–18) in die Ecken des Raums</li></ul>
   <table><thead><tr><th>Zeit</th><th>Was passiert</th><th>Material</th></tr></thead><tbody>
     <tr><td class="zeit">0–15</td><td><b>2.1 Was Menschen brauchen.</b> Vierergruppen mit Placemat: 3 Minuten still schreiben, 3 Minuten reihum vorlesen, 4 Minuten auf die Top 5 einigen. Dann sammeln Sie die Top 5 an der Tafel in den fünf Spalten (5 Minuten).
       <span class="sag">„Alle Menschen brauchen dasselbe. Verschieden ist, wie wir es bekommen.“</span></td><td class="mat">Placemats A3, Tafel</td></tr>
     <tr><td class="zeit">15–35</td><td><b>2.2 Meine Energie.</b> 5 Minuten Energiekurve von gestern. 6 Minuten Energie-Bilder ausmalen (grün +, rot −). 9 Minuten Energie-Barometer: Linie im Raum, Sie nennen 6–8 Dinge aus den Bildern (z. B. „zwei Stunden zocken“, „Sport“, „Streit zu Hause“, „Social Media“), alle stellen sich auf; zwei, drei Schüler sagen, warum sie da stehen.
-      <span class="sag">„Zocken kann für den einen Kraft geben und den anderen leer machen. Es gibt kein Richtig.“</span></td><td class="mat">Heft S. 10–11, Kreppband</td></tr>
-    <tr><td class="zeit">35–50</td><td><b>2.2 Energieräuber: ändern oder aushalten?</b> Paare sortieren die 12 Karten auf der Matte (8 Minuten) und suchen für zwei Karten im inneren Kreis einen Trick. Dann jeder allein: eigene zwei Energieräuber in den Kreis schreiben, einen Trick ankreuzen (5 Minuten). Kraftquelle zeichnen, wenn Zeit bleibt.</td><td class="mat">Energieräuber-Karten, Matten, Heft S. 12</td></tr>
-    <tr><td class="zeit">50–70</td><td><b>2.3 Gefühle-Pantomime und Situationen.</b> 8 Minuten Pantomime: Freiwillige ziehen eine Gefühlskarte und spielen; die Klasse rät das genaue Wort. Dann zu zweit S. 13: zu jeder Situation eine Zahl (Gefühl) und einen Buchstaben (Bedürfnis) wählen (8 Minuten). 4 Minuten: zwei Paare vergleichen.
-      <span class="sag">„Es gibt nicht nur eine richtige Antwort. Was würdest du fühlen?“</span></td><td class="mat">Gefühlskarten, Heft S. 13</td></tr>
-    <tr><td class="zeit">70–85</td><td><b>2.3 Ich-Satz-Treppe.</b> Zuerst gehen Sie selbst einmal die Treppe mit dem Beispiel von S. 14 vor (2 Minuten). Dann Gruppen zu viert mit je einem Satz Bodenblätter: Vorwurf-Karte ziehen, eine Person geht die vier Stufen und spricht, die Gruppe hilft mit den Gefühls- und Bedürfniskarten, die bei Stufe 2 und 3 liegen. Jeder einmal.</td><td class="mat">Bodenblätter, Vorwurf-, Gefühls- und Bedürfniskarten</td></tr>
-    <tr><td class="zeit">85–97</td><td><b>2.4 Fünf Ecken und Kompass.</b> 6 Minuten Fünf Ecken mit 4–5 Situationen aus der Liste unten; wo zwei Ecken passen, kurz fragen, warum. Dann 6 Minuten allein: Kompass ausfüllen und ankreuzen, was hilft.</td><td class="mat">5 Ecken-Plakate, Heft S. 15</td></tr>
-    <tr><td class="zeit">97–100</td><td><b>Kapitel-Check.</b> Gesichter einkreisen, Daumen-Runde.</td><td class="mat">Heft S. 15</td></tr>
+      <span class="sag">„Zocken kann für den einen Kraft geben und den anderen leer machen. Es gibt kein Richtig.“</span></td><td class="mat">Heft S. 12–13, Kreppband</td></tr>
+    <tr><td class="zeit">35–50</td><td><b>2.2 Energieräuber: ändern oder aushalten?</b> Paare sortieren die 12 Karten auf der Matte (8 Minuten) und suchen für zwei Karten im inneren Kreis einen Trick. Dann jeder allein: eigene zwei Energieräuber in den Kreis schreiben, einen Trick ankreuzen (5 Minuten). Kraftquelle zeichnen, wenn Zeit bleibt.</td><td class="mat">Energieräuber-Karten, Matten, Heft S. 14</td></tr>
+    <tr><td class="zeit">50–70</td><td><b>2.3 Gefühle-Pantomime und Situationen.</b> 8 Minuten Pantomime: Freiwillige ziehen eine Gefühlskarte und spielen; die Klasse rät das genaue Wort. Dann zu zweit S. 15: zu jeder Situation eine Zahl (Gefühl) und einen Buchstaben (Bedürfnis) wählen (8 Minuten). 4 Minuten: zwei Paare vergleichen.
+      <span class="sag">„Es gibt nicht nur eine richtige Antwort. Was würdest du fühlen?“</span></td><td class="mat">Gefühlskarten, Heft S. 15</td></tr>
+    <tr><td class="zeit">70–85</td><td><b>2.3 Ich-Satz-Treppe.</b> Zuerst gehen Sie selbst einmal die Treppe mit dem Beispiel von S. 16 vor (2 Minuten). Dann Gruppen zu viert mit je einem Satz Bodenblätter: Vorwurf-Karte ziehen, eine Person geht die vier Stufen und spricht, die Gruppe hilft mit den Gefühls- und Bedürfniskarten, die bei Stufe 2 und 3 liegen. Jeder einmal.</td><td class="mat">Bodenblätter, Vorwurf-, Gefühls- und Bedürfniskarten</td></tr>
+    <tr><td class="zeit">85–97</td><td><b>2.4 Fünf Ecken und Kompass.</b> 6 Minuten Fünf Ecken mit 4–5 Situationen aus der Liste unten; wo zwei Ecken passen, kurz fragen, warum. Dann 6 Minuten allein: Kompass ausfüllen und ankreuzen, was hilft.</td><td class="mat">5 Ecken-Plakate, Heft S. 17</td></tr>
+    <tr><td class="zeit">97–100</td><td><b>Kapitel-Check.</b> Gesichter einkreisen, Daumen-Runde.</td><td class="mat">Heft S. 17</td></tr>
   </tbody></table>
   <h3>Situationen für die fünf Ecken</h3>
   <ol class="saetze">${FUENF_ECKEN.map(([t, e]) => `<li>${esc(t)} <span class="leise">(${esc(e)})</span></li>`).join('')}</ol>
