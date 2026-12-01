@@ -167,3 +167,98 @@ export const VIDEOS = {
   sdt: { id: '_I_m2_6TBbQ', t: 'Selbstbestimmungstheorie – 3 grundlegende Bedürfnisse', k: 'Sprouts Deutschland', d: '6:18', sp: 'Deutsch, Trickfilm', wozu: 'Einstieg oder Hintergrund zu Übung 2.1' },
   resilienz: { id: 'CLAZmbarzPM', t: 'Resilienz: einfach erklärt', k: 'Gesundheitsportal Österreich', d: '3:09', sp: 'Deutsch', wozu: 'passt zu den Kraftquellen (Übung 2.2)' },
 };
+
+// ---------------------------------------------------------------- Fassung 3 (Feedback 1.12.2026: weniger schreiben, mehr Aktivität)
+// 1.1 Dies oder das? – einkreisen, dann rät der Partner
+export const DIES_DAS = [
+  [['☀️', 'Sommer'], ['❄️', 'Winter']],
+  [['🍕', 'Pizza'], ['🍟', 'Pommes']],
+  [['⏰', 'Früh aufstehen'], ['😴', 'Ausschlafen']],
+  [['🎮', 'Zocken'], ['🌳', 'Draußen sein']],
+  [['🧍', 'Allein'], ['👥', 'In der Gruppe']],
+  [['🗣️', 'Reden'], ['👂', 'Zuhören']],
+  [['📋', 'Planen'], ['🎲', 'Spontan']],
+  [['🔊', 'Musik laut'], ['🔉', 'Musik leise']],
+  [['🐱', 'Katze'], ['🐶', 'Hund']],
+  [['🏙️', 'Stadt'], ['🏡', 'Land']],
+  [['💬', 'Schreiben'], ['📞', 'Anrufen']],
+  [['⚽', 'Sport machen'], ['📺', 'Sport schauen']],
+  [['✅', 'Erst Pflicht'], ['🎉', 'Erst Spaß']],
+  [['🆕', 'Neues ausprobieren'], ['❤️', 'Bekanntes genießen']],
+  [['🧹', 'Ordnung'], ['🌪️', 'Chaos']],
+];
+
+// 1.2 Sätze für „Steh auf, wenn …“ (stehen jetzt auch im Heft)
+export const STEH_AUF = [
+  'du Geschwister hast.', 'du gern zockst.', 'du in einem Verein bist.', 'du mehr als zwei Sprachen sprichst.',
+  'du schon einmal umgezogen bist.', 'du in einem anderen Land geboren bist.', 'deine Familie aus mehr als einem Land kommt.',
+  'du etwas kannst, das hier keiner weiß.', 'du dich manchmal zwischen zwei Gruppen fühlst.',
+  'du stolz auf etwas bist, das man von außen nicht sieht.',
+];
+
+// 1.4 Was hilft mir in der Klasse?
+export const KLASSE_HILFT = [
+  ['🗣️', 'Mich ausreden lassen'], ['⏳', 'Zeit zum Nachdenken, bevor ich antworte'], ['🙋', 'Mich direkt fragen, nicht warten, bis ich mich melde'],
+  ['🤫', 'Auch mal still arbeiten dürfen'], ['👥', 'Zu zweit arbeiten statt vor der ganzen Klasse'], ['🏃', 'Kurze Bewegungspausen'],
+  ['💬', 'Ideen auch mal laut zusammen sammeln'], ['✋', 'Klare Regeln, wer wann redet'], ['🛡️', 'Nicht ausgelacht werden, wenn etwas falsch ist'],
+  ['🎤', 'Aufgaben, bei denen ich reden darf'], ['🪑', 'Ein ruhiger Platz im Raum'], ['⭐', 'Ein Lob, wenn ich mich traue'],
+];
+
+// 2.2 Energie-Bilder: grün = gibt Energie, rot = kostet Energie
+export const ENERGIE_BILDER = [
+  ['😴', 'Schlafen'], ['🎮', 'Zocken'], ['⚽', 'Sport'], ['🎧', 'Musik'], ['👫', 'Freunde treffen'], ['👨‍👩‍👧', 'Familie'],
+  ['🏫', 'Schule'], ['📝', 'Hausaufgaben'], ['📱', 'Social Media'], ['🌳', 'Draußen sein'], ['🍔', 'Essen'], ['😤', 'Streit'],
+  ['🐾', 'Haustier'], ['📖', 'Lesen'], ['🛋️', 'Chillen'], ['📺', 'Serien'], ['🚌', 'Bus fahren'], ['🔊', 'Lärm'],
+];
+
+// 2.2 Energieräuber-Karten (Paararbeit: ändern oder aushalten?)
+export const ENERGIERAEUBER = [
+  ['📱', 'Handy bis spät in der Nacht'], ['😠', 'Streit mit Geschwistern'], ['🔊', 'Laute Klasse'], ['😴', 'Zu wenig Schlaf'],
+  ['📚', 'Berg von Hausaufgaben'], ['💔', 'Stress in der Freundesgruppe'], ['🚌', 'Lange Busfahrt'], ['🍽️', 'Hunger in der Schule'],
+  ['💬', 'Gemeine Kommentare im Chat'], ['🏠', 'Ärger zu Hause'], ['📝', 'Test am nächsten Tag'], ['🥱', 'Langweiliger Unterricht'],
+];
+export const TRICKS = [
+  ['📵', 'Handy nachts weglegen'], ['🛌', 'Früher schlafen gehen'], ['⏸️', 'Kurze Pause machen'], ['🤝', 'Mit jemandem reden'],
+  ['🙋', 'Um Hilfe bitten'], ['🎧', 'Musik hören'], ['🏃', 'Mich bewegen'], ['✂️', 'Aufgaben in kleine Teile teilen'],
+  ['✋', 'Nein sagen'], ['🌬️', 'Tief durchatmen'], ['🚪', 'Kurz den Ort wechseln'], ['🍎', 'Etwas essen'],
+];
+
+// 2.3 Situationen mit Gefühls- und Bedürfnis-Leiste
+export const GEF_LEISTE = [['😊', 'froh'], ['🏅', 'stolz'], ['😮‍💨', 'erleichtert'], ['🙏', 'dankbar'], ['😠', 'wütend'], ['🙄', 'genervt'], ['😢', 'traurig'], ['😞', 'enttäuscht'], ['😔', 'einsam'], ['😬', 'nervös'], ['😨', 'ängstlich'], ['😴', 'müde']];
+export const BED_LEISTE = [['🤫', 'Ruhe'], ['🛌', 'Schlaf'], ['👥', 'Dazugehören'], ['🤝', 'Freundschaft'], ['👂', 'Verstanden werden'], ['⚖️', 'Fairness'], ['🧭', 'Selbst entscheiden'], ['🏆', 'Etwas schaffen'], ['⭐', 'Anerkennung'], ['🛡️', 'Sicherheit'], ['😄', 'Spaß'], ['🙌', 'Respekt']];
+export const SITUATIONEN_23 = [
+  'Dein bester Freund sagt das Treffen kurz vorher ab.',
+  'Du schreibst eine gute Note, obwohl du große Angst vor dem Test hattest.',
+  'Im Klassenchat antwortet niemand auf deine Nachricht.',
+  'Deine Eltern planen dein Wochenende, ohne dich zu fragen.',
+  'Du schläfst seit Tagen schlecht, und alle nerven dich.',
+  'Andere lachen über dich, und jemand nimmt dich in Schutz.',
+];
+
+// 2.3 Vorwurf-Karten für die Ich-Satz-Treppe
+export const VORWUERFE = [
+  'Nie hört mir jemand zu!', 'Immer muss ich alles machen!', 'Ihr entscheidet immer ohne mich!', 'Du bist so unfair!',
+  'Lass mich doch einfach in Ruhe!', 'Immer bist du zu spät!', 'Keiner fragt mich je!', 'Du lachst mich immer aus!',
+];
+export const TREPPE = [
+  ['👀', 'Das ist passiert', 'Als …', 'Als ich vorhin erzählt habe und alle aufs Handy geschaut haben,'],
+  ['💭', 'Das fühle ich', 'war ich …', 'war ich enttäuscht,'],
+  ['🧭', 'Das brauche ich', 'weil ich … brauche.', 'weil ich will, dass mir jemand zuhört.'],
+  ['🙏', 'Meine Bitte', 'Kannst du …?', 'Kannst du dein Handy kurz weglegen, wenn ich erzähle?'],
+];
+
+// 2.4 Fünf Ecken (Situationen für die Lehrperson) und „Was hilft mir?“
+export const FUENF_ECKEN = [
+  ['Du hast seit drei Nächten schlecht geschlafen.', 'Körper'],
+  ['In der Pause setzt sich niemand zu dir.', 'Miteinander'],
+  ['Deine Eltern bestimmen alles für dich.', 'Ich selbst'],
+  ['Du weißt nicht, ob du nächstes Jahr in deiner Klasse bleibst.', 'Sicherheit'],
+  ['Seit Wochen ist jeder Tag gleich.', 'Freude'],
+  ['Niemand merkt, dass du dich angestrengt hast.', 'Ich selbst'],
+  ['Zu Hause gibt es oft Streit.', 'Sicherheit oder Miteinander'],
+  ['Du hast den ganzen Tag nichts gegessen.', 'Körper'],
+];
+export const HILFEN = [
+  ['🎧', 'Musik hören'], ['🤝', 'Mit einem Freund reden'], ['🌳', 'Rausgehen'], ['🛌', 'Schlafen'], ['⚽', 'Sport'], ['🙋', 'Jemanden um Hilfe fragen'],
+  ['🧍', 'Allein sein'], ['🎮', 'Zocken'], ['🍎', 'Etwas essen'], ['👨‍👩‍👧', 'Mit der Familie reden'], ['🐾', 'Mein Haustier'], ['🎨', 'Etwas Kreatives machen'],
+];
