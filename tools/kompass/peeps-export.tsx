@@ -117,7 +117,17 @@ const GRENZEN: Record<string, [string, string, string]> = {
   'k4-kopf': ['yusuf', 'froh', 'stehen'], 'k4-frage': ['jana', 'froh', 'brust'], 'k4-nein': ['lea', 'besorgt', 'brust'], 'k4-hilfe': ['lehrer', 'ruhig', 'brust'],
 }
 
-const HEFTE: Record<string, Record<string, [string, string, string]>> = { ich: ICH, neu: NEU, gefuehle: GEFUEHLE, druck: DRUCK, gedanken: GEDANKEN, grenzen: GRENZEN }
+// #06 Ärger
+const AERGER: Record<string, [string, string, string]> = {
+  'u-sami': ['sami', 'wuetend', 'stehen-verschraenkt'], 'u-lina': ['lina', 'froh', 'stehen'], 'u-nele': ['nele', 'ruhig', 'rollstuhl'],
+  'u-ben': ['ben', 'froh', 'laessig'], 'u-chloe': ['chloe', 'stolz', 'gehen'], 'u-finn': ['finn', 'froh', 'stehen'],
+  'k1-kopf': ['yusuf', 'wuetend', 'stehen'], 'k1-wut': ['tom', 'wuetend', 'verschraenkt'], 'k1-ruhig': ['mia', 'ruhig', 'sitzen'],
+  'k2-kopf': ['noah', 'wuetend', 'stehen-zeigen'], 'k2-zeitlupe': ['ben', 'wuetend', 'brust'], 'k2-cool': ['ben', 'ruhig', 'brust'], 'k2-atmen': ['ines', 'ruhig', 'schneidersitz'],
+  'k3-kopf': ['amira', 'besorgt', 'stehen'], 'k3-a': ['lea', 'wuetend', 'zeigen'], 'k3-b': ['finn', 'wuetend', 'verschraenkt'], 'k3-schlichter': ['jana', 'ruhig', 'erklaeren'],
+  'k4-kopf': ['lio', 'froh', 'rollstuhl'], 'k4-sorry': ['tom', 'verlegen', 'brust'], 'k4-ok': ['chloe', 'froh', 'brust'], 'k4-stein': ['sami', 'ruhig', 'sitzen'],
+}
+
+const HEFTE: Record<string, Record<string, [string, string, string]>> = { ich: ICH, neu: NEU, gefuehle: GEFUEHLE, druck: DRUCK, gedanken: GEDANKEN, grenzen: GRENZEN, aerger: AERGER }
 
 const p = palette(Object.values(BEREICHE)[0].farben)
 const nur = process.argv[2]

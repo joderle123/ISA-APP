@@ -12,7 +12,7 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | `basis.mjs` | Schriften, Kapitelfarben, Grundstil, Bausteine (`ueb`, `aktion`, `wissen`, `check`, `vorhersage`, `feld` …), Kartenbögen, Lehrer-Stil, PDF-Ausgabe mit Überlaufprüfung |
 | `videos.mjs` | geprüfte YouTube-Videos für alle Hefte (`vid(schlüssel, wozu)`) |
 | `peeps-export.tsx` | gezeichnete Figuren (Open Peeps, CC0), eine Liste je Heft → `peeps-<heft>.json` |
-| `neu.mjs` #00 · `ich.mjs` (+ `ich-daten.mjs`) #01 · `gefuehle.mjs` #02 · … | ein Generator je Heft |
+| `neu.mjs` #00 · `ich.mjs` (+ `ich-daten.mjs`) #01 · `gefuehle.mjs` #02 · `druck.mjs` #03 · `gedanken.mjs` #04 · `grenzen.mjs` #05 · `aerger.mjs` #06 · … | ein Generator je Heft |
 | `wald.mjs` | Extra: Achtsam im Wald (DE/EN/FR) |
 
 ## Vorgehen (Muster: #01 Kapitel 1, von der Lehrperson als Prototyp bestätigt)
@@ -33,10 +33,10 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | #00 Neu hier | Wer ist hier? · Wie wollen wir sein? · Wer hilft mir? · Wir als Klasse | gebaut |
 | #01 Ich | Wer bin ich? · Was brauche ich? · Was kann ich? · Was ist mir wichtig? | gebaut |
 | #02 Gefühle | Was fühle ich? · Wo spüre ich es? · Was mache ich damit? · Wie geht es den anderen? | gebaut |
-| #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | geplant |
-| #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | geplant |
-| #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | geplant |
-| #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | geplant |
+| #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | gebaut |
+| #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | gebaut |
+| #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | gebaut |
+| #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | gebaut |
 | #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | geplant |
 | #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | geplant |
 
