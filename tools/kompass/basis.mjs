@@ -355,6 +355,27 @@ table.ergebnis td i { display: inline-block; width: 16mm; height: 10mm; border: 
 table.ergebnis td.gs { font-family: 'Noto Color Emoji'; font-size: 15pt; letter-spacing: 2mm; white-space: nowrap; }
 .plan { background: var(--kz); border-radius: 3.5mm; padding: 3mm 4mm; display: grid; gap: 1.5mm; flex: none; }
 .plan .satz { font-weight: 700; }
+/* Bausteine aus Heft #01, für alle Hefte */
+.comic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; flex: 1 1 auto; min-height: 60mm; }
+.comic > div { border: 0.6mm solid var(--tinte); border-radius: 2mm; position: relative; padding: 2mm; display: flex; flex-direction: column; justify-content: flex-end; }
+.comic .cn { position: absolute; top: 2mm; left: 2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--k); color: #fff; display: grid; place-items: center; font: 700 9pt 'Bricolage'; }
+.comic .ct { background: var(--kz); border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 9.5pt; font-weight: 700; }
+ul.mat { margin: 0; padding-left: 4.5mm; font-size: 10.5pt; }
+.rollen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
+.rollen > div { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 2mm; display: grid; justify-items: center; text-align: center; gap: .8mm; font-size: 8.8pt; align-content: start; }
+.rollen .e { font-size: 18pt; line-height: 1.1; }
+.rollen b { font: 700 11pt 'Bricolage'; color: var(--k); }
+.rollen i { width: 5.5mm; height: 5.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; margin-top: .5mm; }
+.kreis-chips { display: flex; flex-wrap: wrap; gap: 2mm; flex: none; }
+.kreis-chips span { border: 0.4mm solid var(--km); border-radius: 99px; padding: 1mm 3.5mm; font-weight: 700; font-size: 10.5pt; }
+.sprecher-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; }
+.verbinden { display: grid; grid-template-columns: 1fr 24mm 1fr; flex: none; }
+.vb-spalte { display: grid; gap: 2.5mm; align-content: start; }
+.vb-kopf { font: 700 11pt 'Bricolage'; }
+.vb { border-radius: 3mm; padding: 2.4mm 3mm; font-size: 10.5pt; font-weight: 700; display: flex; align-items: center; gap: 2mm; min-height: 13mm; }
+.stopp .vb { background: #fbe3ea; color: #9b2448; justify-content: space-between; }
+.weiter .vb { background: #dcf2ec; color: #0b6b59; }
+.vb i { width: 3.8mm; height: 3.8mm; border-radius: 50%; background: currentColor; flex: none; }
 /* Kartenraster im Heft (z. B. Stärken, Werte): Karten zum Ankreuzen oder Einkreisen */
 .kraster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm; flex: none; }
 .kraster > div { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 1.8mm 2mm; display: grid; grid-template-columns: auto 1fr auto; gap: 1.5mm; align-items: center; font-size: 9.6pt; font-weight: 700; line-height: 1.15; background: #fff; }

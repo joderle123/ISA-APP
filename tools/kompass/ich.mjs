@@ -31,18 +31,6 @@ const ICH_CSS = `
 .aw-felder { display: grid; gap: 2.5mm; padding: 3mm 4mm 4mm 0; align-content: center; }
 .aw-felder .satz { font-size: 10.5pt; }
 .aw-felder .e { font-size: 12pt; color: var(--k); width: 5mm; }
-.comic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; flex: 1 1 auto; min-height: 60mm; }
-.comic > div { border: 0.6mm solid var(--tinte); border-radius: 2mm; position: relative; padding: 2mm; display: flex; flex-direction: column; justify-content: flex-end; }
-.comic .cn { position: absolute; top: 2mm; left: 2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--k); color: #fff; display: grid; place-items: center; font: 700 9pt 'Bricolage'; }
-.comic .ct { background: var(--kz); border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 9.5pt; font-weight: 700; }
-ul.mat { margin: 0; padding-left: 4.5mm; font-size: 10.5pt; }
-.rollen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
-.rollen > div { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 2mm; display: grid; justify-items: center; text-align: center; gap: .8mm; font-size: 8.8pt; align-content: start; }
-.rollen .e { font-size: 18pt; line-height: 1.1; }
-.rollen b { font: 700 11pt 'Bricolage'; color: var(--k); }
-.rollen i { width: 5.5mm; height: 5.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; margin-top: .5mm; }
-.kreis-chips { display: flex; flex-wrap: wrap; gap: 2mm; flex: none; }
-.kreis-chips span { border: 0.4mm solid var(--km); border-radius: 99px; padding: 1mm 3.5mm; font-weight: 700; font-size: 10.5pt; }
 .jong { display: grid; grid-template-columns: 1fr 33mm 1fr 33mm 1fr; gap: 2mm; align-items: stretch; flex: none; }
 .jr { background: var(--k); color: #fff; border-radius: 3.5mm; padding: 2.5mm 3mm; display: grid; gap: 1.5mm; align-content: space-between; font-size: 9.5pt; }
 .jr .rn { font: 700 11pt 'Bricolage'; }
@@ -55,14 +43,6 @@ ul.mat { margin: 0; padding-left: 4.5mm; font-size: 10.5pt; }
 .saeulen .zellen { flex: 1; display: grid; grid-template-rows: repeat(20, 1fr); border: 0.4mm solid var(--k); border-radius: 1mm; }
 .saeulen .zellen span { border-top: 0.2mm solid var(--km); } .saeulen .zellen span:first-child { border-top: 0; }
 .saeulen .lab { text-align: center; font: 700 9pt 'Bricolage'; color: var(--k); height: 6mm; line-height: 6mm; }
-.sprecher-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; }
-.verbinden { display: grid; grid-template-columns: 1fr 24mm 1fr; flex: none; }
-.vb-spalte { display: grid; gap: 2.5mm; align-content: start; }
-.vb-kopf { font: 700 11pt 'Bricolage'; }
-.vb { border-radius: 3mm; padding: 2.4mm 3mm; font-size: 10.5pt; font-weight: 700; display: flex; align-items: center; gap: 2mm; min-height: 13mm; }
-.stopp .vb { background: #fbe3ea; color: #9b2448; justify-content: space-between; }
-.weiter .vb { background: #dcf2ec; color: #0b6b59; }
-.vb i { width: 3.8mm; height: 3.8mm; border-radius: 50%; background: currentColor; flex: none; }
 /* Kapitel 4 */
 table.auktion { width: 100%; border-collapse: collapse; flex: none; }
 table.auktion th { font: 700 8pt 'Bricolage'; color: var(--k); text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: 0 1.5mm 1mm; }

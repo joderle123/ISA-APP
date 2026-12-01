@@ -56,8 +56,21 @@ const ICH: Record<string, [string, string, string]> = {
   'k4-ruhig': ['finn', 'ruhig', 'schneidersitz'],
 }
 
-// Weitere Hefte folgen hier (eine Liste je Heft)
-const HEFTE: Record<string, Record<string, [string, string, string]>> = { ich: ICH }
+// #00 Neu hier
+const NEU: Record<string, [string, string, string]> = {
+  'u-lea': ['lea', 'froh', 'stehen'], 'u-tom': ['tom', 'froh', 'laessig'], 'u-amira': ['amira', 'froh', 'gehen'],
+  'u-lio': ['lio', 'froh', 'rollstuhl'], 'u-chloe': ['chloe', 'aufgeregt', 'tanzen'], 'u-ben': ['ben', 'froh', 'stehen'],
+  'k1-kopf': ['noah', 'nervoes', 'stehen'], 'k1-name': ['mia', 'froh', 'zeigen-hoch'], 'k1-winken': ['sami', 'froh', 'brust'],
+  'k1-ruhig': ['ines', 'ruhig', 'schneidersitz'], 'k1-reihe': ['yusuf', 'verwirrt', 'brust'],
+  'k2-kopf': ['jana', 'froh', 'stehen-zeigen'], 'k2-lachen': ['yusuf', 'aufgeregt', 'brust'], 'k2-stab': ['finn', 'ueberrascht', 'brust'],
+  'k2-ruhig': ['lina', 'ruhig', 'sitzen'],
+  'k3-kopf': ['lina', 'ueberrascht', 'gehen'], 'k3-frage': ['tom', 'verwirrt', 'brust'], 'k3-hilfe': ['lehrerin', 'froh', 'erklaeren'],
+  'k3-mut': ['amira', 'nervoes', 'brust'], 'k3-danke': ['amira', 'froh', 'brust'],
+  'k4-kopf': ['ben', 'stolz', 'stehen'], 'k4-team': ['lea', 'froh', 'brust'], 'k4-still': ['chloe', 'ruhig', 'schneidersitz'],
+  'k4-rat': ['noah', 'ruhig', 'erklaeren'],
+}
+
+const HEFTE: Record<string, Record<string, [string, string, string]>> = { ich: ICH, neu: NEU }
 
 const p = palette(Object.values(BEREICHE)[0].farben)
 const nur = process.argv[2]
