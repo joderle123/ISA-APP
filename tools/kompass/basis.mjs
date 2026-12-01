@@ -88,6 +88,8 @@ export const ankreuzen = (frageText, optionen) => `<div class="ankreuzen"><b>${f
 export const zeichnen = (t, stil = '') => `<div class="zeichnen" style="${stil}"><div class="lab">${ic('stift')} <span>${t}</span></div></div>`;
 export const sprecher = (figur, text, abstand = 24) => `<div class="sprecher" style="justify-content:center">${figur}<div class="blase" style="margin-bottom:${abstand}mm">${text}</div></div>`;
 export const kasten = (t, breit = 16) => `<span class="zahlkasten"><span>${t}</span><i style="width:${breit}mm"></i></span>`;
+// Zahlenfeld mit Text davor und Einheit dahinter: „Höhe [   ] cm“
+export const feld = (vor, nach = '', breite = 16) => `<span class="zahlkasten"><span>${vor}</span><i style="width:${breite}mm"></i>${nach ? `<span>${nach}</span>` : ''}</span>`;
 export const regel = (t) => `<div class="regel">${ic('schloss')} <span>${t}</span></div>`;
 export const check = (saetze) => `<div class="check"><h3>${ic('stern')} Kapitel-Check</h3><p class="check-lead">Kreis ein, was für dich stimmt.</p>
   <div class="check-raster"><span></span><span class="cf">stimmt</span><span class="cf">ein bisschen</span><span class="cf">nicht</span>${saetze.map((s) => `<span class="cs">${s}</span><span class="cg">😀</span><span class="cg">😐</span><span class="cg">🙁</span>`).join('')}</div></div>`;
@@ -392,6 +394,10 @@ export const KARTEN_CSS = `
 .ecke .e { font-family: 'Noto Color Emoji'; font-size: 110pt; line-height: 1; }
 .ecke h1 { font-size: 54pt; }
 .ecke p { font-size: 20pt; max-width: 160mm; }
+.streifen { flex: 1; border-bottom: 0.4mm dashed #8f9a94; display: flex; align-items: center; justify-content: center; gap: 12mm; }
+.streifen:last-child { border-bottom: 0; }
+.streifen b { font: 700 60pt 'Bricolage'; color: #b23157; }
+.streifen span { font-size: 18pt; color: #5b6474; }
 `;
 // Kartenbogen-Helfer
 export const raster = (titel, rechts, k) => `<section class="bogen"><div class="bogen-kopf"><b>${titel}</b><span>${rechts}</span></div><div class="raster">${k.join('')}</div></section>`;
@@ -469,7 +475,7 @@ export async function ausgeben(ziel, teile) {
     await p.goto(pathToFileURL(html).href, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
     // Überlauf prüfen: Inhalt, der unten aus einer festen Seite herausragt
-    const ueber = await p.evaluate(() => [...document.querySelectorAll('.seite, .bogen, .pm')].map((sec, i) => {
+    const ueber = await p.evaluate(() => [...document.querySelectorAll('body > section')].map((sec, i) => {
       const unten = sec.getBoundingClientRect().bottom - (sec.classList.contains('seite') ? (12 / 25.4) * 96 : 0);
       const kinder = [...sec.querySelectorAll(':scope > *')].filter((c) => !c.classList.contains('fuss') && getComputedStyle(c).position !== 'absolute');
       const max = Math.max(0, ...kinder.map((c) => c.getBoundingClientRect().bottom));

@@ -156,15 +156,16 @@ export const VIDEOS = {
   schlaf: { id: 'EZKbP2xV8yU', t: 'Müde in der Schule: Warum Teenies ausschlafen sollten', k: 'Quarks', d: '5:08', sp: 'Deutsch', wozu: 'Einstieg ins Wochenprotokoll' },
   moodmeter: { id: '4xbDQm-HOVc', t: 'Checking in on the Mood Meter', k: 'Yale Center for Emotional Intelligence', d: '1:41', sp: 'Englisch, sehr bildhaft', wozu: 'zeigt das Mood Meter in Bildern' },
   gfk: { id: 'Xwrs2IOc2pM', t: 'GFK3: Wolfs- und Giraffensprache', k: 'Michael Mittag', d: '3:31', sp: 'Deutsch', wozu: 'Hintergrund für Sie: Gefühl und Bedürfnis' },
-  staerken: { id: 'CIkPomNfE90', t: 'Wie beeinflussen Charakterstärken unser Leben?', k: 'Stiftung Gesundheitswissen', d: '2:32', sp: 'Deutsch', wozu: 'Einstieg in die Stationen' },
+  staerken: { id: 'CIkPomNfE90', t: 'Wie beeinflussen Charakterstärken unser Leben?', k: 'Stiftung Gesundheitswissen', d: '2:32', sp: 'Deutsch', wozu: 'Einstieg in den Stärken-Markt (Übung 3.2)' },
   innteam: { id: 'wWTQZkD5FAQ', t: 'Alles steht Kopf – offizieller Trailer', k: 'Disney Deutschland', d: '2:12', sp: 'Deutsch', wozu: 'Einstieg in Station C: Stimmen im Kopf' },
-  werte: { id: '32MDd-mfYFA', t: 'Lebensziele und Werte – Jugendliche erzählen', k: 'Styria vitalis', d: '4:01', sp: 'Deutsch', wozu: 'Gesprächsanlass zu Station D' },
+  werte: { id: '32MDd-mfYFA', t: 'Lebensziele und Werte – Jugendliche erzählen', k: 'Styria vitalis', d: '4:01', sp: 'Deutsch', wozu: 'Einstieg in Kapitel 4 oder nach der Werte-Auktion' },
   schulzvthun: { id: '09RIKYD83H4', t: 'Inneres Team Teil 1', k: 'Schulz von Thun Institut', d: '6:22', sp: 'Deutsch', wozu: 'Hintergrund für Sie' },
   bigfive: { id: 'GdDrlU9zZjI', t: 'Big Five: Film 1 – Das Fünf-Faktoren-Modell der Persönlichkeit', k: 'Hochschule Hannover', d: '3:50', sp: 'Deutsch', wozu: 'Hintergrund zu „Eher laut, eher leise?“' },
   cain: { id: 'c0KYU2j0TM4', t: 'The power of introverts (Susan Cain)', k: 'TED', d: '19:05', sp: 'Englisch, deutsche Untertitel', wozu: 'Hintergrund für Sie: die Stärken der Leisen' },
   antibias: { id: 't3Bvd8IOIh4', t: 'Die vier Ziele im Anti-Bias-Ansatz', k: 'FUMA Fachstelle Gender & Diversität NRW', d: '2:59', sp: 'Deutsch', wozu: 'Hintergrund zum Identitätsmolekül' },
   identitaet: { id: 'xs7GOpxBIaA', t: 'Unsicherheit, Selbstfindung & Identität', k: 'SRF Wissen', d: '10:53', sp: 'Deutsch (Schweiz)', wozu: 'Jugendliche reden über „Wer bin ich?“ – bitte vorher ansehen' },
   sdt: { id: '_I_m2_6TBbQ', t: 'Selbstbestimmungstheorie – 3 grundlegende Bedürfnisse', k: 'Sprouts Deutschland', d: '6:18', sp: 'Deutsch, Trickfilm', wozu: 'Einstieg oder Hintergrund zu Übung 2.1' },
+  mindset: { id: 'I79fZFvz9JA', t: 'Growth Mindset vs. Fixed Mindset – zwei unterschiedliche Denkweisen', k: 'Sprouts Deutschland', d: 'Trickfilm', sp: 'Deutsch', wozu: 'passt nach dem Jonglier-Experiment (Übung 3.4)' },
   resilienz: { id: 'CLAZmbarzPM', t: 'Resilienz: einfach erklärt', k: 'Gesundheitsportal Österreich', d: '3:09', sp: 'Deutsch', wozu: 'passt zu den Kraftquellen (Übung 2.2)' },
 };
 
@@ -290,4 +291,76 @@ export const WOHLFUEHLORT = [
   'Spür, wie dein Körper ruhiger wird. Hier musst du nichts leisten. Hier darfst du einfach sein. …',
   'Merk dir diesen Ort. Du kannst jederzeit in Gedanken dorthin zurück.',
   'Atme noch einmal tief ein … und aus. Beweg langsam Hände und Füße. Streck dich, wenn du magst. Öffne die Augen. Willkommen zurück.',
+];
+
+// ---------------------------------------------------------------- Fassung 5: Kapitel 3 „Was kann ich?“ und Kapitel 4 „Was ist mir wichtig?“
+export const TALENT_IDEEN = [['👅', 'Zunge rollen'], ['🎸', 'ein Instrument'], ['🍳', 'kochen, backen'], ['🔧', 'etwas reparieren'], ['✏️', 'zeichnen'], ['🗣️', 'viele Sprachen'], ['⚽', 'Tricks mit dem Ball'], ['🧩', 'Rätsel lösen'], ['🐶', 'mit Tieren umgehen'], ['🧮', 'schnell rechnen'], ['💃', 'tanzen'], ['🎮', 'ein Spiel richtig gut'], ['👶', 'auf Kleine aufpassen'], ['🪡', 'nähen, basteln']];
+
+// Turm-Challenge: Rollen im Team
+export const TURM_ROLLEN = [
+  ['📐', 'Planer', 'denkt zuerst nach und zeichnet eine Idee'],
+  ['🧱', 'Baumeister', 'faltet, rollt und klebt'],
+  ['⏱️', 'Zeitwächter', 'sagt laut, wie viel Zeit noch bleibt'],
+  ['📣', 'Mutmacher', 'feuert an, wenn etwas umfällt'],
+  ['🔍', 'Tester', 'prüft, ob der Turm hält'],
+];
+export const TURM_STAERKEN = ['Kreativität', 'Teamgeist', 'Ausdauer', 'Führen', 'Humor', 'Geduld', 'Mut', 'Nachdenken', 'Energie', 'Fairness'];
+
+// Noch-nicht-Sätze: links Stopp-Sätze, rechts Weiter-Sätze (gemischt)
+export const STOPP_SAETZE = ['Ich kann das nicht.', 'Das schaffe ich nie.', 'Die anderen sind viel besser.', 'Ich habe einen Fehler gemacht. Wie peinlich!', 'Das ist zu schwer für mich.', 'Ich gebe auf.'];
+export const WEITER_SAETZE = ['Ich probiere einen anderen Weg.', 'Ich kann das noch nicht.', 'Ich frage jemanden, der es kann.', 'Ich vergleiche mich mit mir von gestern.', 'Fehler zeigen mir, was ich noch üben kann.', 'Ich mache einen kleinen Schritt.'];
+
+export const ERFOLGSREISE = [
+  'Setz dich bequem hin. Leg die Hände auf den Tisch oder in den Schoß.',
+  'Schließ die Augen, wenn du willst. Oder schau auf einen Punkt am Boden …',
+  'Atme ruhig ein … und aus. Noch einmal ein … und aus …',
+  'Denk an einen Moment, in dem du etwas geschafft hast. Etwas Kleines oder etwas Großes …',
+  'Vielleicht beim Sport, in der Schule, zu Hause, mit Freunden. Vielleicht hast du jemandem geholfen …',
+  'Wo warst du? Was hast du gesehen? Wer war dabei? …',
+  'Was war schwer daran? Was hast du gemacht, damit es klappt? …',
+  'Und wie hat es sich angefühlt, als du es geschafft hattest? Wo im Körper hast du das gespürt? …',
+  'Nimm dieses Gefühl mit. Atme noch einmal tief ein … und aus …',
+  'Öffne langsam die Augen. Du bist wieder hier in der Klasse.',
+];
+
+// Werte-Auktion: zwölf „Lebenspakete“, je Paket ein Wert
+export const AUKTION = [
+  ['👫', 'Ein Leben lang gute Freunde', 'Freundschaft'],
+  ['💶', 'Viel Geld, mehr als genug', 'Geld'],
+  ['🌟', 'Berühmt sein, alle kennen dich', 'Anerkennung'],
+  ['🏠', 'Eine Familie, die zusammenhält', 'Familie'],
+  ['🍏', 'Bis ins Alter gesund bleiben', 'Gesundheit'],
+  ['🛠️', 'Ein Beruf, der dir Spaß macht', 'Erfolg'],
+  ['🌍', 'Die Welt ein bisschen besser machen', 'Helfen'],
+  ['🕊️', 'Immer selbst entscheiden dürfen', 'Freiheit'],
+  ['🧗', 'Viele Abenteuer und Reisen', 'Abenteuer'],
+  ['🪞', 'Immer gut aussehen', 'Aussehen'],
+  ['🗣️', 'Menschen, die immer ehrlich zu dir sind', 'Ehrlichkeit'],
+  ['🌙', 'Jeden Tag Zeit nur für dich', 'Ruhe'],
+];
+
+// Dilemma-Ecken: vier Ecken A–D, „Was war dir dabei wichtig?“
+export const DILEMMAS = [
+  { t: 'Dein bester Freund hat bei einer Arbeit abgeschrieben. Die Lehrerin fragt die Klasse, ob jemand etwas gesehen hat.', o: ['Ich sage, was ich gesehen habe.', 'Ich sage nichts.', 'Ich rede nach der Stunde mit meinem Freund.', 'eigene Idee'] },
+  { t: 'Deine Clique lacht über ein Video, das jemand heimlich von einer Mitschülerin gemacht hat. Sie wollen es weiterschicken.', o: ['Ich schicke es auch weiter.', 'Ich sage: „Löscht das!“', 'Ich sage nichts, schicke es aber nicht weiter.', 'eigene Idee'] },
+  { t: 'Samstag hat dein Team ein wichtiges Spiel. Zur selben Zeit feiert deine Oma Geburtstag, die ganze Familie kommt.', o: ['Ich gehe zum Spiel.', 'Ich gehe zur Feier.', 'Ich spiele und komme später nach.', 'eigene Idee'] },
+  { t: 'Ein neuer Schüler sitzt in der Pause allein. Wenn du dich zu ihm setzt, lachen deine Freunde vielleicht über dich.', o: ['Ich setze mich zu ihm.', 'Ich bleibe bei meinen Freunden.', 'Ich frage meine Freunde, ob wir ihn holen.', 'eigene Idee'] },
+];
+export const DILEMMAS_EXTRA = [
+  'Du findest auf dem Schulhof ein Portemonnaie mit 50 Euro. Niemand sieht dich.',
+  'Deine Freundin fragt, ob dir ihre neue Frisur gefällt. Du findest sie nicht schön.',
+  'Ihr dürft als Klasse wählen: ein Tag im Freizeitpark oder ein Projekt, mit dem ihr Geld für das Tierheim sammelt.',
+  'Deine Eltern wollen, dass du nach der Schule im Laden der Familie hilfst. Du willst lieber zum Training.',
+];
+export const DILEMMA_WERTE = [['🗣️', 'Ehrlichkeit'], ['🤝', 'Freundschaft'], ['🏠', 'Familie'], ['⚖️', 'Gerechtigkeit'], ['🤲', 'Helfen'], ['🎉', 'Spaß']];
+
+// WOOP: Hindernisse und Pläne zum Ankreuzen
+export const ZIEL_IDEEN = [['📚', 'Hausaufgaben vor dem Handy'], ['🏃', 'zweimal die Woche Sport'], ['😴', 'vor 22 Uhr ins Bett'], ['🗣️', 'mich einmal pro Stunde melden'], ['🎸', 'jeden Tag 10 Minuten üben'], ['🤝', 'jemandem helfen']];
+export const HINDERNISSE = [['📱', 'das Handy'], ['🛋️', 'keine Lust'], ['😴', 'zu müde'], ['👫', 'Freunde wollen etwas anderes'], ['⏰', 'ich vergesse es'], ['😬', 'ich traue mich nicht']];
+
+export const KOMPASS_ARME = [
+  [1, 'Das bin ich', 'eine Gruppe aus deinem Molekül (S. 4)'],
+  [2, 'Das gibt mir Kraft', 'deine Kraftquelle (S. 14)'],
+  [3, 'Das kann ich', 'eine Stärke aus deinem Ausweis (S. 21)'],
+  [4, 'Das ist mir wichtig', 'der Wert oben in deinem Diamanten (S. 27)'],
 ];

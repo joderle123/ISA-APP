@@ -1,10 +1,11 @@
-// KOMPASS #01 „Ich“ – Fassung 4 (Kapitel 1 nach zweitem Feedback; Fassung 3: weniger schreiben, jede Übung eine Aktivität): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
+// KOMPASS #01 „Ich“ – Fassung 5 (Kapitel 3 und 4 neu im Stil von Kapitel 1; Fassung 4: Kapitel 1 nach zweitem Feedback): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
 // Vier Kapitel à Doppelstunde: 1 Wer bin ich? · 2 Was brauche ich? · 3 Was kann ich? · 4 Was ist mir wichtig?
 //   node tools/kompass/ich.mjs [<zielordner>]        (Standard: offline/kompass)
 // Stil, Bausteine und Ausgabe: basis.mjs. Figuren: peeps-ich.json (Open Peeps, CC0), erzeugt mit peeps-export.tsx.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, I, ic, meta, zeilen, frage, wissen, ueb, check, kasten, rahmen, HEFT_CSS, KARTEN_CSS, LEHRER_CSS, videoBox, lehrerFuss, ausgeben } from './basis.mjs';
-import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, KLASSE_HILFT, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, BINGO, WOHLFUEHLORT } from './ich-daten.mjs';
+import { HIER, esc, kapitel, kv, peepsLaden, I, ic, meta, zeilen, frage, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, kasten, feld, rahmen, HEFT_CSS, KARTEN_CSS, LEHRER_CSS, videoBox, lehrerFuss, zeitplan, sag, ausgeben, boegen, leerkarte } from './basis.mjs';
+import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, KLASSE_HILFT, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, BINGO, WOHLFUEHLORT,
+  STAERKEN, WERTE, TALENT_IDEEN, TURM_ROLLEN, TURM_STAERKEN, STOPP_SAETZE, WEITER_SAETZE, ERFOLGSREISE, AUKTION, DILEMMAS, DILEMMAS_EXTRA, DILEMMA_WERTE, ZIEL_IDEEN, HINDERNISSE, KOMPASS_ARME } from './ich-daten.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-ich.json');
@@ -21,6 +22,87 @@ const ICH_CSS = `
 .mol-oben { display: grid; grid-template-columns: 76mm 1fr; gap: 5mm; align-items: center; flex: none; }
 .mol-bsp { background: var(--sanft); border-radius: 3.5mm; padding: 2mm 3mm; }
 .mol-bsp .lab { font-size: 8.5pt; color: var(--leise); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+/* Kapitel 3 */
+.ausweis { border: 0.7mm solid var(--k); border-radius: 5mm; display: grid; grid-template-columns: 52mm 1fr; overflow: hidden; flex: none; background: #fff; }
+.aw-kopf { grid-column: 1 / -1; background: var(--k); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 2mm 4mm; font: 700 11pt 'Bricolage'; letter-spacing: .08em; text-transform: uppercase; }
+.aw-kopf span:last-child { opacity: .8; font-size: 8.5pt; }
+.aw-bild { margin: 3mm; border: 0.5mm dashed var(--km); border-radius: 3mm; min-height: 48mm; display: grid; place-items: center; align-content: center; gap: 2mm; text-align: center; font-size: 9pt; color: var(--leise); padding: 3mm; }
+.aw-bild .ic { color: var(--k); font-size: 14pt; }
+.aw-felder { display: grid; gap: 2.5mm; padding: 3mm 4mm 4mm 0; align-content: center; }
+.aw-felder .satz { font-size: 10.5pt; }
+.aw-felder .e { font-size: 12pt; color: var(--k); width: 5mm; }
+.comic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; flex: 1 1 auto; min-height: 60mm; }
+.comic > div { border: 0.6mm solid var(--tinte); border-radius: 2mm; position: relative; padding: 2mm; display: flex; flex-direction: column; justify-content: flex-end; }
+.comic .cn { position: absolute; top: 2mm; left: 2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--k); color: #fff; display: grid; place-items: center; font: 700 9pt 'Bricolage'; }
+.comic .ct { background: var(--kz); border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 9.5pt; font-weight: 700; }
+ul.mat { margin: 0; padding-left: 4.5mm; font-size: 10.5pt; }
+.rollen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
+.rollen > div { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 2mm; display: grid; justify-items: center; text-align: center; gap: .8mm; font-size: 8.8pt; align-content: start; }
+.rollen .e { font-size: 18pt; line-height: 1.1; }
+.rollen b { font: 700 11pt 'Bricolage'; color: var(--k); }
+.rollen i { width: 5.5mm; height: 5.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; margin-top: .5mm; }
+.kreis-chips { display: flex; flex-wrap: wrap; gap: 2mm; flex: none; }
+.kreis-chips span { border: 0.4mm solid var(--km); border-radius: 99px; padding: 1mm 3.5mm; font-weight: 700; font-size: 10.5pt; }
+.jong { display: grid; grid-template-columns: 1fr 33mm 1fr 33mm 1fr; gap: 2mm; align-items: stretch; flex: none; }
+.jr { background: var(--k); color: #fff; border-radius: 3.5mm; padding: 2.5mm 3mm; display: grid; gap: 1.5mm; align-content: space-between; font-size: 9.5pt; }
+.jr .rn { font: 700 11pt 'Bricolage'; }
+.jr .zahlkasten { color: #fff; } .jr .zahlkasten i { border-color: #fff; }
+.jt { background: #fdf0d8; border-radius: 3.5mm; padding: 2mm 2.4mm; font-size: 8.8pt; display: grid; gap: .8mm; align-content: start; }
+.jt b { color: #a35f00; font-family: 'Bricolage'; } .jt .e { font-size: 13pt; }
+.saeulen { display: grid; grid-template-columns: 8mm repeat(3, 1fr); gap: 0 4mm; min-height: 50mm; }
+.saeulen .achse { display: flex; flex-direction: column-reverse; justify-content: space-between; font-size: 7.5pt; color: var(--leise); text-align: right; padding-bottom: 5mm; }
+.saeulen .sl { display: flex; flex-direction: column; }
+.saeulen .zellen { flex: 1; display: grid; grid-template-rows: repeat(20, 1fr); border: 0.4mm solid var(--k); border-radius: 1mm; }
+.saeulen .zellen span { border-top: 0.2mm solid var(--km); } .saeulen .zellen span:first-child { border-top: 0; }
+.saeulen .lab { text-align: center; font: 700 9pt 'Bricolage'; color: var(--k); height: 6mm; line-height: 6mm; }
+.sprecher-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; }
+.verbinden { display: grid; grid-template-columns: 1fr 24mm 1fr; flex: none; }
+.vb-spalte { display: grid; gap: 2.5mm; align-content: start; }
+.vb-kopf { font: 700 11pt 'Bricolage'; }
+.vb { border-radius: 3mm; padding: 2.4mm 3mm; font-size: 10.5pt; font-weight: 700; display: flex; align-items: center; gap: 2mm; min-height: 13mm; }
+.stopp .vb { background: #fbe3ea; color: #9b2448; justify-content: space-between; }
+.weiter .vb { background: #dcf2ec; color: #0b6b59; }
+.vb i { width: 3.8mm; height: 3.8mm; border-radius: 50%; background: currentColor; flex: none; }
+/* Kapitel 4 */
+table.auktion { width: 100%; border-collapse: collapse; flex: none; }
+table.auktion th { font: 700 8pt 'Bricolage'; color: var(--k); text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: 0 1.5mm 1mm; }
+table.auktion td { border-top: 0.3mm solid var(--linie); padding: 1mm 1.5mm; font-size: 10.5pt; font-weight: 700; vertical-align: middle; }
+table.auktion td.n { width: 7mm; font: 700 9pt 'Bricolage'; color: var(--k); }
+table.auktion td .e { font-size: 13pt; }
+table.auktion td:nth-child(3), table.auktion td:nth-child(4) { width: 34mm; }
+table.auktion td i { display: inline-block; width: 28mm; height: 7.2mm; border: 0.45mm solid var(--k); border-radius: 1.5mm; vertical-align: middle; }
+.diamant { display: grid; gap: 2.5mm; justify-items: center; flex: none; position: relative; }
+.diamant .dr { display: flex; gap: 3mm; }
+.diamant .df { width: 46mm; height: 16mm; border: 0.5mm solid var(--k); border-radius: 3mm; position: relative; background: #fff; }
+.diamant .dr:first-of-type .df { background: var(--kz); border-width: 0.8mm; }
+.diamant .df b { position: absolute; top: 1mm; left: 2mm; font: 700 8pt 'Bricolage'; color: var(--k); }
+.diamant .dlab { position: absolute; left: 0; font: 700 9.5pt 'Bricolage'; color: var(--k); }
+.diamant .oben { top: 4mm; } .diamant .unten { bottom: 4mm; }
+.dilemmas { display: grid; gap: 2.5mm; flex: none; }
+.dil { border: 0.4mm solid var(--km); border-radius: 3.5mm; padding: 2.5mm 3.5mm; display: grid; gap: 1.6mm; }
+.dil-t { font-weight: 700; font-size: 10.5pt; display: flex; gap: 2.5mm; align-items: flex-start; }
+.dil-t .n { background: var(--k); color: #fff; width: 6mm; height: 6mm; border-radius: 50%; display: grid; place-items: center; font: 700 9pt 'Bricolage'; flex: none; }
+.dil-o { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; font-size: 9.8pt; }
+.dil-o span { display: flex; align-items: center; gap: 1.5mm; }
+.dil-o i { width: 4.5mm; height: 4.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; flex: none; }
+.dil-o b { color: var(--k); font-family: 'Bricolage'; }
+.dil-w { display: flex; flex-wrap: wrap; gap: 1mm 1.5mm; align-items: center; font-size: 8.8pt; }
+.dil-w > span:first-child { font-weight: 700; color: var(--k); margin-right: 1mm; }
+.dil-w > span:not(:first-child) { background: var(--sanft); border-radius: 99px; padding: .3mm 2mm .3mm 1mm; display: inline-flex; gap: .8mm; align-items: center; }
+.woop { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; flex: none; }
+.ws { border: 0.6mm solid var(--w); border-radius: 4mm; padding: 3mm 3.5mm; display: grid; gap: 1.5mm; align-content: start; position: relative; }
+.ws .wn { position: absolute; top: 2.5mm; right: 3mm; width: 7mm; height: 7mm; border-radius: 50%; background: var(--w); color: #fff; display: grid; place-items: center; font: 700 10pt 'Bricolage'; }
+.ws > .e { font-size: 18pt; line-height: 1; } .ws > b { font: 700 13pt 'Bricolage'; color: var(--w); } .ws p { font-size: 10pt; }
+.ws .ideen > span:not(.lab) { font-size: 8.5pt; }
+.ws .tricks { font-size: 9.5pt; }
+.gesichter { display: flex; gap: 4mm; font-family: 'Noto Color Emoji'; font-size: 20pt; justify-content: center; padding: 2mm 0; }
+.kompass-gross { display: grid; grid-template-columns: 1fr 62mm 1fr; grid-template-rows: minmax(34mm, auto) 62mm minmax(34mm, auto); gap: 3mm; flex: 1 1 auto; }
+.kg-feld { border: 0.7mm solid var(--f); border-radius: 4mm; padding: 2.5mm 3.5mm; display: grid; gap: .8mm; align-content: start; background: #fff; }
+.kg-feld b { font: 700 12.5pt 'Bricolage'; color: var(--f); } .kg-feld span { font-size: 9pt; color: var(--leise); }
+.kg-n { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 112mm; }
+.kg-s { grid-column: 1 / -1; grid-row: 3; justify-self: center; width: 112mm; }
+.kg-o { grid-column: 3; grid-row: 2; } .kg-w { grid-column: 1; grid-row: 2; }
+.kg-mitte { grid-column: 2; grid-row: 2; }
 `;
 
 // ---------------------------------------------------------------- Grafiken
@@ -74,6 +156,34 @@ function radar() {
   });
   for (let k = 1; k <= 5; k++) { const [px, py] = pt(0, (R * k) / 5); s += `<text x="${px + 2.4}" y="${py + 1.2}" font-family="Atkinson" font-size="2.8" fill="#5b6474">${k}</text>`; }
   return s + '</svg>';
+}
+
+// Kapitel 3 und 4
+const saeulen = () => `<div class="saeulen"><div class="achse">${[0, 5, 10, 15, 20].map((n) => `<span>${n}</span>`).join('')}</div>${[1, 2, 3].map((r) => `<div class="sl"><div class="zellen">${'<span></span>'.repeat(20)}</div><span class="lab">Runde ${r}</span></div>`).join('')}</div>`;
+
+function diamant() {
+  let n = 0;
+  const reihe = (k) => `<div class="dr">${Array.from({ length: k }, () => `<div class="df"><b>${++n}</b></div>`).join('')}</div>`;
+  return `<div class="diamant"><span class="dlab oben">⬆ am wichtigsten</span>${[1, 2, 3, 2, 1].map(reihe).join('')}<span class="dlab unten">weniger wichtig ⬇</span></div>`;
+}
+
+function zielbahnSvg() {
+  let s = `<svg viewBox="0 0 184 30" width="100%" height="100%"><line x1="4" y1="24" x2="180" y2="24" stroke="#c9d0da" stroke-width="0.6"/>`;
+  s += `<path d="M7 11 L21 11 L19 24 L9 24 Z" fill="#fbe3ea" stroke="#d4446c" stroke-width="0.7"/><text x="14" y="8" text-anchor="middle" font-family="Atkinson" font-size="3.4" fill="#5b6474">Korb</text>`;
+  for (let m = 1; m <= 5; m++) { const x = 12 + m * 31; s += `<line x1="${x}" y1="18" x2="${x}" y2="26" stroke="#d4446c" stroke-width="0.8"/><text x="${x}" y="14" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="4.6" fill="#d4446c">${m} m</text><text x="${x}" y="29.6" text-anchor="middle" font-family="Atkinson" font-size="3.1" fill="#5b6474">${m} Punkt${m > 1 ? 'e' : ''} pro Treffer</text>`; }
+  s += `<path d="M110 19 Q 62 -6 16 12" fill="none" stroke="#5b6474" stroke-width="0.5" stroke-dasharray="1.2 1.2"/><circle cx="110" cy="19.5" r="2" fill="#fff" stroke="#5b6474" stroke-width="0.5"/>`;
+  return s + '</svg>';
+}
+
+function kompassGross() {
+  const c = 50;
+  const pkt = (a, r) => [c + r * Math.sin((a * Math.PI) / 180), c - r * Math.cos((a * Math.PI) / 180)];
+  let g = `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#f8f7fe" stroke="#cbc6f5" stroke-width="0.6"/>`;
+  for (const a of [45, 135, 225, 315]) { const [t, l, r] = [pkt(a, 30), pkt(a - 90, 4), pkt(a + 90, 4)]; g += `<polygon points="${t} ${l} ${c},${c} ${r}" fill="#c9d0da"/>`; }
+  [[0, 1], [90, 2], [180, 3], [270, 4]].forEach(([a, k]) => { const [t, l, r] = [pkt(a, 46), pkt(a - 90, 8), pkt(a + 90, 8)]; g += `<polygon points="${t} ${l} ${c},${c}" fill="${KAP[k].f}"/><polygon points="${t} ${r} ${c},${c}" fill="${KAP[k].m}"/>`; });
+  g += `<circle cx="50" cy="50" r="13" fill="#fff" stroke="#1f2b4d" stroke-width="0.8"/><text x="50" y="49" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="6" fill="#1f2b4d">ICH</text><line x1="41" y1="56" x2="59" y2="56" stroke="#c9d0da" stroke-width="0.5"/></svg>`;
+  const lage = ['n', 'o', 's', 'w'];
+  return `<div class="kompass-gross">${KOMPASS_ARME.map(([k, t, h], i) => `<div class="kg-feld kg-${lage[i]}" style="--f:${KAP[k].f}"><b>${k} · ${t}</b><span>${h}</span></div>`).join('')}<div class="kg-mitte">${g}</div></div>`;
 }
 
 function heft() {
@@ -288,6 +398,196 @@ function heft() {
     <div style="flex:1"></div>
     ${check(['Ich weiß, was mir Energie gibt.', 'Ich kann sagen, was hinter einem Gefühl steckt.', 'Ich weiß, was mir hilft, wenn mir etwas fehlt.'])}
   `));
+
+  // ---------------- Kapitel 3
+  s.push(opener(3, 'Jeder Mensch kann etwas, oft mehr, als er denkt. Manches hast du gelernt, zum Beispiel ein Instrument oder einen Trick mit dem Ball. Anderes steckt in dir, zum Beispiel Humor, Mut oder Geduld. In diesem Kapitel findest du deine Stärken, zeigst sie im Team und merkst, wie Können wächst.', [
+    ['3.1', 'Mein Geheimtalent', meta(['uhr', '12 Min'], ['allein', 'allein'], ['klasse', 'Klasse'])],
+    ['3.2', 'Stärken-Markt und Stärken-Geschenke', meta(['uhr', '37 Min'], ['gruppe', 'Gruppe'], ['stift', 'zeichnen'])],
+    ['3.3', 'Die Turm-Challenge', meta(['uhr', '23 Min'], ['gruppe', 'Team'])],
+    ['3.4', 'Noch nicht! Das Jonglier-Experiment', meta(['uhr', '20 Min'], ['raum', 'Raum'], ['allein', 'allein'])],
+  ], 'Was steckt in mir?', 'k3-kopf'));
+
+  s.push(seite(3, `
+    ${ueb('3.1', 'Mein Geheimtalent', meta(['uhr', '12 Min'], ['allein', 'allein'], ['klasse', 'Klasse']))}
+    <p class="lead">Jeder kann etwas, das die anderen nicht von ihm wissen. Wer kann was? Die Klasse rät.</p>
+    <div class="zwei" style="grid-template-columns:1fr 56mm;align-items:center">
+      ${aktion('karten', 'So geht das Spiel', ['Schreib auf einen Zettel ein Talent, das kaum jemand in der Klasse von dir kennt. Kein Name auf den Zettel!', 'Falte den Zettel. Deine Lehrerin oder dein Lehrer sammelt alle ein.', 'Ein Zettel wird vorgelesen. Alle tippen: Wer ist das? Zeig auf eine Person.', 'Die Person mit dem Talent steht auf. Wenn sie will, zeigt sie es kurz.'])}
+      ${peep('k3-talent', 58)}
+    </div>
+    ${ideen('Ideen:', TALENT_IDEEN)}
+    <div class="satz"><b style="color:var(--k)">Mein Geheimtalent:</b><span class="l"></span></div>
+    <div class="zaehlen">${ic('auge')} <span>So oft habe ich richtig getippt:</span><i></i><span>Zähl mit Strichen am Rand mit.</span></div>
+    ${ankreuzen('Hat jemand dein Talent erraten?', ['ja', 'nein', 'fast'])}
+    <div class="zwei" style="align-items:end;flex:1">
+      ${sprecher(peep('k3-raten', 44), 'Das warst du? Echt jetzt?', 22)}
+      ${sprecher(peep('k1-mitte', 46), 'Ja! Ich kann sogar mit beiden Händen gleichzeitig zeichnen.', 22)}
+    </div>
+    ${wissen('Manches Können hast du <b>gelernt</b>: ein Instrument, einen Trick, eine Sprache. Daneben gibt es <b>Stärken</b>, die in dir stecken: wie du bist, zum Beispiel mutig, geduldig oder lustig. Beides schaust du dir in diesem Kapitel an.')}
+  `));
+
+  s.push(seite(3, `
+    ${ueb('3.2', 'Der Stärken-Markt', meta(['uhr', '15 Min'], ['allein', 'allein'], ['gruppe', 'Gruppe']))}
+    ${teil(1, 'Lies alle 24 Stärken. Mach ein Kreuz ✗ bei den drei, die am besten zu dir passen.')}
+    <div class="kraster">${STAERKEN.map((x) => `<div><span class="e">${x.e}</span><span>${esc(x.w)}<small>${esc(x.s)}</small></span><i></i></div>`).join('')}</div>
+    ${teil(2, 'Stärken-Geschenke')}
+    <div class="zwei" style="grid-template-columns:1fr 44mm;align-items:center">
+      ${aktion('gruppe', 'Zu viert mit den Stärkenkarten', ['Legt alle Stärkenkarten offen auf den Tisch.', 'Such für jede Person in deiner Gruppe eine Karte aus. Welche Stärke hast du bei ihr schon gesehen?', 'Gib ihr die Karte und sag einen Satz dazu: <b>„Ich habe gesehen, wie du …“</b>', 'Mal bei jeder Karte, die du bekommst, einen Stern ★ in das Kästchen oben.'])}
+      ${peep('k3-team', 54)}
+    </div>
+    ${wissen('Forscher haben 24 Stärken gefunden, die es in allen Ländern und Kulturen gibt. Jeder Mensch hat alle 24 in sich, aber nicht alle gleich stark. Deine stärksten drei bis fünf nennt man <b>Top-Stärken</b>.')}
+  `));
+
+  s.push(seite(3, `
+    ${teil(3, 'Mein Stärken-Ausweis: Schau auf deine Kreuze und Sterne.')}
+    <div class="ausweis">
+      <div class="aw-kopf"><span>Stärken-Ausweis</span><span>Kompass #01</span></div>
+      <div class="aw-bild">${ic('stift')}<span>Zeichne dich oder ein Zeichen für dich.</span></div>
+      <div class="aw-felder">
+        <div class="satz"><span>Name</span><span class="l"></span></div>
+        <div class="satz"><span class="e">✗</span><span>Diese Stärke sehe ich bei mir:</span><span class="l"></span></div>
+        <div class="satz"><span class="e">★</span><span>Diese Stärke hat mir jemand geschenkt:</span><span class="l"></span></div>
+        <div class="satz"><span class="e">💪</span><span>Diese Stärke will ich noch stärker machen:</span><span class="l"></span></div>
+      </div>
+    </div>
+    ${teil(4, 'Reise zu einem Moment, in dem du etwas geschafft hast')}
+    <div class="reise">${ic('herz')} <span>Deine Lehrerin oder dein Lehrer liest eine kurze Reise vor. Du schließt die Augen oder schaust auf einen Punkt am Boden und erinnerst dich an einen Moment, in dem du etwas geschafft hast. Danach zeichnest du ihn als <b>Comic in drei Bildern</b>.</span></div>
+    <div class="comic">${['Vorher: Das war schwer.', 'Das habe ich gemacht.', 'Geschafft! So hat es sich angefühlt.'].map((t, i) => `<div><span class="cn">${i + 1}</span><span class="ct">${t}</span></div>`).join('')}</div>
+    <div class="satz"><b style="color:var(--k)">Diese Stärke hat mir dabei geholfen:</b><span class="l"></span></div>
+  `));
+
+  s.push(seite(3, `
+    ${ueb('3.3', 'Die Turm-Challenge', meta(['uhr', '23 Min'], ['gruppe', 'Team']))}
+    <p class="lead">Baut im Team den <b>höchsten Turm der Klasse</b>. Er muss allein stehen, mindestens zehn Sekunden lang.</p>
+    <div class="zwei" style="grid-template-columns:1fr 1fr 40mm;align-items:center">
+      <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('karten')} Material pro Team</p><ul class="mat"><li>20 Blatt Papier</li><li>1 Meter Klebeband</li><li>1 Schere</li></ul></div>
+      <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('uhr')} Zeit</p><ul class="mat"><li>2 Minuten planen</li><li>10 Minuten bauen</li><li>dann: Hände weg!</li></ul></div>
+      ${peep('k3-turm', 46)}
+    </div>
+    ${teil(1, 'Wer macht was? Jeder wählt eine Rolle und kreuzt sie an.')}
+    <div class="rollen">${TURM_ROLLEN.map(([e, t, b]) => `<div><span class="e">${e}</span><b>${t}</b><span>${b}</span><i></i></div>`).join('')}</div>
+    ${aktion('uhr', 'So läuft die Challenge', ['2 Minuten planen: nur reden und zeichnen, noch nicht bauen.', '10 Minuten bauen. Der Zeitwächter sagt laut: „Noch 5 Minuten!“, „Noch 1 Minute!“', 'Stopp! Hände weg. Die Lehrerin oder der Lehrer misst jeden Turm.', 'Applaus für alle Türme, auch für die, die umgefallen sind.'], 2)}
+    <div class="ankreuzen"><b>Unser Turm:</b>${feld('Höhe', 'cm', 18)}${feld('Platz', '', 12)}</div>
+    ${teil(3, 'Welche Stärken hat euer Team gezeigt? Kreis ein.')}
+    <div class="kreis-chips">${TURM_STAERKEN.map((t) => `<span>${t}</span>`).join('')}</div>
+    <div class="satz"><b style="color:var(--k)">Meine Stärke beim Bauen:</b><span class="l"></span></div>
+    ${wissen('Ein Team braucht verschiedene Stärken. Einer plant, eine baut, einer macht Mut. Erst zusammen wird der Turm hoch.')}
+  `));
+
+  s.push(seite(3, `
+    ${ueb('3.4', 'Noch nicht! Das Jonglier-Experiment', meta(['uhr', '13 Min'], ['raum', 'Raum'], ['allein', 'allein']))}
+    <p class="lead">Kann man in zehn Minuten besser werden? Testet es selbst. Jeder knüllt <b>zwei Blätter Altpapier</b> zu Bällen.</p>
+    ${vorhersage('In Runde 3 schaffe ich …', ['weniger', 'gleich viele', 'mehr Fänge'])}
+    <div class="jong">
+      <div class="jr"><span class="rn">Runde 1</span><p>Wirf die zwei Bälle abwechselnd von einer Hand in die andere. Zähl 30 Sekunden lang jeden Fang.</p>${kasten('Fänge', 14)}</div>
+      <div class="jt"><span class="e">💡</span><b>Tipp 1</b><p>Wirf im Bogen bis auf Augenhöhe. Schau auf den höchsten Punkt, nicht auf die Hände.</p></div>
+      <div class="jr"><span class="rn">Runde 2</span><p>Noch einmal 30 Sekunden. Probier den Tipp aus.</p>${kasten('Fänge', 14)}</div>
+      <div class="jt"><span class="e">💡</span><b>Tipp 2</b><p>Wirf den zweiten Ball erst, wenn der erste ganz oben ist.</p></div>
+      <div class="jr"><span class="rn">Runde 3</span><p>Letzte Runde: 30 Sekunden. Wie viele schaffst du jetzt?</p>${kasten('Fänge', 14)}</div>
+    </div>
+    <div class="zwei" style="grid-template-columns:1fr 64mm;align-items:end;flex:1;min-height:0">
+      <div style="display:grid;gap:1.5mm;height:100%;grid-template-rows:auto 1fr">${teil('!', 'Mal deine Fänge als Säulen aus.')}${saeulen()}</div>
+      <div style="display:grid;gap:3mm;justify-items:center">${peep('k3-jonglieren', 62)}${ankreuzen('Vorhersage richtig?', ['ja', 'nein'])}</div>
+    </div>
+    ${wissen('Beim Üben bauen sich im Gehirn neue Verbindungen. Je öfter du übst, desto stärker werden sie. Darum heißt es nicht „Ich kann das nicht“, sondern: „Ich kann das <b>noch</b> nicht.“')}
+  `));
+
+  s.push(seite(3, `
+    ${teil(1, 'Stopp-Satz oder Weiter-Satz? Verbinde jeden Stopp-Satz mit einem Weiter-Satz, der helfen würde.')}
+    <div class="sprecher-paar">
+      ${sprecher(peep('k3-nochnicht', 42), 'Ich kann das nicht.', 20)}
+      ${sprecher(peep('k3-geschafft', 42), 'Ich kann das <b>noch</b> nicht!', 20)}
+    </div>
+    <div class="verbinden">
+      <div class="vb-spalte stopp"><span class="vb-kopf">🛑 Stopp-Sätze</span>${STOPP_SAETZE.map((t) => `<span class="vb">${esc(t)}<i></i></span>`).join('')}</div>
+      <div></div>
+      <div class="vb-spalte weiter"><span class="vb-kopf">✅ Weiter-Sätze</span>${WEITER_SAETZE.map((t) => `<span class="vb"><i></i>${esc(t)}</span>`).join('')}</div>
+    </div>
+    ${teil(2, 'Mal den Weiter-Satz, der dir am besten gefällt, farbig an. Er ist dein Satz für schwere Momente.')}
+    ${aktion('klasse', 'Unsere Noch-nicht-Wand', 'Schreib auf eine Haftnotiz etwas, das du <b>noch nicht</b> kannst, aber lernen willst. Klebt alle Notizen an die Wand. In ein paar Wochen schaut ihr nach: Was davon könnt ihr jetzt?', 3)}
+    <div style="flex:1"></div>
+    ${check(['Ich kenne drei meiner Stärken.', 'Ich habe im Team eine Stärke gezeigt.', 'Ich weiß, dass Können mit Üben wächst.'])}
+  `));
+
+  // ---------------- Kapitel 4
+  s.push(opener(4, 'Was ist dir im Leben wirklich wichtig? Freunde, Familie, Geld, Freiheit? Das sind deine Werte. Sie helfen dir, Entscheidungen zu treffen, auch schwere. In diesem Kapitel ersteigerst du deine Werte, triffst knifflige Entscheidungen, setzt dir ein kleines Ziel und baust zum Schluss deinen eigenen Kompass.', [
+    ['4.1', 'Die Werte-Auktion', meta(['uhr', '25 Min'], ['klasse', 'Klasse'])],
+    ['4.2', 'Werte-Diamant und Dilemma-Ecken', meta(['uhr', '32 Min'], ['paar', 'zu zweit'], ['raum', 'Raum'])],
+    ['4.3', 'Zielwurf und mein kleines Ziel', meta(['uhr', '25 Min'], ['raum', 'Raum'], ['allein', 'allein'])],
+    ['4.4', 'Mein Kompass', meta(['uhr', '15 Min'], ['stift', 'zeichnen'])],
+  ], 'Wohin will ich?', 'k4-kopf'));
+
+  s.push(seite(4, `
+    ${ueb('4.1', 'Die Werte-Auktion', meta(['uhr', '25 Min'], ['klasse', 'Klasse']))}
+    <p class="lead">Du hast <b>1000 Taler</b>. Damit ersteigerst du Dinge für dein Leben. Aber Achtung: Das Geld reicht nicht für alles.</p>
+    <div class="zwei" style="grid-template-columns:1fr 78mm;align-items:center">
+      ${aktion('karten', 'So läuft die Auktion', ['Vorher planst du in der Spalte „Mein Plan“: Wie viel willst du für jedes Paket höchstens zahlen? Zusammen höchstens 1000.', 'Deine Lehrerin oder dein Lehrer versteigert ein Paket nach dem anderen. Geboten wird in 50er-Schritten.', 'Wer am meisten bietet, bekommt das Paket. Trag ein, wie viel du bezahlt hast.', 'Weg ist weg: Jedes Paket gibt es nur einmal.'])}
+      ${sprecher(peep('k4-auktion', 44), '300 Taler für gute Freunde!', 24)}
+    </div>
+    <table class="auktion"><thead><tr><th></th><th>Paket</th><th>Mein Plan</th><th>Gekauft für</th></tr></thead><tbody>
+      ${AUKTION.map(([e, t], i) => `<tr><td class="n">${i + 1}</td><td><span class="e">${e}</span> ${esc(t)}</td><td><i></i></td><td><i></i></td></tr>`).join('')}
+    </tbody></table>
+    <div class="ankreuzen">${feld('Mein Rest:', 'Taler', 20)}<span style="margin-left:auto"></span>${feld('Ich habe', 'Pakete ersteigert.', 12)}</div>
+    ${wissen('Was du unbedingt haben wolltest, zeigt deine <b>Werte</b>: Dinge, die dir im Leben wichtig sind. Niemand hat genau dieselben Werte wie du. Und es gibt keine falschen.')}
+  `));
+
+  s.push(seite(4, `
+    ${ueb('4.2', 'Mein Werte-Diamant', meta(['uhr', '15 Min'], ['paar', 'zu zweit']))}
+    ${aktion('karten', 'Zu zweit mit den Wertekarten', ['Legt die 24 Wertekarten offen hin. Jeder sucht sich die neun aus, die ihm am wichtigsten sind.', 'Leg deine neun Karten als Diamant: oben der wichtigste Wert, unten der, der von den neun am wenigsten wichtig ist.', 'Dein Partner fragt: <b>„Warum liegt dieser Wert ganz oben?“</b> Dann tauscht ihr.', 'Schreib deine Werte in den Diamanten.'])}
+    ${diamant()}
+    ${ideen('Werte:', WERTE.map((x) => [x.e, x.w]))}
+    ${ankreuzen('Habt ihr denselben Wert ganz oben?', ['ja', 'nein'])}
+    ${wissen('Werte sind wie ein innerer Kompass. Sie zeigen dir die Richtung, gerade dann, wenn eine Entscheidung schwer ist. Werte können sich im Leben auch ändern.')}
+    <div class="zwei" style="align-items:end;flex:1">
+      ${sprecher(peep('k1-gruppe-b', 32), 'Bei mir liegt Familie ganz oben.', 14)}
+      ${sprecher(peep('k2-wach', 32), 'Bei mir Freundschaft. Und Spaß gleich danach!', 14)}
+    </div>
+  `));
+
+  s.push(seite(4, `
+    ${ueb('4.2', 'Dilemma-Ecken: Was würdest du tun?', meta(['uhr', '17 Min'], ['raum', 'Raum'], ['klasse', 'Klasse']))}
+    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
+      ${aktion('raum', 'So geht es', ['Eure Lehrerin oder euer Lehrer liest eine Situation vor. In jeder Ecke hängt eine Antwort: A, B, C oder D.', 'Geh in die Ecke, die für dich passt. D heißt: Ich habe eine andere Idee.', 'Redet in eurer Ecke eine Minute: Was ist euch dabei wichtig?', 'Kreuz im Heft deine Ecke an und kreis den Wert ein.'])}
+      ${peep('k4-dilemma', 54)}
+    </div>
+    ${regel('Es gibt keine richtige Antwort. Jeder wählt seine eigene Ecke. Niemand wird ausgelacht.')}
+    <div class="dilemmas">${DILEMMAS.map((d, i) => `<div class="dil"><div class="dil-t"><span class="n">${i + 1}</span>${esc(d.t)}</div>
+      <div class="dil-o">${d.o.map((o, j) => `<span><i></i><b>${'ABCD'[j]}</b> ${esc(o)}</span>`).join('')}</div>
+      <div class="dil-w"><span>Das war mir wichtig:</span>${DILEMMA_WERTE.map(([e, t]) => `<span><span class="e">${e}</span>${t}</span>`).join('')}</div></div>`).join('')}</div>
+  `));
+
+  s.push(seite(4, `
+    ${ueb('4.3', 'Das Zielwurf-Experiment', meta(['uhr', '13 Min'], ['raum', 'Raum'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Wie schwer soll ein Ziel sein? Testet es mit einem Papierkorb und drei Papierbällen.</p>
+    ${vorhersage('Welche Entfernung bringt die meisten Punkte?', ['nah', 'mittel', 'weit'])}
+    <div style="height:30mm;flex:none">${zielbahnSvg()}</div>
+    ${aktion('gruppe', 'So geht das Spiel', ['Ihr spielt zu viert. Jede Gruppe hat einen Papierkorb und Markierungen von 1 bis 5 Meter.', 'Vor jeder Runde wählst du deine Entfernung. Je weiter weg, desto mehr Punkte pro Treffer.', 'Du hast drei Würfe pro Runde. Punkte = Meter mal Treffer.', 'Drei Runden. Wer hat am Ende die meisten Punkte?'])}
+    <table class="ergebnis"><thead><tr><th></th><th>Meter</th><th>Treffer (von 3)</th><th>Punkte</th></tr></thead>
+      <tbody>${['Runde 1', 'Runde 2', 'Runde 3'].map((r) => `<tr><td class="r">${r}</td><td><i></i></td><td><i></i></td><td><i></i></td></tr>`).join('')}<tr><td class="r">Summe</td><td></td><td></td><td><i style="border-width:0.7mm"></i></td></tr></tbody></table>
+    <div class="ankreuzen umbruch"><b>Meistens habe ich gewählt:</b><span><i></i> nah (sicher, wenig Punkte)</span><span><i></i> mittel</span><span><i></i> weit (viele Punkte, selten ein Treffer)</span></div>
+    ${wissen('Viele holen die meisten Punkte mit einer <b>mittleren</b> Entfernung. Bei Zielen ist es genauso: Ein Ziel, das zu leicht ist, macht keinen Spaß. Eines, das viel zu schwer ist, gibt man schnell auf. Ein mittelschweres Ziel spornt am meisten an.')}
+    ${ankreuzen('War deine Vorhersage richtig?', ['ja', 'nein'])}
+  `));
+
+  s.push(seite(4, `
+    ${ueb('4.3', 'Mein kleines Ziel', meta(['uhr', '12 Min'], ['allein', 'allein'], ['paar', 'zu zweit']))}
+    <p class="lead">Such dir ein kleines Ziel für die nächsten zwei Wochen. Mittelschwer, so wie beim Zielwurf. Geh die vier Schritte durch.</p>
+    <div class="woop">
+      <div class="ws" style="--w:#5a4fcf"><span class="wn">1</span><span class="e">🌟</span><b>Mein Wunsch</b><p>Was will ich in zwei Wochen geschafft haben?</p>${ideen('Ideen:', ZIEL_IDEEN)}<div class="satz"><span class="l"></span></div></div>
+      <div class="ws" style="--w:#0e8a73"><span class="wn">2</span><span class="e">🏁</span><b>Das Beste daran</b><p>Schließ kurz die Augen und stell dir vor, du hast es geschafft. Wie fühlt sich das an? Kreis ein.</p><div class="gesichter"><span>😄</span><span>😌</span><span>💪</span><span>🥳</span><span>😎</span></div></div>
+      <div class="ws" style="--w:#e08a0b"><span class="wn">3</span><span class="e">🧱</span><b>Mein Hindernis</b><p>Was könnte mich stoppen? Kreuz an.</p>${tickliste(HINDERNISSE, 2)}</div>
+      <div class="ws" style="--w:#d4446c"><span class="wn">4</span><span class="e">🔁</span><b>Mein Plan</b><p>Was mache ich, wenn das Hindernis kommt?</p><div class="satz"><b>Wenn</b><span class="l"></span></div><div class="satz"><b>dann</b><span class="l"></span></div></div>
+    </div>
+    ${aktion('paar', 'Zeig deinen Plan einem Partner', 'Lies ihm deinen Wenn-dann-Satz vor. Er sagt dir, ob er klar ist. In zwei Wochen fragt ihr euch gegenseitig: Hat es geklappt?')}
+    ${ankreuzen('In zwei Wochen:', ['geschafft', 'zum Teil', 'noch nicht, neuer Plan'])}
+    ${wissen('Wer vorher an sein Hindernis denkt und einen Wenn-dann-Plan macht, schafft sein Ziel viel öfter. Das haben Forscher in vielen Versuchen gezeigt.')}
+  `));
+
+  s.push(seite(4, `
+    ${ueb('4.4', 'Mein Kompass', meta(['uhr', '12 Min'], ['stift', 'zeichnen'], ['allein', 'allein']))}
+    <p class="lead">Zum Schluss baust du deinen eigenen Kompass. Jede Spitze zeigt auf ein Kapitel dieses Hefts. Schreib in jedes Feld ein Wort und mal ein kleines Bild dazu.</p>
+    ${kompassGross()}
+    ${check(['Ich weiß, welche Werte mir wichtig sind.', 'Ich habe ein kleines Ziel mit einem Plan.', 'Ich habe meinen eigenen Kompass gebaut.'])}
+  `));
   return s.join('\n');
 }
 
@@ -324,6 +624,18 @@ function karten() {
   const tf = ['#2f7fbf', '#d4446c', '#5a4fcf', '#0e8a73'];
   TREPPE.forEach(([e, t, anf, bsp], i) => b.push(`<section class="boden"><span class="sn" style="background:${tf[i]}">${i + 1}</span><span class="e">${e}</span><h1 style="color:${tf[i]}">${esc(t)}</h1><span class="anf">${esc(anf)}</span><span class="bsp">Beispiel: ${esc(bsp)}</span><p class="bsp" style="font-size:9pt">Ich-Satz-Treppe · Bodenblatt ${i + 1} von 4 · Übung 2.3</p></section>`));
   Object.values(FAMILIEN).forEach((f) => b.push(`<section class="ecke" style="background:${f.zart}"><span class="e">${f.e}</span><h1 style="color:${f.farbe}">${esc(f.t)}</h1><p>${esc(f.bsp)}</p><p style="font-size:9pt;color:#5b6474">Fünf Ecken · Übung 2.4</p></section>`));
+  // Kapitel 3
+  const or = ['#a35f00', '#fdf0d8'];
+  b.push(...boegen('Stärkenkarten', 'Übung 3.2 · 1 Satz pro Vierergruppe', STAERKEN.map((x) => karte('Stärke', or[0], or[1], 'Übung 3.2', x))));
+  const rolle = ([e, w, s]) => karte('Rolle', or[0], or[1], 'Turm-Challenge', { e, w, s });
+  b.push(raster('Rollenkarten Turm-Challenge', 'Übung 3.3 · ein Bogen reicht für zwei Teams', [...TURM_ROLLEN.map(rolle), leerkarte('Rolle', or[0], or[1], 'eigene Rolle'), ...TURM_ROLLEN.map(rolle), leerkarte('Rolle', or[0], or[1], 'eigene Rolle')]));
+  b.push(`<section class="ecke" style="background:#fdf0d8"><span class="e">🌱</span><h1 style="color:#a35f00">Unsere Noch-nicht-Wand</h1><p>Das können wir <b>noch</b> nicht. Aber wir üben!</p><p style="font-size:9pt;color:#5b6474">Plakat für Übung 3.4 · auf A3 vergrößern · Haftnotizen darunter kleben</p></section>`);
+  // Kapitel 4
+  const pk = ['#b23157', '#fbe3ea'];
+  b.push(raster('Auktions-Pakete', 'Übung 4.1 · an die Tafel hängen, eins nach dem anderen versteigern', AUKTION.map(([e, w]) => karte('Paket', pk[0], pk[1], 'Werte-Auktion', { e, w }, 'text'))));
+  b.push(...boegen('Wertekarten', 'Übung 4.2 · 1 Satz pro Paar', WERTE.map((x) => karte('Wert', pk[0], pk[1], 'Übung 4.2', x))));
+  ['A', 'B', 'C', 'D'].forEach((x) => b.push(`<section class="ecke" style="background:#fbe3ea"><h1 style="color:#b23157;font-size:200pt;line-height:1">${x}</h1><p>${x === 'D' ? 'Ich habe eine andere Idee.' : 'Ecke ' + x}</p><p style="font-size:9pt;color:#5b6474">Dilemma-Ecken · Übung 4.2</p></section>`));
+  b.push(`<section class="bogen" style="padding:8mm 12mm"><div class="bogen-kopf"><b>Markierungen Zielwurf</b><span>Übung 4.3 · ein Bogen pro Vierergruppe · ausschneiden und auf den Boden legen</span></div>${[1, 2, 3, 4, 5].map((m) => `<div class="streifen"><b>${m} m</b><span>${m} Punkt${m > 1 ? 'e' : ''} pro Treffer</span></div>`).join('')}</section>`);
   return b.join('\n');
 }
 
@@ -333,13 +645,13 @@ const video = (k) => videoBox(VIDEOS[k]);
 function lehrer() {
   const kap = (n) => `style="${kv(n)}"`;
   return `
-  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 4</div><h1>Ich · Kapitel 1 und 2</h1>
-    <p>Vier Kapitel, je eine Doppelstunde. Jede Übung ist eine Aktivität mit klaren Schritten: aufstellen, Karten legen, raten, Punkte kleben, eine Treppe gehen. Im Heft wird fast nur angekreuzt, eingekreist, ausgemalt oder gezeichnet. Geredet wird zu zweit oder in kleinen Gruppen, nie in offenen Runden ohne Struktur.</p></div>
+  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 5</div><h1>Ich · vier Doppelstunden</h1>
+    <p>Vier Kapitel, je eine Doppelstunde. Jede Übung ist eine Aktivität mit klaren Schritten: aufstellen, Karten legen, raten, bauen, versteigern, eine Treppe gehen. Im Heft wird fast nur angekreuzt, eingekreist, ausgemalt oder gezeichnet. Geredet wird zu zweit oder in kleinen Gruppen, nie in offenen Runden ohne Struktur.</p></div>
   <div class="ueberblick">
     <div ${kap(1)}><b>1 · Wer bin ich?</b><br>Dies oder das? mit Partner-Raten · Identitätsmolekül mit Zeichen · Der große Wind weht · Menschen-Bingo · Eher laut, eher leise? (Aufstellung, Selbsttest, Ergebnis) · Reise an den Wohlfühlort und Zeichnung · Klassen-Experiment laut gegen leise · Klassen-Abmachung per Punkten</div>
     <div ${kap(2)}><b>2 · Was brauche ich?</b><br>Placemat und fünf Familien · Energiekurve, Energie-Bilder ausmalen, Energie-Barometer im Raum · Energieräuber sortieren: ändern oder aushalten? · Gefühle-Pantomime, Situationen mit Zahl und Buchstabe · Ich-Satz-Treppe auf dem Boden · Fünf Ecken und Bedürfnis-Kompass</div>
-    <div ${kap(3)}><b>3 · Was kann ich?</b><br><span class="leise">folgt nach Ihrem Feedback</span></div>
-    <div ${kap(4)}><b>4 · Was ist mir wichtig?</b><br><span class="leise">folgt nach Ihrem Feedback</span></div>
+    <div ${kap(3)}><b>3 · Was kann ich?</b><br>Geheimtalent raten · Stärken-Markt und Stärken-Geschenke · Stärken-Ausweis · Reise zu einem Erfolgs-Moment und Comic · Turm-Challenge mit Rollen · Jonglier-Experiment „noch nicht“ · Stopp- und Weiter-Sätze · Noch-nicht-Wand</div>
+    <div ${kap(4)}><b>4 · Was ist mir wichtig?</b><br>Werte-Auktion · Werte-Diamant zu zweit · Dilemma-Ecken · Zielwurf-Experiment · Mein kleines Ziel mit Wenn-dann-Plan · Mein Kompass als Abschluss des Hefts</div>
   </div>
   <div class="box warn"><b>Damit sich alle trauen:</b> Alles ist freiwillig, „Möchte ich nicht sagen“ ist immer eine gute Antwort. Die Hefte werden nicht eingesammelt und nicht bewertet; der Bedürfnis-Kompass ist nur für den Schüler. Erzählt jemand etwas Belastendes: ruhig zuhören, nichts versprechen, was Sie nicht halten können, nach der Stunde allein ansprechen und den SePAS einbeziehen.</div>
 
@@ -390,6 +702,48 @@ function lehrer() {
   <div class="box hinter"><b>Hintergrund für Sie.</b> Die fünf Familien verbinden die drei Grundbedürfnisse der Selbstbestimmungstheorie (Edward Deci und Richard Ryan: Autonomie, Kompetenz, Zugehörigkeit) mit körperlichen Bedürfnissen, Sicherheit und Freude (vgl. Klaus Grawe, Abraham Maslow). · Kraftquellen und Energieräuber: Ressourcenorientierung (Salutogenese, Aaron Antonovsky). · Ändern oder aushalten: Einfluss- und Sorgenkreis (Stephen Covey). · Gefühl → Bedürfnis und Ich-Satz-Treppe: Gewaltfreie Kommunikation (Marshall B. Rosenberg); die Bodenblätter folgen dem GFK-„Tanzparkett“ (Bridget Belgrave, Gina Lawrie). · Placemat, Energie-Barometer (Positionslinie), Fünf Ecken: kooperative und bewegte Methoden.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${video('sdt')}${video('resilienz')}${video('gfk')}</div>
+
+  <h2 class="kap" ${kap(3)}>Kapitel 3 · Was kann ich? <span>Doppelstunde · Heft S. 18–24</span></h2>
+  <p><b>Ziel:</b> Die Schüler entdecken Talente und Charakterstärken bei sich und bei anderen, zeigen ihre Stärken im Team und erleben in einem Experiment, dass Können mit Üben wächst.</p>
+  <h3>Material</h3><ul><li>Heft S. 18–24, Buntstifte; ein kleiner Zettel pro Schüler für das Geheimtalent</li><li>Stärkenkarten (Kartenbogen S. 19–20), 1 Satz pro Vierergruppe</li><li>Turm-Challenge pro Team: 20 Blatt Papier, 1 m Klebeband, 1 Schere, Rollenkarten (S. 21); ein Maßband für Sie</li><li>2 Blatt Altpapier pro Schüler zum Knüllen (Jonglier-Experiment)</li><li>Plakat „Unsere Noch-nicht-Wand“ (S. 22) und Haftnotizen</li></ul>
+  ${zeitplan([
+    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 18, die große Frage vorlesen. Sie verraten kurz ein eigenes Geheimtalent: Das macht Mut und zeigt, wie klein ein Talent sein darf.`, 'Heft S. 18'],
+    ['3–15', `<b>3.1 Mein Geheimtalent.</b> 2 Minuten: Talent auf einen Zettel, ohne Namen, falten, einsammeln. Sie lesen 8–10 Zettel vor, die Klasse tippt und zeigt auf eine Person; dann steht die Person auf und zeigt das Talent, wenn sie will. Die übrigen Zettel heben Sie für einen späteren Stundenbeginn auf. ${sag('Nur Talente, die du gern verrätst. Nichts, was dir peinlich wäre.')}`, 'Zettel, Heft S. 19'],
+    ['15–25', `<b>3.2 Stärken-Markt.</b> Sie lesen vier schwierige Stärken kurz vor und erklären sie mit einem Beispiel (Bescheidenheit, Selbstkontrolle, Sinn für Schönes, Halt im Glauben). Dann liest jeder still alle 24 und kreuzt drei an.`, 'Heft S. 20'],
+    ['25–37', `<b>Stärken-Geschenke.</b> Vierergruppen mit einem Kartensatz. Jeder sucht für jede andere Person der Gruppe eine Karte und sagt dazu: „Ich habe gesehen, wie du …“. Wer eine Karte bekommt, malt einen Stern ins Kästchen. ${sag('Ein Geschenk ist ernst gemeint. Nur Stärken, die wirklich stimmen.')}`, 'Stärkenkarten'],
+    ['37–52', `<b>Stärken-Ausweis und Erfolgs-Moment.</b> 5 Minuten Ausweis ausfüllen (S. 21). Dann lesen Sie die Reise unten langsam vor (ca. 3 Minuten), danach zeichnet jeder still seinen Comic in drei Bildern, gern mit leiser Musik.`, 'Text unten, Heft S. 21'],
+    ['52–75', `<b>3.3 Die Turm-Challenge.</b> Teams zu viert oder fünft, Rollen wählen (3 Minuten), 2 Minuten planen, 10 Minuten bauen, Sie messen jeden Turm nach 10 Sekunden Stehen. Danach kreisen die Teams ihre Stärken ein (5 Minuten). ${sag('Welche Stärke hat euer Team heute gerettet?')}`, 'Papier, Klebeband, Scheren, Rollenkarten, Maßband'],
+    ['75–88', `<b>3.4 Jonglier-Experiment.</b> Vorhersage ankreuzen. Runde 1: 30 Sekunden zählen. Sie machen Tipp 1 vor, Runde 2, dann Tipp 2, Runde 3. Säulen ausmalen. Per Handzeichen: „Wer hat sich verbessert?“ Fast immer sind es die meisten. ${sag('Zehn Minuten Üben, und schon sieht man es. Das ist „noch nicht“.')}`, 'Altpapier, Heft S. 23'],
+    ['88–95', `<b>Noch-nicht-Sätze und Noch-nicht-Wand.</b> Zu zweit die Sätze verbinden, den Lieblingssatz anmalen. Jeder klebt eine Haftnotiz an die Wand: Was kann ich noch nicht, will es aber lernen?`, 'Plakat, Haftnotizen, Heft S. 24'],
+    ['95–100', `<b>Kapitel-Check.</b> Gesichter einkreisen, Daumen-Runde.`, 'Heft S. 24'],
+  ])}
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Den Comic zu Hause fertig zeichnen; die Bauzeit beim Turm auf 8 Minuten kürzen. <b>Wenn die Klasse sehr unruhig ist:</b> Die Turm-Challenge nach vorn ziehen; das Jonglieren geht auch im Stehen am eigenen Platz.</div>
+  <div class="box warn"><b>Darauf achten.</b> Bei den Stärken-Geschenken muss jeder Geschenke bekommen: Gruppen vorher selbst zusammenstellen und herumgehen; wenn einer Gruppe zu jemandem nichts einfällt, helfen Sie mit einer Beobachtung aus dem Unterricht. Geheimtalente, die jemanden bloßstellen könnten, lesen Sie nicht vor. Beim Jonglieren nur Papierbälle, genug Abstand.</div>
+  <div class="box"><b>Reise „Ein Moment, in dem ich etwas geschafft habe“ zum Vorlesen</b> <span class="leise">(langsam, bei … 4–5 Sekunden Pause)</span><br>${ERFOLGSREISE.map((z) => esc(z)).join('<br>')}</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Stärken-Markt: die 24 Charakterstärken der VIA-Klassifikation (Christopher Peterson und Martin Seligman, 2004), in einfacher Sprache. · Stärken-Geschenke: Stärken bei anderen erkennen und benennen („strength spotting“) aus der Positiven Psychologie. · Erfolgs-Moment: Ressourcenaktivierung durch Erinnern an eigene Erfolge. · Turm-Challenge: angelehnt an die „Marshmallow Challenge“ (Peter Skillman, Tom Wujec). · Jonglier-Experiment und „noch nicht“: Growth Mindset (Carol Dweck); Lernen verändert das Gehirn (Neuroplastizität). · Stopp- und Weiter-Sätze: Selbstinstruktion (Donald Meichenbaum).</div>
+  <h3>Videos (freiwillig)</h3>
+  <div class="vids">${video('staerken')}${video('mindset')}</div>
+
+  <h2 class="kap" ${kap(4)}>Kapitel 4 · Was ist mir wichtig? <span>Doppelstunde · Heft S. 25–31</span></h2>
+  <p><b>Ziel:</b> Die Schüler finden heraus, welche Werte ihnen wichtig sind, prüfen sie an Entscheidungen ohne richtige Antwort, setzen sich ein kleines, mittelschweres Ziel mit einem Wenn-dann-Plan und fassen das ganze Heft in ihrem eigenen Kompass zusammen.</p>
+  <h3>Material</h3><ul><li>Heft S. 25–31, Buntstifte</li><li>Auktions-Pakete (Kartenbogen S. 23) an der Tafel, ein Lineal zum Zuschlagen</li><li>Wertekarten (S. 24–25), 1 Satz pro Paar</li><li>Ecken-Plakate A–D (S. 26–29) in die vier Ecken</li><li>Pro Vierergruppe: ein Papierkorb, ein Bogen Markierungen 1–5 m (S. 30), drei Papierbälle; ein Maßband</li></ul>
+  ${zeitplan([
+    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 25, die große Frage vorlesen.`, 'Heft S. 25'],
+    ['3–28', `<b>4.1 Die Werte-Auktion.</b> 4 Minuten: jeder plant sein Budget. Dann versteigern Sie die zwölf Pakete zügig, etwa eine Minute pro Paket: Startgebot 50, „zum Ersten, zum Zweiten, zum Dritten“, Zuschlag mit dem Lineal. Käufer und Preis an die Tafel. 4 Minuten Auswertung: „Welches Paket war am teuersten? Wofür hat niemand geboten?“ ${sag('Was du unbedingt haben wolltest, zeigt dir, was dir wichtig ist.')}`, 'Auktions-Pakete, Tafel, Heft S. 26'],
+    ['28–43', `<b>4.2 Werte-Diamant.</b> Paare mit einem Satz Wertekarten: neun aussuchen, als Diamant legen, der Partner fragt nach Platz 1, dann tauschen. Zum Schluss die Werte in den Diamanten schreiben.`, 'Wertekarten, Heft S. 27'],
+    ['43–60', `<b>Dilemma-Ecken.</b> Sie lesen eine Situation vor (Heft S. 28 oder Liste unten), alle gehen in eine Ecke, eine Minute Gespräch in der Ecke, dann sagt eine Person pro Ecke, was ihnen wichtig war. Im Heft ankreuzen. Drei bis vier Situationen. ${sag('Es gibt keine richtige Ecke. Spannend ist, was euch dabei wichtig war.')}`, 'Ecken-Plakate, Heft S. 28'],
+    ['60–73', `<b>4.3 Das Zielwurf-Experiment.</b> Vorhersage ankreuzen. Vierergruppen mit Korb und Markierungen; drei Runden mit je drei Würfen, Entfernung vor jeder Runde wählen, Punkte = Meter × Treffer. Auswertung: Wer hat welche Entfernung gewählt, wer hat die meisten Punkte?`, 'Papierkörbe, Markierungen, Papierbälle, Heft S. 29'],
+    ['73–85', `<b>Mein kleines Ziel.</b> Sie gehen die vier Schritte mit einem eigenen kleinen Ziel vor. Bei Schritt 2 schließen alle 30 Sekunden die Augen. Danach liest jeder einem Partner seinen Wenn-dann-Satz vor.`, 'Heft S. 30'],
+    ['85–97', `<b>4.4 Mein Kompass.</b> Kurzer Rückblick: Heft aufblättern auf S. 4 (Molekül), S. 14 (Kraftquelle), S. 21 (Stärken-Ausweis), S. 27 (Diamant). Dann gestaltet jeder still seinen Kompass, gern mit leiser Musik.`, 'Heft S. 31'],
+    ['97–100', `<b>Kapitel-Check.</b> Gesichter einkreisen, Daumen-Runde. Termin für den Ziel-Check in zwei Wochen an die Tafel schreiben.`, 'Heft S. 31'],
+  ])}
+  <h3>Weitere Situationen für die Dilemma-Ecken</h3>
+  <ol class="saetze">${DILEMMAS_EXTRA.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Den Werte-Diamanten weglassen; die Auktion zeigt die Werte schon. Den Kompass zu Hause fertig gestalten. <b>In zwei Wochen:</b> 2 Minuten Ziel-Check am Stundenanfang: „geschafft, zum Teil, neuer Plan“ ankreuzen (S. 30).</div>
+  <div class="box warn"><b>Darauf achten.</b> Bei der Auktion geht es um Spielgeld; wer sich „verzockt“, merkt dabei etwas über sich, das ist kein Fehler. Werte aus Familie, Kultur und Glauben werden nicht bewertet. Dilemmas, die an einen echten Vorfall in der Klasse erinnern, lassen Sie weg. Die Ziele sind privat; niemand muss sein Ziel vor der Klasse sagen.</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Werte-Auktion: verbreitete Übung aus der Werteklärung (Values Clarification; Louis Raths, Merrill Harmin, Sidney Simon). · Werte-Diamant: Rangordnung als „Diamond Ranking“; begründen im Paar. · Dilemma-Ecken: Dilemmadiskussion nach Lawrence Kohlberg, für die Schule weiterentwickelt von Georg Lind; Vier-Ecken-Methode. · Zielwurf: Ringwurf-Versuch zur Leistungsmotivation (David McClelland, John W. Atkinson): Wer zuversichtlich ist, wählt meist mittlere Schwierigkeit. · Mein kleines Ziel: WOOP, mentales Kontrastieren (Gabriele Oettingen), und Wenn-dann-Pläne (Peter M. Gollwitzer).</div>
+  <h3>Videos (freiwillig)</h3>
+  <div class="vids">${video('werte')}</div>
   `;
 }
 
