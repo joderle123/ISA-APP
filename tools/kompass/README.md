@@ -1,0 +1,43 @@
+# Kompass – Skills-Kurs Jahr 1 (Hefte #00–#08)
+
+Jedes Heft hat **vier Kapitel à Doppelstunde** und wird als drei PDFs gebaut: Schülerheft, Kartenbögen, Ablauf für Lehrpersonen.
+
+```
+node tools/kompass/<heft>.mjs [<zielordner>]      # Standard: offline/kompass
+npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]   # Figuren neu erzeugen
+```
+
+| Datei | Inhalt |
+|---|---|
+| `basis.mjs` | Schriften, Kapitelfarben, Grundstil, Bausteine (`ueb`, `aktion`, `wissen`, `check`, `vorhersage`, `feld` …), Kartenbögen, Lehrer-Stil, PDF-Ausgabe mit Überlaufprüfung |
+| `videos.mjs` | geprüfte YouTube-Videos für alle Hefte (`vid(schlüssel, wozu)`) |
+| `peeps-export.tsx` | gezeichnete Figuren (Open Peeps, CC0), eine Liste je Heft → `peeps-<heft>.json` |
+| `neu.mjs` #00 · `ich.mjs` (+ `ich-daten.mjs`) #01 · `gefuehle.mjs` #02 · … | ein Generator je Heft |
+| `wald.mjs` | Extra: Achtsam im Wald (DE/EN/FR) |
+
+## Vorgehen (Muster: #01 Kapitel 1, von der Lehrperson als Prototyp bestätigt)
+
+- Die Themen bleiben, die Inhalte werden **nicht** aus REAL TALK übernommen, sondern neu aus bewährten pädagogischen Methoden gebaut.
+- Jede Übung ist eine **Aktivität mit klaren Schritten** (Spiel, Aufstellung, Karten legen, Experiment, Rollenspiel, Stationen). Viel Bewegung, kurze Phasen, Aufmerksamkeit halten.
+- **Wenig Schreiben**: einkreisen, ankreuzen, Zahl eintragen, malen, zeichnen. Keine offenen Reflexionsfragen („Das nehme ich mit“ funktioniert nicht).
+- Pro Kapitel mindestens ein **Experiment mit Vorhersage** und eine **Achtsamkeits- oder größere Übung**.
+- Keine Buchstaben-Codes, keine Geschichten, keine Tanks, keine „Akte“-Rahmung. Bunt, mit gezeichneten Figuren.
+- Abschluss jedes Kapitels: **Kapitel-Check** (drei Sätze, 😀 😐 🙁).
+- Lehrerteil je Kapitel: Ziel, Material, Zeitplan 0–100 Min mit „sag“-Sätzen, Wenn die Zeit knapp ist, Darauf achten, Hintergrund mit Quellen, Videos.
+- Fiktive Namen, keine echten Schülerdaten.
+
+## Stand und Plan
+
+| Heft | Kapitel | Stand |
+|---|---|---|
+| #00 Neu hier | Wer ist hier? · Wie wollen wir sein? · Wer hilft mir? · Wir als Klasse | gebaut |
+| #01 Ich | Wer bin ich? · Was brauche ich? · Was kann ich? · Was ist mir wichtig? | gebaut |
+| #02 Gefühle | Was fühle ich? · Wo spüre ich es? · Was mache ich damit? · Wie geht es den anderen? | gebaut |
+| #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | geplant |
+| #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | geplant |
+| #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | geplant |
+| #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | geplant |
+| #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | geplant |
+| #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | geplant |
+
+Danach: Übertragung ins Spiel Annexe Junglinster – je Kapitel eine Vertiefung nach demselben Vorgehen, ohne Jugendsprache.
