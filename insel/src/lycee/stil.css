@@ -1797,3 +1797,15 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-t-sprache { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: #5b6472; text-align: center; }
 .ly-t-sprache a { color: var(--blau); text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; }
 .ly-t-sprache b { color: #9a5b1e; }
+/* Kompass-Vertiefungen im 🎟-Fenster: alle Kapitel der Hefte #00–#08 */
+.km-kompass { margin: 12px 0 14px; padding: 12px; border-radius: 16px; background: #171427; border: 1px solid #2c2640; }
+.km-kompass h3 { margin: 0 0 2px; color: #fff; font-size: 17px; }
+.km-kp-zeile { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+.km-kp-zeile > b { color: #fff; font-size: 14px; }
+.km-kp-zeile > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.km-kp { text-align: left; border-radius: 10px; padding: 6px 8px; border: 1px solid #3a3352; background: #221d36; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; min-height: 44px; }
+.km-kp small { display: block; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; opacity: .8; }
+.km-kp.k1 { border-left: 4px solid #a99cff; } .km-kp.k2 { border-left: 4px solid #5fd6b8; } .km-kp.k3 { border-left: 4px solid #ffc15a; } .km-kp.k4 { border-left: 4px solid #ff8fb0; }
+.km-kp.fertig { background: #1d3a30; }
+.km-kp:disabled { opacity: .42; cursor: default; }
+@media (max-width: 620px) { .km-kp-zeile { grid-template-columns: 1fr; } .km-kp-zeile > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -35,6 +35,8 @@ import { futterSpiel } from './futter.js';
 import { bleibtSpiel } from './bleibt.js';
 import { endeSpiel } from './ende.js';
 import { testFr1Spiel } from './fr1.js';
+import { kompassSpiel } from './kompass.js';
+import { KOMPASS, KP_FARBEN } from './kompass-daten.js';
 
 export const KURSSPIELE = {
   'REGEL-12': { titel: 'Was hier bleibt', kicker: 'REAL TALK #00 · Stunde 1 · Die Regeln', a1: '#8ea2ff', a2: '#b48cff', runden: ['Die Kette', 'Bleibt das hier?', 'Der heiße Stuhl', '5-4-3-2-1', 'Mein Vertrag'], dauer: 'etwa 20 Minuten · 4 Teile, dann dein Gruppen-Vertrag', spiel: regelSpiel },
@@ -73,6 +75,13 @@ export const KURSSPIELE = {
   'TEST-FR1': { titel: 'Prêt pour le test !', kicker: 'Français · Module 1 · Prüfungs-Training', a1: '#5ec8ff', a2: '#b48cff', runden: ['Les jours', 'L’heure', 'Emploi du temps', 'Être et avoir', 'Aller', 'Texte inconnu', 'Mon texte', 'Test blanc'], dauer: 'jeden Tag etwa 10 Minuten · so oft du willst', spiel: testFr1Spiel },
   'TANK-6': { titel: 'Reserve', kicker: 'REAL TALK #01 · Stunde 1 · Leerer Tank', a1: '#ffb35c', a2: '#ff6f61', runden: ['Montag', 'Dienstag', 'Mittwoch', 'Mein Tag', 'Mein Tank-Check'], dauer: 'etwa 30 Minuten · 4 Runden, dann dein Tank-Check', spiel: tankSpiel },
 };
+
+// Kompass-Vertiefungen (Auftrag 1.12.2026): je Kapitel der Kompass-Hefte ein Spiel, Inhalte in kompass-daten.js
+for (const [code, d] of Object.entries(KOMPASS)) {
+  const f = KP_FARBEN[d.nr];
+  KURSSPIELE[code] = { titel: d.titel, kicker: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr + ' · Vertiefung', a1: f[0], a2: f[1], runden: d.teile.map((t) => t.t),
+    dauer: 'etwa ' + Math.max(10, d.teile.length * 3) + ' Minuten · ' + d.teile.length + ' Teile, dann Kapitel-Check und dein Blatt', spiel: kompassSpiel({ ...d, code, a1: f[0], a2: f[1], akzent: f[2] }) };
+}
 
 export function createKurs({ ui, ton, vib, zustand, sichern, api }) {
   const rahmen = createKursRahmen({ ui, ton, vib, zustand, sichern });

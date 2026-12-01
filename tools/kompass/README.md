@@ -40,4 +40,16 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | gebaut |
 | #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | gebaut |
 
-Danach: Übertragung ins Spiel Annexe Junglinster – je Kapitel eine Vertiefung nach demselben Vorgehen, ohne Jugendsprache.
+## Vertiefung im Spiel Annexe Junglinster (gebaut für alle 36 Kapitel)
+
+Im Spiel steht im 🎟-Fenster der Abschnitt „🧭 Kompass · Vertiefung im Spiel“: alle Kapitel der Hefte #00–#08, ohne Code startbar.
+Jedes Kapitel ist ein eigenes kurzes Spiel nach demselben Vorgehen wie das Heft, ohne Jugendsprache:
+
+- ein **Experiment mit Vorhersage**, das die Schülerin oder der Schüler selbst misst (z. B. Gruppendruck mit Linien nach Asch, Stopp-Spiel, Teilen oder nehmen, Nähe-Test, Laune vor und nach einem Danke, Pause mit und ohne Feed), danach ein Fakt mit Quelle
+- 3–4 kurze aktive Teile (Mythos oder Fakt, Sortieren, Situationen, Reihenfolge, Ampel), mit neuen Beispielen statt einer Wiederholung des Heftes
+- eine **Achtsamkeitsübung** mit Atemkreis und Vorlesen
+- eine Auswahl fürs **Blatt** (für die Gruppe oder „nur für mich“), am Ende der **Kapitel-Check** 😀 😐 🙁 und das Blatt als Bild
+- mit allen Sternen eine Belohnung für die Garderobe; die Lehrer-Ansicht zeigt Ergebnisse und zwei Gesprächsfragen
+
+Dateien: `insel/src/lycee/kurs/kompass.js` (Spielformen), `kompass-daten.js` (Übersicht), `kp00.js` … `kp08.js` (Inhalte je Heft).
+Test: `node insel/tests/lycee-kompass.mjs [KP04-1 …]` spielt jedes Kapitel automatisch durch.

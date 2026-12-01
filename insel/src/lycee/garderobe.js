@@ -112,6 +112,12 @@ for (const [heft, liste] of Object.entries(KURS.hefte)) for (const [i, k] of lis
   GARDEROBE.push({ id: 'km_' + k.code, ...k.item, name: k.belohnung, hinweis: k.reihe ? k.titel + ' – Probe-Test ab 45 Punkten (' + k.reihe + ')' : 'Mission „' + k.titel + '“ (REAL TALK #' + heft + ', Stunde ' + (i + 1) + ')',
     test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[k.code]; return !!e && (!e.spiel || !!e.spiel.belohnt); } });   // Aktivitäten (kurs/): erst mit allen Sternen
 }
+// Kompass-Vertiefungen (kurs/kompass-daten.js): je Kapitel ein Teil, mit allen Sternen
+import { KOMPASS } from './kurs/kompass-daten.js';
+for (const [code, d] of Object.entries(KOMPASS)) {
+  GARDEROBE.push({ id: 'km_' + code, ...d.belohnung[1], name: d.belohnung[0], hinweis: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr + ' „' + d.titel + '“ mit allen Sternen',
+    test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[code]; return !!e && !!(e.spiel && e.spiel.belohnt); } });
+}
 GARDEROBE.push(
   { id: 'l_brett_gold', art: 'fahrt', ziel: 'deck', wert: '#ffd166', sy: '✨', name: 'Brett „Gold“', hinweis: 'Dorf-Level 11', level: 11, test: (S) => lv(S) >= 11 },
   { id: 'l_trotti_eis', art: 'fahrt', ziel: 'trotti', wert: '#9fe3ff', sy: '❄️', name: 'Trottinette „Eisblau“', hinweis: 'Dorf-Level 14', level: 14, test: (S) => lv(S) >= 14 },
