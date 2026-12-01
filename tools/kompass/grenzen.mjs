@@ -370,6 +370,7 @@ function lehrer() {
     ['73–90', `<b>1.4 Meine Blase.</b> Sie leiten an; danach Rechte anmalen.`, 'Heft S. 6'],
     ['90–100', `<b>Kapitel-Check.</b>`, 'Heft S. 6'],
   ])}
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> „Wer darf was?“ zu Hause ankreuzen; bei der Bauchgefühl-Ampel nur fünf Situationen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Distanzzonen nach Edward T. Hall (Proxemik); die Grenzen sind kulturell und persönlich verschieden. · Wer darf was?: Körper- und Persönlichkeitsrechte als Teil der Präventionsarbeit (z. B. „Mein Körper gehört mir“). · Bauchgefühl: Körpersignale als Frühwarnsystem, zentral in Präventionsprogrammen gegen Übergriffe.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Nein sagen <span>Doppelstunde · Heft S. 7–10</span></h2>
@@ -383,6 +384,7 @@ function lehrer() {
     ['48–88', `<b>2.4 Nein-Stationen.</b> Paare, an jeder Station 8 Minuten, Signal zum Wechseln. Sie gehen herum und achten auf faire Rollen.`, 'Stationsplakate, Heft S. 10'],
     ['88–100', `<b>Kapitel-Check.</b> Zwei Paare zeigen der Klasse ihr bestes Nein.`, 'Heft S. 10'],
   ])}
+  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Nur drei Nein-Stationen, dafür in Ruhe.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Selbstbehauptung und Nein-Sagen als Kernbaustein von Lebenskompetenzprogrammen (z. B. Life-Skills-Training nach Gilbert Botvin) und der Suchtprävention. · Die „kaputte Schallplatte“ ist eine klassische Technik aus dem Selbstsicherheitstraining. · Körpersprache und Stimme: nonverbale Selbstbehauptung.</div>
 
   <h2 class="kap" ${kap(3)}>Kapitel 3 · Gruppendruck <span>Doppelstunde · Heft S. 11–15</span></h2>
@@ -397,6 +399,7 @@ function lehrer() {
     ['88–100', `<b>Kapitel-Check.</b>`, 'Heft S. 15'],
   ])}
   <div class="box warn"><b>Darauf achten.</b> Beim Linien-Experiment nur harmlose Aufgaben, sofort auflösen und betonen, dass Mitgehen normal ist. Wer die Eingeweihten durchschaut, wird gelobt. Niemand wird vor der Klasse gefragt, ob er mitgegangen ist.</div>
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Die Freundlichkeits-Welle weglassen; den Ausstiegs-Plan zu Hause fertig machen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Linien-Experiment: Solomon Asch (1951) zur Konformität; schon ein einziger Mitstreiter senkt den Druck deutlich. · Druck-Sätze und Ausstieg: Widerstandstraining gegen sozialen Druck aus der Sucht- und Gewaltprävention. · Ansteckendes Gähnen und Freundlichkeit: unbewusste Nachahmung (soziale Ansteckung).</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Die Grenzen der anderen <span>Doppelstunde · Heft S. 16–19</span></h2>
@@ -411,6 +414,7 @@ function lehrer() {
     ['90–100', `<b>Kapitel-Check.</b>`, 'Heft S. 19'],
   ])}
   <div class="box warn"><b>Darauf achten.</b> Situation 8 („nicht mehr leben wollen“) sachlich und ruhig besprechen: Das darf und muss man weitersagen, auch wenn man Verschwiegenheit versprochen hat. Nennen Sie konkrete Ansprechpersonen an Ihrer Schule und das Kinder- und Jugendtelefon (in Luxemburg: 116 111). Wenn ein Schüler danach Gesprächsbedarf zeigt, nehmen Sie sich Zeit.</div>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Bei „Wann ist Spaß kein Spaß mehr?“ nur vier Situationen; bei „Selbst klären oder Hilfe holen?“ zuerst die Situationen besprechen, in denen Hilfe nötig ist.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Fragen und Einverständnis als Grundprinzip sexueller und körperlicher Selbstbestimmung („Nur Ja heißt Ja“). · Spaß und Grenzverletzung: Abgrenzung von Neckerei und Mobbing über die Reaktion der betroffenen Person. · Hilfe holen statt petzen: Bystander-Ansatz; Zuschauer greifen eher ein, wenn sie wissen, was sie tun können.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${VIDEOS.map(videoBox).join('')}</div>

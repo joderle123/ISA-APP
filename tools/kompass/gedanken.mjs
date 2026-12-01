@@ -404,6 +404,7 @@ function lehrer() {
     ['90–100', `<b>Kapitel-Check.</b>`, 'Heft S. 6'],
   ])}
   <div class="box"><b>Der Gedanken-Zug zum Anleiten</b> <span class="leise">(langsam, mit Pausen)</span><br>Setz dich bequem hin und atme ein paarmal ruhig aus. · Stell dir vor, du stehst auf einem Bahnsteig. Vor dir fährt ganz langsam ein langer Zug vorbei, Wagen für Wagen … · Jedes Mal, wenn ein Gedanke kommt, setzt du ihn auf einen Wagen. Du gibst ihm ein Wort: „Sorge“, „Plan“, „Hunger“ … · Und dann lässt du den Wagen weiterfahren. Du musst nicht einsteigen … · Wenn du merkst, dass du doch eingestiegen bist und mitfährst, ist das ganz normal. Steig einfach wieder aus und stell dich auf den Bahnsteig … · Noch ein paar Wagen … · Der Zug fährt weiter, und du bleibst ruhig am Bahnsteig stehen. Atme noch einmal tief aus und öffne langsam die Augen.</div>
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Den Gedanken-Zug kürzer anleiten (zwei Minuten); bei den Denkfallen nur vier Fallen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Gedanken-Zähler: Gedankenwandern ist häufig, in einer großen Studie etwa die Hälfte der wachen Zeit (Matthew Killingsworth und Daniel Gilbert, 2010). · Rosa Elefant: Daniel Wegners „weißer Bär“ (1987), Unterdrückung macht Gedanken häufiger. · Gedanken-Zug: Defusion aus der Akzeptanz- und Commitment-Therapie (Steven Hayes; vergleichbar „Blätter auf dem Fluss“). · Denkfallen: kognitive Verzerrungen nach Aaron T. Beck und David Burns, jugendgerecht vereinfacht.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Gedanke, Gefühl, Handlung <span>Doppelstunde · Heft S. 7–10</span></h2>
@@ -419,6 +420,7 @@ function lehrer() {
     ['92–100', `<b>Kapitel-Check.</b>`, 'Heft S. 10'],
   ])}
   <div class="box"><b>Zitronen-Experiment zum Vorlesen</b> <span class="leise">(langsam)</span><br>Schließ die Augen. Stell dir vor, du hältst eine Zitrone in der Hand. Sie ist kühl und schwer, die Schale leuchtend gelb und ein bisschen wachsig … · Du legst sie auf ein Brett und schneidest sie mit einem Messer in der Mitte durch. Saft läuft auf das Brett … · Du riechst den frischen, sauren Duft … · Jetzt nimmst du eine Hälfte, führst sie langsam zum Mund … und beißt kräftig hinein. Der saure Saft füllt deinen ganzen Mund … · Öffne die Augen. Was ist in deinem Mund passiert?</div>
+  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Bei der Gedanken-Kette nur eine Situation pro Gruppe.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Szenen und Gedanken-Kette: ABC-Modell nach Albert Ellis, Grundlage der kognitiven Verhaltenstherapie; die Bodenblätter machen die Kette körperlich erfahrbar. · Zitronen-Experiment: bekannte Vorstellungsübung, die zeigt, dass Vorstellungen körperliche Reaktionen auslösen. · Atemzüge zählen: klassische Achtsamkeitsübung zur Aufmerksamkeitslenkung.</div>
 
   <h2 class="kap" ${kap(3)}>Kapitel 3 · Gedanken prüfen <span>Doppelstunde · Heft S. 11–14</span></h2>
@@ -434,6 +436,7 @@ function lehrer() {
   ])}
   <h3>Sätze für „Fakt oder Gedanke?“</h3>
   <ol class="saetze">${FAKT_GEDANKE.map(([t, l]) => `<li>${esc(t)} <span class="leise">(${l === 'F' ? 'Fakt' : 'Gedanke'})</span></li>`).join('')}</ol>
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Bei Fakt oder Gedanke nur fünf Sätze; den Gedanken-Check zu Hause gestalten.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Gedanken vor Gericht: Prüfen von Beweisen für und gegen einen Gedanken, ein Kernstück der kognitiven Verhaltenstherapie; die Gerichtsform ist angelehnt an die „Trial-Based Cognitive Therapy“ (Irismar de Oliveira). · Brillen: Metapher für Sichtweisen; Ziel ist nicht positives Denken, sondern realistisches. · Fakt oder Gedanke: Unterscheidung von Beobachtung und Bewertung, auch zentral in der Gewaltfreien Kommunikation.</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Mein innerer Trainer <span>Doppelstunde · Heft S. 15–19</span></h2>
@@ -449,6 +452,7 @@ function lehrer() {
     ['93–100', `<b>Kapitel-Check.</b>`, 'Heft S. 19'],
   ])}
   <div class="box warn"><b>Darauf achten.</b> Beim Einbeinstand auf genug Platz achten; der Partner steht bereit, um aufzufangen. Die Ergebnisse des Experiments schwanken stark; es geht ums Ausprobieren, nicht um einen Beweis. Bei sehr harten Kritiker-Sätzen eines Schülers über sich selbst später nachfragen.</div>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Bei den zwei Stühlen nur zwei Runden pro Gruppe; das Selbstgespräch-Experiment mit zwei Runden.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Innerer Kritiker und Trainer: Selbstinstruktion (Donald Meichenbaum) und hilfreiches Selbstgespräch im Sport. · Zwei Stühle: vereinfachte Stuhlarbeit aus Gestalt- und Schematherapie. · Freundes-Test und freundliche Hand: Selbstmitgefühl nach Kristin Neff („Self-Compassion Break“). · Selbstgespräch mit Namen: distanziertes Selbstgespräch (Ethan Kross u. a., 2014) kann in Stresssituationen beruhigen.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${VIDEOS.map(videoBox).join('')}</div>

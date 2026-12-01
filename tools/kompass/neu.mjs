@@ -527,6 +527,7 @@ function lehrer() {
   ])}
   <div class="box"><b>5-4-3-2-1 zum Anleiten</b> <span class="leise">(langsam, nach jeder Zahl ein paar Sekunden Pause)</span><br>Setz dich bequem hin. Die Füße stehen auf dem Boden. · Schau dich um und zähl in Gedanken fünf Dinge, die du siehst … · Spür vier Dinge: deine Füße auf dem Boden, deine Hände, den Stuhl, die Kleidung … · Hör genau hin: drei Dinge, die du hörst … · Zwei Dinge, die du riechst. Wenn du nichts riechst, stell dir zwei Gerüche vor, die du magst … · Und jetzt ein tiefer Atemzug: ein … und aus. · Du bist angekommen.</div>
   <div class="box warn"><b>Darauf achten.</b> Bei den Aufstellungen nur Fragen, die niemanden bloßstellen; Alter und Herkunft lieber nicht. Bei „Wir drei“ die Gruppen selbst bilden, damit niemand übrig bleibt.</div>
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Beim Namen-Ball nur eine Runde; das Namensschild zu Hause fertig gestalten.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Namen-Spiele und stumme Aufstellung: bewährte Kennenlern- und Kooperationsspiele aus der Spiel- und Erlebnispädagogik; Namen mit Bewegung verbinden hilft beim Merken. · Wir drei: Gemeinsamkeiten finden im Venn-Diagramm; Ähnlichkeit fördert Sympathie. · 5-4-3-2-1: Übung zur Sinneswahrnehmung, verbreitet in Achtsamkeits- und Stresstrainings, um bei Aufregung im Hier und Jetzt anzukommen.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Wie wollen wir sein? <span>Doppelstunde · Heft S. 8–12</span></h2>
@@ -558,6 +559,7 @@ function lehrer() {
     ['95–100', `<b>Kapitel-Check.</b>`, 'Heft S. 17'],
   ])}
   <div class="box warn"><b>Darauf achten.</b> Das Netz kann zeigen, dass jemand kaum Unterstützung hat. Es ist nur für den Schüler; gehen Sie herum und sprechen Sie auffällige Fälle später allein an. Bei den Situationskarten zu Chat und älteren Schülern zeigen Sie, dass Sie solche Meldungen ernst nehmen.</div>
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Die Rallye auf 15 Minuten kürzen und nur die Orte in der Nähe des Klassenraums besuchen; das Netz zu Hause fertig zeichnen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Schul-Rallye: Orientierung durch eigenes Erkunden statt Erklären. · Hilfe holen: Hilfesuchen als Fertigkeit, die man im Rollenspiel übt (soziales Kompetenztraining). · Mein Netz: Netzwerkkarte aus der Sozialen Arbeit (z. B. Peter Pantuček); soziale Unterstützung schützt in Übergängen wie dem Schulwechsel.</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Wir als Klasse <span>Doppelstunde · Heft S. 18–22</span></h2>
@@ -574,6 +576,7 @@ function lehrer() {
   ])}
   <div class="box" ${kap(4)}><b>Danach.</b> Den Klassenrat in den folgenden Wochen fest einplanen, z. B. jede Woche 20 Minuten, mit wechselnden Rollen. Die Stille-Minute eignet sich als Ritual nach lauten Pausen.</div>
   <div class="box warn"><b>Darauf achten.</b> Beim Ballon-Transport und Blind-Quadrat geht es um Nähe: Wer nicht will, übernimmt eine andere Aufgabe (Zeit stoppen, Regeln prüfen). Beim Klassenrat keine Themen über einzelne Schüler.</div>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Nur drei Team-Stationen; das Puzzle in der nächsten Stunde zusammenkleben.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Team-Stationen: kooperative Abenteuer- und Problemlösespiele aus der Erlebnispädagogik. · Stille-Challenge: angelehnt an die Stilleübung von Maria Montessori. · Klassenrat: geht auf Célestin Freinet zurück; ausführlich beschrieben z. B. bei Eva und Hans-Joachim Blum. · Klassen-Puzzle: sichtbares Zeichen, dass jeder zur Gruppe gehört.</div>
   <h3>Video (freiwillig)</h3>
   <div class="vids">${VIDEOS.map(videoBox).join('')}</div>

@@ -469,6 +469,7 @@ function lehrer() {
     ['63–90', `<b>1.4 Gefühlsrad.</b> Eine stille Minute, dann malt jeder seine Gefühle im Rad an. Freiwillige erzählen einem Partner einen Satz dazu. ${sag('Es gibt keine falschen Gefühle. Jedes Gefühl hat einen Grund.')}`, 'Heft S. 6'],
     ['90–100', `<b>Kapitel-Check.</b> Gesichter einkreisen, Daumen-Runde.`, 'Heft S. 6'],
   ])}
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Beim Tabu nur zwei Runden; das Gefühlsrad zu Hause fertig ausmalen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Gesichter-Detektive: Grundemotionen und ihre Erkennbarkeit im Gesichtsausdruck über Kulturen hinweg (Paul Ekman); die neuere Forschung betont, dass Kontext beim Erkennen mitspielt. · Gefühlswortschatz: Wer Gefühle fein unterscheiden kann („emotionale Granularität“, Lisa Feldman Barrett), kann sie besser regulieren; das Benennen eines Gefühls dämpft es oft schon (Affekt-Benennung, Matthew Lieberman). · Gefühlsrad: angelehnt an das „Feeling Wheel“ von Gloria Willcox. · Gefühls-Leiter: Intensität von Gefühlen, wie bei Gefühlsthermometern in sozial-emotionalen Programmen.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Wo spüre ich es? <span>Doppelstunde · Heft S. 7–11</span></h2>
@@ -485,6 +486,7 @@ function lehrer() {
   ])}
   <div class="box"><b>Reise durch den Körper zum Vorlesen</b> <span class="leise">(langsam, nach jedem Satz ein paar Sekunden Pause)</span><br>Setz dich bequem hin, beide Füße auf dem Boden. Schließ die Augen oder schau auf den Tisch. · Spür deine Füße. Sind sie warm oder kalt? Drücken sie auf den Boden? · Wandere mit deiner Aufmerksamkeit in die Beine. Sind sie schwer oder leicht? · Jetzt in den Bauch. Wie bewegt er sich beim Atmen? · Spür deine Brust. Schlägt dein Herz schnell oder langsam? · Wandere in die Schultern. Sind sie hochgezogen? Lass sie einmal sinken. · Spür deine Arme und Hände. Sind die Hände locker oder fest? · Jetzt dein Gesicht: die Stirn, die Augen, der Kiefer. Lass den Kiefer locker. · Spür zum Schluss den ganzen Körper auf einmal. Atme noch einmal tief ein … und aus. · Öffne langsam die Augen.</div>
   <div class="box warn"><b>Darauf achten.</b> Beim Pulsmessen gibt es keine richtigen Werte; niemand vergleicht laut. Schüler mit Herzproblemen oder Asthma machen keine Hampelmänner, sondern gehen ruhig auf der Stelle. Bei der Körperreise dürfen alle die Augen offen lassen.</div>
+  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Nur drei Gefühls-Statuen vorführen lassen; die Körperreise auf drei Minuten kürzen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Körperlandkarte: Lauri Nummenmaa u. a. (2014) ließen über 700 Menschen einzeichnen, wo sie Gefühle spüren; die Muster waren über Kulturen hinweg ähnlich. Die Bilder im Heft sind stark vereinfacht. · Herzschlag: körperliche Erregung bei Angst und Wut („Kampf oder Flucht“); langes Ausatmen aktiviert den beruhigenden Teil des Nervensystems. · Haltung: Studien zu „Power Posing“ ließen sich nur teilweise bestätigen; im Heft wird darum nur zum Ausprobieren eingeladen. · Statuen: Standbilder aus der Theaterpädagogik (Augusto Boal). · Körperreise: kurzer Body-Scan aus der Achtsamkeitspraxis (Jon Kabat-Zinn).</div>
 
   <h2 class="kap" ${kap(3)}>Kapitel 3 · Was mache ich damit? <span>Doppelstunde · Heft S. 12–15</span></h2>
@@ -501,6 +503,7 @@ function lehrer() {
   <h3>Situationen für das Werkzeug-Duell</h3>
   <ol class="saetze">${DUELL.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
   <div class="box warn"><b>Darauf achten.</b> Selbstverletzendes Verhalten kann als „Werkzeug“ genannt werden. Nicht vor der Klasse vertiefen, aber ernst nehmen: nach der Stunde allein ansprechen und den SePAS einbeziehen.</div>
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Beim Werkzeug-Parcours nur vier Stationen; das Werkzeug-Duell weglassen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Die Werkzeuge stammen aus bewährten Programmen zur Emotionsregulation: Atemübungen, Progressive Muskelentspannung (Edmund Jacobson), Bewegung, Kälte und Ablenkung finden sich als „Skills“ z. B. in der Dialektisch-Behavioralen Therapie für Jugendliche. · Hilft jetzt, hilft später: Unterscheidung kurzfristig und langfristig wirksamer Strategien (James Gross, Prozessmodell der Emotionsregulation). · Notfall-Koffer: Skills-Koffer als persönliche Sammlung.</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Wie geht es den anderen? <span>Doppelstunde · Heft S. 16–20</span></h2>
@@ -517,6 +520,7 @@ function lehrer() {
     ['90–100', `<b>Kapitel-Check.</b>`, 'Heft S. 20'],
   ])}
   <div class="box warn"><b>Darauf achten.</b> Situationen, die einem Schüler der Klasse gerade passiert sind, lassen Sie weg. Beim geheimen Engel klare Regel: nur freundliche, kleine Dinge, nichts kaufen, nichts Peinliches.</div>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Das Spiegel-Spiel weglassen; den geheimen Engel in der folgenden Woche fortsetzen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Spiegel-Spiel: Theater- und Körperübung zur Einstimmung auf andere. · In anderen Schuhen: Perspektivübernahme mit Raum-Positionen, angelehnt an Methoden aus Psychodrama und Mediation. · Richtig zuhören: aktives Zuhören (Carl Rogers; Thomas Gordon). · Was tut gut: Trost und Unterstützung, die Gefühle anerkennt statt kleinredet (Validierung). · Gute Wünsche: Freundlichkeitsübung aus der Achtsamkeitspraxis, ohne religiösen Bezug. · Geheimer Engel: kleine Freundlichkeiten stärken das Klassenklima.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${VIDEOS.map(videoBox).join('')}</div>

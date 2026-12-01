@@ -441,6 +441,7 @@ function lehrer() {
     ['82–92', `<b>Schulter-Check.</b> Sie leiten an, dreimal.`, 'Heft S. 6'],
     ['92–100', `<b>Kapitel-Check.</b>`, 'Heft S. 6'],
   ])}
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Beim Barometer nur fünf Situationen; die Stress-Ampel zu Hause fertig ankreuzen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Stress-Barometer: Stress entsteht aus der Bewertung einer Situation (Richard Lazarus, transaktionales Stressmodell); darum stresst dieselbe Situation verschieden stark. · Zahlensuche: Zeitdruck und Bewertungsangst belegen das Arbeitsgedächtnis, die Leistung sinkt oft. · Stress-Eimer: „Stress Bucket“, ein anschauliches Vulnerabilitäts-Stress-Modell (Brabban und Turkington). · Stress-Ampel: Frühwarnzeichen erkennen, wie in Ampelplänen aus der Krisenvorsorge.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Was passiert bei Stress? <span>Doppelstunde · Heft S. 7–11</span></h2>
@@ -457,6 +458,7 @@ function lehrer() {
   ])}
   <div class="box"><b>Anspannen und loslassen zum Anleiten</b> <span class="leise">(jede Muskelgruppe 5 Sekunden fest, dann 15 Sekunden locker spüren)</span><br>Setz dich bequem hin, Füße auf den Boden, Augen zu oder Blick auf den Tisch. · Mach mit der rechten Hand eine Faust, ganz fest … und loslassen. Spür, wie die Hand warm und locker wird. · Jetzt die linke Hand … und loslassen. · Beide Arme anwinkeln und die Muskeln anspannen … und loslassen. · Zieh die Schultern hoch zu den Ohren … und fallen lassen. · Kneif das Gesicht zusammen: Augen, Nase, Mund … und loslassen. · Spann den Bauch an, als würde gleich ein Ball kommen … und loslassen. · Drück die Füße fest auf den Boden und spann die Beine an … und loslassen. · Spür jetzt den ganzen Körper. Atme dreimal lang aus. · Öffne langsam die Augen und reck dich.</div>
   <div class="box warn"><b>Darauf achten.</b> Beim Büroklammer-Experiment kann die dritte Runde für ängstliche Schüler zu viel sein: Wer nicht möchte, macht nur Runde 1 und 2 oder ist Zuschauer. Bei der Muskelentspannung bei Schmerzen nicht anspannen.</div>
+  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Beim Büroklammer-Experiment nur zwei Runden; Anspannen und loslassen kürzen (nur Hände, Schultern, Gesicht).</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Kampf, Flucht, Erstarren: akute Stressreaktion (Walter Cannon; Hans Selye). · Stress-Kurve: Zusammenhang von Erregung und Leistung nach Robert Yerkes und John Dodson (umgekehrtes U); Publikumseffekte (Robert Zajonc). · Guter und schlechter Stress: Eustress und Disstress; entscheidend ist oft, ob man die Situation als bewältigbar erlebt. · Progressive Muskelentspannung nach Edmund Jacobson.</div>
 
   <h2 class="kap" ${kap(3)}>Kapitel 3 · Plan statt Panik <span>Doppelstunde · Heft S. 12–16</span></h2>
@@ -470,6 +472,7 @@ function lehrer() {
     ['70–92', `<b>3.4 Meine Woche.</b> Allein malen, dann eine Sache auswählen, die man ändern will.`, 'Buntstifte, Heft S. 16'],
     ['92–100', `<b>Kapitel-Check.</b>`, 'Heft S. 16'],
   ])}
+  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Beim Sortieren nur die Hälfte der Karten; Meine Woche zu Hause ausmalen.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Aufgaben zerlegen („Salami-Taktik“) senkt die Hemmschwelle anzufangen und wirkt gegen Aufschieben. · Jetzt oder später: vereinfachte Wichtig-dringend-Matrix (Eisenhower-Prinzip), für Jugendliche um „Hilfe holen“ ergänzt. · Pausen: kurze Bewegungspausen verbessern bei vielen Schülern die Aufmerksamkeit; Lernen in Abschnitten mit Pausen (z. B. 25 Minuten Arbeit, 5 Minuten Pause). · Meine Woche: Balance von Pflicht, Bewegung, Kontakt, Medien und Erholung sichtbar machen.</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Prüfung? Ich bin bereit <span>Doppelstunde · Heft S. 17–21</span></h2>
@@ -486,6 +489,7 @@ function lehrer() {
   ])}
   <div class="box"><b>Reise in den Prüfungstag zum Vorlesen</b> <span class="leise">(langsam, bei … ein paar Sekunden Pause)</span><br>Setz dich bequem hin und atme dreimal lang aus … · Stell dir vor, heute ist ein Prüfungstag. Du wachst auf. Du hast gut geschlafen, deine Tasche ist schon gepackt … · Du frühstückst in Ruhe. Vielleicht bist du ein bisschen aufgeregt, und das ist in Ordnung … · Du gehst zur Schule. Unterwegs atmest du einmal tief durch … · Du kommst in den Raum und setzt dich an deinen Platz. Du legst deine Stifte hin … · Das Blatt liegt vor dir. Du drehst es um und liest zuerst alle Aufgaben in Ruhe durch … · Du fängst mit einer Aufgabe an, die du kannst. Es läuft … · Jetzt kommt eine schwere Aufgabe. Du merkst, wie dein Herz schneller schlägt. Du atmest lang aus und sagst deinen Mut-Satz. Du überspringst sie und machst erst die nächste … · Später kommst du zurück und schaffst einen Teil davon … · Du prüfst am Ende alles noch einmal und gibst ab. Du hast es geschafft … · Atme noch einmal tief ein … und aus. Öffne langsam die Augen.</div>
   <div class="box warn"><b>Darauf achten.</b> Bei Schülern mit starker Prüfungsangst die Generalprobe nicht verlängern; das Ziel ist ein gutes Erlebnis. Die Mini-Prüfung wird nicht eingesammelt und nicht bewertet.</div>
+  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Den Countdown nur im Heft ankreuzen, ohne Karten; die Reise in den Prüfungstag als Einstieg der nächsten Stunde.</div>
   <div class="box hinter"><b>Hintergrund für Sie.</b> Lern-Experiment: Test-Effekt bzw. Abrufübung (Henry Roediger und Jeffrey Karpicke, 2006): Selbstabfragen führt zu deutlich besserem Behalten als wiederholtes Lesen. · Countdown und Mut-Plan: Planung und Wenn-dann-Vorsätze senken Prüfungsangst. · Generalprobe: schrittweises Üben unter echten Bedingungen. · Reise in den Prüfungstag: mentales Durchspielen eines Ablaufs (Prozess-Visualisierung), wie im Sport.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${VIDEOS.map(videoBox).join('')}</div>
