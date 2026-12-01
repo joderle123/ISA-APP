@@ -12,7 +12,7 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | `basis.mjs` | Schriften, Kapitelfarben, Grundstil, Bausteine (`ueb`, `aktion`, `wissen`, `check`, `vorhersage`, `feld` …), Kartenbögen, Lehrer-Stil, PDF-Ausgabe mit Überlaufprüfung |
 | `videos.mjs` | geprüfte YouTube-Videos für alle Hefte (`vid(schlüssel, wozu)`) |
 | `peeps-export.tsx` | gezeichnete Figuren (Open Peeps, CC0), eine Liste je Heft → `peeps-<heft>.json` |
-| `neu.mjs` #00 · `ich.mjs` (+ `ich-daten.mjs`) #01 · `gefuehle.mjs` #02 · `druck.mjs` #03 · `gedanken.mjs` #04 · `grenzen.mjs` #05 · `aerger.mjs` #06 · `netz.mjs` #07 · … | ein Generator je Heft |
+| `neu.mjs` #00 · `ich.mjs` (+ `ich-daten.mjs`) #01 · `gefuehle.mjs` #02 · `druck.mjs` #03 · `gedanken.mjs` #04 · `grenzen.mjs` #05 · `aerger.mjs` #06 · `netz.mjs` #07 · `akku.mjs` #08 | ein Generator je Heft |
 | `wald.mjs` | Extra: Achtsam im Wald (DE/EN/FR) |
 
 ## Vorgehen (Muster: #01 Kapitel 1, von der Lehrperson als Prototyp bestätigt)
@@ -38,6 +38,6 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | gebaut |
 | #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | gebaut |
 | #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | gebaut |
-| #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | geplant |
+| #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | gebaut |
 
 Danach: Übertragung ins Spiel Annexe Junglinster – je Kapitel eine Vertiefung nach demselben Vorgehen, ohne Jugendsprache.
