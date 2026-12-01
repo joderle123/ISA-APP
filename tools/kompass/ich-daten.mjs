@@ -1,8 +1,9 @@
-// KOMPASS #01 „Ich“ – Inhalte für Heft, Karten und Lehrer-Ablauf (Stunden 1–4).
+// KOMPASS #01 „Ich“ – Inhalte für Heft, Karten und Lehrer-Ablauf.
+// Fassung 2 (1.12.2026, nach Feedback): vier Kapitel à Doppelstunde – 1 Wer bin ich? 2 Was brauche ich? 3 Was kann ich? 4 Was ist mir wichtig?
 // Auftrag 1.12.2026: neu gestaltet nach der Auswahl im „Baukasten Thema Ich“ (Ton persönlich und warm, ohne Geschichten,
 // ohne Tanks, kompakt + Karten). Begriffe und Quellen stehen nur im Lehrerteil, das Heft bleibt praktisch.
 
-// Mood Meter: vier Felder, Farben wie im RULER-Ansatz
+// Gefühlsfamilien für die Gefühlskarten (die Farben stammen aus dem ersten Entwurf mit Mood Meter)
 export const FELDER = {
   gelb: { name: 'gelb', lage: 'viel Energie · angenehm', farbe: '#f2c230', zart: '#fdf2c9' },
   rot: { name: 'rot', lage: 'viel Energie · unangenehm', farbe: '#e0533d', zart: '#fadcd5' },
@@ -37,27 +38,36 @@ export const GEFUEHLE = [
   { f: 'gruen', w: 'geborgen', e: '🤗', s: 'Hier bin ich sicher.' },
 ];
 
+// Fünf Bedürfnis-Familien (Kapitel 2): Körper, Sicherheit, Miteinander, Ich selbst, Freude
+export const FAMILIEN = {
+  koerper: { b: 'K', t: 'Körper', e: '🛌', farbe: '#2f7fbf', zart: '#dceaf6', bsp: 'Schlaf, Essen, Bewegung, Ruhe' },
+  sicherheit: { b: 'S', t: 'Sicherheit', e: '🛡️', farbe: '#6b7a8f', zart: '#e6eaf0', bsp: 'wissen, was kommt; keine Angst haben' },
+  miteinander: { b: 'M', t: 'Miteinander', e: '👥', farbe: '#d4446c', zart: '#fbe3ea', bsp: 'dazugehören, Freunde, verstanden werden' },
+  selbst: { b: 'I', t: 'Ich selbst', e: '🧭', farbe: '#5a4fcf', zart: '#eceafc', bsp: 'selbst entscheiden, etwas schaffen, Anerkennung' },
+  freude: { b: 'F', t: 'Freude', e: '🎉', farbe: '#e08a0b', zart: '#fdf0d8', bsp: 'Spaß, Neues erleben, etwas Eigenes machen' },
+};
+
 export const BEDUERFNISSE = [
-  { w: 'Ruhe', e: '🤫', s: 'Zeit ohne Lärm und Stress' },
-  { w: 'Schlaf', e: '🛌', s: 'genug schlafen' },
-  { w: 'Bewegung', e: '🏃', s: 'raus, mich bewegen' },
-  { w: 'Essen und Trinken', e: '🍎', s: 'nicht hungrig, nicht durstig' },
-  { w: 'Dazugehören', e: '👥', s: 'Teil einer Gruppe sein' },
-  { w: 'Freundschaft', e: '🤝', s: 'Menschen, denen ich vertraue' },
-  { w: 'Verstanden werden', e: '👂', s: 'jemand hört mir richtig zu' },
-  { w: 'Respekt', e: '🙌', s: 'ernst genommen werden' },
-  { w: 'Fairness', e: '⚖️', s: 'gerecht behandelt werden' },
-  { w: 'Selbst entscheiden', e: '🧭', s: 'selbst bestimmen dürfen' },
-  { w: 'Etwas schaffen', e: '🏆', s: 'etwas gut hinkriegen' },
-  { w: 'Anerkennung', e: '⭐', s: 'jemand sieht, was ich tue' },
-  { w: 'Spaß', e: '🎉', s: 'lachen, Quatsch machen' },
-  { w: 'Abwechslung', e: '🎢', s: 'etwas Neues erleben' },
-  { w: 'Sicherheit', e: '🛡️', s: 'wissen, dass nichts passiert' },
-  { w: 'Klarheit', e: '💡', s: 'verstehen, was los ist' },
-  { w: 'Freiraum', e: '🪁', s: 'Zeit und Platz für mich' },
-  { w: 'Nähe', e: '🫂', s: 'jemand ist für mich da' },
-  { w: 'Ehrlichkeit', e: '🗣️', s: 'man sagt mir die Wahrheit' },
-  { w: 'Helfen', e: '🤲', s: 'für andere da sein können' },
+  { fam: 'koerper', w: 'Schlaf', e: '🛌', s: 'genug schlafen' },
+  { fam: 'koerper', w: 'Essen und Trinken', e: '🍎', s: 'nicht hungrig, nicht durstig' },
+  { fam: 'koerper', w: 'Bewegung', e: '🏃', s: 'raus, mich bewegen' },
+  { fam: 'koerper', w: 'Ruhe', e: '🤫', s: 'Zeit ohne Lärm und Stress' },
+  { fam: 'sicherheit', w: 'Sicherheit', e: '🛡️', s: 'keine Angst haben müssen' },
+  { fam: 'sicherheit', w: 'Klarheit', e: '💡', s: 'verstehen, was los ist' },
+  { fam: 'sicherheit', w: 'Ehrlichkeit', e: '🗣️', s: 'man sagt mir die Wahrheit' },
+  { fam: 'miteinander', w: 'Dazugehören', e: '👥', s: 'Teil einer Gruppe sein' },
+  { fam: 'miteinander', w: 'Freundschaft', e: '🤝', s: 'Menschen, denen ich vertraue' },
+  { fam: 'miteinander', w: 'Verstanden werden', e: '👂', s: 'jemand hört mir richtig zu' },
+  { fam: 'miteinander', w: 'Nähe', e: '🫂', s: 'jemand ist für mich da' },
+  { fam: 'miteinander', w: 'Fairness', e: '⚖️', s: 'gerecht behandelt werden' },
+  { fam: 'selbst', w: 'Selbst entscheiden', e: '🧭', s: 'selbst bestimmen dürfen' },
+  { fam: 'selbst', w: 'Etwas schaffen', e: '🏆', s: 'etwas gut hinkriegen' },
+  { fam: 'selbst', w: 'Anerkennung', e: '⭐', s: 'jemand sieht, was ich tue' },
+  { fam: 'selbst', w: 'Respekt', e: '🙌', s: 'ernst genommen werden' },
+  { fam: 'selbst', w: 'Freiraum', e: '🪁', s: 'Zeit und Platz für mich' },
+  { fam: 'freude', w: 'Spaß', e: '😄', s: 'lachen, Quatsch machen' },
+  { fam: 'freude', w: 'Abwechslung', e: '🎢', s: 'etwas Neues erleben' },
+  { fam: 'freude', w: 'Kreativität', e: '🎨', s: 'etwas Eigenes machen' },
 ];
 
 // 24 Charakterstärken (VIA-Klassifikation), in Schülersprache
@@ -150,4 +160,10 @@ export const VIDEOS = {
   innteam: { id: 'wWTQZkD5FAQ', t: 'Alles steht Kopf – offizieller Trailer', k: 'Disney Deutschland', d: '2:12', sp: 'Deutsch', wozu: 'Einstieg in Station C: Stimmen im Kopf' },
   werte: { id: '32MDd-mfYFA', t: 'Lebensziele und Werte – Jugendliche erzählen', k: 'Styria vitalis', d: '4:01', sp: 'Deutsch', wozu: 'Gesprächsanlass zu Station D' },
   schulzvthun: { id: '09RIKYD83H4', t: 'Inneres Team Teil 1', k: 'Schulz von Thun Institut', d: '6:22', sp: 'Deutsch', wozu: 'Hintergrund für Sie' },
+  bigfive: { id: 'GdDrlU9zZjI', t: 'Big Five: Film 1 – Das Fünf-Faktoren-Modell der Persönlichkeit', k: 'Hochschule Hannover', d: '3:50', sp: 'Deutsch', wozu: 'Hintergrund zu „Eher laut, eher leise?“' },
+  cain: { id: 'c0KYU2j0TM4', t: 'The power of introverts (Susan Cain)', k: 'TED', d: '19:05', sp: 'Englisch, deutsche Untertitel', wozu: 'Hintergrund für Sie: die Stärken der Leisen' },
+  antibias: { id: 't3Bvd8IOIh4', t: 'Die vier Ziele im Anti-Bias-Ansatz', k: 'FUMA Fachstelle Gender & Diversität NRW', d: '2:59', sp: 'Deutsch', wozu: 'Hintergrund zum Identitätsmolekül' },
+  identitaet: { id: 'xs7GOpxBIaA', t: 'Unsicherheit, Selbstfindung & Identität', k: 'SRF Wissen', d: '10:53', sp: 'Deutsch (Schweiz)', wozu: 'Jugendliche reden über „Wer bin ich?“ – bitte vorher ansehen' },
+  sdt: { id: '_I_m2_6TBbQ', t: 'Selbstbestimmungstheorie – 3 grundlegende Bedürfnisse', k: 'Sprouts Deutschland', d: '6:18', sp: 'Deutsch, Trickfilm', wozu: 'Einstieg oder Hintergrund zu Übung 2.1' },
+  resilienz: { id: 'CLAZmbarzPM', t: 'Resilienz: einfach erklärt', k: 'Gesundheitsportal Österreich', d: '3:09', sp: 'Deutsch', wozu: 'passt zu den Kraftquellen (Übung 2.2)' },
 };
