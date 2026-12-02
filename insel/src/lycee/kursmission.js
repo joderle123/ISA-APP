@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { createKurs } from './kurs/index.js';
 import INFO from './kurs-missionen.json';
 import { KOMPASS, KOMPASS_HEFTE, kpCode } from './kurs/kompass-daten.js';
+import { PRUEFUNGEN, PT_FAECHER, ptCode, ptDa } from './kurs/pruefung-daten.js';
 import H00 from './missionen/h00.js';
 import H01 from './missionen/h01.js';
 import H02 from './missionen/h02.js';
@@ -52,11 +53,18 @@ const zit = (t) => (/^[„("]/.test(String(t || '')) ? String(t) : '„' + t + '
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TANKNAME = { koerper: 'Körper', sicherheit: 'Sicherheit', dazu: 'Dazugehören', ernst: 'Ernst genommen', selbst: 'Selbst entscheiden', spass: 'Spaß und Neues', keiner: 'keiner leer' };
 const VIOLETT = '#a77bff';
-export const INFO_LISTE = Object.entries(INFO.hefte).flatMap(([heft, l]) => l.map((m, i) => ({ ...m, heft, nr: i + 1 }))).concat(kompassInfo());
+export const INFO_LISTE = Object.entries(INFO.hefte).flatMap(([heft, l]) => l.map((m, i) => ({ ...m, heft, nr: i + 1 }))).concat(kompassInfo(), pruefungInfo());
 // Kompass-Vertiefungen: Infos kommen aus kurs/kompass-daten.js (eine Quelle für Spiel, Garderobe und Lehrer-Ansicht)
 function kompassInfo() {
   return Object.entries(KOMPASS).map(([code, d]) => ({ code, titel: d.titel, ort: 'Eigenes Fenster', reihe: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr, badge: 'K' + d.heft + '·' + d.nr,
     kurz: d.kurz, belohnung: d.belohnung[0], skill: d.skill, item: d.belohnung[1], heft: d.heft, nr: d.nr }));
+}
+// Prüfungs-Trainings (kurs/pruefung-daten.js): Deutsch, Mathe, Français je Modul
+function pruefungInfo() {
+  const FN = { de: 'Deutsch', ma: 'Mathe', fr: 'Français' };
+  return Object.entries(PRUEFUNGEN).map(([code, d]) => ({ code, titel: d.titel, ort: 'Eigenes Fenster', reihe: FN[d.fach] + ' · Prüfungs-Training', badge: d.fach.toUpperCase() + '·' + d.nr,
+    kurz: 'Training für den ' + FN[d.fach] + '-Test Modul ' + d.nr + ' (' + d.thema + '). ' + d.etappen.length + ' Etappen wie die Teile des Tests: Lernen, Üben, Wie im Test. Fehler kommen wieder – und am Ende der Bosskampf: ein Probe-Test über 60 Punkte.',
+    belohnung: d.belohnung[0], skill: 'Für den Test lernen', item: d.belohnung[1], heft: d.fach.toUpperCase(), nr: d.nr }));
 }
 const infoVon = (code) => INFO_LISTE.find((m) => m.code === code);
 // Reihe: REAL TALK (#Heft · Stunde) oder eine eigene Reihe wie das Prüfungs-Training (reihe/badge in kurs-missionen.json)
@@ -343,7 +351,7 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     const k = ui.ebeneAuf('km', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><div class="km-fenster"><span class="km-kicker">REAL TALK × Annexe</span><h2>🎟 Stunden und Missionen</h2>' +
       (api.stundenHtml && !api.titelModus ? api.stundenHtml() : '') +   // im Startmenü (nur Codes): keine Stunden in der Welt
       (api.titelModus ? '<p class="km-leer">Du spielst als <b>' + esc(zustand().name || '') + '</b> · ' + (zustand().jetons || 0) + ' Jetons.</p>' : '') +
-      kompassHtml(fertig) +
+      pruefungHtml(fertig) + kompassHtml(fertig) +
       '<p class="km-leer">Einen Code aus einem Heft? Hier eintippen.</p>' +
       '<form class="km-code"><input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. TANK-6" maxlength="24" aria-label="Missions-Code"><button type="submit" class="ly-btn ly-primaer">Los</button></form>' +
       (meldung ? '<p class="km-meldung">' + meldung + '</p>' : '') +
@@ -360,6 +368,14 @@ export function createKursMissionen({ scene, steuerung, ui, ton = () => {}, vib 
     k.querySelector('[data-a="meine"]').onclick = () => lehrerAnsicht(false);
     const br = k.querySelector('[data-a="brief"]'); if (br) br.onclick = () => brief();
     if (api.stundenBinden && !api.titelModus) api.stundenBinden(k, fenster);
+  }
+  // Prüfungs-Training: Fächer × Module 1–9 auf einen Blick, ohne Code (gebaute Module lassen sich starten)
+  function pruefungHtml(fertig) {
+    return '<section class="km-pt"><h3>📚 Prüfungs-Training</h3><p class="km-leer">Üb für den Test eures Moduls – jeden Tag 10 Minuten.</p>' +
+      PT_FAECHER.map(([f, name, themen]) => '<div class="km-pt-zeile"><b>' + esc(name) + '</b><div>' + themen.map((t, i) => {
+        const c = ptCode(f, i + 1), da = ptDa(c), e = fertig[c];
+        return '<button type="button" class="km-pt-m' + (e ? ' fertig' : '') + '" title="' + esc('Modul ' + (i + 1) + ': ' + t) + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '>M' + (i + 1) + (e ? ' ✓' : '') + '<small>' + (da ? '' : 'folgt') + '</small></button>';
+      }).join('') + '</div></div>').join('') + '</section>';
   }
   // Kompass: alle Kapitel der Hefte #00–#08 auf einen Blick, ohne Code (gebaute Kapitel lassen sich starten)
   function kompassHtml(fertig) {

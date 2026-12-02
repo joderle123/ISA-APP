@@ -118,6 +118,12 @@ for (const [code, d] of Object.entries(KOMPASS)) {
   GARDEROBE.push({ id: 'km_' + code, ...d.belohnung[1], name: d.belohnung[0], hinweis: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr + ' „' + d.titel + '“ mit allen Sternen',
     test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[code]; return !!e && !!(e.spiel && e.spiel.belohnt); } });
 }
+// Prüfungs-Trainings (kurs/pruefung-daten.js): je Modul ein Teil, wenn der Probe-Test besiegt ist (ab 45 von 60)
+import { PRUEFUNGEN } from './kurs/pruefung-daten.js';
+for (const [code, d] of Object.entries(PRUEFUNGEN)) {
+  GARDEROBE.push({ id: 'km_' + code, ...d.belohnung[1], name: d.belohnung[0], hinweis: ({ de: 'Deutsch', ma: 'Mathe', fr: 'Français' })[d.fach] + ' · Prüfungs-Training Modul ' + d.nr + ' – Probe-Test ab 45 Punkten',
+    test: (S) => { const e = S.merke && S.merke.km && S.merke.km.fertig && S.merke.km.fertig[code]; return !!e && !!(e.spiel && e.spiel.belohnt); } });
+}
 GARDEROBE.push(
   { id: 'l_brett_gold', art: 'fahrt', ziel: 'deck', wert: '#ffd166', sy: '✨', name: 'Brett „Gold“', hinweis: 'Dorf-Level 11', level: 11, test: (S) => lv(S) >= 11 },
   { id: 'l_trotti_eis', art: 'fahrt', ziel: 'trotti', wert: '#9fe3ff', sy: '❄️', name: 'Trottinette „Eisblau“', hinweis: 'Dorf-Level 14', level: 14, test: (S) => lv(S) >= 14 },

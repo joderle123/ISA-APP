@@ -1809,3 +1809,14 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .km-kp.fertig { background: #1d3a30; }
 .km-kp:disabled { opacity: .42; cursor: default; }
 @media (max-width: 620px) { .km-kp-zeile { grid-template-columns: 1fr; } .km-kp-zeile > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Prüfungs-Training im 🎟-Fenster: Fächer × Module 1–9 */
+.km-pt { margin: 12px 0 14px; padding: 12px; border-radius: 16px; background: #13202a; border: 1px solid #23394a; }
+.km-pt h3 { margin: 0 0 2px; color: #fff; font-size: 17px; }
+.km-pt-zeile { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+.km-pt-zeile > b { color: #fff; font-size: 14px; }
+.km-pt-zeile > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.km-pt-m { min-width: 46px; min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1px solid #2f4a5e; background: #1a2d3b; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.1; }
+.km-pt-m small { display: block; font-size: 10px; opacity: .8; }
+.km-pt-m.fertig { background: #1d3a30; border-color: #2f8a5a; }
+.km-pt-m:disabled { opacity: .38; cursor: default; }
+@media (max-width: 620px) { .km-pt-zeile { grid-template-columns: 1fr; } }

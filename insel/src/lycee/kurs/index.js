@@ -37,6 +37,8 @@ import { endeSpiel } from './ende.js';
 import { testFr1Spiel } from './fr1.js';
 import { kompassSpiel } from './kompass.js';
 import { KOMPASS, KP_FARBEN } from './kompass-daten.js';
+import { pruefungSpiel, FAECHER } from './pruefung.js';
+import { PRUEFUNGEN } from './pruefung-daten.js';
 
 export const KURSSPIELE = {
   'REGEL-12': { titel: 'Was hier bleibt', kicker: 'REAL TALK #00 · Stunde 1 · Die Regeln', a1: '#8ea2ff', a2: '#b48cff', runden: ['Die Kette', 'Bleibt das hier?', 'Der heiße Stuhl', '5-4-3-2-1', 'Mein Vertrag'], dauer: 'etwa 20 Minuten · 4 Teile, dann dein Gruppen-Vertrag', spiel: regelSpiel },
@@ -81,6 +83,12 @@ for (const [code, d] of Object.entries(KOMPASS)) {
   const f = KP_FARBEN[d.nr];
   KURSSPIELE[code] = { titel: d.titel, kicker: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr + ' · Vertiefung', a1: f[0], a2: f[1], runden: d.teile.map((t) => t.t),
     dauer: 'etwa ' + Math.max(10, d.teile.length * 3) + ' Minuten · ' + d.teile.length + ' Teile, dann Kapitel-Check und dein Blatt', spiel: kompassSpiel({ ...d, code, a1: f[0], a2: f[1], akzent: f[2] }) };
+}
+
+// Prüfungs-Trainings (Auftrag 2.12.2026): je Fach und Modul ein Lernweg wie TEST-FR1, Inhalte in pt-*.js
+for (const [code, d] of Object.entries(PRUEFUNGEN)) {
+  KURSSPIELE[code] = { titel: d.titel, kicker: FAECHER[d.fach].name + ' · ' + FAECHER[d.fach].modul + ' ' + d.nr + ' · Prüfungs-Training', a1: d.a1, a2: d.a2, runden: d.etappen.map((e) => e.t).concat('Probe-Test'),
+    dauer: 'jeden Tag etwa 10 Minuten · so oft du willst', spiel: pruefungSpiel(d) };
 }
 
 export function createKurs({ ui, ton, vib, zustand, sichern, api }) {
