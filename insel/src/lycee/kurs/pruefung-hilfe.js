@@ -22,6 +22,7 @@ export function zahl(n, stellen = null) {
 // Eingabe → Zahl (Punkt als Tausender-Trenner, Komma als Dezimal-Trenner; 3/4 als Bruch; Einheit dahinter wird ignoriert)
 export function zahlWert(s) {
   let t = String(s == null ? '' : s).trim().replace(/[\s  ']/g, '').replace(/−|–/g, '-');
+  t = t.replace(/^[a-zA-Z]{1,3}=/, '');   // „x = 5“ zählt wie „5“
   const m = t.match(/^[-+]?\d[\d.,]*(\/\d+)?/); if (!m) return NaN;
   t = m[0];
   if (t.includes('/')) { const [a, b] = t.split('/'); const z = zahlWert(a), n = +b; return n ? z / n : NaN; }
@@ -142,3 +143,5 @@ export function spaltenRechnung(zahlen, op = '+', { ergebnis = null, uebertrag =
   return '<div class="pt-tab-wrap"><table class="pt-rechnung">' + zeile(zahlen[0]) + zahlen.slice(1).map((z) => zeile(z, op)).join('') +
     (uebertrag ? zeile(uebertrag, '', 'ue') : '') + zeile(ergebnis == null ? '' : ergebnis, '', 'erg') + '</table></div>';
 }
+// 🔊-Knopf für Französisch-Beispiele in Erklärungen und Aufgaben (das Training spielt den Text mit französischer Stimme ab)
+export const hoerKnopf = (t) => '<button type="button" class="pf-hoer" data-hoer="' + esc(String(t).replace(/<[^>]+>/g, '')) + '" aria-label="Anhören">🔊</button>';

@@ -109,7 +109,7 @@ export function pruefungSpiel(def) {
       let eingabe = '';
       if (A.typ === 'wahl') eingabe = '<div class="pf-optionen' + (A.optionen.length > 4 ? ' viele' : '') + '">' + A.optionen.map((o) => '<button type="button" class="pf-opt" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>' + (A.mehrfach ? '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button></div>' : '');
       else if (A.typ === 'tippen') eingabe = '<div class="pf-tipp' + (A.breit ? ' breit' : '') + '">' + (A.vor ? '<span>' + esc(A.vor) + '</span>' : '') +
-        '<input class="pf-ein" type="text" ' + (A.zahl ? 'inputmode="decimal" ' : '') + 'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Antwort">' + (A.nach ? '<span>' + esc(A.nach) + '</span>' : '') + '</div>' +
+        '<input class="pf-ein" type="text" ' + (A.zahl && !(A.loesungen || []).some((l) => /[-−/]/.test(String(l))) ? 'inputmode="decimal" ' : '') + 'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Antwort">' + (A.nach ? '<span>' + esc(A.nach) + '</span>' : '') + '</div>' +
         (TASTEN.length && !A.zahl ? '<div class="pf-akzente">' + TASTEN.map((a) => '<button type="button" data-a="' + a + '">' + a + '</button>').join('') + '</div>' : '') +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button>' + (pruefung ? '' : '<button type="button" class="kr-btn" data-w="tipp">💡 Tipp</button>') + '</div>';
       else if (A.typ === 'kacheln') eingabe = '<div class="pf-zeile" aria-label="Deine Antwort"></div><div class="pf-kacheln">' + A.kacheln.map((t, i) => '<button type="button" class="pf-kachel" data-k="' + i + '">' + esc(t) + '</button>').join('') + '</div><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button><button type="button" class="kr-btn" data-w="leer">↺ Neu</button></div>';
@@ -175,7 +175,8 @@ export function pruefungSpiel(def) {
           ab.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); rueck.querySelector('[data-w="weiter"]').click(); } });
           for (let v = 0; ; v++) {
             await R.warte(rueck, '[data-w="weiter"]');
-            if (pruefe(ab.value, [soll], { sprache: SPR }).erg !== 'falsch' || v >= 2) break;
+            const ohne = (x) => String(x).replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+            if (pruefe(ab.value, [soll], { sprache: SPR }).erg !== 'falsch' || ohne(ab.value) === ohne(soll) || v >= 2) break;
             R.meldung('Noch nicht ganz gleich. Schau genau: <b>' + esc(soll) + '</b>'); ab.classList.add('kr-wackelt'); setTimeout(() => ab.classList.remove('kr-wackelt'), 500);
           }
         } else {
