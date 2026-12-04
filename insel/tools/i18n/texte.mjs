@@ -38,7 +38,7 @@ export function istText(s) {
 const ANZEIGE = /(?:^|[{,\s])(t|text|titel|label|kurz|frage|info|hinweis)\s*:\s*$/;
 export function istAnzeige(code, l) { return l.q !== '`' && /^[A-Za-zÄÖÜäöüßéè]{2,}$/.test(l.text) && ANZEIGE.test(code.slice(Math.max(0, l.start - 30), l.start - 1)); }
 // Dateien, deren Inhalt Deutsch UNTERRICHTET (bleibt in jeder Sprache deutsch)
-export const NUR_DEUTSCH = [/\/deutsch\.js$/, /\/lektionen\.js$/];
+export const NUR_DEUTSCH = [/\/deutsch\.js$/, /\/lektionen\.js$/, /\/pt-de\d\.js$/];   // pt-de*: Deutsch-Prüfungstraining bleibt ganz deutsch (Dez. 2026)
 export function dateien(d = SRC) { return readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? dateien(p) : /\.(js|json)$/.test(n) ? [p] : []; }).filter((p) => !AUSLASSEN.some((r) => r.test(p)) && !NUR_DEUTSCH.some((r) => r.test(p))); }
 // Alle Literale einer JS-Datei: { text, start, ende, art } (start/ende = Bereich des Inhalts ohne Anführungszeichen)
 export function literale(code, datei = 'x.js') {

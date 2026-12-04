@@ -17,5 +17,28 @@
  },
  "kursmission.js": {
   "niemandem": "personne"
+ },
+ "tt3d.js": {
+  "Profi": "Pro",
+  "Gut": "Bien"
+ },
+ "streetball.js": {
+  "Block": "Contre",
+  "Wurf": "Tir",
+  "Pass": "Passe",
+  "Gut": "Bien",
+  "Gewonnen! ": "Gagné ! "
+ },
+ "fussball5.js": {
+  "Schuss": "Tir",
+  "Pass": "Passe",
+  "Steil": "Profondeur",
+  "Trick": "Geste"
+ },
+ "darts.js": {
+  "Rand": "Bord"
+ },
+ "ui.js": {
+  "Profi": "Pro"
  }
 }

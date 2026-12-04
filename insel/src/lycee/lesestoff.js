@@ -32,8 +32,8 @@ export const HEFTE = [
     { ort: 'Kantine', bild: '🍗×40   😤', blasen: [['Ben', 'Heute. Heute schaff ich es.']] },
     { ort: 'Kantine, 12:14', bild: '🍗×31   😋', blasen: [['Ben', 'Neun. Ich fühle nichts.']] },
     { ort: 'Kantine, 12:19', bild: '🍗×12   😐', blasen: [['Ben', 'Achtundzwanzig. Ich fühle … alles.']] },
-    { ort: 'Kantine, 12:23', bild: '🍗×12   🫠', blasen: [['Ben', 'Wer will Nuggets? Gratis. Mit Liebe.'], ['Jo', 'Digga, du hast gesagt, das ist dein Talent.']] },
-    { ort: 'Kantine, 12:25', bild: '🍗 😋😋😋😋 🫠', blasen: [['Ben', 'Mein Talent ist teilen. Hab ich gerade gemerkt.']], unten: 'ENDE. Rekord: 28. Er sagt 40.' },
+    { ort: 'Kantine, 12:23', bild: '🍗×12   😵', blasen: [['Ben', 'Wer will Nuggets? Gratis. Mit Liebe.'], ['Jo', 'Digga, du hast gesagt, das ist dein Talent.']] },
+    { ort: 'Kantine, 12:25', bild: '🍗 😋😋😋😋 😵', blasen: [['Ben', 'Mein Talent ist teilen. Hab ich gerade gemerkt.']], unten: 'ENDE. Rekord: 28. Er sagt 40.' },
   ] },
   { id: 'pause', titel: 'Die Pause, in der nichts passierte', von: 'Kurzgeschichte · Schreibwerkstatt der Annexe', farbe: '#3f78b8', art: 'geschichte', seiten: [
     { text: 'Es war die große Pause. Auf der Bank am Hof saß ein Junge mit einem Buch. Das Buch war zu.' },

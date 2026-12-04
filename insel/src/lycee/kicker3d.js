@@ -5,7 +5,7 @@
 // Steuerung: ↑/↓ oder W/S = Stangen schieben · Leertaste = schießen · Finger/Maus: hoch/runter ziehen, tippen = schießen.
 import * as THREE from 'three';
 
-export const KICKER_TISCH = { x: 20.5, z: 117.2, T: 0.86, L: 1.36, B: 0.76, TOR: 0.22 };
+export const KICKER_TISCH = { x: 16.2, z: -10.6, T: 0.86, L: 1.36, B: 0.76, TOR: 0.22 };
 // Stangen von links (blaues Tor) nach rechts (rotes Tor): Position u, Team, Anzahl, Abstand
 export const STANGEN3D = [[-0.60, 'b', 1, 0], [-0.44, 'b', 2, 0.24], [-0.28, 'r', 3, 0.21], [-0.12, 'b', 5, 0.13], [0.12, 'r', 5, 0.13], [0.28, 'b', 3, 0.21], [0.44, 'r', 2, 0.24], [0.60, 'r', 1, 0]];
 export const stangenWeg = (n, a, B = KICKER_TISCH.B) => (n === 1 ? 0.13 : Math.max(0.04, B / 2 - 0.05 - (n - 1) / 2 * a));   // wie weit eine Stange gleiten kann

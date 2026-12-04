@@ -13,7 +13,7 @@ import { KOMPASS } from '../src/lycee/kurs/kompass-daten.js';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 
 // Schnell-Prüfstand: Statt des ganzen 3D-Spiels (in der Testumgebung sehr langsam) wird nur das Kurs-Fenster gebündelt,
-// mit einer schlanken Ersatz-Oberfläche. Die Einbindung ins 🎟-Fenster prüft lycee-missionen.mjs im echten Spiel.
+// mit einer schlanken Ersatz-Oberfläche. Die Einbindung ins Spiel (Brett, Aula, 🎟) prüft lycee.mjs.
 const HIER = dirname(fileURLToPath(import.meta.url));
 const AUS = process.env.KP_OUT || join(tmpdir(), 'kompass-pruefstand');
 mkdirSync(AUS, { recursive: true });

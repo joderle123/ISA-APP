@@ -3,6 +3,7 @@
 // den Stühlen, Hefte auf den Tischen, Hängelampen und Tabletts in der Kantine, Mülleimer, Pflanzkübel mit Bäumen und
 // Sitzkante, eine Tischtennisplatte auf dem Hof und weiche Schatten unter allen Tischen, Stühlen und Bänken.
 // Neue Teile nur dort, wo nichts steht (frei()). Keine echten Personen, keine Familiendaten, Telefonnummern nur 116 111.
+import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
 
 const leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -187,7 +188,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
       const lampe = new THREE.CircleGeometry(0.3, 18); lampe.rotateX(Math.PI / 2); lampe.translate(x, 2.4, z + dz); geo(lampe, C.licht, 'licht');
       box(x - 0.006, x + 0.006, 2.69, DECKE, z + dz - 0.006, z + dz + 0.006, hex('#2b2b33'), { art: 'innen' });
     }
-    if ((r + c) % 2 === 0) for (const [dx, dz] of [[-0.25, -0.5], [0.25, 0.5]]) {
+    if ((r + c) % 2 === 0 && !PAUSE_ECKE(r, c)) for (const [dx, dz] of [[-0.25, -0.5], [0.25, 0.5]]) {
       box(x + dx - 0.17, x + dx + 0.17, 0.77, 0.79, z + dz - 0.24, z + dz + 0.24, [hex('#e9b949'), hex('#4f88c8'), hex('#e85d75')][(r + (dx > 0 ? 1 : 0)) % 3], { art: 'innen' });
       const t = new THREE.CylinderGeometry(0.12, 0.1, 0.02, 18); t.translate(x + dx, 0.8, z + dz - 0.04); geo(t, hex('#ffffff'), 'innen');
       const b = new THREE.CylinderGeometry(0.035, 0.03, 0.1, 10); b.translate(x + dx + 0.09, 0.84, z + dz + 0.15); geo(b, hex('#cdeaff'), 'innen');

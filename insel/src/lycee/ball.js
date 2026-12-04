@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 export function createFussball({ scene, steuerung, input, ton = () => {}, vib = () => {}, onTor = () => {}, onPfosten = () => {}, onSchuss = () => {} }) {
   const SX0 = -104, SX1 = -68, SZ0 = -34, SZ1 = 18, XM = -86, FZ0 = SZ0 + 8, FZ1 = SZ1 - 8, FM = (FZ0 + FZ1) / 2;
+  const FX0 = SX0 + 6, FX1 = SX1 - 6;   // Käfig (campus.js): Banden an den Seiten und auf der Torlinie neben den Toren
   const R = 0.11, BODEN = 0.05, PH = 3.66, LATTE = 2.44;
   // Ball: weiß mit dunklen Fünfecken
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
@@ -46,10 +47,16 @@ export function createFussball({ scene, steuerung, input, ton = () => {}, vib = 
       if (v.y < -1.4) { v.y = -v.y * 0.5; ton('klack'); } else v.y = 0;
       const reib = Math.max(0, 1 - dt * 0.85); v.x *= reib; v.z *= reib;
     }
-    // Rand der Anlage (Bande)
-    if (p.x < SX0 + R) { p.x = SX0 + R; v.x = Math.abs(v.x) * 0.55; }
-    if (p.x > SX1 - R) { p.x = SX1 - R; v.x = -Math.abs(v.x) * 0.55; }
-    if (p.z < SZ0 + R) { p.z = SZ0 + R; v.z = Math.abs(v.z) * 0.55; }
+    // Käfig: Banden an den Seiten und auf der Torlinie – offen ist nur das Tor (unter der Latte)
+    const imTor = Math.abs(p.x - XM) < PH - R && p.y < LATTE;
+    const bande = (n) => { if (n > 2.5) ton('klack'); };
+    if (p.x < FX0 + R) { p.x = FX0 + R; bande(-v.x); v.x = Math.abs(v.x) * 0.6; }
+    if (p.x > FX1 - R) { p.x = FX1 - R; bande(v.x); v.x = -Math.abs(v.x) * 0.6; }
+    if (!imTor && imNetz <= 0 && Math.abs(p.z - FM) < (FZ1 - FZ0) / 2 + 1.2) {
+      if (p.z < FZ0 + R) { p.z = FZ0 + R; bande(-v.z); v.z = Math.abs(v.z) * 0.6; }
+      if (p.z > FZ1 - R) { p.z = FZ1 - R; bande(v.z); v.z = -Math.abs(v.z) * 0.6; }
+    }
+    if (p.z < SZ0 + R) { p.z = SZ0 + R; v.z = Math.abs(v.z) * 0.55; }   // außerhalb (falls der Ball doch draußen liegt)
     if (p.z > SZ1 - R) { p.z = SZ1 - R; v.z = -Math.abs(v.z) * 0.55; }
     // Pfosten und Latte
     for (const [px, pz] of PFOSTEN) {

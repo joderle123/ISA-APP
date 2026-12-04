@@ -21,7 +21,7 @@ const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.e
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
 await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.ia && LYCEE.ui);
 await L(() => { LYCEE.ui.atemMs = 30; });
-// Einstieg (Vorschau, Standbild, Gespräche) lösen, bis man frei laufen kann – wie in lycee-missionen.mjs
+// Offene Fenster schließen, bis man frei laufen kann (seit Dez. 2026 Start direkt in der Halle)
 for (let i = 0; i < 400; i++) {
   const r = await L(() => {
     const d = document.querySelector('.ly-dialog:not([hidden])');
@@ -44,8 +44,8 @@ for (let i = 0; i < 400; i++) {
 await L(() => { for (let i = 0; i < 5 && LYCEE.ui.ebeneArt(); i++) LYCEE.ui.ebeneZu(); });
 await page.waitForFunction(() => !LYCEE.imGespraech, null, { timeout: 60000 });
 
-// Spielstand: 80 Jetons, Kapitel 4 (nur Zähler, keine Szene), 5 Missionen, 6× gelernt
-await L(() => { const S = LYCEE.zustand; const i = LYCEE.daten.SCHRITTE.findIndex((x) => (x.kap || 1) >= 4); if (i > 0) S.schritt = i; S.jetons = 80; S.jetonsGesamt = 80; S.merke.lernen = 6; S.merke.km = S.merke.km || {}; S.merke.km.fertig = { A: {}, B: {}, C: {}, D: {}, E: {} }; });
+// Spielstand: 80 Jetons, 5 Trainings/Kompass-Kapitel, 6× gelernt (seit dem Umbau Dez. 2026 keine Kapitel mehr)
+await L(() => { const S = LYCEE.zustand; S.jetons = 80; S.jetonsGesamt = 80; S.merke.lernen = 6; S.merke.km = S.merke.km || {}; S.merke.km.fertig = { A: {}, B: {}, C: {}, D: {}, E: {} }; });
 const kap = await L(() => (LYCEE.zustand && LYCEE.zustand.schritt));
 await page.keyboard.press('KeyG');
 await page.waitForSelector('.ly-gd-gitter');
@@ -54,7 +54,7 @@ await page.waitForTimeout(400);
 check('Shop-Reiter zeigt Teile mit Preis', (await page.$$('.ly-gd-ding.shop')).length >= 40, (await page.$$('.ly-gd-ding.shop')).length);
 check('Jetons stehen oben', /80 Jetons/.test(await page.textContent('.ly-gd-jetons')));
 const gesperrt = await L(() => [...document.querySelectorAll('.ly-gd-ding.shop.zu small')].map((x) => x.textContent));
-check('Gesperrte Teile nennen die Bedingung', gesperrt.length > 0 && gesperrt.every((t) => /ab Kapitel|nach \d+ REAL TALK|nach \d+× Lernen|Dorf-Level/.test(t)), gesperrt.slice(0, 3));
+check('Gesperrte Teile nennen die Bedingung', gesperrt.length > 0 && gesperrt.every((t) => /ab Kapitel|nach \d+ Trainings oder Kompass|nach \d+× Lernen|ab Level/.test(t)), gesperrt.slice(0, 3));
 await bild('01-shop');
 
 const kaufe = async (id) => {

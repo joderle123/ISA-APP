@@ -64,9 +64,17 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   // bei Tempo). Sprung: Taste halten = aufladen, loslassen = Pop (höher). In der Luft: Trick (Kickflip, Shove-it, 180) –
   // muss vor der Landung fertig sein, sonst Sturz. Schief gelandet (in der Luft zu stark gelenkt) = Sturz. Sprungtaste kurz vor
   // der Landung = saubere Landung (Bonus). Auf Kanten (Bank, Mäuerchen) landen = Grind mit Gleichgewicht (gegensteuern).
+  // Hilfe (Dez. 2026, „Skaten muss unbedingt verbessert werden“; b.hilfe, Standard an): Trick-Knopf am Boden = Sprung mit Trick
+  // in einem Druck, höherer Pop, nicht fertige Tricks zählen ab gut der Hälfte (sonst wackelig, kein Sturz), kein „schief
+  // gelandet“, gegen etwas fahren bremst nur, Kanten ziehen beim Landen an (Grind-Magnet), Gleichgewicht ruhiger, verlorenes
+  // Gleichgewicht = abspringen statt stürzen, Trick-Knopf auf der Kante = mit Trick abspringen. b.onWackel(text) meldet das.
   const TRICKS = { kickflip: { name: 'Kickflip', dauer: 0.42, p: 3 }, shove: { name: 'Pop Shove-it', dauer: 0.4, p: 3 }, dreh: { name: '180', dauer: 0.5, p: 4 } };
   function brettUpdate(dt, st) {
     const b = s.brett, c = s.cam;
+    const dauer = (art) => TRICKS[art].dauer * (b.hilfe ? 0.8 : 1);
+    const wackel = (t) => { if (b.onWackel) b.onWackel(t); };
+    // Grind beenden mit Punkten (Ende der Kante, abspringen, Trick von der Kante)
+    const grindPunkte = () => { const G2 = b.grind; if (G2 && G2.t > 0.25 && b.onTrick) b.onTrick('Grind ' + G2.t.toFixed(1) + ' s', Math.max(1, Math.round(G2.t * 3))); };
     const mx = s.frei ? st.move.x : 0, my = s.frei ? st.move.y : 0;
     const g = s.figur && s.figur.group;
     b.uhr = (b.uhr || 0) + dt;
@@ -101,26 +109,41 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       if (!amBoden && !b.sprungGehalten) b.landeDruck = b.uhr;   // kurz vor der Landung gedrückt
       b.sprungGehalten = true;
     } else {
-      if (b.lade != null && (amBoden || b.grind)) { b.vy = 3.1 + b.lade * 3.4; b.ueber = new Set(); b.start = s.tempo; b.pop = b.lade; b.grind = null; b.trick = null; b.luftDreh = 0; b.y = Math.max(b.y, 0.001); }
+      if (b.lade != null && (amBoden || b.grind)) { if (b.grind) grindPunkte(); b.vy = (b.hilfe ? 3.5 : 3.1) + b.lade * 3.4; b.ueber = new Set(); b.start = s.tempo; b.pop = b.lade; b.grind = null; b.trick = null; b.luftDreh = 0; b.y = Math.max(b.y, 0.001); }
       b.lade = null; b.sprungGehalten = false;
     }
     // ---------- Trick in der Luft ----------
-    if (b.trickWunsch) { if (b.y > 0.12 && !b.trick && !b.grind) b.trick = { art: b.trickWunsch, t: 0 }; b.trickWunsch = null; }
+    if (b.trickWunsch) {
+      const art = b.trickWunsch;
+      if (b.y > 0.12 && !b.trick && !b.grind) b.trick = { art, t: 0 };
+      else if (b.hilfe && b.grind && b.lade == null) {   // von der Kante mit Trick abspringen
+        grindPunkte(); b.grind = null; b.vy = 3.6; b.ueber = new Set(); b.start = s.tempo; b.pop = 0.25; b.luftDreh = 0; b.trick = { art, t: 0 };
+      } else if (b.hilfe && amBoden && b.lade == null && !b.trick) {   // Sprung und Trick mit einem Druck
+        b.vy = 3.9; b.y = 0.001; b.ueber = new Set(); b.start = s.tempo; b.pop = 0.25; b.luftDreh = 0; b.trick = { art, t: 0 };
+      }
+      b.trickWunsch = null;
+    }
     if (b.trick) b.trick.t += dt;
     // ---------- Bewegung ----------
     const nx = pos.x + Math.sin(s.yaw) * s.tempo * dt, nz = pos.z + Math.cos(s.yaw) * s.tempo * dt;
     const [x, z] = loese(nx, nz, b.grind ? b.y + 0.1 : b.y);
-    if (s.tempo * dt > 0.001 && Math.hypot(x - pos.x, z - pos.z) < s.tempo * dt * 0.5) { if (s.tempo > (b.crash || 4.6) && amBoden) sturz('Mit Vollgas gegen etwas gefahren'); else s.tempo *= 0.5; }
+    if (s.tempo * dt > 0.001 && Math.hypot(x - pos.x, z - pos.z) < s.tempo * dt * 0.5) {
+      if (s.tempo > (b.crash || 4.6) && amBoden) { if (b.hilfe) { s.tempo *= 0.25; wackel('Rums! Gerade noch gehalten'); } else sturz('Mit Vollgas gegen etwas gefahren'); }
+      else s.tempo *= 0.5;
+    }
     pos.x = x; pos.z = z;
     // ---------- Grind: auf einer Kante entlang, Gleichgewicht halten ----------
     if (b.grind) {
       const k = b.grind.k, G2 = b.grind;
-      G2.t += dt; G2.bal += ((Math.random() - 0.5) * 2.4 + G2.bal * 1.5) * dt + mx * dt * 2.2;
+      G2.t += dt; G2.bal += ((Math.random() - 0.5) * (b.hilfe ? 1.3 : 2.4) + G2.bal * (b.hilfe ? 0.7 : 1.5)) * dt + mx * dt * 2.2;
       if (b.onGrind) b.onGrind(dt, G2.bal);
       s.tempo = Math.max(1.2, s.tempo - dt * 0.6);
-      if (Math.abs(G2.bal) > 1) { sturz('Gleichgewicht verloren'); }
+      if (Math.abs(G2.bal) > 1) {
+        if (b.hilfe) { grindPunkte(); b.grind = null; b.vy = 0.8; b.ueber = new Set(); wackel('Abgesprungen – Gleichgewicht weg'); }
+        else sturz('Gleichgewicht verloren');
+      }
       else if (x < k.x0 - 0.05 || x > k.x1 + 0.05 || z < k.z0 - 0.05 || z > k.z1 + 0.05) {   // Ende der Kante: abspringen
-        if (b.onTrick) b.onTrick('Grind ' + G2.t.toFixed(1) + ' s', Math.max(1, Math.round(G2.t * 3)));
+        grindPunkte();
         b.grind = null; b.vy = 0.6; b.ueber = new Set();
       } else { b.y = k.y1; b.vy = 0; }
     } else if (b.y > 0 || b.vy > 0) {
@@ -129,11 +152,17 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       for (const k of nahe(x, z)) {
         if (k.y1 > 0.2 && k.y1 <= vor + 0.05 && x > k.x0 - 0.1 && x < k.x1 + 0.1 && z > k.z0 - 0.1 && z < k.z1 + 0.1) b.ueber.add(k);
         // auf einer Kante landen (0,25–0,8 m hoch, schmal genug): Grind
-        const breit = Math.min(k.x1 - k.x0, k.z1 - k.z0);
-        if (b.vy < 0 && k.y1 >= 0.25 && k.y1 <= 0.8 && breit < 1.2 && vor >= k.y1 - 0.02 && b.y <= k.y1 + 0.02 && x > k.x0 && x < k.x1 && z > k.z0 && z < k.z1) {
-          if (b.trick && b.trick.t < TRICKS[b.trick.art].dauer) { sturz('Trick nicht fertig'); break; }
-          b.grind = { k, bal: (Math.random() - 0.5) * 0.3, t: 0 }; b.y = k.y1; b.vy = 0;
-          if (b.trick && b.onTrick) b.onTrick(TRICKS[b.trick.art].name + ' auf die Kante', TRICKS[b.trick.art].p);
+        const breit = Math.min(k.x1 - k.x0, k.z1 - k.z0), mg = b.hilfe ? 0.3 : 0;   // Hilfe: Kante zieht an
+        if (b.vy < 0 && k.y1 >= 0.25 && k.y1 <= 0.8 && breit < 1.2 && vor >= k.y1 - 0.02 && b.y <= k.y1 + 0.02 && x > k.x0 - mg && x < k.x1 + mg && z > k.z0 - mg && z < k.z1 + mg) {
+          const fertig = !b.trick || b.trick.t >= dauer(b.trick.art), knapp = !fertig && b.hilfe && b.trick.t >= dauer(b.trick.art) * 0.55;
+          if (!fertig && !b.hilfe) { sturz('Trick nicht fertig'); break; }
+          if (b.hilfe) {   // auf die Kante setzen und längs ausrichten
+            const lx = k.x1 - k.x0 > k.z1 - k.z0;
+            if (lx) { pos.z = Math.min(k.z1 - 0.02, Math.max(k.z0 + 0.02, pos.z)); s.yaw = Math.sin(s.yaw) >= 0 ? Math.PI / 2 : -Math.PI / 2; }
+            else { pos.x = Math.min(k.x1 - 0.02, Math.max(k.x0 + 0.02, pos.x)); s.yaw = Math.cos(s.yaw) >= 0 ? 0 : Math.PI; }
+          }
+          b.grind = { k, bal: (Math.random() - 0.5) * (b.hilfe ? 0.15 : 0.3), t: 0 }; b.y = k.y1; b.vy = 0;
+          if (b.trick && (fertig || knapp) && b.onTrick) b.onTrick(TRICKS[b.trick.art].name + ' auf die Kante', TRICKS[b.trick.art].p);
           b.trick = null; break;
         }
       }
@@ -141,9 +170,11 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     // ---------- Landung ----------
     if (!b.grind && b.y <= 0 && b.vy < 0 && !(b.sturz > 0)) {
       b.vy = 0;
-      const tr = b.trick && TRICKS[b.trick.art];
-      if (tr && b.trick.t < tr.dauer) sturz('Zu früh gelandet – Trick nicht fertig');
-      else if (Math.abs(b.luftDreh || 0) > 0.55) sturz('Schief gelandet');
+      let tr = b.trick && TRICKS[b.trick.art];
+      const halb = tr && b.trick.t < dauer(b.trick.art);
+      if (halb && b.hilfe && b.trick.t < dauer(b.trick.art) * 0.55) { tr = null; b.start = 0; b.pop = 0; s.tempo *= 0.7; wackel('Wackelig – Trick nicht fertig. Früher drücken!'); }
+      if (halb && !b.hilfe) sturz('Zu früh gelandet – Trick nicht fertig');
+      else if (!b.hilfe && Math.abs(b.luftDreh || 0) > 0.55) sturz('Schief gelandet');
       else {
         const sauber = b.landeDruck && b.uhr - b.landeDruck < 0.18;
         let name = '', p = 0;
@@ -162,7 +193,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     // ---------- Darstellung: Figur seitlich auf dem Brett, neigt sich in Kurven, Brett dreht beim Trick ----------
     if (s.figur) {
       if (g.rotation.order !== 'YXZ') g.rotation.order = 'YXZ';
-      const tr = b.trick && TRICKS[b.trick.art], u = tr ? Math.min(1, b.trick.t / tr.dauer) : 0;
+      const tr = b.trick && TRICKS[b.trick.art], u = tr ? Math.min(1, b.trick.t / dauer(b.trick.art)) : 0;
       const dreh = tr && b.trick.art === 'dreh' ? Math.PI * u : 0;
       g.position.set(pos.x, b.y + (b.lade != null ? -0.05 * (b.lade / 0.45) : 0), pos.z);
       g.rotation.set(-mx * 0.16 * Math.min(1, s.tempo / 3) + (b.grind ? b.grind.bal * 0.25 : 0), s.yaw + Math.PI / 2 + dreh, 0);
@@ -273,6 +304,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
 
   const eisV = { x: 0, z: 0 };
   s.update = (dt) => {
+    if (s.fremd) return;   // Minispiel (Streetball, Fußball) bewegt Figur und Kamera selbst
     const c = s.cam, st = input.state;
     // Blick drehen
     blickPause = (st.look.dx || st.look.dy) ? 0 : blickPause + dt;

@@ -436,6 +436,39 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
     const netz = new THREE.Mesh(new THREE.BoxGeometry(7.3, 2.4, 1.6), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.22, depthWrite: false })); netz.position.set(xm, 1.2, z - s * 0.85); extra(netz);
     for (const [a0, a1, b0, b1] of [[xm - 9, xm + 9, z + s * 5.5 - 0.05, z + s * 5.5 + 0.05], [xm - 9, xm - 8.9, Math.min(z, z + s * 5.5), Math.max(z, z + s * 5.5)], [xm + 8.9, xm + 9, Math.min(z, z + s * 5.5), Math.max(z, z + s * 5.5)]]) box(a0, a1, 0.05, 0.06, b0, b1, weiss, { art: 'innen' });
   }
+  // ---------- Straßenfußball-Käfig um das Feld (Dez. 2026, „sowas wie Straßenfußball“) ----------
+  // Banden (1 m, fest) an den Seiten und auf der Torlinie neben den Toren, darüber ein Gitterzaun bis 4,2 m.
+  // Türen in der Mitte beider Längsseiten (z −9,5 … −6,5). Der Ball prallt an den Banden ab (ball.js, fussball5.js).
+  { const xm = (FX0 + FX1) / 2, TUER = [-9.5, -6.5], BH = 1.0, ZH = 4.2, PHB = 3.72;
+    const bande = [hex('#1f4f8a'), hex('#2fb8a8')], kappe = hex('#f4f4f2');
+    const brett = (x0, x1, z0, z1, i) => { box(x0, x1, 0, BH, z0, z1, bande[i % 2], { stoss: true }); box(x0 - 0.01, x1 + 0.01, BH, BH + 0.05, z0 - 0.01, z1 + 0.01, kappe); };
+    // Seiten (x = FX0 / FX1), in 4-m-Stücken mit wechselnder Farbe, Lücke für die Tür
+    const seite = (x0, x1) => { let i = 0; for (let z = FZ0; z < FZ1 - 0.01; z += 4) { const a = z, b = Math.min(FZ1, z + 4); for (const [u, v] of [[a, Math.min(b, TUER[0])], [Math.max(a, TUER[1]), b]]) if (v - u > 0.05) brett(x0, x1, u, v, i); i++; } };
+    seite(FX0 - 0.16, FX0 - 0.04); seite(FX1 + 0.04, FX1 + 0.16);
+    // Stirnseiten: auf der Torlinie, nur das Tor bleibt offen
+    for (const [z0, z1] of [[FZ0 - 0.2, FZ0 - 0.08], [FZ1 + 0.08, FZ1 + 0.2]]) { brett(FX0 - 0.16, xm - PHB, z0, z1, 0); brett(xm + PHB, FX1 + 0.16, z0, z1, 1); }
+    // Pfosten und Zaun
+    const pfosten = (x, z) => box(x - 0.05, x + 0.05, 0, ZH, z - 0.05, z + 0.05, C.metall);
+    for (let z = FZ0; z <= FZ1 + 0.01; z += 3) for (const x of [FX0 - 0.1, FX1 + 0.1]) pfosten(x, z);
+    for (const x of [FX0 - 0.1, xm - PHB - 0.1, xm + PHB + 0.1, FX1 + 0.1]) for (const z of [FZ0 - 0.14, FZ1 + 0.14]) pfosten(x, z);
+    for (const x of [FX0 - 0.1, FX1 + 0.1]) for (const z of TUER) pfosten(x, z);
+    for (const x of [FX0 - 0.1, FX1 + 0.1]) box(x - 0.04, x + 0.04, ZH - 0.08, ZH, FZ0 - 0.14, FZ1 + 0.14, C.metall);
+    for (const z of [FZ0 - 0.14, FZ1 + 0.14]) box(FX0 - 0.1, FX1 + 0.1, ZH - 0.08, ZH, z - 0.04, z + 0.04, C.metall);
+    for (const x of [FX0 - 0.1, FX1 + 0.1]) box(x - 0.04, x + 0.04, 2.6, 2.68, TUER[0], TUER[1], C.metall);   // Türsturz
+    // Gitter: eine Textur (Rauten), Flächen mit passenden UV-Koordinaten
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    { const g = cv.getContext('2d'); g.strokeStyle = 'rgba(214,222,230,0.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke(); }
+    const gt = new THREE.CanvasTexture(cv); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.colorSpace = THREE.SRGBColorSpace;
+    const gm = new THREE.MeshLambertMaterial({ map: gt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
+    const gitter = (ax, az, bx, bz, y0, y1) => {
+      const l = Math.hypot(bx - ax, bz - az), h = y1 - y0; if (l < 0.05) return;
+      const g = new THREE.PlaneGeometry(l, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * l / 0.45, uv.getY(i) * h / 0.45);
+      const m = new THREE.Mesh(g, gm); m.position.set((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2); m.rotation.y = Math.atan2(-(bz - az), bx - ax); m.name = 'kaefigGitter'; extra(m);
+    };
+    for (const x of [FX0 - 0.1, FX1 + 0.1]) { gitter(x, FZ0 - 0.14, x, TUER[0], BH + 0.05, ZH - 0.08); gitter(x, TUER[1], x, FZ1 + 0.14, BH + 0.05, ZH - 0.08); gitter(x, TUER[0], x, TUER[1], 2.68, ZH - 0.08); }
+    for (const z of [FZ0 - 0.14, FZ1 + 0.14]) { gitter(FX0 - 0.1, z, xm - PHB, z, BH + 0.05, ZH - 0.08); gitter(xm + PHB, z, FX1 + 0.1, z, BH + 0.05, ZH - 0.08); gitter(xm - PHB, z, xm + PHB, z, 2.5, ZH - 0.08); }
+    const t = schild('Straßenfußball-Käfig', 3.4, 0.5, { bg: '#1f4f8a', schrift: 'bold 96px system-ui' }); t.position.set(FX1 + 0.2, 3.1, (TUER[0] + TUER[1]) / 2); t.rotation.y = Math.PI / 2; schilder.push(t);
+  }
   // Tribüne (Osten des Platzes, Blick nach Westen)
   for (let i = 0; i < 5; i++) { box(SX1 + 0.4 + i * 0.9, SX1 + 1.3 + i * 0.9, 0, 0.45 * (i + 1), -22, 6, C.beton); box(SX1 + 0.45 + i * 0.9, SX1 + 0.9 + i * 0.9, 0.45 * (i + 1), 0.45 * (i + 1) + 0.08, -22, 6, [C.blau, C.gelb][i % 2]); }
   hart(SX1 + 0.4, SX1 + 4.9, -22, 6, 2.3);

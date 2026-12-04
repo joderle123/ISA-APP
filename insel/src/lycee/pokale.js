@@ -1,4 +1,4 @@
-// Pokal-Regal im Jugendhaus (Westwand neben der Rekord-Tafel): zehn Plätze, jeder Champion-Titel stellt einen goldenen Pokal auf.
+// Pokal-Regal im Pausenraum der Kantine (Westwand neben der Rekord-Tafel): zehn Plätze, jeder Champion-Titel stellt einen goldenen Pokal auf.
 // Noch nicht geschafft = graue Silhouette mit Schild, wie man ihn bekommt. Nur Spielstand, keine Zufälle.
 import * as THREE from 'three';
 
@@ -8,12 +8,12 @@ export const POKALE = [
   { id: 'billard', name: 'Billard-Profi', wie: '3 Leute im Billard schlagen', test: (S) => (m(S).billardBesiegt || []).length >= 3 },
   { id: 'kevin', name: 'Kevin-Legende', wie: '500 Punkte bei Kevin rennt', test: (S) => (m(S).kevinRekord || 0) >= 500 },
   { id: 'tanz', name: 'Tanz-Star', wie: '3 Sterne auf der Tanzfläche', test: (S) => (m(S).tanzSterne || 0) >= 3 },
-  { id: 'dosen', name: 'Dosen-König:in', wie: 'Alle 6 Dosen auf einmal', test: (S) => (m(S).dosenRekord || 0) >= 6 },
   { id: 'elfmeter', name: 'Elfmeter-Ass', wie: '4 von 5 Elfmetern', test: (S) => (m(S).elfmeterRekord || 0) >= 4 },
-  { id: 'skate', name: 'S-K-A-T-E', wie: 'Alle 5 Buchstaben im Skatepark', test: (S) => (m(S).skate5 || '').length >= 5 },
-  { id: 'boten', name: 'Dorf-Bote', wie: 'Alle 8 Botengänge', test: (S) => { const b = m(S).boten; return !!b && Object.keys(b.best || {}).length >= 8; } },
+  { id: 'korb', name: 'Korbjäger:in', wie: '5 Freiwürfe in einer Runde', test: (S) => (m(S).korbRekord || 0) >= 5 },
+  { id: 'tt', name: 'Tischtennis-Ass', wie: 'Ein Spiel bis 11 gewinnen', test: (S) => (m(S).ttSiege || 0) >= 1 },
+  { id: 'volley', name: 'Volley-Profi', wie: '10 Ballwechsel im Volleyball', test: (S) => (m(S).volleyRekord || 0) >= 10 },
+  { id: 'tore', name: 'Torjäger:in', wie: '10 Tore auf dem Stade', test: (S) => (m(S).tore || 0) >= 10 },
   { id: 'schnee', name: 'Schnee-Künstler:in', wie: 'Im Winter einen Schneemann bauen', test: (S) => (m(S).schneemann || 0) >= 1 },
-  { id: 'eis', name: 'Eis-Expert:in', wie: 'Im Sommer alle 6 Eissorten', test: (S) => (m(S).eisSorten || []).length >= 6 },
 ];
 export const pokaleVon = (S) => POKALE.filter((p) => { try { return p.test(S); } catch (e) { return false; } }).map((p) => p.id);
 

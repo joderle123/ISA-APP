@@ -2,7 +2,7 @@
 // Faire Regeln: keine Zufallskisten, keine Angebote auf Zeit, nichts läuft ab, nichts geht verloren. Preise stehen offen da.
 // Manche Teile gibt es erst ab einem Fortschritt (Kapitel der Geschichte, REAL TALK-Missionen, Lernen) – „Ziel statt Glück“.
 // Jedes Teil wird ein Garderobe-Teil (garderobe.js) und erscheint dort, sobald es gekauft ist.
-//   ab: { kap } Kapitel der Geschichte · { km } geschaffte REAL TALK-Missionen · { lernen } Arbeitsblätter/Lektionen · { level } Dorf-Level
+//   ab: { kap } früher Kapitel der Geschichte (seit Dez. 2026 immer frei) · { km } geschaffte Trainings/Kompass-Kapitel · { lernen } Arbeitsblätter/Lektionen · { level } Level
 
 export const SHOP = [
   // Kopf
@@ -48,7 +48,7 @@ export const SHOP = [
   { id: 'shop_r_zauber', art: 'ruecken', wert: 'umhang', farbe: '#6b3fa0', sy: '🪄', name: 'Umhang „Zauber“', preis: 14, ab: { km: 4 }, satz: 'Zaubern kannst du schon: Lernen.' },
   { id: 'shop_r_rakete', art: 'ruecken', wert: 'rakete', farbe: '#ffd166', sy: '🚀', name: 'Rakete „Goldstück“', preis: 16, ab: { km: 6 }, satz: 'Countdown läuft. Seit Jahren.' },
   { id: 'shop_r_jetpack', art: 'ruecken', wert: 'jetpack', farbe: '#5ec8ff', sy: '🧑‍🚀', name: 'Jetpack (fliegt nicht)', preis: 18, ab: { km: 5 }, satz: 'Fliegt nicht. Sieht aber so aus.' },
-  { id: 'shop_r_fluegel', art: 'ruecken', wert: 'fluegel', farbe: '#ffd166', sy: '🪽', name: 'Goldene Flügel', preis: 20, ab: { kap: 4 }, satz: 'Für alle, die über sich hinauswachsen.' },
+  { id: 'shop_r_fluegel', art: 'ruecken', wert: 'fluegel', farbe: '#ffd166', sy: '🪶', name: 'Goldene Flügel', preis: 20, ab: { kap: 4 }, satz: 'Für alle, die über sich hinauswachsen.' },
   // Haustier
   { id: 'shop_t_hamster', art: 'tier', wert: 'hamster', farbe: '#ff9ecb', sy: '🐹', name: 'Hamster „Zuckerwatte“', preis: 12, ab: { kap: 2 }, satz: 'Rosa. Rund. Rennt.' },
   { id: 'shop_t_katze', art: 'tier', wert: 'kaetzchen', farbe: '#2b2b33', sy: '🐈‍⬛', name: 'Kätzchen „Mitternacht“', preis: 12, ab: { kap: 3 }, satz: 'Bringt kein Pech. Nur Schnurren.' },
@@ -61,7 +61,7 @@ export const SHOP = [
   { id: 'shop_f_galaxie', art: 'fahrt', ziel: 'deck', wert: '#3b2a7a', sy: '🌌', name: 'Brett „Galaxie“', preis: 10, ab: { kap: 3 }, satz: 'Fährt durchs halbe Universum. Also bis zum Bäcker.' },
   { id: 'shop_f_gold', art: 'fahrt', ziel: 'deck', wert: '#e8b923', sy: '✨', name: 'Goldenes Skateboard', preis: 25, ab: { km: 8 }, satz: 'Für echte Legenden. Verdient, nicht gekauft.' },
   // Spur
-  { id: 'shop_sp_blasen', art: 'spur', wert: 'blasen', sy: '🫧', name: 'Spur „Seifenblasen“', preis: 10, ab: { kap: 1 }, satz: 'Plopp. Plopp. Plopp.' },
+  { id: 'shop_sp_blasen', art: 'spur', wert: 'blasen', sy: '🧼', name: 'Spur „Seifenblasen“', preis: 10, ab: { kap: 1 }, satz: 'Plopp. Plopp. Plopp.' },
   { id: 'shop_sp_konfetti', art: 'spur', wert: 'konfetti', sy: '🎊', name: 'Spur „Konfetti“', preis: 12, ab: { kap: 2 }, satz: 'Jeder Schritt eine kleine Party.' },
   { id: 'shop_sp_noten', art: 'spur', wert: 'noten', sy: '🎶', name: 'Spur „Musik“', preis: 12, ab: { lernen: 5 }, satz: 'Du läufst im Takt.' },
 ];
@@ -70,8 +70,8 @@ export const SHOP = [
 export function shopSperre(teil, ctx) {
   const a = teil.ab || {};
   if (a.kap && (ctx.kap || 1) < a.kap) return { text: 'ab Kapitel ' + a.kap, fort: [ctx.kap || 1, a.kap] };
-  if (a.km && (ctx.km || 0) < a.km) return { text: 'nach ' + a.km + ' REAL TALK-Missionen', fort: [ctx.km || 0, a.km] };
+  if (a.km && (ctx.km || 0) < a.km) return { text: 'nach ' + a.km + ' Trainings oder Kompass-Kapiteln', fort: [ctx.km || 0, a.km] };
   if (a.lernen && (ctx.lernen || 0) < a.lernen) return { text: 'nach ' + a.lernen + '× Lernen', fort: [ctx.lernen || 0, a.lernen] };
-  if (a.level && (ctx.level || 1) < a.level) return { text: 'ab Dorf-Level ' + a.level, fort: [ctx.level || 1, a.level] };
+  if (a.level && (ctx.level || 1) < a.level) return { text: 'ab Level ' + a.level, fort: [ctx.level || 1, a.level] };
   return null;
 }

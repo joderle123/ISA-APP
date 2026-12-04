@@ -4,9 +4,11 @@
 // Eigene Kugel versenkt = nochmal. Weiße in der Tasche = Wechsel. Die 8 zu früh = Runde verloren.
 // Steuerung: ← → (A/D) zielen (Umschalt = fein) · Leertaste halten = Kraft, loslassen = Stoß. Finger: wischen = zielen, „Stoß“-Knopf halten.
 // Die Zielhilfe zeigt, wohin die Weiße läuft und wohin die getroffene Kugel rollt (wie in Handy-Billardspielen).
+// Dez. 2026 („Billard … kann noch verbessert werden“): Effet (↑ Nachläufer, ↓ Rückläufer, Knopf „Effet“) mit Vorschau,
+// wohin die Weiße nach dem Treffer läuft (blau) · Kraftbalken neben dem Stoß-Knopf · C/Knopf „Ansicht“ = von oben.
 import * as THREE from 'three';
 
-export const BILLARD_TISCH = { x: 26.0, z: 115.2, T: 0.8, L: 1.6, B: 0.8 };
+export const BILLARD_TISCH = { x: 11.8, z: -10.2, T: 0.8, L: 1.6, B: 0.8 };
 export const KUGEL_R = 0.026;
 // Startaufstellung: Dreieck, Spitze auf dem Fußpunkt, die 8 in der Mitte, Ecken gemischt (eine Volle, eine Halbe)
 export function dreieck({ L = BILLARD_TISCH.L, r = KUGEL_R } = {}) {
@@ -66,6 +68,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
   const linieMat = new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: 0.02, gapSize: 0.014, transparent: true, opacity: 0.8 });
   const linie = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), linieMat); root.add(linie);
   const linie2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0.85 })); root.add(linie2);
+  const linie3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#8fd3ff', dashSize: 0.015, gapSize: 0.01, transparent: true, opacity: 0.9 })); linie3.name = 'weisseNachher'; root.add(linie3);
   const geist = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.25, depthWrite: false })); root.add(geist);
   const zeige = (k) => { if (k.drin) return; welt(k.x, T + r, k.z, k.m.position); };
   function aufstellen() {
@@ -74,7 +77,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     weisse.x = -L / 4; weisse.z = 0; kugeln.forEach(zeige);
   }
   aufstellen();
-  [queue, linie, linie2, geist].forEach((o) => { o.visible = false; });
+  [queue, linie, linie2, linie3, geist].forEach((o) => { o.visible = false; });
 
   // ---------- Physik ----------
   const ruht = () => kugeln.every((k) => k.drin || (k.vx === 0 && k.vz === 0));
@@ -104,7 +107,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
       const nx = dx / d, nz = dz / d, ueber = 2 * r - d; a.x -= nx * ueber / 2; a.z -= nz * ueber / 2; c.x += nx * ueber / 2; c.z += nz * ueber / 2;
       const rel = (a.vx - c.vx) * nx + (a.vz - c.vz) * nz; if (rel <= 0) continue;
       const imp = rel * 0.96; a.vx -= imp * nx; a.vz -= imp * nz; c.vx += imp * nx; c.vz += imp * nz;
-      ereignis('kugel', a, c);
+      ereignis('kugel', a, c, imp);
     }
   }
   // Zielhilfe: erster Treffer entlang der Richtung (Kugel oder Bande)
@@ -123,7 +126,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
   function spiel({ gegner = 'Kim', gegnerId = null, leicht = false, figur = null } = {}) {
     return new Promise(async (ok) => {
       aufstellen(); demoLauf = null;
-      const S0 = lauf = { dran: 'ich', sorte: { ich: null, er: null }, ri: 0, kraft: 0, lade: false, phase: 'zielen', t: 0, tasten: {}, gegner, leicht, versenkt: [], ersterKontakt: null, weisseDrin: false, ende: null, aus: 0, kiWarte: 0, ergebnis: null };
+      const S0 = lauf = { dran: 'ich', sorte: { ich: null, er: null }, ri: 0, kraft: 0, lade: false, phase: 'zielen', spin: 0, oben: false, t: 0, tasten: {}, gegner, leicht, versenkt: [], ersterKontakt: null, weisseDrin: false, ende: null, aus: 0, kiWarte: 0, ergebnis: null };
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw || 0;
       steuerung.teleport(TX - L / 2 - 0.6, TZ, Math.PI / 2); steuerung.frei = false; steuerung.kameraAus = true;
       if (steuerung.figur && steuerung.figur.group) steuerung.figur.group.visible = false;
@@ -131,6 +134,8 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
       if (gf && lauf === S0) { scene.add(gf.group); welt(L / 2 + 0.55, 0, B / 2 + 0.25, gf.group.position); gf.group.rotation.set(0, -Math.PI * 0.75, 0); gf.spiele && gf.spiele('Idle'); }
       S0.gf = gf; S0.hf = gf || figur;   // hf: Figur, die beim Warten den Queue hält (auch die Kim aus dem Jugendhaus)
       const runter = (e) => {
+        if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) effet(/Up|W/.test(e.code) ? 1 : -1); return; }
+        if (e.code === 'KeyC') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) ansicht(); return; }
         if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); S0.tasten[e.code] = true; if (e.code === 'Space' && !e.repeat && S0.phase === 'zielen' && S0.dran === 'ich') { S0.lade = true; S0.kraft = 0; S0.t = 0; } }
         if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); S0.ende(); }
       };
@@ -147,26 +152,43 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
       knopf.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (S0.phase === 'zielen' && S0.dran === 'ich') { S0.lade = true; S0.kraft = 0; S0.t = 0; } });
       knopf.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); if (S0.lade) stoss(S0); });
       document.body.appendChild(knopf);
+      // Kraftbalken (links neben dem Stoß-Knopf) und kleine Knöpfe für Effet und Ansicht
+      const leiste = document.createElement('div');
+      leiste.style.cssText = 'position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 64px);z-index:30;display:flex;gap:8px;align-items:flex-end';
+      const kn = (t) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'font:700 14px system-ui;padding:10px 14px;border-radius:999px;border:0;background:#fff;color:#2b3a55;box-shadow:0 3px 10px rgba(0,0,0,.2);touch-action:manipulation'; leiste.appendChild(b); return b; };
+      const effKn = kn('Effet: Mitte'), sichtKn = kn('Ansicht');
+      const balken = document.createElement('div'); balken.style.cssText = 'width:16px;height:120px;border-radius:9px;background:rgba(0,0,0,.35);position:relative;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.2)';
+      const fuell = document.createElement('i'); fuell.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#e85d5d,#ffd166 45%,#5cc98a)'; balken.appendChild(fuell); leiste.appendChild(balken);
+      document.body.appendChild(leiste);
+      S0.fuell = fuell;
+      const EFFET = { 0: 'Mitte', 1: 'Nachläufer ↑', '-1': 'Rückläufer ↓' };
+      const effet = (r) => { if (S0.phase !== 'zielen' || S0.dran !== 'ich') return; S0.spin = S0.spin === r ? 0 : r; effKn.textContent = 'Effet: ' + EFFET[S0.spin]; ui.skate({ trick: S0.spin ? (S0.spin > 0 ? 'Nachläufer: die Weiße rollt nach dem Treffer weiter' : 'Rückläufer: die Weiße kommt nach dem Treffer zurück') : 'Effet Mitte: die Weiße läuft seitlich weg' }); };
+      const ansicht = () => { S0.oben = !S0.oben; sichtKn.textContent = S0.oben ? 'Ansicht: oben' : 'Ansicht'; };
+      effKn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      effKn.onclick = (e) => { e.stopPropagation(); effet(S0.spin === 0 ? 1 : S0.spin === 1 ? -1 : 0); if (S0.spin === 0) effKn.textContent = 'Effet: Mitte'; };
+      sichtKn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      sichtKn.onclick = (e) => { e.stopPropagation(); ansicht(); };
       S0.ende = () => {
-        if (lauf !== S0) return; lauf = null; knopf.remove();
+        if (lauf !== S0) return; lauf = null; knopf.remove(); leiste.remove();
         document.removeEventListener('keydown', runter, true); document.removeEventListener('keyup', hoch, true);
         if (canvas) { canvas.removeEventListener('pointerdown', pdown); canvas.removeEventListener('pointermove', pmove); canvas.removeEventListener('pointerup', pup); }
         if (S0.gf) scene.remove(S0.gf.group);
         if (S0.hf && S0.hf.hand) { S0.hf.hand.R.w = 0; S0.hf.hand.L.w = 0; }
         gQ.visible = false;
-        [queue, linie, linie2, geist].forEach((o) => { o.visible = false; });
+        [queue, linie, linie2, linie3, geist].forEach((o) => { o.visible = false; });
         if (steuerung.figur && steuerung.figur.group) steuerung.figur.group.visible = true;
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); if (rr && rr.setDof) rr.setDof(0);
         ui.skate(null); ok(S0.ergebnis || { gewonnen: false, abbruch: true });
       };
-      ui.skate({ kopf: '🎱 Billard gegen ' + gegner, punkte: 0, ohneTricks: true, minispiel: true, einheit: ['Kugel versenkt', 'Kugeln versenkt'], weg: () => S0.ende(), ziel: '← → zielen (Umschalt = fein) · Leertaste halten = Kraft, loslassen = Stoß', trick: 'Du hast den Anstoß.' });
+      ui.skate({ kopf: '🎱 Billard gegen ' + gegner, punkte: 0, ohneTricks: true, minispiel: true, einheit: ['Kugel versenkt', 'Kugeln versenkt'], weg: () => S0.ende(), ziel: '← → zielen (Umschalt = fein) · ↑ ↓ Effet · C = von oben · Leertaste halten = Kraft, loslassen = Stoß', trick: 'Du hast den Anstoß.' });
     });
   }
   function stoss(Sx) {
     Sx.lade = false; if (Sx.kraft < 0.04) return;
     const v = 0.4 + Sx.kraft * 3.6; weisse.vx = Math.cos(Sx.ri) * v; weisse.vz = Math.sin(Sx.ri) * v;
     Sx.phase = 'rollen'; Sx.t = 0; Sx.versenkt = []; Sx.ersterKontakt = null; Sx.weisseDrin = false;
-    if (!Sx.demo) { ton('klack'); vib(14); } [linie, linie2, geist].forEach((o) => { o.visible = false; });
+    Sx.stossRi = Sx.ri; Sx.spinJetzt = Sx.dran === 'ich' && !Sx.demo ? Sx.spin || 0 : 0;
+    if (!Sx.demo) { ton('klack'); vib(14); } [linie, linie2, linie3, geist].forEach((o) => { o.visible = false; });
   }
   function kiZielen(Sx, wer = 'er') {   // Gegner: bester Stoß aus allen eigenen Kugeln × Taschen (frei, kleiner Schnittwinkel, kurzer Weg)
     const meine = kugeln.filter((k) => !k.drin && k !== weisse && (Sx.sorte[wer] ? sorte(k.n) === Sx.sorte[wer] : sorte(k.n) !== 'acht'));
@@ -273,24 +295,34 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
         const vs = vorschau(Sx.ri), ex = weisse.x + dx * vs.t, ez = weisse.z + dz * vs.t;
         linie.geometry.setFromPoints([welt(weisse.x, T + r, weisse.z), welt(ex, T + r, ez)]); linie.computeLineDistances(); linie.visible = true;
         welt(ex, T + r, ez, geist.position); geist.visible = !!vs.ziel;
-        if (vs.ziel) { const nx = vs.ziel.x - ex, nz = vs.ziel.z - ez, nl = Math.hypot(nx, nz) || 1; linie2.geometry.setFromPoints([welt(vs.ziel.x, T + r, vs.ziel.z), welt(vs.ziel.x + nx / nl * 0.25, T + r, vs.ziel.z + nz / nl * 0.25)]); linie2.visible = true; } else linie2.visible = false;
-      } else [linie, linie2, geist].forEach((o) => { o.visible = false; });
-      welt(weisse.x - dx * 0.75, T + 0.42, weisse.z - dz * 0.75, cam); welt(weisse.x + dx * 0.3, T, weisse.z + dz * 0.3, ziel);
+        if (vs.ziel) { const nx = vs.ziel.x - ex, nz = vs.ziel.z - ez, nl = Math.hypot(nx, nz) || 1; linie2.geometry.setFromPoints([welt(vs.ziel.x, T + r, vs.ziel.z), welt(vs.ziel.x + nx / nl * 0.25, T + r, vs.ziel.z + nz / nl * 0.25)]); linie2.visible = true;
+          // Weiße nach dem Treffer: Tangente + Effet (Nachläufer nach vorn, Rückläufer zurück)
+          const un = nx / nl, vn = nz / nl, dn = dx * un + dz * vn, sp = Sx.spin || 0;
+          let wx = dx - dn * un + 0.04 * dn * un + sp * 0.55 * dn * dx, wz = dz - dn * vn + 0.04 * dn * vn + sp * 0.55 * dn * dz; const wl = Math.hypot(wx, wz);
+          if (wl > 0.05) { wx /= wl; wz /= wl; linie3.geometry.setFromPoints([welt(ex, T + r, ez), welt(ex + wx * 0.22 * Math.min(1, wl * 1.6), T + r, ez + wz * 0.22 * Math.min(1, wl * 1.6))]); linie3.computeLineDistances(); linie3.visible = true; } else linie3.visible = false; } else linie2.visible = false;
+      } else [linie, linie2, linie3, geist].forEach((o) => { o.visible = false; });
+      if (Sx.oben && !demo) { cam.set(TX + 0.001, T + 2.1, TZ + 0.02); ziel.set(TX, T, TZ); }
+      else { welt(weisse.x - dx * 0.75, T + 0.42, weisse.z - dz * 0.75, cam); welt(weisse.x + dx * 0.3, T, weisse.z + dz * 0.3, ziel); }
     } else {
       queue.visible = false;
       if (Sx.phase === 'rollen') {
         const n = Math.ceil(dt / 0.002), h = dt / n;
-        for (let i = 0; i < n; i++) schritt(h, (art, a, c) => {
+        for (let i = 0; i < n; i++) schritt(h, (art, a, c, imp) => {
           if (art === 'tasche') { Sx.versenkt.push(a); if (a === weisse) Sx.weisseDrin = true; if (!demo) { ton(a === weisse ? 'klack' : 'pling'); vib(10); } }
-          if (art === 'kugel' && !Sx.ersterKontakt && (a === weisse || c === weisse)) Sx.ersterKontakt = a === weisse ? c : a;
+          if (art === 'kugel' && !Sx.ersterKontakt && (a === weisse || c === weisse)) {
+            Sx.ersterKontakt = a === weisse ? c : a;
+            if (Sx.spinJetzt) { weisse.vx += Math.cos(Sx.stossRi) * Sx.spinJetzt * imp * 0.55; weisse.vz += Math.sin(Sx.stossRi) * Sx.spinJetzt * imp * 0.55; }   // Effet greift
+          }
           if (art === 'kugel' && Math.random() < (demo ? 0.08 : 0.3)) ton('klack');
         });
         for (const k of kugeln) if (!k.drin) { const v = Math.hypot(k.vx, k.vz); if (v > 0) { zeige(k); k.m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(k.vz, 0, -k.vx).normalize(), v * dt / r)); } }
         if (ruht() && kugeln.every((k) => !k.drin || k.fall <= 0)) auswerten(Sx);
       }
-      cam.set(TX - 0.05, T + 1.55, TZ - 0.95); ziel.set(TX, T, TZ);   // Überblick, solange die Kugeln rollen
+      if (Sx.oben) cam.set(TX + 0.001, T + 2.1, TZ + 0.02); else cam.set(TX - 0.05, T + 1.55, TZ - 0.95);
+      ziel.set(TX, T, TZ);   // Überblick, solange die Kugeln rollen
     }
     if (demo) return;
+    if (Sx.fuell) Sx.fuell.style.height = Math.round((Sx.phase === 'zielen' ? Sx.kraft : 0) * 100) + '%';
     camera.position.lerp(cam, Math.min(1, dt * 3)); camera.lookAt(ziel);
     if (rr && rr.setDof) rr.setDof(0.15, camera.position.distanceTo(ziel));
   }

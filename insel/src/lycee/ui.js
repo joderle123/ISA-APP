@@ -17,7 +17,7 @@ export function createUI({ root, input, speech }) {
   const hinweis = el('button', 'ly-hinweis'); hinweis.type = 'button'; hinweis.hidden = true; hud.appendChild(hinweis);
   const toastBox = el('div', 'ly-toasts'); hud.appendChild(toastBox);
   const bingo = el('div', 'ly-bingo hud-interactive'); bingo.hidden = true; hud.appendChild(bingo);
-  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Stunden und Missionen" aria-label="Stunden und Missionen"><span>🎟</span></button><button type="button" data-k="handy" title="Handy: Nachrichten (N)" aria-label="Handy"><span>📱</span><i class="ly-badge" hidden></i></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Journal (Tab)" aria-label="Journal">☰</button>'); hud.appendChild(knoepfe);
+  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button>'); hud.appendChild(knoepfe);
   const mutEl = el('div', 'ly-mut'); mutEl.hidden = true; hud.appendChild(mutEl);   // Anspannung während einer Mutprobe
   const anzEl = el('div', 'ly-anz'); anzEl.hidden = true; hud.appendChild(anzEl);
   const pultEl = el('div', 'ly-pult'); pultEl.hidden = true; hud.appendChild(pultEl);   // Steuerpult: welches Gefühl sitzt am Steuer (0–10)
@@ -253,17 +253,17 @@ export function createUI({ root, input, speech }) {
     f.querySelector('[data-a="zu"]').onclick = zu;
     return zu;
   };
-  ui.auftrag = ({ kapitel, titel, ziel, dist } = {}) => {
+  ui.auftrag = ({ kapitel, titel, ziel, dist, ort = false } = {}) => {   // ort: Raum-Hinweis (kein Auftrag, kein Haken beim Wechsel)
     if (!titel) { auftrag.hidden = true; return; }
-    const erledigt = letztesZiel && ziel && ziel !== letztesZiel && !auftrag.hidden;
+    const erledigt = !ort && letztesZiel && ziel && ziel !== letztesZiel && !auftrag.hidden;
     auftrag.hidden = false; auftrag.classList.remove('ruhe');
     auftrag.innerHTML = '<div class="ly-a-kap">' + esc(kapitel) + ' <button type="button" class="ly-a-vor" aria-label="Ziel vorlesen">🔊</button></div><div class="ly-a-titel">' + esc(titel) + '</div>' +
       (erledigt ? '<div class="ly-a-alt" aria-hidden="true"><span class="ly-a-haken">✓</span>' + esc(letztesZiel) + '</div>' : '') +
-      '<div class="ly-a-ziel' + (erledigt ? ' neu' : '') + '"><span class="ly-a-punkt"></span>' + esc(ziel) +
+      '<div class="ly-a-ziel' + (erledigt ? ' neu' : '') + (ort ? ' ort' : '') + '">' + (ort ? '' : '<span class="ly-a-punkt"></span>') + esc(ziel) +
       (dist != null ? ' <span class="ly-a-dist">' + Math.round(dist) + ' m</span>' : '') + '</div>';
     if (erledigt) { const alt = auftrag.querySelector('.ly-a-alt'); setTimeout(() => alt && alt.remove(), ui.wenigBewegung ? 0 : 1500); }
     auftrag.querySelector('.ly-a-vor').onclick = (e) => { e.stopPropagation(); vorlesen(titel + '. ' + ziel); };
-    if (ui.autoVorlesen && ziel && ziel !== letztesZiel) vorlesen(ziel);
+    if (ui.autoVorlesen && !ort && ziel && ziel !== letztesZiel) vorlesen(ziel);
     letztesZiel = ziel;
     if (nebenHtml) auftrag.insertAdjacentHTML('beforeend', '<div class="ly-a-neben">' + nebenHtml + '</div>');
   };
@@ -314,11 +314,13 @@ export function createUI({ root, input, speech }) {
     x.addEventListener('click', () => { clearTimeout(tw); clearTimeout(tr); x.classList.toggle('fest'); if (!x.classList.contains('fest')) { x.classList.add('weg'); setTimeout(() => x.remove(), 600); } });
   };
   // „Mein Jahr“: Rückblick als bunte Karten (wie ein Jahres-Rückblick in Apps) – nur Spielstand, nichts Persönliches
-  ui.meinJahr = ({ titel, unter, karten }) => new Promise((ok) => {
+  ui.meinJahr = ({ titel, unter, karten, pass = [] }) => new Promise((ok) => {
     const k = ebeneAuf('jahr', '<div class="ly-t-kicker">' + esc(unter) + '</div><h2>' + esc(titel) + '</h2><div class="ly-jahr">' +
       karten.map((x, i) => '<div class="ly-jahr-k" style="--f:' + esc(x.farbe || '#2f6db0') + ';animation-delay:' + (i * 0.06).toFixed(2) + 's"><span class="ly-jahr-sy">' + x.sy + '</span><small>' + esc(x.titel) + '</small><b>' + esc(x.wert) + '</b>' + (x.text ? '<i>' + esc(x.text) + '</i>' : '') + '</div>').join('') +
-      '</div><div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button></div>');
-    k.querySelector('[data-a="w"]').onclick = () => { ebeneZu(); ok(); };
+      '</div>' + (pass.length ? '<h3 class="ly-jahr-h">🏅 Abzeichen ' + pass.filter((x) => x.hat).length + ' von ' + pass.length + '</h3><ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + (x.hat ? x.sy : '❔') + '</i><b>' + esc(x.hat ? x.t : '???') + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>' : '') +
+      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button></div>');
+    beimZu = ok;
+    k.querySelector('[data-a="w"]').onclick = () => ebeneZu();
   });
   // Belohnungs-Karte (Garderobe): springt groß auf, Strahlen dahinter, „Gleich anziehen“ oder „Später“ – geht nach 7 s von selbst
   ui.belohnung = ({ sy, name, art = '', knopf = 'Gleich anziehen', onKnopf = null }) => {
@@ -364,7 +366,6 @@ export function createUI({ root, input, speech }) {
       schalter([['vorlesen', 'Texte vorlesen'], ['lesbar', 'Gut lesbare Schrift'], ['kontrast', 'Hoher Kontrast']]) + regler('tempo', 'Vorlese-Tempo', 0.6, 1.4) +
       '<h3 class="ly-einst-h">🕹️ Bewegung und Steuerung</h3>' +
       schalter([['bewegung', 'Weniger Bewegung'], ['zeitlos', 'Ohne Zeitdruck'], ['leicht', 'Minispiele leichter'], ['links', 'Linkshändig (Joystick rechts)'], ['vib', 'Vibration (Handy)'], ['ruhig', 'Ruhiger Modus (keine Durchsagen)']]) +
-      '<h3 class="ly-einst-h">🧭 Für Lehrpersonen</h3>' + schalter([['risiko', 'Schwierige Situationen (ab Kapitel 4: Kiffen, Klauen …)'], ['unterricht', 'Unterricht und Skills-Stunden mitten in der Geschichte (sonst freiwillig: 🎟 → Stunden)']]) +
       '<h3 class="ly-einst-h">🔊 Ton</h3>' + regler('laut', 'Lautstärke') + regler('musik', 'Musik') + regler('effekte', 'Geräusche') + regler('umgebung', 'Umgebung') +
       '<h3 class="ly-einst-h">🖥️ Grafik</h3>' +
       '<div class="ly-einst-grafik">' + [['auto', 'Auto'], ['low', 'Akku sparen'], ['medium', 'Mittel'], ['high', 'Schön']].map(([g, t]) => '<button type="button" data-g="' + g + '" class="' + (einst.grafik === g ? 'an' : '') + '">' + t + '</button>').join('') + '</div>' +
@@ -474,17 +475,16 @@ export function createUI({ root, input, speech }) {
   // Tasten: im Gespräch E/Enter/Leertaste = weiter, 1–3 = Antwort; sonst Tab = Journal
   document.addEventListener('keydown', (e) => {
     const art = ebene.hidden ? '' : ebene.dataset.art;
-    if (art && e.code === 'Escape') { if (art === 'journal') { ebeneZu(); e.preventDefault(); } else if (art === 'raus' && ui.rausZu) { ui.rausZu(); e.preventDefault(); } return; }
+    if (art && e.code === 'Escape') { if (art === 'journal' || art === 'jahr') { ebeneZu(); e.preventDefault(); } else if (art === 'raus' && ui.rausZu) { ui.rausZu(); e.preventDefault(); } return; }
     if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;   // Tippen in Feldern (Name, Lehrpersonen-Editor)
     if (art === 'lehrer') return;
     if (art === 'raus') return;   // „Kurz raus“ mitten in einer Situation: das Gespräch dahinter wartet
-    if (e.code === 'Tab') { e.preventDefault(); if (ebene.hidden && !dialogOffen) ui.onJournal && ui.onJournal(); else if (ebene.dataset.art === 'journal') ebeneZu(); return; }
+    if (e.code === 'Tab') { e.preventDefault(); if (ebene.hidden && !dialogOffen) ui.onJournal && ui.onJournal(); else if (ebene.dataset.art === 'journal' || ebene.dataset.art === 'jahr') ebeneZu(); return; }
     if (e.code === 'KeyP' && ebene.hidden && (!dialogOffen || ui.pauseImDialog)) { e.preventDefault(); ui.onRaus && ui.onRaus(); return; }
     // Escape: erst schauen, ob ein Minispiel (Kicker, Billard, Tischtennis …) die Taste zum Beenden benutzt hat – sonst „Kurz raus“
     if (e.code === 'Escape' && ebene.hidden && (!dialogOffen || ui.pauseImDialog)) { setTimeout(() => { if (!e.defaultPrevented && ebene.hidden && (!dialogOffen || ui.pauseImDialog)) ui.onRaus && ui.onRaus(); }, 0); return; }
     if (e.code === 'KeyM' && !dialogOffen && (ebene.hidden || ebene.dataset.art === 'karte')) { e.preventDefault(); if (ebene.dataset.art === 'karte') ebeneZu(); else ui.onKarte && ui.onKarte(); return; }
     if (art === 'karte' && e.code === 'Escape') { e.preventDefault(); ebeneZu(); return; }
-    if (e.code === 'KeyN' && ebene.hidden && !dialogOffen && !ui.fotoAn()) { e.preventDefault(); ui.onHandy && ui.onHandy(); return; }
     if (e.code === 'KeyC' && ebene.hidden && !dialogOffen && !ui.fotoAn()) { e.preventDefault(); ui.onFoto && ui.onFoto(); return; }
     if ((e.code === 'KeyR' || e.code === 'KeyT') && ebene.hidden && !dialogOffen && !ui.fotoAn()) { e.preventDefault(); ui.onFahrt && ui.onFahrt(e.code === 'KeyR' ? 'brett' : 'trotti'); return; }
     if (e.code === 'KeyB' && ebene.hidden && !dialogOffen) { ui.onKlingel && ui.onKlingel(); return; }
@@ -498,7 +498,6 @@ export function createUI({ root, input, speech }) {
   dialog.addEventListener('click', (e) => { if (weiterFn && !e.target.closest('button')) weiterFn(); });
   akt.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (weiterFn) weiterFn(); else if (ui.onAktion) ui.onAktion(); });
   knoepfe.querySelector('[data-k="mission"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onMission && ui.onMission(); else if (ebene.dataset.art === 'km') ebeneZu(); };
-  knoepfe.querySelector('[data-k="handy"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onHandy && ui.onHandy(); };
   // Zähler für neue Nachrichten am Handy-Knopf
   knoepfe.querySelector('[data-k="garderobe"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onGarderobe && ui.onGarderobe(); };
   ui.garderobeNeu = (n) => { const b = knoepfe.querySelector('[data-k="garderobe"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };
@@ -517,8 +516,9 @@ export function createUI({ root, input, speech }) {
   };
 
   // ---------- Ebenen (Journal, Titel, Ende, Spiele) ----------
-  function ebeneAuf(art, html) { ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
-  function ebeneZu() { ebene.hidden = true; ebene.innerHTML = ''; ebene.dataset.art = ''; }
+  let beimZu = null;   // wird beim Schließen der Ebene aufgerufen (Tab, Esc, ✕), damit wartende Fenster sich lösen
+  function ebeneAuf(art, html) { beimZu = null; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
+  function ebeneZu() { ebene.hidden = true; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
   ui.ebeneZu = ebeneZu;
   ui.ebeneAuf = ebeneAuf;
   ui.ebeneArt = () => (ebene.hidden ? '' : ebene.dataset.art || '');
@@ -572,16 +572,15 @@ export function createUI({ root, input, speech }) {
   ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null }) => new Promise((ok) => {
    const platzInfo = () => (plaetze ? plaetze()[platz - 1] : null) || {};
    const platzName = () => platzInfo().name || 'deinen Spielstand';
-   const nurCodes = () => !!platzInfo().nurCodes;
    const zeigeTitel = () => {
-    const k = ebeneAuf('titel', '<div class="ly-t-kicker">Ein Jahr in der 7P2</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
-      '<p class="ly-t-sub">Jemand postet heimlich Fotos aus der Schule. Am ersten Tag bist du drauf.</p>' +
-      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.fertig ? 'Fertig' : x.nurCodes ? 'nur Codes' : 'Kapitel ' + x.kap) : 'Frei') + '</span></button>').join('') + '</div>' : '') +
+    const k = ebeneAuf('titel', '<div class="ly-t-kicker">Lernen und Pause in der Annexe</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
+      '<p class="ly-t-sub">Prüfungs-Training, Kompass und Arbeitsblätter – und in der Pause Kicker, Billard und Basketball.</p>' +
+      (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.jetons || 0) + ' Jetons' : 'Frei') + '</span></button>').join('') + '</div>' : '') +
       '<div class="ly-t-knoepfe">' +
-      (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">' + (nurCodes() ? 'Geschichte starten' : 'Weiterspielen') + '</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
+      (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">In die Schule</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
       '</div>' +
-      // Sofort an einer Mission oder am Prüfungs-Training arbeiten – ohne die Geschichte zu starten (Jetons landen im Spielstand dieses Platzes)
-      '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Mission oder Training aus dem Heft – direkt, ohne die Geschichte. Du brauchst nur einen Namen.') + '</small></div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · ☰: Journal' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = reden · H = winken · X = Emotes · Tab = Journal') + '</p>' +
+      // Sofort ein Training oder Kompass-Kapitel starten – ohne in die Schule zu gehen (Jetons landen im Spielstand dieses Platzes)
+      '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Training oder Kompass direkt, ohne in die Schule zu gehen. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Training oder Kompass direkt, ohne in die Schule zu gehen. Du brauchst nur einen Namen.') + '</small></div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · 📒: Mein Jahr' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = benutzen · H = winken · X = Emotes · Tab = Mein Jahr') + '</p>' +
       '<button type="button" class="ly-link" data-a="einst">⚙ Einstellungen (Textgröße, Vorlesen)</button>' +
       (lehrer ? '<button type="button" class="ly-link" data-a="lehrer">Für Lehrpersonen: eigene Aufgaben</button>' : '') + sprachWahl());
     k.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { platz = +b.dataset.p; gespeichert = wechsle(platz); zeigeTitel(); }; });
@@ -591,7 +590,7 @@ export function createUI({ root, input, speech }) {
       if (b.dataset.a === 'einst') { einstPanel(zeigeTitel); return; }
       if (b.dataset.a === 'code') {
         if (gespeichert) { ebeneZu(); ok({ code: true }); return; }
-        const k4 = ebeneAuf('wer', '<h2>Kurz anmelden</h2><p class="ly-leer">Deine Jetons und Belohnungen brauchen einen Spielstand. Die Geschichte startet erst, wenn du sie selbst startest.</p>' +
+        const k4 = ebeneAuf('wer', '<h2>Kurz anmelden</h2><p class="ly-leer">Deine Jetons und Belohnungen brauchen einen Spielstand.</p>' +
           '<div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
           '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="" placeholder="z. B. Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
           '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-x="zurueck">Zurück</button><button type="button" class="ly-btn ly-primaer" data-x="ok">Weiter zum Code</button></div>');
@@ -607,7 +606,7 @@ export function createUI({ root, input, speech }) {
       // Belegter Platz: erst nachfragen (auf geteilten Tablets löscht sonst ein Kind den Stand eines anderen)
       const belegt = plaetze ? plaetze()[platz - 1] : null;
       if (b.dataset.a === 'neu' && belegt && !b.dataset.ok) {
-        const k3 = ebeneAuf('titel', '<h2>Platz ' + platz + ' ist belegt</h2><p>Spielstand von <b>' + esc(belegt.name) + '</b> (' + (belegt.fertig ? 'fertig' : 'Kapitel ' + (belegt.kap || 1)) + ') wird gelöscht.</p>' +
+        const k3 = ebeneAuf('titel', '<h2>Platz ' + platz + ' ist belegt</h2><p>Spielstand von <b>' + esc(belegt.name) + '</b> (' + (belegt.jetons || 0) + ' Jetons) wird gelöscht.</p>' +
           '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-x="nein">Abbrechen</button><button type="button" class="ly-btn ly-primaer" data-x="ja">Ja, neu anfangen</button></div>');
         k3.querySelector('[data-x="nein"]').onclick = zeigeTitel;
         k3.querySelector('[data-x="ja"]').onclick = () => { b.dataset.ok = '1'; b.onclick(); };
@@ -617,21 +616,15 @@ export function createUI({ root, input, speech }) {
       const k2 = ebeneAuf('wer', '<h2>Wer bist du?</h2><div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
         '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
         // Modul-Anzeige beim Start (Rückmeldung der Schüler 24.11.): Die Fachstunden im Spiel kommen aus dem eigenen Modul.
-        '<div class="ly-w-module"><b>Deine Module</b><small>In welchem Modul bist du gerade? Nicht sicher: frag deine Lehrperson. Ändern geht später an deinem Platz im Saal.</small>' +
+        '<div class="ly-w-module"><b>Deine Module</b><small>In welchem Modul bist du gerade? Nicht sicher: frag deine Lehrperson. Ändern geht später an deinem Platz in Saal 1.04.</small>' +
         [['deutsch', 'Deutsch', 9], ['mathe', 'Mathe', 6], ['francais', 'Français', 9]].map(([id, n, max]) => '<div class="ly-w-mreihe" data-m="' + id + '"><span>' + n + '</span>' + Array.from({ length: max }, (_, i) => '<button type="button" data-n="' + (i + 1) + '" class="' + (i ? '' : 'an') + '" aria-label="' + n + ' Modul ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>').join('') + '</div>' +
-        // Für den Unterricht: direkt in ein Kapitel einsteigen (ein Kapitel = ein Modul des Skills-Kurses)
-        '<details class="ly-w-kap"><summary>Für Lehrpersonen: in einem Kapitel starten</summary><select data-kap>' +
-        ['Kapitel 1 – von Anfang an', 'Kapitel 2', 'Kapitel 3', 'Kapitel 4', 'Kapitel 5', 'Kapitel 6', 'Kapitel 7', 'Kapitel 8', 'Kapitel 9', 'Kapitel 10'].map((t, i) => '<option value="' + (i + 1) + '">' + t + '</option>').join('') +
-        // Schwierige Situationen direkt ausprobieren (situationen.js liefert die Liste über ui.sitListe)
-        ((ui.sitListe || []).length ? '<optgroup label="Schwierige Situation ausprobieren">' + ui.sitListe.map((x) => '<option value="s:' + esc(x.id) + '">' + esc(x.titel) + ' (Kap. ' + x.ab + ')</option>').join('') + '</optgroup>' : '') +
-        '</select><small>Frühere Entscheidungen gelten dann als „nicht getroffen“.</small></details>' +
         '<button type="button" class="ly-btn ly-primaer" data-a="start">Starten</button>');
       let wahl = 0;
       k2.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => { wahl = +x.dataset.f; k2.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', y === x)); }; });
       const module = { deutsch: 1, mathe: 1, francais: 1 };
       k2.querySelectorAll('.ly-w-mreihe').forEach((r) => r.querySelectorAll('[data-n]').forEach((x) => { x.onclick = () => { module[r.dataset.m] = +x.dataset.n; r.querySelectorAll('[data-n]').forEach((y) => y.classList.toggle('an', y === x)); }; }));
       const inp = k2.querySelector('input');
-      k2.querySelector('[data-a="start"]').onclick = () => { const name = inp.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); const kv = k2.querySelector('[data-kap]').value || '1'; ok({ neu: true, figur: wahl, name, module, kapitel: /^s:/.test(kv) ? 0 : +kv, situation: /^s:/.test(kv) ? kv.slice(2) : null }); };
+      k2.querySelector('[data-a="start"]').onclick = () => { const name = inp.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); ok({ neu: true, figur: wahl, name, module }); };
       inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') k2.querySelector('[data-a="start"]').click(); });
     }; });
    };
@@ -1365,7 +1358,10 @@ export function createUI({ root, input, speech }) {
       sp.addEventListener('pointerdown', (e) => { e.preventDefault(); input.press('jump'); });
       for (const t of ['pointerup', 'pointerleave', 'pointercancel']) sp.addEventListener(t, () => input.release('jump'));
       skateKn.querySelector('[data-s="weg"]').onclick = () => { if (skateWeg) skateWeg(); };
+      const hb = document.createElement('button'); hb.type = 'button'; hb.dataset.s = 'hilfe'; hb.className = 'ly-skate-hilfe'; hb.hidden = true;
+      hb.onclick = () => { if (ui.onSkateHilfe) ui.onSkateHilfe(); }; skateKn.appendChild(hb);
     }
+    if (z.hilfe !== undefined) { const hb = skateKn.querySelector('[data-s="hilfe"]'); if (hb) { hb.hidden = z.hilfe === null; hb.textContent = z.hilfe ? 'Hilfe: an' : 'Profi'; hb.classList.toggle('an', !!z.hilfe); } }
     if (z.weg) skateWeg = z.weg;
     if (z.kopf) skateEl.querySelector('.ly-skate-kopf').textContent = z.kopf;
     if (z.ohneTricks !== undefined) { const t = skateKn.querySelector('.ly-skate-tricks'); if (t) t.hidden = !!z.ohneTricks; }

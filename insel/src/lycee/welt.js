@@ -8,7 +8,9 @@ import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, fliesen as 
 import { baueCampus, baueCampus2, ORTE_CAMPUS, ORTE_CAMPUS2 } from './campus.js';
 import { baueDetails } from './details.js';
 import { baueEinrichtung } from './einrichtung.js';
-import { baueDorf } from './dorf.js';
+import { KICKER_TISCH } from './kicker3d.js';
+import { BILLARD_TISCH } from './billard.js';
+import { PAUSE_ECKE, ARCADE } from './pausenraum.js';
 
 export const DECKE = 3.6;            // Deckenhöhe innen
 const HAUS_H = 8.6;                 // Außenwand Haupthaus (zwei Stockwerke)
@@ -277,11 +279,11 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   for (const [x0, x1, z0, z1, dx, dz] of [[-6, 6, -12, -4, 4, 4], [-28, 28, -16.4, -15.6, 4, 1], [-28, -18, -28, -20, 4, 4], [-14, -4, -28, -20, 4, 4], [10, 18, -28, -20, 4, 4], [10, 28, -12, -4, 4, 4], [-28, -18, -12, -4, 5, 4], [-14, -10, -12, -4, 4, 4], [22, 28, -28, -20, 4, 4]]) {
     for (let x = x0; x <= x1 + 0.01; x += dx) for (let z = z0; z <= z1 + 0.01; z += dz) box(x - 0.6, x + 0.6, DECKE - 0.04, DECKE, z - 0.25, z + 0.25, C.licht, { art: 'licht' });
   }
-  // Pinnwand (Westwand der Halle)
+  // Das Brett (Pinnwand an der Westwand der Halle): Auftrag der Lehrperson, Mein Jahr, Wegweiser (spiel.js → brettZeigen)
   box(-7.88, -7.8, 1.0, 2.6, -11.5, -6.5, C.pinnwand, { art: 'innen' });
   for (let i = 0; i < 9; i++) { const zz = -11.2 + (i % 5) * 1.0, yy = 1.25 + Math.floor(i / 5) * 0.75; box(-7.79, -7.77, yy, yy + 0.55, zz, zz + 0.7, C.zettel[i % 5], { art: 'innen' }); }
-  const plan = schild('Klassen · Säle\n7P2 → Saal 1.04', 1.4, 0.8, { bg: '#ffffff', fg: '#2b3a55', rand: '#2b3a55', schrift: 'bold 70px system-ui' });
-  plan.position.set(-7.76, 1.9, -6.95); plan.rotation.y = Math.PI / 2; schilder.push(plan);
+  const plan = schild('DAS BRETT', 2.4, 0.5, { bg: '#ffd166', fg: '#2b3a55', rand: '#2b3a55', schrift: 'bold 150px system-ui' });
+  plan.position.set(-7.76, 2.95, -9); plan.rotation.y = Math.PI / 2; schilder.push(plan);
   // Vitrine (Ostwand, hinter der Treppe)
   box(7.2, 7.8, 0, 2.0, -13.2, -9.6, C.holz, { art: 'innen', stoss: true }); box(7.25, 7.75, 0.8, 1.9, -13.1, -9.7, C.glas, { art: 'glas' });
   box(7.4, 7.6, 1.0, 1.35, -12.4, -12.1, C.gelb, { art: 'innen' }); box(7.4, 7.6, 1.0, 1.25, -11, -10.7, C.gelb, { art: 'innen' });
@@ -371,9 +373,19 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     P('kk/rug_rectangle_stripes_A', -3.9, -23.9, Math.PI / 2, { s: 2.6 });
     P('kk/armchair_pillows', -2.95, -23.0, -Math.PI / 2, { h: 0.88, fest: true }); P('kk/armchair', -2.95, -24.8, -Math.PI / 2, { h: 0.88, fest: true });
     P('kk/lamp_standing', -2.7, -21.7, 0, { h: 1.7, fest: 0.2 }); P('kk/cactus_medium_A', -2.7, -25.9, 0, { h: 0.5 }); }
-  // Lehrerzimmer (verschlossen)
+  // Lehrerzimmer (Umbau 3.12.2026: offen): großer Tisch, Laptop mit der Lehrer-Ansicht, Regal, Kaffeemaschine, Pinnwand
   { const sl = schild('Salle des profs', 1.4, 0.36, { bg: '#6b4e8a', schrift: 'bold 100px system-ui' }); sl.position.set(3, 2.85, -17.85); schilder.push(sl);
-    box(2.35, 3.65, 0.1, TUER_H, -18.1, -17.95, C.holz, { art: 'innen', stoss: true }); }
+    const holz = C.tischPlatte || C.holz, hex = (h) => new THREE.Color(h);
+    box(0.4, 5.6, 0.72, 0.78, -25.2, -22.8, holz, { art: 'innen' });                                                     // Konferenztisch
+    for (const [x, z] of [[0.6, -25.0], [5.4, -25.0], [0.6, -23.0], [5.4, -23.0]]) box(x - 0.04, x + 0.04, 0.05, 0.72, z - 0.04, z + 0.04, C.metall, { art: 'innen' });
+    B.kasten.push({ x0: 0.4, x1: 5.6, z0: -25.2, z1: -22.8, y0: 0, y1: 0.8 });
+    for (let i = 0; i < 4; i++) { stuhl(B, 1.1 + i * 1.3, -26.0, 0, C.stuhl[i % C.stuhl.length]); stuhl(B, 1.1 + i * 1.3, -22.0, Math.PI, C.stuhl[(i + 1) % C.stuhl.length]); }
+    box(2.7, 3.3, 0.78, 0.8, -24.25, -23.85, hex('#2b2f3a'), { art: 'innen' });                                           // Laptop (Lehrer-Ansicht)
+    box(2.72, 3.28, 0.8, 1.12, -24.27, -24.23, hex('#3a4f7a'), { art: 'licht' });
+    box(7.4, 7.9, 0, 1.9, -29.4, -26.0, C.holz, { art: 'innen', stoss: true });                                          // Regal mit Ordnern
+    for (let i = 0; i < 9; i++) box(7.35, 7.42, 1.0 + (i % 3) * 0.3, 1.26 + (i % 3) * 0.3, -29.2 + Math.floor(i / 3) * 1.1, -28.6 + Math.floor(i / 3) * 1.1, hex(['#c0392b', '#2f6db0', '#e9b949', '#3fa66b'][i % 4]), { art: 'innen' });
+    box(-1.7, -0.9, 0, 0.95, -29.6, -28.9, C.holz, { art: 'innen', stoss: true }); box(-1.55, -1.05, 0.95, 1.35, -29.5, -29.1, hex('#2b2b33'), { art: 'innen' });   // Kaffeemaschine
+    P('einrichtung/Plant', 7.4, -19.0, 0, { h: 1.3 }); }
   // WC
   { const sw = schild('WC', 0.6, 0.36, { bg: '#2b3a55', schrift: 'bold 140px system-ui' }); sw.position.set(24, 2.85, -17.85); schilder.push(sw);
     for (let i = 0; i < 3; i++) { P('innen/Bathroom_Sink', 21.2 + i * 1.6, -29.3, 0, { h: 0.95 }); P('innen/Bathroom_Mirror1', 21.2 + i * 1.6, -29.6, 0, { h: 0.8, y: 1.3 }); }
@@ -406,6 +418,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     const menue = schild('Menu du jour\nPâtes · Salade · Fruit', 2.6, 1.1, { bg: '#2f4f45', schrift: 'bold 52px system-ui', rand: '#ffffff' });
     menue.position.set(29.55, 2.2, -8.8); menue.rotation.y = -Math.PI / 2; schilder.push(menue);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+      if (PAUSE_ECKE(r, c)) continue;   // Westhälfte: Pausenraum (pausenraum.js)
       const x = 11.5 + r * 4.4, z = -10.6 + c * 5.2;
       box(x - 0.5, x + 0.5, 0.72, 0.77, z - 1.1, z + 1.1, C.tischPlatte, { art: 'innen' });
       for (const [lx, lz] of [[-0.42, -1.0], [0.42, -1.0], [-0.42, 1.0], [0.42, 1.0]]) box(x + lx - 0.03, x + lx + 0.03, 0.08, 0.72, z + lz - 0.03, z + lz + 0.03, C.metall, { art: 'innen' });
@@ -413,6 +426,19 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
       for (const [dx, dz, rot] of [[-0.75, -0.5, Math.PI / 2], [-0.75, 0.5, Math.PI / 2], [0.75, -0.5, -Math.PI / 2], [0.75, 0.5, -Math.PI / 2]]) stuhl(B, x + dx, z + dz, rot, C.stuhl[(r * 2 + c + (dx > 0 ? 1 : 0)) % C.stuhl.length]);
     }
     P('einrichtung/Plant', 9, -3, 0, { h: 1.3 }); P('einrichtung/Plant', 22.6, -3, 0, { h: 1.3 });
+    const hex = (h) => new THREE.Color(h);
+    // Pausenraum (pausenraum.js): feste Unterbauten von Tischkicker und Billard (Tische, Stangen, Kugeln: kicker3d.js, billard.js)
+    { const K = KICKER_TISCH, Bi = BILLARD_TISCH;
+      box(K.x - 0.64, K.x + 0.64, 0, 0.74, K.z - 0.36, K.z + 0.36, hex('#4a3122'), { stoss: true });
+      box(Bi.x - 0.9, Bi.x + 0.9, 0, 0.6, Bi.z - 0.45, Bi.z + 0.45, hex('#3a2418'), { stoss: true }); }
+    // Spielautomat „Kevin rennt“ (arcade.js) an der Nordwand: Gehäuse, Bildschirm, Knöpfe, Schild
+    { const AX = ARCADE.x, AZ = ARCADE.z;
+      box(AX - 0.38, AX + 0.38, 0, 1.75, AZ - 0.3, AZ + 0.3, hex('#2b2f4a'), { stoss: true });
+      box(AX - 0.4, AX + 0.4, 1.75, 1.95, AZ - 0.32, AZ + 0.32, hex('#ff7ac8'));
+      box(AX - 0.3, AX + 0.3, 1.05, 1.55, AZ + 0.3, AZ + 0.31, hex('#7CFC9A'), { art: 'licht' });
+      box(AX - 0.36, AX + 0.36, 0.9, 0.98, AZ + 0.3, AZ + 0.46, hex('#3a3f4b'));
+      for (const [dx, c] of [[-0.18, '#e85d75'], [0, '#ffd166'], [0.18, '#5ec8ff']]) box(AX + dx - 0.035, AX + dx + 0.035, 0.98, 1.0, AZ + 0.36, AZ + 0.43, hex(c));
+      const t = schild('KEVIN RENNT', 0.74, 0.16, { bg: '#2b2f4a', fg: '#ffd166', rand: '#ff7ac8', schrift: 'bold 72px system-ui' }); t.position.set(AX, 1.85, AZ + 0.33); schilder.push(t); }
     // Küche (KayKit Restaurant Bits, CC0): Arbeitsplatte, Spüle, Herd, Kühlschrank an der Ostwand – man sieht über die Theke hinein
     const KX = 28.9, KR = -Math.PI / 2;
     P('kk/kitchencounter_straight_A_backsplash', KX, -9.0, KR, { h: 1.1, fest: true });
@@ -669,24 +695,20 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   for (let i = 0; i < 8; i++) box(-6 + i * 2, -4 + i * 2, 2.8, 2.95, 55.8, 57, i % 2 ? C.rot : C.zettel[4]);   // Markise
   box(-5, 2.2, 0.5, 0.9, 57.0, 57.6, C.holzHell); for (let i = 0; i < 6; i++) box(-4.6 + i * 1.1, -4.0 + i * 1.1, 0.9, 1.05, 57.1, 57.5, i % 2 ? C.gelb : C.holz);   // Auslage
   { const b = schild('Boulangerie des Collines', 6.2, 0.7, { bg: '#2f4f45', rand: '#e9c46a', schrift: 'bold 120px Georgia, serif' }); b.position.set(2, 3.5, 56.78); b.rotation.y = Math.PI; schilder.push(b); }
-  // Brett „Hilfe gesucht“ (Botengänge, botengang.js) neben der Bäckerei
-  box(-9.25, -9.13, 0, 2.15, 55.56, 55.68, C.holz, { stoss: true }); box(-7.67, -7.55, 0, 2.15, 55.56, 55.68, C.holz, { stoss: true });   // westlich der Bäckerei (vor x 12 parkt ein Auto)
-  box(-9.38, -7.42, 0.95, 2.08, 55.62, 55.72, C.holzHell);
-  { const h = schild('HILFE GESUCHT\nBotengänge im Dorf', 1.8, 0.98, { bg: '#fff6dc', fg: '#2b3a55', rand: '#c0392b', schrift: 'bold 64px system-ui' }); h.position.set(-8.4, 1.52, 55.6); h.rotation.y = Math.PI; schilder.push(h); }
   { const z = schild('Kirsch-Teilchen 1,50 €', 1.6, 0.5, { bg: '#ffffff', fg: '#c0392b', rand: '#c0392b', schrift: 'bold 80px system-ui' }); z.position.set(6.6, 1.7, 56.9); z.rotation.y = Math.PI; schilder.push(z); }
 
-  // ---- Stammgäste-Orte: Fundkiste (Jeff), Zeitungsständer (Zoé), Lieferkisten (Paulo) ----
+  // ---- Fundkiste (Gang), Wegweiser (Halle), Lieferkisten (Hinterhof der Kantine) ----
   { const fx = 6.9, fz = -12.9, HOLZ = new THREE.Color('#b9874f');
     box(fx - 0.55, fx + 0.55, 0, 0.08, fz - 0.4, fz + 0.4, HOLZ, { art: 'innen', stoss: true });
     for (const [a0, a1, b0, b1] of [[-0.55, 0.55, -0.4, -0.34], [-0.55, 0.55, 0.34, 0.4], [-0.55, -0.49, -0.4, 0.4], [0.49, 0.55, -0.4, 0.4]]) box(fx + a0, fx + a1, 0.08, 0.62, fz + b0, fz + b1, HOLZ, { art: 'innen', stoss: true, kanten: 0.85 });
     const fk = schild('FUNDKISTE · Objets trouvés', 1.3, 0.3, { bg: '#ffffff', fg: '#2b3a55', rand: '#2b3a55', schrift: 'bold 64px system-ui' }); fk.position.set(fx, 1.25, -13.82); schilder.push(fk);
     for (const [m, dx, dz, h, y, r] of [['kk/umbrella_blue', -0.3, -0.1, 0.62, 0.3, 0.3], ['kk/umbrella_pink', -0.12, 0.15, 0.58, 0.3, -0.4], ['kk/bicycle_helmet', 0.25, -0.1, 0.22, 0.45, 0.6], ['kk/waterbottle_A', 0.3, 0.18, 0.25, 0.42, 0], ['kk/cat_headphones_A', 0.05, 0.05, 0.14, 0.55, 1.2], ['kk/comicbooks_stacked', -0.05, -0.2, 0.04, 0.6, 0.4]])
       plaetze.push({ m, x: fx + dx, z: fz + dz, rot: r, h, y });
-    // Zoés Zeitungsständer: „Annexe News“ mit Titelblatt
+    // Ständer in der Halle: Wegweiser zu den Lernorten
     box(-3.4, -3.3, 0, 1.3, -7.6, -7.5, C.metallDunkel, { art: 'innen', stoss: true }); box(-3.75, -2.95, 1.0, 1.55, -7.62, -7.56, new THREE.Color('#ffffff'), { art: 'innen' });
-    const zn = schild('ANNEXE NEWS\nUmfrage der Woche!', 0.78, 0.52, { bg: '#ffffff', fg: '#e85d75', rand: '#e85d75', schrift: 'bold 58px system-ui' }); zn.position.set(-3.35, 1.28, -7.54); schilder.push(zn);
-    // Paulos Lieferung am Kücheneingang (Hinterhof)
-    plaetze.push({ m: 'auto2/bus-gruen', x: 32.1, z: -21.5, rot: 0, fest: true });   // Paulos Lieferwagen (eigenes Modell, autos.js)
+    const zn = schild('Saal 1.04 · Aula\nKantine · Hof', 0.78, 0.52, { bg: '#ffffff', fg: '#2b3a55', rand: '#2f6db0', schrift: 'bold 58px system-ui' }); zn.position.set(-3.35, 1.28, -7.54); schilder.push(zn);
+    // Lieferung am Kücheneingang (Hinterhof)
+    plaetze.push({ m: 'auto2/bus-gruen', x: 32.1, z: -21.5, rot: 0, fest: true });   // Lieferwagen (eigenes Modell, autos.js)
     plaetze.push({ m: 'kk/crate_carrots', x: 30.9, z: -12.9, rot: 0.2, h: 0.42, fest: true }, { m: 'kk/crate_tomatoes', x: 30.9, z: -10.0, rot: -0.1, h: 0.42, fest: true }, { m: 'kk/crate_potatoes', x: 30.95, z: -10.05, rot: 0.3, h: 0.4, y: 0.42 });
   }
   // ---- Snackautomat in der Halle (frisst Münzen) ----
@@ -694,14 +716,10 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   box(-7.02, -6.98, 0.7, 1.75, -3.5, -2.7, C.glas, { art: 'glas' });
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) box(-7.3, -7.05, 0.8 + r * 0.24, 0.95 + r * 0.24, -3.4 + c * 0.25, -3.25 + c * 0.25, [C.rot, C.gelb, C.blau, C.gruen][(r + c) % 4], { art: 'innen' });
 
-  // ---- Raucherecke hinter der Turnhalle (Osten): da, wo die Aufsicht selten hinschaut ----
+  // ---- Hinter der Turnhalle (Osten): gepflasterter Platz mit Bank und Container ----
   box(58.2, 64, 0.06, 0.1, -26, -9, C.pflaster2, { art: 'innen' });
   P('skate/bench', 61.8, -20.5, -Math.PI / 2, { h: 0.55, fest: true });
-  box(62.6, 62.75, 0, 0.9, -16.2, -16.05, C.metallDunkel, { stoss: true }); box(62.45, 62.9, 0.9, 1.05, -16.35, -15.9, C.metall);   // Standaschenbecher
   P('strasse/dumpster', 63, -23.5, -Math.PI / 2, { h: 1.3, fest: true });
-  for (let i = 0; i < 26; i++) { const x = 59 + ((i * 37) % 47) / 10, z = -24 + ((i * 53) % 130) / 10; box(x, x + 0.08, 0.1, 0.12, z, z + 0.025, i % 4 ? C.zettel[4] : C.gelb, { art: 'innen' }); }   // Kippen
-  { const g = graffiti(['NO FUTURE?', 'L.', 'chill'], 8, 2.2, 7); g.position.set(58.22, 1.5, -18.5); g.rotation.y = Math.PI / 2; schilder.push(g); }
-  { const v = schild('Rauchen und Vapen auf dem Schulgelände verboten', 2.8, 0.42, { bg: '#ffffff', fg: '#c0392b', rand: '#c0392b', schrift: 'bold 66px system-ui' }); v.position.set(58.22, 2.6, -12.4); v.rotation.y = Math.PI / 2; schilder.push(v); }
   P('verkehr/Bus', -12, 46, Math.PI / 2, { h: 3.2, fest: true, id: 'bus' });
   for (const [x, m] of [[24, 'auto2/limo-weiss'], [32, 'auto2/kompakt-rot'], [52, 'auto2/suv-grau'], [-50, 'auto2/bus-weiss']]) P(m, x, 54.2, -Math.PI / 2, { fest: true });
   // mehr Leben an der Straße (KayKit City Bits): Autos am Parkstreifen in verschiedenen Farben, Richtung gemischt
@@ -722,7 +740,6 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     boden: (x0, x1, z0, z1, art) => boeden.push(art === 'pflaster' ? { x0, x1, z0, z1, pflaster: true } : art === 'holz' ? { x0, x1, z0, z1, holz: true } : { x0, x1, z0, z1, c1: new THREE.Color(art.c1), c2: new THREE.Color(art.c2), s: art.s || 1.2 }),
     extra: (m) => extras.push(m) });
   // Details und Atmosphäre: Plakate, Kreide, Uhren, Ranzen, Lampen, Kübel mit Bäumen, Kontaktschatten (details.js)
-  baueDorf({ B, C, schild, schilder, P, R });   // vor details.js: Bäume und Gras weichen den Häusern aus
   const details = baueDetails({ B, P, schilder, C, uhrTextur, raeume, plaetze, DECKE, extra: (m) => extras.push(m) });
   baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE });
   if (details.tischtennis) orte.tischtennis = { ...details.tischtennis, yaw: Math.PI / 2 };

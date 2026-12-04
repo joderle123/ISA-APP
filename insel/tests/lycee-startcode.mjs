@@ -1,6 +1,6 @@
 // Test: Startmenü „🎟 Code eingeben“ (Auftrag 30.11.2026). Ohne Spielstand: kurz anmelden (Name, Figur) → Code-Fenster
-// sofort, ohne die Geschichte zu starten → TEST-FR1 üben, Jetons landen im neuen Spielstand → ✕ → zurück im Startmenü
-// (Platz zeigt „nur Codes“) → „Geschichte starten“ beginnt Kapitel 1 von vorn, Jetons bleiben. Keine Fehler.
+// sofort, ohne in die Schule zu gehen → TEST-FR1 üben, Jetons landen im neuen Spielstand → ✕ → zurück im Startmenü
+// (Platz zeigt Kim) → „In die Schule“ startet in der Eingangshalle, Jetons bleiben. Keine Fehler. (Umbau Dez. 2026: keine Geschichte)
 // Aufruf: node build-lycee.mjs && node tests/lycee-startcode.mjs   (BILDER=1 → Bildschirmfotos in SHOTS)
 import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
@@ -36,8 +36,8 @@ await bild('02-anmelden');
 await page.click('[data-x="ok"]');
 await page.waitForSelector('.km-fenster'); await page.waitForTimeout(300);
 check('Code-Fenster öffnet sofort, mit Konto „Kim“ und Jetons', await L(() => /Du spielst als Kim · 0 Jetons/.test(document.querySelector('.km-fenster').textContent)));
-check('Spielstand angelegt (nur Codes, Geschichte nicht gestartet)', await L(() => { const S = LYCEE.zustand; return S.name === 'Kim' && S.figur === 1 && S.nurCodes === true && S.schritt === 0; }));
-check('Noch kein Geschichts-Bericht (Meine Resümees (0))', await L(() => /Meine Resümees \(0\)/.test(document.querySelector('.km-fenster').textContent)));
+check('Spielstand angelegt (Name und Figur)', await L(() => { const S = LYCEE.zustand; return S.name === 'Kim' && S.figur === 1; }));
+check('Noch keine Resümees (Meine Resümees (0))', await L(() => /Meine Resümees \(0\)/.test(document.querySelector('.km-fenster').textContent)));
 check('Keine Stunden in der Welt im Startmenü', await L(() => !/Skills-Stunde|Fachstunde/.test(document.querySelector('.km-fenster').textContent)));
 await bild('03-code-fenster');
 // Fach-Code braucht die Welt → freundlicher Hinweis statt Start
@@ -118,7 +118,7 @@ await page.click('.kr-ueber [data-f="1"]');   // „Pausieren?“ → Pausieren
 await page.waitForSelector('.ly-t-code [data-a="code"]', { timeout: 15000 }).catch(() => null);
 check('Nach ✕: wieder im Startmenü', await L(() => !!document.querySelector('.ly-t-code [data-a="code"]')), await L(() => ({ art: LYCEE.ui.ebeneArt(), kurs: LYCEE.km.kursOffen(), text: (document.querySelector('.ly-ebene') || {}).textContent.slice(0, 200) })));
 if (bad) { await bild('99-haengt'); console.log(ok + ' ok, ' + bad + ' falsch'); await browser.close(); process.exit(1); }
-check('Platz 1 zeigt „Kim · nur Codes“, Knopf „Geschichte starten“', await L(() => /Kim · nur Codes/.test(document.querySelector('.ly-t-plaetze').textContent) && /Geschichte starten/.test(document.querySelector('[data-a="weiter"]').textContent)));
+check('Platz 1 zeigt Kim, Knopf „In die Schule“', await L(() => /Kim/.test(document.querySelector('.ly-t-plaetze').textContent) && /In die Schule/.test(document.querySelector('[data-a="weiter"]').textContent)));
 const jet2 = await L(() => LYCEE.zustand.jetons || 0);
 check('Erste Runde geschafft: Belohnungs-Jetons dazu', jet2 > jet, { jet, jet2 });
 check('Jetons-Hinweis nennt den Spielstand', await L(() => /Jetons gehen an Kim/.test(document.querySelector('.ly-t-code small').textContent)));
@@ -128,12 +128,12 @@ await page.click('.ly-t-code [data-a="code"]'); await page.waitForSelector('.km-
 check('Mit Spielstand: Code-Fenster ohne Anmelden', await L(() => new RegExp('Du spielst als Kim · ' + LYCEE.zustand.jetons + ' Jetons').test(document.querySelector('.km-fenster').textContent)));
 await page.click('.km-fenster ~ .ly-zu, .ly-k-km .ly-zu');
 await page.waitForSelector('.ly-t-code [data-a="code"]', { timeout: 15000 });
-// Geschichte starten: Kapitel 1 von vorn, Jetons bleiben
+// In die Schule: Start in der Eingangshalle, Jetons bleiben
 await page.click('[data-a="weiter"]');
-await page.waitForFunction(() => LYCEE.zustand && !LYCEE.zustand.nurCodes && LYCEE.schritt, null, { timeout: 60000 });
+await page.waitForFunction(() => LYCEE.zustand && LYCEE.steuerung && LYCEE.steuerung.frei, null, { timeout: 60000 });
 await page.waitForTimeout(2500);
-check('Geschichte startet bei Kapitel 1 (Anfang), Jetons bleiben', await L((j) => LYCEE.zustand.schritt === 0 && LYCEE.zustand.jetons >= j && LYCEE.zustand.name === 'Kim', jet2), await L(() => ({ s: LYCEE.zustand.schritt, j: LYCEE.zustand.jetons })));
-await bild('06-geschichte');
+check('In der Schule: Start in der Halle, Jetons bleiben', await L((j) => Math.hypot(LYCEE.steuerung.pos.x, LYCEE.steuerung.pos.z + 6) < 1.5 && LYCEE.zustand.jetons >= j && LYCEE.zustand.name === 'Kim', jet2), await L(() => ({ x: LYCEE.steuerung.pos.x, z: LYCEE.steuerung.pos.z, j: LYCEE.zustand.jetons })));
+await bild('06-halle');
 check('Keine Fehler', fehler.length === 0, fehler.slice(0, 3));
 console.log(ok + ' ok, ' + bad + ' falsch');
 await browser.close();

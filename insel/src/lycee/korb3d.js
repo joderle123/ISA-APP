@@ -235,8 +235,9 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
 
   const korbSpiel = {
     spiel, letzteRunde: null,
-    tick: (dt) => { if (lauf && lauf.tick) lauf.tick(dt); else for (const n of netze) if (n.schwing > 0) n.schwing = 0; },
+    tick: (dt) => { if (lauf && lauf.tick) lauf.tick(dt); else for (const n of netze) if (n.schwing > 0) { n.schwing = Math.max(0, n.schwing - dt * 1.4); n.netz.scale.y = 1 + Math.sin(n.schwing * 18) * 0.18 * n.schwing; n.netz.rotation.y = Math.sin(n.schwing * 11) * 0.15 * n.schwing; } },
     aktiv: () => !!lauf,
+    wackeln: (i = 0) => { if (netze[i]) netze[i].schwing = 1; },   // Streetball: Netz schwingt nach einem Treffer
   };
   return korbSpiel;
 }

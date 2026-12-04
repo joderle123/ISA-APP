@@ -183,26 +183,10 @@ for (const [lid, erwartet, einmalFalsch] of [['de-m1-das-bin-ich', ['tafel', 'ro
   const r = await spieleLektion(lid, einmalFalsch);
   check('Lektion ' + lid + ': ' + erwartet.join(' + ') + ', Blatt alles richtig, gespeichert', erwartet.every((f) => r.formen.includes(f)) && r.blattOk && r.falsch && r.stand && r.stand.richtig === 8, r);
 }
-check('Lernkarten im Journal', (await L(() => (LYCEE.zustand.lernkarten || []).length)) >= 6, await L(() => LYCEE.zustand.lernkarten));
-
-// Gesprächsfaden: Ben mag dich (2 Herzen) → beim Ansprechen ein tieferes Gespräch; danach im selben Abschnitt nur Plaudern
-await page.waitForFunction(() => !LYCEE.imGespraech);
-await L(() => { LYCEE.zustand.herz.ben = 2; LYCEE.rede('ben'); });
-await page.waitForFunction(() => /Geschäftsmodell/.test((document.querySelector('.ly-dialog:not([hidden])') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
-check('Gesprächsfaden mit Ben startet („Geschäftsmodell“)', /Geschäftsmodell/.test(await page.textContent('.ly-dialog')));
-for (let i = 0; i < 12 && await L(() => LYCEE.imGespraech); i++) {
-  if (await page.isVisible('.ly-d-optionen button')) await page.click('.ly-d-optionen button[data-i="1"]'); else await page.keyboard.press('KeyE');
-  await page.waitForTimeout(250);
-}
-check('Faden gespeichert, Freundschaft gewachsen', (await L(() => LYCEE.zustand.faeden.ben)) === 1 && (await L(() => LYCEE.zustand.herz.ben)) >= 3, await L(() => [LYCEE.zustand.faeden, LYCEE.zustand.herz.ben]));
-await L(() => { LYCEE.rede('ben'); });
-await page.waitForFunction(() => LYCEE.imGespraech, null, { timeout: 10000 }).catch(() => {});
-check('Im selben Abschnitt: nur kurz plaudern', !/Geschäftsmodell|Investor/.test(await page.textContent('.ly-dialog')) && (await L(() => LYCEE.zustand.faeden.ben)) === 1);
-// (manchmal fragt Ben zufällig „Weißt du noch?“ – dann eine Antwort anklicken)
-for (let i = 0; i < 20 && await L(() => LYCEE.imGespraech); i++) { const opt = await page.$$('.ly-d-optionen button'); if (opt.length) await opt[i % opt.length].click(); else await page.keyboard.press('KeyE'); await page.waitForTimeout(300); }
+check('Lernkarten gesammelt', (await L(() => (LYCEE.zustand.lernkarten || []).length)) >= 6, await L(() => LYCEE.zustand.lernkarten));
 
 // Tischtennis auf dem Hof: Spiel öffnet sich; ohne Schlag sind die drei Bälle weg, das Spiel endet von selbst
-// alles Offene schließen (Bens zufällige Quizfrage kann noch offen sein)
+// alles Offene schließen
 for (let i = 0; i < 40 && await L(() => LYCEE.imGespraech || !!document.querySelector('.ly-dialog:not([hidden]), .ly-ebene:not([hidden])')); i++) { const opt = await page.$$('.ly-d-optionen button'); if (opt.length) await opt[0].click(); else await page.keyboard.press('KeyE'); await page.waitForTimeout(300); }
 await page.waitForTimeout(800);
 await geheZu({ tu: 'tischtennis' }); await page.waitForFunction(() => LYCEE.iaNah === 'tischtennis', null, { timeout: 30000 }).catch(() => {});
@@ -213,15 +197,6 @@ await page.click('.ly-tt [data-t="weg"]');
 await page.waitForFunction(() => !document.querySelector('.ly-tt'), null, { timeout: 60000 }).catch(() => {});
 check('Tischtennis: Aufhören beendet das Spiel, Rekord gespeichert', (await L(() => LYCEE.zustand.merke.ttRekord)) === 0 && (await L(() => LYCEE.steuerung.frei && !LYCEE.steuerung.kameraAus)));
 await page.waitForFunction(() => !LYCEE.imGespraech);
-
-// Freundschaft messbar: Ben hat Punkte und eine Stufe; das Journal zeigt Freundeskreis, Typ und Gründe
-check('Freundschaftspunkte für Ben (mind. „Kumpel“)', (await L(() => LYCEE.zustand.freund.ben)) >= 20, await L(() => [LYCEE.zustand.freund, LYCEE.zustand.freundGrund && LYCEE.zustand.freundGrund.ben]));
-await L(() => LYCEE.ui.onJournal());
-await page.waitForSelector('.ly-fr-kreis', { timeout: 10000 }).catch(() => {});
-const jt = await page.textContent('.ly-ebene');
-check('Journal: Freundeskreis, Typ „Der Spaßvogel“, Stufe und Gründe', /Dein Freundeskreis/.test(jt) && /Der Spaßvogel/.test(jt) && /^(Kumpel|Freund|Enge Freundschaft)$/.test(await page.textContent('.ly-fr-stufe')) && /tiefe Gespräche/.test(jt), jt.slice(0, 300));
-await bild('i7-freunde');
-await page.click('.ly-ebene .ly-zu');
 
 // Skateboard in der Skate-Ecke: aufsteigen, mit Schwung springen (Ollie = 1 Punkt), absteigen, Rekord gespeichert
 await page.waitForFunction(() => !LYCEE.imGespraech);
@@ -240,6 +215,12 @@ await page.keyboard.up('Space');
 await page.waitForFunction(() => /^1 Punkt$/.test(document.querySelector('.ly-skate [data-s="punkte"]').textContent), null, { timeout: 30000 }).catch(() => {});
 check('Ollie mit Schwung (aufgeladen): 1 Punkt', /^1 Punkt$/.test(await page.textContent('.ly-skate [data-s="punkte"]')), await page.textContent('.ly-skate'));
 await bild('i5-skate');
+// Skate-Hilfe (Standard an): Taste 1 am Boden = Sprung und Kickflip in einem Druck, ohne Sturz
+check('Skate-Hilfe: Knopf „Hilfe: an“', /Hilfe: an/.test(await page.textContent('.ly-skate-knoepfe [data-s="hilfe"]')));
+await L(() => { LYCEE.steuerung.yaw = 0; LYCEE.steuerung.tempo = 3.5; });
+await page.keyboard.press('Digit1');
+await page.waitForFunction(() => /Kickflip/.test(document.querySelector('.ly-skate [data-s="trick"]').textContent), null, { timeout: 30000 }).catch(() => {});
+check('Skate-Hilfe: Taste 1 = Sprung mit Kickflip, Punkte, kein Sturz', /Kickflip/.test(await page.textContent('.ly-skate [data-s="trick"]')) && !(await L(() => LYCEE.steuerung.brett && LYCEE.steuerung.brett.sturz > 0)), await page.textContent('.ly-skate'));
 await page.click('.ly-skate-knoepfe [data-s="weg"]');
 await page.waitForFunction(() => !LYCEE.steuerung.brett, null, { timeout: 20000 }).catch(() => {});
 check('Abgestiegen: Rekord gespeichert', !(await L(() => LYCEE.steuerung.brett)) && (await L(() => LYCEE.zustand.merke.skateRekord)) >= 1);

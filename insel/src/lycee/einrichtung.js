@@ -2,6 +2,7 @@
 // Krimskrams auf den Pulten, Computer im CDI, Pokalvitrine, Feuerlöscher, Mülltrennung, Drucker, Kaffeemaschine …
 // und Deko je Monat (saison: 'herbst' | 'halloween' | 'weihnacht' | 'winter' | 'fruehling' | 'sommer'; sichtbar je Kapitel, spiel.js).
 // Modelle: KayKit (CC0, kk/…), Quaternius (essen/…, einrichtung/…), sonst Kästen.
+import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
 
 export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
@@ -183,14 +184,15 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     m.position.set(-9.7, 1.75, -14.13); m.rotation.y = Math.PI; m.name = 'schild'; schilders(m);
   }
 
-  // ---------- Kantine: Mülltrennung, Tablettstapel, Obstkorb; Krimskrams auf den Tischen ----------
+  // ---------- Kantine: Mülltrennung (seit Dez. 2026 weiter östlich – links hängt die Dartscheibe), Tablettstapel, Obstkorb; Krimskrams auf den Tischen ----------
   for (const [i, f, t] of [[0, '#f2c230', 'Plastik'], [1, '#2f6db0', 'Papier'], [2, '#5d6573', 'Rest']]) {
-    const x = 9.0 + i * 0.62; box(x - 0.27, x + 0.27, 0, 0.85, -13.75, -13.35, hex(f), { art: 'innen', stoss: true }); box(x - 0.28, x + 0.28, 0.85, 0.9, -13.76, -13.34, hex('#2b2b33'), { art: 'innen' });
+    const x = 20.6 + i * 0.62; box(x - 0.27, x + 0.27, 0, 0.85, -13.75, -13.35, hex(f), { art: 'innen', stoss: true }); box(x - 0.28, x + 0.28, 0.85, 0.9, -13.76, -13.34, hex('#2b2b33'), { art: 'innen' });
     const s = schild(t, 0.5, 0.16, { bg: f, schrift: 'bold 60px system-ui' }); s.position.set(x, 0.65, -13.33); schilders(s);
   }
   for (let i = 0; i < 6; i++) box(23.5, 24.0, 1.0 + i * 0.02, 1.02 + i * 0.02, -13.3, -12.9, hex(['#d9693f', '#2fb8a8', '#e9b949'][i % 3]), { art: 'innen' });   // Tabletts
   D('essen/Apple', 25.6, -4.0, { h: 0.08, y: 1.08 }); D('essen/Apple_Green', 25.75, -4.05, { h: 0.08, y: 1.08 }); D('essen/Banana', 25.7, -3.85, { s: 0.18, y: 1.08 });
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+    if (PAUSE_ECKE(r, c)) continue;   // Pausenraum statt Tisch
     const x = 11.5 + r * 4.4, z = -10.6 + c * 5.2;
     if (rnd() < 0.5) D('kk/plate', x - 0.1, z - 0.6 + rnd() * 0.3, { s: 0.26, y: 0.77 });
     if (rnd() < 0.5) D('kk/waterbottle_A', x + 0.2, z + 0.4, { h: 0.22, y: 0.77 });
@@ -397,7 +399,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     D('kk/rollerskate_pair', 40.7, -45.6, { s: 0.36, y: 0.48, rot: 0.4 });
   }
 
-  // ---------- Kantine (x 8 … 29.8, z −14 … −2): Wunschessen-Abstimmung (mit Luxemburger Klassikern), Lous Sterne-Kritik ----------
+  // ---------- Kantine (x 8 … 29.8, z −14 … −2): Wunschessen-Abstimmung (mit Luxemburger Klassikern) ----------
   { const woche = plakat(1.5, 1.05, (g, w, h) => {
       g.fillStyle = '#2f4f45'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a0743e'; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, h - 18);
       text(g, 'Wunschessen – eure Stimmen', w / 2, 62, 'bold 34px Georgia, serif', '#f4e8cc');
@@ -407,14 +409,6 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       text(g, 'Der Gewinner kommt am Freitag! – Frau Kremer', w / 2, h - 26, 'italic 22px Georgia, serif', '#bfe3f2');
     });
     woche.position.set(8.2, 1.75, -5.2); woche.rotation.y = Math.PI / 2;
-    const lou = plakat(0.75, 0.95, (g, w, h) => {
-      g.fillStyle = '#fff7e0'; g.fillRect(0, 0, w, h); g.fillStyle = '#d9693f'; g.fillRect(0, 0, w, 54);
-      text(g, 'Lous Kritik', w / 2, 38, 'bold 30px system-ui', '#ffffff');
-      [['Bouneschlupp', '★★★★★'], ['Pasta', '★★★★☆'], ['Kichelcher', '★★★★★'], ['Fisch', '★★☆☆☆'], ['Pizza', '★★★★½']].forEach(([n, st], i) => {
-        text(g, n, 24, 104 + i * 58, '26px system-ui', '#2b3a55', 'left'); text(g, st, w - 20, 104 + i * 58, '26px system-ui', '#e9b949', 'right'); });
-      text(g, '„Die Kantine ist besser als ihr Ruf.“', w / 2, h - 52, 'italic 19px Georgia, serif', '#8a5a3a'); text(g, '– Lou, 6ème', w / 2, h - 26, '18px system-ui', '#8a5a3a');
-    }, { px: 360 });
-    lou.position.set(8.2, 1.6, -10.4); lou.rotation.y = Math.PI / 2;
   }
 
   // ---------- Kenney Furniture Kit (CC0, 20.11.): SePAS gemütlicher, Sekretariat mit Computer, Garderobe und Papierkorb in den Sälen ----------
