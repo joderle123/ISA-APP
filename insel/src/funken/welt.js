@@ -5,10 +5,13 @@ import { GEBIETE } from './daten.js';
 import { nr } from './atlas.js';
 import { zufall, rnd } from './zufall.js';
 import { STUECKE } from './lpc/teile.js';
+import { baueBiom } from './biom.js';
+import { baueCampus, ORTE } from './orte.js';
+import { baueDungeon2 } from './dungeon.js';
 
 const reihe = (name, n) => { const a = []; for (let i = 0; i < (n || 12); i++) { const k = nr(name + i); if (k >= 0) a.push(k); } return a; };
 
-function leereKarte(id, b, h) {
+export function leereKarte(id, b, h) {
   return {
     id, b, h, boden: new Int16Array(b * h).fill(-1), deko: new Int16Array(b * h).fill(-1), fest: new Uint8Array(b * h), typ: new Uint8Array(b * h),
     gesehen: new Uint8Array(b * h), objekte: [], lichter: [], puppen: [], tiere: [], spawns: [], raeume: [], dunkel: 0, start: { x: b / 2, y: h / 2 }, ankunft: {},
@@ -52,13 +55,13 @@ export function erreichbar(k, ax, ay, bx, by) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= k.b || ny >= k.h) continue;
       const j = ny * k.b + nx; if (besucht[j]) continue;
-      if (k.fest[j] && j !== ziel) continue;
+      if (k.fest[j] && j !== ziel && k.typ[j] !== 10) continue;   // Gitter zählen als Weg (Hebel/Hinterhalt öffnen sie)
       besucht[j] = 1; q.push(j);
     }
   }
   return false;
 }
-function flut(k, sx, sy) {
+export function flut(k, sx, sy) {
   const besucht = new Uint8Array(k.b * k.h), s = sy * k.b + sx, q = [s]; besucht[s] = 1; let kopf = 0;
   while (kopf < q.length) {
     const i = q[kopf++]; const x = i % k.b, y = (i / k.b) | 0;
@@ -71,7 +74,7 @@ function flut(k, sx, sy) {
 }
 
 // Rauschen (Wertrauschen, weich) für Felder
-function rauschen(R, b, h, mass) {
+export function rauschen(R, b, h, mass) {
   const gb = Math.ceil(b / mass) + 2, gh = Math.ceil(h / mass) + 2, g = new Float32Array(gb * gh);
   for (let i = 0; i < g.length; i++) g[i] = R.next();
   const out = new Float32Array(b * h);
@@ -102,7 +105,7 @@ function lpcSchichten(k, grund) {
   k.lpc = { grund, reihe: ['waldboden', 'grasBlumen', 'sand', 'erde', 'teich'], ecken, platten, stuecke: k.lpc ? k.lpc.stuecke : [] };
 }
 // Stück setzen: x, y = linke obere Ecke (Kacheln); Kollision aus fuss, Licht aus licht
-function stueck(k, name, x, y, ohneFuss) {
+export function stueck(k, name, x, y, ohneFuss) {
   const st = STUECKE[name]; if (!st) return;
   if (!k.lpc) k.lpc = { stuecke: [] };
   const [, , , w, h] = st.a;
@@ -189,11 +192,12 @@ export function baueAkademie() {
   fest(2, 0, 7, 8); fest(37, 0, b - 3, 8);
   stueck(k, 'wandfackel', 20, 5); stueck(k, 'wandfackel', 24, 5);
   for (const [x, f] of [[10, '#3d5fa8'], [17, '#a83d3d'], [27, '#a83d3d'], [34, '#3d5fa8']]) banner(x, 7, f);
-  art(19, 8, 25, 10, 3, 5);
+  art(20, 8, 24, 9, 3, 5);
   k.objekte.push({ art: 'npc', rolle: 'rektorin', bild: 'nWeise', name: 'Rektorin Funke', x: 22.5, y: 9.6 });
   // Wege und Platz (Erde)
-  art(21, 10, 23, h - 1, 3, 5); art(5, 12, 40, 13, 3, 5); art(12, 18, 17, 19, 3, 5); art(28, 18, 33, 19, 3, 5); art(24, 27, 27, 28, 3, 5);
-  kreis(22.5, 18.5, 5, 3, 5);
+  art(22, 10, 23, h - 1, 3, 5); art(6, 12, 39, 12, 3, 5); art(12, 19, 17, 19, 3, 5); art(28, 19, 33, 19, 3, 5); art(24, 28, 28, 28, 3, 5);
+  kreis(22.5, 18.5, 3.4, 3, 5); kreis(22.5, 18.5, 2.3, 6, 5);
+  k.objekte.push({ art: 'reisestein', x: 27.5, y: 22.5 }); k.fest[22 * b + 27] = 1; k.lichter.push({ x: 27.5, y: 22, r: 2, farbe: '140,200,255', flacker: 0.2 });
   stueck(k, 'brunnenschale', 22, 17); k.lichter.push({ x: 22.5, y: 18, r: 1.6, farbe: '120,220,255', flacker: 0.2 });
   stueck(k, 'standfackel', 17, 11); stueck(k, 'standfackel', 27, 11);
   // Lagerfeuer am Platz
@@ -232,7 +236,7 @@ export function baueAkademie() {
   for (const [n2, x, y] of [['busch', 13, 9.5], ['buschHell', 29, 9.5], ['busch', 6, 30], ['buschHell', 17, 32], ['busch', 30, 24]]) stueck(k, n2, x, y);
   for (const [n2, x, y] of [['pilze', 8, 27], ['fliegenpilz', 19, 30], ['steinchen', 26, 25], ['felsDunkel', 4, 33]]) stueck(k, n2, x, y);
   stueck(k, 'standfackel', 20, 34); stueck(k, 'standfackel', 24, 34);
-  k.objekte.push({ art: 'tor', x: 22.5, y: h - 1.2, bx: 1.6, by: 0.7, nach: 'wiese', text: 'Nebelwiese · Level 1–4', bild: null, schild: { x: 22.5, y: h - 2.6 } });
+  k.objekte.push({ art: 'tor', x: 22.5, y: h - 1.2, bx: 1.6, by: 0.7, nach: 'wiese', text: 'Nebelwiese Nord · Level 1–4', bild: null, schild: { x: 22.5, y: h - 2.6 } });
   k.tiere.push({ bild: 'nSchaf', x: 8.5, y: 33 }, { bild: 'nSchaf', x: 18.5, y: 34 }, { bild: 'nHund', x: 26.5, y: 23.5 });
   k.start = { x: 22.5, y: 24 };
   k.ankunft.wiese = { x: 22.5, y: h - 3.2 };
@@ -317,14 +321,14 @@ export function baueFeld(id) {
   feldNachLpc(k, id === 'wald' ? 'grasDunkel' : 'gras', R, id === 'wald');
   return k;
 }
-function fackelPfahl(k, x, y) { k.objekte.push({ art: 'pfahl', x, y }); k.lichter.push({ x, y: y - 0.6, r: 2.6, farbe: '255,170,80', flacker: 1 }); }
+export function fackelPfahl(k, x, y) { k.objekte.push({ art: 'pfahl', x, y }); k.lichter.push({ x, y: y - 0.6, r: 2.6, farbe: '255,170,80', flacker: 1 }); }
 
 // ---------- Dungeons ----------
 export function baueDungeon(id, etage, seed) {
   const g = GEBIETE[id], R = zufall(seed == null ? (rnd.next() * 1e9) | 0 : seed);
   const b = 54, h = 44, k = leereKarte(id, b, h);
   const boden = reihe(g.boden), wand = reihe(g.wand), letzte = etage >= g.etagen;
-  const raeume = [];
+  const raeume = []; k.lpc = { stuecke: [] };
   const passt = (r) => r.x > 1 && r.y > 1 && r.x + r.w < b - 2 && r.y + r.h < h - 2 && !raeume.some((o) => r.x < o.x + o.w + 3 && r.x + r.w + 3 > o.x && r.y < o.y + o.h + 3 && r.y + r.h + 3 > o.y);
   if (letzte) { for (let s = 0; s < 200; s++) { const r = { w: 15, h: 11, x: R.int(2, b - 18), y: R.int(2, h - 14) }; if (passt(r)) { r.boss = true; raeume.push(r); break; } } }
   for (let s = 0; s < 400 && raeume.length < 11; s++) { const r = { w: R.int(6, 11), h: R.int(5, 8) }; r.x = R.int(2, b - r.w - 3); r.y = R.int(2, h - r.h - 3); if (passt(r)) raeume.push(r); }
@@ -372,7 +376,7 @@ export function baueDungeon(id, etage, seed) {
   for (const r of raeume) {
     for (let s = 0; s < 2; s++) {
       const x = R.int(r.x + 1, r.x + r.w - 2), y = r.y - 1, i = y * b + x;
-      if (k.typ[i] === 2 && k.typ[i + b] === 1) { k.deko[i] = fackeln[0]; k.lichter.push({ x: x + 0.5, y: y + 0.9, r: 3.6, farbe: '255,170,80', flacker: 1, fackel: true }); }
+      if (k.typ[i] === 2 && k.typ[i + b] === 1 && !k.lpc.stuecke.some((st) => Math.abs(st.x - x) < 2 && Math.abs(st.y - y) < 1)) { stueck(k, 'wandfackel', x, y - 0.75); k.lichter.push({ x: x + 0.5, y: y + 0.5, r: 3.6, farbe: '255,170,80', flacker: 1, fackel: true }); }
     }
   }
   // Ausstattung je Dungeon
@@ -384,8 +388,8 @@ export function baueDungeon(id, etage, seed) {
       if (Math.abs(x - zz.x) < 2 && Math.abs(y - zz.y) < 2) continue;
       if (r.boss && Math.hypot(x - zz.x, y - zz.y) < 4) continue;
       if (g.lava && !r.boss) { k.boden[i] = nr('lava' + R.int(0, 3)); k.fest[i] = 1; k.typ[i] = 6; k.lichter.push({ x: x + 0.5, y: y + 0.5, r: 2.2, farbe: '255,90,20', flacker: 0.4 }); }
-      else if (id === 'gruft') { k.deko[i] = nr(R.chance(0.5) ? 'saeule' : 'saeule2'); k.fest[i] = 1; k.typ[i] = 2; }
-      else { k.deko[i] = nr(R.chance(0.6) ? 'felsbrocken' : 'kiste'); k.fest[i] = 1; k.typ[i] = 2; }
+      else if (g.stil === 'gruft' || g.stil === 'spiegel') { k.deko[i] = nr(R.chance(0.5) ? 'saeule' : 'saeule2'); k.fest[i] = 1; k.typ[i] = 8; }
+      else { const st = R.wahl(STIL[g.stil] ? STIL[g.stil].deko : ['felsDunkel']); stueck(k, st, x - (STUECKE[st].a[3] - 1) / 2, y - STUECKE[st].a[4] + 1); k.fest[i] = 1; k.typ[i] = 8; }
     }
   }
   // Truhen
@@ -403,12 +407,33 @@ export function baueDungeon(id, etage, seed) {
   }
   if (bossRaum) k.bossPlatz = { x: zz.x + 0.5, y: zz.y + 0.5 };
   k.raeume = raeume; k.etage = etage; k.dunkel = g.dunkel || 0.6;
+  dungeonLpc(k, g, R);
   return k;
+}
+// LPC-Gelände für Dungeons: voller Boden je Stil, Flecken mit weichen Rändern, Wände mit Gesicht und dunkler Oberseite (lpc.js)
+const STIL = {
+  hoehle: { boden: 'hoehle', flecken: [['schotter', 0.66], ['erdeDunkel', 0.3]], wand: 'fels', deko: ['tropfstein', 'tropfsteinHell', 'felsDunkel', 'kisten', 'faesser'] },
+  grotte: { boden: 'schotterDunkel', flecken: [['erdeDunkel', 0.62], ['schotter', 0.25]], wand: 'fels', farbe: 'rgba(40,10,70,0.28)', deko: ['tropfsteinDunkel', 'tropfstein', 'steinchen2', 'felsDunkel'], netze: true },
+  gruft: { boden: 'pflaster', flecken: [['schotter', 0.7]], wand: 'stein', deko: ['grabstein'] },
+  spiegel: { boden: 'kopfstein', flecken: [], wand: 'stein', farbe: 'rgba(60,90,200,0.22)', deko: ['steinchen2'] },
+  vulkan: { boden: 'schotterDunkel', flecken: [['erdeDunkel', 0.55]], wand: 'fels', farbe: 'rgba(140,30,0,0.3)', deko: ['tropfsteinDunkel', 'felsDunkel'] },
+};
+function dungeonLpc(k, g, R) {
+  const st = STIL[g.stil] || STIL.hoehle, b = k.b, B1 = b + 1;
+  const n = rauschen(R, b, k.h, 4), ecken = {};
+  const setze = (name, test) => { const e = ecken[name] || (ecken[name] = new Uint8Array(B1 * (k.h + 1))); for (let y = 0; y < k.h; y++) for (let x = 0; x < b; x++) if (test(y * b + x)) { const j = y * B1 + x; e[j] = e[j + 1] = e[j + B1] = e[j + B1 + 1] = 1; } };
+  st.flecken.forEach(([name, grenze], f) => setze(name, (i) => k.typ[i] !== 2 && (f ? 1 - n[i] : n[i]) > grenze));
+  if (g.lava) setze('lava', (i) => k.typ[i] === 6);
+  const stuecke = k.lpc.stuecke;
+  k.lpc = { vollBoden: st.boden, reihe: ['erdeDunkel', 'schotter', 'lava'], ecken, platten: [], stuecke, wand: st.wand, wandFarbe: st.farbe || null, netze: [] };
+  if (st.netze) for (const r of k.raeume) { k.lpc.netze.push({ x: r.x + 0.6, y: r.y + 0.5, r: 1.2, ecke: 1 }); if (R.chance(0.5)) k.lpc.netze.push({ x: r.x + r.w - 0.6, y: r.y + 0.5, r: 1, ecke: 2 }); }
 }
 
 export function baueKarte(id, etage, seed) {
   const g = GEBIETE[id];
-  if (g.art === 'stadt') return baueAkademie();
+  if (g.art === 'stadt') return baueCampus();
+  if (ORTE[id]) return ORTE[id]();
+  if (g.biom) return baueBiom(id);
   if (g.art === 'feld') return baueFeld(id);
-  return baueDungeon(id, etage || 1, seed);
+  return baueDungeon2(id, etage || 1, seed);
 }

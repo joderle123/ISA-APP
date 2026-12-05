@@ -2,7 +2,7 @@
 // Lizenzen CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0, Namen der Künstlerinnen und Künstler in DANK.md).
 // Jede Ebene ist ein Blatt je Bewegung: 64×64-Rahmen, Reihen = Richtungen (oben, links, unten, rechts).
 // Manche Waffen haben Übergrößen-Blätter (128×128-Rahmen, z. B. Schwerthieb, Bogen beim Laufen).
-export const ANIM = { walk: 9, slash: 6, shoot: 13, spellcast: 7, thrust: 8, hurt: 6, idle: 2 };
+export const ANIM = { walk: 9, slash: 6, shoot: 13, spellcast: 7, thrust: 8, hurt: 6, idle: 2, run: 8 };
 // Weitere Hieb-Arten mit dem Körper einer Grund-Bewegung (nur wenn eine Ebene dafür ein Übergrößen-Blatt hat)
 export const EXTRA = { backslash: 'slash', halfslash: 'slash' };
 export const RICHTUNG = { oben: 0, links: 1, unten: 2, rechts: 3 };
@@ -45,6 +45,10 @@ export function baueFigur(ebenen) {
     for (const e of sortiert) {
       if (e.gross && e.gross[anim]) { const g = e.gross[anim]; for (let r = 0; r < reihen; r++) for (let f = 0; f < n; f++) x.drawImage(g, f * 128, r * 128, 128, 128, f * k, r * k, 128, 128); etwas = true; continue; }
       let im = e.bild ? e.bild(basis) : null;
+      if (!im && anim === 'run' && e.bild && (im = e.bild('walk'))) {   // ohne eigenes Rennen: Lauf-Rahmen 1–8
+        for (let r = 0; r < reihen; r++) for (let f = 0; f < n; f++) x.drawImage(im, (f + 1) * 64, r * 64, 64, 64, f * k + off, r * k + off, 64, 64);
+        etwas = true; continue;
+      }
       if (!im && anim === 'idle' && e.bild && (im = e.bild('walk'))) {   // ohne eigenes Stehen: erster Lauf-Rahmen
         for (let r = 0; r < reihen; r++) for (let f = 0; f < n; f++) x.drawImage(im, 0, r * 64, 64, 64, f * k + off, r * k + off, 64, 64);
         etwas = true; continue;

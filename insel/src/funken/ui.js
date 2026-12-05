@@ -1,16 +1,20 @@
 // Funkenreich: Bedienfelder als HTML über der Leinwand. Anzeige oben (Leben, EP, Kompass, Gold, Karte), Knöpfe,
 // Meldungen, Fenster (Tasche mit Wertefenster, Schmied, Laden, Buch, Gespräche) und Startbildschirm.
-import { S, pruefungStarten, pruefungFertig, klasseWerden, aufwerten, karteEinsetzen, anlegen, verkaufen, kaufen, iss, schmiedGeschenk, trinke, punktVerteilen, lernStand, anfPruefen, lernen, questGeber, questAnnehmen, questFertig, questAbgeben, meisterstueck, meisterAufstieg } from './spiel.js';
-import { ATTRIBUTE, KLASSEN_ATT, THEMEN, FAECHER, MODUL_ANZAHL, KLASSEN_ANF, STUFE2, MEISTERSTUECKE, QUESTS, LERN_LOHN } from './daten.js';
+import { S, pruefungStarten, pruefungFertig, klasseWerden, aufwerten, karteEinsetzen, anlegen, verkaufen, kaufen, iss, schmiedGeschenk, trinke, punktVerteilen, lernStand, anfPruefen, lernen, kursLohn, questGeber, questAnnehmen, questFertig, questAbgeben, meisterstueck, meisterAufstieg } from './spiel.js';
+import { ATTRIBUTE, KLASSEN_ATT, THEMEN, FAECHER, MODUL_ANZAHL, KLASSEN_ANF, STUFE2, MEISTERSTUECKE, QUESTS } from './daten.js';
 import { karteName, karteText } from './werte.js';
 import { DANK, zeichneFigur } from './lpc.js';
-import { heldFigur, aussehenVon } from './zeichnen.js';
-import { LEKTIONEN } from './lektionen.js';
+import { heldFigur, aussehenVon, npcFigur } from './zeichnen.js';
+import { kurse, platzhalterSetzen } from './kurse.js';
+import { vollbildMoeglich, vollbildUmschalten, iphoneHinweisNoetig } from './vollbild.js';
 import { KLASSEN, FAEHIGKEITEN, SELTENHEIT, ESSEN, TRANK, KARTEN, MONSTER, GEBIETE, PRUEFUNGEN, PRUEFUNG_LEVEL, HELD, HAARE, AUFWERT_CHANCE, aufwertSteine, aufwertGold, epBis, MAX_PLUS } from './daten.js';
 import { ikon, kachel, atlasBild, K } from './atlas.js';
 
 import { zustand, staerke, ZUSTAENDE, wirkungText } from './kompass.js';
-import { gegName, gegBild, gegFarbe, gegPreis, gegZeilen, waffenSchaden, ruestungWerte, passt } from './werte.js';
+import { gegName, gegBild, gegFarbe, gegPreis, gegZeilen, waffenSchaden, ruestungWerte, passt, PLAETZE, PLATZ_NAME, SETS, setZahl, bonusText } from './werte.js';
+import { fertigkeitenHtml, weltkarteHtml, aufgabenHtml, wandershopHtml, mehrHtml, fensterAktion, umverteilKosten } from './fenster.js';
+import { FERTIGKEITEN, umverteilen } from './faehig.js';
+import { MATERIAL } from './inhalt/gegenstaende.js';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -38,7 +42,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     <div class="fr-oben-rechts">
       <div class="fr-schatz"><span class="fr-gold"></span><span class="fr-steine"></span></div>
       <canvas class="fr-minikarte" width="300" height="220"></canvas>
-      <div class="fr-menue"><button data-m="tasche">${ikon('iLeder', rp(30))}<b>Tasche</b></button><button data-m="buch">${ikon('karteBild', rp(30))}<b>Buch</b></button><button data-m="lernbuch">${ikon('ladenBuch', rp(30))}<b>Lernen</b></button><button data-m="ton">${ikon('fSchrei', rp(30))}<b>Ton</b></button></div>
+      <div class="fr-menue"><button data-m="tasche" aria-label="Tasche">${ikon('iLeder', rp(30))}<b>Tasche</b></button><button data-m="fertigkeiten" aria-label="Fertigkeiten">${ikon('fWirbel', rp(30))}<b>Können</b><i class="fr-punkt"></i></button><button data-m="weltkarte" aria-label="Weltkarte">${ikon('karteLegende', rp(30))}<b>Karte</b></button><button data-m="aufgaben" aria-label="Aufgaben">${ikon('rune', rp(30))}<b>Aufgaben</b></button><button data-m="mehr" aria-label="Mehr">${ikon('ladenBuch', rp(30))}<b>Mehr</b></button>${vollbildMoeglich() ? '<button data-m="vollbild" class="fr-vollbild" aria-label="Vollbild"><span class="fr-vb"></span><b>Vollbild</b></button>' : ''}</div>
     </div>
     <div class="fr-meldungen"></div>
     <div class="fr-banner"><div class="fr-banner-titel"></div><div class="fr-banner-unter"></div></div>
@@ -47,6 +51,8 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
       <button class="fr-k fr-angriff" data-k="angriff"><span class="fr-ik"></span></button>
       <button class="fr-k fr-f1" data-k="f1"><span class="fr-ik"></span><div class="fr-cd"></div><em></em></button>
       <button class="fr-k fr-f2" data-k="f2"><span class="fr-ik"></span><div class="fr-cd"></div><em></em></button>
+      <button class="fr-k fr-f3" data-k="f3"><span class="fr-ik"></span><div class="fr-cd"></div><em></em></button>
+      <button class="fr-k fr-f4" data-k="f4"><span class="fr-ik"></span><div class="fr-cd"></div><em></em></button>
       <button class="fr-k fr-ausw" data-k="ausweichen">${ikon('fSprung', rp(40))}<div class="fr-cd"></div></button>
       <button class="fr-k fr-trank" data-k="trank">${ikon('trankRot', rp(40))}<div class="fr-cd"></div><i></i></button>
     </div>`;
@@ -55,7 +61,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
   hud.querySelectorAll('[data-k]').forEach((b) => knopf(b, b.dataset.k));
   const benutzenKnopf = $('.fr-benutzen', hud);
   benutzenKnopf.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); S.eingabe.benutzen = 1; });
-  hud.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const m = b.dataset.m; if (m === 'tasche') oeffne('tasche'); else if (m === 'buch') oeffne('buch'); else if (m === 'lernbuch') oeffne('lernbuch'); else { const an = ton.umschalten(); b.classList.toggle('aus', !an); } }));
+  hud.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.m === 'vollbild') { vollbildUmschalten(); return; } if (offen) schliesse(); oeffne(b.dataset.m); }));
 
   // ---------- Anzeige ----------
   const A = {}, alt = {};
@@ -67,7 +73,8 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
   const portC = $('.fr-portrait canvas', hud), px = portC.getContext('2d');
   const miniC = $('.fr-minikarte', hud), mx = miniC.getContext('2d');
   const bossE = $('.fr-boss', hud), bossF = $('.fr-boss .fr-fuell', hud), bossN = $('.fr-boss-name', hud);
-  const knoepfe = { angriff: $('.fr-angriff', hud), f1: $('.fr-f1', hud), f2: $('.fr-f2', hud), ausw: $('.fr-ausw', hud), trank: $('.fr-trank', hud) };
+  const knoepfe = { angriff: $('.fr-angriff', hud), f1: $('.fr-f1', hud), f2: $('.fr-f2', hud), f3: $('.fr-f3', hud), f4: $('.fr-f4', hud), ausw: $('.fr-ausw', hud), trank: $('.fr-trank', hud) };
+  const punktE = $('.fr-punkt', hud);
   let nachLeben = 1, spur = [];
 
   function aktualisiere(dt) {
@@ -103,15 +110,16 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     const kl = KLASSEN[w.klasse];
     const wbild = h.leihKlasse ? 'i' + { krieger: 'Schwert1', jaeger: 'Bogen1', magier: 'Stab1' }[h.leihKlasse] : h.waffe ? gegBild(h.waffe) : 'iNeuling';
     setz('wbild', wbild, (v) => { $('.fr-ik', knoepfe.angriff).innerHTML = ikon(v, rp(64)); });
-    const fl = KLASSEN[h.klasse].faehigkeiten;
-    for (let i = 0; i < 2; i++) {
-      const b = knoepfe['f' + (i + 1)], id = fl[i];
-      setz('fb' + i, id || '-', () => { b.style.display = id ? '' : 'none'; if (id) $('.fr-ik', b).innerHTML = ikon(FAEHIGKEITEN[id].bild, rp(44)); });
+    // Fertigkeiten-Leiste (4 Plätze)
+    const mitKlasse = h.klasse !== 'neuling';
+    for (let i = 0; i < 4; i++) {
+      const b = knoepfe['f' + (i + 1)], id = h.leiste[i];
+      setz('fb' + i, (mitKlasse ? 1 : 0) + '|' + (id || '-'), () => { b.style.display = mitKlasse ? '' : 'none'; b.classList.toggle('leer', !id); $('.fr-ik', b).innerHTML = id ? ikon(FERTIGKEITEN[id].bild, rp(40)) : '<span class="fr-plus">+</span>'; });
       if (!id) continue;
-      const f = FAEHIGKEITEN[id], gesperrt = h.level < f.ab;
-      setz('fl' + i, gesperrt, (v) => { b.classList.toggle('gesperrt', v); $('em', b).textContent = v ? 'L' + f.ab : ''; });
-      setz('fc' + i, Math.ceil(h.skillCd[i] * 10), () => { $('.fr-cd', b).style.height = (h.skillCd[i] / f.lade * 100) + '%'; });
+      const cd = h.skillCd[id] || 0, f = FERTIGKEITEN[id];
+      setz('fc' + i, Math.ceil(cd * 10), () => { $('.fr-cd', b).style.height = (cd / f.lade * 100) + '%'; });
     }
+    setz('sp', h.sp || 0, (v) => { punktE.textContent = v ? String(v) : ''; punktE.style.display = v ? '' : 'none'; });
     setz('ac', Math.ceil(Math.max(0, h.ausweichCd) * 20), () => { $('.fr-cd', knoepfe.ausw).style.height = Math.max(0, h.ausweichCd / HELD.ausweichen.lade * 100) + '%'; });
     setz('tc', Math.ceil(Math.max(0, h.trankCd) * 10), () => { $('.fr-cd', knoepfe.trank).style.height = Math.max(0, h.trankCd / TRANK.lade * 100) + '%'; });
     setz('tn', h.traenke, (v) => { $('i', knoepfe.trank).textContent = v; knoepfe.trank.classList.toggle('leer', !v); });
@@ -197,18 +205,44 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
   }
 
   // ---------- Fenster ----------
-  let offen = null, auswahl = null, reiter = null, haendlerModus = false, lektion = null;
+  let offen = null, auswahl = null, reiter = null, haendlerModus = false;
   function oeffne(art, daten) {
     offen = art; S.panel = true; S.eingabe.angriff = false; S.eingabe.mx = 0; S.eingabe.my = 0;
     panel.classList.add('an'); zeichnePanel(daten);
   }
   function schliesse() { offen = null; auswahl = null; S.panel = false; panel.classList.remove('an'); panel.innerHTML = ''; speichern(); }
+  // Unterricht: öffnet das nächste offene Kapitel des Themas (oder das Prüfungs-Training des Moduls) im Kurs-Fenster.
+  // Danach: Thema/Modul ganz gelernt → lernen() (großer Lohn); ein Kapitel geschafft → Kapitel-Lohn; neue Etappen → Etappen-Lohn.
+  function lektionStarten(id) {
+    if (kurse.offen()) return;
+    const etVorher = kurse.etappen();
+    if (!kurse.echt) { meldung({ text: 'Der Unterricht ist hier nicht verfügbar.', farbe: '#ff9a9a' }); return; }
+    kurse.starten(id).then((r) => {
+      if (r === 'fehler') meldung({ text: 'Der Unterricht konnte nicht geladen werden. Beim ersten Mal braucht es Internet.', farbe: '#ff9a9a', gross: true });
+      const neu = Math.max(0, kurse.etappen() - etVorher);
+      if (r === 'fertig') { lernen(id); if (neu) kursLohn({ etappen: neu }); }
+      else if (r === 'teil' || neu) kursLohn({ kapitel: r === 'teil' ? 1 : 0, etappen: neu });
+      if (offen === 'lernbuch' || offen === 'dialog') zeichnePanel();
+      speichern();
+    });
+  }
+  // Kapitel eines Themas als Balken (✓ geschafft, halb gefüllt = angefangen), nächstes Kapitel, Übernahme aus Annexe Junglinster
+  function kapitelHtml(id, kurz) {
+    const k = kurse.kapitel(id); if (!k.length) return '';
+    const n = k.filter((x) => x.f).length, naechst = k.find((x) => !x.f);
+    return '<span class="fr-lkap">' + k.map((x) => '<i class="' + (x.f ? 'f' : '') + '" title="' + esc(x.titel) + '"><b style="width:' + Math.round((x.f ? 1 : x.a) * 100) + '%"></b></i>').join('') +
+      '<em>' + (/^TEST-/.test(k[0].code) ? (k[0].f ? 'Probe-Test bestanden' : k[0].etn ? (k[0].et || 0) + '/' + k[0].etn + ' Etappen' : 'Prüfungs-Training') : n + '/' + k.length + ' Kapitel') + '</em></span>' +
+      (!kurz && naechst && !/^TEST-/.test(naechst.code) ? '<small>' + (n ? 'Weiter mit: ' : 'Start: ') + esc(naechst.titel) + '</small>' : '') + (!kurz && k.some((x) => x.annexe) ? '<small>✓ aus Annexe Junglinster übernommen</small>' : '');
+  }
   panel.addEventListener('pointerdown', (e) => { if (e.target === panel) schliesse(); });
   function rahmen(titel, inhalt, breit) {
     return '<div class="fr-panel' + (breit ? ' breit' : '') + '"><header><h2>' + titel + '</h2><button class="fr-zu" data-a="zu">✕</button></header><div class="fr-inhalt">' + inhalt + '</div></div>';
   }
+  let panelDaten = null;
   function zeichnePanel(daten) {
     const h = S.held; if (!offen) return;
+    if (daten !== undefined) panelDaten = daten;
+    daten = panelDaten;
     let html = '';
     if (offen === 'tasche') html = rahmen('Tasche und Werte', taschenHtml(h), true);
     else if (offen === 'haendler') html = rahmen('Laden von Händlerin Mira', haendlerHtml(h), true);
@@ -216,16 +250,29 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     else if (offen === 'buch') html = rahmen('Buch der Abenteuer', buchHtml(h), true);
     else if (offen === 'dialog') html = dialogHtml(daten);
     else if (offen === 'lernbuch') html = rahmen('Lernbuch', lernbuchHtml(h), true);
-    else if (offen === 'lektion') html = rahmen(esc(LEKTIONEN[lektion.id].titel), lektionHtml());
     else if (offen === 'dank') html = rahmen('Mitwirkende', '<pre class="fr-dank">' + esc(DANK.replace(/`/g, '')) + '</pre>', true);
+    else if (offen === 'fertigkeiten') html = rahmen('Fertigkeiten', fertigkeitenHtml(h), true);
+    else if (offen === 'weltkarte') html = rahmen('Weltkarte', weltkarteHtml(h, daten), true);
+    else if (offen === 'aufgaben') html = rahmen('Aufgaben', aufgabenHtml(h), true);
+    else if (offen === 'mehr') html = rahmen('Menü', mehrHtml());
+    else if (offen === 'wandershop') html = rahmen('Wanderhändler Pip', wandershopHtml(h, daten), true);
     panel.innerHTML = html;
-    panel.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); aktion(b.dataset.a, b.dataset); }));
+    panel.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const d = {}; for (const at of b.attributes) if (at.name.indexOf('data-') === 0) d[at.name.slice(5)] = at.value; aktion(d.a, d); }));
+    // Porträt im Gespräch: dieselbe LPC-Figur wie in der Welt (Kopf und Oberkörper, Blick nach vorn)
+    if (offen === 'dialog') { const c = $('.fr-portrait', panel), fig = npcFigur(panelDaten); if (c && fig) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; zeichneFigur(x, fig, 'idle', 2, 0, 48, 150, 2.4); } }
     if (offen === 'tasche') { const c = $('.fr-figur-gross', panel); if (c) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; zeichneFigur(x, heldFigur(h), 'walk', 2, 0, 64, 126, 2); } }
   }
   function aktion(a, d) {
     const h = S.held;
     ton.play('klick');
     if (a === 'zu') return schliesse();
+    const fa = fensterAktion(a, d, meldung, { art: offen, daten: panelDaten });
+    if (fa === 'neu') return zeichnePanel(); if (fa === 'zu') return schliesse();
+    if (a === 'ton') { const an = ton.umschalten(); meldung({ text: an ? 'Ton an' : 'Ton aus', farbe: '#d9dde6' }); return; }
+    if (a === 'umverteilen') { const k = umverteilKosten(h); if (umverteilen()) meldung({ text: 'Punkte zurückgesetzt (' + k + ' Gold).', farbe: '#7fffa0', gross: true }); else meldung({ text: 'Dafür reicht dein Gold nicht (' + k + ').', farbe: '#ff9a9a' }); return zeichnePanel(); }
+    if (a === 'heilen') { h.leben = S.werte.leben; S.kompass.muede = 0; meldung({ text: 'Selma heilt dich. Du fühlst dich frisch.', farbe: '#7fffa0', gross: true }); ton.play('trank'); return zeichnePanel(); }
+    if (a === 'matverkauf') { let n = 0, g = 0; for (const m in h.material) { g += h.material[m] * MATERIAL[m].preis; n += h.material[m]; h.material[m] = 0; } h.gold += g; if (n) meldung({ text: n + ' Materialien verkauft für ' + g + ' Gold', farbe: '#ffd84a' }); return zeichnePanel(); }
+    if (a === 'wandershop') return oeffne('wandershop', panelDaten);
     if (a === 'wahl') { const g = finde(+d.id); auswahl = g; return zeichnePanel(); }
     if (a === 'anlegen') { if (auswahl && anlegen(auswahl)) { auswahl = null; } return zeichnePanel(); }
     if (a === 'iss') { iss(d.id); return zeichnePanel(); }
@@ -245,10 +292,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     if (a === 'pruefung') { pruefungStarten(d.k); return schliesse(); }
     if (a === 'abschluss') { schliesse(); klasseWerden(d.k); return; }
     if (a === 'punkt') { punktVerteilen(d.id); return zeichnePanel(); }
-    if (a === 'lektion') { lektion = { id: d.id, i: 0, richtig: 0, antwort: null }; return oeffne('lektion'); }
-    if (a === 'antwort') { const L = LEKTIONEN[lektion.id], F = L.fragen[lektion.i]; lektion.antwort = +d.n; if (+d.n === F.r) { lektion.richtig++; ton.play('richtig'); } else ton.play('falsch'); return zeichnePanel(); }
-    if (a === 'weiter') { const L = LEKTIONEN[lektion.id]; lektion.i++; lektion.antwort = null; if (lektion.i >= L.fragen.length && lektion.richtig === L.fragen.length) lernen(lektion.id); return zeichnePanel(); }
-    if (a === 'nochmal') { lektion = { id: lektion.id, i: 0, richtig: 0, antwort: null }; return zeichnePanel(); }
+    if (a === 'lektion') { lektionStarten(d.id); return; }
     if (a === 'quest') { questAnnehmen(d.id); return schliesse(); }
     if (a === 'abgeben') { schliesse(); questAbgeben(d.id); return; }
     if (a === 'aufstieg') { schliesse(); meisterAufstieg(); return; }
@@ -256,7 +300,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     if (a === 'dank') return oeffne('dank');
     if (a === 'geschenk') { schmiedGeschenk(); meldung({ text: '+2 Funkensteine', farbe: '#8ef0ff', gross: true }); return oeffne('schmied'); }
   }
-  const finde = (id) => { const h = S.held; return h.inventar.find((g) => g.id === id) || (h.waffe && h.waffe.id === id ? h.waffe : null) || (h.ruestung && h.ruestung.id === id ? h.ruestung : null); };
+  const finde = (id) => { const h = S.held; return h.inventar.find((g) => g.id === id) || PLAETZE.map((n) => h[n]).find((g) => g && g.id === id) || null; };
 
   function gegKachel(g, extra) {
     const neu = g.neu ? '<i class="fr-neu">neu</i>' : '';
@@ -282,13 +326,14 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
   function detailHtml(g, h, knoepfe) {
     if (!g) return '<div class="fr-detail leer">Tippe auf einen Gegenstand.</div>';
     let vergleich = '';
-    const an = g.typ === 'waffe' ? h.waffe : h.ruestung;
-    if (an && an !== g && passt(h, g)) {
+    const an = h[g.typ];
+    if (an && an !== g && passt(h, g) && g.typ !== 'waffe' && g.typ !== 'ruestung') vergleich = '<div class="besser">Angelegt: ' + esc(gegName(an)) + ' · ' + esc(gegZeilen(an)[0]) + '</div>';
+    else if (an && an !== g && passt(h, g)) {
       if (g.typ === 'waffe') { const [a, b] = waffenSchaden(g), [c, d] = waffenSchaden(an); const diff = (a + b) - (c + d); vergleich = '<div class="' + (diff >= 0 ? 'besser' : 'schlechter') + '">' + (diff >= 0 ? '▲' : '▼') + ' Waffenschaden ' + c + '–' + d + ' → ' + a + '–' + b + '</div>'; }
       else { const r = ruestungWerte(g), q = ruestungWerte(an); const diff = r.r - q.r; vergleich = '<div class="' + (diff >= 0 ? 'besser' : 'schlechter') + '">' + (diff >= 0 ? '▲' : '▼') + ' Rüstung ' + q.r + ' → ' + r.r + ' · Leben ' + q.leben + ' → ' + r.leben + '</div>'; }
     }
     g.neu = false;
-    return '<div class="fr-detail"><div class="fr-detail-kopf">' + ikon(gegBild(g), rp(56)) + '<div><h3 style="color:' + gegFarbe(g) + '">' + esc(gegName(g)) + '</h3><small>' + (g.typ === 'waffe' ? 'Waffe' : 'Rüstung') + ' · ' + KLASSEN[g.klasse].name + '</small></div></div>' +
+    return '<div class="fr-detail"><div class="fr-detail-kopf">' + ikon(gegBild(g), rp(56)) + '<div><h3 style="color:' + gegFarbe(g) + '">' + esc(gegName(g)) + '</h3><small>' + PLATZ_NAME[g.typ] + ' · ' + (g.klasse === 'alle' ? 'alle Klassen' : KLASSEN[g.klasse].name) + '</small></div></div>' +
       gegZeilen(g, h).map((z) => '<p>' + esc(z) + '</p>').join('') + vergleich + '<div class="fr-reihe">' + (knoepfe || '') + '</div></div>';
   }
   function taschenHtml(h) {
@@ -298,12 +343,20 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     const anKn = auswahl && h.inventar.indexOf(auswahl) >= 0 && passt(h, auswahl) ? '<button class="fr-gross" data-a="anlegen">Anlegen</button>' : '';
     return '<div class="fr-spalten"><div class="fr-links">' +
       '<div class="fr-wer"><canvas class="fr-figur-gross" width="128" height="128"></canvas><div><h3>' + esc(h.koerper === 'w' ? kl.nameF : kl.name) + '</h3><p>Level ' + h.level + '</p><p class="fr-klein">' + esc(kl.kompass) + '</p></div></div>' +
-      '<div class="fr-angelegt">' + (h.waffe ? gegKachel(h.waffe, '<em>Waffe</em>') : '') + (h.ruestung ? gegKachel(h.ruestung, '<em>Rüstung</em>') : '') + '</div>' +
+      '<div class="fr-angelegt">' + PLAETZE.map((n) => h[n] ? gegKachel(h[n], '<em>' + PLATZ_NAME[n] + '</em>') : '<span class="fr-slot leer platz"><em>' + PLATZ_NAME[n] + '</em></span>').join('') + '</div>' + setHtml(h) +
       attHtml(h) + werteHtml(h) + '</div>' +
       '<div class="fr-rechts"><div class="fr-raster">' + slots + '</div>' +
       '<div class="fr-verbrauch"><button class="fr-ess" data-a="trink">' + ikon('trankRot', rp(32)) + '<b>' + h.traenke + '</b><small>Heiltrank</small></button>' + essen + '</div>' +
-      '<p class="fr-klein">' + ikon('funkenstein', rp(22)) + ' Funkensteine: ' + h.steine + ' · ' + ikon('karteBild', rp(22)) + ' Karten: ' + Object.values(h.kartenBesitz).reduce((a, b) => a + b, 0) + '</p>' +
+      '<p class="fr-klein">' + ikon('funkenstein', rp(22)) + ' Funkensteine: ' + h.steine + ' · ' + ikon('karteBild', rp(22)) + ' Karten: ' + Object.values(h.kartenBesitz).reduce((a, b) => a + b, 0) + '</p>' + materialHtml(h) +
       detailHtml(auswahl, h, anKn) + '</div></div>';
+  }
+  function setHtml(h) {
+    const z = setZahl(h), ids = Object.keys(z); if (!ids.length) return '';
+    return '<div class="fr-sets">' + ids.map((id) => { const st = SETS[id], n = z[id]; return '<p><b>Set „' + esc(st.name) + '“ ' + n + '/' + Object.keys(st.teile).length + '</b> ' + Object.keys(st.boni).map((k) => '<span class="' + (n >= +k ? 'besser' : 'fr-leise') + '">' + k + ': ' + esc(bonusText(st.boni[k])) + '</span>').join(' · ') + '</p>'; }).join('') + '</div>';
+  }
+  function materialHtml(h) {
+    const ids = Object.keys(h.material || {}).filter((m) => h.material[m] > 0); if (!ids.length) return '';
+    return '<div class="fr-material">' + ids.map((m) => '<span>' + ikon(MATERIAL[m].bild, rp(24)) + h.material[m] + ' ' + esc(MATERIAL[m].name) + '</span>').join('') + '</div>';
   }
   function attHtml(h) {
     const w = S.werte, emp = KLASSEN_ATT[h.klasse].empfohlen;
@@ -323,25 +376,14 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     return t;
   }
   function lernbuchHtml(h) {
-    const knoten = (id, name, vor) => { const st = lernStand(id), frei = schaltetFrei(id); return '<button class="fr-lk ' + st + '"' + (st === 'zu' ? ' disabled' : '') + ' data-a="lektion" data-id="' + id + '"><b>' + (st === 'fertig' ? '✓ ' : st === 'zu' ? '🔒 ' : '') + esc(name) + '</b>' + (vor ? '<small>← braucht ' + esc(vor) + '</small>' : '') + (frei.length ? '<small>→ öffnet: ' + esc(frei.slice(0, 3).join(', ')) + '</small>' : '') + '</button>'; };
+    const knoten = (id, name, vor) => { const st = lernStand(id), frei = schaltetFrei(id); return '<button class="fr-lk ' + st + '"' + (st === 'zu' ? ' disabled' : '') + ' data-a="lektion" data-id="' + id + '"><b>' + (st === 'fertig' ? '✓ ' : st === 'zu' ? '🔒 ' : '') + esc(name) + '</b>' + (st !== 'zu' ? kapitelHtml(id) : '') + (vor ? '<small>← braucht ' + esc(vor) + '</small>' : '') + (frei.length ? '<small>→ öffnet: ' + esc(frei.slice(0, 3).join(', ')) + '</small>' : '') + '</button>'; };
     // Themen nach Tiefe in Spalten (Pfeile = Voraussetzungen)
     const tiefe = {}; const T = (id) => tiefe[id] != null ? tiefe[id] : (tiefe[id] = THEMEN[id].vor.length ? 1 + Math.max.apply(null, THEMEN[id].vor.map(T)) : 0);
     Object.keys(THEMEN).forEach(T);
     const spalten = [0, 1, 2, 3].map((d) => '<div class="fr-lspalte">' + Object.keys(THEMEN).filter((id) => tiefe[id] === d).map((id) => knoten(id, THEMEN[id].name, THEMEN[id].vor.map((v) => THEMEN[v].name).join(' + '))).join('<i class="fr-pfeil">↓</i>') + '</div>').join('<div class="fr-lpfeil">→</div>');
-    const faecher = Object.keys(FAECHER).map((f) => '<div class="fr-fach"><b>' + FAECHER[f] + '</b><div class="fr-module">' + Array.from({ length: MODUL_ANZAHL }, (_, i) => { const id = f + (i + 1), st = lernStand(id); return '<button class="fr-lk klein ' + st + '"' + (st === 'zu' ? ' disabled' : '') + ' data-a="lektion" data-id="' + id + '">' + (st === 'fertig' ? '✓' : st === 'zu' ? '🔒' : '') + (i + 1) + '</button>'; }).join('→') + '</div></div>').join('');
-    return '<p class="fr-klein">Jede bestandene Lektion gibt ' + LERN_LOHN.steine + ' Funkensteine. Erste Klasse braucht: ' + anfText(KLASSEN_ANF) + '</p><div class="fr-lbaum">' + spalten + '</div><h3>Fächer</h3>' + faecher +
+    const faecher = Object.keys(FAECHER).map((f) => '<div class="fr-fach"><b>' + FAECHER[f] + '</b><div class="fr-module">' + Array.from({ length: MODUL_ANZAHL }, (_, i) => { const id = f + (i + 1), st = lernStand(id); const k = kurse.kapitel(id)[0], a = k ? Math.round((k.f ? 1 : k.a) * 100) : 0; return '<button class="fr-lk klein ' + st + '"' + (st === 'zu' ? ' disabled' : '') + ' data-a="lektion" data-id="' + id + '" title="' + esc(k ? k.titel : '') + '">' + (st === 'fertig' ? '✓' : st === 'zu' ? '🔒' : '') + (i + 1) + (st !== 'zu' && a ? '<i class="fr-lbalken"><b style="width:' + a + '%"></b></i>' : '') + '</button>'; }).join('→') + '</div></div>').join('');
+    return '<p class="fr-klein">Jedes Thema hat 1 bis 3 Kapitel. Ein Kapitel dauert etwa 15 Minuten: Mini-Spiele, Kapitel-Check und dein eigenes Blatt. Jedes Kapitel bringt Funkensteine und EP, ein ganzes Thema noch mehr. Erste Klasse braucht: ' + anfText(KLASSEN_ANF) + '</p><div class="fr-lbaum">' + spalten + '</div><h3>Fächer: Prüfungs-Training</h3><p class="fr-klein">Jedes Modul ist das Training für den echten Test: Lernen, Üben, wie im Test, am Ende der Probe-Test. Jede geschaffte Etappe bringt Funkensteine. Geschafft hast du ' + kurse.etappen() + (kurse.etappen() === 1 ? ' Etappe.' : ' Etappen.') + '</p>' + faecher +
       '<p><button class="fr-gross zweit" data-a="dank">Mitwirkende</button></p>';
-  }
-  function lektionHtml() {
-    const L = LEKTIONEN[lektion.id];
-    if (!L) return '<p class="fr-hinweis">Diese Lektion folgt bald. Hier lernst du später mit echten Aufgaben.</p>';
-    if (lektion.i >= L.fragen.length) {
-      const alle = lektion.richtig === L.fragen.length;
-      return '<h3>' + (alle ? 'Geschafft! Alles richtig.' : lektion.richtig + ' von ' + L.fragen.length + ' richtig.') + '</h3><p>' + (alle ? 'Du hast „' + esc(L.titel) + '“ bestanden. +' + LERN_LOHN.steine + ' Funkensteine.' : 'Versuch es noch einmal. Alle Antworten müssen stimmen.') + '</p><div class="fr-reihe">' + (alle ? '' : '<button class="fr-gross" data-a="nochmal">Nochmal</button>') + '<button class="fr-gross zweit" data-a="oeffne" data-p="lernbuch">Zum Lernbuch</button></div>';
-    }
-    const F = L.fragen[lektion.i], beantwortet = lektion.antwort !== null;
-    return '<p class="fr-klein">Frage ' + (lektion.i + 1) + ' von ' + L.fragen.length + '</p><h3>' + esc(F.f) + '</h3><div class="fr-antworten">' + F.a.map((t, i) => '<button class="fr-antwort' + (beantwortet ? (i === F.r ? ' richtig' : i === lektion.antwort ? ' falsch' : '') : '') + '"' + (beantwortet ? ' disabled' : '') + ' data-a="antwort" data-n="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
-      (beantwortet ? '<p class="fr-hinweis">' + (lektion.antwort === F.r ? 'Richtig! ' : 'Nicht ganz. ') + esc(F.e) + '</p><button class="fr-gross" data-a="weiter">Weiter</button>' : '');
   }
   function haendlerHtml(h) {
     const r = reiter === 'verkaufen' ? 'verkaufen' : 'kaufen';
@@ -351,8 +393,9 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
       return tabs + '<div class="fr-waren">' + waren.map(([id, n, b, p, t, hast]) => '<div class="fr-ware">' + ikon(b, rp(48)) + '<div><h3>' + n + '</h3><p>' + t + '</p><small>Du hast ' + hast + '</small></div><button class="fr-gross" data-a="kaufe" data-id="' + id + '"' + (h.gold < p ? ' disabled' : '') + '>' + p + ' Gold</button></div>').join('') + '</div>';
     }
     const slots = h.inventar.map((g) => gegKachel(g, '<span class="fr-preis">' + gegPreis(g) + '</span>')).join('') || '<p>Deine Tasche ist leer.</p>';
+    const mat = Object.keys(h.material || {}).reduce((a, m) => a + (h.material[m] || 0) * MATERIAL[m].preis, 0);
     const kn = auswahl && h.inventar.indexOf(auswahl) >= 0 ? '<button class="fr-gross" data-a="verkaufe" data-id="' + auswahl.id + '">Verkaufen für ' + gegPreis(auswahl) + ' Gold</button>' : '';
-    return tabs + '<div class="fr-spalten"><div class="fr-rechts"><div class="fr-raster">' + slots + '</div><button class="fr-gross zweit" data-a="verkaufeGrau">Alles Gewöhnliche verkaufen</button></div><div class="fr-links">' + detailHtml(auswahl, h, kn) + '</div></div>';
+    return tabs + '<div class="fr-spalten"><div class="fr-rechts"><div class="fr-raster">' + slots + '</div><button class="fr-gross zweit" data-a="verkaufeGrau">Alles Gewöhnliche verkaufen</button>' + (mat ? '<button class="fr-gross zweit" data-a="matverkauf">Materialien verkaufen (' + mat + ' Gold)</button>' : '') + '</div><div class="fr-links">' + detailHtml(auswahl, h, kn) + '</div></div>';
   }
   let schmiedErgebnis = null;
   function schmiedHtml(h) {
@@ -404,7 +447,29 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     const h = S.held, P = o.klasse && PRUEFUNGEN[o.klasse];
     let text = '', kn = '';
     const tschuess = '<button class="fr-gross zweit" data-a="zu">Tschüss</button>';
-    if (o.rolle === 'rektorin') { text = 'Willkommen in der Akademie Funkenhain! Hier gibt es Unterricht. Für bestandene Prüfungen bekommst du Funkensteine. Im Lernbuch siehst du, was du lernen kannst und was es freischaltet.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="lernbuch">Lernbuch</button>'; }
+    if (o.art === 'lore') return '<div class="fr-panel dialog"><div class="fr-dialog">' + ikon('rune', rp(96)) + '<div><h2>' + esc(o.name) + '</h2><p>' + esc(o.text) + '</p><div class="fr-reihe"><button class="fr-gross zweit" data-a="zu">Weiter</button></div></div></div></div>';
+    if (o.art === 'brett') {
+      const WER = { koch: 'Koch Benno (Speisesaal)', haendler: 'Händlerin Mira (Hof)', schmied: 'Schmied Bruno (Schmiede)', meister_jaeger: 'Bogenmeister Arno (Bogenhof)', meister_krieger: 'Schwertmeisterin Hilde (Klingenhalle)', meister_magier: 'Zaubermeisterin Ilka (Zauberturm)', rektorin: 'Rektorin Funke (Rektorat)', heilerin: 'Heilerin Selma (Moosheim)', lagerhaendler: 'Händler Tamo (Moosheim)' };
+      const offen = Object.keys(QUESTS).filter((id) => !h.questsFertig[id] && !h.quests[id]).slice(0, 5);
+      text = offen.length ? 'Gesucht: ' + offen.map((id) => QUESTS[id].name + ' – frag ' + (WER[QUESTS[id].von] || QUESTS[id].von)).join(' · ') : 'Im Moment hängt hier nichts Neues.';
+      kn = '<button class="fr-gross" data-a="oeffne" data-p="aufgaben">Meine Aufgaben</button>';
+    }
+    else if (o.rolle === 'lehrer') {
+      if (o.fach === 'themen' || o.fach === 'module') {
+        const ids = o.fach === 'themen' ? Object.keys(THEMEN) : Object.keys(FAECHER).flatMap((f) => Array.from({ length: MODUL_ANZAHL }, (_, i) => f + (i + 1)));
+        const offen = ids.filter((id) => lernStand(id) === 'offen').slice(0, 6);
+        text = o.fach === 'themen' ? 'Willkommen im ' + o.titel + '! Jedes Thema hat Kapitel mit Spielen, Experimenten und einem Blatt für dich. Nimm dir Zeit. Du kannst nach jedem Teil aufhören, dein Stand bleibt.'
+          : 'Willkommen im ' + o.titel + '! Hier trainierst du für die echten Tests: Lernen, Üben, wie im Test. Jede geschaffte Etappe bringt Funkensteine.';
+        const naechst = (id) => { const k = kurse.kapitel(id), x = k.find((y) => !y.f) || k[0]; return x ? (THEMEN[id] ? x.titel : x.titel.replace(/^[^:]*: /, '')) : ''; };
+        kn = offen.map((id) => '<button class="fr-gross fr-lektion" data-a="lektion" data-id="' + id + '"><b>' + esc(THEMEN[id] ? THEMEN[id].name : FAECHER[id.replace(/\d+$/, '')] + ' ' + id.replace(/^\D+/, '')) + '</b><small>' + esc(naechst(id)) + '</small>' + kapitelHtml(id, true) + '</button>').join('') + '<button class="fr-gross zweit" data-a="oeffne" data-p="lernbuch">Lernbuch</button>';
+      } else if (o.fach === 'buch') { text = 'Psst, hier ist es leise. Im Lernbuch siehst du alle Themen und Fächer und was sie freischalten. Die Lektionen gibt es in den Unterrichtsräumen.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="lernbuch">Lernbuch</button>'; }
+      else text = 'Die drei Meister haben eigene Akademien. Die Klingenhalle liegt im Westen, der Zauberturm im Osten am See. Der Bogenhof liegt westlich der Nebelwiese. Ab Level 3 machst du dort die Aufnahmeprüfung.';
+    }
+    else if (o.rolle === 'hausmeister') text = 'Ich halte die Halle in Ordnung. Durch die Türen im Norden kommst du in die Bibliothek, in die Unterrichtsräume, zur Rektorin und in den Speisesaal.';
+    else if (o.rolle === 'heilerin') { text = 'Ich bin Selma. In meiner Kapelle ruhst du dich aus. Soll ich dich heilen?'; kn = '<button class="fr-gross" data-a="heilen">Heilen</button>'; }
+    else if (o.rolle === 'lagerhaendler') { text = 'Willkommen in Moosheim! Ich habe Tränke und Essen und kaufe Beute und Materialien.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="haendler">Zum Laden</button>'; }
+    else if (o.rolle === 'wanderhaendler') { text = 'Psst! Ich bin Pip. Ich reise durch die Welt und habe seltene Ware. Morgen bin ich vielleicht schon weg.'; kn = '<button class="fr-gross" data-a="wandershop">Ware ansehen</button>'; }
+    else if (o.rolle === 'rektorin') { text = 'Willkommen in der Akademie Funkenhain! Hier gibt es Unterricht. Für bestandene Prüfungen bekommst du Funkensteine. Im Lernbuch siehst du, was du lernen kannst und was es freischaltet.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="lernbuch">Lernbuch</button>'; }
     else if (o.rolle === 'schmied') {
       if (!h.schmiedGeschenk) { text = 'Ich bin Bruno, der Schmied. Mit Funkensteinen und Gold mache ich deine Waffe stärker. Hier, zwei Funkensteine zum Ausprobieren!'; kn = '<button class="fr-gross" data-a="geschenk">Danke!</button>'; }
       else { text = 'Bring mir Funkensteine und Gold. Dann wird deine Waffe stärker. Ab +7 leuchtet sie sogar.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="schmied">Zur Schmiede</button>'; }
@@ -416,6 +481,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
       const st2 = STUFE2[o.klasse];
       if (h.klasse !== 'neuling' && h.klasse === o.klasse && h.stufe < 2) { const r = anfPruefen(st2.anf); text = 'Die nächste Stufe heißt ' + (h.koerper === 'w' ? st2.nameF : st2.name) + '. ' + (r.ok ? 'Du bist bereit!' : 'Dafür fehlt dir noch: ' + r.fehlt.join(', ') + '.'); if (r.ok) kn = '<button class="fr-gross" data-a="aufstieg">Aufsteigen</button>'; }
       else if (h.klasse !== 'neuling') text = h.klasse === o.klasse ? 'Weiter so! Die Puppen sind immer für dich da.' : 'Du gehst schon einen anderen Weg. Aber üben darfst du hier trotzdem.';
+      if (h.klasse !== 'neuling' && h.klasse === o.klasse) { text += ' Ich kann deine Fertigkeitspunkte zurücksetzen. Das kostet ' + umverteilKosten(h) + ' Gold.'; kn += '<button class="fr-gross zweit" data-a="umverteilen">Punkte zurücksetzen</button>'; }
       else if (p && p.klasse === o.klasse) {
         if (pruefungFertig() && !anfPruefen(KLASSEN_ANF).ok) { text = 'Die praktische Prüfung hast du geschafft! Für die Klasse fehlt noch: ' + anfPruefen(KLASSEN_ANF).fehlt.join(', ') + '. Das lernst du im Lernbuch bei der Rektorin.'; kn = '<button class="fr-gross" data-a="oeffne" data-p="lernbuch">Lernbuch</button>'; }
         else if (pruefungFertig()) { text = 'Du hast es geschafft! Bist du bereit? Dann bist du ab jetzt ' + name + '.'; kn = '<button class="fr-gross" data-a="abschluss" data-k="' + o.klasse + '">Prüfung abschließen</button>'; }
@@ -433,7 +499,8 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
       else if (questFertig(qid)) { text = 'Du hast es geschafft: ' + Q.name + '! Danke dir.'; kn = '<button class="fr-gross" data-a="abgeben" data-id="' + qid + '">Belohnung holen</button>' + kn; }
       else text += ' (Aufgabe „' + Q.name + '“ läuft noch.)';
     }
-    return '<div class="fr-panel dialog"><div class="fr-dialog">' + ikon(o.bild, rp(96)) + '<div><h2>' + esc(o.name) + '</h2><p>' + esc(text) + '</p><div class="fr-reihe">' + kn + tschuess + '</div></div></div></div>';
+    if (o.selten) entdeckeHaendler(o);
+    return '<div class="fr-panel dialog"><div class="fr-dialog">' + (npcFigur(o) ? '<canvas class="fr-portrait" width="96" height="96"></canvas>' : ikon(o.bild, rp(96))) + '<div><h2>' + esc(o.name) + '</h2><p>' + esc(text) + '</p><div class="fr-reihe">' + kn + tschuess + '</div></div></div></div>';
   }
 
   // ---------- Startbildschirm ----------
@@ -446,6 +513,8 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
       '<p>Haut</p><div class="fr-reihe"><button data-t="hell">1</button><button data-t="mittel">2</button><button data-t="braun">3</button><button data-t="dunkel">4</button></div><p>Haare</p><div class="fr-reihe"><button data-h="-1">◀</button><span class="fr-haar">1 / 45</span><button data-h="1">▶</button></div></div></div>' +
       '<p class="fr-klein">Du beginnst als Neuling in der Akademie. Deine Klasse wählst du später: Schwert, Bogen oder Zauber.</p>' +
       '<div class="fr-reihe">' + (hatStand ? '<button class="fr-gross" data-s="weiter">Weiterspielen</button><button class="fr-gross zweit" data-s="neu">Neu beginnen</button>' : '<button class="fr-gross" data-s="neu">Los geht\'s!</button>') + '</div></div>';
+    if (vollbildMoeglich()) { const vb = el('button', 'fr-gross zweit fr-start-vb', 'Vollbild'); vb.addEventListener('click', (e) => { e.stopPropagation(); vollbildUmschalten(); }); $('.fr-start-karte', s).appendChild(vb); }
+    else if (iphoneHinweisNoetig()) { const hw = el('p', 'fr-hinweis fr-vb-hinweis', 'Für Vollbild: Teilen → Zum Home-Bildschirm'); $('.fr-start-karte', s).appendChild(hw); }
     wurzel.appendChild(s);
     const c = $('canvas', s), x = c.getContext('2d');
     const zeichne = () => { x.imageSmoothingEnabled = false; x.clearRect(0, 0, 160, 160); zeichneFigur(x, heldFigur({ klasse: 'neuling', koerper, haar, haut, waffe: { t: 1 }, ruestung: { t: 1 } }), 'walk', 2, 0, 80, 156, 2.4); s.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('an', b.dataset.k === koerper)); s.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('an', b.dataset.t === haut)); $('.fr-haar', s).textContent = (haar + 1) + ' / ' + HN; };
@@ -464,8 +533,10 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     });
   }
 
+  function entdeckeHaendler(o) { if (o.geheim && !S.held.entdeckt[o.geheim]) setTimeout(() => entdecke(o.geheim, 'Du hast den seltenen Händler gefunden.'), 0); }
   // Ereignisse aus dem Spiel
   S.aus = (name, d) => {
+    if (name === 'weltkarte') { if (offen) schliesse(); oeffne('weltkarte', d); return; }
     if (name === 'meldung') meldung(d);
     else if (name === 'banner') banner(d);
     else if (name === 'gebiet') gebiet(d);
@@ -478,6 +549,7 @@ export function createUI({ wurzel, knopf, ton, speichern }) {
     if (c === 'KeyI') { if (offen === 'tasche') schliesse(); else if (!offen) oeffne('tasche'); return true; }
     if (c === 'KeyM') { if (offen === 'lernbuch') schliesse(); else if (!offen) oeffne('lernbuch'); return true; }
     if (c === 'KeyB') { if (offen === 'buch') schliesse(); else if (!offen) oeffne('buch'); return true; }
+    for (const [taste, f] of [['KeyF', 'fertigkeiten'], ['KeyG', 'weltkarte'], ['KeyH', 'aufgaben']]) if (c === taste) { if (offen === f) schliesse(); else if (!offen) oeffne(f); return true; }
     return false;
   };
   return { aktualisiere, startbild, oeffne, schliesse, tasten, get offen() { return offen; } };

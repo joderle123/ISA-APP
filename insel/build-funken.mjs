@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { baueKurspaket } from './tools/funken/kurspaket-bau.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 // LPC-Grafik (src/funken/lpc): alle PNG als data-URL im virtuellen Modul 'lpc-bilder' ({ 'figuren/body/…/walk': url, … }), dazu der Dank-Text
@@ -34,6 +35,9 @@ mkdirSync(join(root, 'dist'), { recursive: true });
 const out = process.env.FUNKEN_OUT || join(root, 'dist/funken.html');
 writeFileSync(out, html);
 console.log(out.replace(root + '/', ''), (Buffer.byteLength(html) / 1048576).toFixed(2) + ' MB');
+// Unterricht: Kurs-Paket als eigene Datei neben funken.html (wird erst beim ersten Kurs geladen)
+const kp = await baueKurspaket(dirname(out));
+console.log(kp.datei.replace(root + '/', ''), kp.mb.toFixed(2) + ' MB');
 
 // App (PWA): Manifest, Service Worker (zwischenspeichern für offline) und Symbole neben funken.html. Wirkt nur über http(s).
 import { deflateSync } from 'node:zlib';
@@ -61,7 +65,7 @@ writeFileSync(join(ziel, 'funken.webmanifest'), JSON.stringify({ name: 'Funkenre
   icons: [{ src: 'funken-pwa/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'funken-pwa/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'funken-pwa/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2));
 writeFileSync(join(ziel, 'funken-sw.js'), `// Funkenreich: offline spielen. Erst Netz, sonst Zwischenspeicher.
 const NAME = 'funken-${Date.now()}';
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(['funken.html', 'funken.webmanifest', 'funken-pwa/icon-192.png']))); self.skipWaiting(); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(['funken.html', 'funken.webmanifest', 'funken-pwa/icon-192.png', 'funken-kurse.js']))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('funken-') && n !== NAME).map((n) => caches.delete(n))))); self.clients.claim(); });
 self.addEventListener('fetch', (e) => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then((r) => { const k = r.clone(); caches.open(NAME).then((c) => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }))); });
 `);

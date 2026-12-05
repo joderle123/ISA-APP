@@ -68,10 +68,13 @@ export function zahl(x, y, text, farbe, gr, krit, dauer) {
 export const BOEGEN = []; export const RINGE = []; export const SAEULEN = [];
 // Effekt-Animationen aus lpc/fx: { name, x, y, t, dauer, w (Winkel), s (Maßstab), add (additiv), schleife, alpha }
 export const FXL = [];
-export function fx(name, x, y, o) { o = o || {}; FXL.push({ name, x, y, t: 0, dauer: o.dauer || 0.5, w: o.w || 0, s: o.s || 1, add: o.add !== false, ausblenden: !!o.ausblenden }); }
+export function fx(name, x, y, o) { o = o || {}; FXL.push({ name, x, y, t: 0, dauer: o.dauer || 0.5, max: o.dauer || 0.5, w: o.w || 0, s: o.s || 1, add: o.add !== false, ausblenden: !!o.ausblenden }); }
 export function bogen(x, y, winkel, r, farbe, breite, dauer) { BOEGEN.push({ x, y, w: winkel, r, farbe, breite: breite || 1.6, t: 0, max: dauer || 0.2 }); }
 export function ring(x, y, r, farbe, dauer, dicke) { RINGE.push({ x, y, r, farbe, t: 0, max: dauer || 0.4, dicke: dicke || 0.12 }); }
 export function saeule(x, y, farbe, dauer) { SAEULEN.push({ x, y, farbe, t: 0, max: dauer || 1.4 }); }
+// Blitz-Linien (Kettenblitz): Zickzack aus festen Knicken, kurz sichtbar
+export const BLITZE = [];
+export function blitzLinie(x0, y0, x1, y1, dauer) { const p = []; const n = 7, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; for (let i = 0; i <= n; i++) { const o = i === 0 || i === n ? 0 : (Math.random() - 0.5) * 0.7; p.push(x0 + dx * i / n - dy / l * o, y0 + dy * i / n + dx / l * o); } BLITZE.push({ p, t: 0, max: dauer || 0.28 }); }
 
 export const KAMERA = { ruck: 0, rx: 0, ry: 0, blitz: 0, blitzFarbe: '255,60,60', zeitlupe: 0 };
 export function ruck(st) { KAMERA.ruck = Math.min(0.5, Math.max(KAMERA.ruck, st)); }
@@ -80,12 +83,12 @@ export function blitz(farbe, st) { KAMERA.blitz = Math.max(KAMERA.blitz, st); KA
 export function effekteSchritt(dt, hx, hy) {
   teilchenSchritt(dt, hx, hy);
   for (const z of ZAHLEN) if (z.aktiv) { z.t += dt; z.x += z.vx * dt; if (z.t >= z.max) z.aktiv = false; }
-  for (const L of [BOEGEN, RINGE, SAEULEN, FXL]) { for (let i = L.length - 1; i >= 0; i--) { L[i].t += dt; if (L[i].t >= L[i].max) L.splice(i, 1); } }
+  for (const L of [BOEGEN, RINGE, SAEULEN, FXL, BLITZE]) { for (let i = L.length - 1; i >= 0; i--) { L[i].t += dt; if (L[i].t >= L[i].max) L.splice(i, 1); } }
   KAMERA.ruck = Math.max(0, KAMERA.ruck - dt * 1.6);
   const a = KAMERA.ruck * KAMERA.ruck;
   KAMERA.rx = (Math.random() - 0.5) * a * 2.2; KAMERA.ry = (Math.random() - 0.5) * a * 2.2;
   KAMERA.blitz = Math.max(0, KAMERA.blitz - dt * 2.5);
 }
 export function effekteLeeren() {
-  T.n = 0; for (const z of ZAHLEN) z.aktiv = false; BOEGEN.length = 0; FXL.length = 0; RINGE.length = 0; SAEULEN.length = 0; KAMERA.ruck = 0; KAMERA.blitz = 0;
+  T.n = 0; for (const z of ZAHLEN) z.aktiv = false; BOEGEN.length = 0; FXL.length = 0; BLITZE.length = 0; RINGE.length = 0; SAEULEN.length = 0; KAMERA.ruck = 0; KAMERA.blitz = 0;
 }

@@ -116,6 +116,22 @@ const EINZELN = {
   brunnenTrocken: 'dungeon/dry_fountain',
   hNeuling: 'player/hand_right/short_sword_2', iNeuling: 'item/weapon/dagger_new', rNeuling: 'player/body/shirt_white_1',
   nSchmied: 'monster/dwarf_new', nHaendler: 'monster/human_new', nWeise: 'monster/wizard', nKoch: 'monster/halfling_new', nWache: 'monster/vault/vault_guard_new', nElf: 'monster/elf_new', nGnom: 'monster/gnome', nHund: 'monster/animals/jackal_new', nSchaf: 'monster/animals/sheep',
+  // Etappe A (5.12.2026): neue Ausrüstungsplätze, Materialien, Monster der Region 2, Wahrzeichen
+  iRing1: 'item/ring/wooden', iRing2: 'item/ring/copper', iRing3: 'item/ring/silver', iRing4: 'item/ring/gold', iRing5: 'item/ring/diamond',
+  iAmulett1: 'item/amulet/stone_1_green', iAmulett2: 'item/amulet/cameo_blue', iAmulett3: 'item/amulet/celtic_yellow', iAmulett4: 'item/amulet/crystal_white', iAmulett5: 'item/amulet/face_1_gold',
+  iUmhang1: 'item/armor/back/cloak_1_leather', iUmhang2: 'item/armor/back/cloak_2', iUmhang3: 'item/armor/back/cloak_3', iUmhang4: 'item/armor/back/cloak_4',
+  iSchuhe1: 'item/armor/feet/low_boots', iSchuhe2: 'item/armor/feet/boots_1_brown_new', iSchuhe3: 'item/armor/feet/boots_3_stripe_new', iSchuhe4: 'item/armor/feet/boots_4_green', iSchuhe5: 'item/armor/feet/boots_iron_2',
+  iHelm1: 'item/armor/headgear/cap_1', iHelm2: 'item/armor/headgear/helmet_1', iHelm3: 'item/armor/headgear/plumed_helmet', iHelm4: 'item/armor/headgear/helmet_3_new', iHelm5: 'item/armor/headgear/helmet_art_1',
+  iKapuze1: 'item/armor/headgear/cap_2', iKapuze2: 'item/armor/headgear/elven_leather_helm', iKapuze3: 'item/armor/headgear/hat_1', iKapuze4: 'item/armor/headgear/hat_3',
+  iHut1: 'item/armor/headgear/hat_2', iHut2: 'item/armor/headgear/wizard_hat_1', iHut3: 'item/armor/headgear/wizard_hat_2', iHut4: 'item/armor/headgear/cornuthaum',
+  iSchild1: 'item/armor/shields/buckler_1_new', iSchild2: 'item/armor/shields/shield_1', iSchild3: 'item/armor/shields/shield_3_round', iSchild4: 'item/armor/shields/shield_2_kite', iSchild5: 'item/armor/shields/large_shield_1_new', iSchild6: 'item/armor/shields/large_shield_3_new',
+  iBuch1: 'item/book/dark_brown_new', iBuch2: 'item/book/cyan_new', iBuch3: 'item/book/dark_blue_new', iBuch4: 'item/book/book_indigo', iBuch5: 'item/book/book_orange', iBuch6: 'item/book/dark_green_new',
+  iKoecher1: 'item/weapon/ranged/orcish_arrow', iKoecher2: 'item/weapon/ranged/elven_arrow', iKoecher3: 'item/weapon/ranged/silver_arrow', iKoecher4: 'item/weapon/ranged/needle-c',
+  mErz: 'item/misc/misc_stone_new', mSeide: 'item/weapon/ranged/throwing_net', mSporen: 'monster/fungi_plants/giant_spore', mEssenz: 'item/misc/misc_orb', mKristall: 'item/misc/misc_crystal_new', mFell: 'item/armor/torso/animal_skin_1_new', mMond: 'item/misc/misc_phial',
+  spinneSprung: 'monster/animals/jumping_spider_new', spinneNetz: 'monster/animals/orb_spider', spinneRot: 'monster/animals/redback_new', tarantel: 'monster/animals/tarantella_new', spinneFall: 'monster/animals/trapdoor_spider_new', milbe: 'monster/animals/giant_mite',
+  keiler: 'monster/animals/hog_new', schwarzbaer: 'monster/animals/black_bear_new', dryade: 'monster/dryad', schirmling: 'monster/fungi_plants/deathcap', sporling: 'monster/fungi_plants/giant_spore', ranke: 'monster/fungi_plants/vine_stalker', holzGolem: 'monster/nonliving/wood_golem',
+  pedestal: 'dungeon/statues/pedestal', statueAlt: 'dungeon/statues/statue_ancient_hero', saeuleKaputt: 'dungeon/statues/crumbled_column_2',
+
 };
 
 // Abgeleitete Kacheln: grüne Bäume aus den Herbstbäumen (Blätter umgefärbt, Stamm bleibt). [Name, Quelle, Art]

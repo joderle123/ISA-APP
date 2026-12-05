@@ -17,7 +17,7 @@ export function richteEingabeEin({ leinwand, stickFeld, stickBasis, stickKnopf, 
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const c = e.code;
     if (tasten && tasten(c, e)) { e.preventDefault(); return; }
-    if (S.panel) return;
+    if (S.panel || S.kursOffen) return;
     if (/^(Arrow|Key[WASD])/.test(c)) { unten.add(c); achsen(); e.preventDefault(); }
     else if (c === 'Space' || c === 'KeyJ') { E.angriff = true; E.zielX = null; e.preventDefault(); }
     else if (e.repeat) return;
@@ -37,7 +37,7 @@ export function richteEingabeEin({ leinwand, stickFeld, stickBasis, stickKnopf, 
   const stick = { id: null, x: 0, y: 0 };
   const R = () => Math.max(40, Math.min(70, window.innerHeight * 0.08));
   stickFeld.addEventListener('pointerdown', (e) => {
-    if (S.panel) return;
+    if (S.panel || S.kursOffen) return;
     if (e.pointerType === 'mouse') { mausAngriff(e); return; }
     if (stick.id !== null || e.clientX > window.innerWidth * 0.58) return;
     stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY;
@@ -64,7 +64,7 @@ export function richteEingabeEin({ leinwand, stickFeld, stickBasis, stickKnopf, 
 
   // Knöpfe: data-taste="angriff|f1|f2|ausweichen|trank|benutzen"
   return function knopf(el, name) {
-    const an = (e) => { e.preventDefault(); e.stopPropagation(); if (S.panel) return; if (name === 'angriff') { E.angriff = true; E.zielX = null; } else E[name] = 1; el.classList.add('gedrueckt'); };
+    const an = (e) => { e.preventDefault(); e.stopPropagation(); if (S.panel || S.kursOffen) return; if (name === 'angriff') { E.angriff = true; E.zielX = null; } else E[name] = 1; el.classList.add('gedrueckt'); };
     const aus = (e) => { if (name === 'angriff') E.angriff = false; el.classList.remove('gedrueckt'); };
     el.addEventListener('pointerdown', an); el.addEventListener('pointerup', aus); el.addEventListener('pointercancel', aus); el.addEventListener('pointerleave', aus);
     el.addEventListener('contextmenu', (e) => e.preventDefault());

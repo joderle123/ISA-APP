@@ -170,6 +170,7 @@ span.fr-slot { cursor: default; }
 .fr-panel.dialog { width: min(44rem, 94vw); }
 .fr-dialog { display: flex; gap: 1rem; padding: 1.2rem; align-items: flex-start; }
 .fr-dialog > .ik { border-radius: 1rem; background-color: rgba(0, 0, 0, 0.3); }
+.fr-portrait { flex: none; width: 96px; height: 96px; border-radius: 1rem; background: radial-gradient(circle at 50% 35%, rgba(255, 220, 140, 0.25), rgba(0, 0, 0, 0.35) 70%); image-rendering: pixelated; }
 .fr-dialog p { font-size: 1.15rem; }
 
 /* Start */
@@ -205,6 +206,21 @@ span.fr-slot { cursor: default; }
 .fr-lk.fertig { border-color: #4fe08a; background: rgba(79, 224, 138, 0.14); }
 .fr-lk.zu { opacity: 0.55; }
 .fr-lk.klein { display: inline-flex; min-width: 2.75rem; align-items: center; justify-content: center; }
+/* echte Kurse: Kapitel-Balken im Lernbuch und bei den Lehrkräften */
+.fr-lkap { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.15rem; }
+.fr-lkap i { display: block; width: 1.6rem; height: 0.42rem; border-radius: 0.3rem; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.fr-lkap i b { display: block; height: 100%; background: var(--gold); border-radius: inherit; }
+.fr-lkap i.f b { background: #4fe08a; }
+.fr-lkap em { font-style: normal; font-size: 0.72rem; color: var(--leise); margin-left: 0.2rem; }
+.fr-lk.klein { position: relative; }
+.fr-lbalken { position: absolute; left: 0.3rem; right: 0.3rem; bottom: 0.2rem; height: 0.22rem; border-radius: 0.2rem; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.fr-lbalken b { display: block; height: 100%; background: var(--gold); }
+.fr-gross.fr-lektion { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0.1rem; }
+.fr-gross.fr-lektion small { font-size: 0.85rem; font-weight: 700; opacity: 0.85; }
+.fr-gross.fr-lektion .fr-lkap i { background: rgba(42, 29, 0, 0.2); }
+.fr-gross.fr-lektion .fr-lkap i b { background: #2a1d00; }
+.fr-gross.fr-lektion .fr-lkap i.f b { background: #1d7a3e; }
+.fr-gross.fr-lektion .fr-lkap em { color: #2a1d00; opacity: 0.8; }
 .fr-fach { margin: 0.4rem 0; }
 .fr-module { display: flex; flex-wrap: wrap; gap: 0.2rem; align-items: center; color: rgba(255, 255, 255, 0.3); }
 .fr-antworten { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.6rem 0; }
@@ -247,3 +263,79 @@ span.fr-slot { cursor: default; }
   .fr-start-karte { padding: 0.7rem 1rem; } .fr-titel { font-size: 2.4rem; } .fr-start-mitte canvas { width: 7rem; height: 7rem; }
 }
 .fr-k, .fr-menue button, .fr-zu, .fr-tabs button, .fr-gross, .fr-slot { min-width: 44px; min-height: 44px; }
+
+/* ---------- Etappe A: Fertigkeiten-Leiste (4 Plätze im Bogen um den Angriff), neue Fenster ---------- */
+.fr-angriff { width: 7rem; height: 7rem; }
+.fr-f1, .fr-f2, .fr-f3, .fr-f4 { width: 3.9rem; height: 3.9rem; }
+.fr-f1 { right: 8.95rem; bottom: 1.55rem; } .fr-f2 { right: 7.96rem; bottom: 5.25rem; } .fr-f3 { right: 5.25rem; bottom: 7.96rem; } .fr-f4 { right: 1.55rem; bottom: 8.95rem; }
+.fr-ausw { right: 13.4rem; bottom: 0.4rem; width: 4rem; height: 4rem; }
+.fr-trank { right: 13.6rem; bottom: 5rem; width: 3.6rem; height: 3.6rem; }
+.fr-k.leer { border-style: dashed; background: rgba(20, 16, 40, 0.55); }
+.fr-plus { font-size: 1.6rem; font-weight: 900; color: rgba(255, 230, 170, 0.7); }
+.fr-menue button { position: relative; }
+.fr-punkt { position: absolute; right: -0.3rem; top: -0.3rem; min-width: 1.3rem; height: 1.3rem; line-height: 1.3rem; border-radius: 0.7rem; background: #ff5a4a; color: #fff; font-style: normal; font-weight: 900; font-size: 1rem; text-align: center; padding: 0 0.2rem; box-shadow: 0 0 0 2px #1c1736; }
+.fr-angelegt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.fr-angelegt .fr-slot { width: auto; height: auto; aspect-ratio: 1 / 1; }
+.fr-slot.platz { opacity: 0.6; border-style: dashed; }
+.fr-sets p, .fr-material { margin: 0.3rem 0; }
+.fr-material { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fr-material span { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.1rem 0.4rem; border-radius: 0.6rem; background: rgba(255, 255, 255, 0.06); }
+.fr-leise { color: var(--leise); }
+/* Fertigkeitenbaum */
+.fr-fbaum { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 26rem; margin: 0 auto; }
+.fr-fbaum svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-fbaum line { stroke: rgba(255, 255, 255, 0.22); stroke-width: 4; stroke-dasharray: 8 6; }
+.fr-fbaum line.an { stroke: var(--gold); stroke-dasharray: none; }
+.fr-fbaum text { fill: #ffe9b0; font: 900 18px var(--font); text-anchor: middle; }
+.fr-fk { position: absolute; transform: translate(-50%, -50%); width: 30%; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.3rem 0.2rem; border-radius: 0.9rem; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(20, 16, 40, 0.92); cursor: pointer; text-align: center; }
+.fr-fk b { font-size: 0.9rem; line-height: 1.05; }
+.fr-fk span { font-size: 0.8rem; color: var(--leise); }
+.fr-fk.hat { border-color: var(--gold); } .fr-fk.voll { border-color: #ffb627; box-shadow: 0 0 10px rgba(255, 182, 39, 0.5); }
+.fr-fk.zu { filter: grayscale(1) brightness(0.6); } .fr-fk.lernbar { box-shadow: 0 0 0 3px rgba(79, 224, 138, 0.6); }
+.fr-fk.gewaehlt { background: rgba(255, 210, 63, 0.22); }
+.fr-fdetail p { margin: 0.35rem 0; }
+.fr-leistenplatz { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.2rem; border-radius: 0.7rem; border: 2px solid var(--rand); background: rgba(255, 255, 255, 0.06); font-weight: 900; font-size: 1rem; cursor: pointer; }
+.fr-leistenplatz.an { background: var(--gold); color: #2a1d00; }
+/* Weltkarte */
+.fr-links.breit { flex: 1 1 62%; }
+.fr-wkarte { width: 100%; height: auto; display: block; }
+.fr-wkarte line { stroke: rgba(255, 255, 255, 0.15); stroke-width: 5; }
+.fr-wkarte line.an { stroke: rgba(255, 220, 140, 0.55); }
+.fr-wkarte line.tor { stroke-dasharray: 6 6; }
+.fr-wort { cursor: pointer; }
+.fr-wort text.n { fill: #fff4d6; font: 900 17px var(--font); text-anchor: middle; }
+.fr-wort text.l { fill: #ffd23f; font: 800 14px var(--font); text-anchor: middle; }
+.fr-wort.gewaehlt rect { stroke: #8ef0ff; }
+.fr-wziel circle { fill: #ff5a4a; } .fr-wziel text { fill: #fff; font: 900 18px var(--font); text-anchor: middle; }
+.fr-wich { fill: #ffd23f; stroke: #2a1d00; stroke-width: 3; animation: wpuls 1s infinite alternate; }
+@keyframes wpuls { from { opacity: 0.5; } to { opacity: 1; } }
+/* Aufgaben */
+.fr-aufgabe { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0.7rem; margin-bottom: 0.4rem; border-radius: 0.8rem; background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--gold); }
+.fr-aufgabe.fertig { border-left-color: var(--gruen); background: rgba(79, 224, 138, 0.1); }
+.fr-aufgabe small { color: var(--leise); font-size: 0.85rem; }
+.fr-mehr { display: flex; flex-direction: column; gap: 0.5rem; }
+@media (max-height: 500px) {
+  .fr-angriff { width: 6rem; height: 6rem; }
+  .fr-f1, .fr-f2, .fr-f3, .fr-f4 { width: 3.4rem; height: 3.4rem; }
+  .fr-f1 { right: 7.9rem; bottom: 1.3rem; } .fr-f2 { right: 7.02rem; bottom: 4.6rem; } .fr-f3 { right: 4.6rem; bottom: 7.02rem; } .fr-f4 { right: 1.3rem; bottom: 7.9rem; }
+  .fr-ausw { right: 11.7rem; bottom: 0.4rem; width: 3.6rem; height: 3.6rem; }
+  .fr-trank { right: 11.9rem; bottom: 4.6rem; width: 3.3rem; height: 3.3rem; }
+  .fr-menue button b { display: none; }
+  .fr-menue button { width: 3.2rem; height: 3.2rem; justify-content: center; }
+  .fr-fbaum { max-width: 20rem; }
+  /* Handy: Text nie kleiner als 14 px (1rem) */
+  .fr-lvl, .fr-leben span, .fr-ep span, .fr-zustand, .fr-quest, .fr-gebiet span, .fr-meldung, .fr-klein, .fr-angelegt .fr-slot em, .fr-werte, .fr-slot b, .fr-slot .fr-neu,
+  .fr-slot .fr-preis, .fr-ess b, .fr-ess small, .fr-bucheintrag b, .fr-bucheintrag small, .fr-attzeile small, .fr-pfeil, .fr-lk small, .fr-lkap em, .fr-gross.fr-lektion small, .fr-dank, .fr-fk b, .fr-fk span, .fr-aufgabe small { font-size: 1rem; }
+  .fr-ep span { line-height: 1rem; } .fr-ep { height: 1rem; }
+  .fr-angelegt .fr-slot em { display: none; }
+}
+/* Vollbild und echte Höhe (--vh aus window.innerHeight) */
+#fr-root { height: var(--vh, 100%); bottom: auto; }
+.fr-panel, .fr-panel.breit { max-height: calc(var(--vh, 100vh) - 1rem); }
+.fr-vb { display: inline-block; width: 1.5rem; height: 1.5rem; margin: 0.2rem; border: 3px solid #ffe9b0; border-radius: 0.2rem; box-sizing: border-box; clip-path: polygon(0 0, 35% 0, 35% 12%, 12% 12%, 12% 35%, 0 35%, 0 65%, 12% 65%, 12% 88%, 35% 88%, 35% 100%, 65% 100%, 65% 88%, 88% 88%, 88% 65%, 100% 65%, 100% 35%, 88% 35%, 88% 12%, 65% 12%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.fr-start-vb { margin-top: 0.6rem; }
+@media (max-height: 500px) { .fr-panel, .fr-panel.breit { max-height: calc(var(--vh, 100vh) - 0.6rem); } }
+@media (max-height: 500px) {
+  /* Handy: kein Text in Fenstern unter 14 px */
+  .fr-panel small, .fr-panel td, .fr-panel p, .fr-panel .fr-lk, .fr-panel .fr-lk b, .fr-panel .fr-slot b, .fr-panel span:not(.ik), .fr-panel em, .fr-panel i { font-size: max(1rem, 1em); }
+}

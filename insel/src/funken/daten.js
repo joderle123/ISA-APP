@@ -1,6 +1,10 @@
 // Funkenreich – Rollenspiel-Prototyp (Auftrag 5.12.2026). Alle Spieldaten: Klassen, Waffen, Rüstungen, Seltenheit,
 // Monster, Karten, Fähigkeiten, Gebiete. Zahlen stehen hier an einem Ort, damit man das Gleichgewicht leicht ändern kann.
 
+import { KARTEN as KARTEN_DEF, REGIONEN, WELTBOSS, TAG } from './inhalt/karten.js';
+import { MONSTER_NEU, KARTEN_NEU, BOSSE, GRUPPEN_MATERIAL } from './inhalt/monster.js';
+export { REGIONEN, WELTBOSS, TAG, BOSSE, GRUPPEN_MATERIAL };
+
 export const SELTENHEIT = [
   { id: 'gewoehnlich', name: 'Gewöhnlich', farbe: '#d9dde6', mal: 1, plaetze: 0, gewicht: 62 },
   { id: 'selten', name: 'Selten', farbe: '#4fa8ff', mal: 1.2, plaetze: 1, gewicht: 26 },
@@ -11,11 +15,14 @@ export const SELTENHEIT = [
 // Grundschaden einer Waffe der Stufe t (1–8)
 export const grundSchaden = (t) => [Math.round(3.5 + 2.2 * t + 0.5 * t * t), Math.round(6 + 3 * t + 0.72 * t * t)];
 // Werte der Monster nach Level
-export const monsterLeben = (l) => Math.round(22 + 6 * l + 1.6 * l * l);
-export const monsterSchaden = (l) => 10 + 2.8 * l;   // Abstimmung 5.12.: härter (vorher 8 + 2,2 l)
-export const monsterEp = (l) => 8 + 4 * l;
-export const epBis = (l) => Math.round(30 * Math.pow(l, 1.7));
-export const MAX_LEVEL = 20;
+// Abstimmung Etappe A („zu leicht“): mehr Leben und Schaden, dazu klügere Monster (Rudel, Rufen, Ansturm) und Elite-Eigenschaften
+export const monsterLeben = (l) => Math.round(28 + 7 * l + 1.8 * l * l);   // vorher 22 + 6 l + 1,6 l²
+export const monsterSchaden = (l) => 13 + 3.4 * l;                          // vorher 10 + 2,8 l
+// EP: bis Level 10 wie im Prototyp, danach wächst die Beute an EP mit (WELT.md §1)
+export const monsterEp = (l) => Math.round(8 + 4 * l + 0.25 * Math.max(0, l - 10) * Math.max(0, l - 10));
+// EP-Kurve (WELT.md §1): bis Level 20 30 · l^1,7, danach 30 · l^1,95
+export const epBis = (l) => Math.round(30 * Math.pow(l, l <= 20 ? 1.7 : 1.95));
+export const MAX_LEVEL = 60;
 export const MAX_PLUS = 10;
 export const AUFWERT_CHANCE = [100, 100, 100, 90, 80, 70, 60, 50, 40, 30];
 export const aufwertSteine = (plus) => (plus < 3 ? 1 : plus < 6 ? 2 : plus < 9 ? 3 : 5);
@@ -145,8 +152,13 @@ export const MONSTER = {
   schattenKobold: { name: 'Tuschelkobold', bild: 'schattenKobold', gruppe: 'schatten', l: 8, art: 'flitzer', lf: 0.8, sf: 1.0, v: 3.9 },
   wasserspeier: { name: 'Steinwächter', bild: 'wasserspeier', gruppe: 'schatten', l: 9, art: 'stuermer', lf: 1.6, sf: 1.3, v: 3.1, panzer: 0.2 },
   nachtmahr: { name: 'Flüsterschatten', bild: 'nachtmahr', gruppe: 'schatten', l: 10, art: 'boss', lf: 10, sf: 1.5, v: 2.4, geschoss: 'magie', gr: 1.8, boss: true, ruft: 'schemen', zaubert: true },
-  drache: { name: 'Glutdrache Ashkar', bild: 'drache', gruppe: 'feuer', l: 16, art: 'boss', lf: 12, sf: 1.6, v: 2.4, geschoss: 'flamme', gr: 2.2, boss: true, ruft: 'teufelchen', zaubert: true },
+  drache: { name: 'Glutdrache Ashkar', bild: 'drache', gruppe: 'feuer', l: 27, art: 'boss', lf: 12, sf: 1.6, v: 2.4, geschoss: 'flamme', gr: 2.2, boss: true, ruft: 'teufelchen', zaubert: true },
 };
+Object.assign(MONSTER, MONSTER_NEU);
+// Etappe A: Bosse auf ihr Gebiet abgestimmt (Lich in der Gruft Level 19, Feuerwesen im Glutschlund ab 22)
+MONSTER.lich.l = 19; MONSTER.oger.l = 8;
+for (const id of ['feuerFledermaus', 'hoellenhund', 'teufelchen', 'feuerGeist', 'lavaWurm', 'feuerRiese']) MONSTER[id].l += 10;
+for (const id of ['skelett', 'schaedel', 'geist', 'mumie', 'skelettKrieger', 'gespenst']) MONSTER[id].l += 6;
 
 // Essen: verändert den Kompass (e = Energie, s = Stimmung) und heilt etwas
 export const ESSEN = {
@@ -155,27 +167,18 @@ export const ESSEN = {
   honig: { name: 'Honigwabe', bild: 'honig', preis: 14, heil: 0.05, e: 0.35, s: 0.15, text: 'Macht wach: mehr Energie.' },
   pizza: { name: 'Pizza', bild: 'pizza', preis: 20, heil: 0.2, e: 0, s: 0.45, text: 'Hebt die Stimmung deutlich.' },
 };
-export const TRANK = { name: 'Heiltrank', bild: 'trankRot', preis: 12, heil: 0.4, lade: 8 };
+export const TRANK = { name: 'Heiltrank', bild: 'trankRot', preis: 18, heil: 0.35, lade: 14 };   // Etappe A: seltener und langsamer (vorher 12 Gold, 40 %, 8 s)
 
 // Gebiete. art: stadt / feld / dungeon. monster: [Art, Gewicht]. boden / wand: Kachel-Reihen aus dem Atlas
-export const GEBIETE = {
-  stadt: { name: 'Akademie Funkenhain', art: 'stadt', musik: 'hafen', stufe: 0 },
-  wiese: { name: 'Nebelwiese', art: 'feld', musik: 'quellen', stufe: [1, 4], b: 64, h: 46, boden: 'gras', baum: 'baumGruen', baum2: 'baumDunkel', anzahl: 30,
-    monster: [['ratte', 5], ['fledermaus', 4], ['schleim', 4], ['schlange', 3], ['frosch', 2], ['biene', 3], ['pilz', 2], ['wolf', 2]],
-    tore: [{ nach: 'stadt', seite: 'N', bild: 'bogen', text: 'Akademie Funkenhain' }, { nach: 'hoehle', seite: 'O', bild: 'hoehleEin', text: 'Koboldhöhle · Level 3–7' }, { nach: 'wald', seite: 'S', bild: 'bogen', text: 'Flüsterwald · Level 5–9' }] },
-  hoehle: { name: 'Koboldhöhle', art: 'dungeon', musik: 'moor', stufe: [3, 6], etagen: 2, boden: 'hoehle', wand: 'fels', anzahl: 16, dunkel: 0.7,
-    monster: [['kobold', 5], ['riesenFledermaus', 3], ['kaefer', 3], ['goblin', 3], ['koboldGross', 2], ['spinne', 2]], boss: 'oger', raus: 'wiese' },
-  wald: { name: 'Flüsterwald', art: 'feld', musik: 'dschungel', stufe: [5, 9], b: 70, h: 50, boden: 'moos', baum: 'mangrove', baum2: 'baumDunkel', anzahl: 36, dunkel: 0.25,
-    monster: [['wolfsSpinne', 3], ['gnoll', 5], ['gnollSchamane', 2], ['dornen', 2], ['ork', 4], ['orkKrieger', 2], ['baer', 2], ['baumgeist', 1], ['warg', 2]],
-    tore: [{ nach: 'wiese', seite: 'N', bild: 'bogen', text: 'Nebelwiese' }, { nach: 'gruft', seite: 'W', bild: 'gruftEin', text: 'Alte Gruft · Level 9–12' }, { nach: 'vulkan', seite: 'S', bild: 'vulkanEin', text: 'Glutschlund · Level 12–16' }, { nach: 'spiegel', seite: 'O', bild: 'portal', text: 'Spiegelgang · Level 7–10', anf: { themen: ['mobbing'] } }] },
-  gruft: { name: 'Alte Gruft', art: 'dungeon', musik: 'klippen', stufe: [9, 11], etagen: 3, boden: 'gruft', wand: 'gruftWand', anzahl: 18, dunkel: 0.78,
-    monster: [['skelett', 5], ['schaedel', 3], ['geist', 3], ['mumie', 2], ['skelettKrieger', 3], ['gespenst', 2]], boss: 'lich', raus: 'wald' },
-  spiegel: { name: 'Spiegelgang', art: 'dungeon', musik: 'glimmer', stufe: [7, 9], etagen: 2, boden: 'eis', wand: 'marmorWand', anzahl: 16, dunkel: 0.72, anf: { themen: ['mobbing'] },
-    monster: [['schemen', 4], ['phantom', 4], ['kobaltAuge', 3], ['schattenKobold', 3], ['wasserspeier', 2]], boss: 'nachtmahr', raus: 'wald' },
-  vulkan: { name: 'Glutschlund', art: 'dungeon', musik: 'vulkan', stufe: [12, 15], etagen: 3, boden: 'vulkan', wand: 'vulkanWand', anzahl: 18, dunkel: 0.5, lava: true,
-    monster: [['feuerFledermaus', 4], ['hoellenhund', 3], ['teufelchen', 3], ['feuerGeist', 3], ['lavaWurm', 2], ['feuerRiese', 1]], boss: 'drache', raus: 'wald' },
-};
-
+// Gebiete = Karten der großen Welt (inhalt/karten.js). Alte Felder (boden, wand) für Dungeons ergänzt.
+const STIL_KACHELN = { hoehle: ['hoehle', 'fels'], grotte: ['hoehle', 'fels'], gruft: ['gruft', 'gruftWand'], spiegel: ['eis', 'marmorWand'], vulkan: ['vulkan', 'vulkanWand'] };
+export const GEBIETE = {};
+for (const id in KARTEN_DEF) {
+  const k = Object.assign({ id }, KARTEN_DEF[id]);
+  if (k.art === 'dungeon') { const st = STIL_KACHELN[k.stil] || STIL_KACHELN.hoehle; k.boden = k.boden || st[0]; k.wand = k.wand || st[1]; }
+  k.tore = (k.raender || []).map((r) => ({ nach: r.nach, seite: r.seite, rand: true })).concat(k.tore || []);
+  GEBIETE[id] = k;
+}
 
 // ---- Ergänzungen bei der Umsetzung (5.12.2026) ----
 
@@ -194,18 +197,23 @@ export const HELD = {
   krit: 0.08, kritMal: 1.6,
   ausweichen: { weite: 3.2, dauer: 0.22, schutz: 0.32, lade: 0.9 },
   inventarPlaetze: 30,
-  startGold: 30, startTraenke: 3,
+  startGold: 30, startTraenke: 2,
   epUnterLevel: 2,     // Monster, die mehr als so viele Level unter dir sind, geben weniger EP (−20 % je Level, min. 10 %)
   regenStadt: 0.06,    // Heilung pro Sekunde (Anteil) in der Akademie
 };
 
 // Beute-Chancen (je besiegtes Monster)
 export const BEUTE = {
-  gegenstand: 0.14, eigeneKlasse: 0.75, trank: 0.06, essen: 0.05, stein: 0.05, karte: 0.025,
+  gegenstand: 0.14, eigeneKlasse: 0.75, trank: 0.03, essen: 0.05, stein: 0.05, karte: 0.025,
   eliteStein: 0.35, eliteKarte: 0.12, bossSteine: [2, 3], bossKarte: 0.4, bossGegenstaende: 2,
   truhe: { gold: 3, stein: 0.5, gegenstand: 1 },
 };
-export const ELITE = { anteil: 0.05, leben: 2.5, schaden: 1.3, ep: 3, gr: 1.25, namen: ['aus dem Nebel', 'mit Eisenhaut', 'im Zorn', 'aus der Tiefe', 'vom alten Stamm', 'mit Sturmblick'] };   // Zusatz hinter dem Namen: „Ratte aus dem Nebel“
+// Elite-Eigenschaften (Etappe A): jede Elite hat 1–2 davon, sichtbar unter dem Namen
+export const ELITE_EIGEN = {
+  schnell: { name: 'schnell', v: 1.35, takt: 0.7 }, zaeh: { name: 'zäh', leben: 1.6 }, wuetend: { name: 'wütend', schaden: 1.25 },
+  rufer: { name: 'ruft Hilfe' }, spiegel: { name: 'spiegelt', spiegel: 0.15 }, heiler: { name: 'heilt sich', regen: 0.025 }, gepanzert: { name: 'gepanzert', panzer: 0.3 },
+};
+export const ELITE = { anteil: 0.06, leben: 2.5, schaden: 1.3, ep: 3, gr: 1.25, namen: ['aus dem Nebel', 'mit Eisenhaut', 'im Zorn', 'aus der Tiefe', 'vom alten Stamm', 'mit Sturmblick'] };   // Zusatz hinter dem Namen: „Ratte aus dem Nebel“
 
 // Innerer Kompass: Wirkung bei voller Stärke und Ereignisse (e = Energie, s = Stimmung). Siehe KONZEPT.md
 export const KOMPASS = {
@@ -299,6 +307,7 @@ export const KARTEN = {
   schemen: { gegen: { schatten: 0.15 } }, phantom: { w: { gewandtheit: 4, glueck: 2 } }, kobaltAuge: { w: { geschick: 5 } }, schattenKobold: { w: { takt: 0.08 } },
   wasserspeier: { w: { ruestung: 12, ausdauer: 2 } }, nachtmahr: { zug: 'dickesFell', w: { ausdauer: 6, schaden: 0.08 } },
 };
+Object.assign(KARTEN, KARTEN_NEU);
 
 // ---- Lern-Schranken: Lernpfad (Themen und Fächer) ----
 // Themen (sozial-emotional) mit Voraussetzungen. Erledigtes schaltet Klassen, Meisterstücke und Sonder-Dungeons frei.
@@ -326,20 +335,24 @@ export const THEMEN = {
 // Fächer mit je 9 Modulen; Modul n braucht Modul n−1. Ids: deutsch1 … mathe9 … francais9
 export const FAECHER = { deutsch: 'Deutsch', mathe: 'Mathe', francais: 'Français' };
 export const MODUL_ANZAHL = 9;
-export const LERN_LOHN = { steine: 2, ep: 40 };   // für jede bestandene Lektion
+// Lohn fürs Lernen (echte Kurse, siehe kursmaschine.js). anteil = Anteil der EP bis zum nächsten Level
+export const LERN_LOHN = { steine: 3, anteil: 0.5 };   // Thema ganz gelernt (alle Kapitel) oder Modul geschafft (Probe-Test bestanden)
+export const KAPITEL_LOHN = { steine: 1, anteil: 0.3, etappeSteine: 1, etappeAnteil: 0.2 };   // ein Kapitel eines Themas, eine Etappe im Prüfungs-Training
+export const TRAINING_GOLD = 8;   // Gold je Jeton aus dem Prüfungs-Training
 
-// Anforderungen: { level, themen: [...], module: Zahl (beliebige) oder [...] (bestimmte) }
-export const KLASSEN_ANF = { level: 3, themen: ['gefuehle'], module: 1 };   // Neuling → erste Klasse (dazu die praktische Prüfung)
+// Anforderungen: { level, themen: [...], module: Zahl (beliebige) oder [...] (bestimmte), etappen: Zahl (Prüfungs-Training, alle Fächer) }
+// Ein Modul ist geschafft, wenn sein Probe-Test bestanden ist (echtes Prüfungs-Training, mehrere Tage Arbeit).
+export const KLASSEN_ANF = { level: 3, themen: ['gefuehle'], etappen: 2 };   // Neuling → erste Klasse (dazu die praktische Prüfung)
 export const STUFE2 = {
-  krieger: { name: 'Klingenmeister', nameF: 'Klingenmeisterin', anf: { level: 12, themen: ['gefuehle', 'wut', 'grenzen'], module: 3 }, bonus: 0.1 },
-  jaeger: { name: 'Meisterjäger', nameF: 'Meisterjägerin', anf: { level: 12, themen: ['gefuehle', 'stress', 'empathie'], module: 3 }, bonus: 0.1 },
-  magier: { name: 'Erzmagier', nameF: 'Erzmagierin', anf: { level: 12, themen: ['gefuehle', 'gedanken', 'akku'], module: 3 }, bonus: 0.1 },
+  krieger: { name: 'Klingenmeister', nameF: 'Klingenmeisterin', anf: { level: 12, themen: ['gefuehle', 'wut', 'grenzen'], module: 1, etappen: 8 }, bonus: 0.1 },
+  jaeger: { name: 'Meisterjäger', nameF: 'Meisterjägerin', anf: { level: 12, themen: ['gefuehle', 'stress', 'empathie'], module: 1, etappen: 8 }, bonus: 0.1 },
+  magier: { name: 'Erzmagier', nameF: 'Erzmagierin', anf: { level: 12, themen: ['gefuehle', 'gedanken', 'akku'], module: 1, etappen: 8 }, bonus: 0.1 },
 };
 // Meisterstücke beim Schmied: beste Ausrüstung, gesperrt hinter Level und Lernen
 export const MEISTERSTUECKE = [
-  { id: 'funkenwaffe', name: 'Funken-Meisterwaffe', typ: 'waffe', t: 5, sel: 2, gold: 600, steine: 4, anf: { level: 8, themen: ['grenzen'], module: 2 } },
-  { id: 'herzpanzer', name: 'Herz-Rüstung', typ: 'ruestung', t: 4, sel: 2, gold: 500, steine: 3, anf: { level: 8, themen: ['empathie'], module: 2 } },
-  { id: 'sternwaffe', name: 'Sternen-Meisterwaffe', typ: 'waffe', t: 8, sel: 3, gold: 3000, steine: 10, anf: { level: 15, themen: ['zivilcourage'], module: 6 } },
+  { id: 'funkenwaffe', name: 'Funken-Meisterwaffe', typ: 'waffe', t: 5, sel: 2, gold: 600, steine: 4, anf: { level: 8, themen: ['grenzen'], etappen: 5 } },
+  { id: 'herzpanzer', name: 'Herz-Rüstung', typ: 'ruestung', t: 4, sel: 2, gold: 500, steine: 3, anf: { level: 8, themen: ['empathie'], etappen: 5 } },
+  { id: 'sternwaffe', name: 'Sternen-Meisterwaffe', typ: 'waffe', t: 8, sel: 3, gold: 3000, steine: 10, anf: { level: 15, themen: ['zivilcourage'], module: 2 } },
 ];
 
 // ---- Nebenaufgaben (Quests) der Akademie ----
@@ -351,5 +364,12 @@ export const QUESTS = {
   woelfe: { von: 'meister_jaeger', name: 'Wolfsrudel', text: 'Wölfe bedrohen die Wiese. Besiege 6 Wölfe.', art: 'jage', monster: ['wolf', 'warg'], n: 6, lohn: { gold: 70, ep: 120, gegenstand: true } },
   klinge: { von: 'meister_krieger', name: 'Die alte Klinge', text: 'Im Flüsterwald liegt meine alte Übungsklinge. Bring sie mir zurück.', art: 'finde', gebiet: 'wald', ding: 'Hildes alte Klinge', lohn: { gold: 120, ep: 250, steine: 2 } },
   oger: { von: 'rektorin', name: 'Der Oger in der Höhle', text: 'Oger Grumm macht die Koboldhöhle unsicher. Besiege ihn.', art: 'boss', monster: ['oger'], n: 1, lohn: { gold: 200, ep: 300, steine: 3 } },
+  // Waldlager Moosheim (Etappe A)
+  seide: { von: 'heilerin', name: 'Seide für Verbände', text: 'Für Verbände brauche ich Spinnenseide. Bring mir 6 Stück vom Spinnenhang.', art: 'hole', monster: ['spinneSprung', 'spinneNetz', 'tarantel', 'spinneFall'], ding: 'Spinnenseide', n: 6, chance: 0.5, ort: 'spinnenhang', lohn: { gold: 260, ep: 1400, traenke: 4 } },
+  pilzwache: { von: 'lagerhaendler', name: 'Pilzwache', text: 'Die Giftschirmlinge auf der Pilzlichtung werden immer mehr. Besiege 10 von ihnen.', art: 'jage', monster: ['schirmling', 'sporling'], n: 10, ort: 'pilz', lohn: { gold: 220, ep: 1200, steine: 2 } },
+  koenigin: { von: 'lagerhaendler', name: 'Die Königin der Grotte', text: 'Vexa, die Spinnenkönigin, schickt ihre Kinder bis ans Lager. Besiege sie in der Spinnengrotte.', art: 'boss', monster: ['spinnenKoenigin'], n: 1, ort: 'grotte', lohn: { gold: 900, ep: 5000, steine: 5, gegenstand: true } },
+  morvan: { von: 'heilerin', name: 'Kälte aus der Gruft', text: 'Aus der Alten Gruft kommt eisige Kälte. Besiege Lich Morvan.', art: 'boss', monster: ['lich'], n: 1, ort: 'gruft', lohn: { gold: 700, ep: 3800, steine: 4 } },
 };
+// Ort der alten Aufgaben (für Weltkarte und Aufgaben-Fenster)
+QUESTS.pilzsuppe.ort = 'wiese'; QUESTS.amulett.ort = 'wiese'; QUESTS.kobolde.ort = 'hoehle'; QUESTS.woelfe.ort = 'wieseSued'; QUESTS.klinge.ort = 'wald'; QUESTS.oger.ort = 'hoehle';
 export const TOD_EP = 0.1;   // Anteil der EP bis zum nächsten Level, den eine Niederlage kostet (nie ein Level)

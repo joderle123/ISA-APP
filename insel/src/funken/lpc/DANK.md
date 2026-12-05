@@ -132,3 +132,22 @@ Je Ebene: Künstlerinnen und Künstler, Lizenzen (aus der CREDITS.csv des Projek
 - `feuerkugel`: Clint Bellanger — CC-BY 3.0 — https://opengameart.org/content/fireball-spell
 - `explosion`: Clint Bellanger — CC-BY 3.0 — https://opengameart.org/content/fire-spell-explosion
 - `erdstacheln`: bart — CC-BY 3.0 — https://opengameart.org/content/earthspike-spell-animation
+
+## Innenräume (`innen/`) – Etappe A
+
+LPC Base Assets, Ordner `tiles/` (castlefloors, castlewalls, inside, cabinets, kitchen, stairs, castle_lightsources, house, victoria,
+chests, signs, barrel, cup, buckets, bridges, dungeon), https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles.
+Lizenz: CC-BY-SA 3.0 und GPL 3.0. Künstlerinnen und Künstler: Lanea Zimmerman (Sharm), Stephen Challener (Redshrike),
+Charles Sanchez (CharlesGabriel), Manuel Riecke (MrBeast), Daniel Armstrong (HughSpectrum), Casper Nilsson, Daniel Cook, Barbara Riviera.
+
+## Weitere Figuren-Ebenen (`figuren/`) – Etappe A
+
+Rennen („run“) für Körper, Köpfe, Haare, Kleidung und Rüstungen; Köpfe für Kobold/Goblin, Ork, Wolf (Gnoll), Echse, Minotaurus,
+Troll, Skelett und Zombie; Skelett-Körper, kräftiger Körper, Kinderkörper, Speer, ärmelloses Hemd. Quelle: Universal LPC Spritesheet
+Character Generator (https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), Lizenzen CC-BY-SA 3.0,
+GPL 3.0 und OGA-BY 3.0 je Ebene (Datei CREDITS.csv im Projekt). Beteiligte u. a.: bluecarrot16, Johannes Sjölund (wulax),
+Benjamin K. Smith (BenCreating), Eliza Wyatt (ElizaWy), Matthew Krohn (makrohn), Pierre Vigier (pvigier), Michael Whitlock (bigbeargames),
+Stephen Challener (Redshrike), Lanea Zimmerman (Sharm), Nila122, Durrani, TheraHedwig, Evert, David Conway Jr. (JaidynReiman),
+Carlo Enrico Victorio (castelonia), Joe White, Thane Brimhall (pennomi), laetissima, Daniel Eddeland (daneeklu), Marcel van de Steeg (MadMarcel).
+
+Weitere Gegenstände, Materialien und Monster-Kacheln (Etappe A, `../atlas.png`): Dungeon Crawl Stone Soup, CC0.
