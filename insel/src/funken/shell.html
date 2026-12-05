@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#191433">
+<title>Funkenreich</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Funkenreich">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="funken.webmanifest">
+<link rel="apple-touch-icon" href="funken-pwa/icon-180.png">
+<script>
+// Als App (PWA): nur über http(s). Als Datei geöffnet (file://) passiert hier nichts.
+(function () { if (!/^https?:$/.test(location.protocol) || !('serviceWorker' in navigator)) return; window.addEventListener('load', function () { navigator.serviceWorker.register('funken-sw.js').catch(function () {}); }); })();
+</script>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<div id="fr-root">
+  <canvas id="fr-leinwand"></canvas>
+  <div id="fr-boot" class="fr-boot">Funkenreich lädt …</div>
+  <div class="fr-drehen"><span>📱</span>Bitte dreh dein Handy quer.</div>
+</div>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>

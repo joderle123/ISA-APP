@@ -1,0 +1,236 @@
+{
+ "flammenhieb": {
+  "n": 35,
+  "w": 102,
+  "h": 46,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "feuerball": {
+  "n": 20,
+  "w": 101,
+  "h": 47,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "feuerkreis": {
+  "n": 20,
+  "w": 106,
+  "h": 94,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "feuerschere": {
+  "n": 13,
+  "w": 80,
+  "h": 101,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "feuerschlund": {
+  "n": 20,
+  "w": 101,
+  "h": 89,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "energie": {
+  "n": 32,
+  "w": 64,
+  "h": 54,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "blitzkugel": {
+  "n": 20,
+  "w": 56,
+  "h": 65,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "lichtsaeule": {
+  "n": 22,
+  "w": 59,
+  "h": 122,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "rauch": {
+  "n": 19,
+  "w": 50,
+  "h": 47,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "regen": {
+  "n": 30,
+  "w": 65,
+  "h": 63,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Mikodrak",
+  "quelle": "https://opengameart.org/content/2d-spell-effects"
+ },
+ "funken": {
+  "n": 12,
+  "w": 64,
+  "h": 64,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Lucid Design (para)",
+  "quelle": "https://opengameart.org/content/5x-special-effects-2d"
+ },
+ "glanz": {
+  "n": 10,
+  "w": 64,
+  "h": 64,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Lucid Design (para)",
+  "quelle": "https://opengameart.org/content/5x-special-effects-2d"
+ },
+ "magie": {
+  "n": 10,
+  "w": 48,
+  "h": 48,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Lucid Design (para)",
+  "quelle": "https://opengameart.org/content/5x-special-effects-2d"
+ },
+ "magie2": {
+  "n": 10,
+  "w": 48,
+  "h": 48,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Lucid Design (para)",
+  "quelle": "https://opengameart.org/content/5x-special-effects-2d"
+ },
+ "gift": {
+  "n": 10,
+  "w": 48,
+  "h": 48,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Lucid Design (para)",
+  "quelle": "https://opengameart.org/content/5x-special-effects-2d"
+ },
+ "feuerpfeil": {
+  "n": 9,
+  "w": 64,
+  "h": 32,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "StarsteelGaming",
+  "quelle": "https://opengameart.org/content/spell-effects-by-starsteelgaming"
+ },
+ "eisspeer": {
+  "n": 6,
+  "w": 64,
+  "h": 32,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "StarsteelGaming",
+  "quelle": "https://opengameart.org/content/spell-effects-by-starsteelgaming"
+ },
+ "donnerkugel": {
+  "n": 8,
+  "w": 64,
+  "h": 32,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "StarsteelGaming",
+  "quelle": "https://opengameart.org/content/spell-effects-by-starsteelgaming"
+ },
+ "hieb": {
+  "n": 1,
+  "w": 141,
+  "h": 88,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Fumiko",
+  "quelle": "https://opengameart.org/content/high-resolution-slash-effects"
+ },
+ "sprunghieb": {
+  "n": 1,
+  "w": 141,
+  "h": 88,
+  "reihen": 1,
+  "lizenz": "CC0",
+  "autor": "Fumiko",
+  "quelle": "https://opengameart.org/content/high-resolution-slash-effects"
+ },
+ "heilung": {
+  "n": 6,
+  "w": 64,
+  "h": 64,
+  "reihen": 1,
+  "lizenz": "CC-BY 3.0",
+  "autor": "Clint Bellanger",
+  "quelle": "https://opengameart.org/content/heal-spell"
+ },
+ "eisblock": {
+  "n": 12,
+  "w": 64,
+  "h": 64,
+  "reihen": 1,
+  "lizenz": "CC-BY 3.0",
+  "autor": "Clint Bellanger",
+  "quelle": "https://opengameart.org/content/freeze-spell"
+ },
+ "eiszapfen": {
+  "n": 8,
+  "w": 64,
+  "h": 64,
+  "reihen": 8,
+  "lizenz": "CC-BY 3.0",
+  "autor": "Clint Bellanger",
+  "quelle": "https://opengameart.org/content/icicle-spell"
+ },
+ "feuerkugel": {
+  "n": 8,
+  "w": 64,
+  "h": 64,
+  "reihen": 8,
+  "lizenz": "CC-BY 3.0",
+  "autor": "Clint Bellanger",
+  "quelle": "https://opengameart.org/content/fireball-spell"
+ },
+ "explosion": {
+  "n": 12,
+  "w": 141,
+  "h": 70,
+  "reihen": 1,
+  "lizenz": "CC-BY 3.0",
+  "autor": "Clint Bellanger",
+  "quelle": "https://opengameart.org/content/fire-spell-explosion"
+ },
+ "erdstacheln": {
+  "n": 20,
+  "w": 50,
+  "h": 50,
+  "reihen": 1,
+  "lizenz": "CC-BY 3.0",
+  "autor": "bart",
+  "quelle": "https://opengameart.org/content/earthspike-spell-animation"
+ }
+}
