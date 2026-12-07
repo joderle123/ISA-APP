@@ -236,7 +236,7 @@ export default {
         vorhersage: 'Wie viele der fünf Sätze ordnest du richtig ein?', vorhersageOptionen: ['0 bis 2', '3 oder 4', 'alle 5'],
         fragen: [
           { t: 'Den Text immer wieder lesen ist die beste Lernmethode.', wahr: false, x: 'Mehrmals lesen fühlt sich gut an, bringt aber wenig. Besser ist, sich selbst abzufragen.', q: 'Dunlosky und andere, 2013' },
-          { t: 'Sich selbst abfragen hilft mehr als nochmal lesen.', wahr: true, x: 'Wer Wissen aus dem Kopf holt, merkt es sich viel länger.', q: 'Roediger und Karpicke, 2006' },
+          { t: 'Wer den Stoff jemandem erklärt, lernt ihn selbst besser.', wahr: true, x: 'Beim Erklären holst du das Wissen aus dem Kopf. Und du merkst, wo du noch Lücken hast.' },
           { t: 'Die Nacht vor der Prüfung durchlernen bringt am meisten.', wahr: false, x: 'Im Schlaf speichert das Gehirn, was du gelernt hast. Ohne Schlaf geht viel verloren.' },
           { t: 'Jeden Tag ein bisschen lernen ist besser als alles an einem Tag.', wahr: true, x: 'Verteiltes Lernen bleibt länger hängen.' },
           { t: 'Lieder mit Gesang im Hintergrund helfen beim Lernen von Texten.', wahr: false, x: 'Gesungene Wörter stören das Lesen. Wenn Musik, dann ohne Text.', q: 'Perham und Currie, 2014' },

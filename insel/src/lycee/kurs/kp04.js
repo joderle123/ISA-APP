@@ -6,7 +6,7 @@ export default {
   // ---------------------------------------------------------------- Kapitel 1 · Was denke ich?
   'KP04-1': {
     heft: '04', nr: 1, titel: 'Was denke ich?', frage: 'Was geht in meinem Kopf vor?', emoji: '💭',
-    einstieg: 'In deinem Kopf kommen und gehen ständig Gedanken. Manche helfen dir, andere ziehen dich runter. Gleich lernst du, wie du Gedanken bemerkst und ziehen lässt, machst ein berühmtes Experiment und jagst Denkfallen.',
+    einstieg: 'Hast du schon einmal versucht, an gar nichts zu denken? Das ist fast unmöglich. Manche Gedanken helfen dir, andere machen dir schlechte Laune. Gleich lernst du, wie du Gedanken bemerkst und ziehen lässt, machst ein berühmtes Experiment und jagst Denkfallen.',
     teile: [
       { id: 'verstehen', art: 'erklaeren', t: 'Verstehen', sy: '💡', x: 'Worum es geht',
         karten: [
@@ -178,7 +178,7 @@ export default {
         danach: 'Einen Fakt kann man sehen oder messen. Ein Gedanke ist eine Erklärung, die man sich dazu macht. Beides fühlt sich oft gleich wahr an.' },
       { id: 'beweise', art: 'sortieren', t: 'Der Gedanke vor Gericht', sy: '🔎', x: 'Beweise sammeln', frage: 'Gedanke: „Ich bin schlecht im Sport.“ Was ist das?',
         eimer: [['pro', '👍', 'spricht dafür'], ['contra', '👎', 'spricht dagegen'], ['gefuehl', '💭', 'Gefühl oder Vermutung']],
-        dinge: [['Beim Sprint war ich Vorletzter.', 'pro', 'Das ist wirklich passiert und spricht für den Gedanken.'], ['Beim Schwimmen bin ich einer der Schnellsten.', 'contra', 'Schwimmen ist auch Sport. Das spricht dagegen.'], ['Ich fühle mich im Sportunterricht peinlich.', 'gefuehl', 'Ein Gefühl ist wichtig, aber kein Beweis.'], ['Beim Fußball habe ich letzte Woche ein Tor geschossen.', 'contra'], ['Beim Weitsprung bin ich nicht weit gekommen.', 'pro'], ['Ich habe das Gefühl, alle schauen mir zu.', 'gefuehl', 'Das ist ein Gefühl, kein Beweis.'], ['Ich fahre jeden Tag 5 Kilometer mit dem Rad zur Schule.', 'contra', 'Jeden Tag 5 Kilometer Rad fahren ist ein Beweis für Ausdauer.'], ['Ich glaube, die anderen lachen über mich.', 'gefuehl', 'Das ist eine Vermutung, kein Beweis.']],
+        dinge: [['Beim Sprint war ich Vorletzter.', 'pro', 'Das ist wirklich passiert und spricht für den Gedanken.'], ['Beim Schwimmen bin ich einer der Schnellsten.', 'contra', 'Schwimmen ist auch Sport. Das spricht dagegen.'], ['Im Sportunterricht ist mir alles peinlich.', 'gefuehl', 'Ein Gefühl ist wichtig, aber kein Beweis.'], ['Beim Fußball habe ich letzte Woche ein Tor geschossen.', 'contra'], ['Beim Weitsprung bin ich nicht weit gekommen.', 'pro'], ['Ich habe das Gefühl, alle schauen mir zu.', 'gefuehl', 'Das ist ein Gefühl, kein Beweis.'], ['Ich fahre jeden Tag 5 Kilometer mit dem Rad zur Schule.', 'contra', 'Jeden Tag 5 Kilometer Rad fahren ist ein Beweis für Ausdauer.'], ['Ich glaube, die anderen lachen über mich.', 'gefuehl', 'Das ist eine Vermutung, kein Beweis.']],
         danach: 'Es gibt Beweise dafür und dagegen. Ein fairer Gedanke wäre: „In manchen Sportarten bin ich schwächer, in anderen bin ich stark.“' },
       { id: 'brillen', art: 'raten', t: 'Welche Brille?', sy: '👓', x: 'Sechs Gedanken', frage: 'Mit welcher Brille wird hier geschaut?',
         fragen: [

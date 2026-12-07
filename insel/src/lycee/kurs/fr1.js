@@ -531,6 +531,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
         html: () => lead('Die Woche hat sieben Tage, immer in derselben Reihe. Auf Französisch schreibt man sie <b>klein</b>: lundi – nicht Lundi.') +
           '<div class="pf-wochen">' + D.JOURS_HAKEN.map(([sy, j, t], i) => '<div><span>' + sy + '</span><b>' + j + '</b><small>' + D.JOURS_DE[i] + '</small><i>' + esc(t) + '</i>' + hoer(j) + '</div>').join('') + '</div>' +
           trick('Eselsbrücke: Die Tage heißen nach Planeten – lundi kommt von la Lune (Mond), mardi von Mars, mercredi von Merkur …') +
+          soTest('Écris le jour en français.', 'Schreib den Tag auf Französisch – klein.', 'Mittwoch = …', 'mercredi') +
           achtung('Die schweren Wörter: mer<b>c</b>redi (mit r und c) · sam<b>e</b>di (mit e in der Mitte) · dimanch<b>e</b> (mit e am Ende).'),
         aufgaben: () => ['j:ordre', ...schwaechste(['j:mercredi', 'j:jeudi', 'j:vendredi', 'j:samedi', 'j:dimanche'], 2)] },
       { t: 'avant und après', kurz: '<b>avant</b> = davor · <b>après</b> = danach. Nach dimanche kommt wieder lundi.',
@@ -561,13 +562,16 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
         aufgaben: () => schwaechste(['h:pile', 'h:une', 'h:midi'], 3) },
       { t: 'Viertel nach und halb', kurz: ':15 ➜ <b>et quart</b> · :30 ➜ <b>et demie</b> (die Stunde bleibt).',
         html: () => lead('Zeigt der lange Zeiger auf die 3, ist es Viertel nach: <b>et quart</b>. Zeigt er auf die 6, ist es halb: <b>et demie</b>.') + uhrBsp([[7, 15], [10, 30]]) +
+          soTest(CONSIGNE.heure[0], 'Wie spät ist es? Schreib die Uhrzeit in Wörtern – nicht in Zahlen.', uhrSvg(10, 30, { px: 64 }) + ' Il est …', 'dix heures et demie') +
           achtung('Auf Deutsch sagt man „halb elf“. Auf Französisch bleibt die Stunde, die schon war: 10:30 = <b>dix heures et demie</b>.'),
         aufgaben: () => ['h:quart', 'h:demie'] },
       { t: 'Minuten nach der vollen Stunde', kurz: 'bis :30 ➜ Stunde + Minuten: 8:10 = huit heures <b>dix</b>.',
-        html: () => lead('Bis zur halben Stunde sagst du die Stunde und dann einfach die Minuten: <b>cinq</b>, <b>dix</b>, <b>vingt</b>, <b>vingt-cinq</b>.') + uhrBsp([[8, 10], [3, 20]]),
+        html: () => lead('Bis zur halben Stunde sagst du die Stunde und dann einfach die Minuten: <b>cinq</b>, <b>dix</b>, <b>vingt</b>, <b>vingt-cinq</b>.') + uhrBsp([[8, 10], [3, 20]]) +
+          soTest(CONSIGNE.heure[0], 'Wie spät ist es? Schreib die Uhrzeit in Wörtern – nicht in Zahlen.', uhrSvg(8, 10, { px: 64 }) + ' Il est …', 'huit heures dix'),
         aufgaben: () => ['h:apres', 'h:apres'] },
       { t: 'Minuten vor der vollen Stunde', kurz: 'nach :30 ➜ <b>nächste</b> Stunde <b>moins</b> …: 4:50 = cinq heures moins dix.',
         html: () => lead('Nach halb zählt man von der <b>nächsten</b> Stunde zurück. <b>moins</b> heißt „weniger“: 9:45 = zehn Uhr weniger ein Viertel = <b>dix heures moins le quart</b>.') + uhrBsp([[9, 45], [4, 50]]) +
+          soTest(CONSIGNE.heure[0], 'Wie spät ist es? Schreib die Uhrzeit in Wörtern – nicht in Zahlen.', uhrSvg(4, 50, { px: 64 }) + ' Il est …', 'cinq heures moins dix') +
           achtung('Nimm die <b>nächste</b> Stunde! 9:45 ➜ <b>dix</b> heures moins le quart – nicht neuf.'),
         aufgaben: () => ['h:moinsquart', 'h:moins', 'h:moins'] },
     ],
@@ -606,12 +610,14 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
       { t: 'Ein Nomen statt il oder elle', kurz: 'Ma trousse = <b>elle</b> ➜ est · Les élèves = <b>ils</b> ➜ sont',
         html: () => lead('Im Test steht oft ein Nomen statt <b>il</b> oder <b>elle</b>. Frag dich zuerst: Welches Wort passt? Dann nimm dessen Form.') +
           '<div class="pf-regeln"><p><b>Mon frère</b>, le prof ➜ <b>il</b> ➜ Mon frère <b>est</b> grand.</p><p><b>Ma trousse</b>, ma sœur ➜ <b>elle</b> ➜ Ma trousse <b>est</b> bleue.</p><p><b>Les élèves</b>, mes amis ➜ <b>ils</b> ➜ Les élèves <b>sont</b> en classe.</p><p><b>Mes sœurs</b>, les filles ➜ <b>elles</b> ➜ Mes sœurs <b>ont</b> un chat.</p></div>' +
-          trick('<b>le, mon</b> ➜ il · <b>la, ma</b> ➜ elle · <b>les, mes</b> (mehrere) ➜ ils oder elles.'),
+          trick('<b>le, mon</b> ➜ il · <b>la, ma</b> ➜ elle · <b>les, mes</b> (mehrere) ➜ ils oder elles.') +
+          soTest('Remplace par il, elle, ils ou elles.', 'Welches Wort passt für das Nomen?', '<b>Mes amis</b> sont sympas. ➜ … sont sympas.', 'ils'),
         aufgaben: () => ['v:nomen', 'v:nomen', ...schwaechste(['v:etre:il', 'v:etre:ils', 'v:avoir:il', 'v:avoir:ils'], 1)] },
       { t: 'est oder et?', kurz: '<b>est</b> = ist (Verb) · <b>et</b> = und.',
         html: () => lead('<b>est</b> und <b>et</b> klingen fast gleich – aber: <b>est</b> = ist · <b>et</b> = und.') +
           '<div class="pf-regeln"><p>Il <b>est</b> grand <b>et</b> sympa. = Er <b>ist</b> groß <b>und</b> nett.</p></div>' +
-          trick('Setz auf Deutsch „ist“ ein. Passt es? ➜ <b>est</b>. Passt „und“? ➜ <b>et</b>.'),
+          trick('Setz auf Deutsch „ist“ ein. Passt es? ➜ <b>est</b>. Passt „und“? ➜ <b>et</b>.') +
+          soTest('Complète avec « est » ou « et ».', 'est (= ist) oder et (= und)?', 'Léa ' + '<span class="pf-luecke">___</span>' + ' grande.', 'est'),
         aufgaben: () => ['v:etest', 'v:etest'] },
     ],
     aller: [
@@ -646,7 +652,8 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
         aufgaben: () => ['l:1', 'l:2'] },
       { t: 'Immer ein ganzer Satz', kurz: 'Jede Antwort ist ein <b>ganzer Satz</b> – nimm die Wörter der Frage.',
         html: () => lead('Für jede Antwort gibt es im Test <b>2 Punkte</b> – aber nur mit einem ganzen Satz. Trick: Nimm die Wörter aus der Frage.') +
-          '<div class="pf-regeln"><p>Que fait-il <b>le mercredi après-midi</b> ? ➜ <b>Le mercredi après-midi, il va</b> au foot.</p><p>Comment va-t-il à l’école et <b>pourquoi</b> ? ➜ … <b>parce que</b> … (= weil)</p></div>',
+          '<div class="pf-regeln"><p>Que fait-il <b>le mercredi après-midi</b> ? ➜ <b>Le mercredi après-midi, il va</b> au foot.</p><p>Comment va-t-il à l’école et <b>pourquoi</b> ? ➜ … <b>parce que</b> … (= weil)</p></div>' +
+          soTest(CONSIGNE.texte[0], CONSIGNE.texte[1], 'Que fait-il le mercredi après-midi ?', 'Le mercredi après-midi, il va au foot.'),
         aufgaben: () => ['l:3', 'l:4'] },
     ],
   };

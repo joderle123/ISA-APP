@@ -297,7 +297,7 @@ export default {
         ],
         ergebnis: (w) => (w[1] < w[0] ? 'weniger' : w[1] > w[0] ? 'mehr' : 'gleich'),
         deutung: (w) => 'Allein: ' + w[0] + ' von 6 richtig, mit der Clique: ' + w[1] + ' von 6. Die Clique lag bei 4 von 6 Szenen absichtlich falsch.',
-        wissen: ['Wenn alle in einer Gruppe etwas normal finden, zweifeln viele an ihrem eigenen Gefühl. Das zeigen Versuche zum Gruppendruck. Darum hilft die Frage: Wie fühle ich mich dabei? Dein Bauchgefühl zählt, auch wenn die anderen etwas anderes sagen.', 'Asch, 1956'],
+        wissen: ['Wenn alle in einer Gruppe etwas normal finden, zweifeln viele an ihrem eigenen Urteil. Das zeigen Versuche zum Gruppendruck. Darum hilft die Frage: Wie fühle ich mich dabei? Dein Bauchgefühl zählt, auch wenn die anderen etwas anderes sagen.', 'Asch, 1956'],
         blatt: (e) => [['Experiment Ist doch normal?', 'allein ' + e.werte[0] + ' von 6 · mit Clique ' + e.werte[1] + ' von 6 richtig']] },
       { id: 'signal', art: 'raten', t: 'Welches Warnsignal?', sy: '🚩', x: 'Sechs Szenen', frage: 'Welches Warnsignal steckt dahinter?',
         fragen: [

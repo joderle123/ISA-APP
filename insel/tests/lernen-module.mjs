@@ -10,6 +10,7 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 const DATEI = 'file://' + (process.env.LERNEN || join(HIER, '..', 'dist', 'lernen.html'));
 const B = Number(process.env.BREIT || 390), H = Number(process.env.HOCH || 844);
 const STUFEN = (process.env.STUFEN || 'lernen,ueben,test').split(',');   // ① Lernen, ② Üben, ③ Wie im Test
+const OHNE = (process.env.OHNE || '').split(',').filter(Boolean);   // Etappen auslassen, z. B. OHNE=ecrit (Schreib-Etappe von TEST-FR1 hat eine eigene Oberfläche)
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 400) : '')); } };
 
@@ -67,7 +68,7 @@ for (const code of CODES) {
   await L((c) => { window.__probleme = []; window.__regeln = []; LERNEN.starten(c); }, code);
   await page.waitForSelector('.ly-ebene:not([hidden]) .kr');
   for (let i = 0; i < 40 && !(await L(() => !!document.querySelector('.pf-weg'))); i++) { await L(() => { const b = document.querySelector('.kr-ueber [data-e="ok"]'); if (b) b.click(); }); await page.waitForTimeout(150); }
-  const ET = await L(() => [...document.querySelectorAll('.pf-weg [data-w^="et:"]')].map((b) => b.dataset.w.slice(3)));
+  const ET = (await L(() => [...document.querySelectorAll('.pf-weg [data-w^="et:"]')].map((b) => b.dataset.w.slice(3)))).filter((e) => !OHNE.includes(e));
   let alleOk = ET.length > 0, info = [];
   for (const e of ET) for (const stufe of STUFEN) {
     await page.click('[data-w="et:' + e + '"]'); await page.waitForTimeout(150);
