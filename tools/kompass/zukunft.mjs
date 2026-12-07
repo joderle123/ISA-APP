@@ -332,7 +332,7 @@ function heft() {
       <div></div>
       <div class="vb-spalte weiter"><span class="vb-kopf">✅ … dann</span>${DANN_REIHE.map((k) => `<span class="vb"><i></i>${esc(DANN[k])}</span>`).join('')}</div>
     </div>
-    ${wissen('Wer sich das Hindernis vorher vorstellt und einen Wenn-dann-Plan macht, erreicht Ziele deutlich öfter (Gollwitzer und Sheeran, 2006; Oettingen, 2014). Im schwierigen Moment ist der Plan schon da. <b>Klar, klein, Wenn-dann: So planst du ein Ziel.</b>')}
+    ${wissen('Wer sich das Hindernis vorher vorstellt und einen Wenn-dann-Plan macht, erreicht Ziele öfter (Gollwitzer und Sheeran, 2006; Oettingen, 2014). Im schwierigen Moment ist der Plan schon da. <b>Klar, klein, Wenn-dann: So planst du ein Ziel.</b>')}
   `));
 
   s.push(seite(2, `

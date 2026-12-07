@@ -261,7 +261,7 @@ function heft() {
       ${sprecher(peep('u:k2-lachen', 40), 'Wir bekommen einen Hund!', 20)}
       ${sprecher(peep('k:k1-wach', 40), 'Wow! Wie soll er heißen?', 20)}
     </div>
-    ${wissen('Wie jemand auf eine gute Nachricht antwortet, ist für eine Freundschaft sehr wichtig. Mitfreuen und nachfragen bringt Freunde näher zusammen (Gable und andere, 2004). Merk dir: zuhören, Wort halten, mitfreuen.')}
+    ${wissen('Wie jemand auf eine gute Nachricht antwortet, ist für eine Freundschaft sehr wichtig. Wer sich mitfreut und nachfragt, hat oft engere Beziehungen (Gable und andere, 2004). Merk dir: zuhören, Wort halten, mitfreuen.')}
   `));
 
   s.push(seite(1, `
@@ -306,7 +306,7 @@ function heft() {
     ${teil('!', 'Offen oder zu? Kreis die offenen Fragen ein.')}
     ${kreisEin(FRAGEN_KREIS)}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 62mm">
-      ${wissen('Wer offene Fragen stellt und nachfragt, wirkt sympathischer. Das zeigen Versuche (Huang und andere, 2017). Merk dir vier Dinge: fragen, zuhören, nachfragen, von dir erzählen.')}
+      ${wissen('Wer Fragen stellt und nachfragt, wirkt sympathischer. Das zeigen Versuche (Huang und andere, 2017). Merk dir vier Dinge: fragen, zuhören, nachfragen, von dir erzählen.')}
       ${sprecher(peep('f:k4-zuhoeren', 42), 'Und dann? Erzähl mal!', 20)}
     </div>
   `));
@@ -587,7 +587,7 @@ function lehrer() {
   ])}
   <div class="box warn"><b>Darauf achten.</b> Beim Tablett-Experiment genug Platz und ruhiges Gehen, kein Rennen. Beim Wort-halten-Gang führt B nur mit Worten, nicht an der Hand; Sie stehen in der Nähe. Bei der Mitfreu-Probe ist das „Aha.“ eine gespielte Rolle; sagen Sie das vorher, damit sich niemand gekränkt fühlt. Achten Sie darauf, wer bei den Gruppen allein wirkt.</div>
   <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Bei den vier Ecken nur fünf Szenen. Bei den drei Proben nur Zuhören und Mitfreuen.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Die vier Beine fassen zusammen, was Fragebögen zur Freundschaftsqualität messen: Zeit und Spaß zusammen, Hilfe, Sicherheit und Vertrauen, Nähe, und wie Streit gelöst wird (Friendship Qualities Scale, Bukowski, Hoza und Boivin 1994). Zur Bedeutung von Freundschaften im Jugendalter: Hartup (1996). · Mitfreu-Probe: Wie Menschen auf gute Nachrichten antworten („active-constructive responding“), hängt mit der Qualität einer Beziehung zusammen (Gable, Reis, Impett und Asher 2004). · Online (KP09-1) gibt es dazu ein Zielwurf-Experiment: Mit einem Freund an der Seite wirkt ein Hügel weniger steil (Schnall und andere 2008). · Das Tablett-Experiment ist ein Bild, keine Studie.</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Die vier Beine fassen zusammen, was Fragebögen zur Freundschaftsqualität messen: Zeit und Spaß zusammen, Hilfe, Sicherheit und Vertrauen, Nähe, und wie Streit gelöst wird (Friendship Qualities Scale, Bukowski, Hoza und Boivin 1994). Zur Bedeutung von Freundschaften im Jugendalter: Hartup (1996). · Mitfreu-Probe: Wie Menschen auf gute Nachrichten antworten („active-constructive responding“), hängt mit der Qualität einer Beziehung zusammen (Gable, Reis, Impett und Asher 2004). · Online (KP09-1) gibt es dazu ein Zielwurf-Experiment: Mit einem Freund an der Seite wirkt ein Hügel weniger steil (Schnall und andere 2008; solche Wahrnehmungsbefunde sind umstritten). · Das Tablett-Experiment ist ein Bild, keine Studie.</div>
 
   <h2 class="kap" ${kap(2)}>Kapitel 2 · Freunde finden <span>Doppelstunde · Heft S. 7–11</span></h2>
   <p><b>Ziel:</b> Die Schüler unterscheiden offene und geschlossene Fragen und erleben ihre Wirkung, führen viele kurze Gespräche, kennen die fünf Stufen beim Ansprechen und üben, auf ein Nein freundlich zu reagieren.</p>
@@ -617,7 +617,7 @@ function lehrer() {
   ])}
   <div class="box warn"><b>Darauf achten.</b> Beim Hände-Experiment nur sanft drücken; wer keine Berührung möchte, legt die Hände an die Seiten eines Buchs, das beide halten. Die Krisen-Karten sind erfunden; niemand spielt einen echten Streit aus der Klasse nach. Läuft gerade ein echter Konflikt in der Klasse, klären Sie ihn getrennt und nicht vor allen. Achten Sie darauf, dass die Entschuldigung in der Klärungs-Brücke nicht erzwungen wird: Verzeihen ist freiwillig.</div>
   <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Das Gründe-Rennen weglassen und nur den Satz an die Tafel schreiben. Bei der Klärungs-Brücke zwei Runden.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Ich-Botschaften gehen auf Thomas Gordon zurück (Familienkonferenz, 1970). Online (KP09-3) vergleichen die Schüler selbst, wie Du-Satz und Ich-Satz auf sie wirken. · Hände-Experiment: eine verbreitete Übung aus Kommunikations- und Deeskalationstrainings, keine Studie. · Gründe-Rennen: Alternativen finden statt der ersten, oft negativen Deutung, wie in kognitiven Ansätzen. · Die fünf Schritte der Klärungs-Brücke entsprechen dem Klärungsgespräch online; für Konflikte mit Schlichtung siehe Heft #06 Ärger. · Seifenblase: lange Ausatmung zur Beruhigung.</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Ich-Botschaften gehen auf Thomas Gordon zurück („Familienkonferenz“, Original 1970). Online (KP09-3) vergleichen die Schüler selbst, wie Du-Satz und Ich-Satz auf sie wirken. · Hände-Experiment: eine verbreitete Übung aus Kommunikations- und Deeskalationstrainings, keine Studie. · Gründe-Rennen: Alternativen finden statt der ersten, oft negativen Deutung, wie in kognitiven Ansätzen. · Die fünf Schritte der Klärungs-Brücke entsprechen dem Klärungsgespräch online; für Konflikte mit Schlichtung siehe Heft #06 Ärger. · Seifenblase: lange Ausatmung zur Beruhigung.</div>
 
   <h2 class="kap" ${kap(4)}>Kapitel 4 · Freundschaft oder Druck? <span>Doppelstunde · Heft S. 17–22</span></h2>
   <p><b>Ziel:</b> Die Schüler spüren den Unterschied zwischen Kontrolle und gemeinsamem Handeln, erkennen die vier Warnsignale (Kontrolle, Ausnutzen, Druck, Schweigen müssen), unterscheiden gute und schlechte Geheimnisse und üben ein Nein, das freundlich bleibt, und den Weg zu Hilfe.</p>
