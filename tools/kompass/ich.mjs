@@ -1,10 +1,10 @@
-// KOMPASS #01 „Ich“ – Fassung 5 (Kapitel 3 und 4 neu im Stil von Kapitel 1; Fassung 4: Kapitel 1 nach zweitem Feedback): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
+// KOMPASS #01 „Ich“ – Fassung 5.1 (7.12.2026: Übung 1.4 für stille Klassen neu, Experiment „Ruhe oder Lärm?“ statt laut gegen leise; Fassung 5: Kapitel 3 und 4 neu im Stil von Kapitel 1; Fassung 4: Kapitel 1 nach zweitem Feedback): Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
 // Vier Kapitel à Doppelstunde: 1 Wer bin ich? · 2 Was brauche ich? · 3 Was kann ich? · 4 Was ist mir wichtig?
 //   node tools/kompass/ich.mjs [<zielordner>]        (Standard: offline/kompass)
 // Stil, Bausteine und Ausgabe: basis.mjs. Figuren: peeps-ich.json (Open Peeps, CC0), erzeugt mit peeps-export.tsx.
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, I, ic, meta, zeilen, frage, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, kasten, feld, rahmen, HEFT_CSS, KARTEN_CSS, LEHRER_CSS, videoBox, lehrerFuss, zeitplan, sag, ausgeben, boegen, leerkarte } from './basis.mjs';
-import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, KLASSE_HILFT, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, BINGO, WOHLFUEHLORT,
+import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, VIDEOS, DIES_DAS, KLASSE_HILFT_GRUPPEN, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, VORWUERFE, TREPPE, FUENF_ECKEN, HILFEN, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, BINGO, WOHLFUEHLORT,
   STAERKEN, WERTE, TALENT_IDEEN, TURM_ROLLEN, TURM_STAERKEN, STOPP_SAETZE, WEITER_SAETZE, ERFOLGSREISE, AUKTION, DILEMMAS, DILEMMAS_EXTRA, DILEMMA_WERTE, ZIEL_IDEEN, HINDERNISSE, KOMPASS_ARME } from './ich-daten.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
@@ -22,6 +22,28 @@ const ICH_CSS = `
 .mol-oben { display: grid; grid-template-columns: 76mm 1fr; gap: 5mm; align-items: center; flex: none; }
 .mol-bsp { background: var(--sanft); border-radius: 3.5mm; padding: 2mm 3mm; }
 .mol-bsp .lab { font-size: 8.5pt; color: var(--leise); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+/* Übung 1.4: Experiment „Ruhe oder Lärm?“ und „Was hilft mir?“ */
+.schritte s { text-decoration: line-through 0.5mm var(--k); font-weight: 700; }
+.zf-paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5mm; flex: none; }
+.zf { border: 0.6mm solid var(--zf); border-radius: 4mm; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8mm; background: #fff; padding-bottom: 2.5mm; }
+.zf-kopf { background: var(--zf); color: #fff; padding: 1.8mm 3.5mm; display: flex; align-items: center; justify-content: space-between; }
+.zf-kopf .rn { font: 700 8.5pt 'Bricolage'; text-transform: uppercase; letter-spacing: .1em; opacity: .9; }
+.zf-kopf h3 { font-size: 15pt; display: flex; gap: 1.5mm; align-items: center; }
+.zf-hin { font-size: 10pt; font-weight: 700; color: var(--zf); padding: 0 3.5mm; }
+.zahlfeld { display: grid; grid-template-columns: repeat(8, 1fr); margin: 0 3.5mm; border: 0.4mm solid var(--zf); border-radius: 1.5mm; overflow: hidden; }
+.zahlfeld span { aspect-ratio: 6 / 7; display: grid; place-items: center; font: 700 13pt 'Atkinson'; color: var(--tinte); }
+.zahlfeld span.d { background: var(--zfz); }
+.zf-fuss { display: grid; gap: 1.5mm; padding: 0 3.5mm; }
+.zf .zahlkasten { color: var(--zf); } .zf .zahlkasten i { border-color: var(--zf); }
+.zf-gs { display: flex; align-items: center; gap: 2mm; font-size: 10pt; font-weight: 700; color: var(--zf); white-space: nowrap; }
+.zf-gs .e { font-family: 'Noto Color Emoji'; font-size: 14pt; letter-spacing: 2.5mm; }
+.ergebnis-box { background: var(--kz); border-radius: 3.5mm; padding: 2.5mm 4mm; display: grid; gap: 1.6mm; flex: none; }
+.ergebnis-box .klein { font-size: 9.5pt; }
+.hilft.spalten { grid-auto-flow: column; grid-template-rows: repeat(7, auto); gap: 1.5mm 4mm; }
+.hilft.spalten div { min-height: 10mm; padding: 1mm 3mm; font-size: 10pt; line-height: 1.3; }
+.abmachung.flach i { height: 9mm; }
+.hilft .hk { display: flex; align-items: center; gap: 2mm; font: 700 11pt 'Bricolage'; color: var(--k); padding: 0 1mm; }
+.hilft .hk .e { font-size: 13pt; }
 /* Kapitel 3 */
 .ausweis { border: 0.7mm solid var(--k); border-radius: 5mm; display: grid; grid-template-columns: 52mm 1fr; overflow: hidden; flex: none; background: #fff; }
 .aw-kopf { grid-column: 1 / -1; background: var(--k); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 2mm 4mm; font: 700 11pt 'Bricolage'; letter-spacing: .08em; text-transform: uppercase; }
@@ -138,8 +160,21 @@ function radar() {
   return s + '</svg>';
 }
 
+// Übung 1.4: Zahlenfeld 8 × 8 mit den Zahlen 1–64 in fester Zufallsreihenfolge (Saatwert), Schachbrett-Muster zum leichteren Suchen
+function zahlfeld(saat, n = 8) {
+  let a = saat >>> 0;
+  const zufall = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const z = Array.from({ length: n * n }, (_, i) => i + 1);
+  for (let i = z.length - 1; i > 0; i--) { const j = Math.floor(zufall() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  return `<div class="zahlfeld">${z.map((x, i) => `<span${(Math.floor(i / n) + (i % n)) % 2 ? ' class="d"' : ''}>${x}</span>`).join('')}</div>`;
+}
+const zahlRunde = (nr, e, titel, hin, farbe, zart, saat) => `<div class="zf" style="--zf:${farbe};--zfz:${zart}">
+  <div class="zf-kopf"><span class="rn">Runde ${nr}</span><h3><span class="e">${e}</span>${titel}</h3></div>
+  <p class="zf-hin">${hin}</p>${zahlfeld(saat)}
+  <div class="zf-fuss">${feld('Meine letzte Zahl:', '', 18)}<span class="zf-gs">So war es: <span class="e">😀😐🙁</span></span></div></div>`;
+
 // Kapitel 3 und 4
-const saeulen = () => `<div class="saeulen"><div class="achse">${[0, 5, 10, 15, 20].map((n) => `<span>${n}</span>`).join('')}</div>${[1, 2, 3].map((r) => `<div class="sl"><div class="zellen">${'<span></span>'.repeat(20)}</div><span class="lab">Runde ${r}</span></div>`).join('')}</div>`;
+const saeulen =() => `<div class="saeulen"><div class="achse">${[0, 5, 10, 15, 20].map((n) => `<span>${n}</span>`).join('')}</div>${[1, 2, 3].map((r) => `<div class="sl"><div class="zellen">${'<span></span>'.repeat(20)}</div><span class="lab">Runde ${r}</span></div>`).join('')}</div>`;
 
 function diamant() {
   let n = 0;
@@ -177,7 +212,7 @@ function heft() {
     ['1.1', 'Dies oder das?', meta(['uhr', '12 Min'], ['allein', 'allein'], ['paar', 'zu zweit'])],
     ['1.2', 'Ich bin viele: Molekül, Wind und Bingo', meta(['uhr', '32 Min'], ['stift', 'zeichnen'], ['raum', 'Raum'])],
     ['1.3', 'Eher laut, eher leise? Mit Reise an den Wohlfühlort', meta(['uhr', '27 Min'], ['raum', 'Raum'], ['allein', 'Test'])],
-    ['1.4', 'Das Klassen-Experiment: laut gegen leise', meta(['uhr', '22 Min'], ['klasse', 'Klasse'])],
+    ['1.4', 'Ruhe oder Lärm? Experiment und Klassen-Abmachung', meta(['uhr', '22 Min'], ['allein', 'allein'], ['klasse', 'Klasse'])],
   ], 'Was macht mich zu mir?', 'k1-kopf'));
 
   const pill = ([e, t]) => `<span class="pill"><span class="e">${e}</span>${esc(t)}</span>`;
@@ -270,33 +305,37 @@ function heft() {
     <div class="zeichnen"><div class="lab">${ic('stift')} <span><b>Zeichne deinen Wohlfühlort.</b> Mit allem, was dazugehört: Wer ist da? Was hörst du? Was machst du?</span></div></div>
   `));
 
+  // 1.4 neu (7.12.2026): Jeder misst still für sich. Niemand muss laut sprechen, sich zeigen oder etwas vorführen.
   s.push(seite(1, `
-    ${ueb('1.4', 'Das Klassen-Experiment: laut gegen leise', meta(['uhr', '12 Min'], ['klasse', 'Klasse']))}
-    <p class="lead">Wer kommt in der Klasse zu Wort? Das testet ihr jetzt mit einem Experiment in zwei Runden. Die Aufgabe ist beide Male gleich: <b>Sammelt so viele Ideen wie möglich.</b></p>
-    <div class="vorhersage"><b>Deine Vorhersage:</b> In welcher Runde gibt es mehr Ideen?<span><i></i> laut</span><span><i></i> still</span><span><i></i> gleich viele</span></div>
-    <div class="runden">
-      <div class="runde laut"><span class="rn">Runde 1</span><h3>🔊 Laut</h3><p>Alle rufen ihre Ideen in den Raum. Eure Lehrerin oder euer Lehrer schreibt an die Tafel, was er versteht. 2 Minuten.</p><p class="auf">Aufgabe: Was kann man alles mit einer Büroklammer machen?</p></div>
-      <div class="runde still"><span class="rn">Runde 2</span><h3>🤫 Still</h3><p>Jeder schreibt still eigene Ideen auf Zettel, eine Idee pro Zettel. Dann klebt ihr alle Zettel an die Tafel. 2 Minuten.</p><p class="auf">Aufgabe: Was kann man alles mit einem leeren Karton machen?</p></div>
+    ${ueb('1.4', 'Das Experiment: Ruhe oder Lärm?', meta(['uhr', '12 Min'], ['allein', 'allein']))}
+    <p class="lead">Kannst du gut denken, wenn es laut ist? Das testest du jetzt. Du arbeitest allein und still. <b>Niemand muss etwas sagen oder zeigen.</b></p>
+    ${vorhersage('Wann findest du mehr Zahlen?', ['in Ruhe', 'mit Lärm', 'gleich viele'])}
+    <div class="zwei" style="grid-template-columns:1fr 30mm;align-items:center">
+      ${aktion('stift', 'So geht es', ['Bei „Los!“ streichst du die Zahlen der Reihe nach durch: <s>1</s>, <s>2</s>, <s>3</s> …', 'Nach einer Minute kommt „Stopp!“. Trag deine letzte Zahl ein.', 'Kreis ein, wie es sich angefühlt hat.', 'In Runde 2 wird es laut. Du arbeitest einfach weiter.'])}
+      ${peep('k1-leise', 38)}
     </div>
-    <div class="teil"><b>!</b> Zählt zusammen und tragt ein.</div>
-    <table class="ergebnis"><thead><tr><th></th><th>Wie viele Ideen?</th><th>Von wie vielen Personen?</th><th>Wie viele waren von mir?</th><th>So hat es sich angefühlt</th></tr></thead>
-      <tbody>${['🔊 Runde laut', '🤫 Runde still'].map((r) => `<tr><td class="r">${r}</td><td><i></i></td><td><i></i></td><td><i></i></td><td class="gs">😀 😐 🙁</td></tr>`).join('')}</tbody></table>
-    <div class="ankreuzen"><b>In welcher Runde hast du mehr beigetragen?</b><span><i></i> laut</span><span><i></i> still</span><span><i></i> gleich</span></div>
-    <div class="ankreuzen"><b>War deine Vorhersage richtig?</b><span><i></i> ja</span><span><i></i> nein</span></div>
-    ${wissen('In lauten Runden reden oft nur wenige, und viele Ideen gehen verloren. Wenn alle erst still schreiben, kommen meistens mehr Ideen von mehr Leuten. Beides hat seinen Platz: Laut macht Schwung, still lässt alle zu Wort kommen.')}
-    <div class="zwei" style="grid-template-columns:1fr 1fr;align-items:end;flex:1">
-      <div class="sprecher" style="justify-content:center">${peep('k1-leise', 42)}<div class="blase" style="margin-bottom:24mm">In der stillen Runde hatte ich vier Ideen!</div></div>
-      <div class="sprecher" style="justify-content:center">${peep('k1-laut', 48)}<div class="blase" style="margin-bottom:28mm">Und in der lauten war ich am lautesten.</div></div></div>
+    <div class="zf-paar">
+      ${zahlRunde(1, '🤫', 'In Ruhe', '1 Minute. Alles ist still.', KAP[1].f, KAP[1].z, 14)}
+      ${zahlRunde(2, '🔊', 'Mit Lärm', '1 Minute. Fang wieder bei 1 an.', '#d4446c', '#fbe3ea', 27)}
+    </div>
+    ${ankreuzen('War deine Vorhersage richtig?', ['ja', 'nein'])}
+    ${wissen('Lärm kostet Konzentration, oft ohne dass man es merkt. Am meisten stören Stimmen, die man versteht. Manche Menschen stört Lärm stark, andere kaum. Darum braucht nicht jeder dasselbe, um gut zu lernen.')}
   `));
 
   s.push(seite(1, `
-    ${ueb('1.4', 'Was hilft mir in der Klasse?', meta(['uhr', '8 Min'], ['allein', 'allein'], ['klasse', 'Klasse']))}
-    <div class="teil"><b>1</b> Nach dem Experiment: Kreuz die drei Sätze an, die dir am meisten helfen.</div>
-    <div class="hilft">${KLASSE_HILFT.map(([e, t], i) => `<div><span class="n">${i + 1}</span><i></i><span class="e">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>
-    <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('klasse')} <b>2</b> Punkte kleben</p><p>Auf dem Klassenplakat stehen dieselben zwölf Sätze. Jeder klebt drei Punkte zu seinen drei Kreuzen. Die drei Sätze mit den meisten Punkten werden eure <b>Klassen-Abmachung</b>.</p></div>
-    <div class="abmachung"><b>Unsere Klassen-Abmachung: Nummer</b><i></i><i></i><i></i></div>
+    ${ueb('1.4', 'Was hilft mir in der Klasse?', meta(['uhr', '10 Min'], ['allein', 'allein'], ['klasse', 'Klasse']))}
+    ${teil(1, 'Schau auf dein Ergebnis von Seite 9. Kreuz an.')}
+    <div class="ergebnis-box">
+      ${ankreuzen('Bei mir war es:', ['in Ruhe mehr', 'mit Lärm mehr', 'fast gleich'])}
+      ${ankreuzen('Der Lärm hat mich gestört:', ['sehr', 'ein bisschen', 'gar nicht'])}
+      <p class="klein">Fast gleich heißt: höchstens 2 Zahlen Unterschied.</p>
+    </div>
+    ${teil(2, 'Kreuz drei Sätze an, die dir am meisten helfen.')}
+    <div class="hilft spalten">${KLASSE_HILFT_GRUPPEN.map(([e, t, l], g) => `<span class="hk"><span class="e">${e}</span>${esc(t)}</span>` + l.map(([e2, t2], i) => `<div><span class="n">${g * l.length + i + 1}</span><i></i><span class="e">${e2}</span><span>${esc(t2)}</span></div>`).join('')).join('')}</div>
+    <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('klasse')} <b>3</b> Punkte kleben</p><p>Auf dem Klassenplakat stehen dieselben zwölf Sätze. Kleb drei Punkte zu deinen Kreuzen. Du musst niemandem sagen, was du wählst. Du willst nicht zum Plakat? Schreib deine Nummern auf einen Zettel. Deine Lehrerin oder dein Lehrer klebt für dich. Die drei Sätze mit den meisten Punkten werden eure <b>Klassen-Abmachung</b>.</p></div>
+    <div class="abmachung flach"><b>Unsere Klassen-Abmachung: Nummer</b><i></i><i></i><i></i></div>
     <div style="flex:1"></div>
-    ${check(['Ich habe heute etwas Neues über mich erfahren.', 'Ich weiß, ob ich eher laut oder eher leise bin.', 'Ich habe etwas Neues über andere in der Klasse erfahren.'])}
+    ${check(['Ich habe heute etwas Neues über mich erfahren.', 'Ich weiß, ob ich eher laut oder eher leise bin.', 'Ich weiß, was mir beim Lernen in der Klasse hilft.'])}
   `));
 
   // ---------------- Kapitel 2
@@ -587,8 +626,9 @@ function karten() {
   const karte = (set, farbe, zart, rechts, x, kl = '') => `<div class="karte ${kl}"><div class="band" style="background:${zart};color:${farbe}"><span>${set}</span><span>${rechts}</span></div>${x.e ? `<div class="e">${x.e}</div>` : ''}<div class="w">${esc(x.w)}</div>${x.s ? `<div class="s">${esc(x.s)}</div>` : ''}</div>`;
   const leer = (set, farbe, zart) => `<div class="karte leer"><div class="band" style="background:${zart};color:${farbe}"><span>${set}</span><span>eigene Karte</span></div><div class="w">Schreib dein eigenes Wort</div></div>`;
   // Kapitel 1
-  b.push(`<section class="pm"><h1 style="color:#5a4fcf">Was hilft uns in der Klasse?</h1><p class="hinweis">Klassenplakat für Übung 1.4 · auf A3 vergrößern · jeder klebt drei Punkte</p>
-    ${KLASSE_HILFT.map(([e, t], i) => `<div class="plakat-zeile"><span class="n">${i + 1}</span><span class="e">${e}</span><span>${esc(t)}</span><span></span></div>`).join('')}</section>`);
+  b.push(`<section class="pm"><h1 style="color:#5a4fcf">Was hilft uns in der Klasse?</h1><p class="hinweis">Klassenplakat für Übung 1.4 · auf A3 vergrößern · hinten im Raum aufhängen · jeder klebt drei Punkte</p>
+    ${KLASSE_HILFT_GRUPPEN.map(([e, t, l], g) => `<div style="flex:none;display:flex;align-items:center;gap:2.5mm;margin-top:2mm;font:700 14pt 'Bricolage';color:#5a4fcf"><span style="font-family:'Noto Color Emoji';font-size:16pt">${e}</span>${esc(t)}</div>`
+      + l.map(([e2, t2], i) => `<div class="plakat-zeile"><span class="n">${g * l.length + i + 1}</span><span class="e">${e2}</span><span>${esc(t2)}</span><span></span></div>`).join('')).join('')}</section>`);
   // Kapitel 2
   b.push(`<section class="pm"><h1 style="color:#0e8a73">Was braucht ein Mensch in unserem Alter, damit es ihm gut geht?</h1><p class="hinweis">Placemat für Übung 2.1 · auf A3 vergrößern · eins pro Vierergruppe</p><div style="flex:1;display:flex;justify-content:center;align-items:center;min-height:0"><div style="width:184mm;height:184mm">${placematSvg(true)}</div></div></section>`);
   b.push(raster('Energieräuber-Karten', 'Übung 2.2 · 1 Satz pro Paar', ENERGIERAEUBER.map(([e, w]) => karte('Energieräuber', '#b23157', '#fbe3ea', 'Übung 2.2', { e, w }))));
@@ -625,10 +665,10 @@ const video = (k) => videoBox(VIDEOS[k]);
 function lehrer() {
   const kap = (n) => `style="${kv(n)}"`;
   return `
-  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 5</div><h1>Ich · vier Doppelstunden</h1>
+  <div class="deckel"><div class="kicker">Kompass · Heft #01 · für Lehrpersonen · Fassung 5.1</div><h1>Ich · vier Doppelstunden</h1>
     <p>Vier Kapitel, je eine Doppelstunde. Jede Übung ist eine Aktivität mit klaren Schritten: aufstellen, Karten legen, raten, bauen, versteigern, eine Treppe gehen. Im Heft wird fast nur angekreuzt, eingekreist, ausgemalt oder gezeichnet. Geredet wird zu zweit oder in kleinen Gruppen, nie in offenen Runden ohne Struktur.</p></div>
   <div class="ueberblick">
-    <div ${kap(1)}><b>1 · Wer bin ich?</b><br>Dies oder das? mit Partner-Raten · Identitätsmolekül mit Zeichen · Der große Wind weht · Menschen-Bingo · Eher laut, eher leise? (Aufstellung, Selbsttest, Ergebnis) · Reise an den Wohlfühlort und Zeichnung · Klassen-Experiment laut gegen leise · Klassen-Abmachung per Punkten</div>
+    <div ${kap(1)}><b>1 · Wer bin ich?</b><br>Dies oder das? mit Partner-Raten · Identitätsmolekül mit Zeichen · Der große Wind weht · Menschen-Bingo · Eher laut, eher leise? (Aufstellung, Selbsttest, Ergebnis) · Reise an den Wohlfühlort und Zeichnung · Experiment Ruhe oder Lärm (still, jeder misst für sich) · Was hilft mir? und anonyme Klassen-Abmachung per Punkten</div>
     <div ${kap(2)}><b>2 · Was brauche ich?</b><br>Placemat und fünf Familien · Energiekurve, Energie-Bilder ausmalen, Energie-Barometer im Raum · Energieräuber sortieren: ändern oder aushalten? · Gefühle-Pantomime, Situationen mit Zahl und Buchstabe · Ich-Satz-Treppe auf dem Boden · Fünf Ecken und Bedürfnis-Kompass</div>
     <div ${kap(3)}><b>3 · Was kann ich?</b><br>Geheimtalent raten · Stärken-Markt und Stärken-Geschenke · Stärken-Ausweis · Reise zu einem Erfolgs-Moment und Comic · Turm-Challenge mit Rollen · Jonglier-Experiment „noch nicht“ · Stopp- und Weiter-Sätze · Noch-nicht-Wand</div>
     <div ${kap(4)}><b>4 · Was ist mir wichtig?</b><br>Werte-Auktion · Werte-Diamant zu zweit · Dilemma-Ecken · Zielwurf-Experiment · Mein kleines Ziel mit Wenn-dann-Plan · Mein Kompass als Abschluss des Hefts</div>
@@ -636,8 +676,8 @@ function lehrer() {
   <div class="box warn"><b>Damit sich alle trauen:</b> Alles ist freiwillig, „Möchte ich nicht sagen“ ist immer eine gute Antwort. Die Hefte werden nicht eingesammelt und nicht bewertet; der Bedürfnis-Kompass ist nur für den Schüler. Erzählt jemand etwas Belastendes: ruhig zuhören, nichts versprechen, was Sie nicht halten können, nach der Stunde allein ansprechen und den SePAS einbeziehen.</div>
 
   <h2 class="kap" ${kap(1)}>Kapitel 1 · Wer bin ich? <span>Doppelstunde · Heft S. 2–10</span></h2>
-  <p><b>Ziel:</b> Die Schüler entdecken, wie sie ticken und zu welchen Gruppen sie gehören, finden heraus, ob sie eher laut oder eher leise sind, und erleben in einem Experiment, warum beide Seiten Raum brauchen. Viele kurze Phasen mit Bewegung halten die Aufmerksamkeit.</p>
-  <h3>Material</h3><ul><li>Heft S. 2–10, Buntstifte</li><li>Stuhlkreis mit einem Stuhl weniger als Spieler, Kreppband für eine Linie auf dem Boden (ca. 5 m)</li><li>Zettel oder Haftnotizen für das Experiment (ca. 5 pro Schüler)</li><li>Klassenplakat „Was hilft uns in der Klasse?“ (Kopiervorlage S. 1, auf A3) und Klebepunkte, 3 pro Schüler</li><li>Ihr eigenes Identitätsmolekül auf einem Blatt (als Beispiel)</li></ul>
+  <p><b>Ziel:</b> Die Schüler entdecken, wie sie ticken und zu welchen Gruppen sie gehören, finden heraus, ob sie eher laut oder eher leise sind, und testen in einem stillen Experiment, ob Lärm sie beim Lernen stört. Daraus wählen sie, was ihnen in der Klasse hilft. Viele kurze Phasen mit Bewegung halten die Aufmerksamkeit.</p>
+  <h3>Material</h3><ul><li>Heft S. 2–10, Buntstifte</li><li>Stuhlkreis mit einem Stuhl weniger als Spieler, Kreppband für eine Linie auf dem Boden (ca. 5 m)</li><li>Für das Experiment: eine Uhr oder ein Timer mit Sekunden; ein Lautsprecher mit einer Aufnahme von Stimmengewirr (z. B. Kantine oder Pausenhof) oder Musik mit Gesang. Ohne Lautsprecher lesen Sie in Runde 2 einen beliebigen Text laut vor.</li><li>Klassenplakat „Was hilft uns in der Klasse?“ (Kopiervorlage S. 1, auf A3), hinten im Raum aufgehängt; Klebepunkte, 3 pro Schüler; kleine Zettel für alle, die nicht selbst kleben wollen</li><li>Ihr eigenes Identitätsmolekül auf einem Blatt (als Beispiel)</li></ul>
   <table><thead><tr><th>Zeit</th><th>Was passiert</th><th>Material</th></tr></thead><tbody>
     <tr><td class="zeit">0–3</td><td><b>Einstieg.</b> Kapitelseite S. 2, die große Frage vorlesen. Drei Regeln an die Tafel: Du entscheidest, was du erzählst. Wir lachen über Witze, nicht über Menschen. Was hier erzählt wird, bleibt im Raum.</td><td class="mat">Heft S. 2</td></tr>
     <tr><td class="zeit">3–15</td><td><b>1.1 Dies oder das?</b> 3 Minuten einkreisen, dann Partner-Raten mit Treffern; danach tauschen. Zum Schluss per Handzeichen: „Wer hatte mehr als 10 Treffer?“
@@ -649,14 +689,16 @@ function lehrer() {
     <tr><td class="zeit">47–62</td><td><b>1.3 Eher laut, eher leise?</b> 6 Minuten Aufstellung auf der Linie mit den fünf Aussagen, danach ankreuzen. 6 Minuten Selbsttest, A zählen. 3 Minuten S. 8: Zahl suchen, Feld lesen, „Stimmt das?“ ankreuzen.
       <span class="sag">„Leise ist nicht schüchtern, laut ist nicht nervig. Der Test ist keine Note, er zeigt nur eine Richtung.“</span></td><td class="mat">Kreppband, Heft S. 7–8</td></tr>
     <tr><td class="zeit">62–74</td><td><b>Achtsamkeit: Reise an den Wohlfühlort.</b> Licht etwas dämpfen, Sie lesen die Fantasiereise unten langsam vor (ca. 3 Minuten). Danach zeichnen die Schüler still ihren Wohlfühlort (S. 8), gern mit leiser Musik.</td><td class="mat">Text unten, Heft S. 8</td></tr>
-    <tr><td class="zeit">74–86</td><td><b>1.4 Das Klassen-Experiment.</b> Runde 1 laut (2 Minuten): alle rufen Ideen zur Büroklammer, Sie schreiben an die Tafel, was Sie verstehen, und machen pro Sprecher einen Strich. Runde 2 still (2 Minuten): jeder schreibt Ideen zum leeren Karton auf Zettel, eine Idee pro Zettel, alle Zettel an die Tafel. Gemeinsam zählen und in die Tabelle (S. 9) eintragen. Fragen: „In welcher Runde gab es mehr Ideen? Von wie vielen Leuten?“</td><td class="mat">Tafel, Zettel, Heft S. 9</td></tr>
-    <tr><td class="zeit">86–96</td><td><b>Was hilft mir in der Klasse?</b> 2 Minuten ankreuzen (S. 10), 5 Minuten Punkte kleben, 3 Minuten: die drei Sätze mit den meisten Punkten werden die Klassen-Abmachung. Das Plakat bleibt hängen.</td><td class="mat">Klassenplakat A3, Klebepunkte</td></tr>
+    <tr><td class="zeit">74–86</td><td><b>1.4 Das Experiment: Ruhe oder Lärm?</b> Alle kreuzen still ihre Vorhersage an. Sie zeigen an der Tafel, wie es geht: 1 suchen und durchstreichen, dann 2, dann 3. <b>Runde 1 in Ruhe:</b> „Los!“, nach 1 Minute „Stopp!“. Alle tragen ihre letzte Zahl ein und kreisen ein Gesicht ein. <b>Runde 2 mit Lärm:</b> Sie starten die Aufnahme oder lesen laut vor, so laut wie in einer normalen Pause. Wieder ab 1, wieder 1 Minute. Danach Vorhersage prüfen. Zum Schluss: Alle schließen die Augen, wer in Ruhe mehr hatte, hebt kurz die Hand. Sie sagen nur „die Hälfte“ oder „die meisten“, keine Namen.
+      <span class="sag">„Jeder misst nur für sich. Es gibt kein falsches Ergebnis.“</span><span class="sag">„In Runde 2 hattet ihr schon Übung. Wer trotzdem in Ruhe mehr hatte, den stört Lärm wirklich.“</span></td><td class="mat">Timer, Lautsprecher oder Text zum Vorlesen, Heft S. 9</td></tr>
+    <tr><td class="zeit">86–96</td><td><b>Was hilft mir in der Klasse?</b> 1 Minute: Ergebnis ankreuzen (S. 10). 3 Minuten: drei Hilfen ankreuzen. Wen der Lärm gestört hat, schaut zuerst links. 4 Minuten Punkte kleben: Immer nur drei, vier Schüler gehen gleichzeitig zum Plakat. Die anderen zeichnen am Wohlfühlort weiter. Wer nicht hingehen will, gibt Ihnen seine drei Nummern auf einem Zettel; Sie kleben für ihn. 2 Minuten: Sie lesen die drei Sätze mit den meisten Punkten vor. Das ist die Klassen-Abmachung. Das Plakat bleibt hängen.
+      <span class="sag">„Auf dem Plakat sieht niemand, wer was gewählt hat. Die Punkte zeigen, was der ganzen Klasse hilft.“</span></td><td class="mat">Klassenplakat A3, Klebepunkte, kleine Zettel, Heft S. 10</td></tr>
     <tr><td class="zeit">96–100</td><td><b>Kapitel-Check.</b> Gesichter einkreisen, dann eine Daumen-Runde. Niemand muss etwas sagen.</td><td class="mat">Heft S. 10</td></tr>
   </tbody></table>
-  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Menschen-Bingo oder der große Wind, nicht beides; das andere als Einstieg in Kapitel 2. Den Wohlfühlort zu Hause fertig zeichnen. <b>Wenn die Klasse sehr unruhig ist:</b> den großen Wind früh beenden und direkt zum Bingo; das Experiment funktioniert gerade in unruhigen Klassen gut, weil die laute Runde den Unterschied sichtbar macht.</div>
-  <div class="box warn"><b>Darauf achten.</b> Beim großen Wind berühren manche Sätze Herkunft oder Ausgrenzung: vorher klar sagen, dass niemand aufstehen muss, und Sätze stoppen, die jemanden bloßstellen. Bei der Fantasiereise dürfen alle die Augen offen lassen; wer keinen Wohlfühlort findet, darf sich einen ausdenken. Der Selbsttest ist eine Unterrichtsübung, kein geprüfter Fragebogen.</div>
+  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Menschen-Bingo oder der große Wind, nicht beides; das andere als Einstieg in Kapitel 2. Den Wohlfühlort zu Hause fertig zeichnen. Beim Experiment reichen auch 45 Sekunden pro Runde. Das Punkte-Kleben geht auch am Anfang der nächsten Stunde. Die Klassen-Abmachung tragen die Schüler dann nach. <b>Wenn die Klasse sehr unruhig ist:</b> den großen Wind früh beenden und direkt zum Bingo. Vor Runde 1 des Experiments warten Sie, bis es wirklich still ist.</div>
+  <div class="box warn"><b>Darauf achten.</b> Beim großen Wind berühren manche Sätze Herkunft oder Ausgrenzung: vorher klar sagen, dass niemand aufstehen muss, und Sätze stoppen, die jemanden bloßstellen. Bei der Fantasiereise dürfen alle die Augen offen lassen; wer keinen Wohlfühlort findet, darf sich einen ausdenken. Der Selbsttest ist eine Unterrichtsübung, kein geprüfter Fragebogen.<br><b>Stille Klassen, Übung 1.4:</b> Niemand muss laut sprechen, sich vor der Klasse zeigen oder etwas vorführen. Jeder misst nur für sich. Ergebnisse werden nicht verglichen und nicht vorgelesen. Beim Handzeichen haben alle die Augen zu. Der Lärm in Runde 2 ist nicht lauter als in einer normalen Pause. Wer Lärm sehr schlecht verträgt, darf sich die Ohren zuhalten oder aussetzen. Auch das ist ein Ergebnis. Das Plakat hängt so, dass beim Kleben niemand zuschaut.</div>
   <div class="box"><b>Fantasiereise „Mein Wohlfühlort“ zum Vorlesen</b> <span class="leise">(langsam, bei … 4–5 Sekunden Pause)</span><br>${WOHLFUEHLORT.map((z) => esc(z)).join('<br>')}</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Dies oder das? und Menschen-Bingo: Selbstbild und Fremdbild nach dem Johari-Fenster (Joseph Luft und Harry Ingham); Bingo und „Der große Wind weht“ sind bewährte Kennenlern- und Bewegungsspiele. · Identitätsmolekül: Anti-Bias-Ansatz (Louise Derman-Sparks; in Deutschland u. a. Anti-Bias-Werkstatt). · Eher laut, eher leise: Extraversion aus dem Big-Five-Modell, als Tendenz, nicht als Typ. · Wohlfühlort: Fantasiereise aus der Entspannungspädagogik, als kurze Achtsamkeitsübung. · Klassen-Experiment: In Gruppen bringt stilles Aufschreiben meist mehr Ideen als lautes Sammeln, weil beim Reden immer nur einer dran ist (Michael Diehl und Wolfgang Stroebe, 1987; Brainwriting). · Klassen-Abmachung: Punktabfrage.</div>
+  <div class="box hinter"><b>Hintergrund für Sie.</b> Dies oder das? und Menschen-Bingo: Selbstbild und Fremdbild nach dem Johari-Fenster (Joseph Luft und Harry Ingham); Bingo und „Der große Wind weht“ sind bewährte Kennenlern- und Bewegungsspiele. · Identitätsmolekül: Anti-Bias-Ansatz (Louise Derman-Sparks; in Deutschland u. a. Anti-Bias-Werkstatt). · Eher laut, eher leise: Extraversion aus dem Big-Five-Modell, als Tendenz, nicht als Typ. · Wohlfühlort: Fantasiereise aus der Entspannungspädagogik, als kurze Achtsamkeitsübung. · Experiment Ruhe oder Lärm: Zahlensuche nach Art der Schulte-Tabelle. Lärm im Hintergrund, vor allem verständliche Sprache, stört Lesen, Rechnen und Merken, oft unbemerkt (Überblick: Klatte, Bergström und Lachmann, 2013). Musik im Hintergrund störte eher Introvertierte beim Lernen stärker als eher Extravertierte (Furnham und Bradley, 1997). Runde 2 profitiert vom Üben; ein Vorsprung in Ruhe ist deshalb ein deutliches Zeichen. · Klassen-Abmachung: anonyme Punktabfrage.</div>
   <h3>Videos (freiwillig)</h3>
   <div class="vids">${video('bigfive')}${video('cain')}${video('antibias')}${video('identitaet')}</div>
 

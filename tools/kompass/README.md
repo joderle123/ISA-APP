@@ -31,7 +31,7 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | Heft | Kapitel | Stand |
 |---|---|---|
 | #00 Neu hier | Wer ist hier? · Wie wollen wir sein? · Wer hilft mir? · Wir als Klasse | gebaut |
-| #01 Ich | Wer bin ich? · Was brauche ich? · Was kann ich? · Was ist mir wichtig? | gebaut |
+| #01 Ich | Wer bin ich? · Was brauche ich? · Was kann ich? · Was ist mir wichtig? | gebaut; 1.4 seit 7.12.2026 „Ruhe oder Lärm?“ (still, jeder für sich – „laut gegen leise“ klappte in introvertierten Klassen nicht) |
 | #02 Gefühle | Was fühle ich? · Wo spüre ich es? · Was mache ich damit? · Wie geht es den anderen? | gebaut |
 | #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | gebaut |
 | #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | gebaut |
@@ -39,7 +39,13 @@ npx tsx --tsconfig tsconfig.scripts.json tools/kompass/peeps-export.tsx [<heft>]
 | #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | gebaut |
 | #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | gebaut |
 | #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | gebaut |
+| #09 Freundschaft | Was ist ein guter Freund? · Freunde finden · Wenn es kriselt · Freundschaft oder Druck? | gebaut 7.12.2026 (`freundschaft.mjs`, Muster #10) |
 | #10 Mobbing | Was ist Mobbing? · Wenn es mich trifft · Hinschauen und handeln · Mobbing im Netz | gebaut, Pilot für die neuen Themen #09–#15 (Figuren aus `peeps-grenzen`, `peeps-netz`, `peeps-gefuehle`; Kim aus Papier statt einer Person in der Opferrolle) |
+| #11 Selbstwert | Was mag ich an mir? · Mut im Alltag · Fehler machen dürfen · Ich und die Bilder im Netz | gebaut 7.12.2026 (`selbstwert.mjs`, Muster #10) |
+| #12 Fokus | Was lenkt mich ab? · Eins nach dem anderen · Dranbleiben · Mein Lernplatz | gebaut 7.12.2026 (`fokus.mjs`, Muster #10) |
+| #13 Respekt | Alle anders · Vorurteile erkennen · Mich hineinversetzen · Respektvoll reden | gebaut 7.12.2026 (`respekt.mjs`, Muster #10) |
+| #14 Risiko | Mutprobe oder Risiko? · Rauchen, Vapen, Alkohol · Gaming und Glücksspiel · Nein sagen und dazugehören | gebaut 7.12.2026 (`risiko.mjs`, Muster #10) |
+| #15 Zukunft | Was kann ich gut? · Ziele erreichen · Berufe entdecken · Mich vorstellen | gebaut 7.12.2026 (`zukunft.mjs`, Muster #10) |
 
 ## Vertiefung im Spiel Annexe Junglinster (gebaut für alle 36 Kapitel)
 

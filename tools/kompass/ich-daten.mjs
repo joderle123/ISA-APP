@@ -197,13 +197,19 @@ export const STEH_AUF = [
   'du stolz auf etwas bist, das man von außen nicht sieht.',
 ];
 
-// 1.4 Was hilft mir in der Klasse?
-export const KLASSE_HILFT = [
-  ['🗣️', 'Mich ausreden lassen'], ['⏳', 'Zeit zum Nachdenken, bevor ich antworte'], ['🙋', 'Mich direkt fragen, nicht warten, bis ich mich melde'],
-  ['🤫', 'Auch mal still arbeiten dürfen'], ['👥', 'Zu zweit arbeiten statt vor der ganzen Klasse'], ['🏃', 'Kurze Bewegungspausen'],
-  ['💬', 'Ideen auch mal laut zusammen sammeln'], ['✋', 'Klare Regeln, wer wann redet'], ['🛡️', 'Nicht ausgelacht werden, wenn etwas falsch ist'],
-  ['🎤', 'Aufgaben, bei denen ich reden darf'], ['🪑', 'Ein ruhiger Platz im Raum'], ['⭐', 'Ein Lob, wenn ich mich traue'],
+// 1.4 Was hilft mir in der Klasse? Zwei Spalten: links passend zum Experiment „Ruhe oder Lärm?“ (Nummern 1–6), rechts allgemein (7–12).
+// Dieselben zwölf Sätze stehen auf dem Klassenplakat (Kartenbogen S. 1).
+export const KLASSE_HILFT_GRUPPEN = [
+  ['🔇', 'Wenn Lärm mich stört', [
+    ['🪑', 'Ein ruhiger Platz im Raum'], ['🎧', 'Ohrenschützer, wenn wir still arbeiten'], ['🤫', 'Feste Zeiten, in denen alle still arbeiten'],
+    ['🚦', 'Ein Zeichen, wenn es zu laut wird'], ['✋', 'Klare Regel: Immer nur eine Person redet'], ['🚪', 'Kurz an einen ruhigen Ort gehen dürfen'],
+  ]],
+  ['✨', 'Das hilft mir auch', [
+    ['⏳', 'Zeit zum Nachdenken, bevor ich antworte'], ['✍️', 'Fragen auch aufschreiben dürfen'], ['👥', 'Zu zweit arbeiten statt vor der ganzen Klasse'],
+    ['🏃', 'Kurze Bewegungspausen'], ['🛡️', 'Nicht ausgelacht werden, wenn etwas falsch ist'], ['💬', 'Bei Gruppenarbeit darf es lauter sein'],
+  ]],
 ];
+export const KLASSE_HILFT = KLASSE_HILFT_GRUPPEN.flatMap(([, , l]) => l);
 
 // 2.2 Energie-Bilder: grün = gibt Energie, rot = kostet Energie
 export const ENERGIE_BILDER = [
