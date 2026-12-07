@@ -825,16 +825,24 @@ function Dialog({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'dialog' }> }) {
     <View>
       {b.zeilen.map((z, i) => {
         const rechts = i % 2 === 1
+        // Kein 'row-reverse': react-pdf setzt solche Zeilen nach einem Seitenumbruch weit außerhalb der Seite
+        // (unsichtbar, aber PCL-XL-Drucker brechen ab: „IllegalOperatorSequence BezierRelPath“, Rückmeldung 7.12.2026)
+        const name = (
+          <View style={{ width: 64, alignItems: rechts ? 'flex-start' : 'flex-end', paddingTop: 7, paddingHorizontal: 6 }}>
+            <Fliess c={c} klein fett farbe={rechts ? c.p.tief : NEUTRAL.leise} zentriert>
+              {t(c, z.wer)}
+            </Fliess>
+          </View>
+        )
+        const blase = (
+          <View style={{ flex: 1, maxWidth: '80%' }}>
+            <Blase c={c} text={z.text} linien={2} rechts={rechts} />
+          </View>
+        )
         return (
-          <View key={i} wrap={false} style={{ flexDirection: rechts ? 'row-reverse' : 'row', alignItems: 'flex-start', marginBottom: 7 }}>
-            <View style={{ width: 64, alignItems: rechts ? 'flex-start' : 'flex-end', paddingTop: 7, paddingHorizontal: 6 }}>
-              <Fliess c={c} klein fett farbe={rechts ? c.p.tief : NEUTRAL.leise} zentriert>
-                {t(c, z.wer)}
-              </Fliess>
-            </View>
-            <View style={{ flex: 1, maxWidth: '80%' }}>
-              <Blase c={c} text={z.text} linien={2} rechts={rechts} />
-            </View>
+          <View key={i} wrap={false} style={{ flexDirection: 'row', justifyContent: rechts ? 'flex-end' : 'flex-start', alignItems: 'flex-start', marginBottom: 7 }}>
+            {rechts ? blase : name}
+            {rechts ? name : blase}
           </View>
         )
       })}
@@ -3040,7 +3048,7 @@ function istFest(b: Baustein, layout: string): boolean {
     case 'tagesplan':
       return b.zeilen.length + (b.leer ?? 0) <= 8
     case 'dialog':
-      return b.zeilen.length <= 5
+      return b.zeilen.length <= 8
     case 'comic':
       return b.felder.length <= 4
     case 'karten':

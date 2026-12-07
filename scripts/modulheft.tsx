@@ -61,6 +61,12 @@ for (const modul of MODULE.filter((m) => !nur || m.id === nur)) {
         }
       }
       if (args.includes('--png')) execFileSync('python3', ['-c', `import pymupdf,sys\nd=pymupdf.open(sys.argv[1])\nfor i,p in enumerate(d): p.get_pixmap(dpi=int(sys.argv[2])).save(sys.argv[1][:-4]+'-%02d.png'%(i+1))`, datei, '70'])
+      // Druck-Prüfung (Rückmeldung 7.12.2026): react-pdf setzt manchmal Inhalt weit außerhalb der Seite (unsichtbar, fehlt im Heft,
+      // und PCL-XL-Drucker brechen mit „IllegalOperatorSequence BezierRelPath“ ab). Dann laut melden statt still ausliefern.
+      try {
+        const aus = execFileSync('python3', ['-c', `import pymupdf,re,sys\nd=pymupdf.open(sys.argv[1]);r=re.compile(rb'1 0 0 1 (-?[\\d.]+) (-?[\\d.]+) cm')\nprint(' '.join(str(i+1) for i,p in enumerate(d) if any(abs(float(x))>20000 or abs(float(y))>20000 for x,y in r.findall(b''.join(d.xref_stream(k) or b'' for k in p.get_contents())))))`, datei], { encoding: 'utf8' }).trim()
+        if (aus) { console.log('✗ Inhalt außerhalb der Seite (Druckfehler!) auf Seite', aus, '–', datei); process.exitCode = 1 }
+      } catch { /* ohne PyMuPDF keine Prüfung */ }
       console.log('✓', datei)
     }
   }

@@ -483,6 +483,32 @@ const GEN = (function () {
       return { a: 'Im Dreieck sind α = ' + al + '° und β = ' + be + '°. Die Winkelhalbierende von γ teilt γ in zwei Teile. Wie groß ist jeder Teil?', l: 'γ = ' + ga + '°; je ' + de(ga / 2) + '°' };
     };
 
+    // ---- M3 L1–L3 (Rückmeldung der Mathelehrerin, 7.12.2026): „Er darf auch größere Zahlen nehmen – es bleibt oft unter 100,
+    //      meistens sogar unter 20 – und auch die Zahl, mit der man malnimmt oder teilt, darf größer sein (meist unter 10).“
+    //      Basis bis 999, Kern bis 9999; mal und geteilt auch mit zweistelligen Zahlen. Rechnen mit ganzen Zahlen (kein Rundungsfehler),
+    //      vierstellige Zahlen ohne Tausenderpunkt (2345,6), damit Punkt und Komma nicht verwechselt werden.
+    function ausGanz(P, dp) { var s = String(P); while (s.length <= dp) s = '0' + s; var g = s.slice(0, s.length - dp), n = dp ? s.slice(s.length - dp).replace(/0+$/, '') : ''; return n ? g + ',' + n : g; }
+    function ohneNull(a, b) { var x; do { x = ri(a, b); } while (x % 10 === 0); return x; }
+    T.rundenEinheit = function (sp, lvl) {
+      var basis = lvl === 'basis', nk = basis ? 1 : (R() < 0.6 ? 2 : 1), w, z = ri(0, 9);
+      if (R() < (basis ? 0.25 : 0.3)) { w = pick(basis ? [9, 19, 49, 99, 199, 299, 499, 999] : [99, 199, 399, 999, 1099, 1999, 2999, 4999]); z = ri(5, 9); }   // mit Übertrag: 199,7 ≈ 200
+      else w = basis ? ri(10, 999) : ri(100, 9999);
+      var s = w + ',' + z + (nk === 2 ? String(ri(0, 9)) : '');
+      return { a: 'Runde ' + s + ' auf die Einheit (ganze Zahl).', l: '≈ ' + (z >= 5 ? w + 1 : w) };
+    };
+    T.dezimalMalGanz = function (sp, lvl) {
+      var basis = lvl === 'basis', zwei = R() < (basis ? 0.4 : 0.6), dp = basis ? 1 : pick([1, 2]), m, A;
+      if (zwei) { m = pick(basis ? [11, 12, 15, 20, 25] : [12, 14, 15, 16, 18, 21, 23, 24, 25, 32, 35, 45]); A = ohneNull(basis ? 11 : (dp === 1 ? 101 : 101), basis ? 499 : (dp === 1 ? 1999 : 1999)); }
+      else { m = ri(3, 9); A = ohneNull(basis ? 101 : 1001, basis ? 2999 : 9999); }
+      return { a: ausGanz(A, dp) + ' · ' + m + ' =', l: ausGanz(A * m, dp) };
+    };
+    T.dezimalDurchGanz = function (sp, lvl) {
+      var basis = lvl === 'basis', zwei = R() < (basis ? 0.4 : 0.6), dp = basis ? 1 : pick([1, 2]), m, Q;
+      if (zwei) { m = pick(basis ? [12, 15, 20, 25] : [12, 14, 15, 16, 18, 24, 25, 32, 45]); Q = !basis && R() < 0.15 ? ri(1, 9) * (dp === 2 ? 10 : 1) : ohneNull(basis ? 11 : 101, basis ? 299 : 999); }   // Kern manchmal unter 1: 8,4 ÷ 12 = 0,7
+      else { m = ri(3, 9); Q = ohneNull(basis ? 101 : 1001, basis ? 999 : 9999); }
+      return { a: ausGanz(Q * m, dp) + ' ÷ ' + m + ' =', l: ausGanz(Q, dp) };
+    };
+
     function make(spec, n, lvl) {
       if (!spec) return [];
       var specs = Array.isArray(spec) ? spec : [spec];

@@ -214,12 +214,12 @@
               "art": "info",
               "symbol": "merke",
               "titel": "Musterlösung: Aufrunden",
-              "text": "Aufgabe: Runde 12,68 auf die Einheit.",
+              "text": "Aufgabe: Runde 349,62 auf die Einheit.",
               "punkte": [
-                "Rundungsstelle: die ganze Zahl (12).",
+                "Rundungsstelle: die ganze Zahl (349).",
                 "Erste Ziffer dahinter: 6.",
-                "6 gehört zu 5–9 → aufrunden, also 12 wird 13.",
-                "Ergebnis: 12,68 ≈ 13."
+                "6 gehört zu 5–9 → aufrunden: aus 349 wird 350.",
+                "Ergebnis: 349,62 ≈ 350."
               ]
             }
           ]
@@ -229,12 +229,12 @@
           "symbol": "merke",
           "titel": "Noch mehr Beispiele",
           "punkte": [
-            "20,3 ≈ 20",
-            "17,4 ≈ 17",
-            "16,5 ≈ 17",
-            "11,2 ≈ 11",
-            "12,5 ≈ 13",
-            "18,4 ≈ 18"
+            "830,9 ≈ 831",
+            "478,4 ≈ 478",
+            "585,8 ≈ 586",
+            "381,5 ≈ 382",
+            "465,0 ≈ 465",
+            "916,5 ≈ 917"
           ]
         },
         {
@@ -247,9 +247,9 @@
           "spalten": 2,
           "items": [
             "Runde 3,2 auf die Einheit.   ___",
-            "Runde 8,5 auf die Einheit.   ___",
-            "12,1 ≈ ___",
-            "7,7 ≈ ___"
+            "Runde 148,5 auf die Einheit.   ___",
+            "199,7 ≈ ___",
+            "975,0 ≈ ___"
           ],
           "buchstaben": true
         },
@@ -262,14 +262,14 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "20,6 ≈ ___",
-            "5,8 ≈ ___",
-            "17,7 ≈ ___",
-            "20,5 ≈ ___",
-            "8,9 ≈ ___",
-            "10,9 ≈ ___",
-            "12,2 ≈ ___",
-            "18,9 ≈ ___"
+            "237,9 ≈ ___",
+            "766,8 ≈ ___",
+            "385,9 ≈ ___",
+            "971,9 ≈ ___",
+            "999,9 ≈ ___",
+            "698,3 ≈ ___",
+            "487,3 ≈ ___",
+            "253,6 ≈ ___"
           ],
           "buchstaben": true
         },
@@ -286,9 +286,9 @@
             "Runde 3,4 auf die Einheit.   ___",
             "Runde 6,8 auf die Einheit.   ___",
             "Runde 5,2 auf die Einheit.   ___",
-            "7,6 ≈ ___",
-            "14,3 ≈ ___",
-            "11,5 ≈ ___"
+            "945,0 ≈ ___",
+            "199,8 ≈ ___",
+            "253,0 ≈ ___"
           ],
           "buchstaben": true
         },
@@ -304,9 +304,9 @@
             "Runde 7,49 auf die Einheit.   ___",
             "Runde 9,81 auf die Einheit.   ___",
             "Runde 12,5 auf die Einheit.   ___",
-            "21,1 ≈ ___",
-            "98,67 ≈ ___",
-            "19,94 ≈ ___"
+            "9824,06 ≈ ___",
+            "4999,64 ≈ ___",
+            "399,73 ≈ ___"
           ],
           "buchstaben": true
         },
@@ -364,10 +364,10 @@
           "buchstaben": true,
           "items": [
             "3,4 ≈ ___",
-            "5,2 ≈ ___",
-            "6,9 ≈ ___",
-            "1,5 ≈ ___",
-            "8,1 ≈ ___",
+            "25,2 ≈ ___",
+            "46,9 ≈ ___",
+            "131,5 ≈ ___",
+            "208,1 ≈ ___",
             "0,7 ≈ ___"
           ]
         },
@@ -382,11 +382,11 @@
           "buchstaben": true,
           "items": [
             "7,49 ≈ ___",
-            "9,81 ≈ ___",
-            "12,5 ≈ ___",
-            "3,05 ≈ ___",
-            "19,62 ≈ ___",
-            "99,5 ≈ ___"
+            "59,81 ≈ ___",
+            "312,5 ≈ ___",
+            "403,05 ≈ ___",
+            "1219,62 ≈ ___",
+            "999,5 ≈ ___"
           ]
         },
         {
@@ -464,25 +464,25 @@
           "zeilen": 0,
           "werte": [
             [
-              "4,6 ≈ 4",
+              "46,6 ≈ 46",
               "",
               "",
               ""
             ],
             [
-              "7,49 ≈ 8",
+              "107,49 ≈ 108",
               "",
               "",
               ""
             ],
             [
-              "12,5 ≈ 13",
+              "312,5 ≈ 313",
               "",
               "",
               ""
             ],
             [
-              "9,72 ≈ 10",
+              "99,72 ≈ 100",
               "",
               "",
               ""
@@ -621,18 +621,18 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "13,4 ≈ ___",
-            "5,1 ≈ ___",
-            "12,9 ≈ ___",
-            "18,2 ≈ ___",
-            "11,8 ≈ ___",
-            "1,3 ≈ ___",
-            "55,42 ≈ ___",
-            "57,3 ≈ ___",
-            "45,2 ≈ ___",
-            "41,78 ≈ ___",
-            "41,22 ≈ ___",
-            "42,3 ≈ ___"
+            "117,8 ≈ ___",
+            "439,3 ≈ ___",
+            "299,5 ≈ ___",
+            "755,4 ≈ ___",
+            "415,7 ≈ ___",
+            "989,0 ≈ ___",
+            "4999,7 ≈ ___",
+            "4140,5 ≈ ___",
+            "999,69 ≈ ___",
+            "8997,68 ≈ ___",
+            "6442,5 ≈ ___",
+            "2116,57 ≈ ___"
           ],
           "buchstaben": true
         },
@@ -663,7 +663,7 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "Runde 4,6 auf die Einheit.   ___"
+            "Runde 249,6 auf die Einheit.   ___"
           ],
           "buchstaben": false
         },
@@ -722,22 +722,22 @@
         "loesungen": [
           "1) a) 4 Zehntel = 0,4 · b) 2 Zehntel = 0,2 · c) 7 Zehntel = 0,7 · d) 110,2 · e) 21,6 · f) 98,3",
           "2) a) 1.500 · b) 9.770 · c) 560 · d) 24 · e) 6 · f) 24",
-          "3) a) ≈ 3 (2 → abrunden) · b) ≈ 9 (5 → aufrunden) · c) 12 · d) 8",
-          "4) a) 21 · b) 6 · c) 18 · d) 21 · e) 9 · f) 11 · g) 12 · h) 19",
-          "5) a) ≈ 3 · b) ≈ 7 · c) ≈ 5 · d) 8 · e) 14 · f) 12",
-          "6) a) ≈ 7 (erste Ziffer 4) · b) ≈ 10 · c) ≈ 13 (5 rundet auf) · d) 21 · e) 99 · f) 20",
+          "3) a) ≈ 3 (2 → abrunden) · b) ≈ 149 (5 → aufrunden) · c) 200 · d) 975",
+          "4) a) 238 · b) 767 · c) 386 · d) 972 · e) 1000 · f) 698 · g) 487 · h) 254",
+          "5) a) ≈ 3 · b) ≈ 7 · c) ≈ 5 · d) 945 · e) 200 · f) 253",
+          "6) a) ≈ 7 (erste Ziffer 4) · b) ≈ 10 · c) ≈ 13 (5 rundet auf) · d) 9824 · e) 5000 · f) 400",
           "7) 6,2 ≈ 6 · 6,7 ≈ 7 · 7,5 ≈ 8 · 7,9 ≈ 8",
-          "8) 3 · 5 · 7 · 2 · 8 · 1",
-          "9) 7 · 10 · 13 · 3 · 20 · 100",
+          "8) 3 · 25 · 47 · 132 · 208 · 1",
+          "9) 7 · 60 · 313 · 403 · 1220 · 1000",
           "10) 2 € · 2 € · 3 € · 5 € · zusammen ungefähr 12 € (genau 12,29 €) · 15 € reichen",
-          "11) stimmt nicht (5) · stimmt nicht (7) · stimmt · stimmt",
+          "11) stimmt nicht (47) · stimmt nicht (107) · stimmt · stimmt",
           "12) a) 2,5 · 2,99 · 3,49 · b) 7,5 und 8,4 · c) 200 €",
           "13) 5 €",
           "14) Brot 4,87 € ≈ 5 € · Käse 2,35 € ≈ 2 € · Obst 6,49 € ≈ 6 € · Saft 3,60 € ≈ 4 € · zusammen 17,31 € ≈ 17 €",
           "15) mündlich – eigene Lösungen",
-          "16) a) 13 · b) 5 · c) 13 · d) 18 · e) 12 · f) 1 · g) 55 · h) 57 · i) 45 · j) 42 · k) 41 · l) 42",
+          "16) a) 118 · b) 439 · c) 300 · d) 755 · e) 416 · f) 989 · g) 5000 · h) 4141 · i) 1000 · j) 8998 · k) 6443 · l) 2117",
           "17) a) ≈ 25 € · b) ≈ 200",
-          "18) ≈ 5",
+          "18) ≈ 250",
           "19) eigene Erklärung – auf Fachwörter und ein Beispiel achten"
         ]
       }
@@ -1239,12 +1239,12 @@
               "art": "info",
               "symbol": "merke",
               "titel": "Musterlösung: Mit Geld",
-              "text": "Aufgabe: 4 Hefte kosten je 2,30 €. Was kosten sie zusammen?",
+              "text": "Aufgabe: 12 Hefte kosten je 2,35 €. Was kosten sie zusammen?",
               "punkte": [
-                "Ohne Komma: 230 · 4 = 920.",
-                "2,30 hat 2 Nachkommastellen → Ergebnis 2.",
-                "Komma setzen: 9,20.",
-                "Ergebnis: 4 · 2,30 € = 9,20 €."
+                "Ohne Komma: 235 · 12 = 2820 (235 · 10 = 2350, 235 · 2 = 470, zusammen 2820).",
+                "2,35 hat 2 Nachkommastellen → Ergebnis 2.",
+                "Komma setzen: 28,20. Überschlag: 2 · 12 = 24 – passt.",
+                "Ergebnis: 12 · 2,35 € = 28,20 €."
               ]
             }
           ]
@@ -1254,12 +1254,12 @@
           "symbol": "merke",
           "titel": "Noch mehr Beispiele",
           "punkte": [
-            "7,6 · 3 = 22,8",
-            "6,2 · 4 = 24,8",
-            "1,5 · 2 = 3",
-            "1,6 · 3 = 4,8",
-            "8,1 · 5 = 40,5",
-            "4,3 · 2 = 8,6"
+            "178,8 · 6 = 1072,8",
+            "56,8 · 3 = 170,4",
+            "39,8 · 12 = 477,6",
+            "16,7 · 5 = 83,5",
+            "74,8 · 3 = 224,4",
+            "10,3 · 20 = 206"
           ]
         },
         {
@@ -1272,9 +1272,9 @@
           "spalten": 3,
           "items": [
             "1,5 · 4 = ___",
-            "0,2 · 3 = ___",
-            "5,8 · 2 = ___",
-            "7,8 · 3 = ___"
+            "2,4 · 15 = ___",
+            "11,5 · 12 = ___",
+            "38,1 · 25 = ___"
           ],
           "buchstaben": true
         },
@@ -1287,14 +1287,14 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "4,2 · 4 = ___",
-            "1,8 · 3 = ___",
-            "6 · 4 = ___",
-            "5 · 5 = ___",
-            "6,7 · 4 = ___",
-            "3,8 · 4 = ___",
-            "3,6 · 3 = ___",
-            "9,6 · 3 = ___"
+            "28,5 · 15 = ___",
+            "279,9 · 6 = ___",
+            "98,1 · 7 = ___",
+            "85,7 · 5 = ___",
+            "223,3 · 4 = ___",
+            "159,3 · 9 = ___",
+            "208,9 · 5 = ___",
+            "46,9 · 20 = ___"
           ],
           "buchstaben": true
         },
@@ -1311,9 +1311,9 @@
             "1,2 · 2 = ___",
             "0,5 · 6 = ___",
             "2,1 · 3 = ___",
-            "7,6 · 4 = ___",
-            "9,7 · 4 = ___",
-            "9,3 · 3 = ___"
+            "15,4 · 25 = ___",
+            "44,4 · 25 = ___",
+            "31,7 · 6 = ___"
           ],
           "buchstaben": true
         },
@@ -1329,9 +1329,9 @@
             "3,4 · 5 = ___",
             "2,25 · 4 = ___",
             "Ein Getränk kostet 1,80 €. Was kosten 3 Getränke?   ___",
-            "39,1 · 6 = ___",
-            "89,5 · 2 = ___",
-            "58,6 · 5 = ___"
+            "20,6 · 23 = ___",
+            "509,2 · 3 = ___",
+            "19,61 · 21 = ___"
           ],
           "buchstaben": true
         },
@@ -1346,9 +1346,9 @@
           "items": [
             "Beispiel:   1,5 · 4      15 · 4 = {60}      1,5 · 4 = {6,0} = {6}",
             "a)   1,2 · 2      12 · 2 = ___      1,2 · 2 = ___",
-            "b)   2,1 · 3      21 · 3 = ___      2,1 · 3 = ___",
-            "c)   0,5 · 6        5 · 6 = ___      0,5 · 6 = ___",
-            "d)   0,2 · 4        2 · 4 = ___      0,2 · 4 = ___"
+            "b)   2,1 · 13      21 · 13 = ___      2,1 · 13 = ___",
+            "c)   0,5 · 16       5 · 16 = ___      0,5 · 16 = ___",
+            "d)   3,2 · 24      32 · 24 = ___      3,2 · 24 = ___"
           ]
         },
         {
@@ -1362,11 +1362,11 @@
           "buchstaben": true,
           "items": [
             "1,3 · 3 = ___",
-            "0,6 · 3 = ___",
-            "2,5 · 2 = ___",
-            "1,1 · 7 = ___",
-            "0,3 · 5 = ___",
-            "4,2 · 2 = ___"
+            "0,6 · 12 = ___",
+            "2,5 · 20 = ___",
+            "1,1 · 15 = ___",
+            "0,3 · 50 = ___",
+            "4,2 · 11 = ___"
           ]
         },
         {
@@ -1379,10 +1379,10 @@
           "spalten": 1,
           "items": [
             "Beispiel:   2,8 · 4        Überschlag: {3} · 4 = {12}      genau: {11,2}",
-            "a)   3,4 · 5        Überschlag: ___ · 5 = ___      genau: ___",
-            "b)   2,25 · 4      Überschlag: ___ · 4 = ___      genau: ___",
-            "c)   1,85 · 6      Überschlag: ___ · 6 = ___      genau: ___",
-            "d)   4,75 · 3      Überschlag: ___ · 3 = ___      genau: ___"
+            "a)   13,4 · 5       Überschlag: ___ · 5 = ___      genau: ___",
+            "b)   2,25 · 14      Überschlag: ___ · 14 = ___      genau: ___",
+            "c)   21,85 · 6      Überschlag: ___ · 6 = ___      genau: ___",
+            "d)   4,75 · 23      Überschlag: ___ · 23 = ___      genau: ___"
           ]
         },
         {
@@ -1392,7 +1392,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Stage in der Kantine: Du stellst die Bestellung für einen Ausflug zusammen. Rechne jede Zeile und die Summe aus. Reichen 30 €?"
+          "text": "Stage in der Kantine: Du stellst die Bestellung für den Klassenausflug zusammen (24 Kinder). Rechne jede Zeile und die Summe aus. Reichen 120 €?"
         },
         {
           "art": "tabelle",
@@ -1413,25 +1413,25 @@
             [
               "Wasser",
               "0,85 €",
-              "6",
+              "24",
               ""
             ],
             [
               "Sandwich",
               "3,40 €",
-              "5",
+              "24",
               ""
             ],
             [
               "Apfel",
               "0,45 €",
-              "8",
+              "24",
               ""
             ],
             [
               "Joghurt",
               "1,25 €",
-              "4",
+              "12",
               ""
             ],
             [
@@ -1446,7 +1446,7 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "Reichen 30 €?   ja []   nein []"
+            "Reichen 120 €?   ja []   nein []"
           ]
         },
         {
@@ -1506,9 +1506,9 @@
           "spalten": 1,
           "buchstaben": true,
           "items": [
-            "Lina läuft 6 Runden zu je 1,25 km. Wie weit läuft sie?   ___ km",
-            "8 Kinotickets zu je 12,50 €. Was kosten sie zusammen?   ___ €",
-            "Welche Zahl fehlt?      ___ · 4 = 9,6        0,25 · ___ = 2"
+            "Lina fährt mit dem Rad 14 Runden zu je 1,25 km. Wie weit fährt sie?   ___ km",
+            "24 Kinotickets zu je 12,50 €. Was kosten sie zusammen?   ___ €",
+            "Welche Zahl fehlt?      ___ · 12 = 30,6        0,25 · ___ = 20"
           ]
         },
         {
@@ -1603,18 +1603,18 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "7,2 · 3 = ___",
-            "7 · 5 = ___",
-            "3,3 · 5 = ___",
-            "7,4 · 3 = ___",
-            "1,7 · 5 = ___",
-            "8,9 · 5 = ___",
-            "62,2 · 5 = ___",
-            "7,52 · 5 = ___",
-            "5,14 · 4 = ___",
-            "10,4 · 5 = ___",
-            "65,6 · 4 = ___",
-            "38,8 · 3 = ___"
+            "135,6 · 5 = ___",
+            "9,8 · 15 = ___",
+            "22,2 · 15 = ___",
+            "166,7 · 7 = ___",
+            "133,7 · 9 = ___",
+            "96,1 · 3 = ___",
+            "558,1 · 8 = ___",
+            "90,3 · 14 = ___",
+            "4,27 · 16 = ___",
+            "114,5 · 45 = ___",
+            "16,07 · 45 = ___",
+            "19,91 · 25 = ___"
           ],
           "buchstaben": true
         },
@@ -1627,8 +1627,8 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "12,50 · 8 = ___",
-            "Ein Läufer läuft 6 Runden à 1,25 km. Gesamtstrecke? Prüfe mit Überschlag.   ___"
+            "12,50 · 24 = ___",
+            "Ein Radfahrer fährt 18 Runden à 1,25 km. Gesamtstrecke? Prüfe mit Überschlag.   ___"
           ],
           "buchstaben": true
         },
@@ -1645,7 +1645,7 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "1,5 · 2 = ___"
+            "2,5 · 14 = ___"
           ],
           "buchstaben": false
         },
@@ -1702,22 +1702,22 @@
         ],
         "material": "Karopapier, eventuell Preiskärtchen",
         "loesungen": [
-          "1) a) 6,0 = 6 · b) 0,6 · c) 11,6 · d) 23,4",
-          "2) a) 16,8 · b) 5,4 · c) 24 · d) 25 · e) 26,8 · f) 15,2 · g) 10,8 · h) 28,8",
-          "3) a) 2,4 · b) 3,0 = 3 · c) 6,3 · d) 30,4 · e) 38,8 · f) 27,9",
-          "4) a) 17,0 = 17 · b) 9,00 = 9 · c) 5,40 € · d) 234,6 · e) 179 · f) 293",
-          "5) 24 → 2,4 · 63 → 6,3 · 30 → 3 · 8 → 0,8",
-          "6) 3,9 · 1,8 · 5 · 7,7 · 1,5 · 8,4",
-          "7) Überschlag 15 · 8 · 12 · 15 – genau 17 · 9 · 11,1 · 14,25",
-          "8) 5,10 € · 17,00 € · 3,60 € · 5,00 € · Summe 30,70 € – 30 € reichen nicht (0,70 € fehlen)",
+          "1) a) 6,0 = 6 · b) 36 · c) 138 · d) 952,5",
+          "2) a) 427,5 · b) 1679,4 · c) 686,7 · d) 428,5 · e) 893,2 · f) 1433,7 · g) 1044,5 · h) 938",
+          "3) a) 2,4 · b) 3,0 = 3 · c) 6,3 · d) 385 · e) 1110 · f) 190,2",
+          "4) a) 17,0 = 17 · b) 9,00 = 9 · c) 5,40 € · d) 473,8 · e) 1527,6 · f) 411,81",
+          "5) 24 → 2,4 · 273 → 27,3 · 80 → 8 · 768 → 76,8",
+          "6) 3,9 · 7,2 · 50 · 16,5 · 15 · 46,2",
+          "7) Überschlag 65 · 28 · 132 · 115 – genau 67 · 31,5 · 131,1 · 109,25",
+          "8) 20,40 € · 81,60 € · 10,80 € · 15,00 € · Summe 127,80 € – 120 € reichen nicht (7,80 € fehlen)",
           "9) stimmt nicht (7,2) · stimmt · stimmt nicht (0,9) · stimmt",
-          "10) 7,5 km (Überschlag 6 km) · 100 € (Überschlag 8 · 13 = 104 €) · 2,4 und 8",
+          "10) 17,5 km (Überschlag 14 · 1 = 14 km) · 300 € (Überschlag 24 · 13 = 312 €) · 2,55 und 80",
           "11) 5",
           "12) a) 27,00 · b) 3,75 · c) 30,75 · d) 4,25",
           "13) mündlich – eigene Lösungen",
-          "14) a) 21,6 · b) 35 · c) 16,5 · d) 22,2 · e) 8,5 · f) 44,5 · g) 311 · h) 37,6 · i) 20,56 · j) 52 · k) 262,4 · l) 116,4",
-          "15) a) 100,00 = 100 · b) 6 · 1,25 = 7,5 km (Überschlag: 6 · 1 = 6, passt)",
-          "16) 3",
+          "14) a) 678 · b) 147 · c) 333 · d) 1166,9 · e) 1203,3 · f) 288,3 · g) 4464,8 · h) 1264,2 · i) 68,32 · j) 5152,5 · k) 723,15 · l) 497,75",
+          "15) a) 300,00 = 300 · b) 18 · 1,25 = 22,5 km (Überschlag: 18 · 1 = 18 – etwas mehr, passt)",
+          "16) 35",
           "17) eigene Erklärung – auf Fachwörter und ein Beispiel achten"
         ]
       }
@@ -2313,12 +2313,12 @@
               "art": "info",
               "symbol": "merke",
               "titel": "Musterlösung: Geld teilen",
-              "text": "Aufgabe: Drei Freunde teilen 4,50 € gerecht. Wie viel bekommt jeder?",
+              "text": "Aufgabe: 12 Freunde teilen 56,40 € gerecht. Wie viel bekommt jeder?",
               "punkte": [
-                "4 : 3 = 1, Rest 1.",
-                "Komma setzen; die 15 Zehntel : 3 = 5.",
-                "0 : 3 = 0.",
-                "Ergebnis: 4,50 € : 3 = 1,50 €."
+                "56 : 12 = 4, Rest 8 (4 · 12 = 48).",
+                "Komma setzen; mit der 4 wird es 84 (Zehntel): 84 : 12 = 7.",
+                "0 : 12 = 0. Probe: 4,70 · 12 = 56,40.",
+                "Ergebnis: 56,40 € : 12 = 4,70 €."
               ]
             }
           ]
@@ -2328,12 +2328,12 @@
           "symbol": "merke",
           "titel": "Noch mehr Beispiele",
           "punkte": [
-            "26,1 : 3 = 8,7",
-            "46,5 : 5 = 9,3",
-            "17,1 : 3 = 5,7",
-            "16,8 : 2 = 8,4",
-            "39 : 5 = 7,8",
-            "48,5 : 5 = 9,7"
+            "467 : 5 = 93,4",
+            "255 : 6 = 42,5",
+            "314,4 : 4 = 78,6",
+            "895,5 : 9 = 99,5",
+            "305,1 : 9 = 33,9",
+            "222 : 15 = 14,8"
           ]
         },
         {
@@ -2346,9 +2346,9 @@
           "spalten": 3,
           "items": [
             "8,4 : 2 = ___",
-            "6,0 : 4 = ___",
-            "20,5 : 5 = ___",
-            "18,3 : 3 = ___"
+            "64,8 : 12 = ___",
+            "278,5 : 5 = ___",
+            "105,6 : 12 = ___"
           ],
           "buchstaben": true
         },
@@ -2361,14 +2361,14 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "31,6 : 4 = ___",
-            "23,2 : 4 = ___",
-            "20 : 4 = ___",
-            "22,4 : 4 = ___",
-            "9 : 2 = ___",
-            "32 : 4 = ___",
-            "16,2 : 3 = ___",
-            "22,5 : 3 = ___"
+            "408,8 : 7 = ___",
+            "350,4 : 6 = ___",
+            "482,4 : 6 = ___",
+            "214,2 : 6 = ___",
+            "269,4 : 6 = ___",
+            "39,3 : 3 = ___",
+            "520,8 : 8 = ___",
+            "356,4 : 4 = ___"
           ],
           "buchstaben": true
         },
@@ -2385,9 +2385,9 @@
             "4,8 : 2 = ___",
             "6,3 : 3 = ___",
             "9,6 : 3 = ___",
-            "18 : 4 = ___",
-            "3,2 : 2 = ___",
-            "28 : 5 = ___"
+            "361,9 : 7 = ___",
+            "278 : 4 = ___",
+            "272,5 : 25 = ___"
           ],
           "buchstaben": true
         },
@@ -2403,9 +2403,9 @@
             "7,5 : 5 = ___",
             "9,0 : 4 = ___",
             "Eine Schnur von 4,5 m wird in 3 gleiche Stücke geschnitten. Wie lang ist ein Stück?   ___",
-            "6,18 : 2 = ___",
-            "1,8 : 2 = ___",
-            "160,3 : 7 = ___"
+            "253,68 : 3 = ___",
+            "873,6 : 12 = ___",
+            "135,12 : 24 = ___"
           ],
           "buchstaben": true
         },
@@ -2419,10 +2419,10 @@
           "spalten": 1,
           "items": [
             "Beispiel:   6,9 : 3     Ganze: 6 : 3 = {2}     Zehntel: 9 : 3 = {3}     Ergebnis: {2,3}",
-            "a)   8,6 : 2     Ganze: 8 : 2 = ___     Zehntel: 6 : 2 = ___     Ergebnis: ___",
-            "b)   9,3 : 3     Ganze: 9 : 3 = ___     Zehntel: 3 : 3 = ___     Ergebnis: ___",
-            "c)   4,8 : 4     Ganze: 4 : 4 = ___     Zehntel: 8 : 4 = ___     Ergebnis: ___",
-            "d)   6,8 : 2     Ganze: 6 : 2 = ___     Zehntel: 8 : 2 = ___     Ergebnis: ___"
+            "a)   86,4 : 2     Ganze: 86 : 2 = ___     Zehntel: 4 : 2 = ___     Ergebnis: ___",
+            "b)   93,6 : 3     Ganze: 93 : 3 = ___     Zehntel: 6 : 3 = ___     Ergebnis: ___",
+            "c)   48,8 : 4     Ganze: 48 : 4 = ___     Zehntel: 8 : 4 = ___     Ergebnis: ___",
+            "d)   66,6 : 6     Ganze: 66 : 6 = ___     Zehntel: 6 : 6 = ___     Ergebnis: ___"
           ]
         },
         {
@@ -2435,23 +2435,23 @@
           "spalten": 3,
           "buchstaben": true,
           "items": [
-            "2,6 : 2 = ___",
             "6,3 : 3 = ___",
-            "9,6 : 3 = ___",
-            "3,6 : 3 = ___",
-            "0,9 : 3 = ___",
-            "5,5 : 5 = ___"
+            "24,8 : 4 = ___",
+            "88,8 : 8 = ___",
+            "9,6 : 12 = ___",
+            "4,5 : 15 = ___",
+            "0,9 : 3 = ___"
           ]
         },
         {
           "art": "aufgabe",
           "stufe": 2,
           "text": "Rechne schriftlich in den Kästchen und mach die Probe.",
-          "hinweis": "a) 7,5 : 5     b) 5,4 : 3     c) 2,8 : 4     d) 9 : 4 (schreib 9,00)"
+          "hinweis": "a) 34,5 : 15     b) 45,6 : 12     c) 8,4 : 12     d) 90 : 24 (schreib 90,00)"
         },
         {
           "art": "kaestchen",
-          "zeilen": 8
+          "zeilen": 10
         },
         {
           "art": "aufgabe",
@@ -2467,9 +2467,9 @@
               "spalten": 1,
               "buchstaben": true,
               "items": [
-                "Eine Schnur von 4,5 m wird in 3 gleiche Stücke geschnitten. Wie lang ist ein Stück?\t___ m",
-                "4 Freundinnen teilen eine Pizza für 13,60 €. Wie viel zahlt jede?\t___ €",
-                "Ein Sechserpack Wasser kostet 3,30 €. Was kostet eine Flasche?\t___ €"
+                "Eine Schnur von 22,5 m wird in 15 gleiche Stücke geschnitten. Wie lang ist ein Stück?\t___ m",
+                "16 Kinder bestellen Pizza für 54,40 €. Wie viel zahlt jedes Kind?\t___ €",
+                "Ein Karton mit 24 Flaschen Wasser kostet 13,20 €. Was kostet eine Flasche?\t___ €"
               ]
             }
           ],
@@ -2539,9 +2539,9 @@
           "spalten": 1,
           "buchstaben": true,
           "items": [
-            "Fünf Freunde teilen 63,50 € gerecht. Jeder bekommt ___ €.\tProbe: ________",
-            "12,6 : 4 = ___",
-            "6 Brötchen kosten 2,70 €, 4 Brötchen 1,96 €. Welche Packung ist pro Brötchen günstiger?\t_______"
+            "Zwölf Freunde teilen 152,40 € gerecht. Jeder bekommt ___ €.\tProbe: ________",
+            "75,6 : 24 = ___",
+            "12 Brötchen kosten 5,40 €, 8 Brötchen 3,92 €. Welche Packung ist pro Brötchen günstiger?\t_______"
           ]
         },
         {
@@ -2634,18 +2634,18 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "32,5 : 5 = ___",
-            "12,5 : 5 = ___",
-            "32,8 : 4 = ___",
-            "15,6 : 3 = ___",
-            "12 : 4 = ___",
-            "10 : 5 = ___",
-            "227,5 : 7 = ___",
-            "221,4 : 6 = ___",
-            "159,2 : 4 = ___",
-            "8,56 : 8 = ___",
-            "3,15 : 9 = ___",
-            "241,2 : 6 = ___"
+            "264,6 : 6 = ___",
+            "387,2 : 4 = ___",
+            "244,5 : 15 = ___",
+            "261,6 : 12 = ___",
+            "274 : 5 = ___",
+            "379,5 : 15 = ___",
+            "41,7 : 15 = ___",
+            "276,39 : 3 = ___",
+            "151,92 : 18 = ___",
+            "563,92 : 8 = ___",
+            "799,2 : 12 = ___",
+            "170,91 : 9 = ___"
           ],
           "buchstaben": true
         },
@@ -2658,8 +2658,8 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "12,6 : 4 = ___",
-            "Fünf Freunde teilen 63,50 € gerecht. Wie viel bekommt jeder? Mach die Probe.   ___"
+            "93,6 : 24 = ___",
+            "Acht Freunde teilen 95,60 € gerecht. Wie viel bekommt jeder? Mach die Probe.   ___"
           ],
           "buchstaben": true
         },
@@ -2676,7 +2676,7 @@
           "art": "paeckchen",
           "spalten": 1,
           "items": [
-            "4,8 : 2 = ___"
+            "86,4 : 12 = ___"
           ],
           "buchstaben": false
         },
@@ -2717,15 +2717,15 @@
           "art": "paeckchen",
           "spalten": 3,
           "items": [
-            "40,55 ≈ ___",
-            "14,7 · 6 = ___",
-            "17,99 : 7 = ___",
-            "81,7 ≈ ___",
-            "99,4 · 6 = ___",
-            "0,9 : 5 = ___",
-            "89,34 ≈ ___",
-            "1,59 · 6 = ___",
-            "3,58 : 2 = ___"
+            "5187,48 ≈ ___",
+            "64,9 · 24 = ___",
+            "615,79 : 7 = ___",
+            "2538,6 ≈ ___",
+            "23,53 · 6 = ___",
+            "322,2 : 18 = ___",
+            "7959,40 ≈ ___",
+            "179,5 · 14 = ___",
+            "417,15 : 45 = ___"
           ],
           "buchstaben": true
         }
@@ -2757,24 +2757,24 @@
         "material": "Karopapier, eventuell Spielgeld (Münzen)",
         "loesungen": [
           "1) Wiederholung: a) 4,56 · b) 3,82 · c) 1,25 – Stellentafel: 382 → 3,82 · 1250 → 1,250 – Päckchen: 0,75 · 0,64 · 3,2 · 0,09 · 0,125 · 0,45 · 8,6 · 0,042 · 0,725 · 0,9 · 3,1 · 5",
-          "2) a) 4,2 · b) 1,5 · c) 4,1 · d) 6,1",
-          "3) a) 7,9 · b) 5,8 · c) 5 · d) 5,6 · e) 4,5 · f) 8 · g) 5,4 · h) 7,5",
-          "4) a) 2,4 · b) 2,1 · c) 3,2 · d) 4,5 · e) 1,6 · f) 5,6",
-          "5) a) 1,5 · b) 2,25 · c) 1,5 m · d) 3,09 · e) 0,9 · f) 22,9",
-          "6) 4,3 · 3,1 · 1,2 · 3,4",
-          "7) 1,3 · 2,1 · 3,2 · 1,2 · 0,3 · 1,1",
-          "8) 1,5 · 1,8 · 0,7 · 2,25 (Probe z. B. 2,25 · 4 = 9)",
+          "2) a) 4,2 · b) 5,4 · c) 55,7 · d) 8,8",
+          "3) a) 58,4 · b) 58,4 · c) 80,4 · d) 35,7 · e) 44,9 · f) 13,1 · g) 65,1 · h) 89,1",
+          "4) a) 2,4 · b) 2,1 · c) 3,2 · d) 51,7 · e) 69,5 · f) 10,9",
+          "5) a) 1,5 · b) 2,25 · c) 1,5 m · d) 84,56 · e) 72,8 · f) 5,63",
+          "6) 43,2 · 31,2 · 12,2 · 11,1",
+          "7) 2,1 · 6,2 · 11,1 · 0,8 · 0,3 · 0,3",
+          "8) 2,3 · 3,8 · 0,7 · 3,75 (Probe z. B. 3,75 · 24 = 90)",
           "9) 1,5 m · 3,40 € · 0,55 €",
           "10) stimmt · stimmt nicht (2,1) · stimmt · stimmt nicht (0,9)",
-          "11) 12,70 € (Probe: 12,70 · 5 = 63,50) · 3,15 · 6 Brötchen: 0,45 € pro Stück, 4 Brötchen: 0,49 € – die 6er-Packung ist günstiger",
+          "11) 12,70 € (Probe: 12,70 · 12 = 152,40) · 3,15 · 12 Brötchen: 0,45 € pro Stück, 8 Brötchen: 0,49 € – die 12er-Packung ist günstiger",
           "12) 4,2",
           "13) a) 9,65 € · b) 38,60 € · c) 1,50 €",
           "14) mündlich – eigene Lösungen",
-          "15) a) 6,5 · b) 2,5 · c) 8,2 · d) 5,2 · e) 3 · f) 2 · g) 32,5 · h) 36,9 · i) 39,8 · j) 1,07 · k) 0,35 · l) 40,2",
-          "16) a) 3,15 · b) 12,70 € (Probe: 12,70 · 5 = 63,50 – passt)",
-          "17) 2,4",
+          "15) a) 44,1 · b) 96,8 · c) 16,3 · d) 21,8 · e) 54,8 · f) 25,3 · g) 2,78 · h) 92,13 · i) 8,44 · j) 70,49 · k) 66,6 · l) 18,99",
+          "16) a) 3,9 · b) 11,95 € (Probe: 11,95 · 8 = 95,60 – passt)",
+          "17) 7,2",
           "18) eigene Erklärung – auf Fachwörter und ein Beispiel achten",
-          "19) a) 41 · b) 88,2 · c) 2,57 · d) 82 · e) 596,4 · f) 0,18 · g) 89 · h) 9,54 · i) 1,79"
+          "19) a) 5187 · b) 1557,6 · c) 87,97 · d) 2539 · e) 141,18 · f) 17,9 · g) 7959 · h) 2513 · i) 9,27"
         ]
       }
     },

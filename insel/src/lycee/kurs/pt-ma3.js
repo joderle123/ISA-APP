@@ -132,16 +132,17 @@ const E1 = {
   ],
   karten: {
     ziffer: { t: 'Welche Ziffer entscheidet?', gen: () => {
-      const g = ganz(1, 99), a = ganz(0, 9), c = ganz(1, 9), x = rd(g + a / 10 + c / 100), auf = a >= 5, r = auf ? g + 1 : g, s = Z(x);
+      const g = ganz(1, 999), a = ganz(0, 9), c = ganz(1, 9), x = rd(g + a / 10 + c / 100), auf = a >= 5, r = auf ? g + 1 : g, s = Z(x);
       if (Math.random() < 0.5) return W('Du rundest ' + B(s) + ' auf die Einheit. Rundest du <b>auf</b> oder <b>ab</b>?', auf ? 'aufrunden' : 'abrunden', [], 'Die erste Ziffer nach dem Komma ist die <b>' + a + '</b> → ' + (auf ? '5 bis 9 → aufrunden' : '0 bis 4 → abrunden') + ': ' + s + ' ≈ <b>' + r + '</b>.', { optionen: ['aufrunden', 'abrunden'] });
       return W('Du rundest ' + B(s) + ' auf die Einheit. Welche Ziffer entscheidet?', 'die ' + a, [...new Set([c, g % 10, Math.floor(g / 10) || (a + 1) % 10, (a + 1) % 10, (a + 9) % 10])].filter((d) => d !== a).slice(0, 3).map((d) => 'die ' + d), 'Beim Runden auf die Einheit entscheidet die <b>erste Ziffer nach dem Komma</b>: die <b>' + a + '</b>. Also ' + s + ' ≈ ' + r + '.');
     } },
     einheit: { t: 'Auf die Einheit runden', gen: (b) => {
-      const g = ganz(0, 199), art = zufall(['falle', 'falle', 'fuenf', 'neun', 'frei']);
+      // Rückmeldung der Mathelehrerin (7.12.2026): auch größere Zahlen; „uebertrag“: 199,7 ≈ 200
+      const art = zufall(['falle', 'falle', 'fuenf', 'neun', 'frei', 'uebertrag']), g = art === 'uebertrag' ? zufall([9, 19, 99, 199, 299, 999, 1099, 1999]) : b >= 2 ? ganz(100, 2999) : ganz(0, 499);
       let a, c;
       if (art === 'falle') { a = zufall([3, 4, 5, 6]); c = a < 5 ? ganz(5, 9) : ganz(0, 4); }   // die 2. Ziffer würde anders runden
       else if (art === 'fuenf') { a = 5; c = zufall([0, 0, 1, 2]); }
-      else if (art === 'neun') { a = ganz(5, 9); c = ganz(0, 9); }
+      else if (art === 'neun' || art === 'uebertrag') { a = ganz(5, 9); c = ganz(0, 9); }
       else { a = ganz(0, 9); c = ganz(0, 9); }
       const x = rd(g + a / 10 + c / 100), r = a >= 5 ? g + 1 : g, s = c ? Z(x) : zahl(x, 1);
       const frage = 'Runde ' + B(s) + ' auf die Einheit.';
@@ -150,7 +151,7 @@ const E1 = {
       return T(frage, Z(r), warum, { consigne: ['Runde auf die Einheit.'] });
     } },
     strahl: { t: 'Runden am Zahlenstrahl', gen: () => {
-      const g = ganz(0, 30), k = zufall([1, 2, 3, 4, 6, 7, 8, 9]), x = rd(g + k / 10), r = k >= 5 ? g + 1 : g;
+      const g = ganz(0, 300), k = zufall([1, 2, 3, 4, 6, 7, 8, 9]), x = rd(g + k / 10), r = k >= 5 ? g + 1 : g;
       return W(B(Z(x)) + ' liegt zwischen ' + g + ' und ' + (g + 1) + '. Welche ganze Zahl ist näher?', Z(r), [], Z(x) + ' liegt näher bei <b>' + r + '</b> – so wird auch gerundet: ' + Z(x) + ' ≈ ' + r + '.', { bild: zahlenstrahl(g, g + 1, 0.1, [[x, Z(x)]], { beschriften: (v, i) => i % 10 === 0 }), optionen: [Z(g), Z(g + 1)] });
     } },
     euro: { t: 'Auf ganze Euro runden', gen: (b) => {
@@ -162,7 +163,7 @@ const E1 = {
       return T(frage, String(r), warum, { nach: '€', consigne: ['Runde auf ganze Euro.'] });
     } },
     zehntel: { t: 'Auf Zehntel runden', gen: (b) => {
-      const g = ganz(0, 50), a = ganz(0, 9), c = zufall([ganz(1, 9), 5, a === 9 ? ganz(5, 9) : ganz(1, 9)]), x = rd(g + a / 10 + c / 100);
+      const g = ganz(0, 500), a = ganz(0, 9), c = zufall([ganz(1, 9), 5, a === 9 ? ganz(5, 9) : ganz(1, 9)]), x = rd(g + a / 10 + c / 100);
       const r = rd((g * 10 + a + (c >= 5 ? 1 : 0)) / 10), ab = rd((g * 10 + a) / 10), auf = rd(ab + 0.1);
       const frage = 'Runde ' + B(Z(x)) + ' auf <b>Zehntel</b> (eine Stelle nach dem Komma).';
       const warum = 'Die zweite Ziffer nach dem Komma ist die <b>' + c + '</b> → ' + (c >= 5 ? 'aufrunden' : 'abrunden') + ': ' + Z(x) + ' ≈ <b>' + zahl(r, 1) + '</b>.';
@@ -235,7 +236,7 @@ const E2 = {
         Z(x) + ' hat ' + d + ' Stelle' + (d > 1 ? 'n' : '') + ' nach dem Komma → im Ergebnis auch ' + d + ': ' + Z(p) + ' → <b>' + zahl(r, d) + '</b>' + (zahl(r, d) !== Z(r) ? ' = ' + Z(r) : '') + '.');
     } },
     mal: { t: 'Dezimalzahl mal ganze Zahl', gen: (b) => {
-      const x = dez(b >= 2 ? 20 : 9), d = nks(x), m = Math.round(x * 10 ** d), n = ganz(2, 9), r = rd(x * n), g = Math.floor(x), teil = Math.round((x - g) * 10 ** d);
+      const x = dez(b >= 2 ? 99 : 20), d = nks(x), m = Math.round(x * 10 ** d), n = b >= 2 ? zufall([3, 4, 6, 7, 8, 9, 12, 15, 24, 25]) : ganz(2, 9), r = rd(x * n), g = Math.floor(x), teil = Math.round((x - g) * 10 ** d);
       const frage = B(Z(x) + ' · ' + n + ' = ?'), ue = Math.round(x) * n;
       const warum = 'Ohne Komma: ' + Z(m) + ' · ' + n + ' = ' + Z(m * n) + '. ' + Z(x) + ' hat ' + stW(d) + ' nach dem Komma → <b>' + zahl(r, d) + '</b>' + (zahl(r, d) !== Z(r) ? ' = <b>' + Z(r) + '</b>' : '') + '. Überschlag: ' + Math.round(x) + ' · ' + n + ' = ' + ue + '.';
       const falsch = [rd(r * 10), rd(r / 10), rd(g * n + teil / 10 ** d), rd(g * n + (teil * n) / 10 ** String(teil * n).length)];
@@ -243,21 +244,21 @@ const E2 = {
       return T(frage, Z(r), warum, { consigne: ['Rechne. Setze das Komma richtig.'] });
     } },
     malGeld: { t: 'Mal mit Geld', gen: (b) => {
-      const [viele, eins, mi, ma] = zufall(KAUF), ct = Math.round(ganz(mi, ma) / 5) * 5, n = ganz(2, 8), s = ct * n;
+      const [viele, eins, mi, ma] = zufall(KAUF), ct = Math.round(ganz(mi, ma) / 5) * 5, n = b >= 2 ? zufall([3, 4, 6, 8, 12, 15, 24]) : ganz(2, 8), s = ct * n;
       const frage = eins + ' kostet <b>' + geld(ct / 100) + ' €</b>. Was kosten <b>' + n + ' ' + viele + '</b>?';
       const warum = 'Ohne Komma: ' + ct + ' · ' + n + ' = ' + Z(s) + ' → 2 Stellen nach dem Komma → <b>' + geld(s / 100) + ' €</b>. Überschlag: ' + n + ' · ' + Math.round(ct / 100) + ' € = ' + n * Math.round(ct / 100) + ' €.';
       if (b === 0) return W(frage, geld(s / 100) + ' €', anders(s, [s * 10, s / 10, s + 100, ct + n * 100]).map((x) => geld(x / 100) + ' €'), warum);
       return T(frage, geld(s / 100), warum, { nach: '€', consigne: ['Löse die Sachaufgabe.'] });
     } },
     geteilt: { t: 'Dezimalzahl geteilt durch ganze Zahl', gen: (b, thema) => {   // thema 'ohneRest': nur Aufgaben ohne angehängte 0 (für die Regel vor „Rest? Null anhängen“)
-      let n, q, x, rest; do { n = ganz(2, b >= 2 ? 9 : 5); q = dez(b >= 2 ? 15 : 9); x = rd(q * n); rest = nks(x) < nks(q); } while (thema === 'ohneRest' && rest);
+      let n, q, x, rest; do { n = b >= 2 ? zufall([3, 4, 6, 7, 8, 9, 12, 15, 24, 25]) : ganz(2, 9); q = dez(b >= 2 ? 99 : 20); x = rd(q * n); rest = nks(x) < nks(q); } while (thema === 'ohneRest' && rest);
       const frage = B(Z(x) + ' : ' + n + ' = ?');
       const warum = 'Von links teilen, beim Komma das Komma setzen' + (rest ? ', bei Rest eine 0 anhängen' : '') + ': ' + teilWeg(x, n, q) + ' → <b>' + Z(q) + '</b>. Probe: ' + Z(q) + ' · ' + n + ' = ' + Z(x) + ' ✓';
       if (b === 0) return W(frage, Z(q), anders(q, [rd(q * 10), rd(q / 10), Math.floor(q * 10) / 10, rd(q + 1)]).map(Z), warum);
       return T(frage, Z(q), warum, { consigne: ['Rechne. Mache die Probe.'] });
     } },
     teilenGeld: { t: 'Gerecht teilen', gen: (b) => {
-      const n = ganz(2, 6), f = zufall(TEILEN), geldA = f(1, 1)[2], q = geldA ? (Math.round(ganz(100, 2000) / 5) * 5) / 100 : dez(6), x = rd(q * n), [frage, e] = f(x, n);
+      const n = b >= 2 ? zufall([3, 4, 5, 6, 8, 12, 15, 24]) : ganz(2, 6), f = zufall(TEILEN), geldA = f(1, 1)[2], q = geldA ? (Math.round(ganz(100, 2000) / 5) * 5) / 100 : dez(6), x = rd(q * n), [frage, e] = f(x, n);
       const F = (v) => (geldA ? geld(v) : Z(v)), warum = (geldA ? geld(x) + ' € : ' : Z(x) + ' ' + e + ' : ') + n + ': ' + teilWeg(x, n, q) + ' → <b>' + F(q) + ' ' + e + '</b>. Probe: ' + F(q) + ' · ' + n + ' = ' + F(x) + ' ✓';
       if (b === 0) return W(frage, F(q) + ' ' + e, anders(q, [rd(q * 10), rd(q / 10), rd(x - n), rd(q + 1)]).map((v) => F(v) + ' ' + e), warum);
       return T(frage, F(q), warum, { nach: e, consigne: ['Löse die Sachaufgabe.'] });

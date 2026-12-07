@@ -144,10 +144,10 @@
      "buchstaben": true,
      "items": [
       "3,4 → ___",
-      "5,2 → ___",
-      "6,9 → ___",
-      "1,5 → ___",
-      "8,1 → ___",
+      "25,2 → ___",
+      "46,9 → ___",
+      "131,5 → ___",
+      "208,1 → ___",
       "0,7 → ___"
      ]
     },
@@ -162,11 +162,11 @@
      "buchstaben": true,
      "items": [
       "7,49 → ___",
-      "9,81 → ___",
-      "12,5 → ___",
-      "3,05 → ___",
-      "19,62 → ___",
-      "99,5 → ___"
+      "59,81 → ___",
+      "312,5 → ___",
+      "403,05 → ___",
+      "1219,62 → ___",
+      "999,5 → ___"
      ]
     },
     {
@@ -244,25 +244,25 @@
      "zeilen": 0,
      "werte": [
       [
-       "4,6 → 4",
+       "46,6 → 46",
        "",
        "",
        ""
       ],
       [
-       "7,49 → 8",
+       "107,49 → 108",
        "",
        "",
        ""
       ],
       [
-       "12,5 → 13",
+       "312,5 → 313",
        "",
        "",
        ""
       ],
       [
-       "9,72 → 10",
+       "99,72 → 100",
        "",
        "",
        ""
@@ -328,10 +328,10 @@
     "material": "Zahlenstrahl (Tafel oder Kreppband am Boden), Kassenbons oder Preisschilder",
     "loesungen": [
      "1) 6,2 → 6 · 6,7 → 7 · 7,5 → 8 · 7,9 → 8",
-     "2) 3 · 5 · 7 · 2 · 8 · 1",
-     "3) 7 · 10 · 13 · 3 · 20 · 100",
+     "2) 3 · 25 · 47 · 132 · 208 · 1",
+     "3) 7 · 60 · 313 · 403 · 1220 · 1000",
      "4) 2 € · 2 € · 3 € · 5 € · zusammen ungefähr 12 € (genau 12,29 €) · 15 € reichen",
-     "5) stimmt nicht (5) · stimmt nicht (7) · stimmt · stimmt",
+     "5) stimmt nicht (47) · stimmt nicht (107) · stimmt · stimmt",
      "6) a) 2,5 · 2,99 · 3,49 · b) 7,5 und 8,4 · c) 200 €",
      "Exit-Ticket: 4,6 → 5"
     ]
@@ -758,9 +758,9 @@
      "items": [
       "Beispiel:   1,5 · 4      15 · 4 = {60}      1,5 · 4 = {6,0} = {6}",
       "a)   1,2 · 2      12 · 2 = ___      1,2 · 2 = ___",
-      "b)   2,1 · 3      21 · 3 = ___      2,1 · 3 = ___",
-      "c)   0,5 · 6        5 · 6 = ___      0,5 · 6 = ___",
-      "d)   0,2 · 4        2 · 4 = ___      0,2 · 4 = ___"
+      "b)   2,1 · 13      21 · 13 = ___      2,1 · 13 = ___",
+      "c)   0,5 · 16       5 · 16 = ___      0,5 · 16 = ___",
+      "d)   3,2 · 24      32 · 24 = ___      3,2 · 24 = ___"
      ]
     },
     {
@@ -774,11 +774,11 @@
      "buchstaben": true,
      "items": [
       "1,3 · 3 = ___",
-      "0,6 · 3 = ___",
-      "2,5 · 2 = ___",
-      "1,1 · 7 = ___",
-      "0,3 · 5 = ___",
-      "4,2 · 2 = ___"
+      "0,6 · 12 = ___",
+      "2,5 · 20 = ___",
+      "1,1 · 15 = ___",
+      "0,3 · 50 = ___",
+      "4,2 · 11 = ___"
      ]
     },
     {
@@ -791,10 +791,10 @@
      "spalten": 1,
      "items": [
       "Beispiel:   2,8 · 4        Überschlag: {3} · 4 = {12}      genau: {11,2}",
-      "a)   3,4 · 5        Überschlag: ___ · 5 = ___      genau: ___",
-      "b)   2,25 · 4      Überschlag: ___ · 4 = ___      genau: ___",
-      "c)   1,85 · 6      Überschlag: ___ · 6 = ___      genau: ___",
-      "d)   4,75 · 3      Überschlag: ___ · 3 = ___      genau: ___"
+      "a)   13,4 · 5       Überschlag: ___ · 5 = ___      genau: ___",
+      "b)   2,25 · 14      Überschlag: ___ · 14 = ___      genau: ___",
+      "c)   21,85 · 6      Überschlag: ___ · 6 = ___      genau: ___",
+      "d)   4,75 · 23      Überschlag: ___ · 23 = ___      genau: ___"
      ]
     },
     {
@@ -804,7 +804,7 @@
     {
      "art": "aufgabe",
      "stufe": 2,
-     "text": "Stage in der Kantine: Du stellst die Bestellung für einen Ausflug zusammen. Rechne jede Zeile und die Summe aus. Reichen 30 €?"
+     "text": "Stage in der Kantine: Du stellst die Bestellung für den Klassenausflug zusammen (24 Kinder). Rechne jede Zeile und die Summe aus. Reichen 120 €?"
     },
     {
      "art": "tabelle",
@@ -825,25 +825,25 @@
       [
        "Wasser",
        "0,85 €",
-       "6",
+       "24",
        ""
       ],
       [
        "Sandwich",
        "3,40 €",
-       "5",
+       "24",
        ""
       ],
       [
        "Apfel",
        "0,45 €",
-       "8",
+       "24",
        ""
       ],
       [
        "Joghurt",
        "1,25 €",
-       "4",
+       "12",
        ""
       ],
       [
@@ -858,7 +858,7 @@
      "art": "paeckchen",
      "spalten": 1,
      "items": [
-      "Reichen 30 €?   ja []   nein []"
+      "Reichen 120 €?   ja []   nein []"
      ]
     },
     {
@@ -918,9 +918,9 @@
      "spalten": 1,
      "buchstaben": true,
      "items": [
-      "Lina läuft 6 Runden zu je 1,25 km. Wie weit läuft sie?   ___ km",
-      "8 Kinotickets zu je 12,50 €. Was kosten sie zusammen?   ___ €",
-      "Welche Zahl fehlt?      ___ · 4 = 9,6        0,25 · ___ = 2"
+      "Lina fährt mit dem Rad 14 Runden zu je 1,25 km. Wie weit fährt sie?   ___ km",
+      "24 Kinotickets zu je 12,50 €. Was kosten sie zusammen?   ___ €",
+      "Welche Zahl fehlt?      ___ · 12 = 30,6        0,25 · ___ = 20"
      ]
     },
     {
@@ -966,12 +966,12 @@
     ],
     "material": "Karopapier, eventuell Preiskärtchen",
     "loesungen": [
-     "1) 24 → 2,4 · 63 → 6,3 · 30 → 3 · 8 → 0,8",
-     "2) 3,9 · 1,8 · 5 · 7,7 · 1,5 · 8,4",
-     "3) Überschlag 15 · 8 · 12 · 15 – genau 17 · 9 · 11,1 · 14,25",
-     "4) 5,10 € · 17,00 € · 3,60 € · 5,00 € · Summe 30,70 € – 30 € reichen nicht (0,70 € fehlen)",
+     "1) 24 → 2,4 · 273 → 27,3 · 80 → 8 · 768 → 76,8",
+     "2) 3,9 · 7,2 · 50 · 16,5 · 15 · 46,2",
+     "3) Überschlag 65 · 28 · 132 · 115 – genau 67 · 31,5 · 131,1 · 109,25",
+     "4) 20,40 € · 81,60 € · 10,80 € · 15,00 € · Summe 127,80 € – 120 € reichen nicht (7,80 € fehlen)",
      "5) stimmt nicht (7,2) · stimmt · stimmt nicht (0,9) · stimmt",
-     "6) 7,5 km (Überschlag 6 km) · 100 € (Überschlag 8 · 13 = 104 €) · 2,4 und 8",
+     "6) 17,5 km (Überschlag 14 · 1 = 14 km) · 300 € (Überschlag 24 · 13 = 312 €) · 2,55 und 80",
      "Exit-Ticket: 3"
     ]
    }
@@ -1371,10 +1371,10 @@
      "spalten": 1,
      "items": [
       "Beispiel:   6,9 : 3     Ganze: 6 : 3 = {2}     Zehntel: 9 : 3 = {3}     Ergebnis: {2,3}",
-      "a)   8,6 : 2     Ganze: 8 : 2 = ___     Zehntel: 6 : 2 = ___     Ergebnis: ___",
-      "b)   9,3 : 3     Ganze: 9 : 3 = ___     Zehntel: 3 : 3 = ___     Ergebnis: ___",
-      "c)   4,8 : 4     Ganze: 4 : 4 = ___     Zehntel: 8 : 4 = ___     Ergebnis: ___",
-      "d)   6,8 : 2     Ganze: 6 : 2 = ___     Zehntel: 8 : 2 = ___     Ergebnis: ___"
+      "a)   86,4 : 2     Ganze: 86 : 2 = ___     Zehntel: 4 : 2 = ___     Ergebnis: ___",
+      "b)   93,6 : 3     Ganze: 93 : 3 = ___     Zehntel: 6 : 3 = ___     Ergebnis: ___",
+      "c)   48,8 : 4     Ganze: 48 : 4 = ___     Zehntel: 8 : 4 = ___     Ergebnis: ___",
+      "d)   66,6 : 6     Ganze: 66 : 6 = ___     Zehntel: 6 : 6 = ___     Ergebnis: ___"
      ]
     },
     {
@@ -1387,23 +1387,23 @@
      "spalten": 3,
      "buchstaben": true,
      "items": [
-      "2,6 : 2 = ___",
       "6,3 : 3 = ___",
-      "9,6 : 3 = ___",
-      "3,6 : 3 = ___",
-      "0,9 : 3 = ___",
-      "5,5 : 5 = ___"
+      "24,8 : 4 = ___",
+      "88,8 : 8 = ___",
+      "9,6 : 12 = ___",
+      "4,5 : 15 = ___",
+      "0,9 : 3 = ___"
      ]
     },
     {
      "art": "aufgabe",
      "stufe": 2,
      "text": "Rechne schriftlich in den Kästchen und mach die Probe.",
-     "hinweis": "a) 7,5 : 5     b) 5,4 : 3     c) 2,8 : 4     d) 9 : 4 (schreib 9,00)"
+     "hinweis": "a) 34,5 : 15     b) 45,6 : 12     c) 8,4 : 12     d) 90 : 24 (schreib 90,00)"
     },
     {
      "art": "kaestchen",
-     "zeilen": 8
+     "zeilen": 10
     },
     {
      "art": "aufgabe",
@@ -1419,9 +1419,9 @@
        "spalten": 1,
        "buchstaben": true,
        "items": [
-        "Eine Schnur von 4,5 m wird in 3 gleiche Stücke geschnitten. Wie lang ist ein Stück?\t___ m",
-        "4 Freundinnen teilen eine Pizza für 13,60 €. Wie viel zahlt jede?\t___ €",
-        "Ein Sechserpack Wasser kostet 3,30 €. Was kostet eine Flasche?\t___ €"
+        "Eine Schnur von 22,5 m wird in 15 gleiche Stücke geschnitten. Wie lang ist ein Stück?\t___ m",
+        "16 Kinder bestellen Pizza für 54,40 €. Wie viel zahlt jedes Kind?\t___ €",
+        "Ein Karton mit 24 Flaschen Wasser kostet 13,20 €. Was kostet eine Flasche?\t___ €"
        ]
       }
      ],
@@ -1490,9 +1490,9 @@
      "spalten": 1,
      "buchstaben": true,
      "items": [
-      "Fünf Freunde teilen 63,50 € gerecht. Jeder bekommt ___ €.\tProbe: ________",
-      "12,6 : 4 = ___",
-      "6 Brötchen kosten 2,70 €, 4 Brötchen 1,96 €. Welche Packung ist pro Brötchen günstiger?\t_______"
+      "Zwölf Freunde teilen 152,40 € gerecht. Jeder bekommt ___ €.\tProbe: ________",
+      "75,6 : 24 = ___",
+      "12 Brötchen kosten 5,40 €, 8 Brötchen 3,92 €. Welche Packung ist pro Brötchen günstiger?\t_______"
      ]
     },
     {
@@ -1538,12 +1538,12 @@
     ],
     "material": "Karopapier, eventuell Spielgeld (Münzen)",
     "loesungen": [
-     "1) 4,3 · 3,1 · 1,2 · 3,4",
-     "2) 1,3 · 2,1 · 3,2 · 1,2 · 0,3 · 1,1",
-     "3) 1,5 · 1,8 · 0,7 · 2,25 (Probe z. B. 2,25 · 4 = 9)",
+     "1) 43,2 · 31,2 · 12,2 · 11,1",
+     "2) 2,1 · 6,2 · 11,1 · 0,8 · 0,3 · 0,3",
+     "3) 2,3 · 3,8 · 0,7 · 3,75 (Probe z. B. 3,75 · 24 = 90)",
      "4) 1,5 m · 3,40 € · 0,55 €",
      "5) stimmt · stimmt nicht (2,1) · stimmt · stimmt nicht (0,9)",
-     "6) 12,70 € (Probe: 12,70 · 5 = 63,50) · 3,15 · 6 Brötchen: 0,45 € pro Stück, 4 Brötchen: 0,49 € – die 6er-Packung ist günstiger",
+     "6) 12,70 € (Probe: 12,70 · 12 = 152,40) · 3,15 · 12 Brötchen: 0,45 € pro Stück, 8 Brötchen: 0,49 € – die 12er-Packung ist günstiger",
      "Exit-Ticket: 2,4"
     ]
    }
