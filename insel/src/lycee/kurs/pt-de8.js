@@ -15,6 +15,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const PERS = { ich: 'ich', du: 'du', er: 'er / sie / man', sie: 'er / sie / man', es: 'es', wir: 'wir', ihr: 'ihr', viele: 'sie (viele)' };
 
 // ---------- Etappe 1: Konjunktiv II – würde, hätte, wäre, könnte ----------
@@ -65,29 +67,31 @@ const E1 = {
   imTest: [['Ergänze die richtige Form von „würde“.'], ['Schreib die Sätze mit „würde“.'], ['Ergänze: hätte, wäre, könnte oder würde.'], ['Sag es höflicher.']],
   regeln: [
     { t: '„würde“ – alle Formen', kurz: 'ich <b>würde</b> · du <b>würdest</b> · er/sie <b>würde</b> · wir <b>würden</b> · ihr <b>würdet</b> · sie <b>würden</b>',
-      html: () => lead('Mit <b>würde</b> sagst du, was du in einer <b>Vorstellung</b> tun würdest – nicht, was wirklich passiert. Das heißt <b>Konjunktiv II</b>.') +
+      html: () => lead('Mit <b>würde</b> sagst du, was du in einer <b>Vorstellung</b> tun würdest – nicht, was wirklich passiert. Diese Form heißt <b>Konjunktiv II</b>.') +
+        schritte(['Such die Person vor der Lücke: ich, du, Tomek, wir …', 'Nimm die Form aus der Tabelle.', 'ich und er/sie haben die <b>gleiche</b> Form: würde – ohne Endung.']) +
         tabelle(['', 'würde'], [['ich', '<b>würde</b>'], ['du', 'würde<b>st</b>'], ['er / sie / es / man', '<b>würde</b>'], ['wir', 'würde<b>n</b>'], ['ihr', 'würde<b>t</b>'], ['sie (viele) / Sie', 'würde<b>n</b>']]) +
-        trick('ich und er/sie haben die <b>gleiche</b> Form: ich würde, er würde – ohne Endung.') +
+        achtung('du würde<b>st</b> – nicht „würdst“. Zwei Namen (Malik und Jana) sind wie <b>sie</b> (viele): würde<b>n</b>.') +
         soTest('Ergänze die richtige Form von „würde“.', '', 'Was ' + L + ' du mit dem Gutschein machen?', 'Was <b>würdest</b> du mit dem Gutschein machen?'),
       aufgaben: ['wuerdeForm', 'wuerdeForm', 'wuerdeForm'] },
     { t: 'Wirklichkeit und Vorstellung', kurz: '<b>würde</b> auf Position 2, der <b>Infinitiv am Ende</b>: Ich <b>würde</b> lieber <b>warten</b>.',
-      html: () => lead('So machst du aus einem normalen Satz eine Vorstellung: <b>würde</b> kommt auf Position 2, das Verb wird zum <b>Infinitiv</b> und geht ans Ende.') +
-        tabelle(['Wirklichkeit', 'Vorstellung (Konjunktiv II)'], [['Ich <b>kaufe</b> ein neues Handy.', 'Ich <b>würde</b> ein neues Handy <b>kaufen</b>.'], ['Wir <b>sparen</b> das Geld.', 'Wir <b>würden</b> das Geld <b>sparen</b>.'], ['Sara <b>wartet</b> zwei Tage.', 'Sara <b>würde</b> zwei Tage <b>warten</b>.'], ['Ihr <b>kauft</b> auf dem Flohmarkt <b>ein</b>.', 'Ihr <b>würdet</b> auf dem Flohmarkt <b>einkaufen</b>.']]) +
-        achtung('Das Verb am Ende hat <b>keine</b> Endung: Ich würde das Handy kauf<b>en</b> (nicht: kaufe). Trennbare Verben stehen am Ende wieder zusammen: <b>einkaufen</b>.') +
+      html: () => lead('So machst du aus einem normalen Satz eine Vorstellung.') +
+        schritte(['Such das Verb: Ich <b>kaufe</b> ein neues Handy.', 'Auf Position 2 kommt <b>würde</b> (passend zur Person).', 'Das Verb wird zum <b>Infinitiv</b> (Grundform) und geht ans Ende: Ich würde ein neues Handy <b>kaufen</b>.']) +
+        tabelle(['Wirklichkeit', 'Vorstellung (Konjunktiv II)'], [['Ich <b>kaufe</b> ein neues Handy.', 'Ich <b>würde</b> ein neues Handy <b>kaufen</b>.'], ['Wir <b>sparen</b> das Geld.', 'Wir <b>würden</b> das Geld <b>sparen</b>.'], ['Ihr <b>kauft</b> auf dem Flohmarkt <b>ein</b>.', 'Ihr <b>würdet</b> auf dem Flohmarkt <b>einkaufen</b>.']]) +
+        achtung('Das Verb am Ende hat <b>keine</b> Endung: kauf<b>en</b> (nicht: kaufe). Trennbare Verben stehen am Ende wieder zusammen: <b>einkaufen</b>.') +
         soTest('Schreib die Sätze mit „würde“.', '', 'Wir sparen das Geld.', 'Wir <b>würden</b> das Geld <b>sparen</b>.'),
       aufgaben: ['wuerdeSatz', 'wuerdeSatz'] },
     { t: 'hätte, wäre, könnte – und „wenn“', kurz: 'haben → <b>hätte</b> · sein → <b>wäre</b> · können → <b>könnte</b>. <b>Wenn</b> ich Zeit <b>hätte</b>, <b>würde</b> ich helfen.',
-      html: () => lead('Bei <b>haben</b>, <b>sein</b> und <b>können</b> nimmst du meistens eine eigene Form statt „würde“.') +
+      html: () => lead('Bei <b>haben</b>, <b>sein</b> und <b>können</b> nimmst du eine eigene Form statt „würde“.') +
+        schritte(['Steht kein anderes Verb im Satz? Zeit, Geld, einen Gutschein … → <b>haben</b> → hätte. Kaputt, gut, zu teuer … → <b>sein</b> → wäre.', 'Steht am Ende ein Infinitiv (helfen, zählen)? → <b>würde</b> + Infinitiv. Ein Vorschlag oder eine Bitte → <b>könnte</b> + Infinitiv.', 'Nimm die Form für die Person aus der Tabelle. Mit <b>wenn</b>: Wenn ich Zeit <b>hätte</b>, <b>würde</b> ich helfen.']) +
         tabelle(['', 'haben', 'sein', 'können'], [['ich', '<b>hätte</b>', '<b>wäre</b>', '<b>könnte</b>'], ['du', 'hättest', 'wärst', 'könntest'], ['er / sie / es', '<b>hätte</b>', '<b>wäre</b>', '<b>könnte</b>'], ['wir', 'hätten', 'wären', 'könnten'], ['ihr', 'hättet', 'wärt', 'könntet'], ['sie (viele) / Sie', 'hätten', 'wären', 'könnten']]) +
-        regeln(['<b>Wenn</b> ich einen Gutschein <b>hätte</b>, <b>würde</b> ich Wanderschuhe <b>kaufen</b>.', '<b>Wenn</b> mein Handy kaputt <b>wäre</b>, <b>würde</b> ich es reparieren lassen.', 'Nach dem Komma kommt <b>sofort das Verb</b>: …, <b>würde ich</b> …', 'Vorschlag: Wir <b>könnten</b> die Flaschen zählen. · Es <b>wäre</b> gut, wenn …']) +
         achtung('<b>Wenn ich du wäre</b> – nicht „wenn ich du wärst“. Das Verb passt immer zu <b>ich</b>.') +
         soTest('Ergänze: hätte, wäre, könnte oder würde.', '', 'Wenn ich einen Gutschein ' + L + ', würde ich Schuhe kaufen.', 'Wenn ich einen Gutschein <b>hätte</b>, …'),
       aufgaben: ['haetteWaere', 'wennSatz', 'haetteWaere'] },
     { t: 'Höflich bitten und fragen', kurz: '<b>Könnten Sie</b> das bitte umtauschen? · <b>Würden Sie</b> mir helfen? · Ich <b>hätte</b> gern mein Geld zurück.',
       html: () => lead('Bei einer Reklamation oder einer Anfrage bleibst du <b>höflich</b>. Der Konjunktiv II macht Bitten freundlicher.') +
-        tabelle(['unhöflich', 'höflich'], [['Tauschen Sie das um!', '<b>Könnten Sie</b> das bitte <b>umtauschen</b>?'], ['Ich will mein Geld!', 'Ich <b>hätte</b> gern mein Geld zurück.'], ['Schicken Sie mir einen Prospekt!', '<b>Würden Sie</b> mir bitte einen Prospekt <b>schicken</b>?'], ['Das dauert viel zu lange!', 'Gibt es vielleicht eine schnellere Lösung?']]) +
-        trick('Die Formel: <b>Könnten Sie</b> + (bitte) + … + <b>Infinitiv am Ende</b> + ?') +
-        achtung('Indirekte Frage: Ich möchte gern wissen, <b>ob</b> das Angebot online <b>gilt</b>. Das Verb steht am Ende.') +
+        schritte(['Beginne mit <b>Könnten Sie</b> (oder Würden Sie).', 'Dann <b>bitte</b> und den Rest: … bitte die Kopfhörer …', 'Das Verb steht als Infinitiv am Ende, dann <b>?</b>: … <b>umtauschen</b>?']) +
+        tabelle(['unhöflich', 'höflich'], [['Tauschen Sie das um!', '<b>Könnten Sie</b> das bitte <b>umtauschen</b>?'], ['Ich will mein Geld!', 'Ich <b>hätte</b> gern mein Geld zurück.'], ['Schicken Sie mir einen Prospekt!', '<b>Würden Sie</b> mir bitte einen Prospekt <b>schicken</b>?']]) +
+        achtung('Befehle (Machen Sie …!), „Ich will …“ und Schimpfwörter klingen unhöflich – auch wenn du recht hast.') +
         soTest('Sag es höflicher.', '', 'Tauschen Sie die Kopfhörer um!', '<b>Könnten Sie</b> die Kopfhörer bitte <b>umtauschen</b>?'),
       aufgaben: ['hoeflich', 'hoeflich'] },
   ],
@@ -163,27 +167,31 @@ const E2 = {
   regeln: [
     { t: 'Ratschläge mit „sollte“', kurz: 'du <b>solltest</b> · er/sie/man <b>sollte</b> · wir <b>sollten</b> · ihr <b>solltet</b>. Du <b>solltest</b> kürzer <b>duschen</b>.',
       html: () => lead('Mit <b>sollte</b> gibst du einen <b>Ratschlag</b>. Das klingt freundlich, nicht streng.') +
+        schritte(['Such die Person vor der Lücke.', 'Nimm die Form aus der Tabelle: du solltest, ihr solltet …', '<b>sollte</b> steht auf Position 2, der Infinitiv am Ende.']) +
         tabelle(['', 'sollte'], [['ich', 'sollte'], ['du', 'sollte<b>st</b>'], ['er / sie / man', 'sollte'], ['wir', 'sollte<b>n</b>'], ['ihr', 'sollte<b>t</b>'], ['sie (viele) / Sie', 'sollte<b>n</b>']]) +
-        regeln(['Du <b>solltest</b> das Licht <b>ausmachen</b>.', 'Man <b>sollte</b> Geräte ganz <b>ausschalten</b>.', 'Auch so: <b>An deiner Stelle würde ich</b> kürzer duschen.']) +
-        achtung('Wie bei „würde“: <b>sollte</b> steht auf Position 2, der Infinitiv am Ende.') +
+        achtung('du sollte<b>st</b> – nicht „solltst“. Und: ich sollte, er sollte (ohne Endung).') +
         soTest('Ergänze „sollte“ in der richtigen Form.', '', 'Ihr ' + L + ' das Licht ausmachen.', 'Ihr <b>solltet</b> das Licht ausmachen.'),
       aufgaben: ['sollteForm', 'sollteForm'] },
     { t: 'Vom Befehl zum Ratschlag', kurz: 'Mach das Licht aus! → Du <b>solltest</b> das Licht <b>ausmachen</b>.',
       html: () => lead('Ein Befehl (Imperativ) klingt streng. Mit <b>Du solltest …</b> wird daraus ein höflicher Ratschlag.') +
+        schritte(['Beginne mit <b>Du solltest</b>.', 'Dann der Rest aus dem Befehl: das Licht …', 'Das Verb kommt als Infinitiv ans Ende. Trennbare Verben werden wieder ein Wort: Mach … aus! → <b>ausmachen</b>.']) +
         tabelle(['Befehl', 'Ratschlag'], [['<b>Mach</b> das Licht <b>aus</b>!', 'Du solltest das Licht <b>ausmachen</b>.'], ['<b>Dusch</b> kürzer!', 'Du solltest kürzer <b>duschen</b>.'], ['<b>Nimm</b> eine Trinkflasche <b>mit</b>!', 'Du solltest eine Trinkflasche <b>mitnehmen</b>.']]) +
-        achtung('Trennbare Verben: Im Befehl steht der kleine Teil am Ende (Mach … <b>aus</b>!). Im Ratschlag steht das ganze Verb am Ende: <b>ausmachen</b>.') +
+        achtung('Aus „Nimm“ wird wieder <b>nehmen</b>: Du solltest … mit<b>nehmen</b> (nicht: mitnimmen).') +
         soTest('Mach aus dem Befehl einen höflichen Ratschlag.', '', 'Dusch kürzer!', 'Du <b>solltest</b> kürzer <b>duschen</b>.'),
       aufgaben: ['ratschlag', 'ratschlag'] },
     { t: '„dass“ und „weil“: das Verb am Ende', kurz: 'Ein Vorteil ist, <b>dass</b> man Energie <b>spart</b>. · Ich kaufe gebraucht, <b>weil</b> das billiger <b>ist</b>.',
-      html: () => lead('Nach <b>dass</b> und <b>weil</b> kommt ein <b>Nebensatz</b>. Dort steht das konjugierte Verb ganz <b>am Ende</b>. Vor dass und weil steht ein <b>Komma</b>.') +
+      html: () => lead('Nach <b>dass</b> und <b>weil</b> kommt ein <b>Nebensatz</b>. Dort steht das Verb mit Endung ganz <b>am Ende</b>. Vor dass und weil steht ein <b>Komma</b>.') +
+        schritte(['Schreib den Anfang mit Komma: Ein Vorteil ist, dass …', 'Dann den zweiten Satz ohne sein Verb: man … Energie', 'Das Verb kommt ans Ende: …, dass man Energie <b>spart</b>. Mit Modalverb: das Modalverb ganz hinten (benutzen <b>sollten</b>).']) +
         tabelle(['Hauptsatz', 'Nebensatz (Verb am Ende)'], [['Man spart Energie.', 'Ein Vorteil ist, dass man Energie <b>spart</b>.'], ['Das ist billiger.', 'Ich kaufe gebraucht, weil das billiger <b>ist</b>.'], ['Wir sollten weniger Plastik benutzen.', 'Ich finde, dass wir weniger Plastik benutzen <b>sollten</b>.']]) +
-        trick('Mit Modalverb steht das Modalverb ganz hinten: …, dass wir weniger Plastik benutzen <b>sollten</b>.') +
+        achtung('Im Nebensatz wird „Man“ klein: …, dass <b>man</b> Energie spart.') +
         soTest('Verbinde die Sätze mit „dass“.', '', 'Ein Vorteil ist: Man spart Energie.', 'Ein Vorteil ist, dass man Energie <b>spart</b>.'),
       aufgaben: ['dassWeil', 'dassWeil', 'dassWeil'] },
     { t: 'Vor- und Nachteile nennen', kurz: 'Ein <b>Vorteil</b> ist, dass … · Ein <b>Nachteil</b> ist, dass … · <b>Einerseits</b> … <b>andererseits</b> … · <b>Insgesamt</b> finde ich …',
       html: () => lead('In einer Diskussion nennst du zuerst die guten und die schlechten Seiten. Dann sagst du deine Meinung.') +
-        regeln(['<b>Vorteil</b> = gute Seite: Ein Vorteil ist, dass man Geld spart.', '<b>Nachteil</b> = schlechte Seite: Ein Nachteil ist, dass es länger dauert.', '<b>Einerseits</b> ist ein Trockner praktisch, <b>andererseits</b> braucht er viel Strom.', '<b>Insgesamt</b> finde ich, dass man Wäsche lieber an der Luft trocknen sollte.']) +
-        achtung('Nach <b>Einerseits</b> und <b>andererseits</b> kommt sofort das Verb: Einerseits <b>ist</b> …, andererseits <b>braucht</b> …'),
+        schritte(['Lies die Aussage zum Thema.', 'Ist sie gut (spart Geld, praktisch, weniger Müll)? → ein <b>Vorteil</b>.', 'Ist sie schlecht (kostet mehr, dauert länger, braucht viel Strom)? → ein <b>Nachteil</b>.']) +
+        regeln(['Ein <b>Vorteil</b> ist, dass man Geld spart.', 'Ein <b>Nachteil</b> ist, dass es länger dauert.', '<b>Einerseits</b> ist ein Trockner praktisch, <b>andererseits</b> braucht er viel Strom.']) +
+        achtung('Nach <b>Einerseits</b> und <b>andererseits</b> kommt sofort das Verb: Einerseits <b>ist</b> …, andererseits <b>braucht</b> …') +
+        soTest('Vorteil oder Nachteil?', '', 'Thema: ein Wäschetrockner. „Er braucht viel Strom.“', '<b>ein Nachteil</b>'),
       aufgaben: ['vorNach', 'vorNach'] },
   ],
   karten: {
@@ -250,31 +258,43 @@ const E3 = {
   id: 'passiv', t: 'Passiv und Mülltrennung', sy: '♻️', farbe: '#7dffb0', ex: 'Teil 3', punkte: 10,
   imTest: [['Ergänze das Passiv: wird, werden, wurde, wurden.'], ['Ergänze das Partizip II.'], ['Schreib im Passiv Präteritum.'], ['Wohin gehört der Müll?']],
   regeln: [
-    { t: 'Passiv Präsens: wird / werden + Partizip II', kurz: 'Glas <b>wird</b> im Container <b>gesammelt</b>. · Batterien <b>werden</b> im Recyclingzentrum <b>angenommen</b>.',
-      html: () => lead('Im <b>Passiv</b> ist wichtig, <b>was</b> passiert – nicht, <b>wer</b> es tut. So schreibt man oft in Infoblättern.') +
-        tabelle(['Subjekt', 'werden (2)', '…', 'Partizip II (Ende)'], [['Glas', '<b>wird</b>', 'im Container', '<b>gesammelt</b>.'], ['Aus Bioabfall', '<b>wird</b>', 'Kompost', '<b>gemacht</b>.'], ['Batterien', '<b>werden</b>', 'im Recyclingzentrum', '<b>angenommen</b>.']]) +
-        trick('Eine Sache → <b>wird</b>. Viele Sachen → <b>werden</b>.') +
-        soTest('Ergänze das Passiv: wird oder werden?', '', 'Flaschen und Gläser ' + L + ' im Glascontainer gesammelt.', 'Flaschen und Gläser <b>werden</b> … gesammelt.'),
-      aufgaben: ['hilfsverb', 'muell'] },
+    { t: 'Passiv: wird, werden, wurde, wurden', kurz: 'Glas <b>wird</b> gesammelt. · Batterien <b>werden</b> angenommen. · Der Hof <b>wurde</b> aufgeräumt. · 20 Säcke <b>wurden</b> gesammelt.',
+      html: () => lead('Im <b>Passiv</b> ist wichtig, <b>was</b> passiert – nicht, <b>wer</b> es tut. So schreibt man oft in Infoblättern und Berichten. Das Partizip II steht am Ende.') +
+        schritte(['Zeit: heute, immer, jeden Tag → <b>Präsens</b>. Gestern, letzte Woche, früher → <b>Präteritum</b>.', 'Frag: <b>Was</b> wird gemacht? Eins (Glas, der Hof) oder viele (Batterien, 20 Säcke)?', 'Nimm die Form aus der Tabelle.']) +
+        tabelle(['', 'eins', 'viele'], [['Präsens (jetzt, immer)', '<b>wird</b>', '<b>werden</b>'], ['Präteritum (früher, gestern)', '<b>wurde</b>', '<b>wurden</b>']]) +
+        regeln(['Heute <b>wird</b> das Altpapier abgeholt.', 'Letzte Woche <b>wurde</b> der Schulhof aufgeräumt. Dabei <b>wurden</b> 20 Säcke Müll gesammelt.']) +
+        achtung('Das Subjekt steht nicht immer vorn: Aus Bioabfall wird <b>Kompost</b> gemacht. → Kompost ist eins → <b>wird</b>.') +
+        soTest('Ergänze das Passiv: wird, werden, wurde, wurden.', '', 'Flaschen und Gläser ' + L + ' im Glascontainer gesammelt.', 'Flaschen und Gläser <b>werden</b> … gesammelt.'),
+      aufgaben: ['hilfsverb', 'hilfsverb'] },
     { t: 'Das Partizip II', kurz: '<b>ge</b>sammel<b>t</b> · <b>ge</b>worf<b>en</b> · auf<b>ge</b>räumt · repariert und verbrannt (ohne ge-)',
       html: () => lead('Das Passiv braucht das <b>Partizip II</b> – dieselbe Form wie im Perfekt.') +
-        tabelle(['Verb', 'Partizip II', 'Tipp'], [['sammeln, machen, trennen', '<b>ge</b>sammel<b>t</b>, <b>ge</b>mach<b>t</b>, <b>ge</b>trenn<b>t</b>', 'regelmäßig: ge- … -t'], ['werfen, nehmen', '<b>ge</b>worf<b>en</b>, <b>ge</b>nomm<b>en</b>', 'unregelmäßig: ge- … -en'],
-          ['aufräumen, abholen, annehmen', 'auf<b>ge</b>räumt, ab<b>ge</b>holt, an<b>ge</b>nommen', 'trennbar: ge- in der Mitte'], ['reparieren, verbrennen, erzeugen', 'repariert, verbrannt, erzeugt', '-ieren, ver-, er-: <b>kein</b> ge-']]) +
+        schritte(['Regelmäßig: <b>ge</b> + Stamm + <b>t</b>: gesammelt, gemacht.', 'Unregelmäßig: <b>ge</b> … <b>en</b>, oft mit neuem Vokal: geworfen, genommen.', 'Zwei Teile: ge in der Mitte (auf<b>ge</b>räumt). Mit -ieren, ver-, er-: <b>kein</b> ge (repariert, verbrannt, erzeugt).']) +
+        tabelle(['Verb', 'Partizip II', 'Tipp'], [['sammeln, machen, trennen', '<b>ge</b>sammel<b>t</b>, <b>ge</b>mach<b>t</b>, <b>ge</b>trenn<b>t</b>', 'regelmäßig'], ['werfen, nehmen', '<b>ge</b>worf<b>en</b>, <b>ge</b>nomm<b>en</b>', 'unregelmäßig'],
+          ['aufräumen, abholen, annehmen, wegwerfen', 'auf<b>ge</b>räumt, ab<b>ge</b>holt, an<b>ge</b>nommen, weg<b>ge</b>worfen', 'trennbar'], ['reparieren, verbrennen, erzeugen', 'repariert, verbrannt, erzeugt', 'kein ge-']]) +
         achtung('Nicht „geaufräumt“ oder „gerepariert“!') +
         soTest('Ergänze das Partizip II.', '', 'Der Schulhof wurde ' + L + '. (aufräumen)', 'Der Schulhof wurde <b>aufgeräumt</b>.'),
       aufgaben: ['partizip', 'partizip'] },
-    { t: 'Passiv Präteritum: wurde / wurden', kurz: 'Der Hof <b>wurde</b> aufgeräumt. · 20 Säcke <b>wurden</b> gesammelt.',
-      html: () => lead('Im <b>Bericht</b> über eine Aktion erzählst du, was passiert ist. Dann nimmst du <b>wurde</b> (eine Sache) oder <b>wurden</b> (viele Sachen).') +
+    { t: 'Aktiv → Passiv Präteritum', kurz: 'Die Schüler räumten <b>den</b> Hof auf. → <b>Der</b> Hof <b>wurde</b> aufgeräumt.',
+      html: () => lead('Im <b>Bericht</b> über eine Aktion erzählst du, was passiert ist. So machst du aus einem Aktiv-Satz einen Passiv-Satz.') +
+        schritte(['Das <b>Objekt</b> kommt nach vorn: den Hof → <b>Der Hof</b>.', 'Dann <b>wurde</b> (eins) oder <b>wurden</b> (viele).', 'Am Ende das Partizip II: aufgeräumt. Wer es gemacht hat, lässt du weg – oder sagst es mit <b>von</b>.']) +
         tabelle(['Aktiv', 'Passiv Präteritum'], [['Die Schüler <b>räumten</b> den Hof <b>auf</b>.', 'Der Hof <b>wurde</b> <b>aufgeräumt</b>.'], ['Wir <b>sammelten</b> viele Flaschen.', 'Viele Flaschen <b>wurden</b> <b>gesammelt</b>.'], ['Marc <b>reparierte</b> den Toaster.', 'Der Toaster <b>wurde</b> <b>repariert</b>.']]) +
-        trick('Das Objekt aus dem Aktiv-Satz (<b>den</b> Hof) wird im Passiv zum Subjekt (<b>der</b> Hof). Wer es gemacht hat, kannst du weglassen.') +
+        achtung('Am Ende steht das Partizip (aufgeräumt), nicht der Infinitiv (aufräumen).') +
         soTest('Schreib im Passiv Präteritum.', '', 'Wir sammelten viele Flaschen.', 'Viele Flaschen <b>wurden gesammelt</b>.'),
-      aufgaben: ['hilfsverb', 'aktivPassiv', 'aktivPassiv'] },
-    { t: 'Passiv mit Modalverb – und wohin mit dem Müll?', kurz: 'Batterien <b>dürfen</b> nicht in den Hausmüll <b>geworfen werden</b>. Am Ende: Partizip II + werden.',
-      html: () => lead('In Regeln steht das Passiv oft mit <b>müssen</b>, <b>dürfen</b> oder <b>können</b>. Am Ende steht zuerst das Partizip, dann <b>werden</b>.') +
+      aufgaben: ['aktivPassiv', 'aktivPassiv'] },
+    { t: 'Passiv mit Modalverb', kurz: 'Batterien <b>dürfen</b> nicht in den Hausmüll <b>geworfen werden</b>. Am Ende: Partizip II + werden.',
+      html: () => lead('In Regeln steht das Passiv oft mit <b>müssen</b>, <b>dürfen</b> oder <b>können</b>. Dann stehen am Ende zwei Wörter.') +
+        schritte(['Position 2: das Modalverb (müssen, dürfen, können).', 'Am Ende zuerst das <b>Partizip II</b>: gefaltet.', 'Ganz am Ende <b>werden</b> (Infinitiv): Kartons müssen flach <b>gefaltet werden</b>.']) +
         tabelle(['Subjekt', 'Modalverb', '…', 'Ende'], [['Batterien', '<b>dürfen</b>', 'nicht in den Hausmüll', '<b>geworfen werden</b>.'], ['Kartons', '<b>müssen</b>', 'flach', '<b>gefaltet werden</b>.'], ['Alte Handys', '<b>können</b>', 'im Recyclingzentrum', '<b>abgegeben werden</b>.']]) +
-        tabelle(['Müll', 'Wohin?'], [['Glasflaschen, Gläser', 'in den Glascontainer'], ['Papier, Karton', 'in die Papiertonne'], ['Obst- und Gemüsereste, Kaffeesatz', 'in die Biotonne'], ['Plastikflaschen, Dosen, Getränkekartons', 'in den Sack für Verpackungen'], ['Batterien, alte Handys, Farben', 'zur Sammelstelle oder ins Recyclingzentrum'], ['Windeln, Staubsaugerbeutel', 'in den Restmüll']]) +
-        achtung('Die Regeln können je nach Gemeinde etwas anders sein. Am besten: Müll <b>vermeiden</b> – Trinkflasche statt Plastikflasche.'),
-      aufgaben: ['modalPassiv', 'muell'] },
+        achtung('Reihenfolge: zuerst Partizip, dann werden. Nicht: „werden geworfen“ oder „geworfen wird“.') +
+        soTest('Ergänze das Passiv mit Modalverb.', '', 'Kartons müssen flach ' + L + '. (falten)', 'Kartons müssen flach <b>gefaltet werden</b>.'),
+      aufgaben: ['modalPassiv', 'modalPassiv'] },
+    { t: 'Wohin mit dem Müll?', kurz: 'Glas → Glascontainer · Papier → Papiertonne · Obstreste → Biotonne · Dosen, Plastikflaschen → Verpackungen · Batterien → Sammelstelle',
+      html: () => lead('Richtig trennen hilft beim Recycling. Im Test fragt man: <b>Wohin gehört</b> der Müll?') +
+        schritte(['Frag: Woraus ist es? Glas, Papier, Essensreste, Plastik/Dose?', 'Ist es gefährlich (Batterie, Handy, Farbe)? → zur <b>Sammelstelle</b>.', 'Ist es schmutzig oder passt nirgends (Windel, fettiger Pizzakarton)? → <b>Restmüll</b>.']) +
+        tabelle(['Müll', 'Wohin?'], [['Glasflaschen, Gläser', 'in den Glascontainer'], ['Papier, Karton, Zeitung', 'in die Papiertonne'], ['Obst- und Gemüsereste, Kaffeesatz', 'in die Biotonne'], ['Plastikflaschen, Dosen, Getränkekartons', 'in den Sack für Verpackungen'], ['Batterien, alte Handys, Farben', 'zur Sammelstelle'], ['Windeln, Staubsaugerbeutel, fettiges Papier', 'in den Restmüll']]) +
+        achtung('Batterien können brennen – nie in den Hausmüll! Die Regeln können je nach Gemeinde etwas anders sein.') +
+        soTest('Wohin gehört der Müll?', '', 'eine leere Getränkedose', '<b>in den Sack für Verpackungen</b>'),
+      aufgaben: ['muell', 'muell'] },
   ],
   karten: {
     hilfsverb: { t: 'wird, werden, wurde, wurden', gen: (b) => {
@@ -351,28 +371,41 @@ const E4 = {
   imTest: [['Ergänze „werden“ in der richtigen Form.'], ['Schreib die Sätze im Futur I.'], ['Lies das Diagramm. Ergänze: steigt, fällt oder bleibt gleich.']],
   regeln: [
     { t: 'Futur I: werden + Infinitiv', kurz: 'ich <b>werde</b> · du <b>wirst</b> · er/sie/es <b>wird</b> · wir <b>werden</b> · ihr <b>werdet</b> · sie <b>werden</b> + Infinitiv am Ende',
-      html: () => lead('Mit dem <b>Futur I</b> sprichst du über die Zukunft oder machst eine Vorhersage.') +
+      html: () => lead('Mit dem <b>Futur I</b> sprichst du über die Zukunft oder machst eine Vorhersage: <b>werden</b> auf Position 2, der Infinitiv am Ende.') +
+        schritte(['Such die Person vor der Lücke: es, wir, die Sommer …', 'Nimm die Form von werden aus der Tabelle.', 'Mehrere Dinge (die Sommer, Hitzewellen) → <b>werden</b>.']) +
         tabelle(['', 'werden (2)', '…', 'Infinitiv (Ende)'], [['ich', '<b>werde</b>', 'weniger Fleisch', '<b>essen</b>.'], ['du', '<b>wirst</b>', 'später ein Elektroauto', '<b>kaufen</b>.'], ['es', '<b>wird</b>', 'mehr heiße Tage', '<b>geben</b>.'], ['wir', '<b>werden</b>', 'mehr mit dem Rad', '<b>fahren</b>.'], ['ihr', '<b>werdet</b>', 'die Folgen', '<b>spüren</b>.'], ['Hitzewellen', '<b>werden</b>', 'häufiger', '<b>kommen</b>.']]) +
-        achtung('du <b>wirst</b> (ohne d) · er <b>wird</b> (mit d).') +
+        achtung('du <b>wirst</b> (ohne d) · er <b>wird</b> (mit d). Nicht: „wirdst“.') +
         soTest('Ergänze „werden“ in der richtigen Form.', '', 'In Zukunft ' + L + ' es mehr Starkregen geben.', 'In Zukunft <b>wird</b> es mehr Starkregen geben.'),
       aufgaben: ['werdenForm', 'werdenForm'] },
     { t: 'Vom Präsens zum Futur', kurz: 'Es gibt mehr Hitzewellen. → Es <b>wird</b> mehr Hitzewellen <b>geben</b>.',
-      html: () => lead('Das Verb aus dem Präsens wird zum <b>Infinitiv</b> und geht ans Ende. Auf Position 2 steht <b>werden</b>.') +
+      html: () => lead('So machst du aus einem Satz im Präsens einen Satz im Futur.') +
+        schritte(['Such das Verb: Es <b>gibt</b> mehr Hitzewellen.', 'Auf Position 2 kommt <b>werden</b> (passend zur Person): Es <b>wird</b> …', 'Das Verb wird zum Infinitiv und geht ans Ende: gibt → <b>geben</b>.']) +
         tabelle(['Präsens', 'Futur I'], [['Es <b>gibt</b> mehr Hitzewellen.', 'Es <b>wird</b> mehr Hitzewellen <b>geben</b>.'], ['Wir <b>sparen</b> Energie.', 'Wir <b>werden</b> Energie <b>sparen</b>.'], ['Im Winter <b>fällt</b> weniger Schnee.', 'Im Winter <b>wird</b> weniger Schnee <b>fallen</b>.']]) +
-        trick('Mit einer Zeitangabe geht auch das Präsens: Morgen <b>regnet</b> es. Wenn der Test „Futur“ sagt, schreibst du werden + Infinitiv.') +
+        achtung('Das Verb am Ende ist der Infinitiv: <b>geben</b>, nicht „gibt“. Steht schon „werden“ im Satz (Die Sommer werden trockener), heißt es: Die Sommer werden trockener <b>werden</b>.') +
         soTest('Schreib die Sätze im Futur I.', '', 'Wir sparen Energie.', 'Wir <b>werden</b> Energie <b>sparen</b>.'),
       aufgaben: ['futurSatz', 'futurSatz'] },
     { t: '„werden“ hat drei Aufgaben', kurz: 'Es <b>wird</b> wärmer. (Veränderung) · Es <b>wird</b> wärmer <b>werden</b>. (Zukunft) · Strom <b>wird</b> aus Wind <b>gemacht</b>. (Passiv)',
-      html: () => lead('Schau, was am <b>Ende</b> vom Satz steht – dann weißt du, was <b>werden</b> hier bedeutet.') +
-        tabelle(['Satz', 'am Ende', 'Bedeutung'], [['Das Klima <b>wird</b> wärmer.', 'Adjektiv', 'Veränderung'], ['Ich <b>werde</b> Elektrikerin.', 'Nomen', 'Veränderung (Beruf)'], ['Es <b>wird</b> wärmer <b>werden</b>.', 'Infinitiv', 'Zukunft (Futur)'], ['Strom <b>wird</b> aus Wind <b>gemacht</b>.', 'Partizip II', 'Passiv']]),
+      html: () => lead('<b>werden</b> kann drei Dinge bedeuten. Schau, was am <b>Ende</b> vom Satz steht.') +
+        schritte(['Lies das letzte Wort vom Satz.', 'Ein <b>Infinitiv</b> (geben, kommen, werden) → <b>Zukunft</b>. Ein <b>Partizip II</b> (gemacht, gesammelt) → <b>Passiv</b>.', 'Ein <b>Adjektiv</b> (wärmer) oder ein <b>Nomen</b> (Koch) → <b>Veränderung</b>.']) +
+        tabelle(['Satz', 'am Ende', 'Bedeutung'], [['Das Klima <b>wird</b> wärmer.', 'Adjektiv', 'Veränderung'], ['Ich <b>werde</b> Elektrikerin.', 'Nomen', 'Veränderung (Beruf)'], ['Es <b>wird</b> wärmer <b>werden</b>.', 'Infinitiv', 'Zukunft (Futur)'], ['Strom <b>wird</b> aus Wind <b>gemacht</b>.', 'Partizip II', 'Passiv']]) +
+        achtung('Am Ende steht „werden“? Das ist ein Infinitiv → <b>Zukunft</b>: Es wird wärmer werden.') +
+        soTest('Was bedeutet „werden“ hier?', '', 'Glas wird im Container gesammelt.', '<b>Passiv</b> (am Ende steht das Partizip „gesammelt“)'),
       aufgaben: ['werdenDrei', 'werdenDrei'] },
-    { t: 'Diagramme und Klima-Wörter', kurz: 'Die Kurve <b>steigt</b> / <b>fällt</b> / <b>bleibt gleich</b>. · Klima = Wetter über viele Jahre · Hitzewelle · Starkregen · Dürre',
-      html: () => lead('So liest du ein Kurvendiagramm: ① <b>Titel</b> – worum geht es? ② <b>Achsen</b> – unten die Zeit, links der Wert. ③ <b>Verlauf</b> – wo steigt, wo fällt die Kurve?') +
+    { t: 'Kurvendiagramme lesen', kurz: 'Die Kurve <b>steigt</b> (geht nach oben) / <b>fällt</b> (geht nach unten) / <b>bleibt gleich</b>.',
+      html: () => lead('Ein Kurvendiagramm zeigt, wie sich etwas über die Jahre ändert. Unten steht die <b>Zeit</b>, links der <b>Wert</b>.') +
         kurveSvg('Fahrräder vor der Schule (ausgedacht)', [10, 14, 18, 18, 12]) +
-        regeln(['Von 2000 bis 2010 <b>steigt</b> die Kurve.', 'Von 2010 bis 2015 <b>bleibt</b> sie <b>gleich</b>.', 'Von 2015 bis 2020 <b>fällt</b> sie.', 'Der höchste Wert liegt bei 18.']) +
-        tabelle(['Wort', 'Bedeutung'], [['das Klima', 'das Wetter über viele Jahre'], ['die Hitzewelle', 'viele sehr heiße Tage hintereinander'], ['der Starkregen', 'sehr viel Regen in kurzer Zeit'], ['die Dürre', 'sehr lange kein Regen'], ['das CO₂', 'ein Gas aus Kohle, Öl und Gas; es hält die Wärme in der Luft fest']]) +
-        achtung('Seit etwa 1900 ist es auf der Erde im Durchschnitt um <b>mehr als 1 Grad</b> wärmer geworden. Der wichtigste Grund ist das <b>CO₂</b>.'),
-      aufgaben: ['kurve', 'klimaWort'] },
+        schritte(['Lies den <b>Titel</b>: Worum geht es?', 'Such die zwei Jahre aus der Frage unten auf der Achse.', 'Vergleich die zwei Zahlen: größer → <b>steigt</b> · kleiner → <b>fällt</b> · gleich → <b>bleibt gleich</b>.']) +
+        regeln(['Von 2000 bis 2010 <b>steigt</b> die Kurve (10 → 18).', 'Von 2010 bis 2015 <b>bleibt</b> sie <b>gleich</b> (18 → 18).', 'Von 2015 bis 2020 <b>fällt</b> sie (18 → 12).']) +
+        achtung('Lies die Jahre von <b>links nach rechts</b>. Der höchste Wert ist der höchste Punkt der Kurve.') +
+        soTest('Lies das Diagramm. Ergänze: steigt, fällt oder bleibt gleich.', '', 'Von 2015 bis 2020: Die Kurve ' + L + '.', 'Die Kurve <b>fällt</b>.'),
+      aufgaben: ['kurve', 'kurve'] },
+    { t: 'Klima-Wörter', kurz: 'Klima = Wetter über viele Jahre · Hitzewelle · Starkregen · Dürre · Hochwasser · CO₂ · Durchschnitt',
+      html: () => lead('Diese Wörter brauchst du in Texten über das Klima.') +
+        schritte(['Lies die Erklärung.', 'Such das Schlüsselwort: viele Jahre, heiß, Regen, kein Regen, Gas, Ufer, Mittelwert …', 'Nimm das Wort aus der Tabelle.']) +
+        tabelle(['Wort', 'Bedeutung'], [['das Klima', 'das Wetter über viele Jahre'], ['das Wetter', 'wie es heute draußen ist'], ['die Hitzewelle', 'viele sehr heiße Tage hintereinander'], ['der Starkregen', 'sehr viel Regen in kurzer Zeit'], ['die Dürre', 'sehr lange kein Regen'], ['das Hochwasser', 'Wasser kommt über die Ufer'], ['das CO₂', 'ein Gas aus Kohle, Öl und Gas; es hält die Wärme in der Luft fest'], ['der Durchschnitt', 'der mittlere Wert von vielen Zahlen']]) +
+        achtung('<b>Wetter</b> ist heute, <b>Klima</b> ist über viele Jahre. Seit etwa 1900 ist es auf der Erde im Durchschnitt um mehr als 1 Grad wärmer geworden.') +
+        soTest('Welches Wort passt?', '', 'sehr lange kein Regen', '<b>die Dürre</b>'),
+      aufgaben: ['klimaWort', 'klimaWort'] },
   ],
   karten: {
     werdenForm: { t: 'Formen von werden', gen: (b) => {
@@ -441,25 +474,33 @@ const E5 = {
   imTest: [['Ergänze die Präposition: mit, aus, für, ohne.'], ['Welcher Artikel passt?'], ['Ergänze die Fachwörter.']],
   regeln: [
     { t: 'Dinge genau beschreiben: mit, aus, für, ohne', kurz: 'eine Lampe <b>mit</b> einem kaputten Kabel · ein T-Shirt <b>aus</b> Baumwolle · Schuhe <b>für</b> den Sport · ein Handy <b>ohne</b> Kratzer',
-      html: () => lead('Eine Präposition mit Nomen <b>hinter</b> dem Nomen beschreibt es genauer. Das brauchst du zum Beispiel bei einer Reklamation.') +
-        tabelle(['Präposition', 'bedeutet', 'Beispiel'], [['<b>mit</b> (+ Dativ)', 'etwas ist dabei', 'eine Jacke mit Kapuze'], ['<b>aus</b> (+ Dativ)', 'Material, Herkunft, Zeit', 'ein T-Shirt aus Baumwolle · ein Toaster aus den Siebzigerjahren'], ['<b>für</b> (+ Akkusativ)', 'Zweck: wozu? für wen?', 'Schuhe für den Sport'], ['<b>ohne</b> (+ Akkusativ)', 'etwas fehlt', 'ein Handy ohne Kratzer']]) +
+      html: () => lead('Eine <b>Präposition</b> (mit, aus, für, ohne) mit Nomen hinter dem Nomen beschreibt es genauer. Das brauchst du zum Beispiel bei einer Reklamation.') +
+        schritte(['Lies, was nach der Lücke kommt.', 'Ist etwas <b>dabei</b>? → mit. Ist es das <b>Material</b> oder die <b>Herkunft</b>? → aus.', 'Ist es der <b>Zweck</b> (wozu? für wen?) → für. <b>Fehlt</b> etwas? → ohne.']) +
+        tabelle(['Präposition', 'bedeutet', 'Beispiel'], [['<b>mit</b>', 'etwas ist dabei', 'eine Jacke mit Kapuze'], ['<b>aus</b>', 'Material, Herkunft, Zeit', 'ein T-Shirt aus Baumwolle · Strom aus Wind'], ['<b>für</b>', 'Zweck: wozu? für wen?', 'Schuhe für den Sport · ein Kurs für Jugendliche'], ['<b>ohne</b>', 'etwas fehlt', 'ein Handy ohne Kratzer']]) +
+        achtung('<b>mit</b> und <b>ohne</b> sind Gegenteile: mit Kapuze ↔ ohne Kapuze.') +
         soTest('Ergänze die Präposition: mit, aus, für, ohne.', '', 'eine Jacke ' + L + ' Kapuze', 'eine Jacke <b>mit</b> Kapuze'),
       aufgaben: ['praep', 'praep'] },
     { t: 'Lange Nomen: der letzte Teil bestimmt', kurz: 'der Wind + das Rad = <b>das</b> Windrad · die Energie + der Verbrauch = <b>der</b> Energieverbrauch',
-      html: () => lead('Sachtexte haben viele <b>lange Nomen</b>. Zerlege sie in Teile – dann verstehst du sie. Der <b>letzte</b> Teil sagt, was es ist, und bestimmt den Artikel.') +
+      html: () => lead('Sachtexte haben viele <b>lange Nomen</b>. Zerleg sie in Teile – dann verstehst du sie. Der <b>letzte</b> Teil sagt, was es ist.') +
+        schritte(['Zerleg das Wort: Wind | rad.', 'Such den Artikel vom <b>letzten</b> Teil: <b>das</b> Rad.', 'Der gilt für das ganze Wort: <b>das</b> Windrad. Du schreibst es zusammen, nur vorn groß.']) +
         tabelle(['Teile', 'Wort'], [['der Wind + <b>das</b> Rad', '<b>das</b> Wind|rad'], ['die Energie + <b>der</b> Verbrauch', '<b>der</b> Energie|verbrauch'], ['das Papier + <b>die</b> Tonne', '<b>die</b> Papier|tonne'], ['die Steckdose + <b>die</b> Leiste', '<b>die</b> Steckdose<b>n</b>|leiste']]) +
-        trick('Manchmal steht ein kleines <b>-n-</b> dazwischen: Sonne<b>n</b>energie, Steckdose<b>n</b>leiste.'),
+        achtung('Der Artikel vom <b>ersten</b> Teil zählt nicht: der Wind, aber <b>das</b> Windrad. Manchmal steht ein -n- dazwischen: Sonne<b>n</b>energie.') +
+        soTest('Welcher Artikel passt?', '', 'der Strom + der Zähler → ' + L + ' Stromzähler', '<b>der</b> Stromzähler'),
       aufgaben: ['kompositum', 'kompositum'] },
     { t: 'Energie: erneuerbar oder fossil?', kurz: '<b>erneuerbar</b>: Wind, Sonne, Wasser (gehen nicht aus) · <b>fossil</b> und <b>endlich</b>: Kohle, Erdöl, Erdgas (CO₂!)',
-      html: () => lead('Strom kommt aus verschiedenen <b>Energiequellen</b>.') +
-        tabelle(['', 'erneuerbare Energien', 'fossile Energieträger'], [['Beispiele', 'Wind, Sonne, Wasser, Biomasse', 'Kohle, Erdöl, Erdgas'], ['Vorrat', 'geht nicht aus', '<b>endlich</b>: irgendwann verbraucht'], ['Klima', 'fast kein CO₂', 'beim Verbrennen entsteht <b>CO₂</b>'], ['Problem', 'ohne Wind und Sonne weniger Strom → man braucht <b>Speicher</b>', 'erwärmt das Klima']]) +
-        regeln(['<b>Windrad</b>: Der Wind dreht die <b>Rotorblätter</b>, der <b>Generator</b> erzeugt Strom.', '<b>Solaranlage</b>: Sie wandelt Sonnenlicht direkt in Strom um.']) +
+      html: () => lead('Strom kommt aus verschiedenen <b>Energiequellen</b>. Im Test ergänzt du Fachwörter.') +
+        schritte(['Lies den ganzen Satz.', 'Geht es um Wind, Sonne, Wasser? → <b>erneuerbar</b>. Um Kohle, Öl, Gas? → <b>fossil</b>, <b>endlich</b>, <b>CO₂</b>.', 'Geht es um ein Teil vom Windrad? → <b>Rotorblätter</b> (drehen sich), <b>Generator</b> (macht Strom), <b>Speicher</b> (hebt Strom auf).']) +
+        tabelle(['', 'erneuerbare Energien', 'fossile Energieträger'], [['Beispiele', 'Wind, Sonne, Wasser', 'Kohle, Erdöl, Erdgas'], ['Vorrat', 'geht nicht aus', '<b>endlich</b>: irgendwann verbraucht'], ['Klima', 'fast kein CO₂', 'beim Verbrennen entsteht <b>CO₂</b>']]) +
+        regeln(['<b>Solaranlage</b>: Sie wandelt Sonnenlicht direkt in Strom um.']) +
+        achtung('<b>erneuerbar</b> und <b>endlich</b> sind Gegenteile: Wind geht nie aus, Kohle schon.') +
         soTest('Ergänze die Fachwörter.', '', 'Wind und Sonne sind ' + L + '.', 'Wind und Sonne sind <b>erneuerbar</b>.'),
       aufgaben: ['energie', 'energie'] },
     { t: 'Wörter rund ums Kaufen', kurz: 'der Trend · die Marke · das Sonderangebot · der Gutschein · die Ratenzahlung · der Kassenbon · gebraucht · reklamieren · umtauschen',
-      html: () => lead('Diese Wörter brauchst du in Texten über Konsum:') +
+      html: () => lead('Diese Wörter brauchst du in Texten über Konsum.') +
+        schritte(['Lies die Erklärung oder das Wort.', 'Such das Schlüsselwort: Firma, billiger, jeden Monat, Zettel, kaputt, zurückgeben …', 'Nimm das passende Wort aus der Tabelle.']) +
         tabelle(['Wort', 'Bedeutung'], KONSUM.map(([d, w]) => ['<b>' + w + '</b>', esc(d)])) +
-        achtung('<b>Ratenzahlung</b> klingt billig, aber am Ende zahlt man oft <b>mehr</b>. Den <b>Kassenbon</b> brauchst du für eine Reklamation – heb ihn auf!'),
+        achtung('<b>Ratenzahlung</b> klingt billig, aber am Ende zahlt man oft <b>mehr</b>. Den <b>Kassenbon</b> brauchst du für eine Reklamation – heb ihn auf!') +
+        soTest('Welches Wort passt?', '', 'ein Zettel, der zeigt, was du wann gekauft hast', '<b>der Kassenbon</b>'),
       aufgaben: ['konsum', 'konsum'] },
   ],
   karten: {
@@ -491,29 +532,29 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Forum: Reparieren oder neu kaufen?', text: 'Jade (16): Mein Handy ist heruntergefallen. Jetzt hat der Bildschirm einen Sprung. Soll ich ein neues kaufen? · Ben (15): Ich würde es reparieren lassen. Ein neuer Bildschirm kostet etwa 80 Euro, ein neues Handy über 400 Euro. · Amira (14): Am Samstag ist im Jugendhaus Repair Café. Dort helfen Freiwillige kostenlos. Du bezahlst nur die Ersatzteile. · Jade (16): Danke! Dann gehe ich am Samstag hin. Danach kaufe ich mir eine gute Hülle.',
-    rf: [['Der Bildschirm von Jades Handy hat einen Sprung.', true], ['Ben würde ein neues Handy kaufen.', false], ['Ein neuer Bildschirm kostet etwa 80 Euro.', true], ['Im Repair Café muss man für die Hilfe bezahlen.', false], ['Das Repair Café ist am Sonntag.', false], ['Jade will sich eine Hülle kaufen.', true]],
+    rf: [['Der Bildschirm von Jades Handy hat einen Sprung.', true, 'Im Text: „Jetzt hat der Bildschirm einen Sprung.“'], ['Ben würde ein neues Handy kaufen.', false, 'Im Text: Ben schreibt „Ich würde es reparieren lassen.“'], ['Ein neuer Bildschirm kostet etwa 80 Euro.', true, 'Im Text: „Ein neuer Bildschirm kostet etwa 80 Euro“.'], ['Im Repair Café muss man für die Hilfe bezahlen.', false, 'Im Text: „Dort helfen Freiwillige kostenlos. Du bezahlst nur die Ersatzteile.“'], ['Das Repair Café ist am Sonntag.', false, 'Im Text: „Am Samstag ist im Jugendhaus Repair Café.“'], ['Jade will sich eine Hülle kaufen.', true, 'Im Text: „Danach kaufe ich mir eine gute Hülle.“']],
     info: [['Was ist mit Jades Handy passiert?', 'Es ist heruntergefallen.', ['Es ist ins Wasser gefallen.', 'Der Akku ist leer.', 'Es wurde gestohlen.'], ['Es ist heruntergefallen', 'heruntergefallen', 'Es ist runtergefallen', 'Der Bildschirm hat einen Sprung']],
       ['Wie viel kostet ein neues Handy?', 'Über 400 Euro.', ['Etwa 80 Euro.', 'Unter 100 Euro.', 'Nichts.'], ['über 400 Euro', 'mehr als 400 Euro', 'über 400', 'mehr als 400']],
       ['Wann geht Jade ins Repair Café?', 'Am Samstag.', ['Am Sonntag.', 'Heute.', 'Nächste Woche.'], ['am Samstag', 'Samstag']],
       ['Was bezahlt man im Repair Café?', 'Nur die Ersatzteile.', ['Die Hilfe.', 'Den Eintritt.', 'Eine neue Hülle.'], ['nur die Ersatzteile', 'die Ersatzteile', 'Ersatzteile']]] },
   { titel: 'Infoblatt: Richtig trennen in der Schule', text: 'Ab Montag stehen in jeder Klasse drei Behälter: einer für Papier, einer für Verpackungen und einer für Restmüll. Kartons bitte flach falten. Plastikflaschen und Dosen kommen zu den Verpackungen. Obstreste werden in der Kantine gesammelt und zu Kompost gemacht. Batterien dürfen nicht in die Behälter geworfen werden – bitte im Sekretariat abgeben! Jeden Freitag werden die Behälter von zwei Schülerinnen oder Schülern geleert. Fragen? Die Schülervertretung hilft gern.',
-    rf: [['In jeder Klasse gibt es drei Behälter.', true], ['Kartons soll man flach falten.', true], ['Obstreste kommen in den Restmüll.', false], ['Batterien gibt man im Sekretariat ab.', true], ['Die Behälter werden jeden Montag geleert.', false], ['Plastikflaschen kommen in den Behälter für Papier.', false]],
+    rf: [['In jeder Klasse gibt es drei Behälter.', true, 'Im Text: „stehen in jeder Klasse drei Behälter“.'], ['Kartons soll man flach falten.', true, 'Im Text: „Kartons bitte flach falten.“'], ['Obstreste kommen in den Restmüll.', false, 'Im Text: „Obstreste werden in der Kantine gesammelt und zu Kompost gemacht.“'], ['Batterien gibt man im Sekretariat ab.', true, 'Im Text: „bitte im Sekretariat abgeben!“'], ['Die Behälter werden jeden Montag geleert.', false, 'Im Text: „Jeden Freitag werden die Behälter … geleert.“'], ['Plastikflaschen kommen in den Behälter für Papier.', false, 'Im Text: „Plastikflaschen und Dosen kommen zu den Verpackungen.“']],
     info: [['Was passiert mit den Obstresten?', 'Sie werden zu Kompost gemacht.', ['Sie kommen in den Restmüll.', 'Sie werden verbrannt.', 'Sie kommen zu den Verpackungen.'], ['Sie werden zu Kompost gemacht', 'zu Kompost', 'Kompost', 'Sie werden in der Kantine gesammelt']],
       ['Wo gibt man Batterien ab?', 'Im Sekretariat.', ['In der Kantine.', 'In der Klasse.', 'Im Restmüll.'], ['im Sekretariat', 'Sekretariat']],
       ['Wann werden die Behälter geleert?', 'Jeden Freitag.', ['Jeden Montag.', 'Jeden Tag.', 'Einmal im Monat.'], ['jeden Freitag', 'am Freitag', 'Freitag', 'freitags']]] },
   { titel: 'Schülerzeitung: Ein heißer Sommer', text: 'Der Sommer war wieder sehr heiß. In unserem Ort war es an zwölf Tagen über 30 Grad. Fachleute sagen: Solche Hitzewellen werden in Zukunft häufiger kommen. Der Grund ist der Klimawandel. Für die Schule bedeutet das: Wir brauchen mehr Schatten auf dem Schulhof und Wasser für alle. Die Schülervertretung schlägt vor, dass hinter der Turnhalle fünf Bäume gepflanzt werden. Bäume geben Schatten, und sie nehmen CO₂ aus der Luft auf. Die Direktion will bis Oktober antworten.',
-    rf: [['Es war an zwölf Tagen über 30 Grad.', true], ['Hitzewellen werden in Zukunft seltener kommen.', false], ['Die Schülervertretung möchte Bäume pflanzen.', true], ['Die Bäume sollen vor der Kantine stehen.', false], ['Bäume nehmen CO₂ aus der Luft auf.', true], ['Die Direktion hat schon Ja gesagt.', false]],
+    rf: [['Es war an zwölf Tagen über 30 Grad.', true, 'Im Text: „war es an zwölf Tagen über 30 Grad.“'], ['Hitzewellen werden in Zukunft seltener kommen.', false, 'Im Text: „Solche Hitzewellen werden in Zukunft häufiger kommen.“'], ['Die Schülervertretung möchte Bäume pflanzen.', true, 'Im Text: „schlägt vor, dass … fünf Bäume gepflanzt werden.“'], ['Die Bäume sollen vor der Kantine stehen.', false, 'Im Text: „hinter der Turnhalle“.'], ['Bäume nehmen CO₂ aus der Luft auf.', true, 'Im Text: „sie nehmen CO₂ aus der Luft auf.“'], ['Die Direktion hat schon Ja gesagt.', false, 'Im Text: „Die Direktion will bis Oktober antworten.“ – Sie hat noch nicht geantwortet.']],
     info: [['Was ist der Grund für die Hitzewellen?', 'Der Klimawandel.', ['Die neuen Bäume.', 'Der Schatten.', 'Der Winter.'], ['der Klimawandel', 'Klimawandel', 'Der Grund ist der Klimawandel']],
       ['Wie viele Bäume sollen gepflanzt werden?', 'Fünf.', ['Zwölf.', 'Dreißig.', 'Zwei.'], ['fünf', '5', 'fünf Bäume', '5 Bäume']],
       ['Bis wann will die Direktion antworten?', 'Bis Oktober.', ['Bis Juli.', 'Bis Freitag.', 'Bis Weihnachten.'], ['bis Oktober', 'Oktober', 'im Oktober']],
       ['Was braucht die Schule bei Hitze?', 'Mehr Schatten und Wasser.', ['Mehr Heizungen.', 'Mehr Parkplätze.', 'Mehr Hausaufgaben.'], ['mehr Schatten und Wasser', 'Schatten und Wasser', 'mehr Schatten', 'Schatten', 'Wasser für alle']]] },
   { titel: 'Bericht: Strom-Detektive im Jugendhaus', text: 'Eine Jugendgruppe hat eine Woche lang gemessen, wie viel Strom die Geräte im Jugendhaus verbrauchen. Das Ergebnis: Der alte Kühlschrank im Keller war fast leer, aber er hat am meisten Strom verbraucht. Auf Platz zwei kam die Spielkonsole, weil sie auch nachts im Standby war. Die Gruppe hat zwei Vorschläge gemacht: Der alte Kühlschrank wird abgeschaltet, und die Konsole wird mit einer Steckdosenleiste ganz ausgeschaltet. So könnte das Jugendhaus im Jahr etwa 300 Euro sparen.',
-    rf: [['Die Gruppe hat einen Monat lang gemessen.', false], ['Der alte Kühlschrank hat am meisten Strom verbraucht.', true], ['Der Kühlschrank war ganz voll.', false], ['Die Konsole war auch nachts im Standby.', true], ['Die Konsole soll mit einer Steckdosenleiste ausgeschaltet werden.', true], ['Das Jugendhaus könnte etwa 3000 Euro sparen.', false]],
+    rf: [['Die Gruppe hat einen Monat lang gemessen.', false, 'Im Text: „eine Woche lang gemessen“.'], ['Der alte Kühlschrank hat am meisten Strom verbraucht.', true, 'Im Text: „er hat am meisten Strom verbraucht.“'], ['Der Kühlschrank war ganz voll.', false, 'Im Text: „Der alte Kühlschrank im Keller war fast leer“.'], ['Die Konsole war auch nachts im Standby.', true, 'Im Text: „weil sie auch nachts im Standby war.“'], ['Die Konsole soll mit einer Steckdosenleiste ausgeschaltet werden.', true, 'Im Text: „die Konsole wird mit einer Steckdosenleiste ganz ausgeschaltet.“'], ['Das Jugendhaus könnte etwa 3000 Euro sparen.', false, 'Im Text: „etwa 300 Euro sparen.“']],
     info: [['Wo stand der alte Kühlschrank?', 'Im Keller.', ['In der Küche.', 'Im Büro.', 'Im Garten.'], ['im Keller', 'Keller']],
       ['Welches Gerät kam auf Platz zwei?', 'Die Spielkonsole.', ['Der Kühlschrank.', 'Das Licht.', 'Der Fernseher.'], ['die Spielkonsole', 'Spielkonsole', 'die Konsole', 'Konsole']],
       ['Wie viel Geld könnte das Jugendhaus sparen?', 'Etwa 300 Euro im Jahr.', ['Etwa 30 Euro im Jahr.', 'Etwa 3000 Euro im Jahr.', 'Nichts.'], ['etwa 300 Euro', '300 Euro', '300', 'etwa 300 Euro im Jahr', '300 Euro im Jahr']]] },
   { titel: 'Anzeige: Second-Hand-Markt', text: 'Zu klein, zu groß, nicht mehr modern? Bring deine Kleidung zum Second-Hand-Markt! Wann: Samstag, 18. Mai, von 10 bis 14 Uhr. Wo: in der Pausenhalle. Du kannst bis zu zehn Teile mitbringen. Die Kleidung muss sauber und ganz sein. Jedes Teil kostet zwei Euro. Das Geld ist für einen Schulgarten. Kleidung, die am Ende übrig bleibt, wird an eine Kleiderkammer gegeben. Dort bekommen Menschen gratis Kleidung. Organisiert von der Klasse 6P2.',
-    rf: [['Der Markt ist am Samstag.', true], ['Man darf bis zu zwanzig Teile mitbringen.', false], ['Die Kleidung muss sauber sein.', true], ['Jedes Teil kostet fünf Euro.', false], ['Das Geld ist für einen Schulgarten.', true], ['Übrige Kleidung wird weggeworfen.', false]],
+    rf: [['Der Markt ist am Samstag.', true, 'Im Text: „Wann: Samstag, 18. Mai“.'], ['Man darf bis zu zwanzig Teile mitbringen.', false, 'Im Text: „bis zu zehn Teile“.'], ['Die Kleidung muss sauber sein.', true, 'Im Text: „Die Kleidung muss sauber und ganz sein.“'], ['Jedes Teil kostet fünf Euro.', false, 'Im Text: „Jedes Teil kostet zwei Euro.“'], ['Das Geld ist für einen Schulgarten.', true, 'Im Text: „Das Geld ist für einen Schulgarten.“'], ['Übrige Kleidung wird weggeworfen.', false, 'Im Text: „wird an eine Kleiderkammer gegeben.“']],
     info: [['Wo ist der Markt?', 'In der Pausenhalle.', ['In der Turnhalle.', 'Im Jugendhaus.', 'Auf dem Sportplatz.'], ['in der Pausenhalle', 'Pausenhalle']],
       ['Wie viel kostet ein Teil?', 'Zwei Euro.', ['Ein Euro.', 'Fünf Euro.', 'Zehn Euro.'], ['zwei Euro', '2 Euro', '2 €', 'zwei', '2']],
       ['Was passiert mit der Kleidung, die übrig bleibt?', 'Sie wird an eine Kleiderkammer gegeben.', ['Sie wird weggeworfen.', 'Sie wird verbrannt.', 'Sie wird teurer verkauft.'], ['Sie wird an eine Kleiderkammer gegeben', 'an eine Kleiderkammer', 'Kleiderkammer', 'Sie kommt in eine Kleiderkammer']]] },
@@ -522,29 +563,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Forum, Infoblatt, Bericht oder Anzeige – du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies den <b>Titel</b>: Was für ein Text ist das? Worum geht es?', '② Lies die <b>Frage</b> oder den Satz und such das <b>Schlüsselwort</b> (Zahl, Tag, Ort, Name).', '③ Lies die Stelle im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Ben würde ein neues Handy kaufen.“', '<b>falsch</b> – Ben würde es reparieren lassen.'),
+      html: () => lead('Forum, Infoblatt, Bericht oder Anzeige: Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies den <b>Titel</b>: Was für ein Text ist das? Worum geht es?', 'Lies die Frage und such das <b>Schlüsselwort</b>: eine Zahl, einen Tag, einen Ort, einen Namen.', 'Lies die Stelle im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Ben würde ein neues Handy kaufen.“', '<b>falsch</b> – Ben würde es reparieren lassen.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Tage</b> und auf Wörter wie <b>nicht, mehr, weniger, nur</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „etwa <b>300</b> Euro“ – Satz: „etwa <b>3000</b> Euro“ → falsch', 'Text: „Hitzewellen werden <b>häufiger</b> kommen“ – Satz: „… <b>seltener</b> kommen“ → falsch', 'Text: „Du bezahlst <b>nur</b> die Ersatzteile“ – Satz: „Man muss für die Hilfe bezahlen“ → falsch']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Tage</b> und Wörter wie <b>nicht, mehr, weniger, nur, häufiger, seltener</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „etwa <b>300</b> Euro“ – Satz: „etwa <b>3000</b> Euro“ → falsch', 'Text: „Hitzewellen werden <b>häufiger</b> kommen“ – Satz: „… <b>seltener</b> kommen“ → falsch']) +
+        achtung('Ein <b>Vorschlag</b> ist noch keine Entscheidung: „Die Direktion will bis Oktober antworten.“ → Sie hat noch <b>nicht</b> Ja gesagt.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Im Repair Café muss man für die Hilfe bezahlen.“', '<b>falsch</b> – im Text steht: Freiwillige helfen kostenlos.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wo?</b> → Ort · <b>Wann?</b> → Zeit · <b>Wie viel?</b> → Zahl · <b>Warum?</b> → Grund. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wo stand der Kühlschrank? – <b>Im Keller.</b>', 'Wie viel kostet ein Teil? – <b>Zwei Euro.</b>', 'Was ist der Grund für die Hitzewellen? – <b>Der Klimawandel.</b>']),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wo?</b> → einen Ort. <b>Wann?</b> → eine Zeit. <b>Wie viel?</b> → eine Zahl. <b>Warum?</b> → einen Grund.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wo stand der Kühlschrank? – <b>Im Keller.</b>', 'Wie viel kostet ein Teil? – <b>Zwei Euro.</b>']) +
+        achtung('Ein Grund steht nicht immer nach „weil“: „Der Grund ist der Klimawandel.“ → Antwort auf <b>Warum?</b>') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Was ist der Grund für die Hitzewellen?', '<b>Der Klimawandel.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -559,7 +609,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du deine Meinung', kurz: '',
     html: () => lead('Im Test schreibst du einen kurzen Leserbrief: Du sagst deine Meinung und begründest sie. Hier baust du ihn <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Lina schreibt an die Schülerzeitung', 'Ich schreibe zum Thema Plastikflaschen in der Schule. Ich finde, dass wir weniger Plastik benutzen sollten. Ein Vorteil ist, dass weniger Müll entsteht. Ein Nachteil ist, dass man die Trinkflasche jeden Tag mitnehmen muss. Unsere Schule könnte einen Trinkbrunnen aufstellen. Ihr solltet eine Trinkflasche mitbringen. In Zukunft werde ich keine Plastikflaschen mehr kaufen. Insgesamt finde ich, dass kleine Schritte viel helfen.') +
-      regeln(['Nach <b>dass</b> steht das Verb am Ende: …, dass wir weniger Plastik benutzen <b>sollten</b>.', 'Vorschlag: Unsere Schule <b>könnte</b> … · Ratschlag: Ihr <b>solltet</b> … · Zukunft: Ich <b>werde</b> … – der Infinitiv steht am Ende.', 'Jeder Satz beginnt mit einem <b>Großbuchstaben</b> und endet mit einem <b>Punkt</b>.']) +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern.', 'Nach <b>dass</b> steht das Verb am Ende: …, dass wir weniger Plastik benutzen <b>sollten</b>.', 'Vorschlag (könnte), Ratschlag (solltet), Zukunft (werde): der Infinitiv steht am Ende. Großbuchstabe am Anfang, Punkt am Ende.']) +
       achtung('Schreib sachlich und freundlich – auch wenn andere eine andere Meinung haben.') }],
   schreiben: {
     consigne: ['Schreib deine Meinung zu einem Umweltthema. Schreib einen ganzen Satz.'],

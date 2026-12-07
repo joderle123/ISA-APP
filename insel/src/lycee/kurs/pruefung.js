@@ -6,7 +6,7 @@
 //   • Bosskampf: der ganze Probe-Test, Teil für Teil mit Pause; Prognose „Wenn heute Test wäre“; Minispiel „Blitz“ mit Rekord
 //   • Jetons nur für echtes Lernen; Lernblatt (A4); Resümee für die Lehrperson
 // Modul-Daten (siehe pt-ma1.js, pt-de1.js): { code, fach: 'de'|'ma'|'fr', nr, titel, thema, a1, a2, sprache, tasten?, etappen: [E], lernblatt, fragen, belohnung }
-//   E = { id, t, sy, farbe, ex, punkte, imTest: [[Consigne, deutsch?]], regeln: [{ t, kurz, html(), aufgaben: [kartenIds] }],
+//   E = { id, t, sy, farbe, ex, punkte, imTest: [[Consigne, deutsch?]], regeln: [{ t, kurz, html(), aufgaben: [kartenIds | 'karte@thema'] }],
 //         karten: { id: { t, gen(stufe) → Aufgabe } }, test(): [[kartenId, Punkte]], spiel?: { t, sy, was, karten: [ids] } }
 //   Schreib-Etappe: E.schreiben = { felder: [{ id, frage, vor, nach, beispiele, muss? }], consigne } (Text bauen, lernen, frei schreiben)
 //   Aufgabe = { typ: 'wahl'|'tippen'|'kacheln', frage, optionen?, richtig?, mehrfach?, loesungen?, muster?, kacheln?, folge?, warum,
@@ -78,7 +78,8 @@ export function pruefungSpiel(def) {
 
     // ---------- Aufgaben ----------
     const textSatz = (E, f) => f.vor + (f.vor && !/[’'-]$/.test(f.vor) ? ' ' : '') + (stand.text[E.id + ':' + f.id] || '…') + (f.nach == null ? '.' : f.nach);
-    function aufgabeFuer(id, stufe = null) {
+    // thema (nur ① Lernen): Regel-Aufgabe „karte@thema“ → gen(b, thema) wählt nur Beispiele, die schon erklärt sind
+    function aufgabeFuer(id, stufe = null, thema) {
       const k = KARTE[id]; if (!k) return null;
       const E = ETAPPE[k.st], b = stufe != null ? stufe : box(id);
       if (E.schreiben) {
@@ -87,7 +88,7 @@ export function pruefungSpiel(def) {
         if (id.endsWith(':luecke')) return { karte: id, st: k.st, typ: 'tippen', frage: esc(f.frage), vor: f.vor, nach: f.nach == null ? '.' : f.nach, loesungen: [eigen], muster: satz, breit: true, warum: 'Dein Satz: <b>' + esc(satz) + '</b>' };
         return { karte: id, st: k.st, typ: 'tippen', frage: '<b>' + esc(f.frage) + '</b><br><small class="pf-de">Schreib deinen Satz aus dem Kopf.</small>', loesungen: [satz], muster: satz, aehnlich: 0.85, breit: true, warum: 'Dein Satz: <b>' + esc(satz) + '</b>' };
       }
-      const kid = id.slice(k.st.length + 1), A = E.karten[kid].gen(b);
+      const kid = id.slice(k.st.length + 1), A = E.karten[kid].gen(b, thema);
       return A ? { ...A, karte: id, st: k.st } : null;
     }
     // Freier Satz im Test: passt er zur Frage? (Großbuchstabe, ganzer Satz, Pflicht-Muster)
@@ -298,23 +299,33 @@ export function pruefungSpiel(def) {
         await textBauen(st);
       } else {
         const L = E.regeln;
-        for (let i = 0; i < L.length; i++) {
+        // Weiter, wo du warst: nach einer Pause nicht wieder bei Regel 1 anfangen (W.li = Zahl der fertigen Regeln)
+        let von = 0;
+        if (W(st).li > 0 && W(st).li < L.length) {
+          const el = R.seite('<span class="kr-kicker">' + E.sy + ' ' + esc(E.t) + ' · ① Lernen</span><h2 class="kr-h2">Weiter, wo du warst?</h2>' +
+            '<p class="kr-lead">Du hast schon <b>' + W(st).li + ' von ' + L.length + '</b> Regeln gelernt. Als Nächstes kommt: <b>' + L[W(st).li].t + '</b></p>' +
+            '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter bei Regel ' + (W(st).li + 1) + ' ➜</button><button type="button" class="kr-btn" data-w="vorn">Von vorn</button></div>', { schmal: true, aufgabe: 'Mach weiter oder fang die Regeln von vorn an.' });
+          const { w } = await R.warte(el, '[data-w]');
+          von = w === 'vorn' ? 0 : W(st).li;
+        }
+        for (let i = von; i < L.length; i++) {
           const b = L[i], punkte = '<span class="pf-punkte">' + L.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</span>';
           const el = R.seite('<div class="pf-runde"><span class="kr-kicker">' + E.sy + ' ' + esc(E.t) + ' · ① Lernen · Regel ' + (i + 1) + ' von ' + L.length + '</span>' + punkte + '</div><h2 class="kr-h2">' + b.t + '</h2>' + b.html() +
             '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="ok">Verstanden – ausprobieren ➜</button></div>', { schmal: true, aufgabe: 'Lies die Regel' + (SPR === 'fr' ? ' (🔊 zum Anhören)' : '') + '. Dann „Verstanden“.' });
           await R.warte(el, '[data-w="ok"]');
           const ids = [].concat(typeof b.aufgaben === 'function' ? b.aufgaben() : b.aufgaben).map((k) => st + ':' + k), n0 = ids.length;
           for (let j = 0; j < ids.length; j++) {
-            const A = aufgabeFuer(ids[j]); if (!A) continue;
+            const [kid, thema] = ids[j].split('@'), A = aufgabeFuer(kid, null, thema); if (!A) continue;
             const kopf = '<div class="pf-runde"><span class="kr-kicker">① Lernen · Regel ' + (i + 1) + ': ' + b.t + ' · Aufgabe ' + (j + 1) + ' / ' + ids.length + '</span></div>';
             const r = await stelle(A, { kopf });
-            lernen(ids[j], r.erg === 'hilfe' ? 'hilfe' : r.erg !== 'falsch', r.antwort, r.muster);
+            lernen(kid, r.erg === 'hilfe' ? 'hilfe' : r.erg !== 'falsch', r.antwort, r.muster);
             if (r.erg === 'falsch' && ids.length < n0 + 2) ids.push(ids[j]);
           }
+          W(st).li = i + 1; sichern();
         }
       }
       if (!W(st).l) jetons(2, 'Regeln gelernt');
-      W(st).l = 1; sichern(); eintrag(); R.ton('melodie2');
+      W(st).l = 1; delete W(st).li; sichern(); eintrag(); R.ton('melodie2');
       return schrittEnde({ kicker: E.sy + ' ' + E.t + ' · ① Lernen', titel: E.schreiben ? '✍️ Schritt 1 geschafft: Dein Text steht!' : '📖 Schritt 1 geschafft: alle Regeln gelernt!', inhalt: merkenHtml(st) });
     }
 

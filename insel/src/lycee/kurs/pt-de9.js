@@ -9,6 +9,8 @@ const T = (frage, loesung, warum, x = {}) => ({ typ: 'tippen', frage, loesungen:
 const K = (frage, kacheln, loesungen, warum, x = {}) => ({ typ: 'kacheln', frage, kacheln: mischen(kacheln), folge: kacheln, loesungen: [].concat(loesungen), warum, ...x });
 // Kacheln mit einer falschen Extra-Kachel
 const KX = (frage, folge, extra, warum, x = {}) => ({ typ: 'kacheln', frage, kacheln: mischen(folge.concat(extra)), folge, loesungen: [folge.join(' ')], warum, ...x });
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const L = '<span class="pf-luecke">___</span>';
 const lueckeSatz = (s) => esc(s).replace('___', L);
 const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).trim(), nach: s.slice(i + 3).trim() }; };
@@ -53,26 +55,30 @@ const E1 = {
   regeln: [
     { t: 'Nach der, die, das', kurz: 'der neu<b>e</b> Laptop · die warm<b>e</b> Dusche · das kaputt<b>e</b> Auto · aber: den neu<b>en</b> Laptop (Akk. maskulin) · die gut<b>en</b> Noten (Plural)',
       html: () => lead('Steht ein Adjektiv <b>vor</b> einem Nomen, bekommt es eine Endung. Nach <b>der, die, das</b> ist es meistens <b>-e</b>.') +
+        schritte(['Schau auf den Artikel vor dem Adjektiv.', 'Ist es <b>den</b> (der-Wort als Objekt) oder ist das Nomen im <b>Plural</b> (die Handschuhe)? → <b>-en</b>.', 'Sonst (der, die, das) → <b>-e</b>.']) +
         tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural'], [['Nominativ', 'der neu<b>e</b> Laptop', 'die warm<b>e</b> Dusche', 'das kaputt<b>e</b> Auto', 'die gut<b>en</b> Noten'], ['Akkusativ', 'den neu<b>en</b> Laptop', 'die warm<b>e</b> Dusche', 'das kaputt<b>e</b> Auto', 'die gut<b>en</b> Noten']]) +
-        trick('<b>-en</b> kommt nach <b>den</b> (Akkusativ maskulin) und im <b>Plural</b>. Sonst: <b>-e</b>.') +
-        soTest('Ergänze die Adjektivendung.', '', 'Das ist der neu' + L + ' Laptop.', 'der neu<b>e</b> Laptop'),
+        achtung('„die“ kann eins oder viele sein: <b>die</b> warme Dusche (eine) – <b>die</b> dicken Handschuhe (viele). Schau auf das Nomen!') +
+        soTest('Ergänze die Adjektivendung.', '', 'Lara zeigt den ' + L + ' Laptop. (neu)', 'den neu<b>en</b> Laptop'),
       aufgaben: ['adjDer', 'adjDer'] },
     { t: 'Nach ein, eine, kein – und ohne Artikel', kurz: 'ein neu<b>er</b> Laptop (m) · ein kaputt<b>es</b> Auto (n) · eine warm<b>e</b> Dusche (f) · einen neu<b>en</b> Laptop (Akk. m) · gut<b>e</b> Noten (Plural ohne Artikel)',
-      html: () => lead('Nach <b>ein</b> sieht man nicht, ob das Nomen maskulin oder neutral ist. Darum zeigt es das <b>Adjektiv</b>: der → ein neu<b>er</b>, das → ein kaputt<b>es</b>.') +
+      html: () => lead('Nach <b>ein</b> sieht man nicht, ob das Nomen maskulin oder neutral ist. Darum zeigt es das <b>Adjektiv</b>: Die Endung vom Artikel „wandert“ zum Adjektiv.') +
+        schritte(['Such den Artikel vom Nomen: der Beruf, das Auto, die Ausbildung.', 'ein + der-Wort → -<b>er</b> (wie d<b>er</b>). ein + das-Wort → -<b>es</b> (wie da<b>s</b>). eine → -<b>e</b>.', 'einen → -<b>en</b>. Plural ohne Artikel (gute Noten) → -<b>e</b>.']) +
         tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural (ohne Artikel)'], [['Nominativ', 'ein neu<b>er</b> Laptop', 'eine warm<b>e</b> Dusche', 'ein kaputt<b>es</b> Auto', 'gut<b>e</b> Noten'], ['Akkusativ', 'einen neu<b>en</b> Laptop', 'eine warm<b>e</b> Dusche', 'ein kaputt<b>es</b> Auto', 'gut<b>e</b> Noten']]) +
-        trick('Die Endung vom Artikel „wandert“ zum Adjektiv: d<b>er</b> → ein neu<b>er</b> · da<b>s</b> → ein kaputt<b>es</b>.') +
-        achtung('Im Singular genauso nach <b>kein</b> und <b>mein, dein, sein …</b>: kein gefährlich<b>es</b> Gerät, mein neu<b>er</b> Helm.'),
+        achtung('Genauso nach <b>kein</b> und <b>mein, dein, sein …</b>: kein gefährlich<b>es</b> Gerät, mein neu<b>er</b> Helm.') +
+        soTest('Ergänze die Adjektivendung.', '', 'Lara repariert ein ' + L + ' Auto. (kaputt)', 'ein kaputt<b>es</b> Auto'),
       aufgaben: ['adjEin', 'adjEin', 'adjEin'] },
     { t: 'Im Dativ: immer -en', kurz: 'mit einem gut<b>en</b> Helm · mit einer hell<b>en</b> Jacke · hinter dem groß<b>en</b> Lastwagen · mit nett<b>en</b> Menschen',
-      html: () => lead('Nach <b>mit, bei, nach, von, zu, aus</b> und bei <b>wo?</b> (in, an, hinter …) steht der <b>Dativ</b>. Dann ist es leicht: Das Adjektiv endet auf <b>-en</b>.') +
-        tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural'], [['Dativ', 'mit einem gut<b>en</b> Helm', 'mit einer hell<b>en</b> Jacke', 'mit einem weiß<b>en</b> Licht', 'mit gut<b>en</b> Freunden']]) +
-        achtung('Nicht „mit einem gutem Helm“ – das <b>-m</b> steht schon im Artikel (einem), das Adjektiv bekommt <b>-en</b>.') +
-        soTest('Ergänze die Adjektivendung.', '', 'Fahr nie mit einem kaputt' + L + ' Licht!', 'mit einem kaputt<b>en</b> Licht'),
+      html: () => lead('Nach <b>mit, bei, nach, von, zu, aus</b> und bei <b>wo?</b> (in, an, hinter …) steht der <b>Dativ</b>. Dann ist es leicht: Das Adjektiv endet immer auf <b>-en</b>.') +
+        schritte(['Steht vor dem Artikel <b>mit, bei, nach, von, zu, aus</b>? → Dativ.', 'Oder <b>in, an, hinter</b> und es geht um <b>wo?</b> (nicht wohin?) → Dativ.', 'Im Dativ: Adjektiv + <b>-en</b>. Du erkennst den Dativ auch am Artikel: einem, einer, dem.']) +
+        tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural'], [['Dativ', 'mit einem gut<b>en</b> Helm', 'mit einer hell<b>en</b> Jacke', 'mit einem weiß<b>en</b> Licht', 'mit nett<b>en</b> Menschen']]) +
+        achtung('Nicht „mit einem gutem Helm“: Das <b>-m</b> steht schon im Artikel (einem), das Adjektiv bekommt <b>-en</b>.') +
+        soTest('Ergänze die Adjektivendung.', '', 'Fahr nie mit einem ' + L + ' Licht! (kaputt)', 'mit einem kaputt<b>en</b> Licht'),
       aufgaben: ['adjDativ', 'adjDativ'] },
     { t: 'Genauer beschreiben', kurz: 'Ich suche eine Ausbildung. (spannend) → Ich suche eine <b>spannende</b> Ausbildung.',
-      html: () => lead('Mit Adjektiven beschreibst du Berufe, Arbeitsplätze und Sicherheit genauer. So findest du die Endung:') +
-        regeln(['① Welcher <b>Artikel</b> steht davor? (der, ein, einen, mit einem …)', '② Welches <b>Genus</b> hat das Nomen? (der, die, das oder Plural)', '③ Welcher <b>Fall</b>? Subjekt = Nominativ · Objekt = Akkusativ · nach mit, bei, in (wo?) … = Dativ']) +
+      html: () => lead('Im Test bekommst du einen Satz und ein Adjektiv. Du setzt das Adjektiv mit der richtigen Endung <b>vor das Nomen</b>.') +
+        schritte(['Welcher <b>Artikel</b> steht vor dem Nomen? (der, ein, einen, mit einem …)', 'Welches <b>Genus</b> hat das Nomen? (der, die, das oder Plural)', 'Nimm die Endung aus den Regeln 1–3 und setz das Adjektiv direkt vor das Nomen.']) +
         tabelle(['Satz', 'mit Adjektiv'], [['Das ist ein Beruf. (interessant)', 'Das ist ein interessant<b>er</b> Beruf.'], ['Ich habe einen Termin. (wichtig)', 'Ich habe einen wichtig<b>en</b> Termin.'], ['Lara repariert ein Auto. (kaputt)', 'Lara repariert ein kaputt<b>es</b> Auto.']]) +
+        achtung('Das Adjektiv steht <b>zwischen</b> Artikel und Nomen: eine spannende Ausbildung – nicht „eine Ausbildung spannende“.') +
         soTest('Beschreib genauer mit dem Adjektiv in Klammern.', '', 'Ich suche eine Ausbildung. (spannend)', 'Ich suche eine <b>spannende</b> Ausbildung.'),
       aufgaben: ['adjSatz', 'adjSatz'] },
   ],
@@ -131,27 +137,31 @@ const E2 = {
   regeln: [
     { t: 'Plusquamperfekt: hatte / war + Partizip II', kurz: 'Ich <b>hatte</b> ein Praktikum <b>gemacht</b>. · Ich <b>war</b> nach Luxemburg <b>gezogen</b>. – für das, was <b>vorher</b> passiert war.',
       html: () => lead('Du erzählst über die Vergangenheit, und etwas ist <b>noch früher</b> passiert? Dann nimmst du das <b>Plusquamperfekt</b>: hatte oder war + Partizip II.') +
-        tabelle(['', 'haben → hatte', 'sein → war'], [['ich', '<b>hatte</b> gelesen', '<b>war</b> gekommen'], ['du', '<b>hattest</b> gelesen', '<b>warst</b> gekommen'], ['er / sie', '<b>hatte</b> gelesen', '<b>war</b> gekommen'], ['wir', '<b>hatten</b> gelesen', '<b>waren</b> gekommen'], ['ihr', '<b>hattet</b> gelesen', '<b>wart</b> gekommen'], ['sie (viele)', '<b>hatten</b> gelesen', '<b>waren</b> gekommen']]) +
-        trick('<b>war</b> bei Bewegung und Veränderung: gehen, kommen, fahren, fliegen, fallen, ankommen, landen, aufstehen. Sonst meistens <b>hatte</b>.') +
+        schritte(['Such das Partizip: gelesen, gekommen …', 'Bewegung oder Veränderung (kommen, fahren, fallen, ankommen, aufstehen)? → <b>war</b>. Sonst → <b>hatte</b>. (Wie im Perfekt: ist → war, hat → hatte.)', 'Passe die Form an die Person an: wir hatte<b>n</b>, wir war<b>en</b>.']) +
+        tabelle(['', 'haben → hatte', 'sein → war'], [['ich', '<b>hatte</b> gelesen', '<b>war</b> gekommen'], ['du', '<b>hattest</b> gelesen', '<b>warst</b> gekommen'], ['er / sie', '<b>hatte</b> gelesen', '<b>war</b> gekommen'], ['wir', '<b>hatten</b> gelesen', '<b>waren</b> gekommen'], ['sie (viele)', '<b>hatten</b> gelesen', '<b>waren</b> gekommen']]) +
+        achtung('Zwei Personen (Mia und Noah) sind „sie (viele)“: …, nachdem sie geflogen <b>waren</b>.') +
         soTest('Ergänze „hatte“ oder „war“.', '', 'Nachdem Malik nach Hause gekommen ' + L + ', schrieb er eine E-Mail.', '… gekommen <b>war</b>, …'),
       aufgaben: ['hatteWar', 'hatteWar'] },
     { t: 'Die Form im nachdem-Satz', kurz: '(ausschalten) Nachdem Ben die Maschine <b>ausgeschaltet hatte</b>, … · (fallen) Nachdem Lina <b>gefallen war</b>, …',
       html: () => lead('Im <b>nachdem</b>-Satz steht das Plusquamperfekt ganz am Ende: zuerst das <b>Partizip II</b>, dann <b>hatte</b> oder <b>war</b>.') +
+        schritte(['Bilde das Partizip II: ausschalten → aus<b>ge</b>schaltet, fallen → gefallen.', 'hatte oder war? (Bewegung, Veränderung → war)', 'Schreib beides in die Lücke: zuerst Partizip, dann hatte/war: ausgeschaltet <b>hatte</b>.']) +
         tabelle(['Verb', 'am Ende vom nachdem-Satz'], [['ausschalten', '… die Maschine aus<b>ge</b>schaltet <b>hatte</b>,'], ['kühlen', '… den Fuß <b>ge</b>kühlt <b>hatte</b>,'], ['schreiben', '… die Bewerbung <b>ge</b>schrieben <b>hatte</b>,'], ['ankommen', '… im Betrieb an<b>ge</b>kommen <b>war</b>,']]) +
         achtung('Reihenfolge im Nebensatz: <b>Partizip + hatte</b> – nicht „hatte ausgeschaltet“.') +
         soTest('Ergänze das Plusquamperfekt.', '', '(kühlen) Nachdem sie den Fuß ' + L + ', ging es besser.', '… den Fuß <b>gekühlt hatte</b>, …'),
       aufgaben: ['plusqForm', 'plusqForm'] },
     { t: 'Sätze mit nachdem', kurz: '<b>Nachdem</b> ich geübt <b>hatte</b>, <b>ging</b> ich zum Gespräch. – nachdem-Satz: Plusquamperfekt · nach dem Komma: sofort das Verb (Präteritum).',
       html: () => lead('Mit <b>nachdem</b> verbindest du zwei Ereignisse: Zuerst passiert A, dann B.') +
+        schritte(['Nimm den ersten Satz (A) und mach daraus den nachdem-Satz: Nachdem ich die Antworten geübt <b>hatte</b>,', 'Nimm den zweiten Satz (B) ohne „Dann“: ging ich zum Gespräch.', 'Nach dem Komma steht sofort das <b>Verb</b>, dann die Person: …, <b>ging ich</b> zum Gespräch.']) +
         tabelle(['nachdem-Satz (zuerst)', 'Hauptsatz (danach)'], [['Nachdem ich die Antworten geübt <b>hatte</b>,', '<b>ging</b> ich zum Gespräch.'], ['Nachdem er die Bewerbung geschrieben <b>hatte</b>,', '<b>schickte</b> er sie ab.'], ['Nachdem sie im Betrieb angekommen <b>war</b>,', '<b>begrüßte</b> sie alle.']]) +
-        regeln(['nachdem-Satz: <b>Plusquamperfekt</b>, hatte/war ganz am Ende.', 'Komma – dann sofort das <b>Verb</b> im <b>Präteritum</b>, danach das Subjekt.']) +
+        achtung('Merk dir: <b>Verb – Komma – Verb</b>. Nicht: „…, ich ging zum Gespräch“.') +
         soTest('Verbinde die Sätze mit „nachdem“.', '', 'Ich übte die Antworten. Dann ging ich zum Gespräch.', '<b>Nachdem</b> ich die Antworten geübt <b>hatte</b>, <b>ging</b> ich zum Gespräch.'),
       aufgaben: ['nachdemSatz', 'nachdemSatz'] },
     { t: 'bevor oder nachdem?', kurz: '<b>bevor</b>: Das andere passiert zuerst (gleiche Zeitform). · <b>nachdem</b>: Das im nachdem-Satz passiert zuerst.',
-      html: () => lead('<b>bevor</b> und <b>nachdem</b> zeigen die Reihenfolge – aber andersherum.') +
+      html: () => lead('<b>bevor</b> und <b>nachdem</b> zeigen die Reihenfolge – aber andersherum. Die <b>Zeitform</b> verrät dir das richtige Wort.') +
+        schritte(['Schau auf das Verb im Satz mit der Lücke.', 'Steht dort <b>hatte / war</b> + Partizip (hatte ausgeschaltet)? → <b>Nachdem</b>.', 'Haben beide Teile die <b>gleiche</b> Zeitform (begann … zog / kopierst … meldest)? → <b>Bevor</b>.']) +
         tabelle(['', 'Beispiel', 'Was passiert zuerst?'], [['<b>bevor</b>', 'Bevor er mit der Arbeit <b>begann</b>, <b>zog</b> er die Handschuhe an.', 'Handschuhe anziehen'], ['<b>nachdem</b>', 'Nachdem sie sich verletzt <b>hatte</b>, <b>ging</b> sie zur Ärztin.', 'sich verletzen']]) +
-        regeln(['Bei <b>bevor</b>: in beiden Teilen die <b>gleiche</b> Zeitform (Präteritum + Präteritum oder Präsens + Präsens).', 'Bei <b>nachdem</b>: Plusquamperfekt + Präteritum (oder Perfekt + Präsens: Nachdem du kopiert <b>hast</b>, <b>meldest</b> du dich ab.)']) +
-        trick('Sicherheit zuerst: <b>Bevor</b> du die Maschine sauber machst, schaltest du sie aus.'),
+        achtung('Sicherheit zuerst: <b>Bevor</b> du die Maschine sauber machst, schaltest du sie aus.') +
+        soTest('Ergänze: bevor oder nachdem?', '', L + ' Lina sich verletzt hatte, ging sie zur Ärztin.', '<b>Nachdem</b> – „hatte verletzt“ ist Plusquamperfekt.'),
       aufgaben: ['bevorNachdem', 'bevorNachdem'] },
   ],
   karten: {
@@ -205,20 +215,24 @@ const E3 = {
   imTest: [['Schreib die Anleitung im Passiv.'], ['Ergänze: wird, werden, wurde oder wurden.'], ['Ergänze das Passiv mit Modalverb.']],
   regeln: [
     { t: 'Passiv in Anleitungen', kurz: 'Drücke die Start-Taste. → Die Start-Taste <b>wird gedrückt</b>.',
-      html: () => lead('Anleitungen gibt es in zwei Formen: mit <b>Imperativ</b> (für eine Person) oder im <b>Passiv</b> (allgemein). Wer es macht, ist egal – <b>was</b> gemacht wird, ist wichtig.') +
+      html: () => lead('Anleitungen gibt es in zwei Formen: mit <b>Imperativ</b> (für eine Person) oder im <b>Passiv</b> (allgemein). Im Passiv ist wichtig, <b>was</b> gemacht wird – nicht wer.') +
+        schritte(['Das <b>Objekt</b> aus dem Imperativ kommt nach vorn: die Start-Taste → <b>Die Start-Taste</b>.', 'Dann <b>wird</b> (eine Sache) oder <b>werden</b> (viele Sachen).', 'Das <b>Partizip II</b> kommt ans Ende: gedrückt. Trennbare Verben: aus|wählen → aus<b>ge</b>wählt.']) +
         tabelle(['Imperativ', 'Passiv Präsens'], [['<b>Lege</b> das Original auf das Glas.', 'Das Original <b>wird</b> auf das Glas <b>gelegt</b>.'], ['<b>Wähle</b> die Farbe <b>aus</b>.', 'Die Farbe <b>wird</b> <b>ausgewählt</b>.'], ['<b>Ziehe</b> die Handschuhe <b>an</b>.', 'Die Handschuhe <b>werden</b> <b>angezogen</b>.']]) +
-        trick('Das Objekt (das Original) wird zum Subjekt. Eine Sache → <b>wird</b>, viele Sachen → <b>werden</b>. Das Partizip steht am Ende.') +
+        achtung('Das Partizip von legen heißt <b>gelegt</b> (nicht „gelegen“). Und nicht „geausgewählt“ – das ge steht in der Mitte.') +
         soTest('Schreib die Anleitung im Passiv.', '', 'Drücke die Start-Taste.', 'Die Start-Taste <b>wird gedrückt</b>.'),
       aufgaben: ['anleitung', 'anleitung'] },
     { t: 'Passiv im Bericht: wurde / wurden', kurz: 'Die Wunde <b>wurde</b> gereinigt. · Die Bretter <b>wurden</b> geschliffen. – im Präsens: wird / werden',
-      html: () => lead('Im <b>Unfallbericht</b> erzählst du, was passiert ist. Dann steht das Passiv im <b>Präteritum</b>.') +
+      html: () => lead('Im <b>Unfallbericht</b> erzählst du, was passiert ist. Dann steht das Passiv im <b>Präteritum</b>: wurde, wurden. Regeln im Betrieb stehen im <b>Präsens</b>: wird, werden.') +
+        schritte(['Welche Zeit steht in der Klammer? Präsens oder Präteritum?', 'Frag: <b>Was</b> wird gemacht? Eins (die Wunde, Ben) oder viele (die Bretter, alle Unfälle)?', 'Nimm die Form aus der Tabelle.']) +
         tabelle(['', 'eine Sache', 'viele Sachen'], [['Präsens', 'Jeder Unfall <b>wird</b> gemeldet.', 'Die Fehler <b>werden</b> gesucht.'], ['Präteritum', 'Die Wunde <b>wurde</b> gereinigt.', 'Die Bretter <b>wurden</b> geschliffen.']]) +
+        achtung('<b>jeder</b> ist eins: Jeder Unfall <b>wird</b> gemeldet. Zahlen ab 2 sind viele: 200 Essen <b>werden</b> gekocht.') +
         soTest('Ergänze: wird, werden, wurde oder wurden.', '', 'Ben ' + L + ' danach zur Ärztin gebracht. (Präteritum)', 'Ben <b>wurde</b> danach zur Ärztin gebracht.'),
       aufgaben: ['bericht', 'bericht'] },
     { t: 'Passiv mit Modalverb in Regeln', kurz: 'Alkohol <b>darf</b> nicht an Kinder <b>verkauft werden</b>. – Modalverb auf Position 2, am Ende: Partizip II + werden.',
-      html: () => lead('Regeln und Gesetze benutzen oft das Passiv mit <b>müssen</b>, <b>dürfen</b> oder <b>können</b>.') +
+      html: () => lead('Regeln und Gesetze benutzen oft das Passiv mit <b>müssen</b>, <b>dürfen</b> oder <b>können</b>. Am Ende stehen dann zwei Wörter.') +
+        schritte(['Position 2: das Modalverb (muss, darf, kann).', 'Am Ende zuerst das <b>Partizip II</b>: beachtet, geschlossen.', 'Ganz am Ende <b>werden</b>: … beachtet <b>werden</b>.']) +
         tabelle(['Subjekt', 'Modalverb', '…', 'Ende'], [['Der Gurt', '<b>muss</b>', 'vor dem Start', '<b>geschlossen werden</b>.'], ['Der Ausweis', '<b>kann</b>', 'an der Kasse', '<b>kontrolliert werden</b>.'], ['Alkohol', '<b>darf</b>', 'nicht an 14-Jährige', '<b>verkauft werden</b>.']]) +
-        achtung('Am Ende steht zuerst das Partizip, dann <b>werden</b>: verkauft werden (nicht: werden verkauft).') +
+        achtung('Zuerst das Partizip, dann <b>werden</b>: verkauft werden (nicht: werden verkauft). Und kein ge bei -ieren, be-, ver-: kontrolliert, beachtet, verkauft.') +
         soTest('Ergänze das Passiv mit Modalverb.', '', '(beachten) Die Regeln müssen von allen ' + L + '.', 'Die Regeln müssen von allen <b>beachtet werden</b>.'),
       aufgaben: ['modalPassiv', 'modalPassiv'] },
   ],
@@ -295,28 +309,40 @@ const E4 = {
   regeln: [
     { t: 'Der Imperativ: du, ihr, Sie', kurz: 'du: <b>Trag</b> einen Helm! · ihr: <b>Tragt</b> einen Helm! · Sie: <b>Tragen Sie</b> einen Helm! · e → i: <b>Nimm</b>! <b>Lies</b>!',
       html: () => lead('In Sicherheitshinweisen und Anleitungen steht oft der <b>Imperativ</b>. Das Verb steht <b>vorn</b>.') +
+        schritte(['<b>du</b>: du-Form ohne „du“ und ohne -st, ohne Umlaut: du trägst → <b>Trag!</b> (e → i bleibt: <b>Nimm!</b> <b>Lies!</b>)', '<b>ihr</b>: ihr-Form ohne „ihr“: ihr setzt → <b>Setzt</b>!', '<b>Sie</b>: Sie-Form, Verb vorn: <b>Ziehen Sie</b> …! Ein kleiner Verbteil kommt ans Ende: Ruf … <b>an</b>!']) +
         tabelle(['', 'du', 'ihr', 'Sie'], [['tragen', '<b>Trag(e)</b> einen Helm!', '<b>Tragt</b> einen Helm!', '<b>Tragen Sie</b> einen Helm!'], ['halten', '<b>Halte</b> Abstand!', '<b>Haltet</b> Abstand!', '<b>Halten Sie</b> Abstand!'],
-          ['mitnehmen', '<b>Nimm</b> das Original <b>mit</b>!', '<b>Nehmt</b> … <b>mit</b>!', '<b>Nehmen Sie</b> … <b>mit</b>!'], ['anrufen', '<b>Ruf</b> sofort 112 <b>an</b>!', '<b>Ruft</b> … <b>an</b>!', '<b>Rufen Sie</b> … <b>an</b>!']]) +
-        regeln(['du-Form: ohne -st und ohne Umlaut: du trägst → <b>Trag!</b> · du hältst → <b>Halte!</b>', 'e → i bleibt: du nimmst → <b>Nimm!</b> · du liest → <b>Lies!</b>', 'sein: <b>Sei</b> vorsichtig! · <b>Seid</b> vorsichtig! · <b>Seien Sie</b> vorsichtig!']) +
+          ['mitnehmen', '<b>Nimm</b> das Original <b>mit</b>!', '<b>Nehmt</b> … <b>mit</b>!', '<b>Nehmen Sie</b> … <b>mit</b>!'], ['sein', '<b>Sei</b> vorsichtig!', '<b>Seid</b> vorsichtig!', '<b>Seien Sie</b> vorsichtig!']]) +
+        achtung('Kein Umlaut bei du: <b>Trag!</b> – nicht „Träg!“. <b>Halte!</b> – nicht „Hälte!“.') +
         soTest('Ergänze den Imperativ (du).', '', L + ' immer einen Helm! (tragen)', '<b>Trag</b> immer einen Helm!'),
       aufgaben: ['imperativ', 'imperativ'] },
     { t: 'Warnhinweise verstehen', kurz: '<b>Helm tragen!</b> = Du <b>musst</b> einen Helm tragen. · <b>Nicht berühren!</b> = Man <b>darf</b> das <b>nicht</b> berühren.',
-      html: () => lead('Auf Schildern stehen kurze Hinweise, oft im <b>Infinitiv</b>. Im ganzen Satz brauchst du ein <b>Modalverb</b>.') +
+      html: () => lead('Auf Schildern stehen kurze Hinweise, oft nur mit dem <b>Infinitiv</b>. Im ganzen Satz brauchst du ein <b>Modalverb</b>.') +
+        schritte(['Steht auf dem Schild <b>Nicht …!</b> oder <b>verboten</b>? → <b>darf nicht</b> (Verbot).', 'Sonst ist es eine Pflicht → <b>muss</b>.', 'Satz bauen: Du musst / Man darf … und den Infinitiv ans Ende: Du musst einen Helm <b>tragen</b>.']) +
         tabelle(['Schild', 'ganzer Satz'], [['Helm tragen!', 'Du <b>musst</b> einen Helm tragen.'], ['Nicht berühren!', 'Man <b>darf</b> das <b>nicht</b> berühren.'], ['Gurt schließen!', 'Du <b>musst</b> den Gurt schließen.'], ['Rauchen verboten!', 'Hier <b>darf</b> man <b>nicht</b> rauchen.']]) +
-        regeln(['<b>Achtung!</b> · <b>Vorsicht!</b> = Pass auf!', '<b>verboten</b> · <b>Nicht …!</b> = Das darf man nicht.']) +
+        achtung('Der Infinitiv am Ende hat <b>keine</b> Endung: Du musst einen Helm trag<b>en</b> (nicht: trägst).') +
         soTest('Mach aus dem Warnhinweis einen ganzen Satz.', '', 'Helm tragen!', 'Du <b>musst</b> einen Helm <b>tragen</b>.'),
       aufgaben: ['warnSatz', 'warnSatz'] },
     { t: 'muss, darf, darf nicht, muss nicht', kurz: '<b>müssen</b> = Pflicht · <b>dürfen</b> = Erlaubnis · <b>nicht dürfen</b> = Verbot · <b>nicht müssen</b> = keine Pflicht',
-      html: () => lead('Bei Regeln musst du genau unterscheiden:') +
+      html: () => lead('Bei Regeln musst du genau unterscheiden. Im Test steht die Bedeutung in der Klammer.') +
+        schritte(['Lies die Bedeutung: Pflicht, Erlaubnis, Verbot oder keine Pflicht?', 'Nimm das Modalverb aus der Tabelle.', 'Passe die Form an die Person an: man <b>muss</b>, du <b>musst</b>, Jugendliche <b>müssen</b>.']) +
         tabelle(['', 'bedeutet', 'Beispiel'], [['<b>müssen</b>', 'Pflicht', 'Auf der Baustelle <b>muss</b> man einen Helm tragen.'], ['<b>dürfen</b>', 'Erlaubnis', 'Ab 15 <b>darf</b> man in Luxemburg einen Ferienjob machen.'], ['<b>nicht dürfen</b>', 'Verbot', 'Jugendliche <b>dürfen</b> nachts <b>nicht</b> arbeiten.'], ['<b>nicht müssen</b>', 'keine Pflicht', 'Die Kleidung <b>muss nicht</b> teuer sein.']]) +
         achtung('„Man <b>muss nicht</b> rauchen“ ist <b>kein</b> Verbot! Ein Verbot ist: „Man <b>darf nicht</b> rauchen.“') +
         soTest('Ergänze: muss, darf, darf nicht oder muss nicht.', '', 'Auf der Baustelle ' + L + ' man einen Helm tragen. (Pflicht)', 'Auf der Baustelle <b>muss</b> man einen Helm tragen.'),
       aufgaben: ['modalRegel', 'modalRegel'] },
-    { t: 'Schritt für Schritt – und sicher!', kurz: '<b>Zuerst</b> … <b>Dann</b> … <b>Danach</b> … <b>Zum Schluss</b> … – danach sofort das Verb: Zuerst <b>hältst</b> du die Karte an das Lesegerät.',
-      html: () => lead('Erklärst du ein Gerät, gehst du <b>Schritt für Schritt</b> vor. Nach dem Ordnungswort steht sofort das <b>Verb</b> (Position 2).') +
+    { t: 'Schritt für Schritt erklären', kurz: '<b>Zuerst</b> … <b>Dann</b> … <b>Danach</b> … <b>Zum Schluss</b> … – danach sofort das Verb: Zuerst <b>hältst</b> du die Karte an das Lesegerät.',
+      html: () => lead('Erklärst du ein Gerät, gehst du <b>Schritt für Schritt</b> vor. Die Ordnungswörter stehen auf Position 1.') +
+        schritte(['Beginne mit dem Ordnungswort: Zuerst, Dann, Danach, Zum Schluss.', 'Dann sofort das Verb mit du-Endung: Zuerst <b>hältst</b> …', 'Dann <b>du</b> und der Rest. Ein kleiner Verbteil kommt ans Ende: Zum Schluss meldest du dich <b>ab</b>.']) +
         tabelle(['Position 1', 'Verb', 'Rest'], [['Zuerst', '<b>hältst</b>', 'du die Karte an das Lesegerät.'], ['Dann', '<b>legst</b>', 'du das Original auf das Glas.'], ['Danach', '<b>drückst</b>', 'du die Start-Taste.'], ['Zum Schluss', '<b>meldest</b>', 'du dich ab.']]) +
-        regeln(['Fahrrad im Dunkeln: vorne ein <b>weißes</b>, hinten ein <b>rotes</b> Licht.', 'Toter Winkel: nie <b>rechts neben</b> einem Lastwagen halten – lieber <b>dahinter</b> warten.', 'Sportverletzung: <b>PECH</b> = Pause, Eis (nie direkt auf die Haut), Compression (Verband), Hochlagern.', 'Notruf: <b>112</b> · Kinder- und Jugendtelefon: <b>116 111</b> (gratis, anonym)']),
-      aufgaben: ['schritte', 'sicherWissen'] },
+        achtung('Nicht: „Zuerst du hältst …“. Nach dem Ordnungswort kommt <b>sofort</b> das Verb.') +
+        soTest('Erkläre Schritt für Schritt.', '', 'Danach · du · drücken · die Start-Taste', '<b>Danach drückst du</b> die Start-Taste.'),
+      aufgaben: ['schritte', 'schritte'] },
+    { t: 'Sicher unterwegs', kurz: 'Rad im Dunkeln: vorne <b>weiß</b>, hinten <b>rot</b> · nie rechts neben einem Lastwagen · <b>PECH</b> bei Sportverletzungen · Notruf <b>112</b>',
+      html: () => lead('Diese Sicherheitsregeln solltest du kennen – im Test und im Alltag.') +
+        schritte(['Lies die Frage genau.', 'Such das Thema in der Tabelle.', 'Wähl die Antwort, die dich und andere <b>schützt</b>.']) +
+        tabelle(['Thema', 'Regel'], [['Fahrrad im Dunkeln', 'vorne ein <b>weißes</b>, hinten ein <b>rotes</b> Licht'], ['Lastwagen', 'nie <b>rechts neben</b> ihm halten – lieber <b>dahinter</b> warten. Der <b>tote Winkel</b> ist ein Bereich, den der Fahrer nicht sehen kann.'], ['Helm', 'nach einem schweren Sturz: ein <b>neuer</b> Helm'], ['E-Scooter', 'nur <b>eine</b> Person, nicht auf dem Gehweg'], ['Handy', 'bleibt beim Fahren in der Tasche'], ['Sportverletzung', '<b>PECH</b>: Pause, Eis (nie direkt auf die Haut), Compression (Verband), Hochlagern'], ['Notruf', '<b>112</b> · Kinder- und Jugendtelefon <b>116 111</b> (gratis, anonym)']]) +
+        achtung('Im Flugzeug bei Druckverlust: Setz die Maske zuerst <b>dir selbst</b> auf – dann kannst du anderen helfen.') +
+        soTest('Was ist richtig?', '', 'Welches Licht braucht ein Fahrrad im Dunkeln vorne?', '<b>ein weißes Licht</b>'),
+      aufgaben: ['sicherWissen', 'sicherWissen'] },
   ],
   karten: {
     imperativ: { t: 'Imperativ', gen: (b) => {
@@ -382,18 +408,24 @@ const E5 = {
   imTest: [['Übersetze in einfache Sprache.'], ['Was ist erlaubt, was nicht? Kreuze an.'], ['Erkläre das Problem mit „Das Problem ist, dass …“.']],
   regeln: [
     { t: 'Gesetzessprache entschlüsseln', kurz: '<b>untersagt</b> = verboten · <b>gestattet</b> = erlaubt · <b>Minderjährige</b> = Personen unter 18 · <b>ausschenken</b> = Getränke im Glas verkaufen',
-      html: () => lead('Gesetze und Schilder benutzen schwierige Wörter. Übersetze sie in <b>einfache Sprache</b>.') +
-        tabelle(['Gesetzessprache', 'einfach gesagt'], [['Es ist <b>untersagt</b>, …', 'Es ist <b>verboten</b>, …'], ['Es ist <b>gestattet</b>, …', 'Es ist <b>erlaubt</b>, …'], ['<b>Minderjährige</b>', 'Personen unter 18 Jahren'], ['… <b>darf nicht</b> verkauft <b>werden</b>.', 'Man darf … nicht verkaufen.'], ['<b>Zuwiderhandlungen</b> werden bestraft.', 'Wer die Regel nicht beachtet, bekommt eine Strafe.']]) +
+      html: () => lead('Gesetze und Schilder benutzen schwierige Wörter. Du übersetzt sie in <b>einfache Sprache</b>.') +
+        schritte(['Such das schwierige Wort: untersagt, gestattet, Minderjährige …', 'Tausch es mit der Tabelle: untersagt → verboten.', 'Sag den Satz einfach, oft mit <b>darf / darf nicht</b>: Das Rauchen ist untersagt. → Man <b>darf nicht</b> rauchen.']) +
+        tabelle(['Gesetzessprache', 'einfach gesagt'], [['Es ist <b>untersagt</b>, …', 'Es ist <b>verboten</b>, …'], ['Es ist <b>gestattet</b>, …', 'Es ist <b>erlaubt</b>, …'], ['<b>Minderjährige</b>', 'Personen unter 18 Jahren'], ['<b>ausschenken</b>', 'Getränke im Glas verkaufen'], ['<b>beschäftigen</b>', 'arbeiten lassen'], ['… <b>kann kontrolliert werden</b>.', 'Man darf … kontrollieren.'], ['<b>Zuwiderhandlungen</b> werden bestraft.', 'Wer die Regel nicht beachtet, bekommt eine Strafe.']]) +
+        achtung('Achte auf <b>nicht</b>: „ist <b>nicht</b> gestattet“ = verboten.') +
         soTest('Übersetze in einfache Sprache.', '', 'Das Rauchen ist im Gebäude untersagt.', 'Im Gebäude <b>darf</b> man <b>nicht</b> rauchen.'),
       aufgaben: ['gesetz', 'gesetz'] },
     { t: 'Jugendschutz in Luxemburg (vereinfacht)', kurz: 'Ferienjob ab <b>15</b> · höchstens <b>8 Std.</b> am Tag und <b>40 Std.</b> in der Woche · mehr als 4,5 Std. Arbeit → <b>30 Min.</b> Pause · keine Nachtarbeit · kein Alkohol unter <b>16</b>',
       html: () => lead('Für Jugendliche unter 18 gibt es besondere <b>Schutzregeln</b>. Sie schützen deine Gesundheit und deine Schule.') +
-        tabelle(['Thema', 'Regel (vereinfacht)'], [['Ferienjob', 'ab <b>15 Jahren</b>, mit <b>schriftlichem Vertrag</b>'], ['Arbeitszeit', 'höchstens <b>8 Stunden</b> am Tag und <b>40 Stunden</b> in der Woche'], ['Pause', 'mehr als viereinhalb Stunden Arbeit → mindestens <b>30 Minuten</b>'], ['Nacht und Gefahr', 'Nachtarbeit und gefährliche Arbeiten sind grundsätzlich <b>verboten</b>'], ['Alkohol', 'Verkauf an Jugendliche <b>unter 16 Jahren</b> ist untersagt']]) +
-        achtung('Gesetze können sich ändern. Genaue Auskunft gibt die <b>Arbeitsinspektion (ITM)</b>. Nach deinen Rechten zu fragen ist <b>klug</b>, nicht frech. Sorgen? Kinder- und Jugendtelefon <b>116 111</b> (gratis, anonym).'),
+        schritte(['Lies die Frage: Geht es um Alter, Stunden, Pause, Vertrag, Nacht oder Alkohol?', 'Such das Thema in der Tabelle.', 'Achte auf die genaue <b>Zahl</b>: 15, 8, 40, 30, 16.']) +
+        tabelle(['Thema', 'Regel (vereinfacht)'], [['Ferienjob', 'ab <b>15 Jahren</b>, mit <b>schriftlichem Vertrag</b>'], ['Arbeitszeit', 'höchstens <b>8 Stunden</b> am Tag und <b>40 Stunden</b> in der Woche'], ['Pause', 'mehr als viereinhalb Stunden Arbeit → mindestens <b>30 Minuten</b>'], ['Nacht und Gefahr', 'Nachtarbeit und gefährliche Arbeiten sind grundsätzlich <b>verboten</b>'], ['Alkohol', 'Verkauf an Jugendliche <b>unter 16 Jahren</b> ist untersagt'], ['Hilfe', 'Arbeitsinspektion (<b>ITM</b>)']]) +
+        achtung('Gesetze können sich ändern. Nach deinen Rechten zu fragen ist <b>klug</b>, nicht frech. Sorgen? Kinder- und Jugendtelefon <b>116 111</b> (gratis, anonym).') +
+        soTest('Was ist erlaubt, was nicht? Kreuze an.', '', 'Ab wie vielen Jahren darf man in Luxemburg einen Ferienjob machen?', '<b>ab 15 Jahren</b>'),
       aufgaben: ['rechte', 'rechte'] },
     { t: 'Ein Problem erklären', kurz: '<b>Das Problem ist, dass</b> ich zehn Stunden am Tag <b>arbeite</b>. · <b>Für Jugendliche gilt:</b> … · <b>Könnten Sie</b> mir bitte …?',
       html: () => lead('Gibt es ein Problem im Job, sprich <b>ruhig</b> und <b>höflich</b> darüber. Erkläre genau, was nicht stimmt.') +
-        regeln(['<b>Das Problem ist, dass</b> ich keinen Vertrag <b>habe</b>. (Verb am Ende!)', '<b>Für Jugendliche gilt:</b> höchstens acht Stunden am Tag.', '<b>Könnten Sie</b> mir bitte einen schriftlichen Vertrag <b>geben</b>?', 'Wenn sich nichts ändert: mit einer <b>Vertrauensperson</b> sprechen oder sich bei der <b>ITM</b> beraten lassen.']) +
+        schritte(['Beginne mit <b>Das Problem ist, dass</b> …', 'Aus <b>du</b> wird <b>ich</b>: Du hast keinen Vertrag. → ich … keinen Vertrag. (dir → mir)', 'Das Verb mit ich-Endung kommt ans Ende: …, dass ich keinen Vertrag <b>habe</b>.']) +
+        regeln(['<b>Für Jugendliche gilt:</b> höchstens acht Stunden am Tag.', '<b>Könnten Sie</b> mir bitte einen schriftlichen Vertrag <b>geben</b>?', 'Wenn sich nichts ändert: mit einer <b>Vertrauensperson</b> sprechen oder sich bei der <b>ITM</b> beraten lassen.']) +
+        achtung('Du sprichst über <b>dich</b>: ich habe, ich arbeite, ich muss – nicht „du hast“.') +
         soTest('Erkläre das Problem mit „Das Problem ist, dass …“.', '', 'Du hast keinen Vertrag.', '<b>Das Problem ist, dass</b> ich keinen Vertrag <b>habe</b>.'),
       aufgaben: ['problem', 'problem'] },
   ],
@@ -414,27 +446,27 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Berufsinfo: Koch / Köchin', text: 'Aufgaben: Essen vorbereiten, kochen und schön anrichten. · Ausbildung: drei Jahre, im Betrieb und in der Schule. · Voraussetzungen: Spaß am Kochen, Schnelligkeit, Teamgeist und Sauberkeit. · Arbeitszeit: oft am Abend und am Wochenende. · Gut zu wissen: In der Küche ist es heiß und laut, und man steht viele Stunden. Dafür ist jeder Tag anders, und man sieht sofort, ob die Gäste zufrieden sind.',
-    rf: [['Die Ausbildung dauert drei Jahre.', true], ['Man lernt nur in der Schule.', false], ['Teamgeist ist wichtig.', true], ['Köche arbeiten nie am Wochenende.', false], ['In der Küche ist es ruhig.', false], ['Man steht viele Stunden.', true]],
+    rf: [['Die Ausbildung dauert drei Jahre.', true, 'Im Text: „Ausbildung: drei Jahre“.'], ['Man lernt nur in der Schule.', false, 'Im Text: „im Betrieb und in der Schule“.'], ['Teamgeist ist wichtig.', true, 'Im Text: „Voraussetzungen: … Teamgeist“.'], ['Köche arbeiten nie am Wochenende.', false, 'Im Text: „Arbeitszeit: oft am Abend und am Wochenende.“'], ['In der Küche ist es ruhig.', false, 'Im Text: „In der Küche ist es heiß und laut“.'], ['Man steht viele Stunden.', true, 'Im Text: „man steht viele Stunden.“']],
     info: [['Wann arbeiten Köche oft?', 'Am Abend und am Wochenende.', ['Nur am Morgen.', 'Nur von Montag bis Freitag.', 'Nur in der Nacht.'], ['am Abend und am Wochenende', 'abends und am Wochenende', 'am Abend', 'am Wochenende']],
       ['Wie lange dauert die Ausbildung?', 'Drei Jahre.', ['Ein Jahr.', 'Zwei Jahre.', 'Fünf Jahre.'], ['drei Jahre', '3 Jahre', 'drei', '3']],
       ['Was ist schön an dem Beruf?', 'Jeder Tag ist anders.', ['Man arbeitet allein.', 'Es ist leise.', 'Man sitzt viel.'], ['Jeder Tag ist anders', 'Man sieht sofort, ob die Gäste zufrieden sind']]] },
   { titel: 'Unfallbericht – Kantine', text: 'Name: Noah (Praktikant, 16 Jahre) · Datum: Mittwoch, 11.30 Uhr · Ort: Küche, beim Spülbecken · Was ist passiert? Noah hatte den Boden gewischt. Danach trug er einen Stapel Teller zum Regal. Er rutschte auf dem nassen Boden aus und fiel hin. Ein Teller ging kaputt, und Noah schnitt sich an der Hand. · Erste Hilfe: Die Wunde wurde von der Köchin gereinigt und verbunden. · Was lernen wir daraus? Nach dem Wischen ein Warnschild aufstellen und nur kleine Stapel tragen.',
-    rf: [['Der Unfall passierte am Mittwoch.', true], ['Noah ist 18 Jahre alt.', false], ['Der Boden war nass.', true], ['Noah hat sich am Fuß verletzt.', false], ['Die Wunde wurde verbunden.', true], ['Noah trug nur einen Teller.', false]],
+    rf: [['Der Unfall passierte am Mittwoch.', true, 'Im Text: „Datum: Mittwoch, 11.30 Uhr“.'], ['Noah ist 18 Jahre alt.', false, 'Im Text: „Noah (Praktikant, 16 Jahre)“.'], ['Der Boden war nass.', true, 'Im Text: „Er rutschte auf dem nassen Boden aus“.'], ['Noah hat sich am Fuß verletzt.', false, 'Im Text: „Noah schnitt sich an der Hand.“'], ['Die Wunde wurde verbunden.', true, 'Im Text: „Die Wunde wurde von der Köchin gereinigt und verbunden.“'], ['Noah trug nur einen Teller.', false, 'Im Text: „trug er einen Stapel Teller“.']],
     info: [['Warum ist Noah ausgerutscht?', 'Der Boden war nass.', ['Er war müde.', 'Er hatte keine Schuhe an.', 'Er ist gerannt.'], ['Der Boden war nass', 'weil der Boden nass war', 'nasser Boden', 'Er hatte den Boden gewischt']],
       ['Was hatte Noah vorher gemacht?', 'Er hatte den Boden gewischt.', ['Er hatte Teller gespült.', 'Er hatte gekocht.', 'Er hatte Pause gemacht.'], ['Er hatte den Boden gewischt', 'den Boden gewischt', 'Er hat den Boden gewischt', 'Boden wischen']],
       ['Was soll man nach dem Wischen tun?', 'Ein Warnschild aufstellen.', ['Das Licht ausmachen.', 'Die Teller spülen.', 'Schnell nach Hause gehen.'], ['ein Warnschild aufstellen', 'Warnschild aufstellen', 'ein Warnschild', 'Warnschild']]] },
   { titel: 'Infoblatt: Ferienjob – das musst du wissen', text: 'Du willst in den Sommerferien Geld verdienen? In Luxemburg darfst du ab 15 Jahren einen Ferienjob machen. Wichtig ist ein schriftlicher Vertrag. Er regelt deine Arbeitszeit und deinen Lohn. Bist du unter 18, darfst du höchstens 8 Stunden am Tag und 40 Stunden in der Woche arbeiten. Wer mehr als viereinhalb Stunden arbeitet, bekommt mindestens 30 Minuten Pause. Nachtarbeit und gefährliche Arbeiten sind für Jugendliche verboten. Fragen? Die Arbeitsinspektion (ITM) berät dich.',
-    rf: [['Man darf ab 15 Jahren einen Ferienjob machen.', true], ['Ein Vertrag ist nicht nötig.', false], ['Jugendliche dürfen 10 Stunden am Tag arbeiten.', false], ['Nach mehr als viereinhalb Stunden Arbeit gibt es eine Pause.', true], ['Jugendliche dürfen nachts arbeiten.', false], ['Die ITM hilft bei Fragen.', true]],
+    rf: [['Man darf ab 15 Jahren einen Ferienjob machen.', true, 'Im Text: „darfst du ab 15 Jahren einen Ferienjob machen.“'], ['Ein Vertrag ist nicht nötig.', false, 'Im Text: „Wichtig ist ein schriftlicher Vertrag.“'], ['Jugendliche dürfen 10 Stunden am Tag arbeiten.', false, 'Im Text: „höchstens 8 Stunden am Tag“.'], ['Nach mehr als viereinhalb Stunden Arbeit gibt es eine Pause.', true, 'Im Text: „bekommt mindestens 30 Minuten Pause.“'], ['Jugendliche dürfen nachts arbeiten.', false, 'Im Text: „Nachtarbeit … ist für Jugendliche verboten.“'], ['Die ITM hilft bei Fragen.', true, 'Im Text: „Die Arbeitsinspektion (ITM) berät dich.“']],
     info: [['Was regelt der Vertrag?', 'Die Arbeitszeit und den Lohn.', ['Die Schulnoten.', 'Den Weg zur Arbeit.', 'Die Ferien der Eltern.'], ['die Arbeitszeit und den Lohn', 'Arbeitszeit und Lohn', 'deine Arbeitszeit und deinen Lohn']],
       ['Wie viele Stunden pro Woche dürfen Jugendliche höchstens arbeiten?', '40 Stunden.', ['8 Stunden.', '30 Stunden.', '48 Stunden.'], ['40 Stunden', '40', 'vierzig Stunden', 'vierzig', 'höchstens 40 Stunden']],
       ['Wie lange ist die Pause mindestens?', '30 Minuten.', ['10 Minuten.', '15 Minuten.', 'Eine Stunde.'], ['30 Minuten', 'dreißig Minuten', '30', 'eine halbe Stunde', 'mindestens 30 Minuten']]] },
   { titel: 'Flyer: Sicher zur Schule!', text: 'Fährst du mit dem Rad oder dem E-Scooter zur Schule? Dann denk an diese Tipps: 1. Trag immer einen gut sitzenden Helm. 2. Im Dunkeln brauchst du vorne ein weißes und hinten ein rotes Licht. 3. Halte nie rechts neben einem Lastwagen – der Fahrer sieht dich nicht. Warte lieber dahinter. 4. Das Handy bleibt in der Tasche. 5. Auf einem E-Scooter fährt nur eine Person. Und: Fahr nicht auf dem Gehweg!',
-    rf: [['Man soll immer einen Helm tragen.', true], ['Vorne braucht das Rad ein rotes Licht.', false], ['Man soll rechts neben einem Lastwagen warten.', false], ['Beim Fahren bleibt das Handy in der Tasche.', true], ['Auf einem E-Scooter dürfen zwei Personen fahren.', false], ['Man soll nicht auf dem Gehweg fahren.', true]],
+    rf: [['Man soll immer einen Helm tragen.', true, 'Im Text: „Trag immer einen gut sitzenden Helm.“'], ['Vorne braucht das Rad ein rotes Licht.', false, 'Im Text: „vorne ein weißes und hinten ein rotes Licht.“'], ['Man soll rechts neben einem Lastwagen warten.', false, 'Im Text: „Halte nie rechts neben einem Lastwagen … Warte lieber dahinter.“'], ['Beim Fahren bleibt das Handy in der Tasche.', true, 'Im Text: „Das Handy bleibt in der Tasche.“'], ['Auf einem E-Scooter dürfen zwei Personen fahren.', false, 'Im Text: „Auf einem E-Scooter fährt nur eine Person.“'], ['Man soll nicht auf dem Gehweg fahren.', true, 'Im Text: „Fahr nicht auf dem Gehweg!“']],
     info: [['Warum soll man nicht rechts neben einem Lastwagen halten?', 'Der Fahrer sieht dich nicht.', ['Der Lastwagen ist zu laut.', 'Dort ist es zu dunkel.', 'Dort ist kein Platz.'], ['Der Fahrer sieht dich nicht', 'weil der Fahrer dich nicht sieht', 'Der Fahrer sieht einen nicht', 'toter Winkel']],
       ['Welches Licht braucht das Rad hinten?', 'Ein rotes Licht.', ['Ein weißes Licht.', 'Ein gelbes Licht.', 'Kein Licht.'], ['ein rotes Licht', 'rotes Licht', 'rot']],
       ['Wo wartest du an der Ampel, wenn ein Lastwagen da ist?', 'Hinter dem Lastwagen.', ['Rechts neben dem Lastwagen.', 'Vor dem Lastwagen.', 'Auf dem Gehweg.'], ['hinter dem Lastwagen', 'dahinter', 'hinter ihm']]] },
   { titel: 'E-Mail: Mein erster Tag im Praktikum', text: 'Hallo Jade, heute war mein erster Tag in der Autowerkstatt Weber. Ich war schon um 7.20 Uhr da, weil ich nervös war. Zuerst hat mir der Meister die Werkstatt gezeigt. Dann habe ich Arbeitsschuhe und eine Schutzbrille bekommen. Die wichtigste Regel: Nie unter ein Auto gehen, wenn es nicht sicher auf der Hebebühne steht! Nachdem ich alles gesehen hatte, durfte ich beim Reifenwechsel helfen. Um zwölf Uhr gab es eine Stunde Mittagspause. Ich bin müde, aber glücklich! Liebe Grüße, Amira',
-    rf: [['Amira macht ein Praktikum in einer Autowerkstatt.', true], ['Amira kam zu spät.', false], ['Amira hat eine Schutzbrille bekommen.', true], ['Amira durfte am ersten Tag allein ein Auto reparieren.', false], ['Die Mittagspause dauerte eine Stunde.', true], ['Amira ist traurig.', false]],
+    rf: [['Amira macht ein Praktikum in einer Autowerkstatt.', true, 'Im Text: „mein erster Tag in der Autowerkstatt Weber.“'], ['Amira kam zu spät.', false, 'Im Text: „Ich war schon um 7.20 Uhr da, weil ich nervös war.“'], ['Amira hat eine Schutzbrille bekommen.', true, 'Im Text: „habe ich Arbeitsschuhe und eine Schutzbrille bekommen.“'], ['Amira durfte am ersten Tag allein ein Auto reparieren.', false, 'Im Text: „durfte ich beim Reifenwechsel helfen.“'], ['Die Mittagspause dauerte eine Stunde.', true, 'Im Text: „Um zwölf Uhr gab es eine Stunde Mittagspause.“'], ['Amira ist traurig.', false, 'Im Text: „Ich bin müde, aber glücklich!“']],
     info: [['Warum war Amira so früh da?', 'Sie war nervös.', ['Der Bus kam früh.', 'Der Meister wollte das.', 'Sie wollte frühstücken.'], ['Sie war nervös', 'weil sie nervös war', 'nervös']],
       ['Was ist die wichtigste Regel?', 'Nie unter ein Auto gehen, wenn es nicht sicher auf der Hebebühne steht.', ['Immer pünktlich sein.', 'Nie das Handy benutzen.', 'Immer Handschuhe tragen.'], ['Nie unter ein Auto gehen', 'nicht unter ein Auto gehen', 'Man darf nicht unter ein Auto gehen']],
       ['Wobei durfte Amira helfen?', 'Beim Reifenwechsel.', ['Beim Kochen.', 'Beim Putzen.', 'Bei der Fehlersuche am Computer.'], ['beim Reifenwechsel', 'Reifenwechsel', 'beim Reifen wechseln', 'Reifen wechseln']]] },
@@ -443,29 +475,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst überfliegen, dann genau lesen', kurz: 'Überschrift, fett gedruckte Wörter und Zahlen zuerst. Dann die Frage – und die passende Stelle <b>genau</b> lesen.',
-      html: () => lead('Berufsinfo, Unfallbericht, Infoblatt oder E-Mail – du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① <b>Überfliegen</b>: Titel, Zahlen, wichtige Wörter. Was für ein Text ist das?', '② Lies die <b>Frage</b> und such das <b>Schlüsselwort</b> (Zahl, Tag, Ort, Name).', '③ Lies die Stelle im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[2]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Jugendliche dürfen 10 Stunden am Tag arbeiten.“', '<b>falsch</b> – höchstens 8 Stunden am Tag.'),
+      html: () => lead('Berufsinfo, Unfallbericht, Infoblatt oder E-Mail: Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['<b>Überfliegen</b>: Titel, Zahlen, wichtige Wörter. Was für ein Text ist das?', 'Lies die <b>Frage</b> und such das <b>Schlüsselwort</b>: eine Zahl, einen Tag, einen Ort, einen Namen.', 'Lies die Stelle im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[2]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Jugendliche dürfen 10 Stunden am Tag arbeiten.“', '<b>falsch</b> – höchstens 8 Stunden am Tag.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: Zahlen und kleine Wörter', kurz: 'Achte auf <b>Zahlen</b> und auf Wörter wie <b>nie, nur, höchstens, mindestens, nicht</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „<b>höchstens</b> 8 Stunden“ – Satz: „10 Stunden am Tag“ → falsch', 'Text: „Nachtarbeit … <b>verboten</b>“ – Satz: „Jugendliche dürfen nachts arbeiten“ → falsch', 'Text: „<b>vorne</b> ein weißes, <b>hinten</b> ein rotes Licht“ – Satz: „Vorne braucht das Rad ein rotes Licht“ → falsch']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen</b> und Wörter wie <b>nie, nur, höchstens, mindestens, nicht, vorne, hinten</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „<b>höchstens</b> 8 Stunden“ – Satz: „10 Stunden am Tag“ → falsch', 'Text: „<b>vorne</b> ein weißes, <b>hinten</b> ein rotes Licht“ – Satz: „Vorne braucht das Rad ein rotes Licht“ → falsch']) +
+        achtung('„verboten“ im Text und „dürfen“ im Satz passen <b>nicht</b> zusammen: Nachtarbeit ist verboten → „Jugendliche dürfen nachts arbeiten“ ist falsch.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Ein Vertrag ist nicht nötig.“', '<b>falsch</b> – im Text steht: Wichtig ist ein schriftlicher Vertrag.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Warum?</b> → Grund · <b>Wann?</b> → Zeit · <b>Wo?</b> → Ort · <b>Wie viele?</b> → Zahl. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Warum ist Noah ausgerutscht? – <b>Der Boden war nass.</b>', 'Wie lange ist die Pause mindestens? – <b>30 Minuten.</b>', 'Wobei durfte Amira helfen? – <b>Beim Reifenwechsel.</b>']),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Warum?</b> → einen Grund. <b>Wann?</b> → eine Zeit. <b>Wo?</b> → einen Ort. <b>Wie lange? Wie viele?</b> → eine Zahl.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wie lange ist die Pause mindestens? – <b>30 Minuten.</b>', 'Wobei durfte Amira helfen? – <b>Beim Reifenwechsel.</b>']) +
+        achtung('Der Grund steht nicht immer nach „weil“: „Er rutschte auf dem nassen Boden aus.“ → Warum? Der Boden war nass.') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Warum ist Noah ausgerutscht?', '<b>Der Boden war nass.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -480,7 +521,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du über dein Praktikum', kurz: '',
     html: () => lead('Im Test schreibst du einen kurzen Bericht über ein Praktikum – mit einer Sicherheitsregel. Hier baust du ihn <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Malik schreibt über sein Praktikum', 'Ich habe mein Praktikum in einer Schreinerei gemacht. Mein Arbeitstag begann um halb acht. Ich durfte Bretter schleifen. Ich trug immer Arbeitsschuhe und eine Schutzbrille. Eine wichtige Regel war: Man darf nie in eine laufende Maschine greifen. Nachdem ich alles gesehen hatte, durfte ich kleine Regale bauen. Am besten gefiel mir die Arbeit mit Holz. Ich finde den Beruf spannend, weil man am Ende sieht, was man gemacht hat.') +
-      regeln(['Vergangenheit: Ich <b>durfte</b> … · Ich <b>trug</b> … · Mein Tag <b>begann</b> … (Präteritum)', '<b>Nachdem</b> ich alles gesehen <b>hatte</b>, <b>durfte</b> ich … (Plusquamperfekt + Präteritum)', 'Regeln: Man <b>muss</b> … · Man <b>darf</b> nie … · Adjektive: eine saubere Schürze, feste Arbeitsschuhe']) +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern. Vergangenheit im Präteritum: Ich <b>durfte</b> … · Ich <b>trug</b> … · Mein Tag <b>begann</b> …', '<b>Nachdem</b> ich alles gesehen <b>hatte</b>, <b>durfte</b> ich … (hatte am Ende, dann sofort das Verb)', 'Regel: Man <b>muss</b> … · Man <b>darf</b> nie … Nach <b>weil</b>: Verb am Ende.']) +
       achtung('Du darfst ein ausgedachtes Praktikum beschreiben. Echte Namen von Kolleginnen und Kollegen gehören nicht in den Text.') }],
   schreiben: {
     consigne: ['Schreib über dein Praktikum. Schreib einen ganzen Satz.'],

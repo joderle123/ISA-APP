@@ -1814,6 +1814,7 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .km-kompass h3 { margin: 0 0 2px; color: #fff; font-size: 17px; }
 .km-kp-zeile { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
 .km-kp-zeile > b { color: #fff; font-size: 14px; }
+.km-kp-bereich { margin: 16px 0 2px; font-size: 16px; font-weight: 900; color: #ffd166; letter-spacing: .02em; }
 .km-kp-zeile > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .km-kp { text-align: left; border-radius: 10px; padding: 6px 8px; border: 1px solid #3a3352; background: #221d36; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; min-height: 44px; }
 .km-kp small { display: block; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; opacity: .8; }

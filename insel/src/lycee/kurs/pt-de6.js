@@ -14,6 +14,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const fuell = (s, r) => esc(s.replace('___', r));
 
 // ---------- Etappe 1: Gründe und Folgen – weil, da, deshalb, daher ----------
@@ -75,30 +77,32 @@ const E1 = {
   imTest: [['Ergänze das Verb am Ende.'], ['Ergänze: weil, da, deshalb oder daher.'], ['Verbinde die Sätze.'], ['Beantworte die Frage mit „weil“.']],
   regeln: [
     { t: 'Gründe nennen: weil und da', kurz: 'Ich möchte Koch werden, <b>weil</b> ich gern <b>koche</b>. – Nach weil und da: Verb am Ende.',
-      html: () => lead('Mit <b>weil</b> und <b>da</b> nennst du einen <b>Grund</b>. Sie antworten auf die Frage <b>Warum?</b>') +
+      html: () => lead('Mit <b>weil</b> und <b>da</b> nennst du einen <b>Grund</b>. Sie antworten auf die Frage <b>Warum?</b> Der weil-Satz ist ein Nebensatz: Das Verb steht am Ende.') +
+        schritte(['Setz ein <b>Komma</b>, dann <b>weil</b> (oder da).', 'Dann die Person und der Rest: …, weil ich gern …', 'Das Verb mit Endung kommt ganz ans Ende: …, weil ich gern <b>koche</b>. Ein Modalverb auch: …, weil er gut umgehen <b>kann</b>.']) +
         tabelle(['Hauptsatz', 'Nebensatz mit weil (Verb am Ende)'], [['Ich möchte Koch werden,', 'weil ich gern <b>koche</b>.'], ['Tom repariert Fahrräder,', 'weil er gern mit den Händen <b>arbeitet</b>.'], ['Sami will Informatiker werden,', 'weil er gut mit Computern umgehen <b>kann</b>.']]) +
-        regeln(['Vor <b>weil</b> und <b>da</b> steht ein <b>Komma</b>.', 'Modalverben stehen ganz am Ende: …, weil er gut umgehen <b>kann</b>.', 'Auf die Frage <b>Warum?</b> antwortest du mit <b>Weil …</b>: Weil ich gern koche.']) +
-        achtung('Nicht: „…, weil ich koche gern.“ Nach weil steht das Verb <b>am Ende</b>.') +
+        achtung('Nicht: „…, weil ich koche gern.“ Nach weil steht das Verb <b>am Ende</b>. Auf „Warum?“ antwortest du: <b>Weil</b> ich gern koche.') +
         soTest('Ergänze das Verb am Ende.', '', 'Ich möchte Koch werden, weil ich gern ' + L + '. (kochen)', '…, weil ich gern <b>koche</b>.'),
       aufgaben: ['weilVerb', 'weilVerb', 'warum'] },
     { t: 'da am Satzanfang', kurz: '<b>Da</b> ich gern mit Menschen <b>arbeite</b>, <b>will</b> ich Pflegehelfer werden. – Verb, Komma, Verb.',
       html: () => lead('<b>da</b> bedeutet dasselbe wie <b>weil</b>. Es steht oft am <b>Satzanfang</b>. Dann kommt nach dem Komma sofort das zweite Verb.') +
+        schritte(['Beginne mit <b>Da</b> und dem Grund. Das Verb steht am Ende: Da ich Tiere <b>mag</b>,', 'Nach dem Komma kommt sofort das zweite Verb: <b>mache</b>', 'Dann die Person und der Rest: … mache <b>ich</b> ein Praktikum im Tierheim.']) +
         tabelle(['da-Satz (Verb am Ende)', 'Verb', 'Rest'], [['Da ich gern mit Menschen <b>arbeite</b>,', '<b>will</b>', 'ich Pflegehelfer werden.'], ['Da Jana Tiere <b>mag</b>,', '<b>macht</b>', 'sie ein Praktikum im Tierheim.'], ['Da der Bäcker früh <b>anfängt</b>,', '<b>geht</b>', 'er früh ins Bett.']]) +
-        trick('Merk dir: <b>Verb – Komma – Verb</b>: … Tiere <b>mag</b>, <b>macht</b> sie …') +
-        achtung('Nicht: „Da ich Tiere mag, ich mache …“. Nach dem Komma kommt zuerst das <b>Verb</b>.') +
+        achtung('Merk dir: <b>Verb – Komma – Verb</b>. Nicht: „Da ich Tiere mag, ich mache …“.') +
         soTest('Verbinde die Sätze mit „da“.', '', 'Ich mag Tiere. Ich mache ein Praktikum im Tierheim.', '<b>Da</b> ich Tiere <b>mag</b>, <b>mache</b> ich ein Praktikum im Tierheim.'),
-      aufgaben: ['verbinden', 'weilVerb'] },
+      aufgaben: ['verbinden@da', 'weilVerb'] },
     { t: 'Folgen nennen: deshalb, daher', kurz: 'Deutsch ist schwer. <b>Deshalb übe</b> ich viel. – Nach deshalb / daher: Verb auf Position 2.',
-      html: () => lead('<b>deshalb</b> und <b>daher</b> nennen eine <b>Folge</b>: Was passiert darum? Sie stehen auf Position 1 – danach kommt sofort das Verb.') +
+      html: () => lead('<b>deshalb</b> und <b>daher</b> nennen eine <b>Folge</b>: Was passiert darum? Sie stehen auf Position 1.') +
+        schritte(['Schreib zuerst den Grund: Deutsch ist schwer.', 'Neuer Satz mit <b>Deshalb</b> (oder Daher).', 'Dann sofort das Verb, dann die Person: Deshalb <b>übe</b> ich viel.']) +
         tabelle(['Grund', 'Position 1', 'Position 2', 'Rest'], [['Deutsch ist schwer.', 'Deshalb', '<b>übe</b>', 'ich viel.'], ['Ich mag Technik.', 'Daher', '<b>interessiere</b>', 'ich mich für Autos.'], ['Ich bin oft müde.', 'Deshalb', '<b>gehe</b>', 'ich früh ins Bett.']]) +
         achtung('Nicht: „Deshalb ich übe viel.“ Nach deshalb kommt <b>sofort</b> das Verb.') +
         soTest('Verbinde die Sätze mit „deshalb“.', '', 'Ich koche gern. Ich mache ein Praktikum im Restaurant.', 'Ich koche gern. <b>Deshalb mache</b> ich ein Praktikum im Restaurant.'),
-      aufgaben: ['verbinden', 'konnektor'] },
+      aufgaben: ['verbinden@deshalb', 'konnektor'] },
     { t: 'Grund oder Folge?', kurz: '<b>weil / da</b> + Grund (Verb am Ende) · <b>deshalb / daher</b> + Folge (Verb auf Position 2)',
-      html: () => lead('Beide Sätze sagen dasselbe – nur die Richtung ist anders:') +
+      html: () => lead('Beide Sätze sagen dasselbe – nur die Richtung ist anders. Das <b>Verb</b> nach der Lücke zeigt dir das richtige Wort.') +
+        schritte(['Schau auf das Verb nach der Lücke.', 'Kommt es <b>sofort</b> nach der Lücke? → <b>deshalb</b> oder <b>daher</b> (Folge).', 'Steht es <b>am Ende</b>? → <b>weil</b> oder <b>da</b> (Grund).']) +
         tabelle(['', 'Wort', 'Beispiel', 'Verb'], [['Grund', '<b>weil</b>', 'Ich übe viel, <b>weil</b> Deutsch schwer <b>ist</b>.', 'am Ende'], ['Grund', '<b>da</b>', '<b>Da</b> Deutsch schwer <b>ist</b>, übe ich viel.', 'am Ende'],
           ['Folge', '<b>deshalb</b>', 'Deutsch ist schwer. <b>Deshalb übe</b> ich viel.', 'Position 2'], ['Folge', '<b>daher</b>', 'Deutsch ist schwer. <b>Daher übe</b> ich viel.', 'Position 2']]) +
-        trick('Schau auf das Verb nach der Lücke: Kommt es <b>sofort</b>? → deshalb / daher. Steht es <b>am Ende</b>? → weil / da.') +
+        achtung('Am Satzanfang schreibst du groß: <b>Deshalb</b>, <b>Da</b>.') +
         soTest('Ergänze: weil, da, deshalb oder daher.', '', 'Lea ist sehr geduldig, ' + L + ' passt die Pflege gut zu ihr.', '<b>deshalb</b> (oder daher) – das Verb „passt“ kommt sofort.'),
       aufgaben: ['konnektor', 'konnektor'] },
   ],
@@ -114,8 +118,8 @@ const E1 = {
       if (b < 2) return W(lueckeSatz(s), r, f, warum, { consigne: con });
       return TL('Ergänze: <b>weil, da, deshalb</b> oder <b>daher</b>.', s, [r, ...alt], warum, { consigne: con });
     } },
-    verbinden: { t: 'Sätze verbinden', gen: (b) => {
-      const V = zufall(VERB), con = ['Verbinde die Sätze.'], frage = 'Verbinde mit <b>' + V.w + '</b>: <b>' + esc(V.a + ' ' + V.b) + '</b>';
+    verbinden: { t: 'Sätze verbinden', gen: (b, thema) => {
+      const V = zufall(thema ? VERB.filter((x) => x.w === thema) : VERB), con = ['Verbinde die Sätze.'], frage = 'Verbinde mit <b>' + V.w + '</b>: <b>' + esc(V.a + ' ' + V.b) + '</b>';
       const warum = (V.w === 'deshalb' ? 'Nach <b>deshalb</b> kommt sofort das Verb' : V.w === 'da' ? 'Im da-Satz steht das Verb am Ende, nach dem Komma kommt sofort das zweite Verb' : 'Nach <b>weil</b> steht das Verb am Ende') + ': <b>' + esc(V.r) + '</b>';
       if (b === 0) return W(frage, V.r, V.f, warum);
       if (b === 1) return K(frage + (V.g ? '<br><small>' + esc(V.g) + ' …</small>' : '<br><small>Der Satz beginnt mit <b>Da</b>.</small>'), V.k, [V.k.join(' ')], warum, { consigne: con });
@@ -164,32 +168,41 @@ const E2 = {
   imTest: [['Ergänze wird oder werden.'], ['Ergänze das Partizip II.'], ['Schreib die Sätze im Passiv.'], ['Ergänze wurde oder wurden.']],
   regeln: [
     { t: 'Aktiv oder Passiv?', kurz: 'Aktiv: Der Bäcker <b>knetet</b> den Teig. · Passiv: Der Teig <b>wird geknetet</b>. – werden + Partizip II am Ende.',
-      html: () => lead('Im <b>Passiv</b> ist wichtig, <b>was passiert</b> – nicht, wer es macht. Darum hörst du es oft in Betrieben: So wird hier gearbeitet.') +
+      html: () => lead('Im <b>Passiv</b> ist wichtig, <b>was passiert</b> – nicht, wer es macht. Das hörst du oft in Betrieben: So wird hier gearbeitet.') +
+        schritte(['Frag: <b>Mit was</b> passiert etwas? Mit dem Teig → <b>Der Teig</b> steht vorn.', 'Position 2: <b>wird</b> (eins) oder <b>werden</b> (viele).', 'Am Ende: das <b>Partizip II</b> (geknetet, gebacken).']) +
         tabelle(['', 'Satz', 'Was ist wichtig?'], [['Aktiv', 'Der Bäcker <b>knetet</b> den Teig.', 'Wer macht es? (der Bäcker)'], ['Passiv', 'Der Teig <b>wird</b> zehn Minuten <b>geknetet</b>.', 'Was passiert? (mit dem Teig)']]) +
-        regeln(['Passiv = <b>werden</b> (Position 2) + <b>Partizip II</b> (am Ende).', 'Die Brote <b>werden</b> um 5 Uhr in den Ofen <b>geschoben</b>.']) +
-        achtung('Aus dem Akkusativ wird der Nominativ: Man knetet <b>den</b> Teig. → <b>Der</b> Teig wird geknetet.') +
+        achtung('Aus <b>den</b> wird <b>der</b>: Man knetet <b>den</b> Teig. → <b>Der</b> Teig wird geknetet.') +
         soTest('Schreib die Sätze im Passiv.', '', 'Man knetet den Teig.', '<b>Der Teig wird geknetet.</b>'),
       aufgaben: ['manPassiv', 'wirdWerden'] },
     { t: 'wird oder werden?', kurz: 'Einer: Der Teig <b>wird</b> geknetet. · Viele: Die Brote <b>werden</b> gebacken. · Ohne Subjekt: Im Laden <b>wird</b> verkauft.',
-      html: () => lead('Das Verb <b>werden</b> passt zum Subjekt: <b>eins</b> oder <b>viele</b>?') +
+      html: () => lead('Das Verb <b>werden</b> passt zum Subjekt: Ist es <b>eins</b> oder sind es <b>viele</b>?') +
+        schritte(['Frag: <b>Was</b> wird gemacht? Die Brötchen.', 'Eins (der Teig, das Mehl) → <b>wird</b>. Viele (die Brötchen, die Hände) → <b>werden</b>.', 'Gibt es kein „Was“ (Im Laden ___ verkauft.)? → <b>wird</b>.']) +
         tabelle(['Subjekt', 'werden', 'Beispiel'], [['eins (er / sie / es)', '<b>wird</b>', 'Der Kuchen <b>wird</b> dekoriert.'], ['viele (sie)', '<b>werden</b>', 'Die Brote <b>werden</b> geformt.'], ['kein Subjekt', '<b>wird</b>', 'Abends <b>wird</b> geputzt.']]) +
-        trick('Frag: <b>Was</b> wird gemacht? Die Brötchen (viele) → <b>werden</b>.') +
         achtung('Nicht: „Die Hände wird gewaschen.“ Die Hände sind viele → <b>werden</b>.') +
         soTest('Ergänze wird oder werden.', '', 'Die Brötchen ' + L + ' geformt.', 'Die Brötchen <b>werden</b> geformt.'),
       aufgaben: ['wirdWerden', 'wirdWerden'] },
     { t: 'Das Partizip II', kurz: 'ge-…-t: geknetet, geputzt · ge-…-en: gebacken, geschnitten · ohne ge-: dekoriert, verkauft · trennbar: angeboten',
       html: () => lead('Für das Passiv brauchst du das <b>Partizip II</b> – dieselbe Form wie im Perfekt.') +
-        tabelle(['Art', 'Grundform', 'Partizip II'], [['regelmäßig: ge- … -t', 'kneten, putzen, formen', '<b>ge</b>knet<b>et</b>, <b>ge</b>putz<b>t</b>, <b>ge</b>form<b>t</b>'], ['unregelmäßig: ge- … -en', 'backen, schneiden, waschen', '<b>ge</b>back<b>en</b>, <b>ge</b>schnitt<b>en</b>, <b>ge</b>wasch<b>en</b>'],
-          ['-ieren, be-, ver-: ohne ge-', 'dekorieren, reparieren, verkaufen', 'dekoriert, repariert, verkauft'], ['trennbar: -ge- in der Mitte', 'anbieten, abwiegen, festmachen', 'an<b>ge</b>boten, ab<b>ge</b>wogen, fest<b>ge</b>macht']]) +
+        schritte(['Regelmäßig: <b>ge</b> + Stamm + <b>t</b>: geputzt (nach t/d: geknet<b>et</b>).', 'Unregelmäßig (in der Liste): <b>ge</b> … <b>en</b>: gebacken, geschnitten.', 'Mit be-, ver- oder -ieren: <b>kein</b> ge (verkauft, dekoriert). Zwei Teile: ge in der Mitte (an<b>ge</b>boten).']) +
+        tabelle(['Art', 'Grundform', 'Partizip II'], [['regelmäßig: ge- … -t', 'kneten, putzen, formen', '<b>ge</b>knet<b>et</b>, <b>ge</b>putz<b>t</b>, <b>ge</b>form<b>t</b>'], ['unregelmäßig: ge- … -en', 'backen, schneiden, waschen, schieben', '<b>ge</b>back<b>en</b>, <b>ge</b>schnitt<b>en</b>, <b>ge</b>wasch<b>en</b>, <b>ge</b>schob<b>en</b>'],
+          ['-ieren, be-, ver-: ohne ge-', 'dekorieren, reparieren, verkaufen', 'dekoriert, repariert, verkauft'], ['trennbar: -ge- in der Mitte', 'anbieten, festmachen', 'an<b>ge</b>boten, fest<b>ge</b>macht']]) +
         achtung('Nicht: „gebackt“, „gerepariert“, „geverkauft“.') +
         soTest('Ergänze das Partizip II.', '', 'Das Brot wird um 5 Uhr ' + L + '. (backen)', 'Das Brot wird um 5 Uhr <b>gebacken</b>.'),
       aufgaben: ['partizip', 'partizip', 'partizip'] },
-    { t: 'man und Passiv · Passiv mit wurde', kurz: '<b>Man</b> formt die Brote. = Die Brote <b>werden</b> geformt. · Gestern: Die Anlage <b>wurde</b> montiert. Die Kabel <b>wurden</b> verlegt.',
-      html: () => lead('Statt Passiv sagt man im Gespräch oft <b>man</b>. Für die Vergangenheit nimmst du <b>wurde / wurden</b>.') +
-        tabelle(['man (Aktiv)', 'Passiv heute', 'Passiv gestern'], [['Man formt die Brote.', 'Die Brote <b>werden</b> geformt.', 'Die Brote <b>wurden</b> geformt.'], ['Man montiert die Anlage.', 'Die Anlage <b>wird</b> montiert.', 'Die Anlage <b>wurde</b> montiert.'], ['Man zeigt mir die Praxis.', 'Mir <b>wird</b> die Praxis gezeigt.', 'Mir <b>wurde</b> die Praxis gezeigt.']]) +
-        trick('<b>werden</b> hat drei Aufgaben: Ich <b>werde</b> Koch. (Beruf) · Morgen <b>wird</b> es warm. (Zukunft) · Das Brot <b>wird</b> gebacken. (Passiv)') +
+    { t: 'Vom man-Satz zum Passiv', kurz: '<b>Man</b> formt die Brote. = Die Brote <b>werden</b> geformt.',
+      html: () => lead('Im Gespräch sagt man oft <b>man</b>: Man wäscht die Hände. Im Passiv fällt <b>man</b> weg.') +
+        schritte(['Nimm das Nomen nach dem Verb: die Hände. Es kommt nach vorn (aus den → der).', 'Dann <b>wird</b> oder <b>werden</b>: Die Hände sind viele → werden.', 'Am Ende das Partizip II: Die Hände werden <b>gewaschen</b>.']) +
+        tabelle(['man (Aktiv)', 'Passiv'], [['Man wäscht die Hände.', 'Die Hände <b>werden</b> gewaschen.'], ['Man schneidet das Brot.', 'Das Brot <b>wird</b> geschnitten.'], ['Man knetet den Teig.', 'Der Teig <b>wird</b> geknetet.']]) +
+        achtung('Nicht: „Den Teig wird geknetet.“ Vorn steht <b>der</b> Teig.') +
+        soTest('Schreib die Sätze im Passiv.', '', 'Man putzt die Backstube.', '<b>Die Backstube wird geputzt.</b>'),
+      aufgaben: ['manPassiv', 'manPassiv'] },
+    { t: 'Passiv in der Vergangenheit: wurde', kurz: 'Gestern: Die Anlage <b>wurde</b> montiert. Die Kabel <b>wurden</b> verlegt.',
+      html: () => lead('Ist es schon <b>passiert</b> (gestern, letzte Woche, 1952)? Dann nimmst du <b>wurde</b> statt wird.') +
+        schritte(['Such das Zeitwort: gestern, letzte Woche, 1952 … → Vergangenheit.', 'Eins (die Anlage, ich) → <b>wurde</b>. Viele (die Kabel, wir) → <b>wurden</b>.', 'Das Partizip II bleibt am Ende.']) +
+        tabelle(['heute', 'gestern'], [['Die Anlage <b>wird</b> montiert.', 'Die Anlage <b>wurde</b> montiert.'], ['Die Kabel <b>werden</b> verlegt.', 'Die Kabel <b>wurden</b> verlegt.'], ['Ich <b>werde</b> begrüßt.', 'Ich <b>wurde</b> begrüßt.']]) +
+        achtung('<b>werden</b> hat drei Aufgaben: Ich <b>werde</b> Koch. (Beruf) · Morgen <b>wird</b> es warm. (Zukunft) · Das Brot <b>wird</b> gebacken. (Passiv)') +
         soTest('Ergänze wurde oder wurden.', '', 'Gestern ' + L + ' alle Kabel verlegt.', 'Gestern <b>wurden</b> alle Kabel verlegt.'),
-      aufgaben: ['manPassiv', 'wurde', 'wurde'] },
+      aufgaben: ['wurde', 'wurde'] },
   ],
   karten: {
     wirdWerden: { t: 'wird oder werden?', gen: (b) => {
@@ -267,27 +280,29 @@ const E3 = {
   regeln: [
     { t: 'wenn-Sätze: das Verb am Ende', kurz: '<b>Wenn</b> das Kabel kaputt <b>ist</b>, … – im wenn-Satz steht das Verb am Ende.',
       html: () => lead('Ein <b>wenn-Satz</b> nennt eine <b>Bedingung</b>: In welcher Situation passiert etwas? Wie bei weil und dass steht das Verb am <b>Ende</b>.') +
+        schritte(['Beginne mit <b>Wenn</b>.', 'Dann die Person und der Rest: Wenn du an der Maschine …', 'Das Verb mit Endung kommt ans Ende, dann ein Komma: Wenn du an der Maschine <b>arbeitest</b>,']) +
         tabelle(['wenn-Satz (Verb am Ende)', 'Was tust du dann?'], [['Wenn du an der Maschine <b>arbeitest</b>,', 'trägst du eine Schutzbrille.'], ['Wenn das Kabel kaputt <b>ist</b>,', 'benutzt du das Gerät nicht.'], ['Wenn ich etwas nicht <b>verstehe</b>,', 'frage ich nach.']]) +
         achtung('Nicht: „Wenn das Kabel ist kaputt, …“. Das Verb wandert ans Ende.') +
         soTest('Ergänze das Verb am Ende des wenn-Satzes.', '', 'Wenn du an der Maschine ' + L + ', trägst du eine Schutzbrille. (arbeiten)', 'Wenn du an der Maschine <b>arbeitest</b>, …'),
       aufgaben: ['wennVerb', 'wennVerb'] },
     { t: 'Nach dem wenn-Satz: zuerst das Verb', kurz: 'Wenn es brennt, <b>rufst du</b> die 112. – Verb, Komma, Verb. „dann“ darfst du dazusagen.',
       html: () => lead('Steht der wenn-Satz <b>vorn</b>, kommt nach dem Komma sofort das <b>Verb</b> – dann erst die Person.') +
+        schritte(['Bau den wenn-Satz aus dem ersten Satz: Es brennt. → Wenn es <b>brennt</b>,', 'Nimm den zweiten Satz und stell sein Verb nach vorn: <b>rufst</b> du die 112.', 'Zusammen: Wenn es brennt, rufst du die 112. (Auch richtig: …, dann rufst du …)']) +
         tabelle(['wenn-Satz', '(dann)', 'Verb', 'Rest'], [['Wenn es brennt,', '(dann)', '<b>rufst</b>', 'du die 112.'], ['Wenn du fertig bist,', '(dann)', '<b>räumst</b>', 'du den Platz auf.'], ['Wenn etwas kaputt ist,', '(dann)', '<b>sagst</b>', 'du es sofort der Lehrperson.']]) +
-        regeln(['Der wenn-Satz kann auch hinten stehen: Du rufst die 112, <b>wenn</b> es brennt.']) +
-        achtung('Nicht: „Wenn es brennt, du rufst die 112.“ Nach dem Komma: <b>Verb – Komma – Verb</b>.') +
+        achtung('Nicht: „Wenn es brennt, du rufst die 112.“ Merk dir: <b>Verb – Komma – Verb</b>.') +
         soTest('Mach einen wenn-Satz.', '', 'Es brennt. Du rufst die 112.', '<b>Wenn es brennt, rufst du die 112.</b>'),
       aufgaben: ['wennSatz', 'wennSatz'] },
     { t: 'Anweisungen: du, ihr, Sie', kurz: 'du: <b>Trag</b> die Brille! · ihr: <b>Tragt</b> die Brille! · Sie: <b>Tragen Sie</b> die Brille! · Schild: Brille tragen!',
       html: () => lead('Mit dem <b>Imperativ</b> gibst du Anweisungen. Die Form hängt davon ab, mit wem du sprichst.') +
-        tabelle(['du', 'ihr', 'Sie'], [['Trag die Brille!', 'Trag<b>t</b> die Brille!', 'Trag<b>en Sie</b> die Brille!'], ['Zieh den Stecker!', 'Zieh<b>t</b> den Stecker!', 'Zieh<b>en Sie</b> den Stecker!'], ['Räum auf!', 'Räum<b>t</b> auf!', 'Räum<b>en Sie</b> auf!'], ['Lies die Hinweise!', '<b>Lest</b> die Hinweise!', '<b>Lesen Sie</b> die Hinweise!']]) +
-        regeln(['<b>ihr</b>: wie „ihr tragt“, aber ohne „ihr“.', '<b>Sie</b>: wie „Sie tragen“, aber das Verb steht vorn.', 'Auf Schildern steht oft der Infinitiv: <b>Schutzbrille tragen!</b>']) +
-        achtung('Bei e → i: <b>du</b> lies, nimm, sprich – aber <b>ihr</b> lest, nehmt, sprecht.') +
+        schritte(['Mehrere Freunde (<b>ihr</b>): Nimm die ihr-Form und streich „ihr“: ihr tragt → <b>Tragt</b> die Brille!', 'Erwachsene (<b>Sie</b>): Nimm die Sie-Form, Verb vorn: Sie tragen → <b>Tragen Sie</b> die Brille!', 'Ein kleiner Verbteil bleibt am Ende: <b>Räumt</b> den Platz <b>auf</b>!']) +
+        tabelle(['du', 'ihr', 'Sie'], [['Trag die Brille!', 'Trag<b>t</b> die Brille!', 'Trag<b>en Sie</b> die Brille!'], ['Zieh den Stecker!', 'Zieh<b>t</b> den Stecker!', 'Zieh<b>en Sie</b> den Stecker!'], ['Lies die Hinweise!', '<b>Lest</b> die Hinweise!', '<b>Lesen Sie</b> die Hinweise!']]) +
+        achtung('Bei e → i gilt das i nur für <b>du</b>: Lies! Nimm! Sprich! – aber <b>ihr</b>: Lest! Nehmt! Sprecht! Und nicht: „Trägt die Brille!“') +
         soTest('Schreib die Anweisung für „Sie“.', '', 'Zieh den Stecker!', '<b>Ziehen Sie den Stecker!</b>'),
       aufgaben: ['imperativ', 'imperativ'] },
     { t: 'Sicherheit in der Werkstatt', kurz: 'Schutzbrille (Augen) · Gehörschutz (Ohren) · Schutzhelm (Kopf) · Sicherheitsschuhe (Füße) · Not-Aus-Knopf · Notruf <b>112</b>',
-      html: () => lead('Diese Wörter stehen in Werkstattordnungen und auf Schildern:') +
-        tabelle(['Wort', 'Wofür?'], [['die Schutzbrille', 'schützt die Augen'], ['der Gehörschutz', 'schützt die Ohren vor Lärm'], ['der Schutzhelm', 'schützt den Kopf'], ['die Sicherheitsschuhe', 'schützen die Füße'], ['der Schraubstock', 'hält das Werkstück fest'], ['der Not-Aus-Knopf', 'stoppt die Maschine sofort'], ['der Feuerlöscher', 'löscht ein kleines Feuer']]) +
+      html: () => lead('Diese Wörter stehen in Werkstattordnungen und auf Schildern.') +
+        schritte(['Lies die Beschreibung: Was schützt es? Was macht es?', 'Such das Schlüsselwort: Augen, Ohren, Kopf, Füße, Feuer, festhalten, stoppen, Pflaster.', 'Nimm das Wort aus der Tabelle – mit Artikel.']) +
+        tabelle(['Wort', 'Wofür?'], [['die Schutzbrille', 'schützt die Augen'], ['der Gehörschutz', 'schützt die Ohren vor Lärm'], ['der Schutzhelm', 'schützt den Kopf'], ['die Sicherheitsschuhe', 'schützen die Füße'], ['der Schraubstock', 'hält das Werkstück fest'], ['der Not-Aus-Knopf', 'stoppt die Maschine sofort'], ['der Feuerlöscher', 'löscht ein kleines Feuer'], ['der Erste-Hilfe-Kasten', 'Pflaster und Verband']]) +
         achtung('Hast du dich verletzt oder ist etwas kaputt? Sag es <b>sofort</b> der Lehrperson – auch wenn es nur klein ist. Notruf: <b>112</b>.') +
         soTest('Was ist das?', '', 'Er hält das Werkstück fest.', '<b>der Schraubstock</b>'),
       aufgaben: ['sicherheit', 'sicherheit'] },
@@ -356,29 +371,32 @@ const E4 = {
   imTest: [['Was bedeutet die Abkürzung?'], ['Ergänze seit, von, bis, im, am, vor oder als.'], ['Wie sagst du es höflich (formell)?'], ['Ergänze die Verben im Perfekt.']],
   regeln: [
     { t: 'Anzeigen lesen: Abkürzungen', kurz: 'Std. = Stunden · Wo. = Wochen · Mo. bis Fr. · ab sof. = ab sofort · ca. = ungefähr · (m/w/d) = männlich, weiblich, divers',
-      html: () => lead('Anzeigen sind kurz. Darum stehen dort viele <b>Abkürzungen</b>:') +
+      html: () => lead('Anzeigen sind kurz. Darum stehen dort viele <b>Abkürzungen</b>. Eine Abkürzung endet oft mit einem Punkt: Std.') +
+        schritte(['Such die Abkürzung in der Anzeige.', 'Lies das Wort davor und danach: „2 Wo. im Juli“ – eine Zahl + Wo. → eine Zeit.', 'Such die Abkürzung in der Tabelle.']) +
         tabelle(['kurz', 'lang'], [['Std.', 'Stunden'], ['Wo.', 'Wochen'], ['Mo. bis Fr.', 'Montag bis Freitag'], ['ab sof.', 'ab sofort'], ['ca.', 'circa (ungefähr)'], ['Tel.', 'Telefon'], ['(m/w/d)', 'männlich, weiblich, divers'], ['z. B. · usw.', 'zum Beispiel · und so weiter']]) +
-        trick('Lies eine Anzeige mit Fragen im Kopf: <b>Was?</b> <b>Wie lange?</b> <b>Wann?</b> <b>Wie bewerbe ich mich?</b>') +
+        achtung('<b>(m/w/d)</b> heißt: Die Stelle ist für <b>alle</b> – für Jungen, Mädchen und alle anderen.') +
         soTest('Was bedeutet die Abkürzung?', '', '„Praktikum: 2 Wo. im Juli“ – Wo.', '<b>Wochen</b>'),
       aufgaben: ['abk', 'abk'] },
     { t: 'Zeitangaben im Lebenslauf', kurz: '<b>seit</b> 2023 (bis heute) · <b>von</b> 2017 <b>bis</b> 2023 · <b>im</b> Juli · <b>am</b> 3. Mai · <b>vor</b> zwei Jahren · <b>als</b> ich sechs war',
-      html: () => lead('Im Lebenslauf und im Gespräch über deinen Weg brauchst du genaue <b>Zeitangaben</b>:') +
+      html: () => lead('Im Lebenslauf und im Gespräch über deinen Weg brauchst du genaue <b>Zeitangaben</b>.') +
+        schritte(['Dauert es noch an (bis heute)? → <b>seit</b>. Gibt es Anfang und Ende? → <b>von</b> … bis.', 'Ein Monat → <b>im</b>. Ein Datum → <b>am</b>. So lange her → <b>vor</b>.', 'Ein Nebensatz über früher (Verb am Ende: war) → <b>Als</b>.']) +
         tabelle(['Wort', 'Bedeutung', 'Beispiel'], [['seit', 'von damals bis heute', '<b>Seit</b> 2023 gehe ich ins Lycée.'], ['von … bis', 'Anfang und Ende', '<b>Von</b> 2017 <b>bis</b> 2023 war ich in der Grundschule.'], ['im', '+ Monat', '<b>Im</b> Juli habe ich ein Praktikum gemacht.'],
           ['am', '+ Datum, Tag', 'Ich bin <b>am</b> 3. Mai 2011 geboren.'], ['vor', 'so lange her', '<b>Vor</b> zwei Jahren bin ich umgezogen.'], ['als', 'einmal, früher', '<b>Als</b> ich sechs war, sind wir umgezogen.']]) +
         achtung('Nicht: „im 2023“ (Französisch: en 2023). Richtig: <b>2023</b> oder <b>im Jahr 2023</b>. Und: <b>als</b> ich sechs war (nicht: wenn).') +
         soTest('Ergänze seit, von, bis, im, am, vor oder als.', '', L + ' zwei Jahren bin ich nach Luxemburg gezogen.', '<b>Vor</b> zwei Jahren …'),
       aufgaben: ['zeit', 'zeit'] },
     { t: 'Höflich: mit Sie telefonieren und schreiben', kurz: 'Guten Tag, mein Name ist … · Ich rufe <b>wegen</b> des Praktikums an. · Sehr geehrte Damen und Herren, … · Mit freundlichen Grüßen',
-      html: () => lead('Mit Betrieben sprichst und schreibst du mit <b>Sie</b> – auch wenn die Anzeige „du“ sagt.') +
-        tabelle(['informell (Freunde)', 'formell (Betrieb)'], [['Hi, ich bin Jana.', 'Guten Tag, mein Name ist Jana.'], ['Habt ihr noch einen Platz?', 'Haben Sie noch einen Praktikumsplatz frei?'], ['Was? Nochmal!', 'Entschuldigung, können Sie das bitte wiederholen?'], ['Tschüss!', 'Vielen Dank! Auf Wiederhören!']]) +
-        regeln(['<b>E-Mail:</b> Betreff: Bewerbung um ein Praktikum · Sehr geehrte Damen und Herren, … · Mit freundlichen Grüßen', '<b>Telefon:</b> Am Ende sagt man <b>Auf Wiederhören</b> (man sieht sich ja nicht).']) +
+      html: () => lead('Mit Betrieben sprichst und schreibst du <b>formell</b>: mit <b>Sie</b>, in ganzen Sätzen, mit höflichen Wörtern.') +
+        schritte(['Steht im Satz <b>du</b> oder <b>ihr</b>? → Das passt nicht. Nimm <b>Sie</b>.', 'Steht <b>Hi, Hey, Tschüss, LG</b> darin? → Das ist für Freunde.', 'Wähl den Satz mit Sie, ganzem Satz und höflichen Wörtern (bitte, Guten Tag, Vielen Dank).']) +
+        tabelle(['informell (Freunde)', 'formell (Betrieb)'], [['Hi, ich bin Jana.', 'Guten Tag, mein Name ist Jana.'], ['Habt ihr noch einen Platz?', 'Haben Sie noch einen Praktikumsplatz frei?'], ['Was? Nochmal!', 'Entschuldigung, können Sie das bitte wiederholen?'], ['Tschüss!', 'Vielen Dank! Auf Wiederhören!'], ['LG, Malik', 'Mit freundlichen Grüßen, Malik']]) +
+        achtung('Am Telefon sagt man am Ende <b>Auf Wiederhören</b> (man sieht sich ja nicht).') +
         soTest('Wie sagst du es höflich (formell)?', '', '„Hey, habt ihr noch einen Platz?“', '<b>Guten Tag, haben Sie noch einen Praktikumsplatz frei?</b>'),
       aufgaben: ['formell', 'formell'] },
     { t: 'Der Praktikumsbericht im Perfekt', kurz: 'Ich <b>habe</b> viel <b>gelernt</b>. · Ich <b>bin</b> nach Hause <b>gegangen</b>. – haben/sein + Partizip II am Ende.',
-      html: () => lead('Im Bericht erzählst du, was du gemacht hast: <b>Wo? Wann?</b> → <b>Was habe ich gemacht?</b> → <b>Wie war es?</b> Beim Erzählen nimmst du oft das <b>Perfekt</b>.') +
-        tabelle(['Grundform', 'Perfekt'], [['arbeiten', 'ich <b>habe</b> gearbeitet'], ['helfen', 'ich <b>habe</b> geholfen'], ['beginnen', 'es <b>hat</b> begonnen'], ['anfangen', 'es <b>hat</b> angefangen'], ['kennenlernen', 'ich <b>habe</b> kennengelernt'], ['gehen / fahren', 'ich <b>bin</b> gegangen / gefahren']]) +
-        regeln(['Bewegung von A nach B (gehen, fahren, kommen): <b>sein</b>.', 'Fast alle anderen Verben: <b>haben</b>.']) +
-        achtung('Nicht: „gebeginnt“, „gehelft“, „geverkauft“. Verben mit be-, ver- und -ieren haben <b>kein</b> ge-.') +
+      html: () => lead('Im Bericht erzählst du, was du gemacht hast. Beim Erzählen nimmst du oft das <b>Perfekt</b>: haben oder sein + Partizip II am Ende.') +
+        schritte(['Such die Grundform in der Klammer: helfen.', 'Bilde das Partizip II: regelmäßig ge…t (gelernt), unregelmäßig ge…en (geholfen).', 'be-, ver- und -ieren ohne ge (verkauft). Zwei Teile: ge in der Mitte (angefangen, kennengelernt).']) +
+        tabelle(['Grundform', 'Perfekt'], [['arbeiten', 'ich <b>habe</b> gearbeitet'], ['helfen', 'ich <b>habe</b> geholfen'], ['beginnen', 'es <b>hat</b> begonnen'], ['anfangen', 'es <b>hat</b> angefangen'], ['kennenlernen', 'ich <b>habe</b> kennengelernt'], ['bekommen', 'ich <b>habe</b> bekommen'], ['gehen / fahren', 'ich <b>bin</b> gegangen / gefahren']]) +
+        achtung('Nicht: „gebeginnt“, „gehelft“, „geverkauft“. Verben mit be-, ver- und -ieren haben <b>kein</b> ge.') +
         soTest('Ergänze die Verben im Perfekt.', '', 'Ich habe beim Reifenwechsel ' + L + '. (helfen)', 'Ich habe beim Reifenwechsel <b>geholfen</b>.'),
       aufgaben: ['perfekt', 'perfekt'] },
   ],
@@ -435,30 +453,30 @@ const E5 = {
   imTest: [['Welcher Oberbegriff passt?'], ['Ergänze die Definition.'], ['Was bedeutet das Wort in der Standardsprache?'], ['Welcher Beruf ist das?']],
   regeln: [
     { t: 'Wörter erklären: Oberbegriff + Merkmal', kurz: 'Ein Lehrling ist <b>eine Person, die</b> im Betrieb einen Beruf lernt. · Eine Werkstatt ist <b>ein Raum, in dem</b> man etwas repariert.',
-      html: () => lead('So erklärst du ein Wort wie ein Wörterbuch: zuerst der <b>Oberbegriff</b> (Was ist es?), dann ein <b>Merkmal</b> (Was ist besonders?).') +
+      html: () => lead('So erklärst du ein Wort wie ein Wörterbuch: zuerst der <b>Oberbegriff</b> (Was ist es?), dann ein <b>Merkmal</b> in einem Relativsatz (Was ist besonders?).') +
+        schritte(['Such den Oberbegriff vor dem Komma: eine <b>Person</b>, ein <b>Raum</b>, ein <b>Ort</b>.', 'Das Pronomen passt zum Oberbegriff: die Person → <b>die</b>, das Werkzeug → <b>das</b>, der Betrieb → <b>der</b>.', 'Steht <b>in, mit, bei</b> vor der Lücke? → <b>dem</b> (ein Raum, in dem …). Ein Ort → <b>wo</b>.']) +
         tabelle(['Wort', 'Oberbegriff', 'Merkmal (Relativsatz)'], [['ein Lehrling', 'ist eine Person,', '<b>die</b> im Betrieb einen Beruf lernt.'], ['eine Werkstatt', 'ist ein Raum,', '<b>in dem</b> man etwas repariert.'], ['ein Skatepark', 'ist ein Ort,', '<b>wo</b> man skaten kann.'], ['eine Bohrmaschine', 'ist ein Gerät,', '<b>mit dem</b> man Löcher bohrt.']]) +
-        trick('Das Pronomen passt zum <b>Oberbegriff</b>: ein Lehrling ist eine <b>Person</b>, <b>die</b> … (die Person).') +
-        achtung('Mit Präposition: ein Raum, <b>in dem</b> … · ein Gerät, <b>mit dem</b> … · ein Trick, <b>bei dem</b> … – das Verb steht am Ende.') +
+        achtung('Nicht das erklärte Wort zählt, sondern der <b>Oberbegriff</b>: ein Lehrling (der) ist eine Person, <b>die</b> …') +
         soTest('Ergänze die Definition.', '', 'Ein Lehrling ist eine Person, ' + L + ' im Betrieb einen Beruf lernt.', '…, <b>die</b> im Betrieb einen Beruf lernt.'),
       aufgaben: ['definition', 'definition'] },
     { t: 'Ober- und Unterbegriffe', kurz: '<b>Werkzeug</b>: Hammer, Säge, Zange · <b>Beruf</b>: Koch, Elektrikerin, Gärtner · <b>Sportart</b>: Skaten, Klettern',
       html: () => lead('Ein <b>Oberbegriff</b> ist das Wort für eine ganze Gruppe. Die <b>Unterbegriffe</b> gehören in diese Gruppe.') +
-        tabelle(['Oberbegriff', 'Unterbegriffe'], [['Werkzeug', 'Hammer, Säge, Zange, Bohrer'], ['Sportart', 'Skaten, Basketball, Klettern'], ['Musikstil', 'Hip-Hop, Pop, Rock'], ['Beruf', 'Koch, Elektrikerin, Gärtner'], ['Gefühl', 'Freude, Wut, Angst']]) +
-        trick('Frag dich: „Ein Hammer ist ein …?“ – Die Antwort ist der Oberbegriff: <b>ein Werkzeug</b>.') +
+        schritte(['Lies die Wörter: Hammer, Säge, Zange.', 'Frag: „Ein Hammer ist ein …?“', 'Die Antwort ist der Oberbegriff: ein <b>Werkzeug</b>.']) +
+        tabelle(['Oberbegriff', 'Unterbegriffe'], [['Werkzeug', 'Hammer, Säge, Zange'], ['Sportart', 'Skaten, Basketball, Klettern'], ['Musikstil', 'Hip-Hop, Pop, Rock'], ['Beruf', 'Koch, Elektrikerin, Gärtner'], ['Gefühl', 'Freude, Wut, Angst'], ['Getränk', 'Saft, Wasser, Milch'], ['Kleidungsstück', 'Pullover, Jacke, Hose'], ['Instrument', 'Gitarre, Klavier, Schlagzeug'], ['Betrieb', 'Bäckerei, Werkstatt, Restaurant']]) +
+        achtung('Der Oberbegriff ist <b>kein</b> Beispiel aus der Gruppe: Hammer, Säge, Zange → nicht „Bohrer“, sondern <b>Werkzeug</b>.') +
         soTest('Welcher Oberbegriff passt?', '', 'Hammer, Säge, Zange', '<b>Werkzeug</b>'),
       aufgaben: ['ober', 'ober'] },
     { t: 'Jugendsprache oder Standardsprache?', kurz: 'Mit Freunden, im Chat: Jugendsprache ist okay. · Im Betrieb, in der Bewerbung, mit Lehrpersonen: <b>Standardsprache</b>.',
-      html: () => lead('Jugendliche haben eine eigene Sprache – sie ändert sich sehr schnell. Wichtig ist: <b>Mit wem</b> spreche ich und <b>wo</b>?') +
-        tabelle(['Jugendsprache', 'Standardsprache'], [['chillen', 'sich entspannen'], ['krass', 'sehr, extrem'], ['cringe', 'peinlich'], ['lost', 'verwirrt, ahnungslos'], ['nur Bahnhof verstehen', 'gar nichts verstehen']]) +
-        regeln(['Freunde, Chat, Pause: Jugendsprache ist okay.', 'Betrieb, Bewerbung, Telefon mit dem Chef, Lehrperson: <b>Standardsprache</b>.']) +
-        achtung('<b>Lästern</b> (schlecht über jemanden reden, der nicht da ist) tut weh. Wird über dich gelästert? Sprich mit jemandem, dem du vertraust. Hilfe: <b>116 111</b> (gratis, anonym).') +
+      html: () => lead('Jugendliche haben eine eigene Sprache. Sie ändert sich sehr schnell. Wichtig ist: <b>Mit wem</b> spreche ich und <b>wo</b>?') +
+        schritte(['Wo bist du? Mit wem sprichst du?', 'Freunde, Chat, Pause, Skatepark → Jugendsprache ist okay.', 'Betrieb, Bewerbung, Chef, Berufsberaterin, Lehrperson → <b>Standardsprache</b>.']) +
+        tabelle(['Jugendsprache', 'Standardsprache'], [['chillen', 'sich entspannen'], ['krass', 'sehr, extrem'], ['cringe', 'peinlich'], ['lost', 'verwirrt, ahnungslos'], ['Digga', 'Kumpel, Freund (Anrede)'], ['safe', 'ganz sicher'], ['nur Bahnhof verstehen', 'gar nichts verstehen'], ['lästern', 'schlecht über jemanden reden, der nicht da ist']]) +
+        achtung('Lästern tut weh. Wird über dich gelästert? Sprich mit jemandem, dem du vertraust. Hilfe: <b>116 111</b> (gratis, anonym).') +
         soTest('Was bedeutet das Wort in der Standardsprache?', '', '„Ich bin total lost.“', '<b>Ich bin verwirrt. / Ich verstehe gar nichts.</b>'),
       aufgaben: ['standard', 'register'] },
     { t: 'Berufe kennen', kurz: 'Mechatroniker/in (Autos) · Koch/Köchin (Speisen) · Pflegehelfer/in (Menschen) · Elektriker/in (Kabel) · Gärtner/in (Pflanzen)',
-      html: () => lead('Für Berufsprofile und Praktikumsanzeigen brauchst du die wichtigsten Berufe:') +
-        tabelle(['Beruf', 'Was macht man?', 'Wichtig ist …'], [['Mechatroniker/in', 'Autos reparieren, Fehler mit dem Computer suchen', 'Technik, Geduld'], ['Koch / Köchin', 'Speisen zubereiten', 'Teamgeist, schnell arbeiten'], ['Pflegehelfer/in', 'kranken und alten Menschen helfen', 'Geduld, Freundlichkeit'],
-          ['Elektriker/in', 'Kabel verlegen, Lampen anschließen', 'genau arbeiten, Mathe'], ['Gärtner/in', 'Pflanzen pflegen, Gärten anlegen', 'gern draußen sein']]) +
-        regeln(['In Luxemburg dauert eine Ausbildung (DAP) meistens <b>3 Jahre</b>. Du lernst in der <b>Schule</b> und im <b>Betrieb</b>.']) +
+      html: () => lead('Für Berufsprofile und Praktikumsanzeigen brauchst du die wichtigsten Berufe.') +
+        schritte(['Lies, was die Person macht.', 'Such das Schlüsselwort: Autos, Speisen, Menschen, Kabel, Pflanzen, Brot, Haare, Computer.', 'Nimm den Beruf aus der Tabelle.']) +
+        tabelle(['Beruf', 'Was macht man?'], [['Mechatroniker/in', 'Autos reparieren, Fehler mit dem Computer suchen'], ['Koch / Köchin', 'Speisen im Restaurant zubereiten'], ['Pflegehelfer/in', 'kranken und alten Menschen helfen'], ['Elektriker/in', 'Kabel verlegen, Lampen anschließen'], ['Gärtner/in', 'Pflanzen pflegen, Gärten anlegen'], ['Bäcker/in', 'Brot und Brötchen backen'], ['Friseur/in', 'Haare schneiden und färben'], ['Informatiker/in', 'Computer und Netzwerke betreuen']]) +
         achtung('Es gibt keine Männer- und Frauenberufe. Jeder Mensch kann den Beruf lernen, der zu ihm passt.') +
         soTest('Welcher Beruf ist das?', '', 'Diese Person verlegt Kabel und schließt Lampen an.', '<b>Elektriker/in</b>'),
       aufgaben: ['beruf', 'beruf'] },
@@ -495,27 +513,27 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Anzeige: Praktikum in der Gärtnerei (m/w/d)', text: 'Die Gärtnerei Klein in Diekirch sucht ab sof. eine Praktikantin oder einen Praktikanten für 2 Wo. im Mai. · Arbeitszeit: Mo. bis Fr., 8 bis 14 Uhr. · Deine Aufgaben: Pflanzen gießen, Blumen verkaufen, Beete anlegen. · Wichtig: Du arbeitest gern draußen und hast keine Angst vor Regen. · Arbeitskleidung bekommst du von uns. · Bewerbung per E-Mail mit einer kurzen Vorstellung.',
-    rf: [['Das Praktikum dauert zwei Wochen.', true], ['Die Arbeit beginnt um 9 Uhr.', false], ['Man arbeitet auch am Samstag.', false], ['Man verkauft auch Blumen.', true], ['Die Arbeitskleidung muss man selbst kaufen.', false], ['Man bewirbt sich per E-Mail.', true]],
+    rf: [['Das Praktikum dauert zwei Wochen.', true, 'Im Text: „für 2 Wo. im Mai“ – Wo. heißt Wochen.'], ['Die Arbeit beginnt um 9 Uhr.', false, 'Im Text: „Arbeitszeit: Mo. bis Fr., 8 bis 14 Uhr.“'], ['Man arbeitet auch am Samstag.', false, 'Im Text: „Mo. bis Fr.“ – also nur Montag bis Freitag.'], ['Man verkauft auch Blumen.', true, 'Im Text: „Pflanzen gießen, Blumen verkaufen, Beete anlegen.“'], ['Die Arbeitskleidung muss man selbst kaufen.', false, 'Im Text: „Arbeitskleidung bekommst du von uns.“'], ['Man bewirbt sich per E-Mail.', true, 'Im Text: „Bewerbung per E-Mail“.']],
     info: [['Wann ist das Praktikum?', 'Im Mai.', ['Im Juli.', 'Im März.', 'Ab September.'], ['im Mai', 'Mai', 'zwei Wochen im Mai', '2 Wochen im Mai']],
       ['Wie viele Stunden arbeitet man pro Tag?', 'Sechs Stunden.', ['Vier Stunden.', 'Acht Stunden.', 'Zehn Stunden.'], ['sechs Stunden', '6 Stunden', '6', 'sechs', 'von 8 bis 14 Uhr']],
       ['Was ist für das Praktikum wichtig?', 'Man arbeitet gern draußen.', ['Man hat ein Auto.', 'Man spricht gut Englisch.', 'Man kann gut rechnen.'], ['gern draußen arbeiten', 'Man arbeitet gern draußen', 'keine Angst vor Regen', 'draußen arbeiten']]] },
   { titel: 'Berufsprofil: Elektriker/in', text: 'Elektrikerinnen und Elektriker verlegen Kabel in neuen Häusern, schließen Lampen an und bauen Solaranlagen ein. Sie arbeiten oft auf Baustellen, manchmal auch draußen. Wichtig sind: genaues Arbeiten, gute Noten in Mathe und Vorsicht – bei Strom darf man keine Fehler machen. Die Ausbildung dauert drei Jahre. Man lernt in der Schule und im Betrieb. Elektrikerinnen und Elektriker werden in Luxemburg dringend gesucht.',
-    rf: [['Elektriker verlegen Kabel.', true], ['Sie arbeiten immer im Büro.', false], ['Mathe ist für den Beruf wichtig.', true], ['Die Ausbildung dauert zwei Jahre.', false], ['Man lernt nur in der Schule.', false], ['Elektriker werden dringend gesucht.', true]],
+    rf: [['Elektriker verlegen Kabel.', true, 'Im Text: „verlegen Kabel in neuen Häusern“.'], ['Sie arbeiten immer im Büro.', false, 'Im Text: „Sie arbeiten oft auf Baustellen, manchmal auch draußen.“'], ['Mathe ist für den Beruf wichtig.', true, 'Im Text: „Wichtig sind: … gute Noten in Mathe“.'], ['Die Ausbildung dauert zwei Jahre.', false, 'Im Text: „Die Ausbildung dauert drei Jahre.“'], ['Man lernt nur in der Schule.', false, 'Im Text: „Man lernt in der Schule und im Betrieb.“'], ['Elektriker werden dringend gesucht.', true, 'Im Text: „werden in Luxemburg dringend gesucht.“']],
     info: [['Wo arbeiten Elektriker oft?', 'Auf Baustellen.', ['Im Krankenhaus.', 'In der Küche.', 'Im Büro.'], ['auf Baustellen', 'Baustelle', 'auf der Baustelle', 'Baustellen']],
       ['Wie lange dauert die Ausbildung?', 'Drei Jahre.', ['Ein Jahr.', 'Zwei Jahre.', 'Fünf Jahre.'], ['drei Jahre', '3 Jahre', '3', 'drei']],
       ['Warum muss man vorsichtig sein?', 'Bei Strom darf man keine Fehler machen.', ['Die Kunden sind streng.', 'Es regnet oft.', 'Die Kabel sind teuer.'], ['Bei Strom darf man keine Fehler machen', 'wegen des Stroms', 'wegen dem Strom', 'Strom ist gefährlich', 'weil Strom gefährlich ist', 'Strom']]] },
   { titel: 'Schülerzeitung: Mein Praktikum in der Bäckerei – von Nele', text: 'Vom 3. bis 14. März war ich in der Bäckerei Hoffmann in Ettelbrück. Die Arbeit begann jeden Tag um 5 Uhr. Am ersten Tag wurde mir die Backstube gezeigt. Meine Aufgaben waren: Teig abwiegen, Brötchen formen und Brot verkaufen. Besonders gut hat mir gefallen, dass ich eine Torte dekorieren durfte. Nicht so gut war das frühe Aufstehen. Mein Fazit: Die Arbeit ist anstrengend, aber sie macht Spaß.',
-    rf: [['Das Praktikum dauerte zwei Wochen.', true], ['Die Arbeit begann um 7 Uhr.', false], ['Am ersten Tag wurde Nele die Backstube gezeigt.', true], ['Nele durfte eine Torte dekorieren.', true], ['Das frühe Aufstehen fand Nele toll.', false], ['Nele findet die Arbeit leicht.', false]],
+    rf: [['Das Praktikum dauerte zwei Wochen.', true, 'Im Text: „Vom 3. bis 14. März“ – das sind zwei Wochen.'], ['Die Arbeit begann um 7 Uhr.', false, 'Im Text: „Die Arbeit begann jeden Tag um 5 Uhr.“'], ['Am ersten Tag wurde Nele die Backstube gezeigt.', true, 'Im Text: „Am ersten Tag wurde mir die Backstube gezeigt.“'], ['Nele durfte eine Torte dekorieren.', true, 'Im Text: „dass ich eine Torte dekorieren durfte.“'], ['Das frühe Aufstehen fand Nele toll.', false, 'Im Text: „Nicht so gut war das frühe Aufstehen.“'], ['Nele findet die Arbeit leicht.', false, 'Im Text: „Die Arbeit ist anstrengend, aber sie macht Spaß.“']],
     info: [['Wo hat Nele ihr Praktikum gemacht?', 'In einer Bäckerei in Ettelbrück.', ['In einer Werkstatt in Mersch.', 'In einem Restaurant in Larochette.', 'In einer Gärtnerei in Diekirch.'], ['in einer Bäckerei', 'in der Bäckerei Hoffmann', 'Bäckerei', 'in der Bäckerei', 'Bäckerei Hoffmann', 'in Ettelbrück']],
       ['Was hat Nele besonders gut gefallen?', 'Sie durfte eine Torte dekorieren.', ['Sie durfte früh aufstehen.', 'Sie durfte Brot backen.', 'Sie durfte an der Kasse arbeiten.'], ['eine Torte dekorieren', 'Torte dekorieren', 'die Torte', 'dass sie eine Torte dekorieren durfte']],
       ['Was ist Neles Fazit?', 'Die Arbeit ist anstrengend, aber sie macht Spaß.', ['Die Arbeit ist langweilig.', 'Die Arbeit ist leicht.', 'Sie will nie wieder in eine Bäckerei.'], ['anstrengend, aber sie macht Spaß', 'Die Arbeit macht Spaß', 'anstrengend aber Spaß', 'Sie macht Spaß']]] },
   { titel: 'Lebenslauf – Lea Marx (ausgedacht)', text: 'Persönliche Daten: geboren am 12. Juni 2011 in Esch an der Alzette, wohnt in Mersch · Schule: 2017 bis 2023 Grundschule in Mersch, seit 2023 Lycée · Praktikum: Juli 2025, zwei Wochen im Altersheim (Essen bringen, mit alten Menschen spielen) · Sprachen: Luxemburgisch, Deutsch, Französisch, Portugiesisch · Hobbys: Volleyball, Backen · Berufsziel: Pflegehelferin',
-    rf: [['Lea ist in Mersch geboren.', false], ['Lea wohnt in Mersch.', true], ['Seit 2023 geht Lea ins Lycée.', true], ['Lea hat ein Praktikum im Krankenhaus gemacht.', false], ['Lea spricht vier Sprachen.', true], ['Lea möchte Köchin werden.', false]],
+    rf: [['Lea ist in Mersch geboren.', false, 'Im Text: „geboren … in Esch an der Alzette, wohnt in Mersch“.'], ['Lea wohnt in Mersch.', true, 'Im Text: „wohnt in Mersch“.'], ['Seit 2023 geht Lea ins Lycée.', true, 'Im Text: „seit 2023 Lycée“.'], ['Lea hat ein Praktikum im Krankenhaus gemacht.', false, 'Im Text: „zwei Wochen im Altersheim“.'], ['Lea spricht vier Sprachen.', true, 'Im Text: „Luxemburgisch, Deutsch, Französisch, Portugiesisch“ – das sind vier.'], ['Lea möchte Köchin werden.', false, 'Im Text: „Berufsziel: Pflegehelferin“.']],
     info: [['Wann ist Lea geboren?', 'Am 12. Juni 2011.', ['Am 12. Juli 2011.', 'Am 2. Juni 2012.', 'Im Jahr 2017.'], ['am 12. Juni 2011', '12. Juni 2011', '12.6.2011', '12.06.2011']],
       ['Was hat Lea im Praktikum gemacht?', 'Sie hat alten Menschen das Essen gebracht.', ['Sie hat Autos repariert.', 'Sie hat Brot verkauft.', 'Sie hat Kabel verlegt.'], ['Essen bringen', 'Essen gebracht', 'Sie hat Essen gebracht', 'mit alten Menschen gespielt', 'Essen bringen und mit alten Menschen spielen']],
       ['Welchen Beruf möchte Lea lernen?', 'Pflegehelferin.', ['Köchin.', 'Gärtnerin.', 'Verkäuferin.'], ['Pflegehelferin', 'Pflegehelfer', 'Sie möchte Pflegehelferin werden']]] },
   { titel: 'Regeln für die Schulwerkstatt', text: '1. Die Werkstatt wird nur mit einer Lehrperson betreten. · 2. Wenn du an einer Maschine arbeitest, trägst du eine Schutzbrille. · 3. An der Bohrmaschine trägt man keine Handschuhe. · 4. Lange Haare werden zusammengebunden. · 5. Wenn etwas kaputt ist, sagst du es sofort der Lehrperson. · 6. Im Notfall drückst du den roten Not-Aus-Knopf. · 7. Nach der Arbeit wird der Platz aufgeräumt.',
-    rf: [['Man darf allein in die Werkstatt gehen.', false], ['An der Maschine trägt man eine Schutzbrille.', true], ['An der Bohrmaschine trägt man Handschuhe.', false], ['Lange Haare werden zusammengebunden.', true], ['Im Notfall drückt man den roten Knopf.', true], ['Den Platz räumt der Hausmeister auf.', false]],
+    rf: [['Man darf allein in die Werkstatt gehen.', false, 'Im Text: „Die Werkstatt wird nur mit einer Lehrperson betreten.“'], ['An der Maschine trägt man eine Schutzbrille.', true, 'Im Text: „Wenn du an einer Maschine arbeitest, trägst du eine Schutzbrille.“'], ['An der Bohrmaschine trägt man Handschuhe.', false, 'Im Text: „An der Bohrmaschine trägt man keine Handschuhe.“'], ['Lange Haare werden zusammengebunden.', true, 'Im Text: „Lange Haare werden zusammengebunden.“'], ['Im Notfall drückt man den roten Knopf.', true, 'Im Text: „Im Notfall drückst du den roten Not-Aus-Knopf.“'], ['Den Platz räumt der Hausmeister auf.', false, 'Im Text: „Nach der Arbeit wird der Platz aufgeräumt.“ – das machst du selbst.']],
     info: [['Mit wem darf man die Werkstatt betreten?', 'Mit einer Lehrperson.', ['Mit einem Freund.', 'Mit dem Hausmeister.', 'Allein.'], ['mit einer Lehrperson', 'Lehrperson', 'mit der Lehrperson', 'mit einem Lehrer', 'mit einer Lehrerin', 'Lehrer']],
       ['Was macht man, wenn etwas kaputt ist?', 'Man sagt es sofort der Lehrperson.', ['Man repariert es selbst.', 'Man drückt den Not-Aus-Knopf.', 'Man geht nach Hause.'], ['Man sagt es der Lehrperson', 'es der Lehrperson sagen', 'der Lehrperson sagen', 'sofort der Lehrperson sagen', 'Man sagt es sofort der Lehrperson']],
       ['Was macht man nach der Arbeit?', 'Man räumt den Platz auf.', ['Man putzt die Maschinen.', 'Man schreibt einen Bericht.', 'Man macht eine Pause.'], ['den Platz aufräumen', 'aufräumen', 'Man räumt den Platz auf', 'Der Platz wird aufgeräumt', 'Platz aufräumen']]] },
@@ -524,30 +542,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Anzeigen, Berufsprofile, Lebensläufe: Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such im Text das <b>Schlüsselwort</b> (Zeit, Tag, Ort, Aufgabe).', '③ Lies die Stelle im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Die Arbeit beginnt um 9 Uhr.“', '<b>falsch</b> – in der Anzeige steht: 8 bis 14 Uhr.'),
+      html: () => lead('Anzeigen, Berufsprofile, Lebensläufe: Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies zuerst die <b>Frage</b> oder den Satz.', 'Such im Text das <b>Schlüsselwort</b>. Das ist das wichtigste Wort der Frage: eine Zeit, ein Tag, ein Ort, eine Aufgabe.', 'Lies die Stelle im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text. Abkürzungen wie „Mo. bis Fr.“ oder „2 Wo.“ musst du übersetzen.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Die Arbeit beginnt um 9 Uhr.“', '<b>falsch</b> – in der Anzeige steht: 8 bis 14 Uhr.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: auf Details achten', kurz: 'Achte auf <b>Zahlen, Tage, Abkürzungen</b> und auf <b>nur / nie / kein / immer</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „Mo. bis Fr.“ – Satz: „Man arbeitet auch am Samstag.“ → falsch', 'Text: „in der Schule <b>und</b> im Betrieb“ – Satz: „Man lernt <b>nur</b> in der Schule.“ → falsch', 'Text: „Vom 3. bis 14. März“ – Satz: „Das Praktikum dauerte zwei Wochen.“ → richtig']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt. Wörter wie <b>nur, immer, nie</b> machen einen Satz oft falsch.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Tage, Abkürzungen</b> und kleine Wörter wie <b>nur, immer, nie, kein</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „Mo. bis Fr.“ – Satz: „Man arbeitet auch am Samstag.“ → falsch', 'Text: „in der Schule <b>und</b> im Betrieb“ – Satz: „Man lernt <b>nur</b> in der Schule.“ → falsch']) +
+        achtung('Wörter wie <b>nur, immer, nie</b> machen einen Satz oft falsch. Prüfe sie besonders genau.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Das Praktikum dauerte zwei Wochen.“ (Text: Vom 3. bis 14. März)', '<b>richtig</b> – vom 3. bis 14. März sind zwei Wochen.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wann?</b> → Zeit · <b>Wo?</b> → Ort · <b>Wie lange?</b> → Dauer · <b>Warum?</b> → Grund. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wann ist das Praktikum? – <b>Im Mai.</b>', 'Wie lange dauert die Ausbildung? – <b>Drei Jahre.</b>', 'Warum muss man vorsichtig sein? – <b>Bei Strom darf man keine Fehler machen.</b>']) +
-        trick('Rechnen gehört manchmal dazu: 8 bis 14 Uhr = <b>sechs Stunden</b>.'),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wann?</b> → eine Zeit. <b>Wo?</b> → einen Ort. <b>Wie lange?</b> → eine Dauer. <b>Warum?</b> → einen Grund.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wann ist das Praktikum? – <b>Im Mai.</b>', 'Wie lange dauert die Ausbildung? – <b>Drei Jahre.</b>']) +
+        achtung('Manchmal musst du rechnen: 8 bis 14 Uhr = <b>sechs Stunden</b>.') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Warum muss man als Elektriker vorsichtig sein?', '<b>Bei Strom darf man keine Fehler machen.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -562,7 +588,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du eine Bewerbung', kurz: '',
     html: () => lead('Im Test schreibst du eine kurze E-Mail an einen Betrieb. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt. Eine ausgedachte Person ist erlaubt.') +
       textKasten('Beispiel: Malik bewirbt sich', 'Betreff: Bewerbung um ein Praktikum<br>Sehr geehrte Damen und Herren,<br>mein Name ist Malik. Ich bin 15 Jahre alt und gehe in Mersch zur Schule. Ich bewerbe mich um das Praktikum in Ihrer Werkstatt. Der Beruf interessiert mich, weil ich gern mit den Händen arbeite. Ich bin pünktlich und lerne schnell. In meiner Freizeit habe ich schon oft Fahrräder repariert. Deshalb möchte ich den Beruf in einem Praktikum kennenlernen. Ich habe vom 3. bis 14. März Zeit.<br>Mit freundlichen Grüßen<br>Malik') +
-      regeln(['Mit Betrieben schreibst du mit <b>Sie</b>: Ihr Betrieb, Ihre Werkstatt, Ihre Küche.', 'Nach <b>weil</b>: Verb am Ende. Nach <b>Deshalb</b>: sofort das Verb.', 'Erfahrung im <b>Perfekt</b>: Ich habe … gemacht / repariert / geholfen.']) +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern. Mit Betrieben schreibst du mit <b>Sie</b>: Ihr Betrieb, Ihre Werkstatt.', 'Nach <b>weil</b>: Verb am Ende. Nach <b>Deshalb</b>: sofort das Verb. Deine Erfahrung steht im Perfekt: Ich habe … repariert.', 'Am Ende: Mit freundlichen Grüßen.']) +
       achtung('Keine Jugendsprache in der Bewerbung. Deine echte Adresse oder Telefonnummer gehört nicht in den Übungstext.') }],
   schreiben: {
     consigne: ['Schreib eine kurze Bewerbung für ein Praktikum. Schreib einen ganzen Satz.'],

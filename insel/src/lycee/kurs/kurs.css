@@ -1942,3 +1942,15 @@
 .pt-buchst s { opacity: .45; }
 .pt-h3 { margin: 18px 0 6px; font-size: 19px; font-weight: 900; }
 .pf-bild.klein .pt-svg, .pf-bild.klein .pt-uhr { max-height: 120px; width: auto; }
+
+/* Kompass · Erklären (Selbstlernen): eine Karte je Seite, Beispiel und Merke klar abgesetzt */
+.kp-erkl { margin-top: 6px; padding: 22px 22px 20px; border-radius: 24px; background: linear-gradient(150deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)); border: 1px solid var(--rand); }
+.kp-erkl-sy { display: block; font-size: 54px; line-height: 1; margin-bottom: 8px; }
+.kp-erkl .kr-lead { font-size: 20px; line-height: 1.45; max-width: none; }
+.kp-erkl-bsp { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(94, 200, 255, .12); border-left: 6px solid #5ec8ff; font-size: 18px; line-height: 1.4; }
+.kp-erkl-merke { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 209, 102, .14); border-left: 6px solid var(--gelb); font-size: 18px; line-height: 1.4; }
+.kp-erkl-bsp b, .kp-erkl-merke b { color: #fff; }
+.kp-erkl-punkte { display: flex; gap: 8px; justify-content: center; margin: 14px 0 2px; }
+.kp-erkl-punkte i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.kp-erkl-punkte i.f { background: var(--a1); } .kp-erkl-punkte i.j { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .2); }
+@media (max-height: 500px) { .kp-erkl { padding: 14px 16px; } .kp-erkl-sy { font-size: 38px; } .kp-erkl .kr-lead { font-size: 17px; } .kp-erkl-bsp, .kp-erkl-merke { font-size: 16px; padding: 10px 12px; } }

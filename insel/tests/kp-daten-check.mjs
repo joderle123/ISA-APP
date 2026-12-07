@@ -1,0 +1,89 @@
+// Prüft die Kompass-Kapitel (kurs/kp*.js) ohne Browser: Aufbau nach dem Kapitel-Bauplan, Pflichtfelder je Teil-Art,
+// gültige Antworten, Selbstlernen ohne Unterricht (Teil „erklaeren“ am Anfang, kein Verweis auf die Stunde im Einstieg),
+// Emoji, die Safari 14 (iPad) zeigen kann, keine Jugendsprache.
+// Aufruf: node tests/kp-daten-check.mjs [KP09 KP10-2 …]   (ohne Argument: alle Kapitel)   · STRENG=0 → Bauplan nur als Hinweis
+import { KOMPASS, KOMPASS_HEFTE } from '../src/lycee/kurs/kompass-daten.js';
+
+const ARTEN = ['erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel'];
+const VERSUCHE = ['zahlen', 'reaktion', 'zaehlen', 'zeit', 'puls', 'merken', 'wurf', 'urteil', 'stopp', 'teilen', 'naehe', 'skala'];
+const UEBEN = ['quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'ampel', 'paare', 'test', 'molekuel', 'experiment'];
+const STRENG = process.env.STRENG !== '0';
+const filter = process.argv.slice(2);
+let fehler = 0, hinweise = 0;
+const F = (c, m) => { fehler++; if (fehler < 120) console.log('  ✗ ' + c + ': ' + m); };
+const H = (c, m) => { hinweise++; if (hinweise < 80) console.log('  · ' + c + ': ' + m); };
+const B = (c, m) => (STRENG ? F : H)(c, m);   // Bauplan
+const text = (x) => String(x == null ? '' : x).replace(/<[^>]+>/g, '');
+// Emoji, die erst ab Unicode-Emoji 14 kommen (Safari 14.1 zeigt sie als leeres Kästchen)
+const ERLAUBT_1FA = [[0x1fa70, 0x1fa74], [0x1fa78, 0x1fa7a], [0x1fa80, 0x1fa86], [0x1fa90, 0x1faa8], [0x1fab0, 0x1fab6], [0x1fac0, 0x1fac2], [0x1fad0, 0x1fad6]];
+const zuNeu = (s) => [...String(s)].filter((ch) => { const c = ch.codePointAt(0);
+  if (c >= 0x1fa70 && c <= 0x1faff) return !ERLAUBT_1FA.some(([a, b]) => c >= a && c <= b);
+  return c === 0x1f979 || c === 0x1f9cc || (c >= 0x1f6dc && c <= 0x1f6df) || c === 0x1f7f0 || c === 0x1f6dd; });
+const SLANG = /\b(krass|bro|digga|alter!|cringe|lit|chillig|abgefahren|mega|safe\b|lowkey|sus|yolo|fly)\b/i;
+
+function alleTexte(o, out = []) {
+  if (o == null) return out;
+  if (typeof o === 'string') out.push(o);
+  else if (Array.isArray(o)) o.forEach((x) => alleTexte(x, out));
+  else if (typeof o === 'object') Object.values(o).forEach((x) => alleTexte(x, out));
+  return out;
+}
+
+for (const [heft, name, kapitel] of KOMPASS_HEFTE) {
+  kapitel.forEach((titel, i) => {
+    const code = 'KP' + heft + '-' + (i + 1);
+    if (filter.length && !filter.some((f) => code.startsWith(f))) return;
+    const d = KOMPASS[code];
+    if (!d) { H(code, 'noch nicht gebaut (' + name + ' · ' + titel + ')'); return; }
+    if (d.heft !== heft || d.nr !== i + 1) F(code, 'heft/nr passt nicht (' + d.heft + '/' + d.nr + ')');
+    if (d.titel !== titel) F(code, 'Titel „' + d.titel + '“ ≠ Verzeichnis „' + titel + '“');
+    for (const f of ['frage', 'emoji', 'einstieg', 'kurz', 'skill']) if (!d[f]) F(code, 'Feld fehlt: ' + f);
+    if (!Array.isArray(d.check) || d.check.length !== 3) F(code, 'check braucht genau 3 Sätze');
+    if (!Array.isArray(d.belohnung) || !d.belohnung[0] || !d.belohnung[1] || !d.belohnung[1].art) F(code, 'belohnung fehlt: [Name, { art, sy, wert, farbe? }] (Garderobe im Schulspiel)');
+    if (!Array.isArray(d.fragen) || d.fragen.length < 2) F(code, 'fragen: mindestens 2 Gesprächsfragen');
+    if (/im kurs habt ihr|in der stunde habt ihr|im heft habt ihr|habt ihr im kurs/i.test(d.einstieg || '')) B(code, 'Einstieg setzt die Stunde voraus – muss auch allein verständlich sein');
+    const T = d.teile || [], ids = new Set();
+    if (T.length < 5 || T.length > 8) B(code, T.length + ' Teile (Bauplan: 5–8)');
+    if (!T.length || T[0].art !== 'erklaeren') B(code, 'erster Teil muss „erklaeren“ sein (Selbstlernen)');
+    if (!T.some((t) => t.art === 'achtsam')) B(code, 'keine Achtsamkeitsübung');
+    if (!T.some((t) => t.art === 'wahl')) B(code, 'kein „wahl“-Teil (Mein Plan fürs Blatt)');
+    if (!T.some((t) => t.art === 'experiment' || (t.vorhersage && (t.art === 'quiz' || t.art === 'raten')))) B(code, 'kein Experiment und keine Vorhersage');
+    if (T.filter((t) => UEBEN.includes(t.art)).length < 2) B(code, 'weniger als 2 Übungsteile');
+    for (const t of T) {
+      const c = code + '/' + (t.id || '?');
+      if (!t.id) F(c, 'id fehlt'); else if (ids.has(t.id)) F(c, 'id doppelt'); else ids.add(t.id);
+      if (!ARTEN.includes(t.art)) { F(c, 'unbekannte Art ' + t.art); continue; }
+      for (const f of ['t', 'sy', 'x']) if (!t[f]) F(c, 'Feld fehlt: ' + f);
+      if (t.art === 'erklaeren') {
+        if (!Array.isArray(t.karten) || t.karten.length < 2 || t.karten.length > 6) F(c, 'erklaeren: 2–6 Karten');
+        (t.karten || []).forEach((k, j) => { if (!k.sy || !k.titel || !k.text) F(c, 'Karte ' + (j + 1) + ': sy/titel/text fehlt');
+          const w = text(k.text).split(/\s+/).length; if (w > 60) B(c, 'Karte ' + (j + 1) + ' hat ' + w + ' Wörter (höchstens 60)'); });
+        if (!t.check) B(c, 'erklaeren ohne Verständnisfrage (check)');
+        else { const k = t.check; if (!k.frage || !Array.isArray(k.optionen) || k.optionen.length < 2 || !(k.richtig >= 0 && k.richtig < k.optionen.length) || !k.x) F(c, 'check unvollständig');
+          if (k.karte != null && !(k.karte >= 0 && k.karte < t.karten.length)) F(c, 'check.karte außerhalb'); }
+      }
+      if (t.art === 'quiz') { if (!(t.fragen || []).length) F(c, 'quiz ohne fragen'); (t.fragen || []).forEach((q, j) => { if (!q.t || typeof q.wahr !== 'boolean' || !q.x) F(c, 'Frage ' + (j + 1) + ' unvollständig (t, wahr, x)'); }); }
+      if (t.art === 'raten') { if (!(t.fragen || []).length) F(c, 'raten ohne fragen'); (t.fragen || []).forEach((q, j) => { if (!Array.isArray(q.optionen) || q.optionen.length < 2 || !(q.richtig >= 0 && q.richtig < q.optionen.length)) F(c, 'Frage ' + (j + 1) + ': optionen/richtig'); if (new Set(q.optionen).size !== (q.optionen || []).length) F(c, 'Frage ' + (j + 1) + ': doppelte Option'); }); }
+      if (t.art === 'sortieren') { const e = new Set((t.eimer || []).map((x) => x[0])); if (e.size < 2) F(c, 'sortieren: mindestens 2 Eimer'); (t.dinge || []).forEach((x, j) => { if (!e.has(x[1])) F(c, 'Ding ' + (j + 1) + ' in unbekanntem Eimer ' + x[1]); }); if ((t.dinge || []).length < 4) F(c, 'sortieren: mindestens 4 Dinge'); if (!t.frage) F(c, 'sortieren: frage fehlt'); }
+      if (t.art === 'faelle') (t.faelle || []).forEach((f, j) => { if (!f.text || !Array.isArray(f.optionen) || f.optionen.length < 2) F(c, 'Fall ' + (j + 1) + ' unvollständig'); else if (!f.offen && !f.optionen.some((o) => o[1] === true)) F(c, 'Fall ' + (j + 1) + ' ohne richtige Antwort'); else if (!f.offen && f.optionen.some((o) => !o[2])) F(c, 'Fall ' + (j + 1) + ': jede Antwort braucht ein Warum'); });
+      if (t.art === 'ordnen') { if ((t.schritte || []).length < 3) F(c, 'ordnen: mindestens 3 Schritte'); if (!t.frage) F(c, 'ordnen: frage fehlt'); }
+      if (t.art === 'achtsam') { if ((t.schritte || []).length < 3) F(c, 'achtsam: mindestens 3 Schritte'); if (!t.text) F(c, 'achtsam: text fehlt'); }
+      if (t.art === 'wahl') { const n = (t.optionen || []).length; if (!(t.min >= 1 && t.max >= t.min && t.max <= n)) F(c, 'wahl: min/max passt nicht zu ' + n + ' Optionen'); if (!t.frage) F(c, 'wahl: frage fehlt'); if (!t.blatt) H(c, 'wahl ohne blatt'); }
+      if (t.art === 'ampel') { if ((t.farben || []).length !== 3 || (t.dinge || []).length < 4) F(c, 'ampel: 3 Farben, mindestens 4 Dinge'); }
+      if (t.art === 'experiment' && !VERSUCHE.includes(t.versuch)) F(c, 'unbekannter Versuch ' + t.versuch);
+      // Verräter: Ist die richtige Antwort fast immer die längste, rät man ohne zu lesen (Hinweis, kein Fehler)
+      { const fragen = t.art === 'raten' ? (t.fragen || []).map((q) => [q.optionen, [q.richtig]]) : t.art === 'faelle' ? (t.faelle || []).filter((f) => !f.offen).map((f) => [f.optionen.map((o) => o[0]), f.optionen.map((o, j) => (o[1] === true ? j : -1)).filter((j) => j >= 0)]) : t.art === 'erklaeren' && t.check ? [[t.check.optionen, [t.check.richtig]]] : [];
+        const laengste = fragen.filter(([op, ri]) => { const L = op.map((o) => text(o).length), m = Math.max(...L); return ri.some((j) => L[j] === m) && L.filter((x) => x >= m * 0.8).length === 1; }).length;
+        if (fragen.length >= 2 && laengste / fragen.length > 0.6) H(c, 'richtige Antwort meist deutlich die längste (' + laengste + ' von ' + fragen.length + ')');
+        if (fragen.length === 1 && laengste === 1 && t.art === 'erklaeren') H(c, 'Verständnisfrage: richtige Antwort deutlich die längste'); }
+      if (t.vorhersage && !(t.vorhersageOptionen || t.optionen || []).length) F(c, 'vorhersage ohne Optionen');
+    }
+    for (const s of alleTexte({ ...d, teile: T.map((t) => { const { blatt, ergebnis, deutung, ...r } = t; return r; }) })) {
+      const neu = zuNeu(s); if (neu.length) F(code, 'Emoji zu neu für Safari 14: ' + neu.join(' ') + ' in „' + text(s).slice(0, 40) + '“');
+      if (SLANG.test(text(s))) B(code, 'Jugendsprache: „' + text(s).match(SLANG)[0] + '“ in „' + text(s).slice(0, 50) + '“');
+      if (/undefined|NaN/.test(s)) F(code, 'undefined/NaN im Text');
+    }
+  });
+}
+console.log(fehler ? '✗ ' + fehler + ' Fehler' + (hinweise ? ', ' + hinweise + ' Hinweise' : '') : '✓ alles in Ordnung' + (hinweise ? ' (' + hinweise + ' Hinweise)' : ''));
+process.exit(fehler ? 1 : 0);

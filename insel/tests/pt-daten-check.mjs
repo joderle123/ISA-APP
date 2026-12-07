@@ -14,7 +14,15 @@ for (const n of namen) {
     if (E.schreiben) { if (!E.schreiben.felder.length) F(E.id + ': keine Felder'); continue; }
     for (const r of E.regeln) {
       try { const h = r.html(); if (/undefined|NaN/.test(text(h))) F(E.id + ' Regel „' + text(r.t) + '“: undefined/NaN'); } catch (e) { F(E.id + ' Regel html: ' + e.message); }
-      for (const k of [].concat(typeof r.aufgaben === 'function' ? r.aufgaben() : r.aufgaben)) if (!E.karten[k]) F(E.id + ': Regel verweist auf fehlende Karte ' + k);
+      for (const k of [].concat(typeof r.aufgaben === 'function' ? r.aufgaben() : r.aufgaben)) {
+        const [kid, thema] = k.split('@');
+        if (!E.karten[kid]) { F(E.id + ': Regel verweist auf fehlende Karte ' + k); continue; }
+        // Themen-Filter (karte@thema): auf jeder Stufe erzeugen, nichts Leeres oder Kaputtes
+        if (thema) for (let b = 0; b <= 3; b++) for (let i = 0; i < 40; i++) {
+          let A; try { A = E.karten[kid].gen(b, thema); } catch (e) { F(E.id + ': ' + k + ' b' + b + ' Fehler ' + e.message); break; }
+          if (!A || /undefined|NaN/.test(text(A.frage) + text(A.warum))) { F(E.id + ': ' + k + ' b' + b + ' erzeugt nichts Gültiges'); break; }
+        }
+      }
     }
     const tp = E.test().reduce((a, [k, p]) => { if (!E.karten[k]) F(E.id + ': Test-Karte fehlt ' + k); return a + p; }, 0);
     if (tp !== E.punkte) F(E.id + ': Test ' + tp + ' Punkte statt ' + E.punkte);

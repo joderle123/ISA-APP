@@ -27,7 +27,8 @@ window.KP = { S, kurs, ui, start: (code) => kurs.starten(code, { fertig: (e) => 
 await build({ stdin: { contents: EINSTIEG, resolveDir: HIER, loader: 'js' }, bundle: true, format: 'iife', outfile: join(AUS, 'kp.js'), loader: { '.json': 'json' }, logLevel: 'error' });
 const CSS = readFileSync(join(HIER, '..', 'src', 'lycee', 'kurs', 'kurs.css'), 'utf8');
 writeFileSync(join(AUS, 'index.html'), '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#0b0f1d;font-family:system-ui,sans-serif}.ly-ebene{position:fixed;inset:0}' + CSS + '</style><body><script src="kp.js"></script>');
-const CODES = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(KOMPASS);
+const ARGS = process.argv.slice(2);   // Codes (KP04-1) oder Hefte (KP04)
+const CODES = ARGS.length ? Object.keys(KOMPASS).filter((c) => ARGS.some((a) => c === a || c.startsWith(a + '-'))) : Object.keys(KOMPASS);
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const browser = await chromium.launch();

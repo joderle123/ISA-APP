@@ -13,6 +13,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const klein = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const fuell = (s, r) => esc(s.replace('___', r));
 
@@ -84,29 +86,31 @@ const E1 = {
   imTest: [['Ergänze die Verben im Präteritum.'], ['Schreib die Sätze im Präteritum (wie im Lexikon).'], ['Bring die Wörter in die richtige Reihenfolge.']],
   regeln: [
     { t: 'Regelmäßige Verben: -te', kurz: 'spielen → er spiel<b>te</b> · sie (viele) spiel<b>ten</b> · arbeiten → er arbeit<b>ete</b>',
-      html: () => lead('Im <b>Präteritum</b> erzählst du, was früher passiert ist – in Biografien, Lexika und Sagen. Regelmäßige Verben bekommen <b>-te</b>.') +
+      html: () => lead('Das <b>Präteritum</b> ist eine Zeitform für die Vergangenheit. Du findest es in Biografien, Lexika und Sagen. <b>Regelmäßige</b> Verben bekommen <b>-te</b>.') +
+        schritte(['Nimm den Stamm: spiel<s>en</s> → spiel.', 'Häng <b>te</b> an: spielte. Endet der Stamm auf t oder d, häng <b>ete</b> an: arbeit<b>ete</b>.', 'Häng die Endung für die Person an: wir spielte<b>n</b>, du spielte<b>st</b>, ihr spielte<b>t</b>.']) +
         tabelle(['', 'spielen', 'arbeiten'], [['ich', 'spiel<b>te</b>', 'arbeit<b>ete</b>'], ['du', 'spiel<b>test</b>', 'arbeit<b>etest</b>'], ['er / sie / es', 'spiel<b>te</b>', 'arbeit<b>ete</b>'], ['wir', 'spiel<b>ten</b>', 'arbeit<b>eten</b>'], ['ihr', 'spiel<b>tet</b>', 'arbeit<b>etet</b>'], ['sie (viele)', 'spiel<b>ten</b>', 'arbeit<b>eten</b>']]) +
-        trick('<b>ich</b> und <b>er/sie</b> haben die gleiche Form: ich spielte, er spielte.') +
-        achtung('Endet der Stamm auf <b>-t</b> oder <b>-d</b>, kommt ein <b>e</b> dazu: arbeit<b>e</b>te, wart<b>e</b>te, heirat<b>e</b>te (nicht: arbeitte).') +
+        achtung('Nicht: „arbeitte“. Und <b>ich</b> und <b>er/sie</b> haben die gleiche Form: ich spielte, er spielte.') +
         soTest('Ergänze die Verben im Präteritum.', '', 'Der Mann ' + L + ' auf seiner Flöte. (spielen)', 'Der Mann <b>spielte</b> auf seiner Flöte.'),
       aufgaben: ['regel', 'regel'] },
     { t: 'Unregelmäßige Verben: ein neuer Vokal', kurz: 'kommen → <b>kam</b> · gehen → <b>ging</b> · fahren → <b>fuhr</b> · gewinnen → <b>gewann</b> – ohne -te!',
-      html: () => lead('Viele wichtige Verben sind <b>unregelmäßig</b>. Sie ändern den Vokal und bekommen <b>kein -te</b>. Diese Formen lernst du auswendig.') +
+      html: () => lead('Viele wichtige Verben sind <b>unregelmäßig</b>. Sie bekommen <b>kein -te</b>. Meist ändert sich der Vokal: k<b>o</b>mmen → k<b>a</b>m. Diese Formen lernst du auswendig.') +
+        schritte(['Such das Verb in der Liste: gewinnen → <b>gewann</b>.', 'ich, er, sie: <b>keine</b> Endung: Er gewann. · wir, sie (viele): <b>-en</b>: Sie gewann<b>en</b>.', 'Umgekehrt (Grundform gesucht): Such die Form rechts, links steht die Grundform: ging → <b>gehen</b>.']) +
         tabelle(['Grundform', 'Präteritum', 'Perfekt'], [['sein', '<b>war</b>', 'ist gewesen'], ['werden', '<b>wurde</b>', 'ist geworden'], ['gehen', '<b>ging</b>', 'ist gegangen'], ['kommen', '<b>kam</b>', 'ist gekommen'], ['fahren', '<b>fuhr</b>', 'ist gefahren'],
           ['ziehen (umziehen)', '<b>zog</b>', 'ist gezogen'], ['finden', '<b>fand</b>', 'hat gefunden'], ['gewinnen', '<b>gewann</b>', 'hat gewonnen'], ['bekommen', '<b>bekam</b>', 'hat bekommen'], ['sehen', '<b>sah</b>', 'hat gesehen']]) +
-        regeln(['er / sie: <b>keine</b> Endung: Er kam. Sie gewann.', 'wir / sie (viele): <b>-en</b>: Die Ratten sprang<b>en</b>. Wir kam<b>en</b>.']) +
+        regeln(['Auch: tragen → trug · springen → sprang · laufen → lief · geben → gab · schreiben → schrieb · sterben → starb · verschwinden → verschwand · versprechen → versprach']) +
         achtung('Nicht: „er kommte“, „sie gewinnte“. Unregelmäßige Verben bekommen nie -te.') +
         soTest('Ergänze die Verben im Präteritum.', '', 'Charly Gaul ' + L + ' 1958 die Tour de France. (gewinnen)', 'Charly Gaul <b>gewann</b> 1958 die Tour de France.'),
-      aufgaben: ['unregel', 'grundform', 'unregel'] },
+      aufgaben: ['unregel', 'unregel', 'grundform'] },
     { t: 'Schreiben: Präteritum – Sprechen: Perfekt', kurz: 'Lexikon, Zeitung, Sage → <b>Präteritum</b> (er ging). Referat, Gespräch → <b>Perfekt</b> (er ist gegangen).',
-      html: () => lead('Beide Zeiten erzählen von früher. Der Unterschied: <b>Schreibst</b> du oder <b>sprichst</b> du?') +
+      html: () => lead('Beide Zeiten erzählen von früher. Beim <b>Sprechen</b> nimmst du meist das Perfekt (zwei Verben). Beim <b>Schreiben</b> – im Lexikon, in der Zeitung, in der Sage – nimmst du das Präteritum (ein Verb).') +
+        schritte(['Such im Perfekt-Satz das Partizip: Sie hat den Preis <b>gewonnen</b>. → gewinnen.', 'Bilde das Präteritum: gewinnen → <b>gewann</b>.', 'Streich hat / ist und das Partizip. Das Präteritum steht auf Position 2: Sie <b>gewann</b> den Preis.']) +
         tabelle(['gesprochen (Perfekt)', 'geschrieben (Präteritum)'], [['Er ist nach Paris gegangen.', 'Er <b>ging</b> nach Paris.'], ['Sie hat den Preis gewonnen.', 'Sie <b>gewann</b> den Preis.'], ['Er ist Fotograf geworden.', 'Er <b>wurde</b> Fotograf.'], ['Er hat nachts gearbeitet.', 'Er <b>arbeitete</b> nachts.']]) +
-        trick('<b>sein, haben, werden</b> sagt man auch beim Sprechen meistens im Präteritum: Er <b>war</b> klein. Ich <b>hatte</b> Heimweh.') +
-        achtung('Im Präteritum gibt es <b>nur ein</b> Verb: Er ging nach Paris (nicht: Er ist nach Paris ging).') +
+        achtung('Im Präteritum gibt es <b>nur ein</b> Verb: Er ging nach Paris. Nicht: „Er ist nach Paris ging.“') +
         soTest('Schreib den Satz im Präteritum (wie im Lexikon).', '', 'Sie hat den Preis gewonnen.', 'Sie <b>gewann</b> den Preis.'),
       aufgaben: ['perfPraet', 'perfPraet'] },
     { t: 'Erzählen: zuerst, dann, plötzlich', kurz: 'Vor langer Zeit … · Zuerst … · Dann … · Plötzlich … · Am Ende … – danach sofort das <b>Verb</b>: Dann <b>kam</b> er zurück.',
-      html: () => lead('Mit diesen Wörtern erzählst du eine Geschichte der Reihe nach. Sie stehen auf <b>Position 1</b> – das Verb bleibt auf <b>Position 2</b>.') +
+      html: () => lead('Mit Erzählwörtern erzählst du eine Geschichte der Reihe nach: <b>Vor langer Zeit, Eines Tages, Zuerst, Dann, Plötzlich, Am Ende</b>. Sie stehen auf Position 1.') +
+        schritte(['Stell das Erzählwort an den Anfang: Dann …', 'Dann sofort das Verb: Dann <b>kam</b> …', 'Dann die Person und der Rest: Dann kam <b>er</b> zurück.']) +
         tabelle(['Position 1', 'Position 2', 'Rest'], [['Vor langer Zeit', '<b>gab</b>', 'es in Hameln viele Ratten.'], ['Eines Tages', '<b>kam</b>', 'ein fremder Mann in die Stadt.'], ['Zuerst', '<b>spielte</b>', 'er auf der Flöte.'], ['Plötzlich', '<b>sprangen</b>', 'die Ratten ins Wasser.'], ['Am Ende', '<b>verschwanden</b>', 'die Kinder.']]) +
         achtung('Nicht: „Dann er kam zurück.“ Nach dem Erzählwort kommt <b>sofort</b> das Verb, dann die Person.') +
         soTest('Bring die Wörter in die richtige Reihenfolge.', '', 'kam · zurück · er · Dann', '<b>Dann kam er zurück.</b>'),
@@ -171,35 +175,38 @@ const E2 = {
   imTest: [['Ergänze das Relativpronomen: der, die, das.'], ['Verbinde die Sätze mit einem Relativsatz.'], ['Welcher Ort passt?']],
   regeln: [
     { t: 'Was ist ein Relativsatz?', kurz: 'Ein Relativsatz <b>erklärt ein Nomen</b>: Der Aufzug, <b>der</b> gratis <b>ist</b>, hat Glaswände.',
-      html: () => lead('Mit einem <b>Relativsatz</b> sagst du mehr über ein Nomen – ohne einen neuen Satz anzufangen.') +
+      html: () => lead('Ein <b>Relativsatz</b> erklärt ein Nomen genauer. Er beginnt mit <b>der, die</b> oder <b>das</b> und steht direkt hinter dem Nomen. So machst du aus zwei Sätzen einen.') +
+        schritte(['Such im zweiten Satz das Wort, das für das Nomen steht: <b>Er</b> ist gratis. → er = der Aufzug.', 'Ersetze es durch <b>der, die</b> oder <b>das</b>.', 'Setz ein Komma davor und stell das Verb ans Ende: Das ist ein Aufzug, <b>der</b> gratis <b>ist</b>.']) +
         tabelle(['zwei Sätze', 'ein Satz mit Relativsatz'], [['Das ist ein Aufzug. Er ist gratis.', 'Das ist ein Aufzug, <b>der</b> gratis <b>ist</b>.'], ['Ich kenne ein Café. Es ist gemütlich.', 'Ich kenne ein Café, <b>das</b> gemütlich <b>ist</b>.'], ['Wir besuchen die Festung. Sie ist alt.', 'Wir besuchen die Festung, <b>die</b> alt <b>ist</b>.']]) +
-        regeln(['Vor dem Relativsatz steht ein <b>Komma</b>.', 'Steht der Relativsatz in der Mitte, kommt auch danach ein Komma: Der Aufzug, der gratis ist, hat Glaswände.']) +
+        achtung('Vor dem Relativsatz steht immer ein <b>Komma</b>. Steht er in der Mitte, auch danach: Der Aufzug, der gratis ist, hat Glaswände.') +
         soTest('Verbinde die Sätze mit einem Relativsatz.', '', 'Das ist ein Aufzug. Er ist gratis.', 'Das ist ein Aufzug, <b>der</b> gratis <b>ist</b>.'),
-      aufgaben: ['relVerb', 'relPron'] },
+      aufgaben: ['relVerb', 'relPron@einzahl'] },
     { t: 'der, die, das – wie der Artikel', kurz: 'der Palast → <b>der</b> · die Brücke → <b>die</b> · das Viertel → <b>das</b> · die Gänge (viele) → <b>die</b>',
-      html: () => lead('Das Relativpronomen sieht aus wie der <b>Artikel</b> von dem Nomen, das du erklärst.') +
+      html: () => lead('Das Relativpronomen sieht aus wie der <b>Artikel</b> vom Nomen, das du erklärst.') +
+        schritte(['Such das Nomen vor dem Komma: das Café.', 'Welchen Artikel hat es? <b>das</b> Café. Steht ein / eine davor? Denk an der / die / das: ein Aufzug → <b>der</b> Aufzug.', 'Nimm denselben Artikel: das Café, <b>das</b> … Viele (Plural) → immer <b>die</b>.']) +
         tabelle(['Nomen', 'Relativpronomen', 'Beispiel'], [['der Palast', '<b>der</b>', 'der Palast, <b>der</b> alt ist'], ['die Brücke', '<b>die</b>', 'die Brücke, <b>die</b> klein ist'], ['das Viertel', '<b>das</b>', 'das Viertel, <b>das</b> im Tal liegt'], ['die Gänge (Plural)', '<b>die</b>', 'die Gänge, <b>die</b> dunkel sind']]) +
-        trick('Steht <b>ein</b> oder <b>eine</b> vor dem Nomen? Denk an den Artikel: ein Aufzug → <b>der</b> Aufzug → „ein Aufzug, <b>der</b> …“.') +
         achtung('Im Plural heißt es immer <b>die</b>: die Kasematten, <b>die</b> tief im Felsen liegen.') +
         soTest('Ergänze das Relativpronomen: der, die, das.', '', 'Das ist das Café, ' + L + ' im Grund liegt.', 'Das ist das Café, <b>das</b> im Grund liegt.'),
       aufgaben: ['relPron', 'relPron', 'relPron'] },
     { t: 'Das Verb steht am Ende', kurz: 'Im Relativsatz steht das Verb <b>am Ende</b>: …, das unten im Tal <b>liegt</b>. (nicht: das liegt im Tal)',
-      html: () => lead('Ein Relativsatz ist ein <b>Nebensatz</b>. Wie bei <b>weil</b> und <b>dass</b> steht das Verb ganz am Ende.') +
+      html: () => lead('Ein Relativsatz ist ein <b>Nebensatz</b> – wie ein Satz mit weil oder dass. Darum steht das Verb ganz am <b>Ende</b>.') +
+        schritte(['Komma, dann der / die / das.', 'Dann alles andere: unten im Tal.', 'Zum Schluss das Verb: …, das unten im Tal <b>liegt</b>.']) +
         tabelle(['Nomen', 'Pronomen', 'Mitte', 'Verb am Ende'], [['ein Viertel,', 'das', 'unten im Tal', '<b>liegt</b>'], ['ein Platz,', 'der', '„Knuedler“', '<b>heißt</b>'], ['die Gänge,', 'die', 'tief im Felsen', '<b>sind</b>']]) +
         achtung('Nicht: „ein Viertel, das liegt im Tal“. Das Verb wandert ans Ende.') +
         soTest('Verbinde die Sätze mit einem Relativsatz.', '', 'Das ist ein Viertel. Es liegt unten im Tal.', 'Das ist ein Viertel, das unten im Tal <b>liegt</b>.'),
       aufgaben: ['relVerb', 'relVerb'] },
     { t: 'Orte in der Hauptstadt', kurz: 'Kasematten (Gänge im Felsen) · Palast (Großherzog) · Grund (Viertel im Tal) · Kirchberg (EU) · Panorama-Aufzug (gratis)',
-      html: () => lead('Diese Orte kommen oft in Texten über Luxemburg-Stadt vor. Die Erklärungen sind Relativsätze!') +
+      html: () => lead('Diese Orte kommen oft in Texten über Luxemburg-Stadt vor. Ihre Erklärungen sind Relativsätze.') +
+        schritte(['Lies die Erklärung bis zum Ende.', 'Such das <b>Schlüsselwort</b>: Felsen, Großherzog, Tal, EU, gratis, Knuedler …', 'Such das Schlüsselwort in der Tabelle und nimm den Ort.']) +
         tabelle(['Ort', 'Was ist das?'], [['die Altstadt', 'der alte Teil der Stadt, der seit 1994 Weltkulturerbe der UNESCO ist'], ['die Kasematten', 'lange Gänge, die man tief in den Felsen gegraben hat'], ['der Palast', 'ein Gebäude, wo der Großherzog arbeitet'],
-          ['der Grund', 'ein altes Viertel, das unten im Tal an der Alzette liegt'], ['der Kirchberg', 'ein Stadtteil mit modernen Gebäuden, auch von der EU'], ['der Panorama-Aufzug', 'ein Aufzug mit Glaswänden, der gratis ist']]) +
-        trick('Lern Wörter in Gruppen (Clusterlernen): Schreib <b>Stadt</b> in die Mitte und sammle Wörter darum herum: Palast, Brücke, Markt, Bus …') +
+          ['der Grund', 'ein altes Viertel, das unten im Tal an der Alzette liegt'], ['der Kirchberg', 'ein Stadtteil mit modernen Gebäuden, auch von der EU'], ['der Panorama-Aufzug', 'ein Aufzug mit Glaswänden, der gratis ist'], ['der Wilhelmsplatz', 'ein Platz, der auf Luxemburgisch „Knuedler“ heißt'], ['der Bockfelsen', 'ein Felsen über dem Tal – hier fing die Stadt an']]) +
+        achtung('Achte auf kleine Unterschiede: <b>Gänge im Felsen</b> = Kasematten, <b>ein Felsen</b> = Bockfelsen.') +
         soTest('Welcher Ort passt?', '', 'ein altes Viertel, das unten im Tal an der Alzette liegt', '<b>der Grund</b>'),
       aufgaben: ['orte', 'orte'] },
   ],
   karten: {
-    relPron: { t: 'der, die oder das?', gen: (b) => {
-      const [n, g, rest] = zufall(RELN), r = REL[g], s = (g === 'p' ? 'Das sind ' : 'Das ist ') + n + ', ___ ' + rest + '.';
+    relPron: { t: 'der, die oder das?', gen: (b, thema) => {
+      const [n, g, rest] = zufall(thema === 'einzahl' ? RELN.filter((x) => x[1] !== 'p') : RELN), r = REL[g], s = (g === 'p' ? 'Das sind ' : 'Das ist ') + n + ', ___ ' + rest + '.';
       const warum = esc(n) + ' ist ' + GENUS[g] + ' → <b>' + r + '</b>: ' + fuell(s, r), con = ['Ergänze das Relativpronomen: der, die, das.'];
       if (b < 2) return W(lueckeSatz(s), r, [], warum, { optionen: ['der', 'die', 'das'], consigne: con });
       return TL('Ergänze das Relativpronomen: <b>der, die</b> oder <b>das</b>.', s, r, warum, { consigne: con });
@@ -262,28 +269,31 @@ const E3 = {
   imTest: [['Ergänze das Verb am Ende.'], ['Schreib mit „dass“.'], ['Ergänze: weil oder dass? das oder dass?'], ['Beginne mit „Vielleicht“ oder „Wahrscheinlich“.']],
   regeln: [
     { t: 'dass-Sätze: das Verb am Ende', kurz: 'Ich glaube, <b>dass</b> wir noch Zeit <b>haben</b>. – Komma vor dass, Verb am Ende.',
-      html: () => lead('Mit <b>dass</b> sagst du, was jemand glaubt, hofft, weiß oder sagt. Nach <b>dass</b> steht das Verb am <b>Ende</b>.') +
-        tabelle(['Satz 1', 'dass-Satz (Verb am Ende)'], [['Ich glaube,', 'dass es morgen <b>regnet</b>.'], ['Ich hoffe,', 'dass der Bus pünktlich <b>kommt</b>.'], ['Ich weiß,', 'dass Bus und Bahn gratis <b>sind</b>.'], ['Er sagt,', 'dass er später <b>kommt</b>.'], ['Ich finde,', 'dass die Aussicht super <b>ist</b>.']]) +
+      html: () => lead('Mit <b>dass</b> sagst du, was jemand glaubt, hofft, weiß oder sagt. Der dass-Satz ist ein <b>Nebensatz</b>: Das Verb steht am <b>Ende</b>.') +
+        schritte(['Schreib den Anfang: Ich glaube …', 'Setz ein <b>Komma</b>, dann <b>dass</b>.', 'Dann den zweiten Satz – aber das Verb kommt ans Ende: …, dass es morgen <b>regnet</b>.']) +
+        tabelle(['Satz 1', 'dass-Satz (Verb am Ende)'], [['Ich glaube,', 'dass es morgen <b>regnet</b>.'], ['Ich hoffe,', 'dass der Bus pünktlich <b>kommt</b>.'], ['Ich weiß,', 'dass Bus und Bahn gratis <b>sind</b>.']]) +
         achtung('Trennbare Verben kommen am Ende wieder zusammen: Der Zug fährt um 10 Uhr ab. → …, dass der Zug um 10 Uhr <b>abfährt</b>.') +
         soTest('Schreib mit „dass“.', '', 'Ich glaube: Es regnet morgen.', 'Ich glaube, <b>dass</b> es morgen <b>regnet</b>.'),
       aufgaben: ['dassVerb', 'dassSatz', 'dassVerb'] },
     { t: 'weil oder dass?', kurz: '<b>weil</b> = Grund (Warum?) · <b>dass</b> = Inhalt (Was glaubst / sagst du?). Bei beiden: Verb am Ende.',
-      html: () => lead('<b>weil</b> kennst du aus Modul 4. Es nennt einen <b>Grund</b>. <b>dass</b> sagt, <b>was</b> jemand denkt oder sagt.') +
+      html: () => lead('<b>weil</b> und <b>dass</b> schieben beide das Verb ans Ende. Aber sie bedeuten etwas anderes.') +
+        schritte(['Steht vorn <b>glauben, hoffen, wissen, sagen, finden</b>? → <b>dass</b>: Es kommt, was jemand denkt oder sagt.', 'Kannst du „<b>Warum?</b>“ fragen, und der zweite Teil ist die Antwort? → <b>weil</b>.', 'Probe: Ich bleibe zu Hause. Warum? Ich bin krank. → weil.']) +
         tabelle(['', 'Frage', 'Beispiel'], [['<b>weil</b>', 'Warum?', 'Ich warte, <b>weil</b> der Zug Verspätung <b>hat</b>.'], ['<b>dass</b>', 'Was?', 'Ich glaube, <b>dass</b> der Zug Verspätung <b>hat</b>.']]) +
-        trick('Steht vorn <b>glauben, hoffen, wissen, sagen, finden</b>? Dann passt fast immer <b>dass</b>.') +
+        achtung('Nach „Ich glaube, …“, „Ich hoffe, …“, „Er sagt, …“ steht fast immer <b>dass</b> – nicht weil.') +
         soTest('Ergänze: weil oder dass?', '', 'Wir brauchen keine Fahrkarte, ' + L + ' Bus und Bahn gratis sind.', '<b>weil</b> – es ist der Grund.'),
       aufgaben: ['weilDass', 'weilDass'] },
     { t: 'Vermutungen: vielleicht, wahrscheinlich', kurz: '<b>Vielleicht regnet</b> es morgen. · <b>Wahrscheinlich scheint</b> die Sonne. – Verb sofort danach (Position 2).',
-      html: () => lead('Du weißt etwas nicht genau? Dann äußerst du eine <b>Vermutung</b>.') +
-        regeln(['<b>Vielleicht</b> regnet es morgen. (Es ist möglich.)', '<b>Wahrscheinlich</b> scheint die Sonne. (Es ist sehr gut möglich.)', 'Ich glaube, <b>dass</b> es warm wird. · Es kann sein, <b>dass</b> …']) +
+      html: () => lead('Du weißt etwas nicht genau? Dann sagst du eine <b>Vermutung</b>: <b>Vielleicht</b> = es ist möglich. <b>Wahrscheinlich</b> = es ist sehr gut möglich.') +
+        schritte(['Stell <b>Vielleicht</b> oder <b>Wahrscheinlich</b> an den Anfang.', 'Dann sofort das Verb: Vielleicht <b>regnet</b> …', 'Dann die Person und der Rest: Vielleicht regnet <b>es</b> morgen.']) +
         tabelle(['Position 1', 'Position 2', 'Rest'], [['Es', '<b>regnet</b>', 'morgen.'], ['Vielleicht', '<b>regnet</b>', 'es morgen.'], ['Wahrscheinlich', '<b>machen</b>', 'wir eine Pause.']]) +
         achtung('Nicht: „Vielleicht es regnet.“ Nach vielleicht und wahrscheinlich kommt <b>sofort</b> das Verb.') +
         soTest('Beginne mit „Vielleicht“.', '', 'Es regnet morgen.', '<b>Vielleicht regnet es</b> morgen.'),
       aufgaben: ['vermutung', 'vermutung'] },
     { t: 'das oder dass?', kurz: '<b>das</b> = Artikel oder Relativpronomen (= dieses / welches) · <b>dass</b> = Konjunktion: Ich hoffe, <b>dass</b> …',
-      html: () => lead('<b>das</b> und <b>dass</b> klingen gleich. So findest du das richtige Wort:') +
-        tabelle(['', 'Test', 'Beispiel'], [['<b>das</b> (Artikel)', '= dieses', '<b>Das</b> Viertel liegt im Tal.'], ['<b>das</b> (Relativpronomen)', '= welches', 'das Café, <b>das</b> im Grund liegt'], ['<b>dass</b> (Konjunktion)', 'kein Ersatz möglich', 'Ich hoffe, <b>dass</b> der Bus kommt.']]) +
-        trick('Kannst du „<b>dieses</b>“ oder „<b>welches</b>“ sagen? → <b>das</b>. Sonst → <b>dass</b>.') +
+      html: () => lead('<b>das</b> und <b>dass</b> klingen gleich. Mit einer Probe findest du das richtige Wort.') +
+        schritte(['Setz für das Wort „<b>dieses</b>“ oder „<b>welches</b>“ ein.', 'Passt es? → <b>das</b>: das Café, das (welches) im Grund liegt.', 'Passt es nicht? → <b>dass</b>: Ich hoffe, dass der Bus kommt.']) +
+        tabelle(['', 'Probe', 'Beispiel'], [['<b>das</b> (Artikel)', '= dieses', '<b>Das</b> Viertel liegt im Tal.'], ['<b>das</b> (Relativpronomen)', '= welches', 'das Café, <b>das</b> im Grund liegt'], ['<b>dass</b>', 'passt nicht', 'Ich hoffe, <b>dass</b> der Bus kommt.']]) +
+        achtung('Nach glauben, hoffen, wissen, sagen + Komma steht fast immer <b>dass</b> (mit ss).') +
         soTest('Ergänze: das oder dass?', '', 'Ich weiß, ' + L + ' die Altstadt sehr alt ist.', 'Ich weiß, <b>dass</b> die Altstadt sehr alt ist.'),
       aufgaben: ['dasDass', 'dasDass'] },
   ],
@@ -358,28 +368,31 @@ const E4 = {
   imTest: [['Ergänze das Pronomen.'], ['Ergänze „gefallen“.'], ['Ergänze den Artikel im Akkusativ.']],
   regeln: [
     { t: 'Personalpronomen: wen? und wem?', kurz: 'ich – <b>mich</b> – <b>mir</b> · du – <b>dich</b> – <b>dir</b> · er – <b>ihn</b> – <b>ihm</b> · sie – sie – <b>ihr</b> · wir – uns · ihr – euch · sie – sie – <b>ihnen</b>',
-      html: () => lead('Pronomen ändern sich: Nach <b>wen?</b> (Akkusativ) und <b>wem?</b> (Dativ) haben sie andere Formen.') +
+      html: () => lead('<b>Pronomen</b> stehen für eine Person: ich, du, er … Sie ändern sich je nach <b>Fall</b>. Frag: <b>wen?</b> → Akkusativ. <b>wem?</b> → Dativ.') +
+        schritte(['Such das Verb im Satz.', 'Ist es ein Dativ-Verb (<b>helfen, gefallen, antworten, zustimmen, recht geben, erklären, erzählen</b>)? → Dativ: mir, dir, ihm …', 'Sonst (sehen, verstehen, anrufen, besuchen …) → Akkusativ: mich, dich, ihn …']) +
         tabelle(['Nominativ (wer?)', 'Akkusativ (wen?)', 'Dativ (wem?)'], [['ich', 'mich', 'mir'], ['du', 'dich', 'dir'], ['er', 'ihn', 'ihm'], ['sie', 'sie', 'ihr'], ['es', 'es', 'ihm'], ['wir', 'uns', 'uns'], ['ihr', 'euch', 'euch'], ['sie / Sie', 'sie / Sie', 'ihnen / Ihnen']]) +
-        regeln(['Akkusativ: Ich verstehe <b>dich</b>. · Ich sehe <b>ihn</b> nicht. · Ich rufe <b>dich</b> an.', 'Dativ: Ich helfe <b>dir</b>. · Opa erzählt <b>uns</b> eine Sage. · Ich gebe <b>ihr</b> recht.']) +
         achtung('<b>ihn</b> (Akkusativ) und <b>ihm</b> (Dativ) nicht verwechseln: Ich sehe <b>ihn</b>. Ich stimme <b>ihm</b> zu.') +
         soTest('Ergänze das Pronomen.', '', 'Sami hat eine gute Idee. Ich stimme ' + L + ' zu. (er)', 'Ich stimme <b>ihm</b> zu.'),
       aufgaben: ['pron', 'pron', 'pron'] },
     { t: 'Meinung sagen: zustimmen, widersprechen', kurz: 'Zustimmen: Ich gebe <b>dir</b> recht. · Ich stimme <b>dir</b> zu. – Widersprechen: Ich sehe das anders. – Nachfragen: Wie meinst du das?',
-      html: () => lead('In einer Diskussion sagst du höflich, ob du einverstanden bist. Viele Sätze haben ein Pronomen im <b>Dativ</b>.') +
+      html: () => lead('In einer Diskussion sagst du höflich, ob du einverstanden bist.') +
+        schritte(['Lies den Satz.', 'Sagt die Person „Ja, richtig“? → <b>zustimmen</b>. Sagt sie „Nein, anders“? → <b>widersprechen</b>.', 'Stellt sie eine Frage, weil sie etwas nicht versteht? → <b>nachfragen</b>.']) +
         tabelle(['zustimmen', 'widersprechen', 'nachfragen'], [['Ich gebe <b>dir</b> recht.', 'Ich sehe das anders.', 'Wie meinst du das?'], ['Ich stimme <b>dir</b> zu.', 'Ich bin anderer Meinung.', 'Kannst du <b>mir</b> das genauer erklären?'], ['Genau!', 'Ich finde nicht, dass …', 'Was bedeutet …?']]) +
-        trick('Achtung bei <b>alle, immer, nie, typisch</b>: Oft steckt ein <b>Klischee</b> dahinter. Frag dich: Stimmt das für jeden Menschen?') +
+        achtung('„Ich finde <b>nicht</b>, dass …“ ist Widersprechen – auch wenn „finde“ darin steht.') +
         soTest('Was macht die Person?', '', '„Ich sehe das ein bisschen anders.“', '<b>widersprechen</b>'),
       aufgaben: ['meinung', 'meinung'] },
     { t: 'gefallen: Wem gefällt was?', kurz: 'Das Buch <b>gefällt</b> mir. · Die Lieder <b>gefallen</b> mir. – Das Verb passt zu dem, was gefällt.',
-      html: () => lead('Bei <b>gefallen</b> ist die Sache das Subjekt. Die Person steht im <b>Dativ</b> (mir, dir, ihm …).') +
+      html: () => lead('Bei <b>gefallen</b> ist die <b>Sache</b> das Subjekt. Die Person steht im Dativ (mir, dir, ihm …).') +
+        schritte(['Frag: <b>Was</b> gefällt? Das Buch? Die Lieder?', 'Eine Sache → <b>gefällt</b>. Viele Sachen → <b>gefallen</b>.', 'In einer Frage am Satzanfang groß: <b>Gefällt</b> dir die Serie?']) +
         tabelle(['Was gefällt?', 'Verb', 'Wem?'], [['Das Buch', '<b>gefällt</b>', 'mir.'], ['Der Film', '<b>gefällt</b>', 'dir nicht?'], ['Die Lieder', '<b>gefallen</b>', 'mir sehr.'], ['Die Kasematten', '<b>gefallen</b>', 'den Kindern.']]) +
         achtung('Nicht: „Ich gefalle das Buch.“ Richtig: Das Buch gefällt <b>mir</b>. Oder: Ich <b>mag</b> das Buch.') +
         soTest('Ergänze „gefallen“.', '', 'Die Lieder ' + L + ' mir.', 'Die Lieder <b>gefallen</b> mir.'),
       aufgaben: ['gefallen', 'gefallen'] },
     { t: 'Der Akkusativ: den, einen, keinen', kurz: 'Nur maskulin ändert sich: der → <b>den</b> · ein → <b>einen</b> · kein → <b>keinen</b>. Ich sehe <b>den</b> Film.',
       html: () => lead('Das <b>Akkusativobjekt</b> antwortet auf <b>wen?</b> oder <b>was?</b>: Ich lese (was?) <b>den</b> Krimi.') +
+        schritte(['Such das Nomen nach der Lücke und seinen Artikel: <b>der</b> Krimi.', 'Ist es ein der-Wort (maskulin)? → der → <b>den</b>, ein → <b>einen</b>, kein → <b>keinen</b>.', 'die, das oder Plural? → Alles bleibt gleich.']) +
         tabelle(['', 'Nominativ', 'Akkusativ'], [['maskulin', '<b>der</b> / ein Film', 'Ich sehe <b>den</b> / <b>einen</b> Film.'], ['feminin', '<b>die</b> / eine Serie', 'Ich sehe <b>die</b> / <b>eine</b> Serie.'], ['neutral', '<b>das</b> / ein Buch', 'Ich lese <b>das</b> / <b>ein</b> Buch.'], ['Plural', '<b>die</b> Lieder', 'Ich höre <b>die</b> Lieder.']]) +
-        achtung('Nur bei <b>maskulin</b> ändert sich etwas: der → den, ein → einen, kein → keinen. Bei die, das und im Plural bleibt alles gleich.') +
+        achtung('Nur bei <b>maskulin</b> ändert sich etwas. Nicht: „Ich kenne einen Café“ – das Café ist neutral → <b>ein</b> Café.') +
         soTest('Ergänze den Artikel im Akkusativ.', '', 'Ich lese gerade ' + L + ' Krimi. (ein)', 'Ich lese gerade <b>einen</b> Krimi.'),
       aufgaben: ['akk', 'akk'] },
   ],
@@ -444,26 +457,31 @@ const E5 = {
   imTest: [['Ergänze das passende Wort.'], ['Lies die Durchsage. Beantworte die Frage.'], ['Ergänze die Wetterwörter.']],
   regeln: [
     { t: 'Am Bahnhof', kurz: 'das <b>Gleis</b> (wo?) · die <b>Abfahrt</b> / <b>Ankunft</b> (wann?) · die <b>Verspätung</b> · <b>umsteigen</b> · der <b>Fahrplan</b> · der <b>Schalter</b>',
-      html: () => lead('Diese Wörter hörst und liest du am Bahnhof und an der Haltestelle:') +
-        tabelle(['Wort', 'Bedeutung'], [['das Gleis', 'hier hält der Zug: Gleis 4'], ['die Abfahrt / die Ankunft', 'der Zug fährt los / kommt an'], ['die Verspätung', 'der Zug kommt später'], ['umsteigen', 'den Zug wechseln'], ['der Fahrplan', 'hier stehen alle Zeiten'], ['der Schalter', 'hier verkauft ein Mitarbeiter Fahrkarten'], ['hin und zurück', 'die Hinfahrt und die Rückfahrt']]) +
-        regeln(['Seit dem 1. März 2020 sind Bus, Bahn und Tram in Luxemburg <b>gratis</b> (nur die erste Klasse im Zug kostet Geld).', 'Fährst du über die <b>Grenze</b>, zum Beispiel nach Trier, brauchst du eine Fahrkarte.']) +
+      html: () => lead('Diese Wörter hörst und liest du am Bahnhof und an der Haltestelle.') +
+        schritte(['Lies den ganzen Satz.', 'Such das Signal: eine Zahl (Gleis 4)? später (Verspätung)? wechseln (umsteigen)? alle Zeiten (Fahrplan)?', 'Nimm das passende Wort aus der Tabelle.']) +
+        tabelle(['Wort', 'Bedeutung'], [['das Gleis', 'hier hält der Zug: Gleis 4'], ['die Abfahrt / die Ankunft', 'der Zug fährt los / kommt an'], ['die Verspätung', 'der Zug kommt später'], ['umsteigen', 'den Zug wechseln'], ['der Fahrplan', 'hier stehen alle Zeiten'], ['der Schalter', 'hier verkauft ein Mitarbeiter Fahrkarten'], ['die Haltestelle', 'hier hält der Bus'], ['die Grenze', 'hier endet ein Land'], ['hin und zurück', 'die Hinfahrt und die Rückfahrt']]) +
+        regeln(['Seit März 2020 sind Bus, Bahn und Tram in Luxemburg <b>gratis</b> (kostenlos). Nur die erste Klasse im Zug kostet Geld. Über die Grenze (zum Beispiel nach Trier) brauchst du eine Fahrkarte.']) +
+        achtung('<b>umsteigen</b> (den Zug wechseln) ist nicht <b>einsteigen</b> (in den Zug gehen).') +
         soTest('Ergänze das passende Wort.', '', 'Der Zug kommt 15 Minuten später. Er hat ' + L + '.', 'Er hat <b>Verspätung</b>.'),
       aufgaben: ['bahnhof', 'bahnhof'] },
     { t: 'Durchsagen verstehen', kurz: 'Achte auf <b>Gleis</b>, <b>Abfahrt</b> und <b>Verspätung</b>: 10:12 Uhr + 15 Minuten = <b>10:27 Uhr</b>.',
       html: () => lead('Eine Durchsage ist schnell vorbei. Konzentrier dich auf die <b>Zahlen</b>.') +
         textKasten('🔊 Durchsage', 'Achtung an Gleis 4. Der Regionalzug nach Trier, Abfahrt 10:12 Uhr, hat heute circa 15 Minuten Verspätung. Wir bitten um Entschuldigung.') +
-        regeln(['Wo? → <b>Gleis 4</b>', 'Wann geplant? → <b>10:12 Uhr</b>', 'Wie viel später? → <b>15 Minuten</b> → neue Abfahrt: 10:12 + 15 = <b>10:27 Uhr</b>']) +
+        schritte(['Lies die Frage: Gleis? Minuten? Neue Zeit?', 'Such die Zahl in der Durchsage: Gleis <b>4</b> · Abfahrt <b>10:12</b> Uhr · <b>15</b> Minuten Verspätung.', 'Fragt man „Wann fährt der Zug <b>jetzt</b>?“, rechnest du: Abfahrt + Verspätung = 10:12 + 15 = <b>10:27 Uhr</b>.']) +
         achtung('Über die volle Stunde rechnen: 10:50 Uhr + 20 Minuten = <b>11:10 Uhr</b> (nicht 10:70).') +
         soTest('Lies die Durchsage. Wann fährt der Zug jetzt?', '', 'Abfahrt 10:12 Uhr, circa 15 Minuten Verspätung', '<b>10:27 Uhr</b>'),
       aufgaben: ['durchsage', 'durchsage'] },
     { t: 'Das Wetter', kurz: 'die Sonne → <b>sonnig</b> · der Regen → es <b>regnet</b> · der Wind → <b>windig</b> · der Nebel → <b>neblig</b> · die Wolke → <b>bewölkt</b> · es <b>schneit</b>',
-      html: () => lead('So beschreibst du das Wetter – mit Nomen, Adjektiv oder Verb:') +
+      html: () => lead('So beschreibst du das Wetter – mit einem Nomen, einem Adjektiv oder einem Verb.') +
+        schritte(['Lies den Satz bis zum Ende.', 'Steht <b>Es ist …</b> davor? → Adjektiv: sonnig, windig, neblig, bewölkt.', 'Steht nur <b>Es …</b> davor? → Verb: es regnet, es schneit. Steht <b>ein</b> davor? → Nomen: ein Gewitter.']) +
         tabelle(['Nomen', 'Adjektiv', 'Verb'], [['die Sonne', 'sonnig', 'die Sonne scheint'], ['der Regen', 'regnerisch', 'es regnet'], ['der Wind', 'windig', '–'], ['der Schnee', '–', 'es schneit'], ['der Nebel', 'neblig', '–'], ['die Wolke', 'bewölkt', '–'], ['das Gewitter', '–', 'es blitzt und donnert']]) +
-        regeln(['Es sind <b>18 Grad</b> (18 °C). · Es sind <b>minus 3 Grad</b> (–3 °C).', 'Es ist warm / heiß / kühl / kalt.']) +
+        regeln(['Es sind <b>18 Grad</b> (18 °C). · Es sind <b>minus 3 Grad</b> (–3 °C).']) +
+        achtung('Nach „Es ist sehr …“ kommt kein Nomen: Es ist sehr <b>windig</b>. Nicht: „Es ist sehr Wind.“') +
         soTest('Ergänze die Wetterwörter.', '', 'Alles ist weiß. Es ' + L + '.', 'Es <b>schneit</b>.'),
       aufgaben: ['wetter', 'wetter'] },
     { t: 'Die Zukunft mit werden', kurz: 'Morgen <b>wird</b> es sonnig. · Die Tage <b>werden</b> wärmer. – ich werde, du wirst, er wird, wir werden, ihr werdet, sie werden',
-      html: () => lead('In der Wettervorhersage hörst du oft <b>werden</b>: Es sagt, was <b>später</b> passiert oder wie etwas <b>wird</b>.') +
+      html: () => lead('Mit <b>werden</b> sagst du, was <b>später</b> passiert oder wie etwas <b>wird</b>: Morgen wird es sonnig. Das hörst du oft im Wetterbericht.') +
+        schritte(['Such die Person: es, die Tage, ich, du …', 'Nimm die Form aus der Tabelle.', 'Ein zweites Verb steht am Ende: Wir werden am Samstag <b>wandern</b>.']) +
         tabelle(['', 'werden', 'Beispiel'], [['ich', '<b>werde</b>', 'Ich werde bald 14.'], ['du', '<b>wirst</b>', 'Du wirst nass.'], ['er / sie / es', '<b>wird</b>', 'Morgen wird es sonnig.'], ['wir', '<b>werden</b>', 'Wir werden am Samstag wandern.'], ['ihr', '<b>werdet</b>', 'Ihr werdet staunen.'], ['sie (viele)', '<b>werden</b>', 'Die Tage werden wärmer.']]) +
         achtung('du <b>wirst</b> und er <b>wird</b> – mit <b>i</b>! Nicht: „er werdet“.') +
         soTest('Ergänze „werden“.', '', 'Morgen ' + L + ' es sonnig.', 'Morgen <b>wird</b> es sonnig.'),
@@ -511,27 +529,27 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Stadtführer: Vianden', text: 'Vianden liegt im Norden von Luxemburg, an der Our. Hoch über der kleinen Stadt steht ein großes Schloss. Es ist sehr alt, und heute kann man es besuchen. Mit dem Sessellift fährt man auf den Berg und hat eine tolle Aussicht. Der französische Schriftsteller Victor Hugo wohnte 1871 einige Monate in Vianden. Sein Haus ist heute ein Museum. Jedes Jahr im Oktober gibt es in Vianden einen großen Nussmarkt.',
-    rf: [['Vianden liegt im Süden von Luxemburg.', false], ['Das Schloss steht hoch über der Stadt.', true], ['Mit dem Sessellift fährt man auf den Berg.', true], ['Victor Hugo war ein deutscher Maler.', false], ['Victor Hugo wohnte 1871 in Vianden.', true], ['Der Nussmarkt ist im Mai.', false]],
+    rf: [['Vianden liegt im Süden von Luxemburg.', false, 'Im Text: „Vianden liegt im Norden von Luxemburg“.'], ['Das Schloss steht hoch über der Stadt.', true, 'Im Text: „Hoch über der kleinen Stadt steht ein großes Schloss.“'], ['Mit dem Sessellift fährt man auf den Berg.', true, 'Im Text: „Mit dem Sessellift fährt man auf den Berg“.'], ['Victor Hugo war ein deutscher Maler.', false, 'Im Text: „Der französische Schriftsteller Victor Hugo“.'], ['Victor Hugo wohnte 1871 in Vianden.', true, 'Im Text: „Victor Hugo wohnte 1871 einige Monate in Vianden.“'], ['Der Nussmarkt ist im Mai.', false, 'Im Text: „Jedes Jahr im Oktober gibt es … einen großen Nussmarkt.“']],
     info: [['An welchem Fluss liegt Vianden?', 'An der Our.', ['An der Alzette.', 'An der Mosel.', 'An der Sauer.'], ['an der Our', 'Our', 'die Our', 'Vianden liegt an der Our']],
       ['Wer wohnte 1871 in Vianden?', 'Victor Hugo.', ['Graf Siegfried.', 'Edward Steichen.', 'Charly Gaul.'], ['Victor Hugo', 'Hugo', 'ein Schriftsteller', 'Victor Hugo wohnte dort']],
       ['Wann ist der Nussmarkt?', 'Im Oktober.', ['Im Mai.', 'Im Juli.', 'Jeden Samstag.'], ['im Oktober', 'Oktober', 'jedes Jahr im Oktober']]] },
   { titel: 'Klassenfahrt nach Echternach – von Lio', text: 'Am Dienstag fuhr unsere Klasse mit dem Bus nach Echternach. Echternach ist die älteste Stadt Luxemburgs. Sie liegt an der Sauer, direkt an der Grenze zu Deutschland. Zuerst besuchten wir die große Basilika. Dann wanderten wir drei Stunden durch das Müllerthal. Dort gibt es hohe Felsen und kleine Wasserfälle. Plötzlich begann es zu regnen. Wir liefen schnell zum Bus. Am Ende waren alle nass, aber sehr zufrieden.',
-    rf: [['Die Klasse fuhr mit dem Zug nach Echternach.', false], ['Echternach liegt an der Grenze zu Deutschland.', true], ['Zuerst besuchte die Klasse die Basilika.', true], ['Die Wanderung dauerte fünf Stunden.', false], ['Im Müllerthal gibt es Felsen und Wasserfälle.', true], ['Am Ende waren alle traurig.', false]],
+    rf: [['Die Klasse fuhr mit dem Zug nach Echternach.', false, 'Im Text: „fuhr unsere Klasse mit dem Bus nach Echternach.“'], ['Echternach liegt an der Grenze zu Deutschland.', true, 'Im Text: „direkt an der Grenze zu Deutschland.“'], ['Zuerst besuchte die Klasse die Basilika.', true, 'Im Text: „Zuerst besuchten wir die große Basilika.“'], ['Die Wanderung dauerte fünf Stunden.', false, 'Im Text: „Dann wanderten wir drei Stunden“.'], ['Im Müllerthal gibt es Felsen und Wasserfälle.', true, 'Im Text: „Dort gibt es hohe Felsen und kleine Wasserfälle.“'], ['Am Ende waren alle traurig.', false, 'Im Text: „Am Ende waren alle nass, aber sehr zufrieden.“']],
     info: [['Wie fuhr die Klasse nach Echternach?', 'Mit dem Bus.', ['Mit dem Zug.', 'Mit dem Fahrrad.', 'Mit dem Auto.'], ['mit dem Bus', 'Bus', 'Sie fuhren mit dem Bus', 'mit dem Bus gefahren']],
       ['Was besuchte die Klasse zuerst?', 'Die Basilika.', ['Das Schloss.', 'Das Museum.', 'Den Markt.'], ['die Basilika', 'Basilika', 'eine Basilika', 'die große Basilika']],
       ['Was passierte plötzlich?', 'Es begann zu regnen.', ['Der Bus kam zu spät.', 'Die Sonne kam heraus.', 'Lio verlor seine Jacke.'], ['Es begann zu regnen', 'Es regnete', 'Regen', 'Es hat geregnet', 'Es fing an zu regnen']]] },
   { titel: 'Lexikon: Edward Steichen (1879–1973)', text: 'Edward Steichen kam 1879 in Bivange in Luxemburg zur Welt. Als kleines Kind zog er mit seiner Familie in die USA. Dort wurde er einer der bekanntesten Fotografen der Welt. Er machte zum Beispiel Fotos von berühmten Menschen. 1955 zeigte er in New York die große Ausstellung „The Family of Man“. Sie hatte über 500 Fotos von Menschen aus vielen Ländern. Heute sieht man die Ausstellung im Schloss von Clerf. Steichen starb 1973.',
-    rf: [['Steichen wurde in Luxemburg geboren.', true], ['Als Kind zog er nach Frankreich.', false], ['In den USA wurde er Fotograf.', true], ['„The Family of Man“ hatte nur 50 Fotos.', false], ['Die Ausstellung ist heute im Schloss von Clerf.', true], ['Steichen starb 1955.', false]],
+    rf: [['Steichen wurde in Luxemburg geboren.', true, 'Im Text: „kam 1879 in Bivange in Luxemburg zur Welt.“ – zur Welt kommen = geboren werden.'], ['Als Kind zog er nach Frankreich.', false, 'Im Text: „zog er mit seiner Familie in die USA.“'], ['In den USA wurde er Fotograf.', true, 'Im Text: „Dort wurde er einer der bekanntesten Fotografen der Welt.“'], ['„The Family of Man“ hatte nur 50 Fotos.', false, 'Im Text: „Sie hatte über 500 Fotos“.'], ['Die Ausstellung ist heute im Schloss von Clerf.', true, 'Im Text: „Heute sieht man die Ausstellung im Schloss von Clerf.“'], ['Steichen starb 1955.', false, 'Im Text: „Steichen starb 1973.“ 1955 war die Ausstellung.']],
     info: [['Wo wurde Steichen geboren?', 'In Bivange.', ['In New York.', 'In Clerf.', 'In Paris.'], ['in Bivange', 'Bivange', 'in Bivange in Luxemburg', 'in Luxemburg']],
       ['Was war Steichens Beruf?', 'Fotograf.', ['Maler.', 'Radrennfahrer.', 'Professor.'], ['Fotograf', 'Er war Fotograf', 'Er war ein Fotograf']],
       ['Wo sieht man die Ausstellung heute?', 'Im Schloss von Clerf.', ['In New York.', 'In Bivange.', 'Im Palast in Luxemburg.'], ['im Schloss von Clerf', 'in Clerf', 'Clerf', 'im Schloss Clerf', 'Schloss Clerf']]] },
   { titel: 'Eine Sage aus Luxemburg: Melusina', text: 'Vor über tausend Jahren lebte hier ein Graf. Er hieß Siegfried. Im Jahr 963 bekam er einen großen Felsen und baute dort eine Burg. So fing die Stadt Luxemburg an. Siegfried heiratete die schöne Melusina. Sie hatte nur eine Bitte: Jeden Samstag wollte sie allein sein. Viele Jahre hielt Siegfried sein Versprechen. Aber eines Samstags schaute er durch das Schlüsselloch. Er sah: Melusina hatte einen Fischschwanz! Sie schrie laut und verschwand im Felsen.',
-    rf: [['Siegfried baute eine Burg auf einem Felsen.', true], ['Melusina wollte jeden Sonntag allein sein.', false], ['Siegfried hielt sein Versprechen nie.', false], ['Siegfried schaute durch das Schlüsselloch.', true], ['Melusina hatte einen Fischschwanz.', true], ['Am Ende blieb Melusina bei Siegfried.', false]],
+    rf: [['Siegfried baute eine Burg auf einem Felsen.', true, 'Im Text: „bekam er einen großen Felsen und baute dort eine Burg.“'], ['Melusina wollte jeden Sonntag allein sein.', false, 'Im Text: „Jeden Samstag wollte sie allein sein.“'], ['Siegfried hielt sein Versprechen nie.', false, 'Im Text: „Viele Jahre hielt Siegfried sein Versprechen.“'], ['Siegfried schaute durch das Schlüsselloch.', true, 'Im Text: „schaute er durch das Schlüsselloch.“'], ['Melusina hatte einen Fischschwanz.', true, 'Im Text: „Melusina hatte einen Fischschwanz!“'], ['Am Ende blieb Melusina bei Siegfried.', false, 'Im Text: „Sie schrie laut und verschwand im Felsen.“']],
     info: [['Wann bekam Siegfried den Felsen?', 'Im Jahr 963.', ['Im Jahr 1963.', 'Im Jahr 1284.', 'Im Jahr 1994.'], ['963', 'im Jahr 963', '963 bekam er den Felsen']],
       ['Was wollte Melusina jeden Samstag?', 'Allein sein.', ['Einen Ausflug machen.', 'Auf den Markt gehen.', 'Siegfried sehen.'], ['allein sein', 'Sie wollte allein sein', 'allein']],
       ['Was machte Melusina am Ende?', 'Sie verschwand im Felsen.', ['Sie blieb bei Siegfried.', 'Sie baute eine Burg.', 'Sie ging nach Hameln.'], ['Sie verschwand im Felsen', 'Sie verschwand', 'verschwinden', 'Sie ist im Felsen verschwunden', 'Sie schrie und verschwand']]] },
   { titel: 'Nachricht von Noah · 9:58', text: 'Hallo Opa! Ich bin schon am Bahnhof. Unser Zug nach Trier hat heute 20 Minuten Verspätung. Er fährt erst um 10:32 Uhr, von Gleis 3. Wir müssen nicht umsteigen, der Zug fährt direkt. Für Trier brauchen wir Fahrkarten, weil Trier in Deutschland liegt. Ich kaufe sie jetzt am Automaten. Wartest du am Eingang auf mich? Bis gleich, Noah',
-    rf: [['Der Zug hat 20 Minuten Verspätung.', true], ['Der Zug fährt von Gleis 4.', false], ['Noah und Opa müssen in Koblenz umsteigen.', false], ['Für Trier brauchen sie Fahrkarten.', true], ['Noah kauft die Fahrkarten am Schalter.', false], ['Opa soll am Eingang warten.', true]],
+    rf: [['Der Zug hat 20 Minuten Verspätung.', true, 'Im Text: „hat heute 20 Minuten Verspätung.“'], ['Der Zug fährt von Gleis 4.', false, 'Im Text: „von Gleis 3“.'], ['Noah und Opa müssen in Koblenz umsteigen.', false, 'Im Text: „Wir müssen nicht umsteigen, der Zug fährt direkt.“'], ['Für Trier brauchen sie Fahrkarten.', true, 'Im Text: „Für Trier brauchen wir Fahrkarten“.'], ['Noah kauft die Fahrkarten am Schalter.', false, 'Im Text: „Ich kaufe sie jetzt am Automaten.“'], ['Opa soll am Eingang warten.', true, 'Im Text: „Wartest du am Eingang auf mich?“']],
     info: [['Wann fährt der Zug jetzt?', 'Um 10:32 Uhr.', ['Um 10:12 Uhr.', 'Um 10:20 Uhr.', 'Um 11:32 Uhr.'], ['um 10:32 Uhr', '10:32', '10:32 Uhr', 'um 10:32', '10.32']],
       ['Warum brauchen sie Fahrkarten?', 'Weil Trier in Deutschland liegt.', ['Weil der Zug Verspätung hat.', 'Weil sie erste Klasse fahren.', 'Weil Opa mitkommt.'], ['Weil Trier in Deutschland liegt', 'Trier liegt in Deutschland', 'Deutschland', 'weil es in Deutschland ist']],
       ['Wo kauft Noah die Fahrkarten?', 'Am Automaten.', ['Am Schalter.', 'Im Zug.', 'In einer App.'], ['am Automaten', 'Automat', 'Automaten', 'beim Automaten']]] },
@@ -540,31 +558,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such im Text das <b>Schlüsselwort</b> (Name, Ort, Zahl, Jahr).', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Vianden liegt im Süden von Luxemburg.“', '<b>falsch</b> – im Text steht: im <b>Norden</b>.'),
+      html: () => lead('Im Test liest du einen kurzen Text. Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies zuerst die <b>Frage</b> oder den Satz.', 'Such im Text das <b>Schlüsselwort</b>. Das ist das wichtigste Wort der Frage: ein Name, ein Ort, eine Zahl, ein Jahr.', 'Lies den Satz im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Vianden liegt im Süden von Luxemburg.“', '<b>falsch</b> – im Text steht: im <b>Norden</b>.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: auf Details achten', kurz: 'Achte auf <b>Zahlen, Orte, Namen</b> und auf <b>nie / nicht / kein</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „Jedes Jahr im <b>Oktober</b>“ – Satz: „Der Nussmarkt ist im <b>Mai</b>.“ → falsch', 'Text: „<b>Viele Jahre</b> hielt Siegfried sein Versprechen.“ – Satz: „Er hielt es <b>nie</b>.“ → falsch', 'Text: „Sie liegt an der Sauer, direkt an der Grenze zu Deutschland.“ – Satz: „Echternach liegt an der Grenze zu Deutschland.“ → richtig']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt.') +
-        achtung('In Biografien und Sagen stehen die Verben oft im Präteritum: <b>zog</b> = ist gezogen, <b>starb</b> = ist gestorben, <b>hielt</b> = hat gehalten.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Orte, Namen</b> und <b>nie / nicht / kein</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „Jedes Jahr im <b>Oktober</b>“ – Satz: „Der Nussmarkt ist im <b>Mai</b>.“ → falsch', 'Text: „<b>Viele Jahre</b> hielt Siegfried sein Versprechen.“ – Satz: „Er hielt es <b>nie</b>.“ → falsch']) +
+        achtung('In Biografien und Sagen stehen die Verben im Präteritum: <b>zog</b> = ist gezogen, <b>starb</b> = ist gestorben, <b>hielt</b> = hat gehalten. „kam zur Welt“ = wurde geboren.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Victor Hugo wohnte 1871 in Vianden.“', '<b>richtig</b> – im Text steht: Victor Hugo wohnte 1871 einige Monate in Vianden.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wo?</b> → Ort · <b>Wann?</b> → Zeit · <b>Wer?</b> → Person · <b>Warum?</b> → Grund (weil …). Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wo wurde Steichen geboren? – <b>In Bivange.</b>', 'Wann ist der Nussmarkt? – <b>Im Oktober.</b>', 'Warum brauchen sie Fahrkarten? – <b>Weil Trier in Deutschland liegt.</b>']) +
-        trick('Bei <b>Warum?</b> antwortest du mit <b>weil</b> – das Verb steht am Ende.'),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wo?</b> → einen Ort. <b>Wann?</b> → eine Zeit. <b>Wer?</b> → eine Person. <b>Warum?</b> → einen Grund.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wo wurde Steichen geboren? – <b>In Bivange.</b>', 'Wann ist der Nussmarkt? – <b>Im Oktober.</b>']) +
+        achtung('Bei <b>Warum?</b> antwortest du mit <b>weil</b> – das Verb steht am Ende: Weil Trier in Deutschland <b>liegt</b>.') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Warum brauchen sie Fahrkarten?', '<b>Weil Trier in Deutschland liegt.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -579,7 +604,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du eine Stadtführung', kurz: '',
     html: () => lead('Im Test führst du eine Gruppe durch eine Stadt. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Lina führt durch Luxemburg-Stadt', 'Herzlich willkommen! Wir stehen hier auf dem Wilhelmsplatz. Früher war die Stadt eine starke Festung. Das ist der Palast, der sehr alt ist. Hier seht ihr die Kasematten, die tief im Felsen liegen. Vor über tausend Jahren baute Graf Siegfried hier eine Burg. Jetzt gehen wir zum Panorama-Aufzug. Ich finde, dass die Aussicht super ist. Mein Tipp: Nehmt eine Jacke mit, weil es in den Gängen kühl ist.') +
-      regeln(['<b>Relativsatz</b>: Komma, dann <b>der, die, das</b> – das Verb steht am Ende: der Palast, der sehr alt <b>ist</b>.', '<b>Geschichte</b> im Präteritum: war, gab, baute, lebte, kam.', 'Nach <b>dass</b> und <b>weil</b>: Verb am Ende. Davor steht ein <b>Komma</b>.']) +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern.', '<b>Relativsatz</b>: Komma, dann der / die / das – das Verb steht am Ende (der Palast, der sehr alt <b>ist</b>). Die Geschichte erzählst du im Präteritum: war, gab, baute.', 'Nach <b>dass</b> und <b>weil</b> steht das Verb am Ende. Davor steht ein Komma.']) +
       achtung('Du darfst auch deinen eigenen Ort beschreiben (Schule, Dorf, Lieblingsort). Nimm nur Fakten, die du sicher weißt.') }],
   schreiben: {
     consigne: ['Mach eine kurze Stadtführung. Schreib einen ganzen Satz.'],

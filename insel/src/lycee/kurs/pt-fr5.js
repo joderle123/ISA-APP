@@ -22,6 +22,10 @@ const ohneKl = (s) => s.replace(/[[\]]/g, '');
 // Französische Beispielzeilen mit 🔊 (Tags werden für die Stimme entfernt)
 const bsp = (zeilen) => regeln(zeilen.map((z) => z + ' ' + hoerKnopf(z)));
 const H = (z) => z + ' ' + hoerKnopf(z);
+// Beispiel mit 🔊 und deutscher Bedeutung · Schritte „So gehst du vor“
+const bspDe = (paare) => regeln(paare.map(([f, de]) => f + ' ' + hoerKnopf(f) + (de ? ' <span class="pf-leise">= ' + de + '</span>' : '')));
+const schritte = (zeilen, titel = 'So gehst du vor:') => '<p><b>' + titel + '</b></p><ol class="pf-schritte">' + zeilen.map((z) => '<li>' + z + '</li>').join('') + '</ol>';
+const de = (z) => '<br><small>= ' + z + '</small>';
 
 // ---------- Etappe 1: L’imparfait ----------
 const ENDUNG = { je: 'ais', tu: 'ais', il: 'ait', nous: 'ions', vous: 'iez', ils: 'aient' };
@@ -45,7 +49,7 @@ const EA = [
   ['Avant, j’___ plus libre.', 'être', 'je'], ['Mes grands-parents ___ une petite ferme.', 'avoir', 'ils'], ['Au début, le jean ___ un pantalon de travail.', 'être', 'il'],
   ['Nous ___ un vieux téléphone à cadran.', 'avoir', 'nous'], ['Vous ___ contents de votre école ?', 'être', 'vous'], ['Tu ___ un baladeur à cassettes ?', 'avoir', 'tu'],
 ];
-// [Satz, richtig, andere Zeit, Infinitiv, 'imp' | 'pres']
+// [Satz, richtig, andere Zeit, Grundform, 'imp' | 'pres']
 const AVMA = [
   ['Avant, j’___ à l’école primaire du village.', 'allais', 'vais', 'aller', 'imp'], ['Maintenant, je ___ au lycée en bus.', 'vais', 'allais', 'aller', 'pres'],
   ['Avant, l’école ___ petite.', 'était', 'est', 'être', 'imp'], ['Maintenant, mon lycée ___ très grand.', 'est', 'était', 'être', 'pres'],
@@ -70,39 +74,37 @@ const E1 = {
   imTest: [C_IMP, C_EA, C_AM, C_MEME],
   regeln: [
     { t: 'Das Imparfait bilden', kurz: 'Stamm von <b>nous</b> (nous jou<s>ons</s>) + <b>-ais, -ais, -ait, -ions, -iez, -aient</b>',
-      html: () => lead('Mit dem <b>Imparfait</b> beschreibst du, wie etwas <b>früher</b> war, und was man früher <b>oft</b> gemacht hat. Du nimmst die <b>nous</b>-Form im Präsens, streichst <b>-ons</b> und hängst die Endung an.') +
-        tabelle(['', 'jouer<br><small>nous jou<s>ons</s></small>', 'faire<br><small>nous fais<s>ons</s></small>', 'aller<br><small>nous all<s>ons</s></small>'], [
-          ['je / j’', 'jou<b>ais</b>', 'fais<b>ais</b>', 'all<b>ais</b>'], ['tu', 'jou<b>ais</b>', 'fais<b>ais</b>', 'all<b>ais</b>'], ['il / elle / on', 'jou<b>ait</b>', 'fais<b>ait</b>', 'all<b>ait</b>'],
-          ['nous', 'jou<b>ions</b>', 'fais<b>ions</b>', 'all<b>ions</b>'], ['vous', 'jou<b>iez</b>', 'fais<b>iez</b>', 'all<b>iez</b>'], ['ils / elles', 'jou<b>aient</b>', 'fais<b>aient</b>', 'all<b>aient</b>']]) +
-        bsp(['Avant, nous <b>chantions</b> souvent.', 'Ma grand-mère <b>écrivait</b> avec un stylo à plume.', 'À cette époque, les jeunes <b>portaient</b> des jeans très larges.']) +
-        trick('je jou<b>ais</b>, tu jou<b>ais</b>, il jou<b>ait</b>, ils jou<b>aient</b> klingen gleich. Schau also genau, <b>wer</b> etwas tut – dann weißt du, wie man es schreibt.') +
+      html: () => lead('Mit dem <b>Imparfait</b> beschreibst du, wie etwas <b>früher</b> war und was man früher <b>oft</b> gemacht hat.') +
+        schritte(['<b>nous-Form</b> im Präsens suchen: jouer → nous <b>jou</b>ons.', '<b>-ons</b> weg → Stamm: <b>jou-</b>.', '<b>Endung</b> für die Person: je <b>-ais</b> · tu <b>-ais</b> · il <b>-ait</b> · nous <b>-ions</b> · vous <b>-iez</b> · ils <b>-aient</b>.']) +
+        tabelle(['Grundform (Infinitiv)', 'nous (Präsens)', 'je', 'ils'], [['jouer', 'nous jou<s>ons</s>', 'je jou<b>ais</b>', 'ils jou<b>aient</b>'], ['aller', 'nous all<s>ons</s>', 'j’all<b>ais</b>', 'ils all<b>aient</b>'], ['faire', 'nous fais<s>ons</s>', 'je fais<b>ais</b>', 'ils fais<b>aient</b>'], ['prendre', 'nous pren<s>ons</s>', 'je pren<b>ais</b>', 'ils pren<b>aient</b>'],
+          ['écrire', 'nous écriv<s>ons</s>', 'j’écriv<b>ais</b>', 'ils écriv<b>aient</b>'], ['lire', 'nous lis<s>ons</s>', 'je lis<b>ais</b>', 'ils lis<b>aient</b>'], ['finir', 'nous finiss<s>ons</s>', 'je finiss<b>ais</b>', 'ils finiss<b>aient</b>'], ['vivre', 'nous viv<s>ons</s>', 'je viv<b>ais</b>', 'ils viv<b>aient</b>']]) +
+        bspDe([['Avant, nous <b>chantions</b> souvent.', 'Früher haben wir oft gesungen.'], ['Ma grand-mère <b>écrivait</b> avec un stylo à plume.', 'Meine Oma schrieb mit einem Füller.']]) +
+        trick('je jou<b>ais</b>, il jou<b>ait</b> und ils jou<b>aient</b> klingen gleich. Schau also genau, <b>wer</b> etwas tut.') +
         achtung('manger: je mang<b>e</b>ais, il mang<b>e</b>ait (mit e, wie in nous mangeons) – aber nous mang<b>ions</b>, vous mang<b>iez</b>.') +
         soTest(C_IMP[0], C_IMP[1], 'Avant, nous ' + L + ' au foot dans la cour. <small>(jouer)</small>', 'Avant, nous <b>jouions</b> au foot dans la cour.'),
-      aufgaben: ['endung', 'endung'] },
+      aufgaben: ['endung', 'endung', 'endung'] },
     { t: 'être und avoir im Imparfait', kurz: 'être: j’<b>étais</b>, il <b>était</b>, nous <b>étions</b>, ils <b>étaient</b> · avoir: j’<b>avais</b>, il <b>avait</b>, ils <b>avaient</b> · il y a → il y <b>avait</b>',
-      html: () => lead('<b>être</b> hat im Imparfait einen eigenen Stamm: <b>ét-</b>. <b>avoir</b> ist regelmäßig (nous av<s>ons</s> → <b>av-</b>). Die beiden brauchst du in fast jedem Text über früher.') +
+      html: () => lead('<b>être</b> hat im Imparfait einen eigenen Stamm: <b>ét-</b>. <b>avoir</b> ist regelmäßig: <b>av-</b>. Die beiden brauchst du in fast jedem Text über früher.') +
+        schritte(['<b>être oder avoir?</b> Es steht in der Aufgabe. Tipp: Alter, Dinge besitzen, Angst (avoir peur) → avoir · Eigenschaften (petit, sévère) → être.', '<b>Person bestimmen</b> und die Form aus der Tabelle nehmen.']) +
         tabelle(['', 'être', 'avoir'], [['je / j’', '<b>étais</b>', '<b>avais</b>'], ['tu', '<b>étais</b>', '<b>avais</b>'], ['il / elle / on', '<b>était</b>', '<b>avait</b>'], ['nous', '<b>étions</b>', '<b>avions</b>'], ['vous', '<b>étiez</b>', '<b>aviez</b>'], ['ils / elles', '<b>étaient</b>', '<b>avaient</b>']]) +
-        bsp(['L’école <b>était</b> petite.', 'Il y <b>avait</b> seulement quarante élèves.', 'Les maîtres <b>étaient</b> sévères.', 'J’<b>avais</b> une seule institutrice.']) +
+        bspDe([['L’école <b>était</b> petite.', 'Die Schule war klein.'], ['Il y <b>avait</b> seulement quarante élèves.', 'Es gab nur vierzig Schüler.']]) +
         achtung('Vor einem Vokal wird je zu <b>j’</b>: j’étais, j’avais – nie „je étais“. Und: il y a (es gibt) → früher: il y <b>avait</b> (es gab).') +
         soTest(C_EA[0], C_EA[1], 'Il y ' + L + ' quarante élèves.', 'Il y <b>avait</b> quarante élèves.'),
       aufgaben: ['etreAvoir', 'etreAvoir', 'etreAvoir'] },
-    { t: 'Avant – maintenant', kurz: '<b>avant, à cette époque, autrefois, il y a 50 ans</b> → Imparfait · <b>maintenant, aujourd’hui, de nos jours</b> → Präsens · <b>par contre</b> = dagegen',
+    { t: 'Avant – maintenant', kurz: '<b>avant, à cette époque, autrefois, il y a 50 ans, dans les années 1970</b> → Imparfait · <b>maintenant, aujourd’hui, de nos jours</b> → Präsens',
       html: () => lead('Früher und heute vergleichen: Das Zeitwort am Satzanfang zeigt dir, welche Zeit du brauchst.') +
+        schritte(['<b>Lies das Zeitwort</b> am Satzanfang.', '<b>Früher</b> (avant, à cette époque, autrefois, il y a 2000 ans, dans les années 1970, quand j’étais petit) → <b>Imparfait</b>.', '<b>Heute</b> (maintenant, aujourd’hui, de nos jours) → <b>Präsens</b>.']) +
         tabelle(['früher → Imparfait', 'heute → Präsens'], [
-          [H('<b>Avant</b>, j’<b>avais</b> une institutrice.'), H('<b>Maintenant</b>, j’<b>ai</b> plusieurs professeurs.')],
-          [H('<b>À cette époque</b>, on <b>écoutait</b> des cassettes.'), H('<b>De nos jours</b>, on <b>écoute</b> de la musique sur le portable.')],
-          [H('<b>Il y a 2000 ans</b>, les Romains <b>vivaient</b> ici.'), H('<b>Aujourd’hui</b>, nous <b>vivons</b> ici.')]]) +
-        regeln(['<b>par contre</b> = aber, dagegen: ' + H('Avant, j’étais plus libre. <b>Par contre</b>, j’avais moins d’amis.')]) +
-        trick('Frag dich: Geht es um <b>früher</b>? → Imparfait. Geht es um <b>jetzt</b>? → Präsens.') +
+          [H('<b>Avant</b>, j’<b>avais</b> une institutrice.') + de('Früher hatte ich eine Lehrerin.'), H('<b>Maintenant</b>, j’<b>ai</b> plusieurs professeurs.') + de('Jetzt habe ich mehrere Lehrer.')],
+          [H('<b>À cette époque</b>, on <b>écoutait</b> des cassettes.') + de('Damals hörte man Kassetten.'), H('<b>De nos jours</b>, on <b>écoute</b> de la musique sur le portable.') + de('Heute hört man Musik auf dem Handy.')]]) +
+        achtung('<b>il y a</b> + Zeit heißt „vor“: il y a 50 ans = vor 50 Jahren → Imparfait. <b>dans les années 1970</b> = in den 1970er-Jahren.') +
         soTest(C_AM[0], C_AM[1], 'Avant, j’' + L + ' moins de devoirs. <small>(avoir)</small>', 'Avant, j’<b>avais</b> moins de devoirs.'),
       aufgaben: ['avantMaint', 'avantMaint'] },
-    { t: 'Die Epochen und „le même“', kurz: '<b>au</b> 19<sup>e</sup> siècle · <b>dans les années</b> 1970 · <b>il y a</b> 50 ans = vor 50 Jahren · <b>le même</b> sac · <b>la même</b> veste · <b>les mêmes</b> jeans',
-      html: () => lead('So sprichst du über eine Zeit in der Geschichte:') +
-        regeln(['<b>au</b> 19<sup>e</sup> siècle = im 19. Jahrhundert ' + hoerKnopf('au dix-neuvième siècle'), '<b>dans les années</b> 1970 = in den 1970er-Jahren ' + hoerKnopf('dans les années soixante-dix'),
-          '<b>il y a</b> 50 ans = vor 50 Jahren ' + hoerKnopf('il y a cinquante ans'), '<b>à cette époque</b> = damals · <b>de nos jours</b> = heutzutage']) +
-        lead('<b>le même</b> = derselbe, der gleiche. Es richtet sich nach dem Nomen:') +
-        tabelle(['Nomen', 'le même …'], [['le sac (männlich)', H('Nous avons <b>le même</b> sac.')], ['la veste (weiblich)', H('Elle a <b>la même</b> veste que moi.')], ['les jeans (Plural)', H('Ils portaient <b>les mêmes</b> jeans.')]]) +
-        achtung('Im Plural bekommen <b>beide</b> Wörter ein s: <b>les mêmes</b> – nicht „les même“.') +
+    { t: 'le même, la même, les mêmes', kurz: '<b>le même</b> sac · <b>la même</b> veste · <b>les mêmes</b> jeans = derselbe, dieselbe, dieselben',
+      html: () => lead('<b>le même</b> heißt derselbe, der gleiche. Es richtet sich nach dem <b>Nomen</b> danach.') +
+        schritte(['<b>Schau auf das Nomen</b> nach der Lücke: le sac (m.), la veste (f.) oder les jeans (Mehrzahl)?', '<b>Artikel und même passend:</b> le même · la même · les même<b>s</b>.']) +
+        tabelle(['Nomen', 'le même …'], [['le sac (männlich)', H('Nous avons <b>le même</b> sac.') + de('Wir haben dieselbe Tasche.')], ['la veste (weiblich)', H('Elle a <b>la même</b> veste que moi.') + de('Sie hat dieselbe Jacke wie ich.')], ['les jeans (Mehrzahl)', H('Ils portaient <b>les mêmes</b> jeans.') + de('Sie trugen dieselben Jeans.')]]) +
+        achtung('In der Mehrzahl bekommen <b>beide</b> Wörter ein s: <b>les mêmes</b> – nicht „les même“.') +
         soTest(C_MEME[0], C_MEME[1], 'Mia et Chloé ont ' + L + ' veste.', 'Mia et Chloé ont <b>la même</b> veste.'),
       aufgaben: ['meme', 'meme'] },
   ],
@@ -141,7 +143,7 @@ const E1 = {
 };
 
 // ---------- Etappe 2: Raconter au passé ----------
-// [Satz, Infinitiv, richtig, falsche, Erklärung]
+// [Satz, Grundform, richtig, falsche, Erklärung]
 const PC = [
   ['En 1995, un agriculteur ___ une mosaïque dans son champ.', 'découvrir', 'a découvert', ['a découvri', 'est découvert', 'a découvrit'], 'avoir + Partizip <b>découvert</b>'],
   ['Un soir, Elsa ___ une lumière bleue.', 'voir', 'a vu', ['a voit', 'est vue', 'a voyé'], 'avoir + Partizip <b>vu</b>'],
@@ -158,7 +160,7 @@ const PC = [
   ['Mes cousines ___ en vacances hier.', 'partir', 'sont parties', ['ont parti', 'sont partis', 'sont parti'], 'partir geht mit <b>être</b>; mes cousines = mehrere Mädchen → parti<b>es</b>'],
   ['J’___ mon bonnet à la piscine.', 'oublier', 'ai oublié', ['ai oublier', 'ai oubliée', 'suis oublié'], 'avoir + Partizip <b>oublié</b>'],
 ];
-// [Satz, Infinitiv, richtig, andere Zeit, 'imp' | 'pc', Signal]
+// [Satz, Grundform, richtig, andere Zeit, 'imp' | 'pc', Signal]
 const IPC = [
   ['Il ___ froid et la neige tombait doucement.', 'faire', 'faisait', 'a fait', 'imp', 'Beschreibung der Kulisse (Wetter)'],
   ['Tout à coup, Elsa ___ une lumière bleue.', 'voir', 'a vu', 'voyait', 'pc', '<b>Tout à coup</b> → eine plötzliche Handlung'],
@@ -195,26 +197,27 @@ const E2 = {
   imTest: [C_PC, C_IPC, C_LEG],
   regeln: [
     { t: 'Das Passé composé (Wiederholung)', kurz: '<b>avoir</b> + Partizip: il <b>a vu</b>, elle <b>a pris</b> · <b>être</b> bei aller, venir, arriver, partir, sortir …: elle <b>est sortie</b>, ils <b>sont arrivés</b>',
-      html: () => lead('Mit dem <b>Passé composé</b> erzählst du, was <b>passiert ist</b>. Es hat zwei Teile: <b>avoir</b> oder <b>être</b> im Präsens + Partizip.') +
-        tabelle(['Infinitiv', 'Partizip', 'Beispiel'], [['trouver', 'trouv<b>é</b>', H('Il <b>a trouvé</b> un trésor.')], ['voir', '<b>vu</b>', H('Elle <b>a vu</b> une lumière.')], ['prendre', '<b>pris</b>', H('Elle <b>a pris</b> sa lanterne.')],
-          ['ouvrir / découvrir', '<b>ouvert / découvert</b>', H('Un agriculteur <b>a découvert</b> une mosaïque.')], ['faire / dire', '<b>fait / dit</b>', H('« Suis-moi ! », <b>a dit</b> le hibou.')]]) +
-        regeln(['Mit <b>être</b>: aller, venir, arriver, partir, sortir, entrer, rester, tomber.', 'Bei <b>être</b> passt sich das Partizip an: ' + H('Elsa est sorti<b>e</b>.') + ' · ' + H('Ils sont arrivé<b>s</b>.')]) +
+      html: () => lead('Mit dem <b>Passé composé</b> erzählst du, was <b>passiert ist</b>: avoir oder être + Partizip.') +
+        schritte(['<b>avoir oder être?</b> aller, venir, arriver, partir, sortir, entrer, rester, tomber → <b>être</b>. Alle anderen → <b>avoir</b>.', '<b>Hilfsverb</b> passend zur Person: il a / il est · ils ont / ils sont.', '<b>Partizip:</b> -er → -é. Die besonderen stehen in der Tabelle. Mit être: elle + <b>e</b>, ils + <b>s</b>.']) +
+        tabelle(['Grundform', 'Partizip', 'Beispiel'], [['trouver', 'trouv<b>é</b>', H('Il <b>a trouvé</b> un trésor.') + de('Er hat einen Schatz gefunden.')], ['voir', '<b>vu</b>', H('Elle <b>a vu</b> une lumière.') + de('Sie hat ein Licht gesehen.')], ['prendre', '<b>pris</b>', H('Elle <b>a pris</b> sa lanterne.')],
+          ['ouvrir / découvrir', '<b>ouvert / découvert</b>', H('Un agriculteur <b>a découvert</b> une mosaïque.')], ['faire / dire', '<b>fait / dit</b>', H('« Suis-moi ! », <b>a dit</b> le hibou.')], ['sortir', '<b>sorti</b>', H('Elsa <b>est sortie</b>.') + de('Elsa ist hinausgegangen.')]]) +
         achtung('Nicht „il a prit“ oder „il a voit“: Das Partizip ist <b>pris</b>, <b>vu</b>, <b>dit</b>, <b>fait</b>.') +
         soTest(C_PC[0], C_PC[1], 'Un soir, Elsa ' + L + ' une lumière bleue. <small>(voir)</small>', 'Un soir, Elsa <b>a vu</b> une lumière bleue.'),
       aufgaben: ['pc', 'pc'] },
     { t: 'Imparfait oder Passé composé?', kurz: '<b>Imparfait</b> = Kulisse, Beschreibung, Gewohnheit (il faisait froid, tous les soirs) · <b>Passé composé</b> = Handlung (un soir, tout à coup, en 1995, hier)',
-      html: () => lead('In einer Geschichte brauchst du beide Zeiten. Das <b>Imparfait</b> malt das Bild (wie war es?). Das <b>Passé composé</b> erzählt die Handlung (was ist passiert?).') +
+      html: () => lead('In einer Geschichte brauchst du beide Zeiten. Das <b>Imparfait</b> malt das Bild (wie war es?). Das <b>Passé composé</b> erzählt, was passiert ist.') +
+        schritte(['<b>Such das Signalwort</b> im Satz.', '<b>tous les soirs, souvent, avant, autrefois</b> oder eine Beschreibung (Wetter, Aussehen) → <b>Imparfait</b>.', '<b>un soir, un jour, tout à coup, soudain, hier, en 1995</b> → <b>Passé composé</b>.']) +
         tabelle(['Imparfait – die Kulisse', 'Passé composé – die Handlung'], [
-          [H('Il <b>faisait</b> froid.'), H('Un soir, Elsa <b>a vu</b> une lumière.')], [H('Elsa <b>était</b> courageuse.'), H('Elle <b>a pris</b> sa lanterne.')],
-          [H('Tous les soirs, elle <b>regardait</b> la forêt.'), H('Tout à coup, elle <b>est sortie</b>.')]]) +
-        regeln(['Signalwörter Imparfait: <b>tous les soirs, souvent, toujours, avant, autrefois</b>', 'Signalwörter Passé composé: <b>un soir, un jour, tout à coup, soudain, hier, en 1995</b>']) +
-        trick('Stell dir einen Film vor: Das Imparfait ist der <b>Hintergrund</b>, das Passé composé sind die <b>Szenen</b>, in denen etwas passiert.') +
+          [H('Il <b>faisait</b> froid.') + de('Es war kalt.'), H('Un soir, Elsa <b>a vu</b> une lumière.') + de('Eines Abends sah Elsa ein Licht.')],
+          [H('Tous les soirs, elle <b>regardait</b> la forêt.') + de('Jeden Abend schaute sie in den Wald.'), H('Tout à coup, elle <b>est sortie</b>.') + de('Plötzlich ging sie hinaus.')]]) +
+        achtung('Es gibt noch das <b>Präsens</b> (jetzt): je vais, nous sommes, on porte. Es hat keine Imparfait-Endung und kein avoir/être + Partizip.') +
         soTest(C_IPC[0], C_IPC[1], 'Tout à coup, Elsa ' + L + ' une lumière. <small>(voyait / a vu)</small>', 'Tout à coup, Elsa <b>a vu</b> une lumière.'),
       aufgaben: ['ipc', 'ipc', 'erkennen'] },
     { t: 'Eine Legende erzählen', kurz: 'Anfang: <b>Il était une fois</b> … · Handlung: <b>Un soir</b> … <b>Tout à coup</b> / <b>Soudain</b> … · Schluss: <b>Et depuis ce jour</b> … / <b>C’est pourquoi</b> …',
-      html: () => lead('Eine <b>légende</b> ist eine erfundene Geschichte, oft mit Zauber. Sie hat immer dieselben Bausteine:') +
-        tabelle(['Teil', 'so beginnt der Satz'], [['Anfang', H('<b>Il était une fois</b> un château sur un rocher.') + '<br><small>= Es war einmal …</small>'], ['Handlung', H('<b>Un soir</b>, Elsa est sortie.')], ['Überraschung', H('<b>Tout à coup</b>, elle a vu une lumière.') + '<br><small>tout à coup / soudain = plötzlich</small>'],
-          ['Schluss', H('<b>Et depuis ce jour</b>, personne n’a peur de la forêt.') + '<br><small>= Und seit diesem Tag …</small>']]) +
+      html: () => lead('Eine <b>légende</b> ist eine erfundene Geschichte, oft mit Zauber. Sie hat immer dieselben vier Bausteine.') +
+        schritte(['Such den <b>Anfang</b>: Il était une fois / Il y a très longtemps.', 'Dann die <b>Handlung</b>: Un soir / Un jour / Un matin.', 'Dann die <b>Überraschung</b>: Tout à coup / Soudain.', 'Zum Schluss das <b>Ende</b>: Et depuis ce jour / C’est pourquoi.']) +
+        tabelle(['Teil', 'so beginnt der Satz'], [['Anfang', H('<b>Il était une fois</b> un château sur un rocher.') + de('Es war einmal …')], ['Handlung', H('<b>Un soir</b>, Elsa est sortie.') + de('Eines Abends …')], ['Überraschung', H('<b>Tout à coup</b>, elle a vu une lumière.') + de('Plötzlich …')],
+          ['Schluss', H('<b>Et depuis ce jour</b>, personne n’a peur de la forêt.') + de('Und seit diesem Tag …')]]) +
         achtung('<b>Il était une fois</b> steht nur am <b>Anfang</b>. <b>Et depuis ce jour</b> / <b>C’est pourquoi</b> stehen am <b>Ende</b>.') +
         soTest(C_LEG[0], C_LEG[1], 'Tout à coup … · Il était une fois … · Et depuis ce jour … · Un soir …', 'Il était une fois … → Un soir … → Tout à coup … → Et depuis ce jour …'),
       aufgaben: ['legende', 'legende'] },
@@ -248,7 +251,7 @@ const E2 = {
 };
 
 // ---------- Etappe 3: Impératif et règles ----------
-// [Infinitiv, tu, vous, Rest, typischer Fehler tu, typischer Fehler vous, andere richtige tu-Form]
+// [Grundform, tu, vous, Rest, typischer Fehler tu, typischer Fehler vous, andere richtige tu-Form]
 const IMPER = [
   ['essayer', 'Essaie', 'Essayez', 'les nouvelles saveurs !', 'Essaies', 'Essayé', ['Essaye']], ['prendre', 'Prends', 'Prenez', 'un sachet de fruits !', 'Prend', 'Prendez'],
   ['venir', 'Viens', 'Venez', 'au parc aquatique !', 'Vient', 'Viennez'], ['télécharger', 'Télécharge', 'Téléchargez', 'l’appli !', 'Télécharges', 'Téléchargé'],
@@ -257,7 +260,7 @@ const IMPER = [
   ['regarder', 'Regarde', 'Regardez', 'cette vieille poupée !', 'Regardes', 'Regardé'], ['aller', 'Va', 'Allez', 'au musée !', 'Vas', 'Allé'],
   ['parler', 'Parle', 'Parlez', 'doucement !', 'Parles', 'Parlé'], ['laisser', 'Laisse', 'Laissez', 'les sacs au vestiaire !', 'Laisses', 'Laissé'],
 ];
-// [Slogan, Wort, Infinitiv, falsche]
+// [Slogan, Wort, Grundform, falsche]
 const INF = [
   ['Croquez la nature !', 'Croquez', 'croquer', ['croquir', 'croquez', 'croqué']], ['Venez à quatre, payez trois !', 'Venez', 'venir', ['vener', 'venez', 'viendre']],
   ['Prenez un sachet !', 'Prenez', 'prendre', ['prener', 'prenir', 'prenez']], ['Révisez moins, apprenez mieux !', 'apprenez', 'apprendre', ['apprener', 'apprenir', 'apprenez']],
@@ -291,7 +294,7 @@ const REGLE = [
   ['Vous pouvez laisser vos sacs au vestiaire.', 'laisser son sac au vestiaire', 'permis'],
 ];
 const REGLE_W = { interdit: 'interdit, défense de, ne … pas → <b>interdit</b> (verboten)', obligatoire: 'obligatoire, il faut, doivent → <b>obligatoire</b> (Pflicht)', permis: 'autorisé, vous pouvez → <b>permis</b> (erlaubt)' };
-// Verbot mit ne … pas: Infinitiv, Person, Wörter
+// Verbot mit ne … pas: Grundform, Person, Wörter
 const NEG = [
   ['toucher les objets', 'vous', ['Ne', 'touchez', 'pas', 'les objets']], ['courir autour du bassin', 'vous', ['Ne', 'courez', 'pas', 'autour du bassin']],
   ['manger n’importe quoi', 'tu', ['Ne', 'mange', 'pas', 'n’importe quoi']], ['crier dans le bus', 'vous', ['Ne', 'criez', 'pas', 'dans le bus']],
@@ -300,7 +303,7 @@ const NEG = [
 ];
 const negSatz = (w) => (w[0] + ' ' + w.slice(1).join(' ')).replace('’ ', '’') + ' !';
 const C_IMPER = ['Écris l’impératif.', 'Schreib den Imperativ.'];
-const C_INF = ['Les slogans sont à l’impératif. Trouve l’infinitif.', 'Die Slogans stehen im Imperativ. Finde den Infinitiv.'];
+const C_INF = ['Les slogans sont à l’impératif. Trouve l’infinitif.', 'Die Slogans stehen im Imperativ. Finde die Grundform.'];
 const C_PUB = ['Lis la publicité et réponds.', 'Lies die Werbung und antworte.'];
 const C_INTER = ['Complète avec « il est interdit de » ou « il faut ».', 'Ergänze: il est interdit de (es ist verboten) oder il faut (man muss).'];
 const C_REGLE = ['Lis la règle. C’est permis, interdit ou obligatoire ?', 'Lies die Regel. Ist es erlaubt, verboten oder Pflicht?'];
@@ -310,31 +313,33 @@ const E3 = {
   imTest: [C_IMPER, C_INF, C_INTER, C_NEG],
   regeln: [
     { t: 'Der Imperativ: Essaie ! Essayez !', kurz: 'tu: <b>Prends !</b> · <b>Mange !</b> (-er-Verben ohne s) · vous: <b>Prenez !</b> · <b>Mangez !</b> – ohne Subjekt',
-      html: () => lead('Mit dem <b>Imperativ</b> forderst du jemanden auf: in der Werbung, in Regeln, bei Tipps. Du nimmst die Präsens-Form von <b>tu</b> oder <b>vous</b> – <b>ohne</b> das Subjekt.') +
-        tabelle(['Infinitiv', 'tu', 'nous', 'vous'], [['essayer', 'Essai<b>e</b> !', 'Essay<b>ons</b> !', 'Essay<b>ez</b> !'], ['manger', 'Mang<b>e</b> !', 'Mange<b>ons</b> !', 'Mang<b>ez</b> !'], ['prendre', 'Prend<b>s</b> !', 'Pren<b>ons</b> !', 'Pren<b>ez</b> !'],
-          ['venir', 'Vien<b>s</b> !', 'Ven<b>ons</b> !', 'Ven<b>ez</b> !'], ['faire', 'Fai<b>s</b> !', 'Fais<b>ons</b> !', '<b>Faites</b> !'], ['aller', '<b>Va</b> !', '<b>Allons</b> !', '<b>Allez</b> !']]) +
-        bsp(['<b>Essayez</b> nos cinq saveurs !', '<b>Prends</b> un sachet de Croq’Fruits !', '<b>Venez</b> à quatre, payez trois !']) +
-        achtung('Bei <b>-er-Verben</b> (und bei aller) hat die tu-Form <b>kein s</b>: Mange ! Écoute ! Va ! – nicht „Manges !“. Und: vous <b>faites</b> → <b>Faites</b> ! (nicht „Faisez“).') +
+      html: () => lead('Mit dem <b>Imperativ</b> forderst du jemanden auf: in der Werbung, in Regeln, bei Tipps.') +
+        schritte(['<b>Wen sprichst du an?</b> Einen Freund → tu-Form · mehrere oder einen Erwachsenen → vous-Form.', '<b>Präsens-Form</b> nehmen: tu prends · vous prenez.', '<b>Subjekt weglassen:</b> Prends ! Prenez ! Bei -er-Verben fällt bei tu das <b>s</b> weg: Mange !']) +
+        tabelle(['Grundform', 'tu', 'vous'], [['essayer', 'Essai<b>e</b> !', 'Essay<b>ez</b> !'], ['manger', 'Mang<b>e</b> !', 'Mang<b>ez</b> !'], ['prendre', 'Prend<b>s</b> !', 'Pren<b>ez</b> !'],
+          ['venir', 'Vien<b>s</b> !', 'Ven<b>ez</b> !'], ['faire', 'Fai<b>s</b> !', '<b>Faites</b> !'], ['aller', '<b>Va</b> !', '<b>Allez</b> !']]) +
+        bspDe([['<b>Essayez</b> nos cinq saveurs !', 'Probieren Sie unsere fünf Sorten!'], ['<b>Prends</b> un sachet de Croq’Fruits !', 'Nimm eine Tüte Croq’Fruits!']]) +
+        achtung('Bei <b>-er-Verben</b> (und bei aller) hat die tu-Form <b>kein s</b>: Mange ! Écoute ! Va ! – nicht „Manges !“. Und: <b>Faites</b> ! (nicht „Faisez“).') +
         soTest(C_IMPER[0], C_IMPER[1], L + ' un sachet de fruits ! <small>(prendre, vous)</small>', '<b>Prenez</b> un sachet de fruits !'),
       aufgaben: ['imperatif', 'imperatif'] },
-    { t: 'Werbung lesen: Slogan und Infinitiv', kurz: 'le <b>produit</b> · la <b>marque</b> · le <b>slogan</b> · le <b>public cible</b> · Croqu<b>ez</b> → croqu<b>er</b>, Ven<b>ez</b> → <b>venir</b>, Pren<b>ez</b> → <b>prendre</b>',
+    { t: 'Werbung lesen: Slogan und Grundform', kurz: 'le <b>produit</b> · la <b>marque</b> · le <b>slogan</b> · le <b>public cible</b> · Croqu<b>ez</b> → croqu<b>er</b>, Ven<b>ez</b> → <b>venir</b>, Pren<b>ez</b> → <b>prendre</b>',
       html: () => lead('Eine Werbung hat immer dieselben Teile. Der <b>Slogan</b> steht fast immer im Imperativ.') +
-        tabelle(['Wort', 'auf Deutsch', 'Beispiel'], [['le produit', 'das Produkt', 'des fruits secs'], ['la marque', 'die Marke', 'Croq’Fruits'], ['le slogan', 'der Werbespruch', H('« Croquez la nature ! »')], ['le public cible', 'die Zielgruppe', 'les jeunes'], ['l’offre spéciale', 'das Sonderangebot', H('Venez à quatre, payez trois !')]]) +
-        regeln(['Vom Imperativ zum Infinitiv: <b>-ez</b> weg, <b>-er</b> dazu: essay<b>ez</b> → essay<b>er</b>, croqu<b>ez</b> → croqu<b>er</b>', 'Aber: ven<b>ez</b> → <b>venir</b> · pren<b>ez</b> → <b>prendre</b> · <b>faites</b> → <b>faire</b> · buv<b>ez</b> → <b>boire</b> · choisiss<b>ez</b> → <b>choisir</b>']) +
-        trick('Die Werbung will, dass du <b>kaufst</b>. Frag dich: Brauche ich das wirklich? Stimmt „100 %“?') +
+        tabelle(['Wort', 'auf Deutsch', 'Beispiel'], [['le produit', 'das Produkt', 'des fruits secs'], ['la marque', 'die Marke', 'Croq’Fruits'], ['le slogan', 'der Werbespruch', H('« Croquez la nature ! »')], ['le prix', 'der Preis', '1,50 €'], ['le public cible', 'die Zielgruppe', 'les jeunes']]) +
+        schritte(['<b>Imperativ finden</b> (endet meist auf -ez): Croqu<b>ez</b>.', '<b>-ez weg, -er dazu:</b> croqu<b>er</b>, essay<b>er</b>.', '<b>Besondere Verben</b> auswendig: ven<b>ez</b> → venir · pren<b>ez</b> → prendre · faites → faire · buv<b>ez</b> → boire · choisiss<b>ez</b> → choisir · mett<b>ez</b> → mettre · découvr<b>ez</b> → découvrir.']) +
+        achtung('Nicht „vener“ oder „prener“: Diese Verben enden nicht auf -er. Lern sie als Paar: Prenez – prendre.') +
         soTest(C_INF[0], C_INF[1], '« <b>Prenez</b> un sachet ! »', 'prendre'),
       aufgaben: ['infinitif', 'pub'] },
-    { t: 'Verboten, Pflicht, erlaubt', kurz: '<b>Il est interdit de</b> + Infinitiv · <b>Défense de</b> … = verboten · <b>Il faut</b> + Infinitiv · <b>obligatoire</b> = Pflicht · <b>autorisé / permis</b> = erlaubt',
-      html: () => lead('Auf Schildern und in Regeln (le règlement) liest du immer wieder diese Ausdrücke:') +
-        tabelle(['verboten', 'Pflicht', 'erlaubt'], [[H('<b>Il est interdit de</b> courir.'), H('<b>Il faut</b> prendre une douche.'), H('C’est <b>autorisé</b>.')], [H('<b>Défense de</b> manger.'), H('Douche <b>obligatoire</b>.'), H('C’est <b>permis</b>.')], [H('Photos <b>interdites</b>.'), H('Tu <b>dois</b> venir avec un adulte.'), H('Vous <b>pouvez</b> laisser vos sacs ici.')]]) +
-        achtung('<b>il est interdit de</b> + Infinitiv – das <b>de</b> nicht vergessen! Aber <b>il faut</b> + Infinitiv – <b>ohne</b> de: Il faut prendre une douche.') +
-        trick('Schilder: rund mit rotem Rand = <b>interdit</b> · rund und blau = <b>obligatoire</b> · Dreieck = <b>attention, danger</b>.') +
+    { t: 'Verboten, Pflicht, erlaubt', kurz: '<b>Il est interdit de</b> + Grundform · <b>Défense de</b> … = verboten · <b>Il faut</b> + Grundform · <b>obligatoire</b> = Pflicht · <b>autorisé / permis</b> = erlaubt',
+      html: () => lead('Auf Schildern und in Regeln (le règlement) liest du immer wieder diese Ausdrücke.') +
+        schritte(['<b>Such das Signalwort:</b> interdit, défense de, ne … pas → <b>verboten</b>.', 'obligatoire, il faut, doivent → <b>Pflicht</b>.', 'autorisé, permis, vous pouvez → <b>erlaubt</b>.']) +
+        tabelle(['verboten', 'Pflicht', 'erlaubt'], [[H('<b>Il est interdit de</b> courir.') + de('Rennen ist verboten.'), H('<b>Il faut</b> prendre une douche.') + de('Man muss duschen.'), H('C’est <b>autorisé</b>.') + de('Das ist erlaubt.')], [H('<b>Défense de</b> manger.'), H('Douche <b>obligatoire</b>.'), H('C’est <b>permis</b>.')], [H('Photos <b>interdites</b>.'), H('Tu <b>dois</b> venir avec un adulte.'), H('Vous <b>pouvez</b> laisser vos sacs ici.')]]) +
+        achtung('<b>il est interdit de</b> + Grundform – das <b>de</b> nicht vergessen! Aber <b>il faut</b> + Grundform – <b>ohne</b> de: Il faut prendre une douche.') +
         soTest(C_INTER[0], C_INTER[1], 'À la bibliothèque, ' + L + ' crier.', 'À la bibliothèque, <b>il est interdit de</b> crier.'),
       aufgaben: ['interdire', 'regle', 'regle'] },
     { t: 'Verbieten mit ne … pas', kurz: '<b>Ne</b> + Imperativ + <b>pas</b>: <b>Ne</b> touchez <b>pas</b> les objets ! · <b>N’</b>oubliez <b>pas</b> … !',
       html: () => lead('Ein Verbot im Imperativ hat zwei Teile: <b>ne</b> vor dem Verb und <b>pas</b> direkt danach.') +
-        bsp(['<b>Ne</b> touchez <b>pas</b> les objets !', '<b>Ne</b> mange <b>pas</b> n’importe quoi !', '<b>N’</b>oubliez <b>pas</b> votre bonnet !']) +
-        achtung('Vor einem Vokal wird ne zu <b>n’</b>: N’oubliez pas … · Auf Schildern steht oft der Infinitiv: <b>Ne pas</b> plonger. – dann steht ne pas <b>zusammen vor</b> dem Verb.') +
+        schritte(['<b>Imperativ bilden</b> (tu oder vous): touchez.', '<b>Ne</b> davor, <b>pas</b> direkt dahinter: <b>Ne</b> touchez <b>pas</b>.', 'Der Rest kommt <b>nach</b> pas: … les objets !']) +
+        bspDe([['<b>Ne</b> touchez <b>pas</b> les objets !', 'Fassen Sie die Gegenstände nicht an!'], ['<b>Ne</b> mange <b>pas</b> n’importe quoi !', 'Iss nicht irgendetwas!'], ['<b>N’</b>oubliez <b>pas</b> votre bonnet !', 'Vergessen Sie Ihre Mütze nicht!']]) +
+        achtung('Vor einem Vokal wird ne zu <b>n’</b>: N’oubliez pas … · Nicht „Ne pas touchez“ – ne und pas stehen <b>um</b> das Verb herum.') +
         soTest(C_NEG[0], C_NEG[1], 'toucher les objets (vous)', '<b>Ne touchez pas</b> les objets !'),
       aufgaben: ['negImp', 'negImp'] },
   ],
@@ -345,8 +350,8 @@ const E3 = {
       if (b < 2) return W(lueckeSatz(satz) + ' <small>(' + inf + ', ' + p + ')</small>', r, p === 'tu' ? [ftu, vous, fvous] : [fvous, tu, ftu], warum, { consigne: C_IMPER, hoerNach: voll(satz, r) });
       return TL('Schreib den Imperativ von <b>' + inf + '</b> (' + p + ').', satz, [r].concat(p === 'tu' && alt ? alt : []), warum, { consigne: C_IMPER, hoerNach: voll(satz, r) });
     } },
-    infinitif: { t: 'Slogan: der Infinitiv', gen: (b) => {
-      const [slogan, wort, r, f] = zufall(INF), frage = '« ' + esc(slogan).replace(wort, '<b>' + wort + '</b>') + ' »<br>Welcher Infinitiv steckt in <b>' + wort + '</b>?';
+    infinitif: { t: 'Slogan: die Grundform', gen: (b) => {
+      const [slogan, wort, r, f] = zufall(INF), frage = '« ' + esc(slogan).replace(wort, '<b>' + wort + '</b>') + ' »<br>Welche Grundform steckt in <b>' + wort + '</b>?';
       const warum = '<b>' + wort + '</b> → ' + (/er$/.test(r) ? '-ez weg, -er dazu → ' : 'unregelmäßig → ') + '<b>' + r + '</b>';
       if (b < 2) return W(frage, r, f, warum, { consigne: C_INF, hoer: slogan });
       return T(frage, r, warum, { consigne: C_INF, hoer: slogan });
@@ -357,7 +362,7 @@ const E3 = {
       return W('<b>' + f + '</b>', feldText(feld), [], erkl + ': <b>' + esc(feldText(feld)) + '</b>', { optionen: mischen(mischen(['marque', 'produit', 'slogan', 'prix', 'public'].filter((k) => k !== feld)).slice(0, 3).concat(feld).map(feldText)), text, consigne: C_PUB });
     } },
     interdire: { t: 'il est interdit de / il faut', gen: (b) => {
-      const [satz, r] = zufall(INTER), warum = (r === 'il faut' ? 'Das ist eine Pflicht → <b>il faut</b> + Infinitiv (ohne de)' : 'Das ist verboten → <b>il est interdit de</b> + Infinitiv') + ': ' + fett(satz, r);
+      const [satz, r] = zufall(INTER), warum = (r === 'il faut' ? 'Das ist eine Pflicht → <b>il faut</b> + Grundform (ohne de)' : 'Das ist verboten → <b>il est interdit de</b> + Grundform') + ': ' + fett(satz, r);
       if (b < 2) return W(lueckeSatz(satz), r, [], warum, { optionen: mischen(['il est interdit de', 'il faut', 'il est interdit', 'il faut de']), consigne: C_INTER, hoerNach: voll(satz, r) });
       return TL('Ergänze: <b>il est interdit de</b> oder <b>il faut</b>.', satz, r, warum, { consigne: C_INTER, hoerNach: voll(satz, r) });
     } },
@@ -388,7 +393,7 @@ const COD = [
   ['Les jeunes adoraient le jean.', 'Les jeunes ___ adoraient.', 'l’', 'le jean', 'vor Vokal'], ['J’aime cette chanson.', 'Je ___ aime.', 'l’', 'cette chanson', 'vor Vokal'],
   ['Noah écoute ses grands-parents.', 'Noah ___ écoute.', 'les', 'ses grands-parents', 'Plural'], ['Ben met son bonnet.', 'Ben ___ met.', 'le', 'son bonnet', 'männlich'],
   ['Tu prends la lanterne ?', 'Tu ___ prends ?', 'la', 'la lanterne', 'weiblich'], ['Je télécharge l’appli.', 'Je ___ télécharge.', 'la', 'l’appli', 'weiblich (une appli)'],
-  ['Nous invitons nos amis.', 'Nous ___ invitons.', 'les', 'nos amis', 'Plural'], ['On peut voir la mosaïque au musée.', 'On peut ___ voir au musée.', 'la', 'la mosaïque', 'weiblich – vor dem Infinitiv'],
+  ['Nous invitons nos amis.', 'Nous ___ invitons.', 'les', 'nos amis', 'Plural'], ['On peut voir la mosaïque au musée.', 'On peut ___ voir au musée.', 'la', 'la mosaïque', 'weiblich – vor der Grundform'],
 ];
 const COI = [
   ['Il parle aux élèves.', 'Il ___ parle.', 'leur', 'aux élèves', 'Plural'], ['Il prête un bonnet à Ben.', 'Il ___ prête un bonnet.', 'lui', 'à Ben', 'eine Person'],
@@ -414,8 +419,9 @@ const C_COD = ['Remplace le mot souligné par le, la, l’ ou les.', 'Ersetze da
 const C_COI = ['Remplace le mot souligné par lui ou leur.', 'Ersetze das unterstrichene Wort durch lui oder leur.'];
 const C_MIX = ['Remplace par le, la, l’, les, lui ou leur.', 'Ersetze durch le, la, l’, les, lui oder leur.'];
 const C_PS = ['Récris la phrase avec un pronom.', 'Schreib den Satz neu – mit einem Pronomen.'];
-const pronAufgabe = (pool, c, alle) => (b) => {
-  const [orig, satz, r, wort, wie] = zufall(pool), coi = r === 'lui' || r === 'leur';
+// thema 'einfach' (① Lernen, Regel 1): ohne Sätze mit Verb + Grundform (On peut la voir) – das kommt erst in Regel 3
+const pronAufgabe = (pool, c, alle) => (b, thema) => {
+  const [orig, satz, r, wort, wie] = thema === 'einfach' ? zufall(pool.filter((x) => !/ peut /.test(x[1]))) : zufall(pool), coi = r === 'lui' || r === 'leur';
   const frage = U(orig.replace(wort, '[' + wort + ']')) + '<br>→ ' + lueckeSatz(satz);
   const warum = '<b>' + esc(wort) + '</b> = ' + (coi ? '<b>à</b> + Person' : 'direktes Objekt (ohne à)') + ', ' + wie + ' → <b>' + r + '</b>: ' + fett(satz, r).replace('’</b> ', '’</b>');
   if (b < 2) return W(frage, r, alle ? PRON : coi ? ['lui', 'leur', 'les', 'leurs', 'le'] : ['le', 'la', 'l’', 'les', 'lui'], warum, { consigne: c, hoerNach: voll(satz, r).replace('’ ', '’') });
@@ -427,27 +433,31 @@ const E4 = {
   regeln: [
     { t: 'le, la, l’, les – ohne à', kurz: 'Direktes Objekt (ohne à): <b>le</b> (m) · <b>la</b> (f) · <b>l’</b> (vor Vokal) · <b>les</b> (Plural): Il explique les règles → Il <b>les</b> explique.',
       html: () => lead('Ein <b>Pronomen</b> ersetzt ein Nomen, damit du es nicht wiederholen musst. Steht das Nomen <b>direkt</b> nach dem Verb (ohne à), nimmst du <b>le, la, l’</b> oder <b>les</b>.') +
-        tabelle(['Nomen', 'Pronomen', 'Beispiel'], [['le jean (m)', '<b>le</b>', H('Mia <b>le</b> porte.')], ['la mosaïque (f)', '<b>la</b>', H('Je <b>la</b> regarde.')], ['vor Vokal', '<b>l’</b>', H('Je <b>l’</b>aime.')], ['les règles (Plural)', '<b>les</b>', H('Il <b>les</b> explique.')]]) +
-        achtung('Das Pronomen steht <b>vor</b> dem Verb: Il <b>les</b> explique – nicht „Il explique les“.') +
+        schritte(['<b>Schau auf das unterstrichene Wort:</b> le / un / mon … → <b>le</b> · la / une / ma … → <b>la</b> · les / mes / nos … → <b>les</b>.', '<b>Beginnt das Verb mit einem Vokal?</b> Dann le/la → <b>l’</b> (je l’aime).', '<b>Pronomen vor das Verb</b> stellen.']) +
+        tabelle(['Nomen', 'Pronomen', 'Beispiel'], [['le jean (m)', '<b>le</b>', H('Mia <b>le</b> porte.') + de('Mia trägt sie.')], ['la mosaïque (f)', '<b>la</b>', H('Je <b>la</b> regarde.') + de('Ich schaue es an.')], ['vor Vokal', '<b>l’</b>', H('Je <b>l’</b>aime.') + de('Ich mag es.')], ['les règles (Plural)', '<b>les</b>', H('Il <b>les</b> explique.') + de('Er erklärt sie.')]]) +
+        achtung('Das Pronomen steht <b>vor</b> dem Verb: Il <b>les</b> explique – nicht „Il explique les“. Das Geschlecht ist das französische: le jean → <b>le</b> (auch wenn es auf Deutsch „die Jeans“ ist).') +
         soTest(C_COD[0], C_COD[1], 'Il explique <u>les règles</u>. → Il ' + L + ' explique.', 'Il <b>les</b> explique.'),
-      aufgaben: ['cod', 'cod'] },
+      aufgaben: ['cod@einfach', 'cod@einfach'] },
     { t: 'lui, leur – mit à', kurz: '<b>à</b> + Person → <b>lui</b> (eine Person) · <b>leur</b> (mehrere): Il parle aux élèves → Il <b>leur</b> parle.',
       html: () => lead('Steht vor der Person ein <b>à</b> (parler à, répondre à, téléphoner à, donner à, prêter à …), nimmst du <b>lui</b> oder <b>leur</b>.') +
-        tabelle(['mit à', 'Pronomen', 'Beispiel'], [['à Ben, à sa grand-mère', '<b>lui</b>', H('Il <b>lui</b> prête un bonnet.')], ['aux élèves, à mes parents', '<b>leur</b>', H('Il <b>leur</b> parle.')]]) +
+        schritte(['<b>Steht à (au, aux) vor der Person?</b> Dann lui oder leur.', '<b>Eine Person</b> (à Ben, à sa grand-mère) → <b>lui</b> · <b>mehrere</b> (aux élèves, à mes parents) → <b>leur</b>.']) +
+        tabelle(['mit à', 'Pronomen', 'Beispiel'], [['à Ben, à sa grand-mère', '<b>lui</b>', H('Il <b>lui</b> prête un bonnet.') + de('Er leiht ihm eine Mütze.')], ['aux élèves, à mes parents', '<b>leur</b>', H('Il <b>leur</b> parle.') + de('Er spricht mit ihnen.')]]) +
         achtung('<b>lui</b> gilt für einen Jungen <b>und</b> für ein Mädchen. <b>leur</b> als Pronomen hat <b>nie</b> ein s – nicht „leurs“.') +
         soTest(C_COI[0], C_COI[1], 'Il prête un bonnet <u>à Ben</u>. → Il ' + L + ' prête un bonnet.', 'Il <b>lui</b> prête un bonnet.'),
       aufgaben: ['coi', 'coi'] },
     { t: 'Wo steht das Pronomen?', kurz: 'Das Pronomen steht <b>vor</b> dem Verb: Je <b>l’</b>ai oublié. · On peut <b>la</b> voir. · Chloé <b>lui</b> répond.',
-      html: () => lead('Das Pronomen steht immer direkt <b>vor</b> dem Verb, zu dem es gehört:') +
-        tabelle(['Satz', 'mit Pronomen'], [['Chloé répond à Sami.', H('Chloé <b>lui</b> répond.')], ['J’ai oublié mon bonnet. <small>(Passé composé)</small>', H('Je <b>l’</b>ai oublié.') + ' <small>(vor avoir)</small>'], ['On peut voir la mosaïque. <small>(+ Infinitiv)</small>', H('On peut <b>la</b> voir.') + ' <small>(vor dem Infinitiv)</small>']]) +
+      html: () => lead('Das Pronomen steht immer direkt <b>vor</b> dem Verb, zu dem es gehört.') +
+        schritte(['<b>Pronomen wählen</b> (Regel 1 und 2).', '<b>Unterstrichenes Wort streichen.</b>', '<b>Pronomen vor das Verb:</b> im Passé composé vor avoir · bei pouvoir + Grundform vor die Grundform.']) +
+        tabelle(['Satz', 'mit Pronomen'], [['Chloé répond à Sami.', H('Chloé <b>lui</b> répond.') + de('Chloé antwortet ihm.')], ['J’ai oublié mon bonnet. <small>(Passé composé)</small>', H('Je <b>l’</b>ai oublié.') + de('Ich habe sie vergessen. (vor avoir)')], ['On peut voir la mosaïque. <small>(+ Grundform)</small>', H('On peut <b>la</b> voir.') + de('Man kann es sehen. (vor der Grundform)')]]) +
         achtung('Im Passé composé: vor <b>avoir</b>, nicht vor dem Partizip: Je <b>l’</b>ai oublié – nicht „J’ai l’oublié“.') +
         soTest(C_PS[0], C_PS[1], 'Tu as oublié <u>ton bonnet</u> ? – Oui, …', 'Oui, <b>je l’ai oublié</b>.'),
       aufgaben: ['satz', 'satz'] },
     { t: 'Direkt oder mit à?', kurz: 'Ohne à → <b>le, la, l’, les</b> · mit <b>à</b> + Person → <b>lui, leur</b>',
-      html: () => lead('Schau zuerst, ob vor dem Nomen ein <b>à</b> steht. Dann weißt du, welches Pronomen passt:') +
-        tabelle(['Frage', 'Antwort', 'Pronomen'], [['Steht ein <b>à</b> davor? (à Ben, aux élèves)', 'ja', '<b>lui</b> / <b>leur</b>'], ['Kein à? (les règles, la mosaïque)', 'nein', '<b>le / la / l’ / les</b>']]) +
-        bsp(['Il explique <b>les règles aux élèves</b>. → Il <b>les</b> explique. · Il <b>leur</b> explique les règles.']) +
-        trick('Merksatz: <b>à</b> → <b>lui</b>, <b>leur</b>. Kein à → <b>le, la, les</b>.'),
+      html: () => lead('Schau zuerst, ob vor dem Nomen ein <b>à</b> steht. Dann weißt du, welches Pronomen passt.') +
+        schritte(['<b>Steht ein à davor?</b> (à Ben, aux élèves) → <b>lui</b> / <b>leur</b>.', '<b>Kein à?</b> (les règles, la mosaïque) → <b>le / la / l’ / les</b>.']) +
+        bspDe([['Il explique <b>les règles</b>. → Il <b>les</b> explique.', 'Er erklärt sie.'], ['Il parle <b>aux élèves</b>. → Il <b>leur</b> parle.', 'Er spricht mit ihnen.']]) +
+        achtung('<b>les</b> und <b>leur</b> klingen ähnlich. les = die Sachen/Leute (ohne à) · leur = ihnen (mit à).') +
+        soTest(C_MIX[0], C_MIX[1], 'Je téléphone <u>à mes grands-parents</u>. → Je ' + L + ' téléphone.', 'Je <b>leur</b> téléphone.'),
       aufgaben: ['mix', 'mix'] },
   ],
   karten: {
@@ -514,29 +524,35 @@ const E5 = {
   imTest: [C_MAT, C_ACC, C_DEV, C_CONN],
   regeln: [
     { t: 'Einen Gegenstand beschreiben', kurz: 'Form: <b>rond, carré, rectangulaire, long, fin</b> · Material: <b>en</b> bois, <b>en</b> métal, <b>en</b> plastique, <b>en</b> verre, <b>en</b> tissu, <b>en</b> papier',
-      html: () => lead('So beschreibst du einen Gegenstand: Form, Material, Größe, Farbe.') +
+      html: () => lead('So beschreibst du einen Gegenstand: Form, Material, Größe, Farbe. Das Material sagst du mit <b>en</b>.') +
+        schritte(['<b>Woraus ist es?</b> Denk an den echten Gegenstand: Fenster → Glas · Heft → Papier.', '<b>en + Material</b> aus der Tabelle.']) +
         tabelle(['Material', 'auf Deutsch'], [['en bois', 'aus Holz'], ['en métal', 'aus Metall'], ['en plastique', 'aus Plastik'], ['en verre', 'aus Glas'], ['en tissu', 'aus Stoff'], ['en papier', 'aus Papier'], ['en caoutchouc', 'aus Gummi']]) +
-        bsp(['Le téléphone était lourd, <b>en plastique</b> noir.', 'Un crayon est long et fin, <b>en bois</b>.']) +
+        bspDe([['Une fenêtre est <b>en verre</b>.', 'Ein Fenster ist aus Glas.'], ['Un crayon est long et fin, <b>en bois</b>.', 'Ein Bleistift ist lang und dünn, aus Holz.']]) +
         achtung('Das Material steht immer mit <b>en</b>: une table <b>en</b> bois – nicht „de bois“ oder „à bois“.') +
         soTest(C_MAT[0], C_MAT[1], 'Une fenêtre est ' + L + '.', 'Une fenêtre est <b>en verre</b>.'),
       aufgaben: ['matiere', 'matiere'] },
     { t: 'Die Form angleichen', kurz: 'un objet <b>rond</b> · une table <b>ronde</b> · une boîte <b>carrée</b> · des crayons <b>longs</b> · une règle <b>longue</b> · une veste <b>légère</b>',
-      html: () => lead('Das Adjektiv richtet sich nach dem Nomen: weiblich → <b>+e</b>, Plural → <b>+s</b>.') +
+      html: () => lead('Das Adjektiv richtet sich nach dem Nomen.') +
+        schritte(['<b>Schau auf den Artikel:</b> un → männlich · une → weiblich · des → Mehrzahl (une table → des tables = weiblich).', '<b>Endung:</b> weiblich <b>+e</b> · Mehrzahl <b>+s</b> · weiblich Mehrzahl <b>+es</b>.', '<b>Besondere Formen</b> aus der Tabelle (!).']) +
         tabelle(['', 'männlich', 'weiblich', 'Plural (w)'], [['rund', 'rond', 'rond<b>e</b>', 'rond<b>es</b>'], ['quadratisch', 'carré', 'carré<b>e</b>', 'carré<b>es</b>'], ['rechteckig', 'rectangulaire', 'rectangulaire', 'rectangulaire<b>s</b>'],
           ['lang', 'long', 'long<b>ue</b> (!)', 'long<b>ues</b>'], ['leicht', 'léger', 'lég<b>ère</b> (!)', 'lég<b>ères</b>'], ['weiß', 'blanc', 'blan<b>che</b> (!)', 'blan<b>ches</b>']]) +
-        achtung('Endet das Adjektiv schon auf <b>-e</b> (rectangulaire, rouge), bleibt es im Weiblichen gleich.') +
+        bspDe([['une table <b>ronde</b>', 'ein runder Tisch'], ['des crayons <b>longs</b>', 'lange Stifte']]) +
+        achtung('Endet das Adjektiv schon auf <b>-e</b> (rectangulaire, rouge), bleibt es im Weiblichen gleich. carré → carré<b>e</b>: hier kommt das e nach dem é.') +
         soTest(C_ACC[0], C_ACC[1], 'une boîte ' + L + ' <small>(carré)</small>', 'une boîte <b>carrée</b>'),
       aufgaben: ['accord', 'accord'] },
-    { t: 'Ça sert à … – wofür ist das?', kurz: '<b>Ça sert à</b> + Infinitiv · <b>On l’utilise pour</b> … · früher: <b>ça servait à</b> …',
-      html: () => lead('Mit <b>ça sert à</b> sagst du, wofür ein Gegenstand gut ist. Danach kommt ein Infinitiv.') +
-        bsp(['Une gomme, <b>ça sert à</b> effacer.', '<b>On l’utilise pour</b> protéger la tête.', 'La disquette <b>servait à</b> garder des documents.']) +
-        trick('Ein Rätsel (une devinette) baust du so: 1. Form · 2. Material · 3. Ça sert à … · 4. <b>Qu’est-ce que c’est ?</b>') +
+    { t: 'Ça sert à … – wofür ist das?', kurz: '<b>Ça sert à</b> + Grundform · <b>On l’utilise pour</b> … · früher: <b>ça servait à</b> …',
+      html: () => lead('Mit <b>ça sert à</b> sagst du, wofür ein Gegenstand gut ist. Danach kommt eine Grundform.') +
+        bspDe([['Une gomme, <b>ça sert à</b> effacer.', 'Ein Radiergummi dient zum Radieren.'], ['La disquette <b>servait à</b> garder des documents.', 'Die Diskette diente zum Speichern von Dokumenten.']]) +
+        schritte(['Lies das Rätsel (une devinette) und such die <b>Schlüsselwörter</b>: Form, Material, <b>ça sert à</b> …', 'Was macht man damit? effacer (radieren) → une gomme · ouvrir une porte → une clé.', 'Antworte mit <b>un</b> oder <b>une</b>: C’est <b>une</b> clé.']) +
+        achtung('<b>ça servait à</b> (Imparfait) heißt: Das Ding gibt es heute fast nicht mehr – zum Beispiel la disquette, la machine à écrire.') +
         soTest(C_DEV[0], C_DEV[1], 'C’est petit, en métal. Ça sert à ouvrir une porte.', 'C’est <b>une clé</b>.'),
       aufgaben: ['devinette', 'devinette'] },
     { t: 'Einladen, zusagen, absagen', kurz: 'zusagen: <b>Avec plaisir !</b> · absagen: <b>Désolé(e), je ne peux pas parce que</b> … · verschieben: <b>On peut déplacer …? Ça te va ?</b> · <b>par contre</b> = dagegen · <b>en plus</b> = außerdem',
       html: () => lead('So antwortest du auf eine Einladung:') +
         tabelle(['du willst …', 'so sagst du es'], [['zusagen', H('Avec plaisir ! C’est d’accord !')], ['absagen', H('Désolée, je ne peux pas parce que j’ai un match.')], ['verschieben', H('On peut déplacer le rendez-vous à 18 h ? Ça te va ?')]]) +
-        regeln(['<b>par contre</b> = Gegensatz: ' + H('Je ne peux pas samedi. <b>Par contre</b>, dimanche, oui.'), '<b>en plus</b> = noch etwas dazu: ' + H('<b>Et en plus</b>, il y a des crêpes !'), '<b>et aussi</b> = und auch: ' + H('J’ai une veste <b>et aussi</b> un bonnet.')]) +
+        schritte(['<b>Gegensatz</b> (nicht das – aber das)? → <b>Par contre</b>.', '<b>Noch etwas Gutes dazu?</b> → <b>En plus</b>.', '<b>Zwei Dinge mitten im Satz</b> verbinden? → <b>et aussi</b>.']) +
+        bspDe([['Je ne peux pas samedi. <b>Par contre</b>, dimanche, oui.', 'Samstag kann ich nicht. Sonntag dagegen schon.'], ['Il y a un quiz. <b>En plus</b>, il y a des crêpes !', 'Es gibt ein Quiz. Außerdem gibt es Crêpes!']]) +
+        achtung('<b>Désolé</b> schreibt ein Junge, <b>Désolée</b> (mit e) ein Mädchen.') +
         soTest(C_CONN[0], C_CONN[1], 'Je ne peux pas samedi. ' + L + ', dimanche, je suis libre.', '<b>Par contre</b>, dimanche, je suis libre.'),
       aufgaben: ['reponse', 'connecteur', 'connecteur'] },
   ],
@@ -574,30 +590,30 @@ const E5 = {
 };
 
 // ---------- Etappe 6: Texte inconnu ----------
-// rf: [Satz, vrai?] · info: [Frage, Antwort, falsche Antworten, akzeptierte Antworten]
+// rf: [Satz, vrai?, Beleg im Text] · info: [Frage, Antwort, falsche Antworten, akzeptierte Antworten]
 const TEXTE = [
   { titel: 'L’école de Mamie Rosa', text: 'Je m’appelle Jade. Ma grand-mère s’appelle Rosa. Quand elle était petite, elle habitait dans un village au Portugal. Son école était très petite : il y avait seulement quinze élèves dans une seule classe. Les élèves écrivaient avec un stylo à plume. Le maître était gentil, mais très sévère. Rosa marchait deux kilomètres pour aller à l’école, matin et soir. Aujourd’hui, moi, je prends le bus et j’ai un ordinateur à l’école. Par contre, Mamie avait une très longue récréation !',
-    rf: [['Rosa habitait dans une grande ville.', false], ['Dans l’école de Rosa, il y avait quinze élèves.', true], ['Les élèves écrivaient avec un ordinateur.', false], ['Le maître était sévère.', true], ['Rosa allait à l’école en bus.', false], ['Jade a un ordinateur à l’école.', true]],
+    rf: [['Rosa habitait dans une grande ville.', false, 'elle habitait dans un village au Portugal'], ['Dans l’école de Rosa, il y avait quinze élèves.', true, 'il y avait seulement quinze élèves dans une seule classe'], ['Les élèves écrivaient avec un ordinateur.', false, 'Les élèves écrivaient avec un stylo à plume.'], ['Le maître était sévère.', true, 'Le maître était gentil, mais très sévère.'], ['Rosa allait à l’école en bus.', false, 'Rosa marchait deux kilomètres pour aller à l’école'], ['Jade a un ordinateur à l’école.', true, 'j’ai un ordinateur à l’école']],
     info: [['Où habitait Rosa quand elle était petite ?', 'Dans un village au Portugal.', ['Dans une grande ville.', 'Au Luxembourg.', 'Dans une ferme en France.'], ['dans un village au Portugal', 'au Portugal', 'Elle habitait dans un village au Portugal', 'dans un village', 'Portugal']],
       ['Comment est-ce que Rosa allait à l’école ?', 'À pied.', ['En bus.', 'À vélo.', 'En voiture.'], ['à pied', 'Elle allait à l’école à pied', 'Elle marchait', 'Elle marchait deux kilomètres', 'à pied, deux kilomètres']],
       ['Combien de kilomètres est-ce que Rosa marchait ?', 'Deux kilomètres.', ['Trois kilomètres.', 'Quinze kilomètres.', 'Un kilomètre.'], ['deux kilomètres', '2 kilomètres', '2 km', 'deux', '2', 'Elle marchait deux kilomètres']]] },
   { titel: 'Écouter de la musique : hier et aujourd’hui', text: 'Dans les années 1970, on écoutait de la musique sur des disques. Les disques étaient grands, ronds et noirs. Dans les années 1980, les jeunes avaient un baladeur à cassettes : ils écoutaient de la musique dans la rue. Dans les années 2000, on avait un lecteur MP3, petit et léger. Aujourd’hui, on écoute de la musique sur le portable, avec des écouteurs sans fil. Par contre, les disques reviennent à la mode : mon oncle Malik en achète tous les mois !',
-    rf: [['Dans les années 1970, on écoutait des disques.', true], ['Les disques étaient petits et blancs.', false], ['Dans les années 1980, les jeunes avaient un baladeur.', true], ['Le lecteur MP3 était grand et lourd.', false], ['Aujourd’hui, on écoute de la musique sur le portable.', true], ['L’oncle Malik n’achète jamais de disques.', false]],
+    rf: [['Dans les années 1970, on écoutait des disques.', true, 'Dans les années 1970, on écoutait de la musique sur des disques.'], ['Les disques étaient petits et blancs.', false, 'Les disques étaient grands, ronds et noirs.'], ['Dans les années 1980, les jeunes avaient un baladeur.', true, 'les jeunes avaient un baladeur à cassettes'], ['Le lecteur MP3 était grand et lourd.', false, 'un lecteur MP3, petit et léger'], ['Aujourd’hui, on écoute de la musique sur le portable.', true, 'Aujourd’hui, on écoute de la musique sur le portable'], ['L’oncle Malik n’achète jamais de disques.', false, 'mon oncle Malik en achète tous les mois']],
     info: [['Sur quoi est-ce que les jeunes écoutaient de la musique dans les années 1980 ?', 'Sur un baladeur à cassettes.', ['Sur un portable.', 'Sur un lecteur MP3.', 'Sur un ordinateur.'], ['sur un baladeur à cassettes', 'sur un baladeur', 'un baladeur', 'un baladeur à cassettes', 'des cassettes', 'sur des cassettes']],
       ['Comment était le lecteur MP3 ?', 'Petit et léger.', ['Grand et noir.', 'Lourd et carré.', 'Rond et en bois.'], ['petit et léger', 'Il était petit et léger', 'petit', 'léger']],
       ['Qu’est-ce que l’oncle Malik achète tous les mois ?', 'Des disques.', ['Des cassettes.', 'Un portable.', 'Des écouteurs.'], ['des disques', 'disques', 'Il achète des disques', 'un disque']]] },
   { titel: 'Règlement de la bibliothèque', text: 'Bienvenue à la bibliothèque du lycée ! Elle est ouverte du lundi au vendredi, de 8 h à 17 h. Le mercredi, elle ferme à midi. Il est interdit de manger et de boire dans la salle. Parlez doucement : les autres élèves travaillent. Les portables doivent rester dans le sac. Vous pouvez emprunter trois livres pendant deux semaines. Il faut rendre les livres à l’heure. Si vous perdez un livre, vous devez le payer.',
-    rf: [['La bibliothèque est ouverte le samedi.', false], ['Le mercredi, la bibliothèque ferme à midi.', true], ['On peut manger dans la salle.', false], ['On peut emprunter trois livres.', true], ['On peut garder les livres pendant un mois.', false], ['Si on perd un livre, on doit le payer.', true]],
+    rf: [['La bibliothèque est ouverte le samedi.', false, 'Elle est ouverte du lundi au vendredi'], ['Le mercredi, la bibliothèque ferme à midi.', true, 'Le mercredi, elle ferme à midi.'], ['On peut manger dans la salle.', false, 'Il est interdit de manger et de boire dans la salle.'], ['On peut emprunter trois livres.', true, 'Vous pouvez emprunter trois livres'], ['On peut garder les livres pendant un mois.', false, 'Vous pouvez emprunter trois livres pendant deux semaines.'], ['Si on perd un livre, on doit le payer.', true, 'Si vous perdez un livre, vous devez le payer.']],
     info: [['Qu’est-ce qui est interdit dans la salle ?', 'Manger et boire.', ['Lire des livres.', 'Travailler.', 'Emprunter des livres.'], ['manger et boire', 'de manger et de boire', 'Il est interdit de manger et de boire', 'manger', 'boire']],
       ['Où est-ce que les portables doivent rester ?', 'Dans le sac.', ['Sur la table.', 'À la maison.', 'Au vestiaire.'], ['dans le sac', 'le sac', 'Ils doivent rester dans le sac', 'dans les sacs']],
       ['Pendant combien de temps est-ce qu’on peut emprunter un livre ?', 'Pendant deux semaines.', ['Pendant une semaine.', 'Pendant un mois.', 'Pendant trois jours.'], ['pendant deux semaines', 'deux semaines', '2 semaines', 'pendant 2 semaines']]] },
   { titel: 'La légende du lac du Pêcheur', text: 'Il était une fois un petit village au bord d’un lac. Les gens étaient pauvres, mais ils étaient heureux. Tous les matins, un vieux pêcheur, Malo, allait sur le lac avec son bateau. Un jour, il a trouvé une bouteille dans son filet. Dans la bouteille, il y avait une carte. Malo a suivi la carte et il a découvert un trésor dans une grotte. Il a partagé l’or avec tout le village. Et depuis ce jour, les gens appellent ce lac « le lac du Pêcheur ».',
-    rf: [['Le village était au bord d’un lac.', true], ['Les gens du village étaient riches.', false], ['Malo allait sur le lac tous les soirs.', false], ['Malo a trouvé une bouteille dans son filet.', true], ['Le trésor était dans une grotte.', true], ['Malo a gardé tout l’or pour lui.', false]],
+    rf: [['Le village était au bord d’un lac.', true, 'un petit village au bord d’un lac'], ['Les gens du village étaient riches.', false, 'Les gens étaient pauvres'], ['Malo allait sur le lac tous les soirs.', false, 'Tous les matins, un vieux pêcheur, Malo, allait sur le lac'], ['Malo a trouvé une bouteille dans son filet.', true, 'il a trouvé une bouteille dans son filet'], ['Le trésor était dans une grotte.', true, 'il a découvert un trésor dans une grotte'], ['Malo a gardé tout l’or pour lui.', false, 'Il a partagé l’or avec tout le village.']],
     info: [['Qui est Malo ?', 'Un vieux pêcheur.', ['Un jeune chevalier.', 'Le maître de l’école.', 'Un riche marchand.'], ['un vieux pêcheur', 'un pêcheur', 'C’est un vieux pêcheur', 'pêcheur', 'Malo est un vieux pêcheur']],
       ['Qu’est-ce qu’il y avait dans la bouteille ?', 'Une carte.', ['De l’or.', 'Une lettre.', 'Une clé.'], ['une carte', 'carte', 'Il y avait une carte', 'une carte au trésor']],
       ['Comment est-ce qu’on appelle le lac aujourd’hui ?', 'Le lac du Pêcheur.', ['Le lac du Trésor.', 'Le lac de Malo.', 'Le lac d’Or.'], ['le lac du Pêcheur', 'lac du Pêcheur', 'On l’appelle le lac du Pêcheur', 'le lac du pêcheur']]] },
   { titel: 'Soirée années 90 !', text: 'Salut à tous ! Samedi 14 mars, la maison des jeunes organise une soirée années 90, de 19 h à 23 h. L’entrée coûte 4 €. Viens avec une tenue des années 90 : jean très large, casquette, grosses baskets… Il y a un concours de danse et un quiz sur la musique. Et en plus, il y a des pizzas ! Inscription avant le 10 mars chez Yusuf, à l’accueil. Attention : il y a seulement quarante places.',
-    rf: [['La soirée est un samedi.', true], ['La soirée commence à 20 h.', false], ['L’entrée est gratuite.', false], ['Il y a un concours de danse.', true], ['On s’inscrit chez Yusuf.', true], ['Cent personnes peuvent venir.', false]],
+    rf: [['La soirée est un samedi.', true, 'Samedi 14 mars'], ['La soirée commence à 20 h.', false, 'de 19 h à 23 h'], ['L’entrée est gratuite.', false, 'L’entrée coûte 4 €.'], ['Il y a un concours de danse.', true, 'Il y a un concours de danse et un quiz'], ['On s’inscrit chez Yusuf.', true, 'Inscription avant le 10 mars chez Yusuf'], ['Cent personnes peuvent venir.', false, 'il y a seulement quarante places']],
     info: [['Qu’est-ce qu’on porte à la soirée ?', 'Une tenue des années 90.', ['Un costume de chevalier.', 'Un pyjama.', 'Des vêtements de sport.'], ['une tenue des années 90', 'des vêtements des années 90', 'un jean très large', 'jean large, casquette, grosses baskets', 'une tenue des années quatre-vingt-dix']],
       ['Qu’est-ce qu’il y a à manger ?', 'Des pizzas.', ['Des crêpes.', 'Des frites.', 'Des gâteaux.'], ['des pizzas', 'pizzas', 'de la pizza', 'Il y a des pizzas']],
       ['Avant quelle date est-ce qu’il faut s’inscrire ?', 'Avant le 10 mars.', ['Avant le 14 mars.', 'Avant le 4 mars.', 'Avant samedi.'], ['avant le 10 mars', 'le 10 mars', '10 mars', 'avant le dix mars']]] },
@@ -613,23 +629,30 @@ const E6 = {
   imTest: [C_RF, C_INFO],
   regeln: [
     { t: 'Erst die Frage, dann der Text', kurz: 'Lies zuerst die Frage. Such das <b>Schlüsselwort</b> (Name, Zahl, Ort, Zeit) und dann <b>genau diese Stelle</b> im Text.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such das <b>Schlüsselwort</b>: einen Namen, eine Zahl, einen Ort, eine Zeit.', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest(C_RF[0], C_RF[1], '« Rosa allait à l’école en bus. »', '<b>faux</b> – im Text steht: Rosa <b>marchait</b> deux kilomètres (= zu Fuß).'),
+      html: () => lead('Du musst nicht jedes Wort verstehen. Du suchst nur die Stelle, an der die Antwort steht.') +
+        schritte(['Lies die <b>Frage</b> oder den Satz.', 'Such das <b>Schlüsselwort</b>: einen Namen, eine Zahl, einen Ort, eine Zeit.', 'Lies den Satz im Text <b>genau</b> – und vergleiche Wort für Wort.']) +
+        kasten(TEXTE[0]) +
+        achtung('Was <b>im Text</b> steht, zählt – nicht, was du denkst.') +
+        soTest(C_RF[0], C_RF[1], '« Rosa allait à l’école en bus. »<small>= Rosa fuhr mit dem Bus zur Schule.</small>', '<b>faux</b> – im Text steht: Rosa <b>marchait</b> deux kilomètres.<small>= Rosa ging zwei Kilometer zu Fuß.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Vrai ou faux: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Tage, Namen</b> und auf <b>ne … pas, ne … jamais, tous, seulement</b>.',
-      html: () => lead('Ein falscher Satz sieht fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „<b>quinze</b> élèves“ – Satz: „<b>cent</b> élèves“ → <b>faux</b>', 'Text: „Malo allait sur le lac <b>tous les matins</b>“ – Satz: „<b>tous les soirs</b>“ → <b>faux</b>', 'Text: „Il a <b>partagé</b> l’or avec tout le village“ – Satz: „Il a <b>gardé</b> tout l’or“ → <b>faux</b>']) +
-        trick('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt. Achte auch auf die Zeit: <b>avant</b> (imparfait) oder <b>aujourd’hui</b> (présent)?'),
+      html: () => lead('<b>vrai</b> = richtig · <b>faux</b> = falsch. Ein falscher Satz sieht fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
+        schritte(['Such die <b>Stelle im Text</b>, um die es geht.', 'Vergleiche <b>Wort für Wort</b>: Zahl, Name, Ort, Zeit, ne … pas.', 'Alles gleich → <b>vrai</b>. Ein Wort anders → <b>faux</b>.']) +
+        regeln(['Text: „<b>quinze</b> élèves“ – Satz: „<b>cent</b> élèves“ → <b>faux</b> <span class="pf-leise">= fünfzehn Schüler – hundert Schüler</span>', 'Text: „Malo allait sur le lac <b>tous les matins</b>“ – Satz: „<b>tous les soirs</b>“ → <b>faux</b> <span class="pf-leise">= jeden Morgen – jeden Abend</span>', 'Text: „Il a <b>partagé</b> l’or avec tout le village“ – Satz: „Il a <b>gardé</b> tout l’or“ → <b>faux</b> <span class="pf-leise">= Er hat das Gold mit dem ganzen Dorf geteilt. – Er hat das ganze Gold behalten.</span>']) +
+        achtung('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt. Achte auch auf die Zeit: <b>avant</b> (früher) oder <b>aujourd’hui</b> (heute)?') +
+        soTest(C_RF[0], C_RF[1], '« Malo allait sur le lac tous les soirs. »<small>= Malo fuhr jeden Abend auf den See.</small>', '<b>faux</b> – im Text steht: <b>Tous les matins</b>, Malo allait sur le lac.<small>= Jeden Morgen fuhr Malo auf den See.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Où ?</b> → Ort · <b>Quand ?</b> → Zeit · <b>Qui ?</b> → Person · <b>Combien ?</b> → Zahl · <b>Comment ?</b> → wie · <b>Qu’est-ce que … ?</b> → was',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        tabelle(['Fragewort', 'du suchst', 'Beispiel'], [['Où … ?', 'einen Ort', H('Où habitait Rosa ? – Dans un village au Portugal.')], ['Quand … ?', 'eine Zeit', H('Quand est la soirée ? – Samedi 14 mars.')], ['Qui … ?', 'eine Person', H('Qui est Malo ? – Un vieux pêcheur.')],
-          ['Combien … ?', 'eine Zahl', H('Combien d’élèves ? – Quinze.')], ['Comment … ?', 'Art und Weise', H('Comment allait-elle à l’école ? – À pied.')], ['Qu’est-ce que … ?', 'eine Sache', H('Qu’est-ce qu’il y a à manger ? – Des pizzas.')]]),
+      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht.') +
+        tabelle(['Fragewort', 'du suchst', 'Beispiel'], [['<b>Où</b> … ?', 'einen Ort', H('Où habitait Rosa ? – Dans un village au Portugal.') + de('Wo wohnte Rosa? – In einem Dorf in Portugal.')], ['<b>Quand</b> … ?', 'eine Zeit', H('Quand est la soirée ? – Samedi 14 mars.') + de('Wann ist der Abend? – Samstag, 14. März.')], ['<b>Qui</b> … ?', 'eine Person', H('Qui est Malo ? – Un vieux pêcheur.') + de('Wer ist Malo? – Ein alter Fischer.')],
+          ['<b>Combien</b> … ?', 'eine Zahl', H('Combien d’élèves ? – Quinze.') + de('Wie viele Schüler? – Fünfzehn.')], ['<b>Comment</b> … ?', 'wie', H('Comment allait-elle à l’école ? – À pied.') + de('Wie kam sie zur Schule? – Zu Fuß.')], ['<b>Qu’est-ce que</b> … ?', 'eine Sache', H('Qu’est-ce qu’il y a à manger ? – Des pizzas.') + de('Was gibt es zu essen? – Pizza.')]]) +
+        schritte(['<b>Fragewort</b> lesen: Was suchst du?', '<b>Stelle im Text</b> finden.', '<b>Kurz antworten</b> – nur die Information, die gefragt ist.']) +
+        achtung('Im Text erzählt Jade: « <b>Ma</b> grand-mère … » (= meine Oma). In der Antwort schreibst du <b>über</b> sie: <b>Sa</b> grand-mère (= ihre Oma) / <b>Elle</b> …') +
+        soTest(C_INFO[0], C_INFO[1], 'Comment est-ce que Rosa allait à l’école ?<small>= Wie kam Rosa zur Schule?</small>', 'À pied.<small>= Zu Fuß.</small>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Vrai ou faux?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'vrai (richtig)' : 'faux (falsch)') + '</b>.', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C_RF }); } },
+    rf: { t: 'Vrai ou faux?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Der Satz ist <b>' + (ok ? 'vrai (richtig)' : 'faux (falsch)') + '</b>. Im Text steht: <i>' + esc(beleg) + '</i>', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C_RF }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
       const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: C_INFO });
@@ -648,7 +671,8 @@ const E7 = {
       textKasten('Beispiel: Noah raconte', 'Quand j’étais enfant, j’habitais dans un petit village. Avant, j’allais à l’école à pied. Je jouais souvent aux billes avec mes cousins. J’avais un vélo bleu et peur du noir. Maintenant, je suis au lycée. Maintenant, j’ai un portable et beaucoup d’amis. Par contre, j’ai plus de devoirs. Un jour, j’ai gagné un concours de dessin.') +
       ' ' + hoerKnopf('Quand j’étais enfant, j’habitais dans un petit village. Avant, j’allais à l’école à pied. Je jouais souvent aux billes avec mes cousins. J’avais un vélo bleu et peur du noir. Maintenant, je suis au lycée. Maintenant, j’ai un portable et beaucoup d’amis. Par contre, j’ai plus de devoirs. Un jour, j’ai gagné un concours de dessin.') +
       regeln(['<b>Früher</b> → Imparfait: j’habit<b>ais</b>, j’all<b>ais</b>, je jou<b>ais</b>, j’<b>avais</b>, j’<b>étais</b>', '<b>Heute</b> → Präsens: je <b>suis</b>, j’<b>ai</b>, je <b>vais</b>', 'Ein Ereignis (un jour) → Passé composé: j’<b>ai gagné</b>, j’<b>ai trouvé</b>', 'Jeder Satz beginnt groß und endet mit einem Punkt. Vor Vokal: <b>j’</b> (j’avais, nie „je avais“).']) +
-      achtung('Du darfst auch etwas erfinden. Deine Adresse oder echte Namen von anderen gehören <b>nicht</b> in den Text.') }],
+      achtung('Du darfst auch etwas erfinden. Deine Adresse oder echte Namen von anderen gehören <b>nicht</b> in den Text.') +
+      soTest('Écris un texte de 8 phrases : ton enfance (avant) et ta vie maintenant.', 'Schreib 8 Sätze: deine Kindheit (früher) und dein Leben heute.', '', 'Quand j’étais enfant, j’habitais … Maintenant, je suis … Par contre, …') }],
   schreiben: {
     consigne: ['Écris une phrase complète.', 'Schreib einen ganzen Satz.'],
     merken: ['Früher: Quand j’étais enfant, j’habitais … · Avant, j’allais … · Je jouais … · J’avais …', 'Heute: Maintenant, je suis … · Maintenant, j’ai … · Par contre, …', 'Ein Ereignis: Un jour, j’ai … (passé composé). Großbuchstabe am Anfang, Punkt am Ende.'],

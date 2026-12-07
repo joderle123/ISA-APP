@@ -5,7 +5,7 @@
 // Codes: TEST-DE1 … TEST-FR9, KP00-1 … (Kompass), DEUTSCH / MATHE / FRANCAIS (nächste Lektion), LEHRER (Lehrer-Ansicht).
 import { createKurs } from './kurs/index.js';
 import INFO from './kurs-missionen.json';
-import { KOMPASS, KOMPASS_HEFTE, kpCode } from './kurs/kompass-daten.js';
+import { KOMPASS, KOMPASS_HEFTE, KOMPASS_BEREICHE, kpCode } from './kurs/kompass-daten.js';
 import { PRUEFUNGEN, PT_FAECHER, ptCode, ptDa } from './kurs/pruefung-daten.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -113,11 +113,13 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
   }
   // Kompass: alle Kapitel der Hefte #00–#08 auf einen Blick, ohne Code (gebaute Kapitel lassen sich starten)
   function kompassHtml(fertig) {
-    return '<section class="km-kompass"><h3>🧭 Kompass · Vertiefung im Spiel</h3><p class="km-leer">Spiel das Kapitel, das ihr im Kurs gemacht habt.</p>' +
-      KOMPASS_HEFTE.map(([h, name, kap]) => '<div class="km-kp-zeile"><b>#' + h + ' ' + esc(name) + '</b><div>' + kap.map((t, i) => {
+    // nach den fünf Bereichen (KOMPASS_BEREICHE); jedes Kapitel erklärt sich selbst und geht auch ohne Unterricht
+    const zeile = ([h, name, kap]) => '<div class="km-kp-zeile"><b>#' + h + ' ' + esc(name) + '</b><div>' + kap.map((t, i) => {
         const c = kpCode(h, i + 1), da = !!KOMPASS[c], f = fertig[c];
         return '<button type="button" class="km-kp k' + (i + 1) + (f ? ' fertig' : '') + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '><small>K' + (i + 1) + (f ? ' ✓' : da ? '' : ' · folgt') + '</small>' + esc(t) + '</button>';
-      }).join('') + '</div></div>').join('') + '</section>';
+      }).join('') + '</div></div>';
+    return '<section class="km-kompass"><h3>🧭 Kompass</h3><p class="km-leer">16 Themen in 5 Bereichen. Jedes Kapitel erklärt dir alles – du kannst es auch allein spielen.</p>' +
+      KOMPASS_BEREICHE.map((B) => '<h4 class="km-kp-bereich">' + B.sy + ' ' + esc(B.name) + '</h4>' + B.hefte.map((h) => KOMPASS_HEFTE.find((x) => x[0] === h)).filter(Boolean).map(zeile).join('')).join('') + '</section>';
   }
   function codeRein(roh) {
     const c = codeNorm(roh);

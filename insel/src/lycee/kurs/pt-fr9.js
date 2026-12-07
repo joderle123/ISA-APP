@@ -17,6 +17,10 @@ const WL = (hinweis, satz, r, falsche, warum, x = {}) => W(lueckeSatz(satz) + (h
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, hoerNach: voll(satz, [].concat(r)[0]), ...x });
 const F = (s) => s + ' ' + hoerKnopf(s);          // französisches Beispiel mit 🔊
 const FR = (zeilen) => regeln(zeilen.map(F));
+// Beispiel mit 🔊 und deutscher Bedeutung · Schritte „So gehst du vor“
+const bspDe = (paare) => regeln(paare.map(([f, d]) => F(f) + (d ? ' <span class="pf-leise">= ' + d + '</span>' : '')));
+const schritte = (zeilen, titel = 'So gehst du vor:') => '<p><b>' + titel + '</b></p><ol class="pf-schritte">' + zeilen.map((z) => '<li>' + z + '</li>').join('') + '</ol>';
+const de = (z) => '<br><small>= ' + z + '</small>';
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const ohneKomma = (s) => s.replace(/,/g, '');
 const vokal = (w) => /^[aeiouhéèêàâîôœ]/i.test(w);
@@ -90,31 +94,35 @@ const E1 = {
   imTest: [C.avis, C.pref, C.coll, C.tel],
   regeln: [
     { t: 'Seine Meinung sagen und nachfragen', kurz: '<b>À mon avis</b>, … · <b>Je trouve que</b> … · <b>Ce qui me plaît, c’est</b> … · <b>Tu en penses quoi ?</b> · <b>Tu as raison.</b> · <b>Ce n’est pas mon style.</b>',
-      html: () => lead('Über Musik kann man super streiten. So sagst du deine Meinung, fragst andere und reagierst:') +
-        tabelle(['', 'auf Französisch'], [['Meinung sagen', F('<b>À mon avis</b>, le rap est répétitif.') + '<br>' + F('<b>Je trouve que</b> Nour chante bien.') + '<br>' + F('<b>Ce qui me plaît, c’est</b> la voix.')],
-          ['nachfragen', F('<b>Tu en penses quoi ?</b>') + '<br>' + F('<b>Qu’est-ce que vous en pensez ?</b>')], ['zustimmen', F('Je suis d’accord. · <b>Tu as raison.</b>')], ['widersprechen', F('Je ne suis pas d’accord. · Pas du tout !')]]) +
-        achtung('Nicht „<s>pour</s> mon avis“ – sondern <b>à</b> mon avis. Nicht „tu as <s>droit</s>“ – sondern <b>tu as raison</b>. Und respektvoll: <b>Ce n’est pas mon style.</b> statt „C’est nul.“') +
+      html: () => lead('Über Musik kann man gut diskutieren. So sagst du deine Meinung, fragst andere und reagierst.') +
+        tabelle(['Französisch', 'Deutsch'], [[F('<b>À mon avis</b>, le rap est répétitif.'), 'Meiner Meinung nach …'], [F('<b>Je trouve que</b> Nour chante bien.'), 'Ich finde, dass …'], [F('<b>Ce qui me plaît, c’est</b> la voix.'), 'Was mir gefällt, ist …'],
+          [F('<b>Tu en penses quoi ?</b> · <b>Qu’est-ce que vous en pensez ?</b>'), 'Was meinst du / meinen Sie dazu?'], [F('Je suis d’accord. · <b>Tu as raison.</b>'), 'Ich bin einverstanden. · Du hast recht.'], [F('Moi, je <b>préfère</b> le rock.'), 'Ich mag lieber Rock.'], [F('<b>Ce n’est pas mon style.</b>'), 'Das ist nicht mein Ding.'], [F('Des goûts et des couleurs, on ne <b>discute</b> pas !'), 'Über Geschmack lässt sich nicht streiten.']]) +
+        schritte(['<b>Lies den ganzen Satz</b> um die Lücke.', 'Such den Ausdruck in der Tabelle, der genau passt – mit allen kleinen Wörtern.']) +
+        achtung('Nicht „<s>pour</s> mon avis“ – sondern <b>à</b> mon avis. Nicht „tu as <s>droit</s>“ – sondern <b>tu as raison</b>.') +
         soTest(C.avis[0], C.avis[1], L + ', le rap est trop répétitif.', '<b>À mon avis</b>, le rap est trop répétitif.'),
       aufgaben: ['avis', 'avis', 'avis'] },
     { t: 'Je préfère A à B', kurz: 'préférer A <b>à</b> B: Je préfère le rock <b>au</b> rap · <b>à la</b> pop · <b>à l’</b>électro · <b>aux</b> concerts',
-      html: () => lead('Mit <b>préférer</b> vergleichst du zwei Dinge: Ich mag A lieber als B = <b>Je préfère A à B</b>. Das <b>à</b> verschmilzt mit dem Artikel von B.') +
+      html: () => lead('Ich mag A lieber als B = <b>Je préfère A à B</b>. Das <b>à</b> verschmilzt mit dem Artikel von B.') +
+        schritte(['<b>Artikel von B</b> suchen: le rap · la pop · l’électro · les albums.', '<b>à + Artikel:</b> à + le = <b>au</b> · à + la = <b>à la</b> · à + l’ = <b>à l’</b> · à + les = <b>aux</b>.']) +
         tabelle(['B mit Artikel', 'à + Artikel', 'Beispiel'], [['le rap', '<b>au</b>', F('Je préfère le rock <b>au</b> rap.')], ['la pop', '<b>à la</b>', F('Je préfère le jazz <b>à la</b> pop.')], ['l’électro', '<b>à l’</b>', F('Je préfère la pop <b>à l’</b>électro.')], ['les albums', '<b>aux</b>', F('Je préfère les concerts <b>aux</b> albums.')]]) +
-        regeln(['je préf<b>è</b>re · tu préf<b>è</b>res · il préf<b>è</b>re · nous préf<b>é</b>rons · ils préf<b>è</b>rent']) +
+        bspDe([['Je préfère le rock au rap.', 'Ich mag Rock lieber als Rap.'], ['Je préfère les concerts aux albums.', 'Ich mag Konzerte lieber als Alben.']]) +
         achtung('Nicht „je préfère A <s>que</s> B“ und nie „à le“ / „à les“.') +
         soTest(C.pref[0], C.pref[1], 'Je préfère la pop ' + L + ' rock.', 'Je préfère la pop <b>au</b> rock.'),
       aufgaben: ['preferer', 'preferer'] },
     { t: 'Viele Menschen: la plupart, beaucoup de, les gens, on, tout le monde', kurz: '<b>la plupart des</b> jeunes écout<b>ent</b> · <b>beaucoup de</b> gens · <b>les gens</b> pens<b>ent</b> · <b>on</b> écout<b>e</b> · <b>tout le monde</b> chant<b>e</b>',
       html: () => lead('Mit diesen Wörtern sprichst du über eine <b>Gruppe</b>. Achte auf das Verb: Singular oder Plural?') +
+        schritte(['<b>Schau auf das Verb</b> im Satz: Endung -e (Singular) oder -ent (Plural)?', 'Singular → <b>on</b> oder <b>tout le monde</b> · Plural → <b>la plupart des</b>, <b>beaucoup de</b>, <b>les gens</b>.', 'Fehlt das Verb? Dann umgekehrt: nach tout le monde / on → <b>-e</b>, nach la plupart des / les gens → <b>-ent</b>.']) +
         tabelle(['Ausdruck', 'heißt', 'Verb', 'Beispiel'], [['<b>la plupart des</b> + Nomen', 'die meisten', 'Plural', F('La plupart des jeunes <b>écoutent</b> du rap.')], ['<b>beaucoup de</b> + Nomen', 'viele', 'Plural', F('Beaucoup de gens <b>disent</b> que …')],
           ['<b>les gens</b>', 'die Leute', 'Plural', F('Les gens <b>pensent</b> que c’est facile.')], ['<b>on</b>', 'man / wir', 'Singular', F('On <b>travaille</b> des heures.')], ['<b>tout le monde</b>', 'alle', 'Singular!', F('Tout le monde <b>chante</b> le refrain.')]]) +
         achtung('<b>tout le monde</b> heißt „alle“, aber das Verb steht im <b>Singular</b>: tout le monde chant<b>e</b>. Und: beaucoup <b>de</b> gens – nicht „beaucoup <s>des</s> gens“.') +
         soTest(C.coll[0], C.coll[1], L + ' élèves écoutent de la musique le soir.', '<b>La plupart des</b> élèves écoutent de la musique le soir.'),
       aufgaben: ['coll', 'coll'] },
     { t: 'tel, telle, tels, telles', kurz: '<b>tel</b> = so ein: un <b>tel</b> concert · une <b>telle</b> voix · de <b>tels</b> morceaux · de <b>telles</b> chansons',
-      html: () => lead('<b>tel</b> heißt „so ein / solch“. Es passt sich dem Nomen an – wie ein Adjektiv:') +
-        tabelle(['', 'Singular', 'Plural'], [['männlich', F('un <b>tel</b> concert'), F('de <b>tels</b> morceaux')], ['weiblich', F('une <b>telle</b> voix'), F('de <b>telles</b> chansons')]]) +
-        FR(['Je n’ai jamais entendu une <b>telle</b> voix !']) +
-        trick('Schau auf das Nomen: <b>la</b> voix → weiblich → tel<b>le</b>. <b>les</b> chansons → weiblich Plural → tel<b>les</b>.') +
+      html: () => lead('<b>tel</b> heißt „so ein / solch“. Es passt sich dem Nomen an – wie ein Adjektiv.') +
+        schritte(['<b>Schau auf das Nomen</b> nach der Lücke und auf un / une / de davor.', 'männlich → <b>tel</b> · weiblich → <b>telle</b> · männlich Mehrzahl → <b>tels</b> · weiblich Mehrzahl → <b>telles</b>.']) +
+        tabelle(['', 'eins', 'mehrere'], [['männlich', F('un <b>tel</b> concert'), F('de <b>tels</b> morceaux')], ['weiblich', F('une <b>telle</b> voix'), F('de <b>telles</b> chansons')]]) +
+        bspDe([['Je n’ai jamais entendu une <b>telle</b> voix !', 'So eine Stimme habe ich noch nie gehört!'], ['Un <b>tel</b> concert, c’est magique.', 'So ein Konzert ist magisch.']]) +
+        achtung('Das Geschlecht ist das französische: <b>la</b> voix → tel<b>le</b> (auch wenn es auf Deutsch „die Stimme“ ist) · <b>le</b> rythme → tel.') +
         soTest(C.tel[0], C.tel[1], 'Un ' + L + ' concert, c’est magique.', 'Un <b>tel</b> concert, c’est magique.'),
       aufgaben: ['tel', 'tel'] },
   ],
@@ -195,30 +203,35 @@ const E2 = {
   imTest: [C.emo, C.sique, C.que, C.poesie],
   regeln: [
     { t: 'Gefühle ausdrücken', kurz: 'Ça me <b>rend</b> triste · Ça me <b>donne envie de</b> danser · Ça me <b>touche</b> · Ça me <b>fait du bien</b> · J’ai <b>des frissons</b> · Je <b>me sens</b> seul(e)',
-      html: () => lead('Musik macht etwas mit uns. So sagst du, was ein Lied mit dir macht:') +
-        tabelle(['Französisch', 'Deutsch'], [[F('Cette chanson <b>me rend</b> triste / heureux.'), 'macht mich traurig / glücklich'], [F('Ça <b>me donne envie de</b> danser.'), 'macht mir Lust zu tanzen'], [F('Ça <b>me touche</b>.'), 'berührt mich'],
+      html: () => lead('Musik macht etwas mit uns. So sagst du, was ein Lied mit dir macht.') +
+        tabelle(['Französisch', 'Deutsch'], [[F('Cette chanson <b>me rend</b> triste.'), 'macht mich traurig'], [F('Ça <b>me donne envie de</b> danser.'), 'macht mir Lust zu tanzen'], [F('Ses paroles <b>me touchent</b>.'), 'berühren mich'],
           [F('Ça <b>me fait du bien</b>.'), 'tut mir gut'], [F('J’ai <b>des frissons</b>.'), 'Ich habe Gänsehaut.'], [F('J’ai <b>les larmes aux yeux</b>.'), 'Ich habe Tränen in den Augen.'], [F('Je <b>me sens</b> seul.'), 'Ich fühle mich allein.']]) +
+        schritte(['<b>Lies die deutsche Bedeutung</b> unter dem Satz.', '<b>Such den Ausdruck</b> in der Tabelle und schreib das fehlende Wort.', '<b>Verb passend</b> zur Person: les paroles → touch<b>ent</b> · je → me <b>sens</b>.']) +
         achtung('„macht mich traurig“ heißt <b>me rend</b> triste – nicht „me <s>fait</s> triste“. „tut mir gut“ heißt <b>me fait du bien</b> – nicht „du <s>bon</s>“.') +
         soTest(C.emo[0], C.emo[1], 'Cette chanson me ' + L + ' triste.', 'Cette chanson me <b>rend</b> triste.'),
       aufgaben: ['emotion', 'emotion'] },
     { t: 'si / tellement … que', kurz: '<b>si</b> + Adjektiv + <b>que</b> · <b>tellement de</b> + Nomen + <b>que</b> · Verb + <b>tellement</b>: Sa voix est <b>si</b> belle <b>que</b> je pleure.',
-      html: () => lead('Mit <b>si … que</b> und <b>tellement … que</b> sagst du: „so …, dass …“. Was danach kommt, entscheidet:') +
-        tabelle(['danach kommt', 'Wort', 'Beispiel'], [['ein Adjektiv', '<b>si</b> (oder tellement)', F('Sa voix est <b>si</b> belle <b>que</b> je pleure.')], ['ein Nomen', '<b>tellement de / d’</b>', F('Il y a <b>tellement de</b> monde <b>que</b> je ne vois rien.')], ['nach einem Verb', '<b>tellement</b>', F('J’aime <b>tellement</b> ce groupe !')]]) +
+      html: () => lead('Mit <b>si … que</b> und <b>tellement … que</b> sagst du: „so …, dass …“.') +
+        schritte(['<b>Schau, was direkt nach der Lücke kommt.</b>', 'Ein Adjektiv oder bien (belle, triste, bien) → <b>si</b> (oder tellement).', 'Ein Nomen (bruit, monde, chansons) → <b>tellement de</b>, vor Vokal <b>tellement d’</b>. Steht die Lücke nach einem Verb (j’aime …) → <b>tellement</b>.']) +
+        tabelle(['danach kommt', 'Wort', 'Beispiel'], [['ein Adjektiv', '<b>si</b> (oder tellement)', F('Sa voix est <b>si</b> belle <b>que</b> je pleure.') + de('Ihre Stimme ist so schön, dass ich weine.')], ['ein Nomen', '<b>tellement de / d’</b>', F('Il y a <b>tellement de</b> monde <b>que</b> je ne vois rien.') + de('Es sind so viele Leute da, dass ich nichts sehe.')], ['nach einem Verb', '<b>tellement</b>', F('J’aime <b>tellement</b> ce groupe !') + de('Ich mag diese Band so sehr!')]]) +
         achtung('Vor einem Nomen <b>immer mit de</b>: tellement <b>de</b> bruit, tellement <b>d’</b>étoiles – nie „si de“.') +
         soTest(C.sique[0], C.sique[1], 'Il y a ' + L + ' bruit que je n’entends rien.', 'Il y a <b>tellement de</b> bruit que je n’entends rien.'),
       aufgaben: ['sique', 'sique'] },
     { t: 'Zwei Sätze → ein Satz mit … que', kurz: 'Le concert était beau. J’ai pleuré. → Le concert était <b>si</b> beau <b>que</b> j’ai pleuré.',
-      html: () => lead('Im Test machst du oft aus <b>zwei</b> Sätzen <b>einen</b>. Der erste Satz sagt das „so …“, der zweite die Folge nach <b>que</b>.') +
-        tabelle(['zwei Sätze', 'ein Satz'], [['Le concert était beau. J’ai pleuré.', F('Le concert était <b>si</b> beau <b>que</b> j’ai pleuré.')], ['Il y a beaucoup de bruit. Je n’entends rien.', F('Il y a <b>tellement de</b> bruit <b>que</b> je n’entends rien.')]]) +
-        trick('Aus <b>beaucoup de</b> wird <b>tellement de</b>. Vor ein Adjektiv setzt du <b>si</b>.') +
+      html: () => lead('Im Test machst du oft aus <b>zwei</b> Sätzen <b>einen</b>.') +
+        schritte(['<b>Erster Satz:</b> vor das Adjektiv kommt <b>si</b> · aus beaucoup de wird <b>tellement de</b>.', 'Den Punkt streichen, <b>que</b> dazwischen.', '<b>Zweiter Satz</b> klein weiter: … que <b>j’</b>ai pleuré.']) +
+        tabelle(['zwei Sätze', 'ein Satz'], [['Le concert était beau. J’ai pleuré.', F('Le concert était <b>si</b> beau <b>que</b> j’ai pleuré.') + de('Das Konzert war so schön, dass ich geweint habe.')], ['Il y a beaucoup de bruit. Je n’entends rien.', F('Il y a <b>tellement de</b> bruit <b>que</b> je n’entends rien.') + de('Es ist so laut, dass ich nichts höre.')]]) +
+        achtung('Nach dem Adjektiv steht <b>que</b> – nicht „qui“.') +
         soTest(C.que[0], C.que[1], 'Le rythme est rapide. Tout le monde danse.', 'Le rythme est <b>si</b> rapide <b>que</b> tout le monde danse.'),
       aufgaben: ['phraseQue', 'phraseQue'] },
     { t: 'Die Werkzeuge der Poesie', kurz: 'la <b>rime</b> (soir – noir) · la <b>comparaison</b> (fort <b>comme</b> un lion) · la <b>métaphore</b> (Je suis un pont.) · la <b>répétition</b> · le <b>vers</b> · la <b>strophe</b>',
       html: () => lead('Lieder, Slams und Gedichte spielen mit Klängen und Bildern. Lies das kleine Gedicht:') +
         textKasten('Ma ville la nuit', esc(POEM).replace(/ \/ /g, '<br>')) + ' ' + hoerKnopf(POEM.replace(/ \/ /g, ' ')) +
         tabelle(['Werkzeug', 'was ist das?', 'im Gedicht'], [['la <b>rime</b>', 'Reim: gleicher Klang am Ende', 'lumière – claire · tambour – toujours'], ['la <b>comparaison</b>', 'Vergleich mit <b>comme</b>', 'Mon cœur bat <b>comme</b> un tambour.'],
-          ['la <b>métaphore</b>', 'Bild ohne comme: A <b>ist</b> B', 'Ma ville <b>est</b> une forêt de lumière.'], ['la <b>répétition</b>', 'Wiederholung', 'je marche, je marche · il chante, il chante'], ['le <b>vers</b> / la <b>strophe</b>', 'eine Zeile / eine Gruppe von Zeilen', '4 vers = 1 strophe']]) +
-        trick('Steht <b>comme</b> da? → comparaison. Kein comme, aber „A ist B“? → métaphore.'),
+          ['la <b>métaphore</b>', 'Bild ohne comme: A <b>ist</b> B', 'Ma ville <b>est</b> une forêt de lumière.'], ['la <b>répétition</b>', 'Wiederholung', 'je marche, je marche']]) +
+        schritte(['Steht <b>comme</b> da? → comparaison.', 'Kein comme, aber „A <b>ist</b> B“? → métaphore. Kommen Wörter <b>mehrmals</b>? → répétition.', 'Reim: Sprich die Wörter laut 🔊 – klingt das <b>Ende</b> gleich?']) +
+        achtung('Beim Reim zählt der <b>Klang</b>, nicht die Schreibung: gris – soucis reimen sich.') +
+        soTest(C.poesie[0], C.poesie[1], '« Il est courageux comme un lion. » C’est …', '<b>une comparaison</b> (mit comme)'),
       aufgaben: ['poesie', 'poesie'] },
   ],
   karten: {
@@ -299,27 +312,32 @@ const E3 = {
   imTest: [C.compAdj, C.compNom, C.meilleur, C.oppo],
   regeln: [
     { t: 'plus / aussi / moins + Adjektiv + que', kurz: '+ <b>plus</b> froid <b>que</b> · = <b>aussi</b> long <b>que</b> · – <b>moins</b> cher <b>que</b> (vor Vokal: qu’)',
-      html: () => lead('Mit einem <b>Adjektiv</b> vergleichst du so:') +
-        tabelle(['', 'Wort', 'Beispiel'], [['+ mehr', '<b>plus</b> … que', F('Le Québec est <b>plus</b> froid <b>que</b> le Luxembourg.')], ['= gleich', '<b>aussi</b> … que', F('Les journées sont <b>aussi</b> longues <b>qu’</b>au Québec.')], ['– weniger', '<b>moins</b> … que', F('Le slam est <b>moins</b> connu <b>que</b> le rap.')]]) +
-        achtung('Mit Adjektiv heißt „genauso“ <b>aussi</b> – nicht „autant“. Und das Adjektiv passt sich an: les journées sont longu<b>es</b>.') +
+      html: () => lead('Mit einem <b>Adjektiv</b> (froid, grand, populaire) vergleichst du so:') +
+        schritte(['<b>Schau auf das Zeichen</b> in Klammern: (+), (=) oder (–).', '(+) → <b>plus</b> · (=) → <b>aussi</b> · (–) → <b>moins</b>.', 'Danach Adjektiv + <b>que</b> (vor Vokal <b>qu’</b>).']) +
+        tabelle(['', 'Wort', 'Beispiel'], [['+ mehr', '<b>plus</b> … que', F('Le Québec est <b>plus</b> froid <b>que</b> le Luxembourg.') + de('Québec ist kälter als Luxemburg.')], ['= gleich', '<b>aussi</b> … que', F('Les journées sont <b>aussi</b> longues <b>qu’</b>au Québec.') + de('Die Tage sind genauso lang wie in Québec.')], ['– weniger', '<b>moins</b> … que', F('Le slam est <b>moins</b> connu <b>que</b> le rap.') + de('Slam ist weniger bekannt als Rap.')]]) +
+        achtung('Mit Adjektiv heißt „genauso“ <b>aussi</b> – nicht „autant“. Das Adjektiv passt sich an: les journées sont longu<b>es</b>.') +
         soTest(C.compAdj[0], C.compAdj[1], 'Le Brésil est ' + L + ' grand que le Luxembourg. (+)', 'Le Brésil est <b>plus</b> grand que le Luxembourg.'),
       aufgaben: ['compAdj', 'compAdj'] },
     { t: 'Mengen vergleichen: plus de, autant de, moins de', kurz: '+ <b>plus de</b> langues · = <b>autant de</b> pâtisseries · – <b>moins d’</b>élèves … <b>que</b>',
-      html: () => lead('Mit einem <b>Nomen</b> (wie viele?) brauchst du <b>de</b> – vor einem Vokal <b>d’</b>:') +
-        tabelle(['', 'Wort', 'Beispiel'], [['+ mehr', '<b>plus de</b>', F('Vous parlez <b>plus de</b> langues <b>que</b> nous.')], ['= gleich viel', '<b>autant de</b>', F('Il y a <b>autant de</b> pâtisseries qu’au Québec.')], ['– weniger', '<b>moins de / d’</b>', F('Le Luxembourg a <b>moins d’</b>habitants que le Brésil.')]]) +
+      html: () => lead('Mit einem <b>Nomen</b> (wie viele?) brauchst du <b>de</b> – vor einem Vokal <b>d’</b>.') +
+        schritte(['<b>Zeichen</b> in Klammern: (+) → <b>plus de</b> · (=) → <b>autant de</b> · (–) → <b>moins de</b>.', '<b>Beginnt das Nomen mit einem Vokal</b> (élèves, habitants)? → <b>d’</b>: plus d’élèves.']) +
+        tabelle(['', 'Wort', 'Beispiel'], [['+ mehr', '<b>plus de</b>', F('Vous parlez <b>plus de</b> langues <b>que</b> nous.') + de('Ihr sprecht mehr Sprachen als wir.')], ['= gleich viel', '<b>autant de</b>', F('Il y a <b>autant de</b> pâtisseries qu’au Québec.') + de('Es gibt genauso viele Konditoreien wie in Québec.')], ['– weniger', '<b>moins de / d’</b>', F('Le Luxembourg a <b>moins d’</b>habitants que le Brésil.') + de('Luxemburg hat weniger Einwohner als Brasilien.')]]) +
         achtung('Vor einem Nomen heißt „genauso viel“ <b>autant de</b> – nicht „aussi de“. Und das <b>de</b> nicht vergessen: plus <b>de</b> langues.') +
         soTest(C.compNom[0], C.compNom[1], 'Vous parlez ' + L + ' langues que nous. <small>(+)</small>', 'Vous parlez <b>plus de</b> langues que nous.'),
       aufgaben: ['compNom', 'compNom'] },
     { t: 'bon → meilleur · bien → mieux', kurz: '<b>bon</b> (Adjektiv) → <b>meilleur(e)(s)</b> · <b>bien</b> (Adverb, beim Verb) → <b>mieux</b> · nie „plus bon“, nie „plus bien“',
       html: () => lead('Zwei Ausnahmen: „besser“ heißt <b>meilleur</b> oder <b>mieux</b>.') +
-        tabelle(['', 'beschreibt', 'besser', 'Beispiel'], [['bon', 'ein Nomen', '<b>meilleur</b> · meilleure · meilleurs · meilleures', F('Les pâtisseries sont <b>meilleures</b>.')], ['bien', 'ein Verb', '<b>mieux</b> (bleibt immer gleich)', F('Nour chante <b>mieux</b> que moi.')]]) +
-        trick('Frag: Geht es um ein <b>Ding</b> (le concert, la note)? → meilleur, mit Endung. Geht es darum, <b>wie</b> jemand etwas tut (chanter, danser)? → mieux.'),
+        schritte(['Geht es um ein <b>Ding</b> (le concert, la note, les pâtisseries)? → <b>meilleur</b>, mit Endung: -e (f.), -s (m. Pl.), -es (f. Pl.).', 'Geht es darum, <b>wie</b> jemand etwas tut (chanter, danser, entendre)? → <b>mieux</b>.']) +
+        tabelle(['', 'beschreibt', 'besser', 'Beispiel'], [['bon', 'ein Nomen', '<b>meilleur</b> · meilleure · meilleurs · meilleures', F('Les pâtisseries sont <b>meilleures</b>.') + de('Die Kuchen sind besser.')], ['bien', 'ein Verb', '<b>mieux</b> (bleibt immer gleich)', F('Nour chante <b>mieux</b> que moi.') + de('Nour singt besser als ich.')]]) +
+        achtung('Nie „plus bon“ oder „plus bien“. <b>le</b> meilleur concert · <b>la</b> meilleur<b>e</b> chanson.') +
+        soTest(C.meilleur[0], C.meilleur[1], 'Nour chante ' + L + ' que moi.', 'Nour chante <b>mieux</b> que moi.'),
       aufgaben: ['meilleur', 'meilleur'] },
     { t: 'Gegensätze: alors que, tandis que, par contre, mais', kurz: '<b>alors que</b> / <b>tandis que</b> = während (im selben Satz) · <b>Par contre</b>, … = dagegen (neuer Satz) · <b>mais</b> = aber',
-      html: () => lead('Wenn du zwei Länder vergleichst, zeigst du Unterschiede:') +
-        tabelle(['Wort', 'wo?', 'Beispiel'], [['<b>alors que</b>', 'mitten im Satz', F('Au Japon, l’école commence en avril, <b>alors qu’</b>ici, elle commence en septembre.')], ['<b>tandis que</b>', 'mitten im Satz', F('Un groupe vient le matin, <b>tandis que</b> l’autre vient l’après-midi.')],
-          ['<b>par contre</b>', 'am Anfang eines neuen Satzes', F('Il fait froid. <b>Par contre</b>, l’école est chauffée.')], ['<b>mais</b>', 'mitten im Satz', F('On parle français, <b>mais</b> aussi wolof.')]]) +
-        achtung('Vor einem Vokal: alors <b>qu’</b>ici, tandis <b>qu’</b>au Québec. Und <b>donc</b> ist kein Gegensatz – es heißt „also“.') +
+      html: () => lead('Wenn du zwei Länder vergleichst, zeigst du Unterschiede.') +
+        schritte(['<b>Steht die Lücke am Anfang eines neuen Satzes</b> (nach einem Punkt)? → <b>Par contre</b>, …', '<b>Mitten im Satz</b> (nach einem Komma)? → <b>alors que</b> / <b>tandis que</b> (oder mais).', 'Vor einem Vokal: alors <b>qu’</b>, tandis <b>qu’</b>.']) +
+        tabelle(['Wort', 'wo?', 'Beispiel'], [['<b>alors que</b>', 'mitten im Satz', F('Félix parle deux langues, <b>alors que</b> Yusuf en parle cinq.') + de('Félix spricht zwei Sprachen, während Yusuf fünf spricht.')], ['<b>tandis que</b>', 'mitten im Satz', F('Un groupe vient le matin, <b>tandis que</b> l’autre vient l’après-midi.') + de('Eine Gruppe kommt morgens, während die andere nachmittags kommt.')],
+          ['<b>par contre</b>', 'Anfang eines neuen Satzes', F('Il fait froid. <b>Par contre</b>, l’école est chauffée.')], ['<b>mais</b>', 'mitten im Satz', F('On parle français, <b>mais</b> aussi wolof.')]]) +
+        achtung('<b>donc</b> (also) und <b>parce que</b> (weil) sind <b>keine</b> Gegensätze.') +
         soTest(C.oppo[0], C.oppo[1], 'Félix parle deux langues, ' + L + ' Yusuf en parle cinq.', 'Félix parle deux langues, <b>alors que</b> Yusuf en parle cinq.'),
       aufgaben: ['oppo', 'oppo'] },
   ],
@@ -390,23 +408,26 @@ const E4 = {
   regeln: [
     { t: 'Fragen stellen', kurz: '<b>Quel / Quelle / Quels / Quelles</b> + Nomen · <b>Combien de</b> · <b>Où</b> · <b>Quand</b> · <b>Pourquoi</b> · <b>Est-ce que</b> (Antwort oui / non)',
       html: () => lead('Für eine Umfrage brauchst du gute Fragen. Schau auf die <b>Antwort</b>: Sie zeigt dir das Fragewort.') +
-        tabelle(['Fragewort', 'fragt nach', 'Beispiel'], [['<b>Quel</b> / <b>Quelle</b> / <b>Quels</b> / <b>Quelles</b>', 'welche(r)? – passt zum Nomen', F('<b>Quelle</b> musique écoutes-tu ?')], ['<b>Combien de</b>', 'wie viel? wie viele?', F('<b>Combien de</b> temps écoutes-tu de la musique ?')],
+        schritte(['<b>Lies die Antwort</b> nach dem Strich (–).', 'Ort → <b>Où</b> · Zeit → <b>Quand</b> · Grund (parce que) → <b>Pourquoi</b> · Zahl, Menge → <b>Combien de</b> · oui / non → <b>Est-ce que</b>.', 'Steht ein <b>Nomen</b> nach der Lücke (musique, instrument)? → <b>Quel</b>, passend zum Nomen.']) +
+        tabelle(['Fragewort', 'fragt nach', 'Beispiel'], [['<b>Quel</b> / <b>Quelle</b> / <b>Quels</b> / <b>Quelles</b>', 'welche(r)? – passt zum Nomen', F('<b>Quelle</b> musique écoutes-tu ?') + de('Welche Musik hörst du?')], ['<b>Combien de</b>', 'wie viel? wie viele?', F('<b>Combien de</b> temps écoutes-tu de la musique ?') + de('Wie lange hörst du Musik?')],
           ['<b>Où</b> · <b>Quand</b> · <b>Pourquoi</b>', 'Ort · Zeit · Grund', F('<b>Pourquoi</b> aimes-tu ce groupe ?')], ['<b>Est-ce que</b>', 'Antwort oui / non', F('<b>Est-ce que</b> tu joues d’un instrument ?')]]) +
-        regeln(['question <b>fermée</b>: Antwort oui / non', 'question <b>ouverte</b>: freie Antwort (Quelle … ? Pourquoi … ?)', 'question <b>à choix</b>: Tu préfères le rap <b>ou</b> la pop ?']) +
         achtung('<b>Quel</b> passt sich dem Nomen an: quel<b>le</b> musique (f.), quel<b>s</b> styles (m. Pl.), quel<b>les</b> chanteuses (f. Pl.).') +
         soTest(C.quest[0], C.quest[1], L + ' musique écoutes-tu ? – Du rap.', '<b>Quelle</b> musique écoutes-tu ?'),
       aufgaben: ['quest', 'quest', 'quest'] },
     { t: 'Höflich fragen mit vous', kurz: 'Erwachsene fragst du mit <b>vous</b>: Quelle musique <b>écoutez-vous</b> ? · <b>Est-ce que vous</b> jouez d’un instrument ? · <b>Vous avez</b> une minute ?',
-      html: () => lead('Bei Erwachsenen (Lehrer, Sekretärin, Leute auf der Straße) fragst du mit <b>vous</b>. Das Verb endet dann auf <b>-ez</b>.') +
-        tabelle(['mit tu (Freunde)', 'mit vous (Erwachsene)'], [['Tu écoutes quelle musique ?', F('Quelle musique <b>écoutez-vous</b> ?')], ['Tu joues d’un instrument ?', F('<b>Est-ce que vous jouez</b> d’un instrument ?')], ['Tu as une minute ?', F('<b>Vous avez</b> une minute ?')]]) +
-        regeln(['So beginnst du: ' + F('Excusez-moi, on fait une enquête. Vous avez une minute ?'), 'So endest du: ' + F('Merci beaucoup ! Bonne journée !')]) +
-        achtung('Bleib bei vous: écout<b>ez</b>-<b>vous</b> – nicht „écoutes-vous“ und nicht „écoutez-tu“. Bei der Umkehrung kommt ein Bindestrich: écoutez<b>-</b>vous.'),
+      html: () => lead('Bei Erwachsenen (Lehrer, Sekretärin, Leute auf der Straße) fragst du mit <b>vous</b>.') +
+        schritte(['<b>tu</b> → <b>vous</b>.', '<b>Verb</b> auf <b>-ez</b>: tu écoutes → vous écout<b>ez</b> (aber: vous <b>avez</b>, vous <b>allez</b>).', '<b>Am einfachsten:</b> Est-ce que vous … ? Oder umgedreht mit Bindestrich: écoutez<b>-vous</b> ?']) +
+        tabelle(['mit tu (Freunde)', 'mit vous (Erwachsene)'], [['Tu écoutes quelle musique ?', F('Quelle musique <b>écoutez-vous</b> ?') + de('Welche Musik hören Sie?')], ['Tu joues d’un instrument ?', F('<b>Est-ce que vous jouez</b> d’un instrument ?') + de('Spielen Sie ein Instrument?')], ['Tu as une minute ?', F('<b>Vous avez</b> une minute ?') + de('Haben Sie eine Minute?')]]) +
+        bspDe([['Excusez-moi, on fait une enquête. Vous avez une minute ?', 'Entschuldigung, wir machen eine Umfrage. Haben Sie eine Minute?']]) +
+        achtung('Bleib bei vous: écout<b>ez</b>-<b>vous</b> – nicht „écoutes-vous“ und nicht „écoutez-tu“.') +
+        soTest(C.vous[0], C.vous[1], 'Tu joues d’un instrument ?', 'Est-ce que vous jouez d’un instrument ?'),
       aufgaben: ['vous', 'vous'] },
-    { t: 'devoir und il faut', kurz: 'je <b>dois</b> · tu <b>dois</b> · il / on <b>doit</b> · nous <b>devons</b> · vous <b>devez</b> · ils <b>doivent</b> · <b>il faut</b> + Infinitiv',
-      html: () => lead('Regeln und Pflichten sagst du mit <b>devoir</b> (müssen) oder <b>il faut</b> (man muss). Danach kommt ein <b>Infinitiv</b>.') +
+    { t: 'devoir und il faut', kurz: 'je <b>dois</b> · tu <b>dois</b> · il / on <b>doit</b> · nous <b>devons</b> · vous <b>devez</b> · ils <b>doivent</b> · <b>il faut</b> + Grundform',
+      html: () => lead('Regeln und Pflichten sagst du mit <b>devoir</b> (müssen) oder <b>il faut</b> (man muss). Danach kommt ein Verb in der <b>Grundform (Infinitiv)</b>.') +
+        schritte(['Steht in Klammern <b>(man muss)</b>? → <b>il faut</b>.', 'Steht <b>(devoir)</b>? → Person bestimmen und die Form aus der Tabelle nehmen: on → <b>doit</b>, les élèves → <b>doivent</b>.']) +
         tabelle(['', 'devoir'], [['je / tu', '<b>dois</b>'], ['il / elle / on', '<b>doit</b>'], ['nous', '<b>devons</b>'], ['vous', '<b>devez</b>'], ['ils / elles', '<b>doivent</b>']]) +
-        FR(['Dans l’atelier, on <b>doit</b> respecter les autres.', '<b>Il faut</b> écouter jusqu’au bout.', 'On <b>ne doit pas</b> se moquer des autres.']) +
-        achtung('ils <b>doivent</b> – nicht „devont“. Nach <b>il faut</b> kommt der Infinitiv direkt – ohne „de“ und ohne „que“.') +
+        bspDe([['Dans l’atelier, on <b>doit</b> respecter les autres.', 'Im Workshop muss man die anderen respektieren.'], ['<b>Il faut</b> écouter jusqu’au bout.', 'Man muss bis zum Ende zuhören.']]) +
+        achtung('ils <b>doivent</b> – nicht „devont“. Nach <b>il faut</b> kommt die Grundform direkt – ohne „de“ und ohne „que“.') +
         soTest(C.devoir[0], C.devoir[1], 'Nous ' + L + ' interroger cent vingt élèves.', 'Nous <b>devons</b> interroger cent vingt élèves.'),
       aufgaben: ['devoir', 'devoir', 'devoir'] },
   ],
@@ -425,7 +446,7 @@ const E4 = {
     } },
     devoir: { t: 'devoir und il faut', gen: (b) => {
       if (Math.random() < 0.3) {
-        const s = zufall(FAUT), r = 'il faut', warum = 'man muss = <b>il faut</b> + Infinitiv: ' + zeig(s, r);
+        const s = zufall(FAUT), r = 'il faut', warum = 'man muss = <b>il faut</b> + Grundform: ' + zeig(s, r);
         if (b < 2) return WL('(man muss)', s, r, ['il faut que', 'on faut', 'il faut de'], warum, { consigne: C.devoir });
         return TL('Ergänze <b>il faut</b> (man muss).', s, [r, 'on doit'], warum, { consigne: C.devoir });
       }
@@ -478,30 +499,37 @@ const E5 = {
   id: 'chiffres', t: 'Les chiffres parlent', sy: '📊', farbe: '#b48cff', ex: 'Ex. 5', punkte: 8,
   imTest: [C.qte, C.ord, C.cause, C.source],
   regeln: [
-    { t: 'Mengen: tous, la plupart, la moitié …', kurz: '100 % <b>tous les</b> · 90–99 % <b>presque tous les</b> · über 50 % <b>la majorité des / la plupart des</b> · 50 % <b>la moitié des</b> · 33 % <b>un tiers des</b> · 25 % <b>un quart des</b> · unter 50 % <b>une minorité de</b> · 0 % <b>personne ne</b>',
-      html: () => lead('Ergebnisse einer Umfrage sagst du mit Mengenwörtern statt mit Zahlen:') +
-        tabelle(['Ausdruck', 'etwa', 'Beispiel'], [['<b>tous les</b>', '100 %', F('Tous les élèves ont répondu.')], ['<b>presque tous les</b>', '90–99 %', F('Presque tous les élèves ont un portable.')], ['<b>la majorité des</b> · <b>la plupart des</b>', 'über 50 %', F('La plupart des jeunes écoutent du rap.')],
-          ['<b>la moitié des</b>', '50 %', F('La moitié des élèves font du sport.')], ['<b>un tiers des</b> · <b>un quart des</b>', '33 % · 25 %', F('Un quart des élèves vont à pied à l’école.')], ['<b>une minorité de / d’</b>', 'unter 50 %', F('Une minorité d’élèves jouent du violon.')], ['<b>un élève sur cinq</b>', '20 %', F('Un élève sur cinq joue d’un instrument.')]]) +
-        achtung('Nach <b>la plupart des</b> steht das Verb immer im <b>Plural</b>. <b>Un élève sur cinq</b> – das Verb im Singular: joue.') +
+    { t: 'Mengen: tous, la plupart, la moitié …', kurz: '100 % <b>tous les</b> · 90–99 % <b>presque tous les</b> · über 50 % <b>la majorité des / la plupart des</b> · 50 % <b>la moitié des</b> · 33 % <b>un tiers des</b> · 25 % <b>un quart des</b> · unter 50 % <b>une minorité de</b>',
+      html: () => lead('Ergebnisse einer Umfrage sagst du mit Mengenwörtern statt mit Zahlen.') +
+        schritte(['<b>Lies die Prozentzahl</b> in Klammern.', '<b>Such den Ausdruck</b> in der Tabelle (Spalte „etwa“).', 'Am Satzanfang groß schreiben: <b>La</b> moitié des …']) +
+        tabelle(['Ausdruck', 'etwa', 'Beispiel'], [['<b>tous les</b>', '100 %', F('Tous les élèves ont répondu.') + de('Alle Schüler haben geantwortet.')], ['<b>presque tous les</b>', '90–99 %', F('Presque tous les élèves ont un portable.') + de('Fast alle Schüler haben ein Handy.')], ['<b>la majorité des</b> · <b>la plupart des</b>', 'über 50 %', F('La plupart des jeunes écoutent du rap.')],
+          ['<b>la moitié des</b>', '50 %', F('La moitié des élèves font du sport.') + de('Die Hälfte der Schüler macht Sport.')], ['<b>trois quarts des</b>', '75 %', F('Trois quarts des élèves écoutent de la musique le soir.')], ['<b>un tiers des</b> · <b>un quart des</b>', '33 % · 25 %', F('Un quart des élèves vont à pied à l’école.')], ['<b>une minorité de / d’</b>', 'unter 50 %', F('Une minorité d’élèves jouent du violon.')], ['<b>un élève sur cinq</b> · <b>sur dix</b>', '20 % · 10 %', F('Un élève sur cinq joue d’un instrument.')]]) +
+        achtung('Nach <b>la plupart des</b> steht das Verb im <b>Plural</b>. Bei <b>un élève sur cinq</b> im Singular: joue.') +
         soTest(C.qte[0], C.qte[1], L + ' élèves font du sport. (50 %)', '<b>La moitié des</b> élèves font du sport.'),
       aufgaben: ['qte', 'qte', 'qte'] },
-    { t: 'Ordnungszahlen und Prozente', kurz: '1er <b>premier</b> / 1re <b>première</b> · 2e <b>deuxième</b> · 3e <b>troisième</b> · <b>dernier</b> · 38 % = trente-huit <b>pour cent</b>',
-      html: () => lead('Wer ist auf Platz 1, 2, 3? Die Ordnungszahl endet auf <b>-ième</b> – nur Platz 1 ist anders:') +
-        tabelle(['', 'männlich', 'weiblich'], [['1', '<b>premier</b> (1er)', '<b>première</b> (1re)'], ['2', 'deuxième (2e)', 'deuxième (2e)'], ['3', 'troisième (3e)', 'troisième (3e)'], ['zuletzt', '<b>dernier</b> · derniers', '<b>dernière</b> · dernières']]) +
-        FR(['Le rap arrive <b>premier</b> avec 38 %.', 'La pop est <b>deuxième</b>.', 'La guitare arrive <b>première</b>.']) +
-        achtung('<b>premier</b> und <b>dernier</b> passen sich an: la guitare → premi<b>ère</b>. Und -i<b>è</b>me schreibt man mit <b>è</b>.'),
+    { t: 'Ordnungszahlen: premier, deuxième …', kurz: '1er <b>premier</b> / 1re <b>première</b> · 2e <b>deuxième</b> · 3e <b>troisième</b> · <b>dernier</b> · 38 % = trente-huit <b>pour cent</b>',
+      html: () => lead('Wer ist auf Platz 1, 2, 3? Die Ordnungszahl endet auf <b>-ième</b> – nur Platz 1 ist anders.') +
+        schritte(['<b>Platz</b> in Klammern lesen: 1er, 1re, 2e, 3e …', '<b>Zahl + -ième</b>: deux → deux<b>ième</b>, trois → trois<b>ième</b>, quatre → quatr<b>ième</b>.', '<b>Platz 1 und „letzter“ anpassen:</b> le rap → premier · la guitare → premi<b>ère</b> · les styles → derni<b>ers</b>.']) +
+        tabelle(['', 'männlich', 'weiblich'], [['1', '<b>premier</b> (1er)', '<b>première</b> (1re)'], ['2', 'deuxième (2e)', 'deuxième (2e)'], ['3', 'troisième (3e)', 'troisième (3e)'], ['4', 'quatrième (4e)', 'quatrième (4e)'], ['zuletzt', '<b>dernier</b> · derniers', '<b>dernière</b> · dernières']]) +
+        bspDe([['Le rap arrive <b>premier</b> avec 38 %.', 'Rap ist mit 38 % auf Platz 1.'], ['La guitare arrive <b>première</b>.', 'Die Gitarre ist auf Platz 1.']]) +
+        achtung('-i<b>è</b>me schreibt man mit <b>è</b> (accent grave) – nicht „deuxiéme“. quatre → quatr<b>ième</b> (ohne e).') +
+        soTest(C.ord[0], C.ord[1], 'La pop est ' + L + ' avec 27 %. (2e)', 'La pop est <b>deuxième</b> avec 27 %.'),
       aufgaben: ['ord', 'ord'] },
     { t: 'Ursachen nennen: parce que, à cause de, grâce à, dû à', kurz: '<b>parce que</b> + Satz · <b>à cause du / de la / des</b> (–) · <b>grâce au / à la / aux</b> (+) · <b>dû au / due au</b> + Nomen',
-      html: () => lead('Warum ist etwas so? Schau, was nach dem Wort kommt: ein <b>ganzer Satz</b> oder ein <b>Nomen</b>?') +
-        tabelle(['Wort', 'danach', 'Beispiel'], [['<b>parce que</b>', 'ein Satz (mit Verb)', F('Je fais une pause <b>parce que</b> mes oreilles sont fatiguées.')], ['<b>à cause de</b> (–)', 'Nomen', F('Je n’entends rien <b>à cause du</b> bruit.')],
+      html: () => lead('Warum ist etwas so? Schau, was nach der Lücke kommt: ein <b>ganzer Satz</b> oder ein <b>Nomen</b>?') +
+        schritte(['<b>Ganzer Satz</b> mit Verb (mes oreilles sont …) → <b>parce que</b>.', '<b>Nomen</b> und etwas Schlechtes → <b>à cause de</b> · etwas Gutes → <b>grâce à</b> · nach <b>est</b> → <b>dû à</b> (due à bei weiblich).', '<b>Verschmelzen:</b> à + le = au · à + les = aux · de + le = du · de + les = des.']) +
+        tabelle(['Wort', 'danach', 'Beispiel'], [['<b>parce que</b>', 'ein Satz (mit Verb)', F('Je fais une pause <b>parce que</b> mes oreilles sont fatiguées.') + de('… weil meine Ohren müde sind.')], ['<b>à cause de</b> (–)', 'Nomen', F('Je n’entends rien <b>à cause du</b> bruit.') + de('Ich höre wegen des Lärms nichts.')],
           ['<b>grâce à</b> (+)', 'Nomen', F('<b>Grâce aux</b> bouchons, je protège mes oreilles.')], ['<b>dû à / due à</b>', 'Nomen', F('Le sifflement est <b>dû au</b> concert.')]]) +
-        achtung('à + le = <b>au</b> · à + les = <b>aux</b> · de + le = <b>du</b> · de + les = <b>des</b>. Und <b>dû</b> passt sich an: la fatigue est <b>due</b> au …'),
+        achtung('<b>dû</b> passt sich an: le sifflement est <b>dû</b> au … · la fatigue est <b>due</b> au …') +
+        soTest(C.cause[0], C.cause[1], 'Je n’entends rien ' + L + ' bruit.', 'Je n’entends rien <b>à cause du</b> bruit.'),
       aufgaben: ['cause', 'cause'] },
     { t: 'Quellen nennen: selon, d’après', kurz: '<b>Selon</b> l’enquête, … · <b>D’après</b> Mme Rantini, … = laut, nach Meinung von',
-      html: () => lead('Wenn du Zahlen oder Meinungen weitergibst, sagst du, <b>woher</b> sie kommen:') +
-        FR(['<b>Selon</b> l’enquête, 95 % des élèves écoutent de la musique.', '<b>D’après</b> Mme Rantini, ces résultats sont intéressants.']) +
-        achtung('„Nach Frau Rantini“ heißt <b>d’après</b> Mme Rantini – nicht „<s>après</s> Mme Rantini“ (après = danach).'),
-      aufgaben: ['source'] },
+      html: () => lead('Wenn du Zahlen oder Meinungen weitergibst, sagst du, <b>woher</b> sie kommen.') +
+        schritte(['<b>Selon</b> oder <b>D’après</b> an den Satzanfang – beide sind richtig.', 'Dann die Quelle: l’enquête, l’article, Mme Rantini …', 'Komma – und dann die Information.']) +
+        bspDe([['<b>Selon</b> l’enquête, 95 % des élèves écoutent de la musique.', 'Laut der Umfrage hören 95 % der Schüler Musik.'], ['<b>D’après</b> Mme Rantini, ces résultats sont intéressants.', 'Laut Frau Rantini sind diese Ergebnisse interessant.']]) +
+        achtung('„Nach Frau Rantini“ heißt <b>d’après</b> Mme Rantini – nicht „<s>après</s> Mme Rantini“ (après = danach, zeitlich).') +
+        soTest(C.source[0], C.source[1], L + ' l’enquête, 95 % des élèves écoutent de la musique.', '<b>Selon</b> l’enquête, … (oder: <b>D’après</b> l’enquête, …)'),
+      aufgaben: ['source', 'source'] },
   ],
   karten: {
     qte: { t: 'Mengen: la moitié, un quart …', gen: (b) => {
@@ -536,27 +564,27 @@ const E5 = {
 // ---------- Etappe 6: Texte inconnu ----------
 const TEXTE = [
   { titel: 'Forum : ta musique préférée ?', text: 'Jade_13 : Moi, j’écoute surtout de la pop. Ce qui me plaît, ce sont les mélodies : je les chante toute la journée ! · Malik_beat : Je ne suis pas d’accord avec Jade. La pop, c’est toujours la même chose. Moi, je préfère le slam, parce que les textes parlent de la vraie vie. · Sara.violon : Moi, je joue du violon depuis six ans, donc j’aime la musique classique. Mais j’écoute aussi du rap avec mon frère. Des goûts et des couleurs, on ne discute pas !',
-    rf: [['Jade écoute surtout du rap.', false], ['Jade aime les mélodies de la pop.', true], ['Malik est d’accord avec Jade.', false], ['Malik préfère le slam.', true], ['Sara joue du violon depuis six ans.', true], ['Sara n’écoute jamais de rap.', false]],
+    rf: [['Jade écoute surtout du rap.', false, 'Moi, j’écoute surtout de la pop.'], ['Jade aime les mélodies de la pop.', true, 'Ce qui me plaît, ce sont les mélodies'], ['Malik est d’accord avec Jade.', false, 'Je ne suis pas d’accord avec Jade.'], ['Malik préfère le slam.', true, 'Moi, je préfère le slam'], ['Sara joue du violon depuis six ans.', true, 'je joue du violon depuis six ans'], ['Sara n’écoute jamais de rap.', false, 'Mais j’écoute aussi du rap avec mon frère.']],
     info: [['Pourquoi est-ce que Malik préfère le slam ?', 'Les textes parlent de la vraie vie.', ['Il joue du violon.', 'Les mélodies sont belles.', 'C’est toujours la même chose.'], ['les textes parlent de la vraie vie', 'parce que les textes parlent de la vraie vie', 'la vraie vie', 'Les textes parlent de la vie']],
       ['De quel instrument Sara joue-t-elle ?', 'Du violon.', ['Du piano.', 'De la guitare.', 'De la batterie.'], ['du violon', 'violon', 'le violon', 'Elle joue du violon']],
       ['Avec qui Sara écoute-t-elle du rap ?', 'Avec son frère.', ['Avec Jade.', 'Avec sa mère.', 'Avec Malik.'], ['avec son frère', 'son frère', 'Elle écoute du rap avec son frère']]] },
   { titel: 'Rencontre : Lou, 16 ans, slameuse', text: 'Journal : Lou, comment as-tu découvert le slam ? · Lou : À douze ans, j’étais très timide. Ma prof de français m’a emmenée à un atelier slam à la bibliothèque. Au début, j’avais tellement peur que je ne disais rien. · Journal : Et aujourd’hui ? · Lou : Aujourd’hui, je slame devant deux cents personnes ! Le slam m’a donné confiance. · Journal : Un conseil pour les débutants ? · Lou : Écris sur ce qui te touche : ta famille, ton quartier, tes rêves. Et dis ton texte lentement, en regardant le public.',
-    rf: [['Lou a découvert le slam à douze ans.', true], ['À douze ans, Lou était très timide.', true], ['C’est son père qui l’a emmenée à l’atelier.', false], ['Au début, Lou parlait beaucoup.', false], ['Aujourd’hui, Lou slame devant deux cents personnes.', true], ['Lou conseille de dire son texte très vite.', false]],
+    rf: [['Lou a découvert le slam à douze ans.', true, 'À douze ans, … Ma prof de français m’a emmenée à un atelier slam'], ['À douze ans, Lou était très timide.', true, 'À douze ans, j’étais très timide.'], ['C’est son père qui l’a emmenée à l’atelier.', false, 'Ma prof de français m’a emmenée à un atelier slam'], ['Au début, Lou parlait beaucoup.', false, 'j’avais tellement peur que je ne disais rien'], ['Aujourd’hui, Lou slame devant deux cents personnes.', true, 'Aujourd’hui, je slame devant deux cents personnes !'], ['Lou conseille de dire son texte très vite.', false, 'dis ton texte lentement']],
     info: [['Où était l’atelier slam ?', 'À la bibliothèque.', ['Au centre culturel.', 'Dans la cour.', 'À la Maison des jeunes.'], ['à la bibliothèque', 'la bibliothèque', 'bibliothèque', 'dans la bibliothèque']],
       ['Qu’est-ce que le slam a donné à Lou ?', 'De la confiance.', ['De l’argent.', 'Un prix.', 'Une guitare.'], ['confiance', 'de la confiance', 'la confiance', 'Il lui a donné confiance', 'Le slam lui a donné confiance']],
       ['Sur quoi faut-il écrire, selon Lou ?', 'Sur ce qui nous touche.', ['Sur les vacances.', 'Sur les animaux.', 'Sur les profs.'], ['sur ce qui nous touche', 'ce qui nous touche', 'sur ce qui te touche', 'ce qui te touche', 'la famille, le quartier, les rêves', 'sa famille, son quartier, ses rêves', 'ta famille, ton quartier, tes rêves']]] },
   { titel: 'Une journée d’école à Thiès', text: 'Je m’appelle Awa, j’ai treize ans et j’habite à Thiès, au Sénégal. Mon école est plus grande que les écoles du Luxembourg : il y a mille deux cents élèves ! Dans ma classe, nous sommes quarante-cinq, alors que chez vous, il y a souvent vingt élèves. Les cours commencent à huit heures et finissent à treize heures, parce que l’après-midi, il fait trop chaud pour travailler. À l’école, on parle français, tandis qu’à la maison, on parle wolof. Mon rêve ? Devenir médecin.',
-    rf: [['Awa habite au Sénégal.', true], ['L’école d’Awa a deux cents élèves.', false], ['Dans la classe d’Awa, il y a quarante-cinq élèves.', true], ['Les cours finissent à seize heures.', false], ['À la maison, Awa parle wolof.', true], ['Awa veut devenir professeure.', false]],
+    rf: [['Awa habite au Sénégal.', true, 'j’habite à Thiès, au Sénégal'], ['L’école d’Awa a deux cents élèves.', false, 'il y a mille deux cents élèves'], ['Dans la classe d’Awa, il y a quarante-cinq élèves.', true, 'Dans ma classe, nous sommes quarante-cinq'], ['Les cours finissent à seize heures.', false, 'Les cours commencent à huit heures et finissent à treize heures'], ['À la maison, Awa parle wolof.', true, 'à la maison, on parle wolof'], ['Awa veut devenir professeure.', false, 'Mon rêve ? Devenir médecin.']],
     info: [['Combien d’élèves y a-t-il dans la classe d’Awa ?', 'Quarante-cinq.', ['Vingt.', 'Mille deux cents.', 'Trente.'], ['quarante-cinq', '45', 'quarante cinq', '45 élèves', 'quarante-cinq élèves', 'Il y a quarante-cinq élèves']],
       ['Pourquoi est-ce qu’il n’y a pas de cours l’après-midi ?', 'Il fait trop chaud.', ['Les élèves travaillent.', 'Les profs sont fatigués.', 'Il pleut.'], ['il fait trop chaud', 'parce qu’il fait trop chaud', 'trop chaud', 'il fait chaud', 'à cause de la chaleur']],
       ['Quel est le rêve d’Awa ?', 'Devenir médecin.', ['Devenir chanteuse.', 'Habiter au Luxembourg.', 'Devenir professeure.'], ['devenir médecin', 'médecin', 'Elle veut devenir médecin', 'être médecin', 'Son rêve, c’est devenir médecin']]] },
   { titel: 'Enquête : les jeunes et les livres', text: 'La classe 6P1 a interrogé quatre-vingts élèves sur la lecture. Voici les résultats. La moitié des élèves lisent au moins un livre par mois. Les BD arrivent premières (45 %), devant les romans (30 %) et les mangas (25 %). Un quart des élèves ne lisent jamais pour le plaisir. Selon eux, les livres sont trop longs ou ennuyeux. La plupart des élèves lisent le soir, au lit. D’après Mme Klein, la bibliothécaire, il faut plus de livres courts à la bibliothèque. Elle va en acheter cinquante !',
-    rf: [['La classe a interrogé quatre-vingts élèves.', true], ['La moitié des élèves lisent un livre par mois.', true], ['Les romans arrivent premiers.', false], ['Un quart des élèves ne lisent jamais pour le plaisir.', true], ['La plupart des élèves lisent le matin.', false], ['Mme Klein va acheter cent livres.', false]],
+    rf: [['La classe a interrogé quatre-vingts élèves.', true, 'La classe 6P1 a interrogé quatre-vingts élèves'], ['La moitié des élèves lisent un livre par mois.', true, 'La moitié des élèves lisent au moins un livre par mois.'], ['Les romans arrivent premiers.', false, 'Les BD arrivent premières (45 %), devant les romans (30 %)'], ['Un quart des élèves ne lisent jamais pour le plaisir.', true, 'Un quart des élèves ne lisent jamais pour le plaisir.'], ['La plupart des élèves lisent le matin.', false, 'La plupart des élèves lisent le soir, au lit.'], ['Mme Klein va acheter cent livres.', false, 'Elle va en acheter cinquante !']],
     info: [['Qu’est-ce qui arrive premier ?', 'Les BD.', ['Les romans.', 'Les mangas.', 'Les magazines.'], ['les BD', 'BD', 'les bandes dessinées', 'Les BD arrivent premières']],
       ['Pourquoi est-ce que certains élèves ne lisent jamais ?', 'Les livres sont trop longs ou ennuyeux.', ['Ils n’ont pas de livres.', 'La bibliothèque est fermée.', 'Ils préfèrent le sport.'], ['les livres sont trop longs ou ennuyeux', 'trop longs ou ennuyeux', 'trop longs', 'ennuyeux', 'parce que les livres sont trop longs ou ennuyeux', 'Les livres sont trop longs']],
       ['Qui est Mme Klein ?', 'La bibliothécaire.', ['La prof de français.', 'La directrice.', 'Une élève.'], ['la bibliothécaire', 'bibliothécaire', 'C’est la bibliothécaire', 'Elle est bibliothécaire']]] },
   { titel: 'Fête de la musique à Junglinster', text: 'Samedi 21 juin · 16 h : la chorale de l’école chante sur la place. · 18 h : concours de slam à la bibliothèque (inscription sur place, trois minutes maximum, pas de musique). · 20 h : concert du groupe Les Ondes dans la cour de l’école. Entrée libre ! · Attention : à cause du bruit, des bouchons d’oreilles sont distribués gratuitement à l’entrée. Il y a des boissons et des crêpes au stand de la 7P2. S’il pleut, le concert a lieu au centre culturel.',
-    rf: [['La fête a lieu un samedi.', true], ['La chorale chante à 18 h.', false], ['Pour le slam, on a trois minutes maximum.', true], ['Le concert coûte dix euros.', false], ['On reçoit des bouchons d’oreilles gratuits.', true], ['S’il pleut, le concert est annulé.', false]],
+    rf: [['La fête a lieu un samedi.', true, 'Samedi 21 juin'], ['La chorale chante à 18 h.', false, '16 h : la chorale de l’école chante sur la place'], ['Pour le slam, on a trois minutes maximum.', true, 'trois minutes maximum'], ['Le concert coûte dix euros.', false, 'Entrée libre !'], ['On reçoit des bouchons d’oreilles gratuits.', true, 'des bouchons d’oreilles sont distribués gratuitement'], ['S’il pleut, le concert est annulé.', false, 'S’il pleut, le concert a lieu au centre culturel.']],
     info: [['Où a lieu le concours de slam ?', 'À la bibliothèque.', ['Sur la place.', 'Dans la cour.', 'Au centre culturel.'], ['à la bibliothèque', 'la bibliothèque', 'bibliothèque', 'dans la bibliothèque']],
       ['Pourquoi est-ce qu’on distribue des bouchons d’oreilles ?', 'À cause du bruit.', ['À cause de la pluie.', 'Pour dormir.', 'À cause du froid.'], ['à cause du bruit', 'le bruit', 'pour protéger les oreilles', 'parce qu’il y a du bruit', 'pour protéger ses oreilles', 'Il y a beaucoup de bruit']],
       ['Où a lieu le concert s’il pleut ?', 'Au centre culturel.', ['Dans la cour.', 'À la bibliothèque.', 'Sur la place.'], ['au centre culturel', 'le centre culturel', 'centre culturel', 'Il a lieu au centre culturel']]] },
@@ -570,24 +598,30 @@ const E6 = {
   imTest: [C.rf, C.info],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst den Satz oder die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies den <b>Satz</b> oder die <b>Frage</b>.', '② Such im Text das <b>Schlüsselwort</b> (Name, Zahl, Ort, Instrument).', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest(C.rf[0], C.rf[1], '« Malik est d’accord avec Jade. »', '<b>faux</b> – im Text steht: Je <b>ne</b> suis <b>pas</b> d’accord avec Jade.'),
+      html: () => lead('Du musst nicht jedes Wort verstehen. Du suchst nur die Stelle, an der die Antwort steht.') +
+        schritte(['Lies den <b>Satz</b> oder die <b>Frage</b>.', 'Such im Text das <b>Schlüsselwort</b> (Name, Zahl, Ort, Instrument).', 'Lies den Satz im Text <b>genau</b> – und vergleiche Wort für Wort.']) +
+        kasten(TEXTE[0]) +
+        achtung('Was <b>im Text</b> steht, zählt – nicht, was du denkst.') +
+        soTest(C.rf[0], C.rf[1], '« Malik est d’accord avec Jade. »<small>= Malik ist mit Jade einverstanden.</small>', '<b>faux</b> – im Text steht: Je <b>ne</b> suis <b>pas</b> d’accord avec Jade.<small>= Ich bin nicht mit Jade einverstanden.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Vrai ou faux: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Personen, Orte</b> und auf <b>ne … pas / ne … jamais</b>, <b>alors que</b>, <b>mais</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: « <b>mille deux cents</b> élèves » – Satz: « <b>deux cents</b> élèves » → faux', 'Text: « Ma <b>prof</b> de français m’a emmenée » – Satz: « <b>son père</b> » → faux', 'Text: « <b>Mais</b> j’écoute aussi du rap » – Satz: « n’écoute <b>jamais</b> de rap » → faux']) +
+      html: () => lead('<b>vrai</b> = richtig · <b>faux</b> = falsch. Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
+        schritte(['Such die <b>Stelle im Text</b>, um die es geht.', 'Vergleiche <b>Wort für Wort</b>: Zahl, Name, Ort, Zeit, ne … pas.', 'Alles gleich → <b>vrai</b>. Ein Wort anders → <b>faux</b>.']) +
+        regeln(['Text: « <b>mille deux cents</b> élèves » – Satz: « <b>deux cents</b> élèves » → faux <span class="pf-leise">= 1200 Schüler – 200 Schüler</span>', 'Text: « Ma <b>prof</b> de français m’a emmenée » – Satz: « <b>son père</b> » → faux <span class="pf-leise">= Meine Französischlehrerin hat mich mitgenommen. – ihr Vater</span>', 'Text: « <b>Mais</b> j’écoute aussi du rap » – Satz: « n’écoute <b>jamais</b> de rap » → faux <span class="pf-leise">= Aber ich höre auch Rap. – hört nie Rap</span>']) +
         tabelle(['Wort', 'heißt'], [['ne … jamais · ne … pas', 'nie · nicht'], ['alors que · tandis que', 'während (Gegensatz)'], ['devant', 'vor (in einer Rangliste)'], ['selon · d’après', 'laut, nach Meinung von']]) +
-        trick('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt.'),
+        achtung('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt. Ein einziges falsches Wort macht ihn <b>faux</b>.') +
+        soTest(C.rf[0], C.rf[1], '« L’école d’Awa a deux cents élèves. »<small>= Awas Schule hat 200 Schüler.</small>', '<b>faux</b> – im Text steht: il y a <b>mille deux cents</b> élèves.<small>= Es gibt 1200 Schüler.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Qui ?</b> Person · <b>Où ?</b> Ort · <b>Combien ?</b> Zahl · <b>Pourquoi ?</b> Grund (parce que, à cause de) · <b>Quel … ?</b> welche(r)',
       html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht – die Wörter findest du im Text.') +
-        tabelle(['Fragewort', 'heißt', 'Antwort'], [['Qui ?', 'wer?', 'eine Person: la bibliothécaire …'], ['Où ?', 'wo?', 'ein Ort: à la bibliothèque …'], ['Combien ?', 'wie viel?', 'eine Zahl: quarante-cinq …'], ['Pourquoi ?', 'warum?', 'ein Grund: parce que … / à cause de …'], ['Quel / Quelle … ?', 'welche(r)?', 'ein Ding: le violon, devenir médecin …']]) +
-        soTest(C.info[0], C.info[1], 'De quel instrument Sara joue-t-elle ?', 'Du violon.'),
+        tabelle(['Fragewort', 'heißt', 'Antwort'], [['Qui ?', 'wer?', 'eine Person: la bibliothécaire …' + de('die Bibliothekarin …')], ['Où ?', 'wo?', 'ein Ort: à la bibliothèque …' + de('in der Bibliothek …')], ['Combien ?', 'wie viel?', 'eine Zahl: quarante-cinq …' + de('45 …')], ['Pourquoi ?', 'warum?', 'ein Grund: parce que … / à cause de …' + de('weil … / wegen …')], ['Quel / Quelle … ?', 'welche(r)?', 'ein Ding: le violon, devenir médecin …' + de('die Geige, Arzt werden …')]]) +
+        schritte(['<b>Fragewort</b> lesen: Was suchst du?', '<b>Stelle im Text</b> finden.', '<b>Kurz antworten</b> – mit den Wörtern aus dem Text.']) +
+        achtung('Im Text spricht Sara selbst: « <b>je</b> joue du violon » (= ich spiele Geige). In der Antwort schreibst du <b>über</b> sie: <b>Elle</b> joue du violon. (= Sie spielt Geige.)') +
+        soTest(C.info[0], C.info[1], 'De quel instrument Sara joue-t-elle ?<small>= Welches Instrument spielt Sara?</small>', 'Du violon.<small>= Geige.</small>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Vrai ou faux ?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'vrai' : 'faux') + '</b>.', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C.rf }); } },
+    rf: { t: 'Vrai ou faux ?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Der Satz ist <b>' + (ok ? 'vrai (richtig)' : 'faux (falsch)') + '</b>. Im Text steht: <i>' + esc(beleg) + '</i>', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C.rf }); } },
     info: { t: 'Questions sur le texte', gen: (b) => {
       const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: C.info });
@@ -606,7 +640,8 @@ const E7 = {
     html: () => lead('Im Test stellst du ein Lied vor und sagst deine Meinung. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: le coup de cœur de Mia', esc(BSP)) + ' ' + hoerKnopf(BSP) +
       regeln(['Erst <b>was</b> (Titel, Sänger/in, wovon es handelt), dann <b>deine Meinung</b> und deine <b>Gefühle</b>, am Ende eine <b>Empfehlung</b>.', 'Benutze, was du gelernt hast: <b>Ce qui me plaît, c’est</b> … · <b>si</b> … <b>que</b> · <b>plus</b> … <b>que</b> · <b>parce que</b> · <b>À mon avis</b>.', 'Jeder Satz beginnt mit einem <b>Großbuchstaben</b> und endet mit einem <b>Punkt</b>.']) +
-      achtung('Das Lied darf echt oder ausgedacht sein. Den Titel schreibst du in « … ». Und: la chanson ist weiblich → Je <b>la</b> conseille, elle est bel<b>le</b>.') }],
+      achtung('Das Lied darf echt oder ausgedacht sein. Den Titel schreibst du in « … ». Und: la chanson ist weiblich → Je <b>la</b> conseille, elle est bel<b>le</b>.') +
+      soTest('Présente une chanson que tu aimes. Écris huit phrases.', 'Stell ein Lied vor, das du magst. Schreib acht Sätze.', '', 'Mon coup de cœur, c’est « … » de … Cette chanson parle de … Ce qui me plaît, c’est …') }],
   schreiben: {
     consigne: ['Écris ta phrase pour présenter ta chanson.', 'Schreib deinen Satz über dein Lied.'],
     merken: ['Mon coup de cœur, c’est « … » de … · Cette chanson parle de …', 'Ce qui me plaît, c’est … · Quand je l’écoute, ça me … · La mélodie est si … que …', 'À mon avis, elle est plus … que … · Je l’aime parce que … · Je la conseille à …'],

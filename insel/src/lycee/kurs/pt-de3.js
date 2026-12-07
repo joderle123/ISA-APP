@@ -14,6 +14,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const vorn = (satz, w) => (/(^|[.:!?] )___/.test(satz) ? gross(w) : w);   // Lücke am Satzanfang → groß
 
 // ---------- Etappe 1: Kleidung und Adjektive ----------
@@ -37,28 +39,33 @@ const E1 = {
   imTest: [['Ergänze den Artikel.'], ['Ergänze die Adjektive.'], ['Ergänze: ein/eine oder der/die/das?']],
   regeln: [
     { t: 'Kleidung: der, die, das', kurz: '<b>der</b> Pullover, Rock, Schal · <b>die</b> Jacke, Hose, Mütze · <b>das</b> T-Shirt, Kleid, Hemd – lern jedes Wort mit Artikel.',
-      html: () => lead('Im Kleidergeschäft brauchst du die Wörter mit dem richtigen Artikel.') +
-        tabelle(['der', 'die', 'das'], [['der Pullover', 'die Jacke', 'das T-Shirt'], ['der Rock', 'die Hose', 'das Kleid'], ['der Schal', 'die Mütze', 'das Hemd'], ['der Mantel', 'die Jeans', 'das Trikot']]) +
-        trick('Lern Nomen immer mit Artikel – am besten mit Farbe: <b>der</b> blaue Pullover, <b>die</b> rote Jacke, <b>das</b> grüne T-Shirt.') +
+      html: () => lead('Der <b>Artikel</b> steht vor dem Nomen: <b>der</b>, <b>die</b> oder <b>das</b>. Bei vielen Wörtern musst du ihn auswendig wissen. Darum lernst du jedes Nomen <b>mit</b> Artikel.') +
+        schritte(['Lies das Nomen: Jacke.', 'Denk an deine Lernliste: <b>die</b> Jacke.', 'Du weißt es nicht? Wörter auf <b>-e</b> sind oft „die“: die Jacke, die Hose, die Mütze.']) +
+        tabelle(['der', 'die', 'das'], [['der Pullover', 'die Jacke', 'das T-Shirt'], ['der Rock', 'die Hose', 'das Kleid'], ['der Schal', 'die Mütze', 'das Hemd'], ['der Mantel', 'die Jeans', 'das Trikot'], ['der Gürtel', 'die Bluse', '']]) +
+        achtung('<b>die</b> Jeans ist <b>eine</b> Hose – auch wenn das Wort wie viele klingt.') +
         soTest('Ergänze den Artikel.', '', L + ' Pullover ist neu.', '<b>Der</b> Pullover ist neu.'),
       aufgaben: ['wort', 'wort'] },
     { t: 'Adjektive: mit oder ohne Endung', kurz: 'Nach <b>sein</b> ohne Endung: Die Jacke ist <b>gelb</b>. · Vor dem Nomen mit Endung: die <b>gelbe</b> Jacke.',
-      html: () => lead('Adjektive sagen, <b>wie</b> etwas ist: leicht, bequem, rot … Wo das Adjektiv steht, entscheidet über die Endung.') +
+      html: () => lead('Ein <b>Adjektiv</b> sagt, <b>wie</b> etwas ist: gelb, leicht, bequem. Probe: <i>Wie ist die Jacke?</i> – gelb. Wo das Adjektiv steht, entscheidet über die Endung.') +
+        schritte(['Schau, wo die Lücke steht.', 'Nach <b>ist / sind</b> (auch: ist zu …, ist schön …) → <b>keine</b> Endung: Die Jacke ist gelb.', 'Zwischen <b>der / die / das</b> und dem Nomen → Endung <b>-e</b>: die gelb<b>e</b> Jacke.']) +
         tabelle(['nach sein: keine Endung', 'vor dem Nomen: -e'], [['Die Jacke ist gelb.', 'die gelb<b>e</b> Jacke'], ['Der Pullover ist blau.', 'der blau<b>e</b> Pullover'], ['Das Kleid ist rot.', 'das rot<b>e</b> Kleid']]) +
-        achtung('<b>zu</b> + Adjektiv heißt: nicht gut. Die Jacke ist <b>zu</b> klein. Die Schuhe sind <b>zu</b> teuer.') +
+        achtung('<b>zu</b> + Adjektiv heißt: nicht gut. Die Jacke ist <b>zu</b> klein. Auch hier: keine Endung.') +
         soTest('Ergänze die Adjektive.', '', 'Ich nehme die ' + L + ' Jacke. (gelb)', 'Ich nehme die <b>gelbe</b> Jacke.'),
       aufgaben: ['adjEnd', 'adjEnd', 'adjEnd'] },
     { t: 'ein oder der?', kurz: 'Neu: Ich suche <b>eine</b> Jacke. · Schon bekannt: <b>Die</b> Jacke soll gelb sein.',
-      html: () => lead('Ist ein Ding <b>neu</b> im Gespräch, sagst du <b>ein / eine</b>. Kennen es schon alle, sagst du <b>der / die / das</b>.') +
-        tabelle(['', 'neu (unbestimmt)', 'bekannt (bestimmt)'], [['der', 'ein Pullover', 'der Pullover'], ['die', 'eine Jacke', 'die Jacke'], ['das', 'ein Kleid', 'das Kleid'], ['viele', '– Schuhe', 'die Schuhe']]) +
+      html: () => lead('<b>ein / eine</b> sagst du, wenn ein Ding <b>neu</b> im Gespräch ist. <b>der / die / das</b> sagst du, wenn alle das Ding schon <b>kennen</b>.') +
+        schritte(['Kommt das Ding zum <b>ersten</b> Mal vor? → ein / eine.', 'Kommt es zum <b>zweiten</b> Mal vor? → der / die / das.', 'Nach <b>kaufen, haben, suchen, sehen</b> wird bei der-Wörtern aus ein → <b>einen</b>.']) +
+        tabelle(['', 'neu', 'nach kaufen, haben …', 'bekannt'], [['der Pullover', 'ein Pullover', '<b>einen</b> Pullover', 'der Pullover'], ['die Jacke', 'eine Jacke', 'eine Jacke', 'die Jacke'], ['das Kleid', 'ein Kleid', 'ein Kleid', 'das Kleid']]) +
         regeln(['Mia kauft <b>einen</b> Pullover. <b>Der</b> Pullover ist blau.']) +
-        trick('Das erste Mal: ein/eine. Ab dem zweiten Mal: der/die/das.'),
+        achtung('Am Satzanfang schreibst du groß: <b>Die</b> Jacke soll gelb sein.') +
+        soTest('Ergänze: ein/eine oder der/die/das?', '', 'Ich suche ' + L + ' Jacke. ' + L + ' Jacke soll gelb sein.', 'Ich suche <b>eine</b> Jacke. <b>Die</b> Jacke soll gelb sein.'),
       aufgaben: ['einDer', 'einDer'] },
     { t: 'gefallen oder passen?', kurz: 'Die Jacke <b>gefällt</b> mir. (Ich finde sie schön.) · Die Jacke <b>passt</b> mir. (Die Größe ist richtig.)',
-      html: () => lead('Zwei Verben, die man oft verwechselt:') +
+      html: () => lead('Zwei Verben, die man oft verwechselt: <b>gefallen</b> und <b>passen</b>.') +
+        schritte(['Lies den Satz davor: Geht es um Farbe, Muster, schön oder hässlich? → <b>gefallen</b>.', 'Geht es um die Größe (zu groß, zu klein, Größe M)? → <b>passen</b>.', 'Ein Ding → gefällt / passt. Mehrere Dinge (die Schuhe) → gefallen / passen.']) +
         tabelle(['Verb', 'Bedeutung', 'Beispiel'], [['gefallen', 'Ich finde es schön.', 'Die Farbe ist super. Die Jacke <b>gefällt</b> mir.'], ['passen', 'Die Größe ist richtig.', 'Größe M ist perfekt. Die Jacke <b>passt</b> mir.']]) +
-        regeln(['Im Laden: Ich suche … · Haben Sie das auch in Gelb? · Kann ich das anprobieren? · Was kostet …? · Das nehme ich.']) +
-        achtung('Bei mehreren Dingen: Die Schuhe <b>gefallen</b> mir. Die Schuhe <b>passen</b> mir.'),
+        achtung('Mit „nicht“ bleibt das Verb gleich: Die Hose ist zu klein. Sie <b>passt</b> mir <b>nicht</b>.') +
+        soTest('Ergänze: gefallen oder passen?', '', 'Die Schuhe sind zu groß. Sie ' + L + ' mir nicht.', 'Sie <b>passen</b> mir nicht.'),
       aufgaben: ['gefPass', 'gefPass'] },
   ],
   karten: {
@@ -90,6 +97,8 @@ const E1 = {
 
 // ---------- Etappe 2: Vergleichen ----------
 // [Satz, Grundform, Komparativ, falsche]
+// gut, viel, gern, hoch kommen erst in Regel 3 (für ① Lernen: komp@regel, sup@regel)
+const VIER_UNREG = ['gut', 'viel', 'gern', 'hoch'];
 const KOMP = [['Der Gepard ist ___ als ein Auto in der Stadt.', 'schnell', 'schneller', ['mehr schnell', 'am schnellsten', 'schnell']], ['Der Blauwal ist ___ als ein Bus.', 'lang', 'länger', ['langer', 'mehr lang', 'am längsten']],
   ['Im Kaufhaus sind die Kopfhörer ___ als im Elektroladen.', 'billig', 'billiger', ['mehr billig', 'billig', 'am billigsten']], ['Die Giraffe ist ___ als der Elefant.', 'groß', 'größer', ['großer', 'mehr groß', 'am größten']],
   ['Mein Opa ist ___ als meine Oma.', 'alt', 'älter', ['alter', 'mehr alt', 'am ältesten']], ['Im Juli ist es ___ als im März.', 'warm', 'wärmer', ['warmer', 'mehr warm', 'am wärmsten']],
@@ -115,37 +124,42 @@ const E2 = {
   imTest: [['Ergänze den Komparativ oder den Superlativ.'], ['Ergänze: als oder wie?'], ['Ergänze die Tabelle.']],
   regeln: [
     { t: 'Der Komparativ: -er … als', kurz: 'schnell → schnell<b>er</b> · groß → gr<b>ö</b>ß<b>er</b> · Der Gepard ist schnell<b>er als</b> ein Auto.',
-      html: () => lead('Mit dem <b>Komparativ</b> vergleichst du zwei Dinge. Du hängst <b>-er</b> an das Adjektiv.') +
+      html: () => lead('Mit dem <b>Komparativ</b> vergleichst du zwei Dinge: Der Gepard ist schnell<b>er als</b> ein Auto.') +
+        schritte(['Nimm das Adjektiv: schnell.', 'Häng <b>-er</b> an: schneller. Kurze Wörter mit a, o, u bekommen oft einen Umlaut: groß → gr<b>ö</b>ßer.', 'Danach kommt <b>als</b>: schneller als ein Auto.']) +
         tabelle(['Grundform', 'Komparativ (+ er)'], [['schnell', 'schnell<b>er</b>'], ['billig', 'billig<b>er</b>'], ['groß', 'gr<b>ö</b>ß<b>er</b>'], ['lang', 'l<b>ä</b>ng<b>er</b>'], ['alt', '<b>ä</b>lt<b>er</b>'], ['teuer', 'teu<b>rer</b>']]) +
-        achtung('Viele kurze Adjektive bekommen einen <b>Umlaut</b>: groß → größer, alt → älter, jung → jünger, warm → wärmer. Nie: „mehr schnell“.') +
+        achtung('Nie „mehr schnell“. Immer: schnell<b>er</b>. Umlaut auch bei jung → j<b>ü</b>nger, warm → w<b>ä</b>rmer.') +
         soTest('Ergänze den Komparativ.', '', 'Der Blauwal ist ' + L + ' als ein Bus. (lang)', 'Der Blauwal ist <b>länger</b> als ein Bus.'),
-      aufgaben: ['komp', 'komp'] },
+      aufgaben: ['komp@regel', 'komp@regel'] },
     { t: 'Der Superlativ: am …sten', kurz: 'am schnell<b>sten</b> · am gr<b>ö</b>ß<b>ten</b> · vor dem Nomen: das schnell<b>ste</b> Tier',
-      html: () => lead('Mit dem <b>Superlativ</b> sagst du, wer der Champion ist: <b>am …sten</b>.') +
+      html: () => lead('Mit dem <b>Superlativ</b> sagst du, wer der Erste ist – der Champion.') +
+        schritte(['Steht <b>am</b> vor der Lücke? → am …<b>sten</b>: am schnellsten.', 'Steht <b>der / die / das</b> davor und danach ein Nomen? → …<b>ste</b>: das schnell<b>ste</b> Tier.', 'Den Umlaut nimmst du wie beim Komparativ: groß → am gr<b>ö</b>ßten.']) +
         tabelle(['Grundform', 'Komparativ', 'Superlativ'], [['schnell', 'schneller', 'am schnell<b>sten</b>'], ['groß', 'größer', 'am größ<b>ten</b>'], ['alt', 'älter', 'am ält<b>esten</b>'], ['billig', 'billiger', 'am billig<b>sten</b>']]) +
-        regeln(['Der Gepard läuft <b>am schnellsten</b>.', 'Vor dem Nomen mit Artikel: Der Gepard ist <b>das schnellste</b> Landtier. · der größt<b>e</b> Wal · die billigst<b>e</b> Jacke']) +
-        achtung('Nach <b>t</b> und <b>z</b> kommt ein <b>e</b> dazu: am ält<b>e</b>sten, am kürz<b>e</b>sten. Aber: am grö<b>ß</b>ten.'),
-      aufgaben: ['sup', 'sup'] },
+        achtung('Nach <b>t</b> und <b>z</b> kommt ein <b>e</b> dazu: am ält<b>e</b>sten, am kürz<b>e</b>sten. Aber: am grö<b>ß</b>ten.') +
+        soTest('Ergänze den Komparativ oder den Superlativ.', '', 'Der Gepard läuft am ' + L + '. (schnell)', 'Der Gepard läuft am <b>schnellsten</b>.'),
+      aufgaben: ['sup@regel', 'sup@regel'] },
     { t: 'Unregelmäßig: gut, viel, gern, hoch', kurz: 'gut – <b>besser</b> – am <b>besten</b> · viel – <b>mehr</b> – am <b>meisten</b> · gern – <b>lieber</b> – am <b>liebsten</b> · hoch – <b>höher</b> – am <b>höchsten</b>',
-      html: () => lead('Vier wichtige Adjektive sind ganz anders. Die musst du auswendig lernen:') +
+      html: () => lead('Vier wichtige Adjektive sind ganz anders. Die lernst du auswendig.') +
+        schritte(['Ist das Wort <b>gut, viel, gern</b> oder <b>hoch</b>? Dann nimm die Tabelle.', 'Sprich die Reihe laut: gut – besser – am besten.', 'Schreib die passende Form in die Lücke.']) +
         tabelle(['Grundform', 'Komparativ', 'Superlativ'], [['gut', '<b>besser</b>', 'am <b>besten</b>'], ['viel', '<b>mehr</b>', 'am <b>meisten</b>'], ['gern', '<b>lieber</b>', 'am <b>liebsten</b>'], ['hoch', '<b>höher</b>', 'am <b>höchsten</b>']]) +
-        trick('Sprich sie wie ein Gedicht: gut – besser – am besten, viel – mehr – am meisten …') +
+        achtung('Nicht: „guter“, „am gutesten“, „gerner“. Richtig: <b>besser</b>, <b>am besten</b>, <b>lieber</b>.') +
         soTest('Ergänze die Tabelle.', '', 'gut – ' + L + ' – am besten', '<b>besser</b>'),
       aufgaben: ['reihe', 'reihe'] },
     { t: 'als oder wie?', kurz: 'anders: größer <b>als</b> … · gleich: so groß <b>wie</b> …',
-      html: () => lead('Beim Vergleichen kommt es darauf an: Sind die Dinge <b>gleich</b> oder <b>anders</b>?') +
+      html: () => lead('Beim Vergleichen fragst du: Sind die zwei Dinge <b>gleich</b> oder <b>anders</b>?') +
+        schritte(['Steht vor der Lücke ein Komparativ (größer, lieber)? → <b>als</b>.', 'Steht vor der Lücke <b>so</b> oder <b>genauso</b> + Adjektiv? → <b>wie</b>.', 'Auch „<b>nicht so</b> … wie“ hat <b>wie</b>.']) +
         tabelle(['', 'Beispiel'], [['anders → Komparativ + <b>als</b>', 'Die Giraffe ist größ<b>er als</b> der Elefant.'], ['gleich → <b>so</b> … <b>wie</b>', 'Mein Bruder ist <b>so</b> alt <b>wie</b> ich.'], ['nicht gleich → <b>nicht so</b> … <b>wie</b>', 'Die Jeans ist <b>nicht so</b> bequem <b>wie</b> die Jogginghose.']]) +
-        achtung('Nach dem Komparativ (-er) steht immer <b>als</b> – nicht „wie“.'),
+        achtung('Nach dem Komparativ (-er) steht immer <b>als</b> – nicht „wie“: größer <b>als</b> ich.') +
+        soTest('Ergänze: als oder wie?', '', 'Lina ist genauso groß ' + L + ' Mia.', 'Lina ist genauso groß <b>wie</b> Mia.'),
       aufgaben: ['alsWie', 'alsWie'] },
   ],
   karten: {
-    komp: { t: 'Komparativ', gen: (b) => {
-      const [s, g, r, f] = zufall(KOMP), warum = g + ' → <b>' + r + '</b>: ' + esc(s.replace('___', r));
+    komp: { t: 'Komparativ', gen: (b, thema) => {
+      const [s, g, r, f] = zufall(thema === 'regel' ? KOMP.filter((x) => !VIER_UNREG.includes(x[1])) : KOMP), warum = g + ' → <b>' + r + '</b>: ' + esc(s.replace('___', r));
       if (b < 2) return W(lueckeSatz(s) + ' <small>(Komparativ von ' + g + ')</small>', r, f, warum, { consigne: ['Ergänze den Komparativ oder den Superlativ.'] });
       return TL('Ergänze den Komparativ von <b>' + g + '</b>.', s, r, warum, { consigne: ['Ergänze den Komparativ oder den Superlativ.'] });
     } },
-    sup: { t: 'Superlativ', gen: (b) => {
-      const [s, g, r, f] = zufall(SUP), warum = g + ' → <b>' + (/^am /.test(s.split('___')[0].slice(-3)) ? 'am ' : '') + r + '</b>: ' + esc(s.replace('___', r));
+    sup: { t: 'Superlativ', gen: (b, thema) => {
+      const [s, g, r, f] = zufall(thema === 'regel' ? SUP.filter((x) => !VIER_UNREG.includes(x[1])) : SUP), warum = g + ' → <b>' + (/^am /.test(s.split('___')[0].slice(-3)) ? 'am ' : '') + r + '</b>: ' + esc(s.replace('___', r));
       if (b < 2) return W(lueckeSatz(s) + ' <small>(Superlativ von ' + g + ')</small>', r, f, warum, { consigne: ['Ergänze den Komparativ oder den Superlativ.'] });
       return TL('Ergänze den Superlativ von <b>' + g + '</b>.', s, r, warum, { consigne: ['Ergänze den Komparativ oder den Superlativ.'] });
     } },
@@ -195,25 +209,33 @@ const E3 = {
   imTest: [['Ergänze die Formen von dürfen oder müssen.'], ['Ergänze: nicht müssen oder nicht dürfen?'], ['Bilde Sätze mit Modalverb.']],
   regeln: [
     { t: 'Was bedeuten die Modalverben?', kurz: '<b>müssen</b> = Pflicht · <b>dürfen</b> = Erlaubnis · <b>können</b> = Möglichkeit · <b>sollen</b> = Rat oder Auftrag',
-      html: () => lead('In Hausordnungen und Schulregeln findest du viele Modalverben. Jedes hat seine eigene Bedeutung:') +
+      html: () => lead('<b>Modalverben</b> stehen oft in Regeln: in der Hausordnung, in der Schule. Jedes hat seine eigene Bedeutung.') +
+        schritte(['Lies alles – auch den zweiten Satz.', 'Such das Signal: <i>Pflicht, Regel</i> → müssen. <i>erlaubt, Ja gesagt</i> → dürfen. <i>möglich</i> → können. <i>Rat</i> → sollen.', 'Nimm die Form, die zur Person passt.']) +
         tabelle(['Verb', 'Bedeutung', 'Beispiel'], [['müssen', 'Pflicht', 'Du <b>musst</b> aufräumen.'], ['dürfen', 'Erlaubnis', 'Ihr <b>dürft</b> Musik mitbringen.'], ['können', 'Möglichkeit', 'Ihr <b>könnt</b> mit dem Team sprechen.'], ['sollen', 'Rat / Auftrag', 'Du <b>sollst</b> leise sein.']]) +
-        trick('Frag dich: Ist es Pflicht (müssen)? Ist es erlaubt (dürfen)? Ist es möglich (können)? Sagt es jemand als Rat (sollen)?'),
+        achtung('<b>dürfen</b> heißt: Du darfst, aber du musst nicht. <b>müssen</b> heißt: Du hast keine Wahl.') +
+        soTest('Ergänze die Formen von dürfen oder müssen.', '', 'Ihr ' + L + ' die Spülmaschine benutzen. Das ist erlaubt.', 'Ihr <b>dürft</b> die Spülmaschine benutzen.'),
       aufgaben: ['bedeutung', 'bedeutung'] },
     { t: 'Die Formen von dürfen, müssen, sollen', kurz: 'ich <b>darf</b> · du <b>darfst</b> · er <b>darf</b> · wir <b>dürfen</b> · ihr <b>dürft</b> – genauso muss/musst, soll/sollst',
-      html: () => lead('Bei <b>ich</b> und <b>er/sie/man</b> haben die Modalverben <b>keine Endung</b> und keinen Umlaut.') +
+      html: () => lead('Bei <b>ich</b> und <b>er / sie / man</b> haben diese Modalverben <b>keine Endung</b> und keinen Umlaut.') +
+        schritte(['Such die Person: ich, du, man, wir …', 'ich, er, sie, man → kurze Form: <b>darf, muss, soll</b>.', 'Sonst: Endung wie in der Tabelle (darfst, dürfen, dürft).']) +
         tabelle(['', 'dürfen', 'müssen', 'sollen'], [['ich', '<b>darf</b>', '<b>muss</b>', '<b>soll</b>'], ['du', 'darf<b>st</b>', 'muss<b>t</b>', 'soll<b>st</b>'], ['er / sie / man', '<b>darf</b>', '<b>muss</b>', '<b>soll</b>'], ['wir', 'dürfen', 'müssen', 'sollen'], ['ihr', 'dürft', 'müsst', 'sollt'], ['sie (viele)', 'dürfen', 'müssen', 'sollen']]) +
+        achtung('<b>man</b> ist wie er/sie: man <b>darf</b>, man <b>muss</b>. Am Satzanfang groß: <b>Darf</b> ich …?') +
         soTest('Ergänze die Formen von dürfen oder müssen.', '', 'Hier ' + L + ' man nicht rauchen. (dürfen)', 'Hier <b>darf</b> man nicht rauchen.'),
       aufgaben: ['form', 'form'] },
     { t: 'nicht müssen ≠ nicht dürfen', kurz: '<b>nicht müssen</b> = nicht nötig: Du musst nicht bezahlen. · <b>nicht dürfen</b> = verboten: Du darfst nicht rauchen.',
-      html: () => lead('Das ist ein großer Unterschied – und eine typische Test-Aufgabe:') +
+      html: () => lead('Das ist ein großer Unterschied – und eine typische Test-Aufgabe.') +
+        schritte(['Lies den Satz davor: Ist es <b>gefährlich</b> oder gibt es eine <b>Regel</b> dagegen? → <b>nicht dürfen</b> (verboten).', 'Ist es <b>gratis</b>, <b>frei</b> oder <b>nicht nötig</b>? → <b>nicht müssen</b>.', 'Nimm die Form zur Person: du musst nicht, ihr dürft nicht …']) +
         tabelle(['', 'Bedeutung', 'Beispiel'], [['nicht müssen', 'nicht nötig, freiwillig', 'Der Eintritt ist gratis. Du <b>musst nicht</b> bezahlen.'], ['nicht dürfen', 'verboten', 'Das ist gefährlich. Du <b>darfst nicht</b> auf das Dach klettern.']]) +
-        regeln(['Auf Französisch: ne pas être obligé ≠ ne pas avoir le droit', 'Mit Nomen: Du musst <b>keine</b> Uniform tragen. (nicht nötig) · Du darfst <b>kein</b> Handy benutzen. (verboten)']) +
+        regeln(['Auf Französisch: ne pas être obligé (nicht müssen) ≠ ne pas avoir le droit (nicht dürfen)']) +
+        achtung('„Du musst nicht“ ist <b>kein</b> Verbot! Es heißt nur: Es ist nicht nötig.') +
         soTest('Ergänze: nicht müssen oder nicht dürfen?', '', 'Der Eintritt ist gratis. Du ' + L + ' bezahlen.', 'Du <b>musst nicht</b> bezahlen.'),
       aufgaben: ['nichtMD', 'nichtMD', 'nichtMD'] },
     { t: 'Die Satzklammer', kurz: 'Modalverb auf <b>Position 2</b>, das zweite Verb <b>am Ende</b>: Wir <b>müssen</b> die Küche <b>aufräumen</b>.',
-      html: () => lead('Mit einem Modalverb hat der Satz zwei Verben. Sie bilden eine <b>Klammer</b> um den Rest.') +
+      html: () => lead('Mit einem Modalverb hat der Satz zwei Verben. Das zweite Verb steht im <b>Infinitiv</b> (Grundform: aufräumen) <b>am Ende</b>. Die zwei Verben sind wie eine Klammer.') +
+        schritte(['Position 1: die Person (Wir).', 'Position 2: das Modalverb mit Endung (müssen).', 'Ganz am Ende: das zweite Verb (aufräumen). Alles andere steht dazwischen.']) +
         tabelle(['Position 1', 'Modalverb (2)', '…', 'Verb am Ende'], [['Wir', '<b>müssen</b>', 'die Küche', '<b>aufräumen</b>.'], ['Man', '<b>darf</b>', 'hier nicht', '<b>rauchen</b>.'], ['Ihr', '<b>dürft</b>', 'eure Musik', '<b>mitbringen</b>.']]) +
-        achtung('<b>nicht</b> steht meistens direkt vor dem Verb am Ende: Man darf hier <b>nicht</b> rauchen.'),
+        achtung('<b>nicht</b> steht meistens direkt vor dem Verb am Ende: Man darf hier <b>nicht</b> rauchen.') +
+        soTest('Bilde Sätze mit Modalverb.', '', 'wir · müssen · die Küche · aufräumen', 'Wir <b>müssen</b> die Küche <b>aufräumen</b>.'),
       aufgaben: ['klammer', 'klammer'] },
   ],
   karten: {
@@ -280,26 +302,32 @@ const E4 = {
   imTest: [['Ergänze war oder hatte.'], ['Ergänze das Modalverb im Präteritum.'], ['Ergänze: vor, seit, in, nach.'], ['Ergänze die Endung: einem, einer, dem, der.']],
   regeln: [
     { t: 'sein und haben im Präteritum', kurz: 'ich <b>war</b> · du <b>warst</b> · wir <b>waren</b> · ihr <b>wart</b> – ich <b>hatte</b> · du <b>hattest</b> · wir <b>hatten</b> · ihr <b>hattet</b>',
-      html: () => lead('Wenn du von früher erzählst, nimmst du bei <b>sein</b> und <b>haben</b> meistens das <b>Präteritum</b>: Ich <b>war</b> müde. Wir <b>hatten</b> keinen Bus.') +
+      html: () => lead('Das <b>Präteritum</b> ist eine Zeitform für die Vergangenheit. Bei <b>sein</b> und <b>haben</b> nimmst du es fast immer: Ich <b>war</b> müde. Wir <b>hatten</b> keinen Bus.') +
+        schritte(['Such das Signal für früher: früher, damals, gestern.', 'Ist es <b>sein</b> oder <b>haben</b>? (steht in der Klammer)', 'Such die Person und nimm die Form aus der Tabelle.']) +
         tabelle(['', 'sein', 'haben'], [['ich', '<b>war</b>', '<b>hatte</b>'], ['du', '<b>warst</b>', '<b>hattest</b>'], ['er / sie / man', '<b>war</b>', '<b>hatte</b>'], ['wir', '<b>waren</b>', '<b>hatten</b>'], ['ihr', '<b>wart</b>', '<b>hattet</b>'], ['sie (viele)', '<b>waren</b>', '<b>hatten</b>']]) +
+        achtung('ich <b>war</b> und er <b>war</b> sind gleich – ohne Endung. Genauso: ich <b>hatte</b>, er <b>hatte</b>.') +
         soTest('Ergänze war oder hatte.', '', 'Damals ' + L + ' wir keinen Computer. (haben)', 'Damals <b>hatten</b> wir keinen Computer.'),
       aufgaben: ['warHatte', 'warHatte'] },
     { t: 'musste, durfte, konnte, wollte', kurz: 'Präteritum: <b>kein Umlaut</b> + <b>-te</b>: m<b>u</b>ss<b>te</b> · d<b>u</b>rf<b>te</b> · k<b>o</b>nn<b>te</b> · woll<b>te</b>',
-      html: () => lead('Auch die Modalverben stehen beim Erzählen über früher im <b>Präteritum</b>.') +
+      html: () => lead('Auch die Modalverben stehen im <b>Präteritum</b>, wenn du von früher erzählst.') +
+        schritte(['Nimm das Modalverb ohne Umlaut: müssen → muss, dürfen → durf, können → konn.', 'Häng <b>-te</b> an: musste, durfte, konnte, wollte.', 'Häng die Endung für die Person an: du musste<b>st</b>, wir musste<b>n</b>, ihr musste<b>t</b>.']) +
         tabelle(['', 'müssen', 'dürfen', 'können', 'wollen'], [['ich', 'musste', 'durfte', 'konnte', 'wollte'], ['du', 'musste<b>st</b>', 'durfte<b>st</b>', 'konnte<b>st</b>', 'wollte<b>st</b>'], ['er / sie / man', 'musste', 'durfte', 'konnte', 'wollte'], ['wir', 'musste<b>n</b>', 'durfte<b>n</b>', 'konnte<b>n</b>', 'wollte<b>n</b>'], ['ihr', 'musste<b>t</b>', 'durfte<b>t</b>', 'konnte<b>t</b>', 'wollte<b>t</b>']]) +
-        regeln(['Das zweite Verb steht <b>am Ende</b>: Oma <b>musste</b> um sechs Uhr <b>aufstehen</b>.']) +
-        achtung('Im Präteritum fällt der Umlaut weg: m<b>u</b>sste, d<b>u</b>rfte, k<b>o</b>nnte. („müsste“ ist eine andere Form.)'),
+        achtung('Im Präteritum fällt der Umlaut weg: m<b>u</b>sste, d<b>u</b>rfte, k<b>o</b>nnte. („müsste“ ist eine andere Form.)') +
+        soTest('Ergänze das Modalverb im Präteritum.', '', 'Früher ' + L + ' wir immer still sitzen. (müssen)', 'Früher <b>mussten</b> wir immer still sitzen.'),
       aufgaben: ['modalPraet', 'modalPraet'] },
     { t: 'vor, seit, in, nach', kurz: '<b>vor</b> = Vergangenheit · <b>seit</b> = hat begonnen und dauert noch · <b>in</b> = Zukunft · <b>nach</b> = später als …',
-      html: () => lead('Mit diesen vier Wörtern sagst du genau, <b>wann</b> etwas passiert.') +
+      html: () => lead('Mit <b>vor, seit, in</b> und <b>nach</b> sagst du genau, <b>wann</b> etwas passiert.') +
+        schritte(['Ist es schon <b>vorbei</b> (war, ist gegangen)? → <b>vor</b>.', 'Hat es begonnen und <b>dauert noch</b>? → <b>seit</b>.', 'Kommt es erst noch (<b>Zukunft</b>)? → <b>in</b>. Passiert es später als etwas anderes (erst … dann …)? → <b>nach</b>.']) +
         tabelle(['', 'Bedeutung', 'Beispiel'], [['vor', 'Vergangenheit (vorbei)', '<b>Vor</b> einer Woche war ich im Kino.'], ['seit', 'hat begonnen und dauert noch', 'Ich spiele <b>seit</b> einem Jahr Gitarre.'], ['in', 'Zukunft', '<b>In</b> zwei Wochen beginnen die Ferien.'], ['nach', 'später als …', '<b>Nach</b> der Pause haben wir Mathe.']]) +
         achtung('<b>seit</b> + Präsens: Ich <b>wohne</b> seit zwei Jahren hier. (Ich wohne immer noch hier.)') +
-        regeln(['vorgestern – gestern – <b>heute</b> – morgen – übermorgen', 'früher, damals ↔ heute, jetzt']),
+        soTest('Ergänze: vor, seit, in, nach.', '', L + ' zwei Wochen beginnen die Osterferien.', '<b>In</b> zwei Wochen beginnen die Osterferien.'),
       aufgaben: ['zeit', 'zeit'] },
     { t: 'Nach vor, seit, in, nach: Dativ', kurz: 'der/das → vor <b>einem</b> Tag, nach <b>dem</b> Essen · die → vor <b>einer</b> Woche, nach <b>der</b> Pause',
-      html: () => lead('Nach vor, seit, in und nach (bei der Zeit) steht der <b>Dativ</b>. Das siehst du an der Endung vom Artikel.') +
+      html: () => lead('Nach <b>vor, seit, in, nach</b> (bei der Zeit) ändert sich der Artikel. Das nennt man <b>Dativ</b>. Du siehst ihn an der Endung: <b>-em</b> oder <b>-er</b>.') +
+        schritte(['Such den Artikel vom Nomen: der, die oder das? (steht in der Klammer)', 'der oder das → <b>-em</b>: einem, dem.', 'die → <b>-er</b>: einer, der.']) +
         tabelle(['Nomen', 'mit ein', 'mit der / die / das'], [['der Monat', 'seit ein<b>em</b> Monat', 'seit d<b>em</b> Sommer'], ['das Jahr', 'in ein<b>em</b> Jahr', 'nach d<b>em</b> Essen'], ['die Woche', 'vor ein<b>er</b> Woche', 'nach d<b>er</b> Pause'], ['viele', 'vor drei Tag<b>en</b>', 'in zwei Woche<b>n</b>']]) +
-        trick('Merk dir: der und das → <b>-em</b>, die → <b>-er</b>.'),
+        achtung('Nicht „einen“ oder „den“: Nach vor, seit, in, nach kommt <b>-em</b> oder <b>-er</b>.') +
+        soTest('Ergänze die Endung: einem, einer, dem, der.', '', 'vor ' + L + ' Woche (die Woche, mit ein)', 'vor <b>einer</b> Woche'),
       aufgaben: ['dativ', 'dativ'] },
   ],
   karten: {
@@ -363,25 +391,32 @@ const E5 = {
   imTest: [['Ergänze die Anrede.'], ['du, ihr oder Sie? Schreib die Frage richtig.'], ['Bestelle höflich.'], ['Ergänze: im oder am?']],
   regeln: [
     { t: 'Anrede und Gruß im Brief', kurz: '<b>Liebe</b> Rita, / <b>Lieber</b> Tom, … Viele Grüße · <b>Sehr geehrte</b> Frau …, / <b>Sehr geehrter</b> Herr …, … Mit freundlichen Grüßen',
-      html: () => lead('Wie du einen Brief oder eine E-Mail beginnst, hängt davon ab, <b>wem</b> du schreibst.') +
-        tabelle(['an …', 'Anfang', 'Ende'], [['Freunde, Familie', '<b>Liebe</b> Rita, (Frau, Mädchen) · <b>Lieber</b> Tom, (Mann, Junge)', 'Viele Grüße · Liebe Grüße · Bis bald!'], ['Lehrerinnen und Lehrer', 'Liebe Frau Sommer, · Lieber Herr Kremer,', 'Viele Grüße'], ['Unbekannte, Firmen', '<b>Sehr geehrte</b> Frau Weber, · <b>Sehr geehrter</b> Herr Laurent,', 'Mit freundlichen Grüßen']]) +
-        achtung('Nach der Anrede: Komma, dann <b>klein</b> weiter: Liebe Rita<b>,</b> <b>v</b>ielen Dank für … Nach dem Gruß am Ende steht <b>kein</b> Punkt.') +
+      html: () => lead('Der Anfang von einem Brief heißt <b>Anrede</b>. Sie hängt davon ab, <b>wem</b> du schreibst.') +
+        schritte(['Wem schreibst du? Freunde, Familie, Lehrer → <b>Liebe / Lieber</b>. Unbekannte, Firmen → <b>Sehr geehrte / Sehr geehrter</b>.', 'Eine Frau, ein Mädchen → Lieb<b>e</b>, Sehr geehrt<b>e</b>. Ein Mann, ein Junge → Lieb<b>er</b>, Sehr geehrt<b>er</b>.', 'Nach dem Namen kommt ein <b>Komma</b>.']) +
+        tabelle(['an …', 'Anfang', 'Ende'], [['Freunde, Familie', '<b>Liebe</b> Rita, · <b>Lieber</b> Tom,', 'Viele Grüße · Liebe Grüße'], ['Lehrerinnen und Lehrer', 'Liebe Frau Sommer, · Lieber Herr Kremer,', 'Viele Grüße'], ['Unbekannte, Firmen', '<b>Sehr geehrte</b> Frau Weber, · <b>Sehr geehrter</b> Herr Laurent, · <b>Sehr geehrte</b> Damen und Herren,', 'Mit freundlichen Grüßen']]) +
+        achtung('Nach der Anrede geht es <b>klein</b> weiter: Liebe Rita<b>,</b> <b>v</b>ielen Dank für … Nach dem Gruß am Ende steht <b>kein</b> Punkt.') +
         soTest('Ergänze die Anrede.', '', L + ' Herr Laurent, (an eine Firma)', '<b>Sehr geehrter</b> Herr Laurent,'),
       aufgaben: ['anrede', 'anrede'] },
     { t: 'du, ihr oder Sie?', kurz: '<b>du</b>: Freunde, Familie · <b>ihr</b>: mehrere Freunde · <b>Sie</b>: Erwachsene, die du nicht gut kennst',
-      html: () => lead('Im Brief und im Gespräch musst du die richtige Form wählen. Das Verb passt sich an:') +
+      html: () => lead('Im Brief und im Gespräch wählst du die richtige Form: <b>du</b>, <b>ihr</b> oder <b>Sie</b>. Das Verb passt sich an.') +
+        schritte(['Wem schreibst du? Ein Freund, die Familie, ein Kind → <b>du</b>. Mehrere Freunde → <b>ihr</b>. Ein Erwachsener, den du nicht gut kennst → <b>Sie</b>.', 'Nimm die passende Verbform: du hast · ihr habt · Sie haben.', 'In der Frage steht das Verb vor der Person: Wann <b>hast du</b> …?']) +
         tabelle(['an …', 'Frage'], [['deine Freundin', 'Wann <b>hast du</b> Geburtstag?'], ['zwei Freunde', 'Wann <b>habt ihr</b> Geburtstag?'], ['die Direktorin', 'Wann <b>haben Sie</b> Zeit?']]) +
-        achtung('Das höfliche <b>Sie</b> schreibst du immer groß.'),
+        achtung('Das höfliche <b>Sie</b> schreibst du immer groß. Das Verb ist wie bei „wir“: Sie haben, Sie essen.') +
+        soTest('du, ihr oder Sie? Schreib die Frage richtig.', '', 'an die Direktorin: Wann ' + L + ' Zeit?', 'Wann <b>haben Sie</b> Zeit?'),
       aufgaben: ['duIhrSie', 'duIhrSie'] },
     { t: 'Höflich bestellen und bitten', kurz: 'Ich <b>hätte gern</b> … · Ich <b>möchte</b> … · <b>Könnten Sie</b> mir bitte …? – nicht: „Ich will …“',
-      html: () => lead('An der Imbissbude, im Laden, im Restaurant: Mit diesen Sätzen bist du höflich.') +
+      html: () => lead('An der Imbissbude, im Laden, im Restaurant: Mit diesen Sätzen bist du <b>höflich</b>.') +
+        schritte(['Fang mit <b>Ich hätte gern …</b> oder <b>Ich möchte …</b> an.', 'Eine Bitte stellst du als Frage: <b>Könnten Sie</b> …? <b>Kann ich</b> …?', 'Sag <b>bitte</b>.']) +
         tabelle(['unhöflich', 'höflich'], [['Ich will Pommes.', 'Ich <b>hätte gern</b> Pommes, bitte.'], ['Gib mir ein Wasser!', '<b>Könnten Sie</b> mir bitte ein Wasser geben?'], ['Ketchup!', 'Mit Ketchup, <b>bitte</b>.']]) +
-        regeln(['Was darf es sein? – Ich hätte gern …', 'Zum Hier-Essen oder zum Mitnehmen? – Zum Mitnehmen, bitte.', 'Das macht 11,50 Euro. – Hier, bitte.']),
+        achtung('„Ich <b>will</b> …“ und „<b>Gib</b> mir …!“ klingen im Laden unhöflich.') +
+        soTest('Bestelle höflich.', '', 'Ich ' + L + ' gern einen Kakao, bitte.', 'Ich <b>hätte</b> gern einen Kakao, bitte.'),
       aufgaben: ['bestellen', 'bestellen'] },
     { t: 'Feste: im oder am?', kurz: '<b>im</b> + Monat oder Jahreszeit: im Dezember, im Frühling · <b>am</b> + Tag, Datum, Tageszeit: am 23. Juni, am Sonntag, am Abend',
-      html: () => lead('Wann ist das Fest? So sagst du es richtig:') +
+      html: () => lead('Wann ist das Fest? Vor dem Zeitwort steht <b>im</b> oder <b>am</b>.') +
+        schritte(['Ist es ein <b>Monat</b> (Mai) oder eine <b>Jahreszeit</b> (Winter)? → <b>im</b>.', 'Ist es ein <b>Tag</b> (Sonntag), ein <b>Datum</b> (6. Dezember) oder eine <b>Tageszeit</b> (Abend)? → <b>am</b>.', 'Am Satzanfang schreibst du groß: <b>Im</b> Winter …']) +
         tabelle(['', 'Beispiel'], [['<b>im</b> + Monat', 'Weihnachten ist <b>im</b> Dezember.'], ['<b>im</b> + Jahreszeit', 'Ostern ist <b>im</b> Frühling.'], ['<b>am</b> + Datum', 'Der Nationalfeiertag ist <b>am</b> 23. Juni.'], ['<b>am</b> + Tag / Tageszeit', '<b>am</b> Sonntag · <b>am</b> Abend']]) +
-        trick('<b>um</b> brauchst du nur für die Uhrzeit: um acht Uhr.'),
+        achtung('<b>um</b> brauchst du nur für die Uhrzeit: um acht Uhr.') +
+        soTest('Ergänze: im oder am?', '', 'Kleeschen kommt ' + L + ' 6. Dezember.', 'Kleeschen kommt <b>am</b> 6. Dezember.'),
       aufgaben: ['imAm', 'imAm'] },
   ],
   karten: {
@@ -412,27 +447,27 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'E-Mail aus Lissabon', text: 'Liebe Mia, vielen Dank für deinen Brief und die Fotos! Letzte Woche bin ich 13 geworden. Meine Oma hat einen Kuchen mit Schokolade und Orangen gebacken. Am Abend sind meine Cousins gekommen, und wir haben bis Mitternacht getanzt. Zum Geburtstag habe ich Kopfhörer bekommen. In Lissabon ist es jetzt schon warm, aber das Meer ist noch sehr kalt. Wie feiert ihr Geburtstag in Luxemburg? Schreib mir bald! Liebe Grüße, deine Inês',
-    rf: [['Inês ist 13 Jahre alt geworden.', true], ['Ihre Mutter hat den Kuchen gebacken.', false], ['Am Abend sind die Cousins gekommen.', true], ['Inês hat ein Fahrrad bekommen.', false], ['Das Meer ist schon warm.', false], ['Inês stellt Mia eine Frage.', true]],
+    rf: [['Inês ist 13 Jahre alt geworden.', true, 'Im Text: „Letzte Woche bin ich 13 geworden.“'], ['Ihre Mutter hat den Kuchen gebacken.', false, 'Im Text: „Meine Oma hat einen Kuchen … gebacken.“'], ['Am Abend sind die Cousins gekommen.', true, 'Im Text: „Am Abend sind meine Cousins gekommen“.'], ['Inês hat ein Fahrrad bekommen.', false, 'Im Text: „Zum Geburtstag habe ich Kopfhörer bekommen.“'], ['Das Meer ist schon warm.', false, 'Im Text: „aber das Meer ist noch sehr kalt.“'], ['Inês stellt Mia eine Frage.', true, 'Im Text: „Wie feiert ihr Geburtstag in Luxemburg?“']],
     info: [['Was war im Kuchen?', 'Schokolade und Orangen.', ['Äpfel und Zimt.', 'Erdbeeren.', 'Nur Schokolade.'], ['Schokolade und Orangen', 'Orangen und Schokolade', 'mit Schokolade und Orangen']],
       ['Was hat Inês zum Geburtstag bekommen?', 'Kopfhörer.', ['Ein Fahrrad.', 'Ein Handy.', 'Ein Buch.'], ['Kopfhörer', 'Sie hat Kopfhörer bekommen']],
       ['Bis wann haben sie getanzt?', 'Bis Mitternacht.', ['Bis zehn Uhr.', 'Bis zum Morgen.', 'Bis acht Uhr.'], ['bis Mitternacht', 'Mitternacht', 'bis 24 Uhr', 'bis 0 Uhr']]] },
   { titel: 'Prospekt: Laden „Kleiderbox“', text: 'Winter-Angebote! Warme Mütze aus Wolle, in Grau, Rot und Grün: nur 12 € statt 18 €. Dicker Schal, sehr weich: 15 €. Winterjacke „Polar“: wasserdicht, mit großer Kapuze, Größen S bis XL: 79 €. Handschuhe für Kinder und Jugendliche: 9 €. Umtausch innerhalb von 14 Tagen – nur mit Kassenzettel. Geöffnet: Montag bis Samstag, 9 bis 18 Uhr.',
-    rf: [['Die Mütze kostet jetzt 12 Euro.', true], ['Die Mütze gibt es nur in Grau.', false], ['Die Winterjacke ist wasserdicht.', true], ['Die Handschuhe sind teurer als der Schal.', false], ['Man kann ohne Kassenzettel umtauschen.', false], ['Am Sonntag ist der Laden geschlossen.', true]],
+    rf: [['Die Mütze kostet jetzt 12 Euro.', true, 'Im Text: „nur 12 € statt 18 €“.'], ['Die Mütze gibt es nur in Grau.', false, 'Im Text: „in Grau, Rot und Grün“.'], ['Die Winterjacke ist wasserdicht.', true, 'Im Text: „Winterjacke „Polar“: wasserdicht“.'], ['Die Handschuhe sind teurer als der Schal.', false, 'Im Text: Handschuhe 9 €, Schal 15 €. Die Handschuhe sind billiger.'], ['Man kann ohne Kassenzettel umtauschen.', false, 'Im Text: „Umtausch … nur mit Kassenzettel.“'], ['Am Sonntag ist der Laden geschlossen.', true, 'Im Text: „Geöffnet: Montag bis Samstag“ – am Sonntag also nicht.']],
     info: [['Wie viel hat die Mütze vorher gekostet?', '18 Euro.', ['12 Euro.', '15 Euro.', '9 Euro.'], ['18 Euro', '18 €', 'achtzehn Euro', '18']],
       ['Was hat die Winterjacke?', 'Eine große Kapuze.', ['Viele Taschen.', 'Einen Schal.', 'Lichter.'], ['eine große Kapuze', 'große Kapuze', 'Kapuze', 'eine Kapuze']],
       ['Was ist am billigsten?', 'Die Handschuhe.', ['Die Mütze.', 'Der Schal.', 'Die Winterjacke.'], ['die Handschuhe', 'Handschuhe']]] },
   { titel: 'Drei Haustiere in der 7P2', text: 'Malik hat einen Hund. Er heißt Rocky und ist fünf Jahre alt. Rocky ist groß und läuft sehr schnell. Sara hat eine Katze, Luna. Luna ist kleiner als Rocky, aber älter: Sie ist schon acht. Am liebsten schläft sie auf dem Sofa. Ben hat ein Kaninchen, Hoppel. Hoppel ist das jüngste Tier: Er ist erst ein Jahr alt. Er ist auch am kleinsten. Hoppel frisst am liebsten Karotten.',
-    rf: [['Rocky ist ein Hund.', true], ['Luna ist größer als Rocky.', false], ['Luna ist älter als Rocky.', true], ['Hoppel ist das älteste Tier.', false], ['Hoppel ist am kleinsten.', true], ['Luna schläft am liebsten im Garten.', false]],
+    rf: [['Rocky ist ein Hund.', true, 'Im Text: „Malik hat einen Hund. Er heißt Rocky“.'], ['Luna ist größer als Rocky.', false, 'Im Text: „Luna ist kleiner als Rocky“.'], ['Luna ist älter als Rocky.', true, 'Im Text: „aber älter: Sie ist schon acht.“ Rocky ist fünf.'], ['Hoppel ist das älteste Tier.', false, 'Im Text: „Hoppel ist das jüngste Tier“.'], ['Hoppel ist am kleinsten.', true, 'Im Text: „Er ist auch am kleinsten.“'], ['Luna schläft am liebsten im Garten.', false, 'Im Text: „Am liebsten schläft sie auf dem Sofa.“']],
     info: [['Wie alt ist Luna?', 'Acht Jahre.', ['Fünf Jahre.', 'Ein Jahr.', 'Zehn Jahre.'], ['acht Jahre', 'acht', '8', '8 Jahre', 'Sie ist acht', 'Sie ist acht Jahre alt']],
       ['Welches Tier ist am jüngsten?', 'Hoppel, das Kaninchen.', ['Rocky, der Hund.', 'Luna, die Katze.', 'Alle sind gleich alt.'], ['Hoppel', 'das Kaninchen', 'Hoppel das Kaninchen', 'Bens Kaninchen']],
       ['Was frisst Hoppel am liebsten?', 'Karotten.', ['Salat.', 'Äpfel.', 'Brot.'], ['Karotten', 'Möhren']]] },
   { titel: 'Aushang: Regeln im Schwimmbad', text: 'Herzlich willkommen im Schwimmbad! Kinder unter zehn Jahren dürfen nur mit einem Erwachsenen kommen. Vor dem Schwimmen müsst ihr duschen. Am Becken darf man nicht rennen – es ist rutschig! Eine Badekappe müsst ihr nicht tragen. Essen und Trinken darf man nur im Café, nicht am Becken. Die Rutsche ist von 14 bis 17 Uhr offen. Bei Problemen könnt ihr immer mit dem Bademeister sprechen.',
-    rf: [['Kinder unter zehn Jahren dürfen allein kommen.', false], ['Vor dem Schwimmen muss man duschen.', true], ['Am Becken darf man rennen.', false], ['Man muss keine Badekappe tragen.', true], ['Am Becken darf man essen.', false], ['Die Rutsche ist am Nachmittag offen.', true]],
+    rf: [['Kinder unter zehn Jahren dürfen allein kommen.', false, 'Im Text: „Kinder unter zehn Jahren dürfen nur mit einem Erwachsenen kommen.“'], ['Vor dem Schwimmen muss man duschen.', true, 'Im Text: „Vor dem Schwimmen müsst ihr duschen.“'], ['Am Becken darf man rennen.', false, 'Im Text: „Am Becken darf man nicht rennen“.'], ['Man muss keine Badekappe tragen.', true, 'Im Text: „Eine Badekappe müsst ihr nicht tragen.“'], ['Am Becken darf man essen.', false, 'Im Text: „Essen und Trinken darf man nur im Café, nicht am Becken.“'], ['Die Rutsche ist am Nachmittag offen.', true, 'Im Text: „von 14 bis 17 Uhr“ – das ist am Nachmittag.']],
     info: [['Warum darf man am Becken nicht rennen?', 'Es ist rutschig.', ['Es ist zu laut.', 'Es ist zu eng.', 'Der Bademeister schläft.'], ['Es ist rutschig', 'rutschig', 'weil es rutschig ist']],
       ['Wo darf man essen und trinken?', 'Nur im Café.', ['Am Becken.', 'Auf der Rutsche.', 'In der Dusche.'], ['im Café', 'Café', 'nur im Café']],
       ['Wann ist die Rutsche offen?', 'Von 14 bis 17 Uhr.', ['Von 10 bis 12 Uhr.', 'Den ganzen Tag.', 'Von 17 bis 20 Uhr.'], ['von 14 bis 17 Uhr', '14 bis 17 Uhr', 'von 14 bis 17', 'am Nachmittag', '14-17 Uhr']]] },
   { titel: 'Interview: Opa Paul und die Schule früher', text: 'Yusuf: Opa Paul, wann bist du in die Schule gekommen? · Opa Paul: Das war 1962. Wir waren 35 Kinder in einer Klasse. · Yusuf: Wie war der Unterricht? · Opa Paul: Sehr streng. Wir mussten still sitzen und durften nicht sprechen. · Yusuf: Hattet ihr Hausaufgaben? · Opa Paul: Ja, jeden Tag. Aber am Nachmittag musste ich zuerst meinem Vater im Garten helfen. · Yusuf: Was wolltest du werden? · Opa Paul: Ich wollte Pilot werden. Aber ich bin Busfahrer geworden – das war auch schön!',
-    rf: [['Opa Paul ist 1962 in die Schule gekommen.', true], ['In seiner Klasse waren 25 Kinder.', false], ['Die Kinder durften im Unterricht sprechen.', false], ['Opa Paul hatte jeden Tag Hausaufgaben.', true], ['Am Nachmittag musste er seiner Mutter helfen.', false], ['Opa Paul ist Busfahrer geworden.', true]],
+    rf: [['Opa Paul ist 1962 in die Schule gekommen.', true, 'Im Text: „Das war 1962.“'], ['In seiner Klasse waren 25 Kinder.', false, 'Im Text: „Wir waren 35 Kinder in einer Klasse.“'], ['Die Kinder durften im Unterricht sprechen.', false, 'Im Text: „Wir mussten still sitzen und durften nicht sprechen.“'], ['Opa Paul hatte jeden Tag Hausaufgaben.', true, 'Im Text: „Ja, jeden Tag.“'], ['Am Nachmittag musste er seiner Mutter helfen.', false, 'Im Text: „musste ich zuerst meinem Vater im Garten helfen.“'], ['Opa Paul ist Busfahrer geworden.', true, 'Im Text: „Aber ich bin Busfahrer geworden“.']],
     info: [['Wie war der Unterricht?', 'Sehr streng.', ['Sehr lustig.', 'Sehr laut.', 'Sehr kurz.'], ['streng', 'sehr streng', 'Er war sehr streng']],
       ['Was wollte Opa Paul werden?', 'Pilot.', ['Busfahrer.', 'Lehrer.', 'Gärtner.'], ['Pilot', 'Er wollte Pilot werden']],
       ['Wem musste Opa Paul im Garten helfen?', 'Seinem Vater.', ['Seiner Mutter.', 'Seinem Bruder.', 'Dem Lehrer.'], ['seinem Vater', 'dem Vater', 'Vater', 'sein Vater']]] },
@@ -441,29 +476,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such im Text das <b>Schlüsselwort</b> (Name, Zahl, Preis, Tag).', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Ihre Mutter hat den Kuchen gebacken.“', '<b>falsch</b> – im Text steht: Meine <b>Oma</b> hat einen Kuchen gebacken.'),
+      html: () => lead('Im Test liest du einen kurzen Text. Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies zuerst die <b>Frage</b> oder den Satz.', 'Such im Text das <b>Schlüsselwort</b>. Das ist das wichtigste Wort der Frage: ein Name, eine Zahl, ein Preis, ein Tag.', 'Lies den Satz im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Ihre Mutter hat den Kuchen gebacken.“', '<b>falsch</b> – im Text steht: Meine <b>Oma</b> hat einen Kuchen gebacken.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: Vergleiche und Regeln', kurz: 'Achte auf <b>Zahlen, Preise, Namen</b>, auf <b>-er / am …sten</b> und auf <b>darf / muss / nicht</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „Luna ist <b>kleiner</b> als Rocky“ – Satz: „Luna ist <b>größer</b> als Rocky“ → falsch', 'Text: „Eine Badekappe <b>müsst</b> ihr <b>nicht</b> tragen“ – Satz: „Man muss <b>keine</b> Badekappe tragen“ → richtig', 'Text: „Am Becken darf man <b>nicht</b> rennen“ – Satz: „Am Becken darf man rennen“ → falsch']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Preise, Namen</b>, Vergleiche (<b>kleiner, am größten</b>) und <b>darf / muss / nicht</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „Luna ist <b>kleiner</b> als Rocky“ – Satz: „Luna ist <b>größer</b> als Rocky“ → falsch', 'Text: „Am Becken darf man <b>nicht</b> rennen“ – Satz: „Am Becken darf man rennen“ → falsch']) +
+        achtung('Andere Wörter mit gleichem Sinn sind <b>richtig</b>: „Eine Badekappe müsst ihr nicht tragen“ = „Man muss keine Badekappe tragen“.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Hoppel ist das älteste Tier.“', '<b>falsch</b> – im Text steht: Hoppel ist das jüngste Tier.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wie viel?</b> → Preis, Zahl · <b>Wann?</b> → Zeit · <b>Wer?</b> / <b>Wem?</b> → Person · <b>Warum?</b> → Grund. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wie viel hat die Mütze vorher gekostet? – <b>18 Euro.</b>', 'Wann ist die Rutsche offen? – <b>Von 14 bis 17 Uhr.</b>', 'Warum darf man nicht rennen? – <b>Es ist rutschig.</b>']),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wie viel?</b> → einen Preis, eine Zahl. <b>Wann?</b> → eine Zeit. <b>Wer? Wem?</b> → eine Person. <b>Warum?</b> → einen Grund.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wie viel hat die Mütze vorher gekostet? – <b>18 Euro.</b>', 'Wann ist die Rutsche offen? – <b>Von 14 bis 17 Uhr.</b>']) +
+        achtung('Bei „vorher“ und „jetzt“ genau lesen: „nur 12 € statt 18 €“ – <b>jetzt</b> 12 €, <b>vorher</b> 18 €.') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Warum darf man am Becken nicht rennen?', '<b>Es ist rutschig.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -478,7 +522,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du eine persönliche E-Mail', kurz: '',
     html: () => lead('Im Test antwortest du auf eine E-Mail aus einem anderen Land. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Mia antwortet Rita', 'Liebe Rita, vielen Dank für deine E-Mail. Bei uns in Luxemburg singen wir „Happy Birthday“ und essen Kuchen. Am liebsten esse ich Gromperekichelcher mit Apfelmus. Luxemburg ist viel kleiner als Portugal. In der Schule dürfen wir das Handy nicht benutzen. Als Kind wollte ich Feuerwehrfrau werden. Jetzt habe ich eine Frage: Was machst du in den Ferien? Liebe Grüße von Mia') +
-      regeln(['Anrede mit Komma, dann klein weiter: Liebe Rita<b>,</b> <b>v</b>ielen Dank …', 'Vergleichen: klein<b>er als</b> · nicht so warm <b>wie</b>', 'Schule: Wir <b>müssen</b> … / Wir <b>dürfen</b> … nicht …', 'Früher: Als Kind <b>wollte</b> / <b>konnte</b> / <b>musste</b> ich …', 'Am Ende: Liebe Grüße von … (ohne Punkt)']) +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern.', 'Nutze die Bausteine: klein<b>er als</b> … · Wir <b>müssen</b> / <b>dürfen</b> … · Als Kind <b>wollte</b> / <b>konnte</b> ich …', 'Prüfe: Anrede mit Komma, dann klein weiter. Am Ende „Liebe Grüße von …“ ohne Punkt.']) +
       achtung('Du darfst Dinge erfinden. Deine Adresse und deine Telefonnummer gehören <b>nicht</b> in die E-Mail.') }],
   schreiben: {
     consigne: ['Antworte deiner Brieffreundin Rita. Schreib einen ganzen Satz.'],

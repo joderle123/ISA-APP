@@ -13,6 +13,31 @@ const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // falsche Antworten: nur echte positive Zahlen, die nicht gleich der Lösung sind
 const anders = (r, xs) => xs.filter((x) => Number.isFinite(x) && x > 1e-9 && Math.abs(x - r) > 1e-9);
 const stW = (k) => (k === 1 ? 'eine Stelle' : k + ' Stellen');
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
+// Rechenweg Spalte für Spalte (Zahlen in Hundertsteln: h, z, E, Z, H)
+const SPK = ['h', 'z', 'E', 'Z', 'H', 'T'];
+function plusWeg(a, c) {
+  const A = String(a), C = String(c), n = Math.max(A.length, C.length), out = []; let ue = 0;
+  for (let i = 0; i < n; i++) {
+    const x = +(A[A.length - 1 - i] || 0), y = C[C.length - 1 - i], sum = x + (y ? +y : 0) + ue;
+    out.push(SPK[i] + ': ' + (!y && !ue ? x : x + (y ? ' + ' + y : '') + (ue ? ' + 1' : '') + ' = ' + sum + (sum >= 10 ? ' → ' + (sum % 10) + ' hin, 1 im Sinn' : '')));
+    ue = sum >= 10 ? 1 : 0;
+  }
+  if (ue) out.push(SPK[n] + ': 1');
+  return out.join(' · ');
+}
+function minusWeg(a, c) {
+  const A = String(a), C = String(c), out = []; let bo = 0;
+  for (let i = 0; i < A.length; i++) {
+    const d = +A[A.length - 1 - i], y = +(C[C.length - 1 - i] || 0), x = d - bo;
+    if (x < 0) { out.push(SPK[i] + ': die 0 hat abgegeben → borgen: 10 − 1 = 9, 9 − ' + y + ' = ' + (9 - y)); bo = 1; }
+    else if (x < y) { out.push(SPK[i] + ': ' + x + ' − ' + y + ' geht nicht → borgen: ' + (x + 10) + ' − ' + y + ' = ' + (x + 10 - y)); bo = 1; }
+    else { if (i < Math.max(3, C.length) || x || bo) out.push(SPK[i] + ': ' + x + ' − ' + y + ' = ' + (x - y)); bo = 0; }
+  }
+  return out.join(' · ');
+}
 // Bruch übereinander (nur in Fragen und Erklärungen; in Antworten und Optionen: 3/4)
 const BR = (z, n) => '<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;font-size:.92em"><span>' + z + '</span><span style="border-top:2px solid currentColor;padding:0 .2em">' + n + '</span></span>';
 const ggT = (a, b) => (b ? ggT(b, a % b) : a);
@@ -93,31 +118,42 @@ const E1 = {
     { t: 'Das Komma trennt Ganze und Teile', kurz: 'Links vom Komma die <b>Ganzen</b>, rechts die <b>Teile</b>: 1. Stelle = Zehntel (0,1), 2. Stelle = Hundertstel (0,01).',
       html: () => lead('Eine <b>Dezimalzahl</b> ist eine Zahl mit Komma. Links vom Komma stehen die <b>Ganzen</b>, rechts davon die <b>Teile</b> eines Ganzen.') +
         dezTafel(['3,45', '12,7', '0,05']) +
-        regeln(['<b>3,45</b> = 3 Ganze · 4 Zehntel · 5 Hundertstel', '1. Stelle nach dem Komma = <b>Zehntel</b> (z): die 4 in 3,45 ist <b>0,4</b> wert.', '2. Stelle nach dem Komma = <b>Hundertstel</b> (h): die 5 in 3,45 ist <b>0,05</b> wert.']) +
+        SO(['Steht die Ziffer <b>vor</b> dem Komma? Dann wie bei ganzen Zahlen: Einer (1), Zehner (10).', 'Steht sie <b>nach</b> dem Komma: 1. Stelle = <b>Zehntel</b> (0,1), 2. Stelle = <b>Hundertstel</b> (0,01).', 'Rechne: Wert = Ziffer · Stellenwert.']) +
+        BSP('Welchen Wert hat die 5 in 3,45?', ['3,45 = 3 Ganze · 4 Zehntel · 5 Hundertstel', 'Die 5 steht an der 2. Stelle nach dem Komma → Hundertstel', '5 · 0,01 = <b>0,05</b>']) +
         trick('Denk an Geld: 3,45 € = 3 Euro, 4 Münzen zu 10 Cent und 5 Cent.') +
         achtung('Gefragt ist der <b>Wert</b>: Die 7 in 4,73 ist <b>0,7</b> wert – nicht 7 und nicht 70.') +
         soTest('Welchen Wert hat die unterstrichene Ziffer?', '', B('4,<u>7</u>3'), '0,7 (7 Zehntel)'),
       aufgaben: ['wert', 'wert'] },
     { t: 'Aus Teilen bauen – die Null hält den Platz', kurz: '3 Ganze und 9 Hundertstel = <b>3,09</b>. Fehlen die Zehntel, steht dort eine <b>0</b>.',
-      html: () => lead('Du schreibst zuerst die Ganzen, dann das Komma, dann die Zehntel und die Hundertstel – jede Ziffer an ihren Platz.') +
+      html: () => lead('Du baust eine Dezimalzahl aus Ganzen, Zehnteln und Hundertsteln. Jede Ziffer kommt an ihren Platz.') +
+        SO(['Schreib die <b>Ganzen</b>, dann das Komma.', 'Schreib die <b>Zehntel</b> an die 1. Stelle nach dem Komma.', 'Schreib die <b>Hundertstel</b> an die 2. Stelle. Keine Zehntel? Dann steht an der 1. Stelle eine <b>0</b>.']) +
         dezTafel(['6,73', '3,09', '5,2']) +
-        regeln(['6 Ganze, 7 Zehntel, 3 Hundertstel → <b>6,73</b>', '3 Ganze und 9 Hundertstel → keine Zehntel → <b>3,09</b>', '5 Ganze und 2 Zehntel → <b>5,2</b>']) +
-        achtung('3 Ganze und 9 Hundertstel ist <b>nicht</b> 3,9! Die 9 gehört an die 2. Stelle nach dem Komma – die 0 hält den Zehntel-Platz frei.') +
+        BSP('3 Ganze und 9 Hundertstel', ['Ganze: 3 → 3,', 'Zehntel: keine → 0 → 3,0', 'Hundertstel: 9 → <b>3,09</b>']) +
+        achtung('3 Ganze und 9 Hundertstel ist <b>nicht</b> 3,9! Die 9 gehört an die 2. Stelle nach dem Komma.') +
         soTest('Schreib als Dezimalzahl.', '', '4 Ganze, 0 Zehntel und 6 Hundertstel', '4,06'),
       aufgaben: ['bauen', 'bauen'] },
-    { t: 'Nullen am Ende und der Zahlenstrahl', kurz: 'Eine <b>0 am Ende</b> ändert nichts: 3,5 = 3,50. Von 2 bis 3 sind es 10 Zehntel: 2,1 · 2,2 … 2,9.',
+    { t: 'Nullen am Ende', kurz: 'Eine <b>0 am Ende</b> nach dem Komma ändert nichts: 3,5 = 3,50. Eine 0 direkt nach dem Komma ändert viel: 3,05.',
       html: () => lead('Eine Null <b>am Ende</b> nach dem Komma ändert den Wert nicht. Eine Null <b>direkt nach dem Komma</b> ändert ihn sehr wohl.') +
-        regeln(['3,5 = 3,50 = 3,500 – alles gleich viel.', 'Aber: 3,05 ist <b>kleiner</b> als 3,5 (0 Zehntel und 5 Hundertstel).', 'Jede ganze Zahl hat ein verstecktes Komma: 12 = 12,0 = 12,00.']) +
-        zahlenstrahl(2, 3, 0.1, [[2.7, '2,7']], { beschriften: (v, i) => i % 5 === 0 }) +
-        trick('Am Zahlenstrahl zählst du die kleinen Schritte: Von 2 bis 3 sind es 10 Schritte, jeder Schritt ist <b>0,1</b>.') +
-        soTest('Welche Zahl zeigt der Pfeil?', '', 'Zahlenstrahl von 2 bis 3, Pfeil beim 7. kleinen Strich', '2,7'),
-      aufgaben: ['gleich', 'strahl', 'strahl'] },
+        SO(['Schau, wo die 0 steht.', '0 <b>am Ende</b> nach dem Komma → gleich viel: 3,5 = 3,50 = 3,500.', '0 <b>direkt nach dem Komma</b> → nicht gleich: 3,05 ist kleiner als 3,5.', 'Ganze Zahl? Sie hat ein verstecktes Komma: 12 = 12,0 = 12,00.']) +
+        BSP('Welche Zahl ist gleich groß wie 2,3?', ['2,30: 0 am Ende → gleich ✓', '2,03: 0 direkt nach dem Komma → nur 3 Hundertstel ✗', '23 und 0,23: das Komma ist woanders ✗', '→ <b>2,30</b>']) +
+        achtung('Bei einer ganzen Zahl ohne Komma ändert eine 0 hinten alles: 28 und 280 sind nicht gleich. Gleich ist <b>28,00</b>.') +
+        soTest('Schreib mit zwei Stellen nach dem Komma.', '', '15,7', '<b>15,70</b>'),
+      aufgaben: ['gleich', 'gleich'] },
+    { t: 'Dezimalzahlen am Zahlenstrahl', kurz: 'Von 2 bis 3 sind es 10 kleine Schritte zu je <b>0,1</b>: 2,1 · 2,2 … 2,9.',
+      html: () => lead('Zwischen zwei ganzen Zahlen liegen 10 kleine Schritte. Jeder Schritt ist ein Zehntel: <b>0,1</b>.') +
+        zahlenstrahl(2, 3, 0.1, [[2.7, '?']], { beschriften: (v, i) => i % 5 === 0 }) +
+        SO(['Lies die Zahl am Anfang ab, z. B. 2.', 'Bestimme einen Schritt: Von 2 bis 3 sind es 10 Schritte → 1 Schritt = 0,1.', 'Zähl die Schritte bis zum Pfeil: Anfang + Schritte · 0,1.']) +
+        BSP('der Pfeil im Bild', ['Anfang: 2', '7 Schritte zu je 0,1 → 0,7', '2 + 0,7 = <b>2,7</b>']) +
+        achtung('Geht der Strahl nur von 4,5 bis 4,6, ist ein Schritt <b>0,01</b>: 7 Schritte → 4,5 + 0,07 = 4,57.') +
+        soTest('Welche Zahl zeigt der Pfeil?', '', 'Pfeil wie im Bild oben', '<b>2,7</b>'),
+      aufgaben: ['strahl', 'strahl'] },
     { t: 'Vergleichen und ordnen', kurz: 'Erst die Ganzen vergleichen, dann <b>gleich lang machen</b> (0,4 = 0,40) und Stelle für Stelle vergleichen: 0,4 > 0,25.',
-      html: () => lead('So vergleichst du zwei Dezimalzahlen:') +
-        regeln(['① Erst die <b>Ganzen</b>: 3,1 &gt; 2,9, weil 3 &gt; 2.', '② Ganze gleich? <b>Gleich lang machen</b> mit Nullen: 0,4 → 0,40.', '③ Dann die <b>Zehntel</b>, dann die <b>Hundertstel</b>: 0,40 &gt; 0,25, weil 4 &gt; 2.']) +
+      html: () => lead('Dezimalzahlen vergleichst du wie Geldbeträge: erst die Euro, dann die Cent.') +
+        SO(['Vergleiche zuerst die <b>Ganzen</b>: 3,1 &gt; 2,9, weil 3 &gt; 2.', 'Ganze gleich? Mach beide <b>gleich lang</b> mit Nullen: 0,4 → 0,40.', 'Vergleiche von links: erst die Zehntel, dann die Hundertstel.']) +
+        BSP('2,7 ▢ 2,65', ['Ganze: 2 = 2', 'gleich lang machen: 2,70 und 2,65', 'Zehntel: 7 &gt; 6 → <b>2,7 &gt; 2,65</b>']) +
         achtung('Mehr Ziffern heißt <b>nicht</b> größer! 0,25 hat mehr Ziffern als 0,4 – ist aber kleiner.') +
         trick('Denk an Geld: 0,40 € (40 Cent) ist mehr als 0,25 € (25 Cent).') +
-        soTest('Setze <, > oder = ein.', '', '2,7 ▢ 2,65', '2,70 &gt; 2,65, also 2,7 &gt; 2,65'),
+        soTest('Ordne die Zahlen von klein nach groß.', '', '3,4 · 3,08 · 3,39', '3,08 &lt; 3,39 &lt; 3,4'),
       aufgaben: ['vergleich', 'vergleich', 'ordnen'] },
   ],
   karten: {
@@ -196,38 +232,44 @@ const E2 = {
   imTest: [['Rechne. Schreib Komma unter Komma.'], ['Rechne mit Geld.'], ['Rechne mal und geteilt durch 10, 100, 1.000.']],
   regeln: [
     { t: 'Plus: Komma unter Komma', kurz: '<b>Komma unter Komma!</b> Fehlende Stellen mit 0 auffüllen: 3,5 + 2,75 → 3,50 + 2,75 = 6,25.',
-      html: () => lead('Du schreibst die Zahlen so untereinander, dass die <b>Kommas in einer Spalte</b> stehen. Fehlende Stellen füllst du mit <b>0</b> auf. Dann rechnest du wie immer von rechts – mit Übertrag.') +
+      html: () => lead('Bei Dezimalzahlen schreibst du <b>Komma unter Komma</b>. Dann rechnest du wie bei ganzen Zahlen.') +
+        SO(['Mach beide Zahlen gleich lang: 3,5 → 3,50.', 'Schreib sie untereinander: Komma unter Komma.', 'Rechne von rechts, mit Übertrag.', 'Setz das Komma im Ergebnis genau unter die anderen Kommas.']) +
         spaltenRechnung(['3,50', '2,75'], '+', { ergebnis: '6,25', uebertrag: ' 1   ' }) +
-        regeln(['3,5 + 2,75 → gleich lang machen: <b>3,50 + 2,75</b>', 'Hundertstel: 0 + 5 = 5 · Zehntel: 5 + 7 = 12 → 2 hin, 1 im Sinn · Einer: 3 + 2 + 1 = 6', 'Das Komma im Ergebnis steht genau unter den anderen Kommas → <b>6,25</b>']) +
+        BSP('3,5 + 2,75', ['gleich lang: <b>3,50 + 2,75</b>', 'Hundertstel: 0 + 5 = 5', 'Zehntel: 5 + 7 = 12 → 2 hin, 1 im Sinn', 'Einer: 3 + 2 + 1 = 6 → <b>6,25</b>']) +
         achtung('Nicht die Zahlen rechts bündig schreiben! 3,5 + 2,75 ist <b>nicht</b> 3,10. Komma unter Komma!') +
-        soTest('Rechne.', '', '4,8 + 2,65', '4,80 + 2,65 = 7,45'),
-      aufgaben: ['plus', 'geld'] },
+        soTest('Rechne. Schreib Komma unter Komma.', '', '4,8 + 2,65', '4,80 + 2,65 = <b>7,45</b>'),
+      aufgaben: ['plus', 'plus'] },
     { t: 'Minus: gleich lang machen und borgen', kurz: 'Erst gleich lang machen: 6,4 − 2,85 → 6,40 − 2,85 = <b>3,55</b>. Bei ganzen Zahlen: 10 = 10,00.',
-      html: () => lead('Beim Minus steht die größere Zahl oben – Komma unter Komma. Fehlende Stellen werden zu <b>0</b>. Reicht eine Ziffer nicht, <b>borgst</b> du 10 von der nächsten Stelle.') +
+      html: () => lead('Beim Minus steht die größere Zahl oben – Komma unter Komma.') +
+        SO(['Mach beide Zahlen gleich lang. Ganze Zahl? 10 = 10,00.', 'Schreib sie untereinander: Komma unter Komma.', 'Rechne von rechts. Reicht eine Ziffer nicht: <b>10 borgen</b>, die Ziffer links daneben wird 1 kleiner.', 'Probe mit Plus.']) +
         spaltenRechnung(['6,40', '2,85'], '−', { ergebnis: '3,55' }) +
-        regeln(['Hundertstel: 0 − 5 geht nicht → 10 − 5 = <b>5</b> (borgen)', 'Zehntel: 3 − 8 geht nicht → 13 − 8 = <b>5</b> (borgen)', 'Einer: 5 − 2 = <b>3</b> → 3,55', 'Ganze Zahl? Komma und Nullen dazu: 10 − 3,45 → 10,00 − 3,45 = <b>6,55</b>']) +
-        trick('Probe mit Plus: 3,55 + 2,85 = 6,40 ✓') +
-        soTest('Rechne.', '', '10 − 3,45', '10,00 − 3,45 = 6,55'),
+        BSP('6,4 − 2,85', ['gleich lang: <b>6,40 − 2,85</b>', 'Hundertstel: 0 − 5 geht nicht → 10 − 5 = <b>5</b>. Die 4 Zehntel werden 3.', 'Zehntel: 3 − 8 geht nicht → 13 − 8 = <b>5</b>. Die 6 Einer werden 5.', 'Einer: 5 − 2 = <b>3</b> → <b>3,55</b> · Probe: 3,55 + 2,85 = 6,40 ✓']) +
+        achtung('Bei 10 − 3,45 nicht einfach 10 − 3 rechnen. Schreib 10,00 − 3,45 = <b>6,55</b>.') +
+        soTest('Rechne mit Geld.', '', 'Du kaufst für 14,75 € ein und bezahlst mit 20 €. Rückgeld?', '20,00 − 14,75 = <b>5,25 €</b>'),
       aufgaben: ['minus', 'geld'] },
     { t: 'Mal 10, 100, 1.000: Komma nach rechts', kurz: '· 10 / · 100 / · 1.000 → Komma <b>1 / 2 / 3 Stellen nach rechts</b>: 3,5 · 100 = 350.',
-      html: () => lead('Beim Malnehmen mit 10, 100 oder 1.000 wird die Zahl größer. Das Komma wandert nach <b>rechts</b> – so viele Stellen, wie die Zahl Nullen hat.') +
-        tabelle(['', '· 10', '· 100', '· 1.000'], [['3,5', '35', '350', '3.500'], ['0,07', '0,7', '7', '70'], ['1,25', '12,5', '125', '1.250']]) +
-        regeln(['2,4 · 100: Komma 2 Stellen nach rechts → 24 → <b>240</b> (eine 0 auffüllen)', '0,03 · 1.000: Komma 3 Stellen nach rechts → <b>30</b>']) +
-        achtung('Nicht einfach eine 0 hinten anhängen: 3,5 · 10 ist <b>nicht</b> 3,50 (das ist gleich viel wie 3,5), sondern <b>35</b>.'),
-      aufgaben: ['mal10', 'stellen'] },
+      html: () => lead('Beim Malnehmen mit 10, 100 oder 1.000 wird die Zahl <b>größer</b>. Das Komma wandert nach <b>rechts</b>.') +
+        SO(['Zähl die Nullen: 10 → 1, 100 → 2, 1.000 → 3.', 'Schieb das Komma so viele Stellen nach <b>rechts</b>.', 'Fehlen Stellen, füll mit <b>0</b> auf.']) +
+        tabelle(['', '· 10', '· 100', '· 1.000'], [['3,5', '35', '350', '3.500'], ['0,07', '0,7', '7', '70']]) +
+        BSP('2,4 · 100', ['100 hat 2 Nullen → Komma 2 Stellen nach rechts', '2,4 → 24 → es fehlt eine Stelle → 0 auffüllen', '2,4 · 100 = <b>240</b>']) +
+        achtung('Nicht einfach eine 0 hinten anhängen: 3,5 · 10 ist <b>nicht</b> 3,50 (das ist gleich viel wie 3,5), sondern <b>35</b>.') +
+        soTest('Rechne mal und geteilt durch 10, 100, 1.000.', '', '0,03 · 1.000', '<b>30</b>'),
+      aufgaben: ['mal10', 'stellen@mal'] },
     { t: 'Geteilt durch 10, 100, 1.000: Komma nach links', kurz: ': 10 / : 100 / : 1.000 → Komma <b>1 / 2 / 3 Stellen nach links</b>: 45 : 100 = 0,45. Fehlt eine Stelle: 0 davor.',
-      html: () => lead('Beim Teilen durch 10, 100 oder 1.000 wird die Zahl kleiner. Das Komma wandert nach <b>links</b>. Eine ganze Zahl hat ihr Komma am Ende versteckt: 45 = 45,0.') +
-        tabelle(['', ': 10', ': 100', ': 1.000'], [['45', '4,5', '0,45', '0,045'], ['7', '0,7', '0,07', '0,007'], ['250', '25', '2,5', '0,25']]) +
-        regeln(['7 : 100: Komma 2 Stellen nach links – es fehlt eine Stelle → Null davor → <b>0,07</b>', 'Vor dem Komma steht dann immer mindestens eine 0: <b>0</b>,45']) +
+      html: () => lead('Beim Teilen durch 10, 100 oder 1.000 wird die Zahl <b>kleiner</b>. Das Komma wandert nach <b>links</b>.') +
+        SO(['Zähl die Nullen von 10, 100 oder 1.000.', 'Schieb das Komma so viele Stellen nach <b>links</b>. Bei einer ganzen Zahl steht es am Ende: 45 = 45,0.', 'Fehlen Stellen, schreib Nullen davor. Vor dem Komma steht mindestens eine 0.']) +
+        tabelle(['', ': 10', ': 100', ': 1.000'], [['45', '4,5', '0,45', '0,045'], ['7', '0,7', '0,07', '0,007']]) +
+        BSP('7 : 100', ['7 = 7,0 → Komma 2 Stellen nach links', 'Es gibt nur eine Ziffer → eine 0 davor: ,07', 'vor das Komma eine 0: <b>0,07</b>']) +
+        achtung('7 : 100 ist <b>nicht</b> 0,7 – das wäre nur : 10. Zähl die Nullen genau.') +
         trick('Mal → die Zahl wird größer → Komma nach rechts. Geteilt → die Zahl wird kleiner → Komma nach links.') +
-        soTest('Rechne.', '', '7 : 100', '0,07'),
+        soTest('Rechne mal und geteilt durch 10, 100, 1.000.', '', '45 : 1.000', '<b>0,045</b>'),
       aufgaben: ['durch10', 'stellen'] },
   ],
   karten: {
     plus: { t: 'Plus mit Komma', gen: (b) => {
       let A, C; do { A = ganz(11, 199) * 10; C = ganz(105, 999); } while (C % 10 === 0 || ohneUeb(A, C) === A + C);
       const S = A + C, [P, Q] = Math.random() < 0.5 ? [A, C] : [C, A], frage = B(zahl(P / 100) + ' + ' + zahl(Q / 100) + ' = ?');
-      const warum = 'Gleich lang machen und Komma unter Komma: ' + zahl(P / 100, 2) + ' + ' + zahl(Q / 100, 2) + ' = <b>' + zahl(S / 100) + '</b>.';
+      const warum = 'Gleich lang machen, Komma unter Komma: ' + zahl(P / 100, 2) + ' + ' + zahl(Q / 100, 2) + '. ' + plusWeg(P, Q) + ' → <b>' + zahl(S / 100) + '</b>.';
       const bild = b < 2 ? spaltenRechnung([zahl(P / 100, 2), zahl(Q / 100, 2)], '+') : '';
       if (b === 0) return W(frage, zahl(S / 100), anders(S, [A / 10 + C, ohneUeb(A, C), S + 100, S - 10]).map((x) => zahl(x / 100)), warum, { bild });
       return T(frage, zahl(S / 100), warum, { bild, consigne: ['Rechne. Schreib Komma unter Komma.'] });
@@ -236,7 +278,7 @@ const E2 = {
       const art = zufall(['ganz', 'eins', 'eins', 'zwei']);
       let A, C; do { A = art === 'ganz' ? ganz(2, 20) * 100 : art === 'eins' ? ganz(21, 199) * 10 : ganz(201, 1999); C = ganz(105, Math.min(999, A - 50)); } while (C % 10 === 0 || (art === 'zwei' && A % 10 === 0) || kvg(A, C) === A - C);
       const D = A - C, frage = B(zahl(A / 100) + ' − ' + zahl(C / 100) + ' = ?');
-      const warum = 'Gleich lang machen: ' + zahl(A / 100, 2) + ' − ' + zahl(C / 100, 2) + '. Komma unter Komma, von rechts rechnen und borgen → <b>' + zahl(D / 100) + '</b>. Probe: ' + zahl(D / 100) + ' + ' + zahl(C / 100) + ' = ' + zahl(A / 100) + '.';
+      const warum = 'Gleich lang machen, Komma unter Komma: ' + zahl(A / 100, 2) + ' − ' + zahl(C / 100, 2) + '. ' + minusWeg(A, C) + ' → <b>' + zahl(D / 100) + '</b>. Probe: ' + zahl(D / 100) + ' + ' + zahl(C / 100) + ' = ' + zahl(A / 100) + '.';
       const bild = b < 2 ? spaltenRechnung([zahl(A / 100, 2), zahl(C / 100, 2)], '−') : '';
       if (b === 0) return W(frage, zahl(D / 100), anders(D, [kvg(A, C), D + 10, D - 100, D + 100]).map((x) => zahl(x / 100)), warum, { bild });
       return T(frage, zahl(D / 100), warum, { bild, consigne: ['Rechne. Schreib Komma unter Komma.'] });
@@ -260,7 +302,7 @@ const E2 = {
       const d = zufall([1, 1, 2, 2, 3]); let m; do { m = d === 3 ? ganz(1, 99) : ganz(1, 999); } while (m % 10 === 0);
       const x = rd(m / 10 ** d), k = zufall([1, 2, 3]), f = 10 ** k, r = rd(x * f), frage = B(Z(x) + ' · ' + Z(f) + ' = ?');
       const warum = '· ' + Z(f) + ' → Komma <b>' + stW(k) + ' nach rechts</b>' + (k > d ? ' (fehlende Stellen mit 0 auffüllen)' : '') + ': ' + Z(x) + ' · ' + Z(f) + ' = <b>' + Z(r) + '</b>.';
-      if (b === 0) return W(frage, Z(r), anders(r, [rd(x / f), rd(r / 10), rd(r * 10)]).map(Z).concat(k === 1 ? [zahl(x, d + 1)] : []), warum);
+      if (b === 0) return W(frage, Z(r), anders(r, k === 1 ? [rd(x / f), rd(r * 10)] : [rd(x / f), rd(r / 10), rd(r * 10)]).map(Z).concat(k === 1 ? [zahl(x, d + 1)] : []), warum);
       return T(frage, Z(r), warum, { consigne: ['Rechne.'] });
     } },
     durch10: { t: 'Geteilt durch 10, 100, 1.000', gen: (b) => {
@@ -269,8 +311,8 @@ const E2 = {
       if (b === 0) return W(frage, Z(r), anders(r, [rd(x * f), rd(r * 10), rd(r / 10)]).map(Z), warum);
       return T(frage, Z(r), warum, { consigne: ['Rechne.'] });
     } },
-    stellen: { t: 'Wohin wandert das Komma?', gen: () => {
-      const mal = Math.random() < 0.5, k = zufall([1, 2, 3]), f = 10 ** k, x = rd(ganz(11, 999) / 100), sw = (n, s) => (n === 1 ? '1 Stelle' : n + ' Stellen') + ' nach ' + s;
+    stellen: { t: 'Wohin wandert das Komma?', gen: (_s, thema) => {   // thema 'mal' / 'durch': nur die Richtung, die die Regel gerade erklärt
+      const mal = thema === 'mal' ? true : thema === 'durch' ? false : Math.random() < 0.5, k = zufall([1, 2, 3]), f = 10 ** k, x = rd(ganz(11, 999) / 100), sw = (n, s) => (n === 1 ? '1 Stelle' : n + ' Stellen') + ' nach ' + s;
       const ri = mal ? 'rechts' : 'links', ge = mal ? 'links' : 'rechts';
       return W('Du rechnest ' + B(Z(x) + (mal ? ' · ' : ' : ') + Z(f)) + '. Wie wandert das Komma?', sw(k, ri), [sw(k, ge), ...[1, 2, 3].filter((j) => j !== k).map((j) => sw(j, ri))],
         (mal ? 'Mal ' : 'Geteilt durch ') + Z(f) + ': ' + Z(f) + ' hat ' + k + ' Null' + (k > 1 ? 'en' : '') + ' → Komma <b>' + sw(k, ri) + '</b>. ' + (mal ? 'Mal → die Zahl wird größer.' : 'Geteilt → die Zahl wird kleiner.'));
@@ -301,29 +343,36 @@ const E3 = {
     { t: 'Gleiche Teile: Halbe, Drittel, Viertel', kurz: 'Ein Bruch = <b>gleich große</b> Teile eines Ganzen. 2 Teile → Halbe, 3 → Drittel, 4 → Viertel, 8 → Achtel.',
       html: () => lead('Du teilst ein Ganzes (eine Pizza, einen Streifen …) in <b>gleich große</b> Teile. Die Anzahl der Teile gibt den Namen.') +
         '<div class="pt-reihe">' + [[2, 'Halbe'], [3, 'Drittel'], [4, 'Viertel']].map(([n, t]) => '<figure>' + kreisBild(n, 1, 100) + '<figcaption>1 von ' + n + ' = ein ' + (n === 2 ? 'Halb' : t) + '</figcaption></figure>').join('') + '</div>' +
-        regeln(['2 Halbe, 3 Drittel oder 4 Viertel ergeben zusammen <b>ein Ganzes</b>.', 'Teile in 5, 6, 8, 10: Fünftel, Sechstel, Achtel, Zehntel.']) +
-        achtung('Die Teile müssen <b>gleich groß</b> sein! Ein Kuchen in ein großes und zwei kleine Stücke – das sind keine Drittel.'),
+        SO(['Prüf: Sind alle Teile <b>gleich groß</b>?', 'Zähl die Teile. Der Name kommt von der Anzahl: 2 → Halbe, 3 → Drittel, 4 → Viertel, 5 → Fünftel, 6 → Sechstel, 8 → Achtel, 10 → Zehntel.', 'Wie viele Teile nimmst du? Diese Zahl steht <b>oben</b>: zwei Drittel = 2/3.']) +
+        BSP('Eine Pizza in 6 gleiche Stücke', ['6 gleiche Teile → jedes Stück ist <b>ein Sechstel</b> (1/6)', 'Du isst 5 Stücke → <b>fünf Sechstel</b> (5/6)', '6 Sechstel zusammen = <b>ein Ganzes</b>']) +
+        achtung('Die Teile müssen <b>gleich groß</b> sein! Ein Kuchen in ein großes und zwei kleine Stücke – das sind keine Drittel.') +
+        soTest('Schreib als Bruch.', '', 'drei Viertel', '<b>3/4</b>'),
       aufgaben: ['name', 'name'] },
     { t: 'Zähler und Nenner', kurz: 'Unten der <b>Nenner</b>: in wie viele gleiche Teile. Oben der <b>Zähler</b>: wie viele davon. 3/4 = drei Viertel.',
-      html: () => lead('Ein Bruch hat zwei Zahlen und einen <b>Bruchstrich</b> dazwischen.') +
+      html: () => lead('Ein Bruch hat zwei Zahlen und einen <b>Bruchstrich</b> dazwischen: oben der <b>Zähler</b>, unten der <b>Nenner</b>.') +
         streifenBild(4, 3) +
-        regeln(['Unten der <b>Nenner</b>: Das Ganze hat <b>4</b> gleiche Teile.', 'Oben der <b>Zähler</b>: <b>3</b> Teile sind gefärbt.', 'Gefärbt sind ' + BR(3, 4) + ' = <b>drei Viertel</b>. Nicht gefärbt ist ' + BR(1, 4) + '.']) +
-        trick('„Der Nenner nennt, in wie viele Teile. Der Zähler zählt, wie viele.“ Am Handy schreibst du einen Bruch so: <b>3/4</b>.') +
+        SO(['Zähl <b>alle</b> Teile → das ist der <b>Nenner</b> (unten).', 'Zähl die <b>gefärbten</b> Teile → das ist der <b>Zähler</b> (oben).', 'Schreib den Bruch: Zähler/Nenner.', 'Was bleibt <b>übrig</b>? Nenner − Zähler.']) +
+        BSP('der Streifen im Bild', ['4 gleiche Teile → Nenner 4', '3 gefärbt → Zähler 3 → <b>' + BR(3, 4) + '</b> (drei Viertel)', 'übrig: 4 − 3 = 1 → <b>' + BR(1, 4) + '</b>']) +
+        trick('„Der Nenner nennt, in wie viele Teile. Der Zähler zählt, wie viele.“ Am Handy schreibst du: <b>3/4</b>.') +
         achtung('Nicht „gefärbt zu nicht gefärbt“ zählen: 3 gefärbt, 1 weiß ist <b>nicht</b> 3/1, sondern 3/4.') +
-        soTest('Welcher Bruch ist gefärbt?', '', 'Ein Kreis in 8 gleichen Teilen, 5 sind gefärbt.', '5/8'),
+        soTest('Welcher Bruch ist gefärbt?', '', 'Ein Kreis in 8 gleichen Teilen, 5 sind gefärbt.', '<b>5/8</b>'),
       aufgaben: ['bild', 'bild', 'rest'] },
     { t: 'Brüche vergleichen', kurz: 'Gleicher Nenner: mehr Teile = mehr (3/8 > 1/8). Je mehr Teile das Ganze hat, desto kleiner ist jedes Stück: 1/2 > 1/4.',
-      html: () => lead('Leg die Brüche als gleich lange Streifen untereinander – dann siehst du sofort, was mehr ist.') +
+      html: () => lead('Leg die Brüche als gleich lange Streifen untereinander – dann siehst du, was mehr ist.') +
         zweiStreifen(3, 8, 5, 8) +
-        regeln(['<b>Gleicher Nenner</b>: Vergleiche nur die Zähler. ' + BR(5, 8) + ' &gt; ' + BR(3, 8) + ', weil 5 &gt; 3.', '<b>Zähler 1</b>: Je mehr Teile, desto kleiner ist jedes Stück. ' + BR(1, 2) + ' &gt; ' + BR(1, 4) + '.', 'Gleich viel: ' + BR(1, 2) + ' = ' + BR(2, 4) + ' – die Streifen sind gleich weit gefärbt.']) +
+        SO(['<b>Gleicher Nenner</b>? Vergleiche die Zähler: mehr Teile = mehr.', '<b>Gleicher Zähler</b> (z. B. 1)? Der Bruch mit dem <b>kleineren</b> Nenner ist mehr – seine Stücke sind größer.', 'Sonst: Vergleiche mit der <b>Hälfte</b> oder zeichne zwei gleich lange Streifen.']) +
+        BSP('drei Vergleiche', [BR(5, 8) + ' und ' + BR(3, 8) + ': gleicher Nenner, 5 &gt; 3 → <b>' + BR(5, 8) + ' &gt; ' + BR(3, 8) + '</b>', BR(1, 2) + ' und ' + BR(1, 4) + ': Zähler gleich. Halbe sind größer als Viertel → <b>' + BR(1, 2) + ' &gt; ' + BR(1, 4) + '</b>', BR(1, 2) + ' und ' + BR(2, 4) + ': gleich weit gefärbt (Bild unten) → <b>' + BR(1, 2) + ' = ' + BR(2, 4) + '</b>']) +
         zweiStreifen(1, 2, 2, 4) +
-        achtung('Ein größerer Nenner ist <b>nicht</b> mehr: Ein Achtel der Pizza ist viel kleiner als ein Halb.'),
+        achtung('Ein größerer Nenner ist <b>nicht</b> mehr: Ein Achtel der Pizza ist viel kleiner als ein Halb.') +
+        soTest('Vergleiche die Brüche. Setze <, > oder = ein.', '', BR(1, 4) + ' ▢ ' + BR(3, 4), BR(1, 4) + ' &lt; ' + BR(3, 4)),
       aufgaben: ['mehr', 'mehr'] },
     { t: 'Bruchteil einer Menge', kurz: '<b>Erst teilen, dann malnehmen</b>: 2/3 von 15 → 15 : 3 = 5 → 5 · 2 = 10.',
-      html: () => lead('Wie viel sind ' + BR(2, 3) + ' von 15 Bonbons? Du rechnest in zwei Schritten:') +
-        regeln(['① <b>Durch den Nenner teilen</b>: 15 : 3 = 5 → ein Drittel sind 5 Bonbons.', '② <b>Mal den Zähler</b>: 5 · 2 = 10 → zwei Drittel sind <b>10</b> Bonbons.', 'Die Hälfte von 8 = 8 : 2 = <b>4</b> · ein Viertel von 20 = 20 : 4 = <b>5</b>']) +
+      html: () => lead('Ein <b>Bruchteil</b> von einer Menge ist ein Teil davon, z. B. „zwei Drittel von 15 Bonbons“.') +
+        SO(['Teile die Menge durch den <b>Nenner</b> (unten). So viel ist <b>ein</b> Teil.', 'Nimm das Ergebnis mal den <b>Zähler</b> (oben).', 'Fragt die Aufgabe, was <b>fehlt</b> oder <b>übrig</b> ist? Rechne: ganze Menge − Bruchteil.']) +
+        BSP('zwei Drittel von 15 Bonbons', ['15 : 3 = 5 → ein Drittel sind 5 Bonbons', '5 · 2 = <b>10</b> → zwei Drittel sind 10 Bonbons', 'übrig: 15 − 10 = 5 Bonbons']) +
+        achtung('Nicht mit dem Nenner malnehmen: ' + BR(2, 3) + ' von 15 ist nicht 15 · 3. Erst <b>teilen</b>, dann malnehmen.') +
         trick('Kontrolle: Das Ergebnis ist <b>kleiner</b> als die ganze Menge.') +
-        soTest('Berechne.', '', 'Drei Viertel von 20 €', '20 : 4 = 5, 5 · 3 = 15 €'),
+        soTest('Berechne den Bruchteil.', '', 'Drei Viertel von 20 €', '20 : 4 = 5 → 5 · 3 = <b>15 €</b>'),
       aufgaben: ['menge', 'sach'] },
   ],
   karten: {
@@ -344,7 +393,7 @@ const E3 = {
     rest: { t: 'Was bleibt übrig?', gen: (b) => {
       const [g, teile, wer] = zufall(GANZE), n = zufall([3, 4, 5, 6, 8, 10]), k = ganz(1, n - 1), r = n - k;
       const frage = g + ' hat <b>' + n + ' gleiche ' + teile + '</b>. ' + wer + ' <b>' + k + '</b> davon. Welcher Bruch bleibt übrig?';
-      const warum = 'Das Ganze hat ' + n + ' Teile → Nenner ' + n + '. Übrig sind ' + n + ' − ' + k + ' = ' + r + ' Teile → <b>' + BR(r, n) + '</b>.';
+      const warum = 'Das Ganze hat ' + n + ' Teile → Nenner ' + n + '. Übrig sind ' + n + ' − ' + k + ' = ' + r + (r === 1 ? ' Teil' : ' Teile') + ' → <b>' + BR(r, n) + '</b>.';
       if (b < 2) return W(frage, r + '/' + n, [k + '/' + n, r + '/' + k, n + '/' + r, k + '/' + r], warum);
       return T(frage + ' Schreib den Bruch.', bL(r, n), warum, { zahl: false, consigne: ['Schreib den Bruch.'] });
     } },
@@ -356,7 +405,12 @@ const E3 = {
       else { z1 = 1; n1 = 2; [z2, n2] = zufall([[3, 4], [1, 4], [3, 8], [5, 8], [2, 5], [3, 5], [1, 3], [2, 3]]); }
       if (Math.random() < 0.5) [z1, n1, z2, n2] = [z2, n2, z1, n1];
       const v = z1 * n2 - z2 * n1, r = v > 0 ? '>' : v < 0 ? '<' : '=', op = v > 0 ? ' &gt; ' : v < 0 ? ' &lt; ' : ' = ', s1 = z1 + '/' + n1, s2 = z2 + '/' + n2;
-      const grund = art === 'nenner' ? 'Gleicher Nenner: Vergleiche die Zähler. ' : art === 'stamm' ? 'Je mehr Teile das Ganze hat, desto kleiner ist jedes Stück. ' : art === 'gleich' ? 'Die Streifen sind gleich weit gefärbt. ' : 'Vergleiche mit der Hälfte – schau auf die Streifen. ';
+      // Begründung ohne Bild (auch im Test): Zähler vergleichen, Stückgröße, Teilen der Stücke, Vergleich mit der Hälfte
+      const [kz, kn, gz, gn] = n1 <= n2 ? [z1, n1, z2, n2] : [z2, n2, z1, n1], hz = art === 'halb' ? (n1 === 2 && z1 === 1 ? [z2, n2] : [z1, n1]) : null;
+      const grund = art === 'nenner' ? 'Gleicher Nenner (' + n1 + '): Vergleiche die Zähler: ' + z1 + (z1 > z2 ? ' &gt; ' : ' &lt; ') + z2 + '. '
+        : art === 'stamm' ? 'Beide haben den Zähler 1. Je mehr Teile das Ganze hat, desto kleiner ist jedes Stück: ' + Math.min(n1, n2) + ' Teile sind größer als ' + Math.max(n1, n2) + ' Teile. '
+        : art === 'gleich' ? 'Gleich viel: Teilst du jedes Stück von ' + BR(kz, kn) + ' in ' + gn / kn + ' gleiche Stücke, werden daraus ' + BR(gz, gn) + '. '
+        : 'Vergleiche mit der Hälfte: Die Hälfte von ' + hz[1] + ' Teilen sind ' + zahl(hz[1] / 2) + ' Teile. ' + BR(hz[0], hz[1]) + ' hat ' + hz[0] + (hz[0] > hz[1] / 2 ? ' – mehr als die Hälfte. ' : ' – weniger als die Hälfte. ');
       const warum = grund + '<b>' + BR(z1, n1) + op + BR(z2, n2) + '</b>';
       if (b < 2) return W('Was ist mehr?', v > 0 ? s1 : v < 0 ? s2 : 'gleich viel', [], warum, { bild: zweiStreifen(z1, n1, z2, n2), optionen: [s1, s2, 'gleich viel'] });
       return W(B(BR(z1, n1)) + ' ▢ ' + B(BR(z2, n2)) + '<br>Setze &lt;, &gt; oder = ein.', r, [], warum, { optionen: ['<', '>', '='], consigne: ['Vergleiche die Brüche. Setze <, > oder = ein.'] });
@@ -411,27 +465,35 @@ const E4 = {
     { t: 'Kapazität: l, dl, cl, ml', kurz: '<b>1 l = 10 dl = 100 cl = 1.000 ml</b>. Jede Einheit ist zehnmal so groß wie die nächste.',
       html: () => lead('Die <b>Kapazität</b> sagt, wie viel Flüssigkeit in ein Gefäß passt. Von einer Einheit zur nächsten ist es immer <b>mal 10</b>.') +
         tafel(['l', 'dl', 'cl', 'ml'], [['1', '0', '0', '0'], ['<b>3</b>', '0', '0', '']]) +
-        regeln(['1 l = 10 dl = 100 cl = <b>1.000 ml</b>', 'Badewanne, Eimer → <b>l</b> · ein Glas → <b>dl</b> · eine Dose → <b>cl</b> (33 cl) · ein Löffel Sirup → <b>ml</b>', '3 l = ___ cl: 3 in die l-Spalte, Nullen bis cl → <b>300 cl</b>']) +
-        soTest('Wandle um.', '', '4 l = ___ dl', '40 dl'),
-      aufgaben: ['einheit', 'liter', 'liter'] },
+        SO(['Schreib die Zahl in die Tabelle: die letzte Ziffer in die Spalte ihrer Einheit.', 'Füll mit Nullen auf bis zur neuen Einheit.', 'Lies die Zahl bis zur neuen Einheit ab.']) +
+        BSP('3 l = ___ cl', ['3 in die l-Spalte', 'Nullen bei dl und cl → 3 | 0 | 0', 'bis cl ablesen: <b>300 cl</b>']) +
+        regeln(['Badewanne, Eimer → <b>l</b> · ein Glas → <b>dl</b> · eine Dose → <b>cl</b> (33 cl) · ein Löffel Sirup → <b>ml</b>']) +
+        achtung('In die <b>größere</b> Einheit wird die Zahl kleiner: 500 ml = <b>5 dl</b>.') +
+        soTest('Wandle um. Benutze die Umwandlungstabelle.', '', '4 l = ___ dl', '<b>40</b> dl'),
+      aufgaben: ['liter', 'liter'] },
     { t: 'Masse: t, kg, g', kurz: '<b>1 t = 1.000 kg · 1 kg = 1.000 g</b>. Hier ist jeder Schritt mal 1.000.',
-      html: () => lead('Die <b>Masse</b> (das Gewicht) misst du in Tonnen, Kilogramm und Gramm. Hier ist jeder Schritt <b>mal 1.000</b> – darum hat jede Einheit in der Tabelle <b>drei</b> Spalten.') +
+      html: () => lead('Die <b>Masse</b> (das Gewicht) misst du in Tonnen (t), Kilogramm (kg) und Gramm (g). Hier ist jeder Schritt <b>mal 1.000</b> – darum hat jede Einheit in der Tabelle <b>drei</b> Spalten.') +
         tafel([['t', 3], ['kg', 3], ['g', 3]], [['', '', '', '', '', '4', '0', '0', '0'], ['', '', '1', '0', '0', '0', '', '', '']]) +
-        regeln(['4 kg = <b>4.000 g</b> · 1 t = <b>1.000 kg</b>', 'Elefant, Lastwagen → <b>t</b> · Menschen, Kartoffeln → <b>kg</b> · Heft, Apfel → <b>g</b>']) +
-        achtung('Bei Masse ist der Schritt <b>1.000</b>, nicht 10 oder 100: 3 kg = 3.000 g (nicht 300 g).'),
+        SO(['In die <b>kleinere</b> Einheit (kg → g): mal 1.000, also 3 Nullen anhängen.', 'In die <b>größere</b> Einheit (g → kg): geteilt durch 1.000, also 3 Nullen streichen.', 'Welche Einheit passt? Elefant, Lastwagen → <b>t</b> · Menschen, Kartoffeln → <b>kg</b> · Heft, Apfel → <b>g</b>']) +
+        BSP('4 kg = ___ g und 7.000 g = ___ kg', ['4 · 1.000 = <b>4.000 g</b>', '7.000 : 1.000 = <b>7 kg</b>']) +
+        achtung('Bei Masse ist der Schritt <b>1.000</b>, nicht 10 oder 100: 3 kg = 3.000 g (nicht 300 g).') +
+        soTest('Welche Einheit passt?', '', 'Ein Kind wiegt etwa 40 ___.', '<b>kg</b>'),
       aufgaben: ['einheit', 'masse', 'masse'] },
     { t: 'Umwandeln mit Komma', kurz: 'Komma hinter die neue Einheit: 1,5 l = <b>1.500 ml</b> · 250 ml = <b>0,25 l</b> · 2,5 kg = <b>2.500 g</b> · 750 g = <b>0,75 kg</b>.',
-      html: () => lead('Mit der Umwandlungstabelle geht es auch mit Komma: Die letzte Ziffer <b>vor</b> dem Komma kommt in die Spalte ihrer Einheit. Dann füllst du bis zur neuen Einheit mit Nullen auf und setzt dort das Komma.') +
+      html: () => lead('Auch Zahlen mit Komma wandelst du mit der Tabelle um.') +
+        SO(['Schreib die Ziffer <b>vor</b> dem Komma in die Spalte ihrer Einheit. Die Ziffern nach dem Komma kommen in die Spalten rechts daneben.', 'Füll mit Nullen auf bis zur neuen Einheit.', 'Setz das Komma <b>hinter</b> die Spalte der neuen Einheit. Steht dort nichts, schreib 0.']) +
         tafel(['l', 'dl', 'cl', 'ml'], [['<b>1</b>,', '5', '0', '0'], ['0,', '2', '5', '<b>0</b>']]) +
-        regeln(['1,5 l → 1 in die l-Spalte, 5 bei dl, Nullen bis ml → <b>1.500 ml</b>', '250 ml → die 0 in die ml-Spalte. Bei l steht nichts → 0. Komma hinter l → <b>0,25 l</b>']) +
+        BSP('1,5 l in ml und 250 ml in l', ['1,5 l → 1 in die l-Spalte, 5 bei dl, Nullen bis ml → <b>1.500 ml</b>', '250 ml → die 0 in die ml-Spalte, 5 bei cl, 2 bei dl. Bei l steht nichts → 0 → <b>0,25 l</b>']) +
         tafel([['kg', 3], ['g', 3]], [['', '', '<b>2</b>,', '5', '0', '0'], ['', '', '0,', '7', '5', '<b>0</b>']]) +
-        trick('In die <b>kleinere</b> Einheit wird die Zahl <b>größer</b> (mal). In die <b>größere</b> Einheit wird sie <b>kleiner</b> (geteilt).') +
-        soTest('Wandle um.', '', '750 g = ___ kg', '0,75 kg'),
+        achtung('750 g sind <b>0,75 kg</b>, nicht 7,5 kg. Prüf: 750 g ist weniger als 1 kg (1.000 g).') +
+        soTest('Wandle um. Benutze die Umwandlungstabelle.', '', '750 g = ___ kg', '<b>0,75</b> kg'),
       aufgaben: ['komma', 'komma'] },
     { t: 'Vergleichen und Sachaufgaben', kurz: 'Erst in <b>dieselbe Einheit</b> umwandeln, dann vergleichen oder rechnen: 0,75 l = 750 ml.',
-      html: () => lead('Du kannst nur gleiche Einheiten vergleichen oder zusammenrechnen. Wandle zuerst um!') +
-        regeln(['Was ist mehr: 800 ml oder 0,75 l? → 0,75 l = 750 ml → <b>800 ml</b> ist mehr.', 'Wie viele Gläser zu 2 dl füllst du aus 1 l? → 1 l = 10 dl → 10 : 2 = <b>5 Gläser</b>.', '5 Bücher wiegen 2,5 kg. Ein Buch? → 2.500 g : 5 = <b>500 g</b>.']) +
-        achtung('0,75 l sieht kleiner aus als 800 ml – ist es auch. Aber 1,2 l ist mehr als 900 ml! Immer erst umwandeln.'),
+      html: () => lead('Du kannst nur <b>gleiche</b> Einheiten vergleichen oder zusammenrechnen.') +
+        SO(['Lies, welche Einheiten vorkommen.', 'Wandle alles in <b>dieselbe</b> Einheit um (meist die kleinere).', 'Vergleiche oder rechne. Schreib die Einheit zur Antwort.']) +
+        BSP('drei Aufgaben', ['Was ist mehr: 800 ml oder 0,75 l? → 0,75 l = 750 ml → <b>800 ml</b> ist mehr.', 'Wie viele Gläser zu 2 dl füllst du aus 1 l? → 1 l = 10 dl → 10 : 2 = <b>5 Gläser</b>.', '5 Bücher wiegen zusammen 2,5 kg. Ein Buch? → 2.500 g : 5 = <b>500 g</b>.']) +
+        achtung('Nicht nur die Zahlen vergleichen: 1,2 l sieht kleiner aus als 900 ml, ist aber <b>mehr</b> (1,2 l = 1.200 ml).') +
+        soTest('Löse die Sachaufgabe.', '', 'Eine Flasche hat 1,5 l Saft. Wie viele Gläser zu 3 dl kannst du füllen?', '1,5 l = 15 dl → 15 : 3 = <b>5 Gläser</b>'),
       aufgaben: ['vergleichG', 'glaeser'] },
   ],
   karten: {
@@ -505,26 +567,41 @@ const E5 = {
     { t: 'Gerade, Halbgerade und Strecke', kurz: 'Punkt = großer Buchstabe. <b>Gerade</b>: kein Ende · <b>Halbgerade</b>: ein Anfang · <b>Strecke</b>: Anfang und Ende.',
       html: () => lead('Ein <b>Punkt</b> markiert eine genaue Stelle. Du zeichnest ihn als kleines Kreuz × und benennst ihn mit einem <b>großen Buchstaben</b>.') +
         linienBild('Gerade', ['A', 'B']) + linienBild('Halbgerade', ['A', 'B']) + linienBild('Strecke', ['A', 'B']) +
-        regeln(['<b>Gerade</b>: geht in <b>beide</b> Richtungen unendlich weiter – sie hat kein Ende.', '<b>Halbgerade</b>: beginnt in A und geht durch B unendlich weiter.', '<b>Strecke</b>: hat einen Anfang <b>und</b> ein Ende. Nur sie hat eine Länge, die du messen kannst.']) +
-        trick('Frag dich: Wie viele Enden hat die Linie? 0 → Gerade · 1 → Halbgerade · 2 → Strecke.'),
+        SO(['Schau die Enden der Linie an.', 'Kein Ende, sie geht auf <b>beiden</b> Seiten weiter → <b>Gerade</b>.', 'Ein Anfang, sie geht auf <b>einer</b> Seite weiter → <b>Halbgerade</b>.', 'Anfang <b>und</b> Ende → <b>Strecke</b>.']) +
+        BSP('Die Linie beginnt bei A und geht durch B immer weiter.', ['Wie viele Enden? Nur eins: bei A.', '→ <b>Halbgerade</b>']) +
+        achtung('Nur die <b>Strecke</b> hat eine Länge, die du messen kannst. Gerade und Halbgerade sind unendlich lang.') +
+        soTest('Benenne die Linien.', '', 'eine Linie mit Anfang und Ende', '<b>Strecke</b>'),
       aufgaben: ['art', 'art'] },
     { t: 'Die Schreibweise mit Klammern', kurz: '(AB) Gerade · [AB) Halbgerade · [AB] Strecke. Runde Klammer = kein Ende, eckige Klammer = hier ist ein Ende.',
       html: () => lead('Die Klammern zeigen, wo die Linie ein Ende hat:') +
         tabelle(['Linie', 'Schreibweise', 'so liest du'], [['Gerade', '<b>(AB)</b>', 'die Gerade AB'], ['Halbgerade', '<b>[AB)</b>', 'die Halbgerade mit Anfang A durch B'], ['Strecke', '<b>[AB]</b>', 'die Strecke AB']]) +
+        SO(['Welche Linie ist es? Gerade, Halbgerade oder Strecke?', 'Wo die Linie ein <b>Ende</b> hat, steht eine <b>eckige</b> Klammer [ ].', 'Wo die Linie <b>weitergeht</b>, steht eine <b>runde</b> Klammer ( ).', 'Bei der Halbgeraden steht der Anfangspunkt zuerst.']) +
+        BSP('die Halbgerade mit Anfang E durch F', ['Anfang bei E → eckige Klammer: [E', 'geht durch F weiter → runde Klammer: F)', '→ <b>[EF)</b>']) +
         achtung('[AB) und [BA) sind <b>nicht</b> gleich: [BA) beginnt in B und geht in die andere Richtung.') +
-        soTest('Wie schreibt man die Strecke von C bis D?', '', '', '[CD]'),
+        soTest('Benenne die Linien. Schreib sie richtig.', '', 'die Strecke von C bis D', '<b>[CD]</b>'),
       aufgaben: ['schreib', 'schreib'] },
-    { t: 'Strecken messen und der Mittelpunkt', kurz: '0 des Lineals an den Anfang. 1 cm = 10 mm: 5 cm 6 mm = <b>5,6 cm</b> = 56 mm. Mittelpunkt: Länge : 2.',
-      html: () => lead('Leg die <b>0</b> des Lineals genau auf den Anfangspunkt und lies am Endpunkt ab. Die kleinen Striche sind <b>Millimeter</b>.') +
+    { t: 'Strecken messen', kurz: '0 des Lineals an den Anfang. 1 cm = 10 mm: 5 cm 6 mm = <b>5,6 cm</b> = 56 mm.',
+      html: () => lead('Auf dem Lineal stehen bei den langen Strichen die <b>cm</b>. Die kleinen Striche sind <b>Millimeter</b> (mm). 1 cm = 10 mm.') +
         lineal(56, 8) +
-        regeln(['Die Strecke endet nach 5 cm und 6 kleinen Strichen → 5 cm 6 mm = <b>5,6 cm</b> = <b>56 mm</b>.', 'Der <b>Mittelpunkt M</b> teilt die Strecke in zwei gleich lange Hälften: [AB] = 7 cm → [AM] = 7 : 2 = <b>3,5 cm</b>.', 'Andersherum: [AM] = 4,5 cm → [AB] = 2 · 4,5 = <b>9 cm</b>.']) +
-        achtung('Nicht bei der 1 anfangen! Die 0 muss genau am Anfang der Strecke liegen.'),
-      aufgaben: ['messen', 'mitte'] },
+        SO(['Leg die <b>0</b> des Lineals genau auf den Anfangspunkt.', 'Lies am Endpunkt ab: erst die ganzen cm, dann die kleinen Striche (mm).', 'Schreib in cm mit Komma (5 cm 6 mm = 5,6 cm) oder in mm (56 mm).']) +
+        BSP('die rote Strecke im Bild', ['letzte Zahl vor dem Ende: 5 → <b>5 cm</b>', 'danach 6 kleine Striche → <b>6 mm</b>', '5 cm 6 mm = <b>5,6 cm</b> = <b>56 mm</b>']) +
+        achtung('Nicht bei der 1 anfangen! Die 0 muss genau am Anfang der Strecke liegen.') +
+        soTest('Miss die Strecke.', '', 'Wie lang ist die rote Strecke oben? Schreib in cm.', '<b>5,6 cm</b>'),
+      aufgaben: ['messen', 'messen'] },
+    { t: 'Der Mittelpunkt einer Strecke', kurz: 'Der <b>Mittelpunkt M</b> teilt die Strecke in zwei gleiche Hälften: [AM] = [AB] : 2 und [AB] = 2 · [AM].',
+      html: () => lead('Der <b>Mittelpunkt M</b> liegt genau in der Mitte einer Strecke. Er teilt sie in zwei gleich lange Hälften.') +
+        SO(['Lies genau: Ist die <b>ganze</b> Strecke [AB] gegeben oder nur die <b>Hälfte</b> [AM]?', 'Ganze Strecke gegeben, Hälfte gesucht → <b>: 2</b>.', 'Hälfte gegeben, ganze Strecke gesucht → <b>· 2</b>.']) +
+        BSP('zwei Aufgaben', ['[AB] = 7 cm → [AM] = 7 cm : 2 = <b>3,5 cm</b>', '[AM] = 4,5 cm → [AB] = 2 · 4,5 cm = <b>9 cm</b>']) +
+        achtung('[AM] ist nur die <b>halbe</b> Strecke. Die ganze Strecke ist immer doppelt so lang.') +
+        soTest('Ergänze.', '', 'M ist der Mittelpunkt von [RS]. [RS] = 9 cm. Wie lang ist [RM]?', '9 cm : 2 = <b>4,5 cm</b>'),
+      aufgaben: ['mitte', 'mitte'] },
     { t: 'Längen mit Komma umwandeln', kurz: 'km – hm – dam – m – dm – cm – mm (immer mal 10): 2,35 m = <b>235 cm</b> · 125 mm = <b>12,5 cm</b> · 850 m = <b>0,85 km</b>.',
-      html: () => lead('Längen wandelst du mit der Umwandlungstabelle um – auch mit Komma. Die letzte Ziffer vor dem Komma kommt in die Spalte ihrer Einheit, das Komma steht hinter der neuen Einheit.') +
+      html: () => lead('Längen wandelst du mit der Umwandlungstabelle um – auch mit Komma. Von Spalte zu Spalte ist es immer mal 10.') +
         tafel(['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'], [['', '', '', '<b>2</b>,', '3', '5', ''], ['0,', '8', '5', '<b>0</b>', '', '', '']]) +
-        regeln(['1 km = 1.000 m · 1 m = 100 cm · 1 cm = 10 mm', '2,35 m → 2 in die m-Spalte, 3 und 5 dahinter → <b>235 cm</b>', '850 m → die 0 in die m-Spalte, Komma hinter km → <b>0,85 km</b>']) +
-        soTest('Wandle um.', '', '125 mm = ___ cm', '12,5 cm'),
+        SO(['Schreib die Ziffer <b>vor</b> dem Komma in die Spalte ihrer Einheit, die anderen Ziffern daneben.', 'Füll mit Nullen auf bis zur neuen Einheit.', 'Setz das Komma <b>hinter</b> die Spalte der neuen Einheit.']) +
+        BSP('2,35 m in cm und 850 m in km', ['2,35 m → 2 in die m-Spalte, 3 bei dm, 5 bei cm → <b>235 cm</b>', '850 m → die 0 in die m-Spalte, 5 bei dam, 8 bei hm. Bei km steht nichts → 0 → <b>0,85 km</b>']) +
+        achtung('In die <b>größere</b> Einheit wird die Zahl kleiner: 125 mm = <b>12,5 cm</b> (nicht 1.250 cm).') +
+        soTest('Wandle um.', '', '125 mm = ___ cm', '<b>12,5</b> cm'),
       aufgaben: ['laenge', 'laenge'] },
   ],
   karten: {
@@ -576,29 +653,37 @@ const E6 = {
   imTest: [['Ist der Winkel spitz, recht oder stumpf?'], ['Berechne den Umfang.']],
   regeln: [
     { t: 'Spitz, recht und stumpf', kurz: '<b>Rechter Winkel</b> = Ecke eines Blattes (90°, Kästchen). <b>Spitz</b> = enger. <b>Stumpf</b> = weiter offen.',
-      html: () => lead('Ein Winkel hat zwei <b>Schenkel</b> und einen <b>Scheitel</b> (die Ecke). Vergleiche ihn mit der Ecke eines Blattes – das ist der <b>rechte Winkel</b> (90°).') +
+      html: () => lead('Ein Winkel hat zwei <b>Schenkel</b> (Linien) und einen <b>Scheitel</b> (die Ecke). Die Ecke eines Blattes ist ein <b>rechter Winkel</b>: 90° (Grad).') +
         '<div class="pt-reihe">' + [[45, 'spitz'], [90, 'recht'], [130, 'stumpf']].map(([g, a]) => '<figure>' + winkelBild(g, 90 - g / 2, true, { cy: 180, L: 110 }).replace('width="240" height="220"', 'width="120" height="110"') + '<figcaption>' + WN[a] + '</figcaption></figure>').join('') + '</div>' +
-        regeln(['<b>spitzer Winkel</b>: enger als die Blattecke (kleiner als 90°)', '<b>rechter Winkel</b>: genau wie die Blattecke (90°). Man markiert ihn mit einem kleinen <b>Kästchen</b>.', '<b>stumpfer Winkel</b>: weiter offen als die Blattecke (größer als 90°)']) +
-        trick('Prüfe mit der Ecke eines Blattes oder mit dem Geodreieck: passt genau → recht, enger → spitz, weiter → stumpf.'),
+        SO(['Leg die Ecke eines Blattes (oder das Geodreieck) an den Scheitel.', 'Passt der Winkel genau → <b>recht</b> (90°). Man markiert ihn mit einem kleinen <b>Kästchen</b>.', 'Enger → <b>spitz</b> (kleiner als 90°). Weiter offen → <b>stumpf</b> (größer als 90°).']) +
+        BSP('Ein Winkel hat 120°.', ['120° ist größer als 90°.', '→ <b>stumpfer Winkel</b>']) +
+        achtung('Die <b>Länge</b> der Schenkel ist egal. Es zählt nur, wie weit der Winkel offen ist.') +
+        soTest('Ist der Winkel spitz, recht oder stumpf?', '', 'Ein Winkel hat 45°.', '<b>spitz</b> (kleiner als 90°)'),
       aufgaben: ['winkel', 'winkel'] },
-    { t: 'Winkel im Alltag', kurz: 'Um 3 Uhr und um 9 Uhr bilden die Zeiger einen <b>rechten</b> Winkel. Weniger als 3 Stunden auseinander → spitz.',
+    { t: 'Winkel im Alltag und an der Uhr', kurz: 'Von Zahl zu Zahl auf der Uhr sind es <b>30°</b>. Um 3 Uhr und um 9 Uhr: 90° = rechter Winkel.',
       html: () => lead('Winkel findest du überall: an Türen, Fenstern, Heften – und an der Uhr.') +
         '<div class="pt-reihe">' + uhr(3, 0, 110) + uhr(1, 0, 110) + uhr(5, 0, 110) + '</div><p class="kr-leise">3 Uhr: rechter Winkel · 1 Uhr: spitzer Winkel · 5 Uhr: stumpfer Winkel</p>' +
-        regeln(['Ecke von Tür, Fenster, Heft → <b>recht</b>', 'Spitze eines Pizzastücks → <b>spitz</b>', 'weit aufgeklappter Laptop → <b>stumpf</b>']) +
-        soTest('Ist der Winkel spitz, recht oder stumpf?', '', 'Ein Winkel hat 120°.', 'stumpf (größer als 90°)'),
+        SO(['Von einer Zahl der Uhr zur nächsten sind es <b>30°</b>.', 'Zähl die Zahlen zwischen den Zeigern und rechne · 30°.', 'Vergleiche mit 90°: weniger → spitz, genau 90° → recht, mehr → stumpf.']) +
+        BSP('Um 5 Uhr', ['Von der 12 bis zur 5 sind es 5 Zahlen.', '5 · 30° = 150°', '150° ist mehr als 90° → <b>stumpf</b>']) +
+        regeln(['Ecke von Tür, Fenster, Heft → <b>recht</b> · Spitze eines Pizzastücks → <b>spitz</b> · weit aufgeklappter Laptop → <b>stumpf</b>']) +
+        achtung('Auch um <b>9 Uhr</b> ist es ein rechter Winkel: Von der 9 bis zur 12 sind es 3 Zahlen → 3 · 30° = 90°.') +
+        soTest('Ist der Winkel spitz, recht oder stumpf?', '', 'Es ist genau 2 Uhr. Welchen Winkel bilden die Zeiger?', '2 · 30° = 60° → <b>spitz</b>'),
       aufgaben: ['grad', 'grad'] },
     { t: 'Umfang: einmal rundherum', kurz: '<b>Umfang = alle Seiten addieren</b>. Dreieck mit 3 cm, 4 cm, 5 cm: U = 3 + 4 + 5 = 12 cm.',
-      html: () => lead('Der <b>Umfang</b> ist der Weg einmal ganz um die Figur herum. Du addierst <b>alle</b> Seiten.') +
+      html: () => lead('Der <b>Umfang</b> ist der Weg einmal ganz um die Figur herum. Zaun um ein Beet, Rahmen um ein Bild, Runde um den Sportplatz: immer der Umfang.') +
         dreieckBild(4, 3, 5, 'cm') +
-        regeln(['U = 3 cm + 4 cm + 5 cm = <b>12 cm</b>', 'Zaun um ein Beet, Rahmen um ein Bild, Runde um den Sportplatz → immer der <b>Umfang</b>.']) +
-        achtung('Schreib immer die <b>Einheit</b> dazu (cm, m) – und vergiss keine Seite.'),
+        SO(['Schreib alle Seitenlängen auf.', 'Zähl alle zusammen.', 'Schreib die Einheit dazu (cm, m).']) +
+        BSP('das Dreieck im Bild', ['Seiten: 3 cm, 4 cm, 5 cm', 'U = 3 cm + 4 cm + 5 cm = <b>12 cm</b>']) +
+        achtung('Vergiss keine Seite. Bleibt bei einem Zaun ein Tor frei (z. B. 1 m), ziehst du es am Ende ab.') +
+        soTest('Berechne den Umfang.', '', 'Ein Dreieck hat die Seiten 6 cm, 8 cm und 9 cm.', '6 + 8 + 9 = <b>23 cm</b>'),
       aufgaben: ['umfangD', 'zaun'] },
     { t: 'Quadrat und Rechteck – auch rückwärts', kurz: 'Quadrat: <b>U = 4 · Seite</b>. Rechteck: <b>U = 2 · (Länge + Breite)</b>. Rückwärts: Quadrat-Seite = U : 4.',
-      html: () => lead('Beim Quadrat und beim Rechteck geht es schneller mit einer Formel:') +
+      html: () => lead('Beim Quadrat und beim Rechteck geht es schneller mit einer <b>Formel</b> (einer festen Rechenregel).') +
         '<div class="pt-reihe">' + rechteckBild(5, 5, 'cm', true) + rechteckBild(6, 4, 'cm') + '</div>' +
-        regeln(['<b>Quadrat</b>: 4 gleich lange Seiten → U = 4 · 5 cm = <b>20 cm</b>', '<b>Rechteck</b>: 2 Längen + 2 Breiten → U = 2 · (6 + 4) = 2 · 10 = <b>20 cm</b>', 'Rückwärts: Ein Quadrat hat U = 24 cm → Seite = 24 : 4 = <b>6 cm</b>']) +
+        SO(['Quadrat: <b>U = 4 · Seite</b>.', 'Rechteck: <b>U = 2 · (Länge + Breite)</b>. Erst die Klammer rechnen!', 'Rückwärts beim Quadrat: Seite = U : 4.', 'Rückwärts beim Rechteck: U − 2 · Länge = zwei Breiten. Dann : 2.']) +
+        BSP('drei Aufgaben', ['Quadrat mit 5 cm: U = 4 · 5 cm = <b>20 cm</b>', 'Rechteck 6 cm × 4 cm: U = 2 · (6 + 4) = 2 · 10 = <b>20 cm</b>', 'Rechteck mit U = 54 cm und Länge 14 cm: 2 · 14 = 28 → 54 − 28 = 26 → 26 : 2 = <b>13 cm</b> breit']) +
         achtung('Beim Rechteck nicht nur Länge + Breite rechnen – das ist erst der <b>halbe</b> Weg. Mal 2!') +
-        soTest('Berechne den Umfang.', '', 'Rechteck: 8 cm lang, 5 cm breit', 'U = 2 · (8 + 5) = 26 cm'),
+        soTest('Berechne den Umfang.', '', 'Rechteck: 8 cm lang, 5 cm breit', 'U = 2 · (8 + 5) = <b>26 cm</b>'),
       aufgaben: ['umfangQ', 'umfangR', 'seite'] },
   ],
   karten: {

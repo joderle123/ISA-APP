@@ -14,6 +14,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 
 // ---------- Etappe 1: Imperativ und Wege in der Stadt ----------
 // [Verb, du-Form, Satz, richtige Formen, falsche Formen, Hinweis]
@@ -62,28 +64,32 @@ const E1 = {
   imTest: [['Ergänze den Imperativ.'], ['Mach aus dem Satz einen Imperativ.'], ['Ergänze: am, an der, in der, im.']],
   regeln: [
     { t: 'Der Imperativ mit du', kurz: 'du gehst → <b>Geh!</b> · du kommst → <b>Komm!</b> – ohne -st, ohne „du“, das Verb steht vorn.',
-      html: () => lead('Mit dem <b>Imperativ</b> sagst du jemandem, was er tun soll – zum Beispiel bei einer Wegbeschreibung. Für <b>du</b> nimmst du die du-Form ohne <b>-st</b> und ohne <b>du</b>.') +
-        tabelle(['Verb', 'du …', 'Imperativ'], [['gehen', 'du geh<s>st</s>', '<b>Geh!</b>'], ['kommen', 'du komm<s>st</s>', '<b>Komm!</b>'], ['warten', 'du wartest', '<b>Warte!</b>'], ['nehmen', 'du nimmst', '<b>Nimm!</b>'], ['lesen', 'du liest', '<b>Lies!</b>'], ['fahren', 'du fährst', '<b>Fahr!</b>'], ['sein', 'du bist', '<b>Sei!</b>']]) +
-        achtung('Das <b>i</b> oder <b>ie</b> bleibt: Nimm! Lies! Gib! – aber das <b>ä</b> fällt weg: Fahr! (nicht: Fähr!)') +
+      html: () => lead('Der <b>Imperativ</b> ist eine Aufforderung: Du sagst jemandem, was er tun soll. Zum Beispiel bei einer Wegbeschreibung: <i>Geh geradeaus!</i>') +
+        schritte(['Bilde die du-Form: du gehst, du nimmst.', 'Streich <b>du</b> und die Endung <b>-st</b>: <s>du</s> geh<s>st</s> → Geh! (auch richtig: Gehe!)', 'Das Verb steht vorn und beginnt groß. Am Ende steht <b>!</b>']) +
+        tabelle(['Verb', 'du …', 'Imperativ'], [['gehen', 'du geh<s>st</s>', '<b>Geh!</b>'], ['warten', 'du warte<s>st</s>', '<b>Warte!</b>'], ['nehmen', 'du nimm<s>st</s>', '<b>Nimm!</b>'], ['lesen', 'du liest', '<b>Lies!</b>'], ['fahren', 'du fährst', '<b>Fahr!</b>'], ['sein', 'du bist', '<b>Sei!</b>'], ['auf|schreiben', 'du schreibst auf', '<b>Schreib</b> … <b>auf</b>!']]) +
+        achtung('Das <b>i</b> oder <b>ie</b> bleibt: Nimm! Lies! Gib! – aber aus <b>ä</b> wird wieder <b>a</b>: Fahr! (nicht: Fähr!). <b>sein</b> ist ganz anders: Sei!') +
         soTest('Ergänze den Imperativ.', '', 'Du sagst zu Noah: ' + L + ' geradeaus! (gehen)', '<b>Geh</b> geradeaus!'),
-      aufgaben: ['impDu', 'impDu', 'umformen'] },
+      aufgaben: ['impDu', 'impDu', 'impDu'] },
     { t: 'Der Imperativ mit ihr und Sie', kurz: 'ihr geht → <b>Geht!</b> · Sie gehen → <b>Gehen Sie!</b> · sein: <b>Sei! Seid! Seien Sie!</b>',
-      html: () => lead('Sprichst du mit <b>mehreren Freunden</b>, nimmst du die ihr-Form ohne „ihr“. Sprichst du <b>höflich</b> mit Erwachsenen, steht „Sie“ direkt nach dem Verb.') +
+      html: () => lead('Sprichst du mit <b>mehreren</b> Freunden (ihr) oder <b>höflich</b> mit einem Erwachsenen (Sie), sieht der Imperativ anders aus.') +
+        schritte(['Mit wem sprichst du? Mehrere Freunde → <b>ihr</b>. Ein Erwachsener → <b>Sie</b>.', '<b>ihr</b>: Nimm die ihr-Form und streich „ihr“: <s>ihr</s> geht → Geht!', '<b>Sie</b>: Nimm die Sie-Form und stell das Verb vor „Sie“: Sie gehen → Gehen Sie!']) +
         tabelle(['', 'du', 'ihr', 'Sie'], [['gehen', 'Geh!', '<b>Geht!</b>', '<b>Gehen Sie!</b>'], ['kommen', 'Komm!', '<b>Kommt!</b>', '<b>Kommen Sie!</b>'], ['lesen', 'Lies!', '<b>Lest!</b>', '<b>Lesen Sie!</b>'], ['sein', 'Sei leise!', '<b>Seid</b> leise!', '<b>Seien Sie</b> leise!']]) +
-        trick('Mit <b>bitte</b> klingt es freundlicher: Komm <b>bitte</b> mit! Warten Sie <b>bitte</b> hier!') +
-        achtung('ihr <b>seid</b> mit d – nicht „seit“. Bei Sie fehlt das „Sie“ nie: <b>Gehen Sie</b> geradeaus!'),
-      aufgaben: ['impForm', 'impForm', 'umformen'] },
+        achtung('ihr <b>seid</b> mit d – nicht „seit“. Bei Sie fehlt das „Sie“ nie: <b>Gehen Sie</b> geradeaus!') +
+        soTest('Ergänze den Imperativ.', '', 'Frau Sommer sagt zur Klasse: ' + L + ' bitte leise! (sein)', '<b>Seid</b> bitte leise!'),
+      aufgaben: ['impForm@einfach', 'impForm@einfach'] },
     { t: 'Verben mit zwei Teilen', kurz: 'ab|biegen: <b>Biegt</b> links <b>ab</b>! · vorbei|gehen: <b>Geh</b> am Dom <b>vorbei</b>! Der kleine Teil steht am Ende.',
-      html: () => lead('Manche Verben haben zwei Teile. Im Imperativ steht der Hauptteil vorn und der kleine Teil <b>ganz am Ende</b>.') +
-        tabelle(['Verb', 'Imperativ'], [['ab|biegen', '<b>Bieg</b> an der Ampel links <b>ab</b>!'], ['vorbei|gehen', '<b>Geht</b> am Dom <b>vorbei</b>!'], ['an|rufen', '<b>Rufen Sie</b> Ihre Lehrerin <b>an</b>!'], ['auf|schreiben', '<b>Schreibt</b> den Namen <b>auf</b>!']]) +
-        regeln(['geradeaus ↑ · links ← · rechts →', 'Geht <b>bis zum</b> Hauptmarkt. · Geh <b>bis zur</b> Mosel.']) +
+      html: () => lead('Manche Verben haben zwei Teile: <b>ab|biegen</b>, <b>an|rufen</b>. Im Imperativ steht der Hauptteil vorn. Der kleine Teil steht <b>ganz am Ende</b>.') +
+        schritte(['Trenn das Verb: ab|biegen → biegen + ab.', 'Bilde den Imperativ vom Hauptteil: Bieg! / Biegt! / Biegen Sie!', 'Stell den kleinen Teil ans Ende: Biegt links <b>ab</b>!']) +
+        tabelle(['Verb', 'Imperativ'], [['ab|biegen', '<b>Bieg</b> an der Ampel links <b>ab</b>!'], ['vorbei|gehen', '<b>Geht</b> am Dom <b>vorbei</b>!'], ['an|rufen', '<b>Rufen Sie</b> Ihre Lehrerin <b>an</b>!'], ['mit|kommen', '<b>Komm</b> <b>mit</b>!']]) +
+        achtung('Nicht: „Abbiegt links!“ Der kleine Teil steht nie vorn.') +
         soTest('Mach aus dem Satz einen Imperativ.', '', 'Ihr biegt links ab.', '<b>Biegt</b> links <b>ab</b>!'),
-      aufgaben: ['umformen', 'impForm'] },
+      aufgaben: ['umformen', 'umformen', 'impForm'] },
     { t: 'Wo ist das? am, an der, in der, im', kurz: '<b>am</b> Hauptmarkt · <b>an der</b> Mosel · <b>in der</b> Simeonstraße · <b>im</b> Planquadrat C1',
-      html: () => lead('Mit dem Stadtplan sagst du, wo etwas liegt. Lern die Ausdrücke wie Bausteine:') +
-        tabelle(['', 'Beispiel'], [['<b>am</b> (der / das)', 'Der Brunnen steht <b>am</b> Hauptmarkt. · <b>am</b> Ufer'], ['<b>an der</b> (die)', 'Trier liegt <b>an der</b> Mosel. · <b>an der</b> Porta Nigra'], ['<b>in der</b> + Straße', 'Das Eiscafé ist <b>in der</b> Fleischstraße.'], ['<b>im</b> + Planquadrat', 'Der Dom liegt <b>im</b> Planquadrat D2.']]) +
-        trick('Ein <b>Planquadrat</b> hat einen Buchstaben und eine Zahl: C1. Finger auf den Buchstaben oben, dann nach unten bis zur Zahl.') +
-        achtung('<b>am</b> = an dem, <b>im</b> = in dem.'),
+      html: () => lead('Mit dem Stadtplan sagst du, <b>wo</b> etwas liegt. Dafür brauchst du <b>an</b> oder <b>in</b> – und den Artikel.') +
+        schritte(['Was ist es? Eine <b>Straße</b> oder ein <b>Planquadrat</b> → <b>in</b>. Ein Platz, ein Fluss, ein Ufer, ein Tor → <b>an</b>.', 'Such den Artikel: der, die oder das?', 'der / das → <b>am</b> oder <b>im</b>. die → <b>an der</b> oder <b>in der</b>.']) +
+        tabelle(['', 'der / das', 'die'], [['an', '<b>am</b> Hauptmarkt (der) · <b>am</b> Ufer (das)', '<b>an der</b> Mosel · <b>an der</b> Porta Nigra'], ['in', '<b>im</b> Planquadrat D2 (das)', '<b>in der</b> Simeonstraße']]) +
+        achtung('<b>am</b> = an dem, <b>im</b> = in dem. Jede <b>Straße</b> ist „die“: <b>in der</b> Fleischstraße.') +
+        soTest('Ergänze: am, an der, in der, im.', '', 'Trier liegt ' + L + ' Mosel.', 'Trier liegt <b>an der</b> Mosel.'),
       aufgaben: ['wo', 'wo'] },
   ],
   karten: {
@@ -92,8 +98,8 @@ const E1 = {
       if (b < 2) return W('Du sagst zu Noah: ' + lueckeSatz(satz) + ' <small>(' + v + ')</small>', r[0], f, warum, { consigne: ['Ergänze den Imperativ.'] });
       return TL('Du sagst zu Noah (<b>du</b>). Ergänze den Imperativ von <b>' + v + '</b>.', satz, r, warum, { consigne: ['Ergänze den Imperativ.'] });
     } },
-    impForm: { t: 'Imperativ mit ihr und Sie', gen: (b) => {
-      const [p, v, form, satz, r, f] = zufall(IMP_IS), wem = p === 'ihr' ? 'Frau Sommer sagt zur Klasse (<b>ihr</b>):' : 'Du sprichst höflich mit einer Frau (<b>Sie</b>):';
+    impForm: { t: 'Imperativ mit ihr und Sie', gen: (b, thema) => {
+      const [p, v, form, satz, r, f] = zufall(thema === 'einfach' ? IMP_IS.filter((x) => !/^(ab|an|auf|mit|vorbei)/.test(x[1])) : IMP_IS), wem = p === 'ihr' ? 'Frau Sommer sagt zur Klasse (<b>ihr</b>):' : 'Du sprichst höflich mit einer Frau (<b>Sie</b>):';
       const warum = esc(form) + ' → <b>' + esc(satz.replace('___', r)) + '</b>' + (p === 'ihr' ? ' – ohne „ihr“.' : ' – „Sie“ steht direkt nach dem Verb.');
       if (b < 2) return W(wem + ' ' + lueckeSatz(satz) + ' <small>(' + v + ')</small>', r, f, warum, { consigne: ['Ergänze den Imperativ.'] });
       return TL(wem + ' Ergänze den Imperativ von <b>' + v + '</b>.', satz, r, warum, { consigne: ['Ergänze den Imperativ.'] });
@@ -134,24 +140,34 @@ const E2 = {
   id: 'woerter', t: 'Lange Wörter, Satzzeichen', sy: '🧩', farbe: '#ffd166', ex: 'Teil 2', punkte: 8,
   imTest: [['Schreib das neue Wort mit Artikel.'], ['Setze die Satzzeichen. Achte auf große Buchstaben.']],
   regeln: [
-    { t: 'Zusammengesetzte Nomen', kurz: 'die Stadt + der <b>Plan</b> = <b>der</b> Stadtplan – das <b>letzte</b> Wort bestimmt den Artikel.',
-      html: () => lead('Aus zwei Wörtern wird ein neues: Stadt + Plan = Stadtplan. Das erste Wort sagt, <b>was für ein</b> Plan es ist: ein Plan von der Stadt.') +
+    { t: 'Zusammengesetzte Nomen: der Artikel', kurz: 'die Stadt + der <b>Plan</b> = <b>der</b> Stadtplan – das <b>letzte</b> Wort bestimmt den Artikel.',
+      html: () => lead('Aus zwei Nomen wird ein neues Nomen: die Stadt + der Plan = <b>der Stadtplan</b>. Das erste Wort sagt, <b>was für ein</b> Plan es ist: ein Plan von der Stadt.') +
+        schritte(['Such das <b>letzte</b> Wort: Stadt<b>plan</b> → Plan.', 'Welchen Artikel hat es? <b>der</b> Plan.', 'Dieser Artikel gilt für das ganze Wort: <b>der</b> Stadtplan.']) +
         tabelle(['Teil 1', 'Teil 2', 'neues Wort'], [['das Haus', 'die Aufgabe', '<b>die</b> Hausaufgabe'], ['die Schule', 'das Heft', '<b>das</b> Schulheft'], ['das Rad', 'die Tour', '<b>die</b> Radtour'], ['der Mittag', 'das Essen', '<b>das</b> Mittagessen']]) +
-        trick('Schau immer auf das <b>Ende</b> vom Wort: Schul<b>heft</b> → das Heft → <b>das</b> Schulheft.') +
-        soTest('Schreib das Wort mit Artikel.', '', 'die Schule + der Bus = ' + L, '<b>der</b> Schulbus'),
-      aufgaben: ['artikel', 'artikel', 'bauen'] },
+        achtung('Der Artikel vom <b>ersten</b> Wort zählt nicht: nicht „die Schulbus“, sondern <b>der</b> Schulbus (der Bus).') +
+        soTest('Schreib das neue Wort mit Artikel.', '', 'die Schule + der Bus = ' + L, '<b>der</b> Schulbus'),
+      aufgaben: ['artikel', 'artikel'] },
     { t: 'Zusammen schreiben – nur vorn groß', kurz: 'Man schreibt <b>zusammen</b>, nur der Anfang ist groß: die Winter<b>j</b>acke. Manchmal kommt etwas dazwischen: Klasse<b>n</b>zimmer, Geburtstag<b>s</b>kuchen.',
-      html: () => lead('Das neue Wort ist <b>ein</b> Wort. Du schreibst es ohne Leerzeichen, und nur der erste Buchstabe ist groß.') +
-        regeln(['die Winterjacke – nicht: die Winter Jacke, nicht: die WinterJacke', 'die Schul<s>e</s> + der Bus → der Schulbus (das e fällt weg)', 'die Klasse → das Klasse<b>n</b>zimmer · der Geburtstag → der Geburtstag<b>s</b>kuchen']) +
-        achtung('Auch Verben und Adjektive bauen mit: die <b>Fahr</b>karte (fahren), die <b>Groß</b>stadt (groß).'),
+      html: () => lead('Das neue Wort ist <b>ein</b> Wort. Du schreibst es ohne Leerzeichen. Nur der erste Buchstabe ist groß.') +
+        schritte(['Schreib das erste Wort ohne Artikel: Winter', 'Häng das zweite Wort <b>klein</b> an: Winter<b>j</b>acke', 'Setz den Artikel vom letzten Wort davor: <b>die</b> Winterjacke.']) +
+        regeln(['die Schul<s>e</s> + der Bus → der Schulbus (das e fällt weg)', 'die Klasse → das Klasse<b>n</b>zimmer · der Geburtstag → der Geburtstag<b>s</b>kuchen']) +
+        achtung('Nicht: „die Winter Jacke“, nicht: „die WinterJacke“. Richtig: <b>die Winterjacke</b>.') +
+        soTest('Schreib das neue Wort mit Artikel.', '', 'der Winter + die Jacke', '<b>die Winterjacke</b>'),
       aufgaben: ['bauen', 'bauen'] },
-    { t: 'Satzarten und Satzzeichen', kurz: 'Aussage <b>.</b> · W-Frage <b>?</b> · Ja-/Nein-Frage <b>?</b> · Aufforderung <b>!</b> – danach geht es <b>groß</b> weiter.',
-      html: () => lead('Die Stellung vom Verb zeigt dir, was für ein Satz es ist – und welches Zeichen ans Ende kommt.') +
+    { t: 'Satzarten erkennen', kurz: 'Aussage <b>.</b> · W-Frage <b>?</b> · Ja-/Nein-Frage <b>?</b> · Aufforderung <b>!</b>',
+      html: () => lead('Es gibt vier <b>Satzarten</b>. Du erkennst sie am <b>Anfang</b> vom Satz. Jede Satzart hat ihr Zeichen am Ende.') +
+        schritte(['Beginnt der Satz mit einem <b>Fragewort</b> (wer, wo, wann …)? → W-Frage <b>?</b>', 'Beginnt er mit dem <b>Verb</b>? Frag: Wer tut es? Steht das danach (du, ihr, Lina, der Bus)? → Ja-/Nein-Frage <b>?</b> Steht es nicht da? → Aufforderung <b>!</b>', 'Sonst (Person oder Zeit vorn, Verb auf Position 2) → Aussage <b>.</b>']) +
         tabelle(['Satzart', 'Verb', 'Zeichen', 'Beispiel'], [['Aussage', 'Position 2', '<b>.</b>', 'Der Bus fährt um drei.'], ['W-Frage', 'Position 2', '<b>?</b>', 'Wann fährt der Bus?'], ['Ja-/Nein-Frage', 'Position 1', '<b>?</b>', 'Fährt der Bus um drei?'], ['Aufforderung', 'Position 1', '<b>!</b>', 'Komm mit!']]) +
-        achtung('Nach <b>. ? !</b> beginnt ein neuer Satz – mit einem <b>großen</b> Buchstaben.') +
-        trick('Lies den Text leise vor. Wo deine Stimme eine Pause macht, endet oft ein Satz.') +
-        soTest('Setze die Satzzeichen. Achte auf große Buchstaben.', '', 'hast du Hunger ich habe noch Chips', 'Hast du Hunger? Ich habe noch Chips.'),
-      aufgaben: ['satzart', 'satzart', 'schreibung'] },
+        achtung('<b>Hast du</b> Hunger? ist eine Frage (du steht da). <b>Ruf</b> mich an! ist eine Aufforderung (du steht nicht da).') +
+        soTest('Setze die Satzzeichen. Achte auf große Buchstaben.', '', 'Wann fährt der Bus …', 'W-Frage → Wann fährt der Bus<b>?</b>'),
+      aufgaben: ['satzart', 'satzart'] },
+    { t: 'Satzzeichen setzen – danach groß', kurz: 'Am Satzende <b>. ? !</b> – danach geht es <b>groß</b> weiter.',
+      html: () => lead('Im Test bekommst du einen kurzen Text <b>ohne</b> Satzzeichen. Du schreibst ihn richtig ab.') +
+        schritte(['Such das Ende von jedem Satz. Lies leise: Wo macht deine Stimme eine Pause? Wo beginnt ein neues Verb mit neuer Person?', 'Bestimm die Satzart und setz <b>.</b> oder <b>?</b> oder <b>!</b>', 'Schreib den ersten Buchstaben von jedem Satz <b>groß</b>.']) +
+        regeln(['hast du Hunger ich habe noch Chips', '→ <b>H</b>ast du Hunger<b>?</b> <b>I</b>ch habe noch Chips<b>.</b>']) +
+        achtung('Nach <b>. ? !</b> beginnt ein neuer Satz – immer mit einem <b>großen</b> Buchstaben.') +
+        soTest('Setze die Satzzeichen. Achte auf große Buchstaben.', '', 'wo ist Jana sie ist im Bus', '<b>W</b>o ist Jana<b>?</b> <b>S</b>ie ist im Bus<b>.</b>'),
+      aufgaben: ['schreibung', 'schreibung'] },
   ],
   karten: {
     artikel: { t: 'Der Artikel vom neuen Wort', gen: (b) => {
@@ -173,7 +189,8 @@ const E2 = {
       const t = zufall(TEXTE_Z), r = bauText(t, (a) => ZEICHEN[a]), roh = t.map((x) => x[0]).join(' ');
       const warum = 'Fragen enden mit <b>?</b>, Aussagen mit <b>.</b>, Aufforderungen mit <b>!</b> – danach geht es groß weiter: <b>' + esc(r) + '</b>';
       if (b < 2) return W('Welcher Text ist richtig geschrieben?<br><small>' + esc(roh) + '</small>', r, [bauText(t, (a) => ZEICHEN[a], true, false), bauText(t, (a) => (a === 'f' ? '.' : a === 'a' ? '?' : '.')), bauText(t, (a) => ZEICHEN[a], false, true)], warum);
-      return T('Schreib den Text richtig ab: mit Satzzeichen und großen Buchstaben.<br><b>' + esc(roh) + '</b>', r, warum, { breit: true, gross: true, consigne: ['Setze die Satzzeichen. Achte auf große Buchstaben.'] });
+      const r2 = bauText(t, (a) => (a === 'i' ? '.' : ZEICHEN[a]));   // Aufforderung mit Punkt ist auch richtig
+      return T('Schreib den Text richtig ab: mit Satzzeichen und großen Buchstaben.<br><b>' + esc(roh) + '</b>', r2 === r ? r : [r, r2], warum, { breit: true, gross: true, consigne: ['Setze die Satzzeichen. Achte auf große Buchstaben.'] });
     } },
   },
   test: () => [['artikel', 1], ['artikel', 1], ['bauen', 1], ['bauen', 1], ['satzart', 1], ['satzart', 1], ['schreibung', 2]],
@@ -229,25 +246,33 @@ const E3 = {
   imTest: [['Ergänze das Partizip.'], ['Schreib die Sätze im Perfekt.']],
   regeln: [
     { t: 'Das Perfekt: haben + Partizip', kurz: 'haben auf <b>Position 2</b>, das Partizip <b>am Ende</b>: Ich <b>habe</b> Fußball <b>gespielt</b>.',
-      html: () => lead('Wenn du erzählst, was du gestern oder am Wochenende gemacht hast, nimmst du das <b>Perfekt</b>. Es hat zwei Teile: <b>haben</b> und das <b>Partizip</b>.') +
-        tabelle(['', 'haben (Position 2)', '…', 'Partizip (Ende)'], [['Ich', '<b>habe</b>', 'Fußball', '<b>gespielt</b>.'], ['Lina', '<b>hat</b>', 'ein Foto', '<b>gemacht</b>.'], ['Wir', '<b>haben</b>', 'den Dom', '<b>besucht</b>.'], ['<b>Hast</b>', 'du', 'die Hausaufgaben', '<b>gemacht</b>?']]) +
+      html: () => lead('Mit dem <b>Perfekt</b> erzählst du, was <b>schon passiert</b> ist: gestern, am Wochenende. Es hat zwei Teile: <b>haben</b> und das <b>Partizip</b> (gespielt, gemacht).') +
+        schritte(['Such die Person und nimm die passende Form von <b>haben</b>. Sie steht auf Position 2.', 'Der Rest vom Satz kommt in die Mitte.', 'Das <b>Partizip</b> kommt ganz ans Ende.']) +
+        tabelle(['', 'haben (Position 2)', '…', 'Partizip (Ende)'], [['Ich', '<b>habe</b>', 'Fußball', '<b>gespielt</b>.'], ['Lina', '<b>hat</b>', 'ein Foto', '<b>gemacht</b>.'], ['Wir', '<b>haben</b>', 'den Dom', '<b>besucht</b>.']]) +
         regeln(['ich <b>habe</b> · du <b>hast</b> · er/sie <b>hat</b> · wir <b>haben</b> · ihr <b>habt</b> · sie <b>haben</b>']) +
+        achtung('Das Partizip steht am <b>Ende</b>: Ich habe Karten <b>gespielt</b>. Nicht: „Ich habe gespielt Karten.“') +
         soTest('Schreib die Sätze im Perfekt.', '', 'Ich spiele Karten.', 'Ich <b>habe</b> Karten <b>gespielt</b>.'),
-      aufgaben: ['haben', 'satz', 'satz'] },
+      aufgaben: ['haben', 'haben', 'satz@get'] },
     { t: 'Das Partizip: ge … t', kurz: '<b>ge</b> + Stamm + <b>t</b>: spielen → <b>ge</b>spiel<b>t</b> · nach t und d: warten → <b>ge</b>wart<b>et</b>',
-      html: () => lead('Bei den meisten Verben baust du das Partizip so: <b>ge</b> + Stamm + <b>t</b>.') +
+      html: () => lead('Das <b>Partizip</b> ist die Verb-Form am Ende vom Perfekt-Satz. Bei den meisten Verben baust du es so: <b>ge</b> + Stamm + <b>t</b>.') +
+        schritte(['Nimm den Stamm: spiel<s>en</s> → spiel.', 'Setz <b>ge</b> davor: gespiel.', 'Häng <b>t</b> an: gespiel<b>t</b>. Endet der Stamm auf t oder d, häng <b>et</b> an: gewart<b>et</b>.']) +
         tabelle(['Verb', 'Stamm', 'Partizip'], [['spielen', 'spiel', '<b>ge</b>spiel<b>t</b>'], ['kaufen', 'kauf', '<b>ge</b>kauf<b>t</b>'], ['machen', 'mach', '<b>ge</b>mach<b>t</b>'], ['warten', 'wart', '<b>ge</b>wart<b>et</b>'], ['reden', 'red', '<b>ge</b>red<b>et</b>']]) +
-        achtung('Nach <b>t</b> oder <b>d</b> kommt <b>-et</b>: gewart<b>et</b>, gered<b>et</b>. Und das <b>t</b> am Ende nicht vergessen: gespielt – nicht „gespielen“.'),
+        achtung('Das <b>t</b> am Ende nicht vergessen: gespielt – nicht „gespielen“ oder „gespiel“.') +
+        soTest('Ergänze das Partizip.', '', 'Wir haben Frisbee ' + L + '. (spielen)', 'Wir haben Frisbee <b>gespielt</b>.'),
       aufgaben: ['partizip', 'partizip'] },
     { t: 'Ohne ge: be-, ver-, er-, -ieren', kurz: 'besuchen → <b>besucht</b> · erzählen → <b>erzählt</b> · telefonieren → <b>telefoniert</b> – ohne ge!',
-      html: () => lead('Manche Verben bekommen <b>kein ge</b>: Verben mit <b>be-, ver-, er-</b> am Anfang und Verben auf <b>-ieren</b>.') +
+      html: () => lead('Manche Verben bekommen <b>kein ge</b>. Du erkennst sie am <b>Anfang</b> oder am <b>Ende</b> vom Verb.') +
+        schritte(['Schau auf den Anfang: <b>be-</b>, <b>ver-</b> oder <b>er-</b>? → kein ge.', 'Schau auf das Ende: <b>-ieren</b>? → kein ge.', 'Bau das Partizip ohne ge: besuch + t → <b>besucht</b>.']) +
         tabelle(['Verb', 'Partizip'], [['<b>be</b>suchen', 'besucht'], ['<b>be</b>antworten', 'beantwortet'], ['<b>ver</b>kaufen', 'verkauft'], ['<b>er</b>zählen', 'erzählt'], ['telefon<b>ieren</b>', 'telefoniert'], ['train<b>ieren</b>', 'trainiert']]) +
-        achtung('Nicht: <s>gebesucht</s>, <s>getelefoniert</s>.'),
+        achtung('Nicht: „gebesucht“, „getelefoniert“. Und: vergessen → <b>vergessen</b> (ohne ge, Ende -en).') +
+        soTest('Ergänze das Partizip.', '', 'Wir haben den Dom ' + L + '. (besuchen)', 'Wir haben den Dom <b>besucht</b>.'),
       aufgaben: ['ohneGe', 'ohneGe'] },
     { t: 'Wichtige unregelmäßige Partizipien', kurz: 'essen → <b>gegessen</b> · trinken → <b>getrunken</b> · lesen → <b>gelesen</b> · schreiben → <b>geschrieben</b> · sehen → <b>gesehen</b>',
-      html: () => lead('Diese Verben sind <b>unregelmäßig</b>. Ihr Partizip endet auf <b>-en</b>, und oft ändert sich der Vokal. Lern sie als Liste!') +
-        tabelle(['Verb', 'Partizip', 'Verb', 'Partizip'], [['essen', 'gegess<b>en</b>', 'sehen', 'geseh<b>en</b>'], ['trinken', 'getr<b>u</b>nk<b>en</b>', 'finden', 'gef<b>u</b>nd<b>en</b>'], ['lesen', 'geles<b>en</b>', 'nehmen', 'gen<b>o</b>mm<b>en</b>'], ['schreiben', 'geschr<b>ie</b>b<b>en</b>', 'helfen', 'geh<b>o</b>lf<b>en</b>'], ['backen', 'geback<b>en</b>', 'schlafen', 'geschlaf<b>en</b>']]) +
-        trick('Sprich die Liste laut wie ein Lied: essen – gegessen, trinken – getrunken, lesen – gelesen …'),
+      html: () => lead('Einige Verben sind <b>unregelmäßig</b>. Ihr Partizip endet auf <b>-en</b>. Oft ändert sich auch der Vokal (a, e, i, o, u). Du lernst sie als Liste.') +
+        schritte(['Ist das Verb in der Liste? Dann nimm das Partizip aus der Liste.', 'Sprich die Paare laut: essen – gegessen, trinken – getrunken.', 'Prüfe das Ende: <b>-en</b>, nicht -t.']) +
+        tabelle(['Verb', 'Partizip', 'Verb', 'Partizip'], [['essen', 'gegess<b>en</b>', 'sehen', 'geseh<b>en</b>'], ['trinken', 'getr<b>u</b>nk<b>en</b>', 'finden', 'gef<b>u</b>nd<b>en</b>'], ['lesen', 'geles<b>en</b>', 'nehmen', 'gen<b>o</b>mm<b>en</b>'], ['schreiben', 'geschr<b>ie</b>b<b>en</b>', 'helfen', 'geh<b>o</b>lf<b>en</b>'], ['backen', 'geback<b>en</b>', 'schlafen', 'geschlaf<b>en</b>'], ['geben', 'gegeb<b>en</b>', 'singen', 'ges<b>u</b>ng<b>en</b>']]) +
+        achtung('Nicht: „getrinkt“ oder „geseht“. Richtig: <b>getrunken</b>, <b>gesehen</b>.') +
+        soTest('Ergänze das Partizip.', '', 'Ich habe eine Postkarte ' + L + '. (schreiben)', 'Ich habe eine Postkarte <b>geschrieben</b>.'),
       aufgaben: ['unregel', 'unregel'] },
   ],
   karten: {
@@ -259,7 +284,7 @@ const E3 = {
     partizip: { t: 'Partizip: ge…t', gen: (b) => partKarte(PART_REG, b, (v, r) => (/et$/.test(r) ? 'Nach t oder d: ge + Stamm + <b>et</b> →' : 'ge + Stamm + t →')) },
     ohneGe: { t: 'Partizip ohne ge', gen: (b) => partKarte(PART_OHNE, b, (v, r, art) => 'Verb mit <b>' + art + '</b> → kein ge:') },
     unregel: { t: 'Unregelmäßige Partizipien', gen: (b) => partKarte(PART_UNREG, b, (v, r) => v + ' ist unregelmäßig: ' + v + ' → <b>' + r + '</b>.') },
-    satz: { t: 'Sätze im Perfekt', gen: (b) => perfKarte(PERF_H, b) },
+    satz: { t: 'Sätze im Perfekt', gen: (b, thema) => perfKarte(thema === 'get' ? PERF_H.filter((x) => /^ge.+t$/.test(x[4])) : PERF_H, b) },
   },
   test: () => [['haben', 1], ['partizip', 1], ['partizip', 1], ['ohneGe', 1], ['unregel', 1], ['unregel', 1], ['satz', 2], ['satz', 1], ['haben', 1]],
   spiel: { t: 'Partizip-Blitz', sy: '⚡', was: 'gespielt, besucht oder gegessen? Tipp schnell das richtige Partizip.', karten: ['partizip', 'ohneGe', 'unregel'] },
@@ -291,26 +316,34 @@ const E4 = {
   id: 'sein', t: 'Perfekt mit sein · Sport', sy: '🏃', farbe: '#7dffb0', ex: 'Teil 4', punkte: 8,
   imTest: [['Ergänze haben oder sein.'], ['Ergänze das Partizip.'], ['Schreib die Sätze im Perfekt.']],
   regeln: [
-    { t: 'Perfekt mit sein: Bewegung und Veränderung', kurz: 'Bewegung von A nach B und Veränderung → <b>sein</b>: Ich <b>bin</b> gelaufen. Er <b>ist</b> hingefallen.',
-      html: () => lead('Die meisten Verben bilden das Perfekt mit <b>haben</b>. Aber bei <b>Bewegung</b> und <b>Veränderung</b> nimmst du <b>sein</b>.') +
-        tabelle(['wann?', 'Beispiel'], [['Bewegung von A nach B', 'Ich <b>bin</b> ins Ziel gelaufen. · Wir <b>sind</b> nach Trier gefahren.'], ['Veränderung', 'Er <b>ist</b> hingefallen. · Ich <b>bin</b> aufgestanden. · Sie <b>ist</b> Zweite geworden.'], ['bleiben und sein', 'Noah <b>ist</b> geblieben. · Wir <b>sind</b> in Trier gewesen.']]) +
+    { t: 'Perfekt mit sein: wann?', kurz: 'Bewegung von A nach B und Veränderung → <b>sein</b>: Ich <b>bin</b> gelaufen. Er <b>ist</b> hingefallen. Sonst meistens → <b>haben</b>.',
+      html: () => lead('Die meisten Verben bilden das Perfekt mit <b>haben</b>. Einige nehmen <b>sein</b>: Verben der <b>Bewegung</b> von A nach B und der <b>Veränderung</b>.') +
+        schritte(['Geht, fährt, läuft, fällt oder kommt jemand von A nach B? → <b>sein</b>', 'Verändert sich etwas (aufstehen, hinfallen, werden)? Oder ist es <b>bleiben</b> oder <b>sein</b>? → <b>sein</b>', 'Alles andere (spielen, machen, essen, schlafen …) → <b>haben</b>']) +
+        tabelle(['wann?', 'Beispiel'], [['Bewegung von A nach B', 'Ich <b>bin</b> ins Ziel gelaufen. · Wir <b>sind</b> nach Trier gefahren.'], ['Veränderung', 'Er <b>ist</b> hingefallen. · Sie <b>ist</b> Zweite geworden.'], ['bleiben und sein', 'Noah <b>ist</b> geblieben. · Wir <b>sind</b> in Trier gewesen.']]) +
+        achtung('Nicht alles mit Sport ist eine Bewegung von A nach B: Nele <b>hat</b> zwölf Punkte gemacht. Yusuf <b>hat</b> trainiert.') +
         soTest('Ergänze haben oder sein.', '', 'Chloe ' + L + ' Zweite geworden.', 'Chloe <b>ist</b> Zweite geworden.'),
-      aufgaben: ['hs', 'hs', 'seinForm'] },
+      aufgaben: ['hs', 'hs', 'hs'] },
     { t: 'Die Formen von sein', kurz: 'ich <b>bin</b> · du <b>bist</b> · er/sie <b>ist</b> · wir <b>sind</b> · ihr <b>seid</b> · sie <b>sind</b> – das Partizip steht am Ende.',
-      html: () => lead('Die Form von sein steht auf <b>Position 2</b>, das Partizip <b>am Ende</b> – genau wie bei haben.') +
+      html: () => lead('Die Form von <b>sein</b> steht auf <b>Position 2</b>, das Partizip <b>am Ende</b> – genau wie bei haben.') +
+        schritte(['Such die Person.', 'Nimm die Form: ich bin, du bist, er/sie ist, wir sind, ihr seid, sie sind.', 'Das Partizip bleibt am Ende.']) +
         tabelle(['', 'sein (Position 2)', '…', 'Partizip (Ende)'], [['Ich', '<b>bin</b>', 'ins Ziel', 'gelaufen.'], ['Du', '<b>bist</b>', 'mit dem Rad', 'gefahren.'], ['Noah', '<b>ist</b>', 'bei mir', 'geblieben.'], ['Wir', '<b>sind</b>', 'nach Hause', 'gegangen.'], ['Ihr', '<b>seid</b>', 'zu spät', 'gekommen.']]) +
-        achtung('ihr <b>seid</b> (mit d) – nicht „seit“.'),
-      aufgaben: ['seinForm', 'erzaehl'] },
+        achtung('ihr <b>seid</b> (mit d) – nicht „seit“. „seit“ sagt eine Zeit: seit Montag.') +
+        soTest('Ergänze sein.', '', 'Ihr ' + L + ' mit dem Bus gefahren.', 'Ihr <b>seid</b> mit dem Bus gefahren.'),
+      aufgaben: ['seinForm', 'seinForm'] },
     { t: 'Partizipien mit -en', kurz: 'laufen → gelauf<b>en</b> · fahren → gefahr<b>en</b> · gehen → geg<b>a</b>ng<b>en</b> · werden → gew<b>o</b>rd<b>en</b> · hin|fallen → hin<b>ge</b>fallen',
-      html: () => lead('Viele Verben mit sein sind unregelmäßig. Ihr Partizip endet auf <b>-en</b>.') +
-        tabelle(['Verb', 'Partizip', 'Verb', 'Partizip'], [['laufen', 'gelaufen', 'gehen', 'gegangen'], ['fahren', 'gefahren', 'werden', 'geworden'], ['kommen', 'gekommen', 'bleiben', 'geblieben'], ['fallen', 'gefallen', 'sein', 'gewesen']]) +
-        achtung('Verben mit zwei Teilen: Das <b>ge</b> steht in der Mitte: hin<b>ge</b>fallen, auf<b>ge</b>standen, weiter<b>ge</b>laufen.'),
+      html: () => lead('Viele Verben mit sein sind <b>unregelmäßig</b>. Ihr Partizip endet auf <b>-en</b>. Lern sie als Liste.') +
+        schritte(['Such das Verb in der Liste.', 'Hat es zwei Teile (hin|fallen)? Dann steht <b>ge</b> in der Mitte: hin<b>ge</b>fallen.', 'Prüfe das Ende: <b>-en</b>. (Ausnahme: starten → gestart<b>et</b>)']) +
+        tabelle(['Verb', 'Partizip', 'Verb', 'Partizip'], [['laufen', 'gelaufen', 'gehen', 'gegangen'], ['fahren', 'gefahren', 'werden', 'geworden'], ['kommen', 'gekommen', 'bleiben', 'geblieben'], ['fallen', 'gefallen', 'sein', 'gewesen'], ['schwimmen', 'geschwommen', 'auf|stehen', 'aufgestanden']]) +
+        achtung('Bei zwei Teilen steht <b>ge</b> in der Mitte: hin<b>ge</b>fallen, auf<b>ge</b>standen – nicht „gehinfallen“.') +
+        soTest('Ergänze das Partizip.', '', 'Wir sind mit dem Bus ' + L + '. (fahren)', 'Wir sind mit dem Bus <b>gefahren</b>.'),
       aufgaben: ['partizipEn', 'partizipEn'] },
-    { t: 'haben oder sein?', kurz: 'Geht es von A nach B oder verändert sich etwas? → <b>sein</b>. Sonst meistens → <b>haben</b>.',
-      html: () => lead('So entscheidest du schnell:') +
-        regeln(['① Geht, fährt, läuft oder kommt jemand von A nach B? → <b>sein</b>', '② Verändert sich etwas (aufstehen, hinfallen, werden)? → <b>sein</b>', '③ bleiben und sein → <b>sein</b>', '④ Alles andere (spielen, machen, essen, trainieren …) → <b>haben</b>']) +
-        trick('Nele <b>hat</b> zwölf Punkte gemacht. – Kein Weg von A nach B → haben.'),
-      aufgaben: ['hs', 'erzaehl'] },
+    { t: 'Einen Satz ins Perfekt setzen', kurz: 'Verb finden → haben oder sein? → Form auf Position 2 → Partizip ans Ende: Ich <b>bin</b> ins Ziel <b>gelaufen</b>.',
+      html: () => lead('Im Test bekommst du einen Satz im Präsens (jetzt). Du schreibst ihn im Perfekt.') +
+        schritte(['Such das Verb: Ich <b>laufe</b> ins Ziel. → laufen.', 'haben oder sein? Bewegung von A nach B → <b>sein</b>: ich <b>bin</b>.', 'Der Rest bleibt in der Mitte. Das Partizip kommt ans Ende: Ich bin ins Ziel <b>gelaufen</b>.']) +
+        regeln(['Wir fahren nach Trier. → Wir <b>sind</b> nach Trier <b>gefahren</b>.', 'Ich stehe früh auf. → Ich <b>bin</b> früh <b>aufgestanden</b>.']) +
+        achtung('Ein Verb mit zwei Teilen wird am Ende wieder <b>ein</b> Wort: Ich stehe früh auf. → Ich bin früh <b>aufgestanden</b>.') +
+        soTest('Schreib die Sätze im Perfekt.', '', 'Du kommst zu spät.', 'Du <b>bist</b> zu spät <b>gekommen</b>.'),
+      aufgaben: ['erzaehl', 'erzaehl', 'hs'] },
   ],
   karten: {
     seinForm: { t: 'sein: bin, bist, ist …', gen: (b) => {
@@ -362,27 +395,33 @@ const E5 = {
   imTest: [['Schreib die Jahreszahlen in Wörtern.'], ['Ergänze die Biografie.'], ['Ergänze: ist, hat oder trägt.'], ['Wer ist gemeint?']],
   regeln: [
     { t: 'Jahreszahlen', kurz: '1908 = <b>neunzehnhundertacht</b> · 2008 = <b>zweitausendacht</b> · „1908“ oder „im Jahr 1908“ – nie „in 1908“.',
-      html: () => lead('Jahreszahlen bis 1999 sagst du in zwei Teilen: <b>19 | 08</b> → neunzehnhundert | acht. Ab 2000 sagst du die Zahl ganz normal.') +
+      html: () => lead('Jahreszahlen bis 1999 sagst du in <b>zwei Teilen</b>: 19 | 08 → neunzehnhundert | acht. Ab 2000 sagst du die Zahl ganz normal: zweitausendacht.') +
+        schritte(['Vor 2000: Teil die Zahl in der Mitte: 19 | 75.', 'Sag den ersten Teil mit <b>hundert</b>: neunzehnhundert.', 'Häng den zweiten Teil an. Alles ist <b>ein</b> Wort: neunzehnhundertfünfundsiebzig.']) +
         tabelle(['Jahr', 'so sagst du es'], [['1888', 'achtzehnhundertachtundachtzig'], ['1908', 'neunzehnhundertacht'], ['1975', 'neunzehnhundertfünfundsiebzig'], ['2008', 'zweitausendacht'], ['2026', 'zweitausendsechsundzwanzig']]) +
-        achtung('Kein „in“ vor der Jahreszahl! Richtig: <b>1975</b> hat sie … oder <b>Im Jahr 1975</b> hat sie … – falsch: <s>In 1975</s>.') +
+        regeln(['Bei 75 sagst du zuerst die Einer, dann die Zehner: fünf<b>und</b>siebzig.']) +
+        achtung('Kein „in“ vor der Jahreszahl! Richtig: <b>1975</b> hat sie … oder <b>Im Jahr 1975</b> hat sie … – falsch: „In 1975“.') +
         soTest('Schreib die Jahreszahlen in Wörtern.', '', '1999', 'neunzehnhundertneunundneunzig'),
       aufgaben: ['jahr', 'jahr', 'jahrSatz'] },
-    { t: 'Eine Biografie lesen', kurz: 'Biografien erzählen ein Leben im Perfekt: Er <b>ist</b> 1962 geboren. Er <b>hat</b> in Mersch gewohnt. Sie <b>ist</b> 2015 gestorben.',
-      html: () => lead('Eine <b>Biografie</b> erzählt das Leben einer Person – meistens im <b>Perfekt</b>. Ein Lebenslauf zeigt dasselbe kurz in einer Tabelle.') +
-        tabelle(['mit sein', 'mit haben'], [['<b>ist</b> geboren', '<b>hat</b> gelebt / gewohnt'], ['<b>ist</b> aufgewachsen', '<b>hat</b> gelernt / gearbeitet'], ['<b>ist</b> nach … gefahren / gezogen', '<b>hat</b> erfunden / gegründet'], ['<b>ist</b> gestorben', '<b>hat</b> geheiratet']]) +
-        trick('geboren und gestorben gehen immer mit <b>sein</b>: Ich <b>bin</b> 2012 geboren.') +
+    { t: 'Eine Biografie: ist oder hat?', kurz: 'Biografien erzählen ein Leben im Perfekt: Er <b>ist</b> 1962 geboren. Er <b>hat</b> in Mersch gewohnt. Sie <b>ist</b> 2015 gestorben.',
+      html: () => lead('Eine <b>Biografie</b> erzählt das Leben einer Person – meistens im <b>Perfekt</b>.') +
+        schritte(['Such das Partizip am Ende vom Satz.', 'geboren, gestorben, aufgewachsen, gezogen, gefahren → <b>sein</b> (ist).', 'Alles andere (gewohnt, gearbeitet, erfunden, gegründet …) → <b>haben</b> (hat).']) +
+        tabelle(['mit sein', 'mit haben'], [['<b>ist</b> geboren', '<b>hat</b> gelebt / gewohnt'], ['<b>ist</b> aufgewachsen', '<b>hat</b> gelernt / gearbeitet'], ['<b>ist</b> nach … gefahren / gezogen', '<b>hat</b> erfunden / gegründet'], ['<b>ist</b> gestorben', '<b>hat</b> gebaut / gezeichnet']]) +
+        achtung('<b>geboren</b> geht immer mit sein: Ich <b>bin</b> 2012 geboren. Nicht: „Ich habe geboren.“') +
         soTest('Ergänze die Biografie.', '', 'Paul Weber ' + L + ' 1962 in Mersch geboren.', 'Paul Weber <b>ist</b> 1962 in Mersch geboren.'),
       aufgaben: ['bio', 'bio', 'jahrSatz'] },
     { t: 'Aussehen beschreiben', kurz: 'Sie <b>ist</b> groß. · Er <b>hat</b> kurze Haare. · Sie <b>trägt</b> eine Jacke. · Er <b>hat</b> eine Mütze <b>auf</b>.',
-      html: () => lead('Für das Aussehen brauchst du drei Verben:') +
-        tabelle(['Verb', 'wofür?', 'Beispiel'], [['<b>ist</b>', 'Größe, Figur', 'Lio <b>ist</b> groß und schlank.'], ['<b>hat</b>', 'Haare, Augen, Bart', 'Nele <b>hat</b> blonde Haare und blaue Augen.'], ['<b>trägt</b>', 'Kleidung', 'Ben <b>trägt</b> eine dunkle Jacke.'], ['<b>hat</b> … <b>auf</b>', 'Mütze, Kopftuch', 'Sam <b>hat</b> eine Mütze <b>auf</b>.']]) +
-        achtung('Nach <b>ist</b> steht nur ein Adjektiv: Sie ist groß. Kommt ein Nomen (Haare, Jacke), nimmst du <b>hat</b> oder <b>trägt</b>.'),
+      html: () => lead('Für das Aussehen brauchst du drei Verben: <b>ist</b>, <b>hat</b> und <b>trägt</b>.') +
+        schritte(['Schau auf die Wörter nach der Lücke.', 'Nur ein Adjektiv (groß, schlank)? → <b>ist</b> (zwei Personen: <b>sind</b>).', 'Haare, Augen, Bart → <b>hat</b>. Kleidung (Jacke, T-Shirt) → <b>trägt</b>.']) +
+        tabelle(['Verb', 'wofür?', 'Beispiel'], [['<b>ist</b>', 'Größe, Figur', 'Lio <b>ist</b> groß und schlank.'], ['<b>hat</b>', 'Haare, Augen, Bart', 'Nele <b>hat</b> blonde Haare.'], ['<b>trägt</b>', 'Kleidung', 'Ben <b>trägt</b> eine dunkle Jacke.'], ['<b>hat</b> … <b>auf</b>', 'Mütze auf dem Kopf', 'Sam <b>hat</b> eine Mütze <b>auf</b>.']]) +
+        achtung('Steht am Ende „<b>auf</b>“, nimmst du <b>hat</b>: Er <b>hat</b> eine Mütze auf. Nicht: „Er trägt eine Mütze auf.“') +
+        soTest('Ergänze: ist, hat oder trägt.', '', 'Nele ' + L + ' blonde Haare mit einem Pony.', 'Nele <b>hat</b> blonde Haare mit einem Pony.'),
       aufgaben: ['aussehen', 'aussehen'] },
     { t: 'Wer ist gemeint? ihn, ihm, ihr', kurz: 'er → <b>ihn</b> / <b>ihm</b> · sie → <b>sie</b> / <b>ihr</b> · sie (viele) → <b>sie</b> / <b>ihnen</b>',
-      html: () => lead('Statt einen Namen zu wiederholen, sagt man oft <b>ihn, ihm, ihr</b> oder <b>ihnen</b>. Du musst nur erkennen, <b>wer</b> gemeint ist.') +
+      html: () => lead('Statt einen Namen zu wiederholen, sagt man oft <b>ihn, ihm, ihr, sie</b> oder <b>ihnen</b>. Diese Wörter heißen <b>Pronomen</b>. Du musst erkennen, <b>wer</b> gemeint ist.') +
+        schritte(['Schau auf das Pronomen: <b>ihn / ihm</b> → ein Mann oder Junge. <b>ihr</b> → eine Frau oder ein Mädchen. <b>ihnen</b> → mehrere.', 'Such im Text davor einen passenden Namen.', 'Die Person, die gerade etwas tut, ist es meistens <b>nicht</b>: Noah hilft <b>ihm</b>. → ihm ist nicht Noah.']) +
         tabelle(['wer?', 'wen?', 'wem?'], [['er (Max)', '<b>ihn</b>', '<b>ihm</b>'], ['sie (Lina)', '<b>sie</b>', '<b>ihr</b>'], ['sie (viele)', '<b>sie</b>', '<b>ihnen</b>']]) +
-        regeln(['Max hat seine Gruppe verloren. Wir helfen <b>ihm</b>. (ihm = Max)', 'Lina sucht Ben. Sie sieht <b>ihn</b> nicht. (ihn = Ben)', 'Frau Sommer wartet. Wir geben <b>ihr</b> Bescheid. (ihr = Frau Sommer)']) +
-        trick('Frag dich beim Lesen: <b>Wer ist gemeint?</b> Schau im Satz davor nach dem Namen.'),
+        achtung('<b>sie</b> kann eine Frau sein oder mehrere Personen: Die Kinder warten. Frau Sommer holt <b>sie</b> ab. → sie = die Kinder.') +
+        soTest('Wer ist gemeint?', '', 'Yusuf ist hingefallen. Noah hilft <u>ihm</u>.', 'ihm = <b>Yusuf</b>'),
       aufgaben: ['pronomen', 'pronomen'] },
   ],
   karten: {
@@ -422,28 +461,28 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Postkarte aus Trier', text: 'Liebe Nele, viele Grüße aus Trier! Wir sind am Montag mit dem Bus gekommen. Die Jugendherberge liegt direkt an der Mosel. Gestern haben wir die Porta Nigra besichtigt. Sie ist fast 1900 Jahre alt! Am Nachmittag sind wir zum Hauptmarkt gegangen und haben ein Eis gegessen. Heute machen wir eine Stadtrallye. Am Donnerstag fahren wir nach Hause. Bis bald, deine Amira',
-    rf: [['Amira ist mit dem Zug nach Trier gefahren.', false], ['Die Jugendherberge liegt an der Mosel.', true], ['Die Porta Nigra ist fast 1900 Jahre alt.', true], ['Am Nachmittag war die Klasse im Dom.', false], ['Heute macht die Klasse eine Stadtrallye.', true], ['Am Freitag fährt die Klasse nach Hause.', false]],
+    rf: [['Amira ist mit dem Zug nach Trier gefahren.', false, 'Im Text: „Wir sind am Montag mit dem Bus gekommen.“'], ['Die Jugendherberge liegt an der Mosel.', true, 'Im Text: „Die Jugendherberge liegt direkt an der Mosel.“'], ['Die Porta Nigra ist fast 1900 Jahre alt.', true, 'Im Text: „Sie ist fast 1900 Jahre alt!“'], ['Am Nachmittag war die Klasse im Dom.', false, 'Im Text: „Am Nachmittag sind wir zum Hauptmarkt gegangen“.'], ['Heute macht die Klasse eine Stadtrallye.', true, 'Im Text: „Heute machen wir eine Stadtrallye.“'], ['Am Freitag fährt die Klasse nach Hause.', false, 'Im Text: „Am Donnerstag fahren wir nach Hause.“']],
     info: [['Wie ist die Klasse nach Trier gekommen?', 'Mit dem Bus.', ['Mit dem Zug.', 'Mit dem Fahrrad.', 'Zu Fuß.'], ['mit dem Bus', 'Bus', 'Sie sind mit dem Bus gekommen', 'Mit dem Bus gekommen']],
       ['Was hat die Klasse gestern besichtigt?', 'Die Porta Nigra.', ['Den Dom.', 'Die Kaiserthermen.', 'Die Jugendherberge.'], ['die Porta Nigra', 'Porta Nigra', 'Sie haben die Porta Nigra besichtigt']],
       ['Was hat die Klasse am Hauptmarkt gemacht?', 'Sie hat ein Eis gegessen.', ['Sie hat Pizza gegessen.', 'Sie hat eine Rallye gemacht.', 'Sie hat Fotos gemacht.'], ['ein Eis gegessen', 'Eis gegessen', 'Eis essen', 'ein Eis', 'Eis', 'Sie haben ein Eis gegessen', 'Sie haben Eis gegessen']],
       ['Wann fährt die Klasse nach Hause?', 'Am Donnerstag.', ['Am Montag.', 'Heute.', 'Am Freitag.'], ['am Donnerstag', 'Donnerstag']]] },
   { titel: 'Flyer: Trier für Jugendliche', text: 'Entdeckt Trier mit uns! Jeden Samstag um 14 Uhr gibt es eine Stadtführung für Jugendliche. Sie beginnt vor der Porta Nigra und dauert eine Stunde. Ihr seht den Hauptmarkt, den Dom und die Kaiserthermen. Bringt bequeme Schuhe mit – wir gehen viel zu Fuß! Für Jugendliche kostet die Führung 4 Euro, für Erwachsene 8 Euro. Anmeldung: in der Tourist-Information an der Porta Nigra.',
-    rf: [['Die Führung ist jeden Samstag.', true], ['Die Führung beginnt am Dom.', false], ['Die Führung dauert zwei Stunden.', false], ['Man soll bequeme Schuhe mitbringen.', true], ['Für Jugendliche kostet die Führung 4 Euro.', true], ['Man meldet sich im Hotel an.', false]],
+    rf: [['Die Führung ist jeden Samstag.', true, 'Im Text: „Jeden Samstag um 14 Uhr gibt es eine Stadtführung“.'], ['Die Führung beginnt am Dom.', false, 'Im Text: „Sie beginnt vor der Porta Nigra“.'], ['Die Führung dauert zwei Stunden.', false, 'Im Text: „… und dauert eine Stunde.“'], ['Man soll bequeme Schuhe mitbringen.', true, 'Im Text: „Bringt bequeme Schuhe mit“.'], ['Für Jugendliche kostet die Führung 4 Euro.', true, 'Im Text: „Für Jugendliche kostet die Führung 4 Euro“.'], ['Man meldet sich im Hotel an.', false, 'Im Text: „Anmeldung: in der Tourist-Information“.']],
     info: [['Wann beginnt die Führung?', 'Um 14 Uhr.', ['Um 4 Uhr.', 'Um 8 Uhr.', 'Um 10 Uhr.'], ['um 14 Uhr', '14 Uhr', 'am Samstag um 14 Uhr', 'um zwei Uhr', 'um vierzehn Uhr', '14:00']],
       ['Wo beginnt die Führung?', 'Vor der Porta Nigra.', ['Am Hauptmarkt.', 'Am Dom.', 'In den Kaiserthermen.'], ['vor der Porta Nigra', 'an der Porta Nigra', 'Porta Nigra', 'bei der Porta Nigra']],
       ['Was kostet die Führung für Erwachsene?', '8 Euro.', ['4 Euro.', '12 Euro.', 'Nichts.'], ['8 Euro', 'acht Euro', '8 €', '8']]] },
   { titel: 'Mein großer Moment – von Jade', text: 'Letzten Sonntag war das Schwimmfest in Mersch. Ich bin um sieben Uhr aufgestanden. Ich war sehr nervös. Mein Vater ist mit mir zum Schwimmbad gefahren. Um zehn Uhr bin ich gestartet. Am Anfang bin ich zu schnell geschwommen, und nach 50 Metern war ich müde. Aber meine Freundin Sara hat laut gerufen: „Weiter, Jade!“ Ich habe nicht aufgehört. Am Ende bin ich Dritte geworden. Ich habe eine Medaille bekommen und war sehr stolz.',
-    rf: [['Das Schwimmfest war in Mersch.', true], ['Jade ist um zehn Uhr aufgestanden.', false], ['Jades Mutter ist mit ihr zum Schwimmbad gefahren.', false], ['Am Anfang ist Jade zu schnell geschwommen.', true], ['Jade ist Dritte geworden.', true], ['Jade hat keine Medaille bekommen.', false]],
+    rf: [['Das Schwimmfest war in Mersch.', true, 'Im Text: „Letzten Sonntag war das Schwimmfest in Mersch.“'], ['Jade ist um zehn Uhr aufgestanden.', false, 'Im Text: „Ich bin um sieben Uhr aufgestanden.“ Um zehn Uhr ist sie gestartet.'], ['Jades Mutter ist mit ihr zum Schwimmbad gefahren.', false, 'Im Text: „Mein Vater ist mit mir zum Schwimmbad gefahren.“'], ['Am Anfang ist Jade zu schnell geschwommen.', true, 'Im Text: „Am Anfang bin ich zu schnell geschwommen“.'], ['Jade ist Dritte geworden.', true, 'Im Text: „Am Ende bin ich Dritte geworden.“'], ['Jade hat keine Medaille bekommen.', false, 'Im Text: „Ich habe eine Medaille bekommen“.']],
     info: [['Wer ist mit Jade zum Schwimmbad gefahren?', 'Ihr Vater.', ['Ihre Mutter.', 'Ihre Freundin Sara.', 'Ihr Trainer.'], ['ihr Vater', 'Vater', 'der Vater', 'Jades Vater', 'Ihr Vater ist mit ihr gefahren']],
       ['Was hat Sara gerufen?', '„Weiter, Jade!“', ['„Stopp, Jade!“', '„Langsam, Jade!“', '„Super, Jade!“'], ['Weiter, Jade', 'Weiter Jade', 'weiter', 'Sie hat Weiter, Jade gerufen']],
       ['Welchen Platz hat Jade gemacht?', 'Platz drei.', ['Platz eins.', 'Platz zwei.', 'Platz vier.'], ['Platz drei', 'Platz 3', 'Dritte', 'Sie ist Dritte geworden', 'den dritten Platz', 'dritter Platz', '3']]] },
   { titel: 'Biografie: Rita Hansen (ausgedacht)', text: 'Rita Hansen ist in Diekirch aufgewachsen. Schon als Kind hat sie gern gebastelt. 1972 ist sie nach Luxemburg-Stadt gezogen und hat als Schneiderin gearbeitet. Sie hatte immer viele Taschen in der Hand. Bei Regen hatte sie keine Hand frei für einen Schirm. 1975 hatte sie eine Idee: ein Hut mit einem kleinen Schirm! Sie hat ihn selbst genäht. Viele Leute wollten den Hut kaufen. 1980 hat sie ein kleines Geschäft gegründet.',
-    rf: [['Rita Hansen ist in Diekirch aufgewachsen.', true], ['Als Kind hat Rita nicht gern gebastelt.', false], ['1972 ist Rita nach Luxemburg-Stadt gezogen.', true], ['Rita hat als Bäckerin gearbeitet.', false], ['Den Hut hat Rita selbst genäht.', true], ['1975 hat Rita ein Geschäft gegründet.', false]],
+    rf: [['Rita Hansen ist in Diekirch aufgewachsen.', true, 'Im Text: „Rita Hansen ist in Diekirch aufgewachsen.“'], ['Als Kind hat Rita nicht gern gebastelt.', false, 'Im Text: „Schon als Kind hat sie gern gebastelt.“'], ['1972 ist Rita nach Luxemburg-Stadt gezogen.', true, 'Im Text: „1972 ist sie nach Luxemburg-Stadt gezogen“.'], ['Rita hat als Bäckerin gearbeitet.', false, 'Im Text: „… und hat als Schneiderin gearbeitet.“'], ['Den Hut hat Rita selbst genäht.', true, 'Im Text: „Sie hat ihn selbst genäht.“'], ['1975 hat Rita ein Geschäft gegründet.', false, 'Im Text: „1980 hat sie ein kleines Geschäft gegründet.“ 1975 hatte sie die Idee.']],
     info: [['Was war Ritas Beruf?', 'Schneiderin.', ['Bäckerin.', 'Lehrerin.', 'Verkäuferin.'], ['Schneiderin', 'Sie war Schneiderin', 'Sie hat als Schneiderin gearbeitet']],
       ['Was hat Rita erfunden?', 'Einen Hut mit einem kleinen Schirm.', ['Einen Schirm mit Taschen.', 'Eine Tasche mit Licht.', 'Einen Regenmantel.'], ['einen Hut mit einem Schirm', 'einen Hut mit Schirm', 'Hut mit Schirm', 'einen Hut mit einem kleinen Schirm', 'ein Hut mit einem kleinen Schirm', 'einen Schirmhut']],
       ['Wann hat Rita ihr Geschäft gegründet?', '1980.', ['1972.', '1975.', '1990.'], ['1980', 'im Jahr 1980', 'neunzehnhundertachtzig']]] },
   { titel: 'Klassenchat 7P2 · Samstag', text: 'Ben (17:30): Wir haben gewonnen! 3:2 gegen Echternach! · Lina (17:32): Super! Wer hat die Tore geschossen? · Ben (17:33): Ich ein Tor, Malik zwei. · Lina (17:34): Und Noah? Er ist doch hingefallen, oder? · Ben (17:36): Ja, in der zweiten Halbzeit. Aber es geht ihm gut. Er ist sofort wieder aufgestanden. · Lina (17:37): Zum Glück! Kommt ihr morgen ins Eiscafé? · Ben (17:38): Klar! Um drei Uhr vor dem Eiscafé!',
-    rf: [['Bens Team hat verloren.', false], ['Malik hat zwei Tore geschossen.', true], ['Ben hat kein Tor geschossen.', false], ['Noah ist in der ersten Halbzeit hingefallen.', false], ['Noah geht es gut.', true], ['Die Freunde treffen sich morgen am Eiscafé.', true]],
+    rf: [['Bens Team hat verloren.', false, 'Im Text: „Wir haben gewonnen! 3:2 gegen Echternach!“'], ['Malik hat zwei Tore geschossen.', true, 'Im Text: „Ich ein Tor, Malik zwei.“'], ['Ben hat kein Tor geschossen.', false, 'Im Text: Ben schreibt „Ich ein Tor“ – er hat ein Tor geschossen.'], ['Noah ist in der ersten Halbzeit hingefallen.', false, 'Im Text: „Ja, in der zweiten Halbzeit.“'], ['Noah geht es gut.', true, 'Im Text: „Aber es geht ihm gut.“'], ['Die Freunde treffen sich morgen am Eiscafé.', true, 'Im Text: „Klar! Um drei Uhr vor dem Eiscafé!“']],
     info: [['Gegen wen hat Bens Team gespielt?', 'Gegen Echternach.', ['Gegen Mersch.', 'Gegen Trier.', 'Gegen Junglinster.'], ['gegen Echternach', 'Echternach']],
       ['Wie viele Tore hat Ben geschossen?', 'Ein Tor.', ['Zwei Tore.', 'Drei Tore.', 'Kein Tor.'], ['ein Tor', 'eins', '1', 'eines', 'einen', 'Er hat ein Tor geschossen']],
       ['Was ist Noah passiert?', 'Er ist hingefallen.', ['Er ist zu spät gekommen.', 'Er hat ein Tor geschossen.', 'Er ist krank geworden.'], ['Er ist hingefallen', 'hingefallen', 'Er ist gefallen', 'gefallen']]] },
@@ -452,30 +491,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such im Text das <b>Schlüsselwort</b> (Name, Zahl, Tag, Ort).', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Amira ist mit dem Zug nach Trier gefahren.“', '<b>falsch</b> – im Text steht: Wir sind mit dem <b>Bus</b> gekommen.'),
+      html: () => lead('Im Test liest du einen kurzen Text. Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies zuerst die <b>Frage</b> oder den Satz.', 'Such im Text das <b>Schlüsselwort</b>. Das ist das wichtigste Wort der Frage: ein Name, eine Zahl, ein Tag, ein Ort.', 'Lies den Satz im Text <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Amira ist mit dem Zug nach Trier gefahren.“', '<b>falsch</b> – im Text steht: Wir sind mit dem <b>Bus</b> gekommen.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Tage, Namen, Orte</b> und auf <b>nicht / kein</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „am <b>Donnerstag</b>“ – Satz: „am <b>Freitag</b>“ → falsch', 'Text: „Ich habe eine Medaille bekommen“ – Satz: „Jade hat <b>keine</b> Medaille bekommen“ → falsch', 'Text: „Ich ein Tor, Malik zwei“ – Satz: „Malik hat zwei Tore geschossen“ → richtig']) +
-        trick('Ein Satz ist nur <b>richtig</b>, wenn <b>alles</b> stimmt.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Tage, Namen, Orte</b> und <b>nicht / kein</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „am <b>Donnerstag</b>“ – Satz: „am <b>Freitag</b>“ → falsch', 'Text: „Ich habe eine Medaille bekommen“ – Satz: „Jade hat <b>keine</b> Medaille bekommen“ → falsch']) +
+        achtung('Andere Wörter mit gleichem Sinn sind <b>richtig</b>: Text „Ich ein Tor, Malik zwei“ – Satz „Malik hat zwei Tore geschossen“ → richtig.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Am Freitag fährt die Klasse nach Hause.“', '<b>falsch</b> – im Text steht: Am Donnerstag fahren wir nach Hause.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wo?</b> → Ort · <b>Wann?</b> → Zeit · <b>Wer?</b> → Person · <b>Was … gemacht?</b> → Tätigkeit. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wann fährt die Klasse nach Hause? – <b>Am Donnerstag.</b>', 'Wer ist mit Jade gefahren? – <b>Ihr Vater.</b>', 'Was hat die Klasse gestern besichtigt? – <b>Die Porta Nigra.</b>']) +
-        achtung('Fragt die Aufgabe im Perfekt („Was hat … gemacht?“), kannst du auch im Perfekt antworten: Sie hat ein Eis <b>gegessen</b>.'),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wo?</b> → einen Ort. <b>Wann?</b> → eine Zeit. <b>Wer?</b> → eine Person. <b>Was … gemacht?</b> → eine Tätigkeit.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wann fährt die Klasse nach Hause? – <b>Am Donnerstag.</b>', 'Wer ist mit Jade gefahren? – <b>Ihr Vater.</b>']) +
+        achtung('Fragt die Aufgabe im Perfekt („Was hat … gemacht?“), antwortest du auch im Perfekt: Sie hat ein Eis <b>gegessen</b>.') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Was hat die Klasse gestern besichtigt?', '<b>Die Porta Nigra.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -490,7 +537,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du eine Postkarte', kurz: '',
     html: () => lead('Im Test schreibst du eine kurze Postkarte aus einer Stadt. Hier baust du sie <b>einmal</b> – dann lernst du sie, bis sie sitzt.') +
       textKasten('Beispiel: Amira schreibt aus Trier', 'Liebe Nele, ich bin gerade in Trier. Die Stadt ist sehr alt und schön. Gestern habe ich die Porta Nigra besichtigt. Dann bin ich zum Hauptmarkt gegangen. Am besten finde ich das Eiscafé am Hauptmarkt. Morgen fahren wir nach Hause. Mein Tipp: Komm auch einmal nach Trier! Viele Grüße von Amira') +
-      regeln(['Was du gemacht hast, erzählst du im <b>Perfekt</b>: Ich <b>habe</b> … besichtigt. Ich <b>bin</b> … gegangen.', 'Bewegung von A nach B → <b>sein</b>: Ich bin gegangen, gefahren, gelaufen.', 'Dein Tipp ist ein <b>Imperativ</b>: Komm …! Besuch …! Nimm …!', 'Jeder Satz beginnt mit einem <b>Großbuchstaben</b> und endet mit <b>.</b> oder <b>!</b>']) +
+      schritte(['Lies die Frage und nimm den Satzanfang (Gestern habe ich …).', 'Ergänze mit deinen Wörtern.', 'Was du gemacht hast, steht im <b>Perfekt</b>: Partizip ans Ende. Bewegung von A nach B → <b>bin</b> gegangen, <b>bin</b> gefahren.', 'Dein Tipp ist ein <b>Imperativ</b>: Komm …! Besuch …! Prüfe am Ende: Großbuchstabe am Anfang, <b>.</b> oder <b>!</b> am Ende.']) +
       achtung('Du darfst eine ausgedachte Stadt oder Reise nehmen. Deine Adresse gehört <b>nicht</b> auf die Karte.') }],
   schreiben: {
     consigne: ['Schreib eine Postkarte aus einer Stadt. Schreib einen ganzen Satz.'],

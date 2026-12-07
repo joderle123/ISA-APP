@@ -14,6 +14,8 @@ const teile = (s) => { const i = s.indexOf('___'); return { vor: s.slice(0, i).t
 // Lückensatz zum Schreiben: Die Frage ist nur der Hinweis, der Satz steht um das Eingabefeld herum
 const TL = (hinweis, satz, r, warum, x = {}) => T(hinweis, r, warum, { ...teile(satz), breit: true, ...x });
 const klein = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+// „So gehst du vor“: Vorgehen als nummerierte Schritte
+const schritte = (z) => '<p class="pf-schritt"><b>So gehst du vor:</b></p><ol class="pf-schritte">' + z.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 const fuell = (s, r) => esc(s.replace('___', r));
 
 // ---------- Etappe 1: Medien im Alltag – alle, einige, niemand ----------
@@ -58,29 +60,31 @@ const E1 = {
   regeln: [
     { t: 'Wie viele? Von alle bis niemand', kurz: '<b>alle</b> (100 %) · <b>fast alle</b> · <b>die meisten</b> · <b>viele</b> · <b>einige / manche</b> · <b>wenige</b> · <b>niemand</b> (0 %)',
       html: () => lead('Mit diesen Wörtern sagst du, <b>wie viele</b> Personen etwas machen – zum Beispiel bei einer Umfrage.') +
+        schritte(['Lies zuerst die <b>Zahl</b>: 24 von 24? 0 von 24?', 'Such die Zahl in der Tabelle: alle → fast alle → die meisten → viele → einige → wenige → niemand.', 'Eine einzige Person (1 von 24) → <b>jemand</b>.']) +
         tabelle(['Wort', 'Wie viele? (von 24)', 'Beispiel'], [['alle', '24', '<b>Alle</b> haben ein Handy.'], ['fast alle', '22–23', '<b>Fast alle</b> finden: Ohne Handy geht es nicht.'], ['die meisten', 'mehr als die Hälfte', '<b>Die meisten</b> schauen Videos.'], ['viele', 'eine große Gruppe', 'Für <b>viele</b> ist Fernsehen unwichtig.'],
-          ['einige, manche', 'ein paar', '<b>Einige</b> machen Pausen.'], ['wenige', 'sehr wenige', 'Nur <b>wenige</b> hören Radio.'], ['niemand, keiner', '0', '<b>Niemand</b> liest die Zeitung auf Papier.']]) +
-        trick('Lies zuerst die <b>Zahl</b>: 0 → niemand · 24 von 24 → alle · mehr als die Hälfte → die meisten.') +
+          ['einige, manche', 'ein paar', '<b>Einige</b> machen Pausen.'], ['wenige', 'sehr wenige', 'Nur <b>wenige</b> hören Radio.'], ['jemand', '1', '<b>Jemand</b> hat einen Zettel ohne Namen abgegeben.'], ['niemand, keiner', '0', '<b>Niemand</b> liest die Zeitung auf Papier.']]) +
+        achtung('Am Satzanfang groß (<b>Die meisten</b> …), in der Satzmitte klein (Nur <b>wenige</b> …).') +
         soTest('Ergänze: alle, die meisten, einige, niemand.', '', L + ' liest die Zeitung auf Papier. (0 von 24)', '<b>Niemand</b> liest die Zeitung auf Papier.'),
       aufgaben: ['indef', 'indef'] },
     { t: 'jemand, niemand, jeder – das Verb im Singular', kurz: '<b>Jemand hat</b> … · <b>Niemand muss</b> … · <b>Jeder entscheidet</b> … – aber: <b>Alle haben</b> … · <b>Einige machen</b> …',
-      html: () => lead('<b>jemand</b> (eine Person), <b>niemand</b> (keine Person) und <b>jeder</b> (alle einzeln) haben das Verb im <b>Singular</b> – wie „er“.') +
+      html: () => lead('<b>jemand</b> (eine Person), <b>niemand</b> (keine Person) und <b>jeder</b> (jede Person einzeln) haben das Verb im <b>Singular</b> – wie „er“.') +
+        schritte(['Lies das Wort vorn: jemand, niemand, jeder? Oder alle, viele, einige, die meisten?', 'jemand, niemand, jeder → Verb wie bei <b>er</b>: hat, muss, liest.', 'alle, viele, einige, die meisten → Verb wie bei <b>sie</b> (viele): haben, machen, sehen.']) +
         tabelle(['Wort', 'Verb', 'Beispiel'], [['jemand', 'Singular', '<b>Jemand hat</b> mein Foto geteilt.'], ['niemand', 'Singular', '<b>Niemand muss</b> nachts antworten.'], ['jeder', 'Singular', '<b>Jeder entscheidet</b> selbst über sein Bild.'], ['alle, viele, einige', 'Plural', '<b>Alle haben</b> ein Handy. <b>Einige machen</b> Pausen.']]) +
-        regeln(['<b>etwas</b> ↔ <b>nichts</b>: Hast du <b>etwas</b> gepostet? – Nein, <b>nichts</b>.']) +
-        achtung('Nicht: „Niemand lesen …“ oder „Alle hat …“. Frag dich: <b>eine</b> Person oder <b>viele</b>?') +
+        achtung('Nicht: „Niemand lesen …“ oder „Alle hat …“. Und: niemand <b>liest</b> (e → ie wie bei er).') +
         soTest('Ergänze das Verb.', '', 'Niemand ' + L + ' die Zeitung auf Papier. (lesen)', 'Niemand <b>liest</b> die Zeitung auf Papier.'),
       aufgaben: ['verb', 'verb'] },
     { t: 'Diagramme lesen', kurz: 'Erst den <b>Titel</b> lesen (Was wurde gefragt? Wie viele Personen?), dann die <b>größte</b> und die <b>kleinste</b> Gruppe suchen.',
-      html: () => lead('Umfragen zeigen ihre Ergebnisse oft als <b>Diagramm</b>. So liest du es:') +
+      html: () => lead('Umfragen zeigen ihre Ergebnisse oft als <b>Diagramm</b>. Jeder Balken ist eine Gruppe. Die Zahl am Balken sagt, wie viele Personen es sind.') +
         balken('Was machst du am liebsten am Handy? (24 Jugendliche)', [['Videos', 10], ['Chatten', 7], ['Spiele', 5], ['Musik', 2]]) +
-        regeln(['① <b>Titel</b>: Was wurde gefragt? 24 Jugendliche haben geantwortet.', '② Der <b>längste</b> Balken: Videos (10) – die größte Gruppe.', '③ Der <b>kürzeste</b> Balken: Musik (2) – nur wenige.']) +
+        schritte(['Lies den <b>Titel</b>: Was wurde gefragt? Wie viele haben geantwortet?', 'Der <b>längste</b> Balken ist die größte Gruppe (Videos, 10). Der <b>kürzeste</b> ist die kleinste (Musik, 2).', 'Fragt man „Wie viele …?“, such den Balken und lies die Zahl daneben.']) +
+        achtung('Die Frage nennt die Gruppe oft mit anderen Wörtern: „chatten am liebsten“ = Balken <b>Chatten</b>.') +
         soTest('Lies das Diagramm.', '', 'Wie viele Jugendliche chatten am liebsten?', '<b>7</b>'),
       aufgaben: ['diagramm', 'diagramm'] },
     { t: 'Regeln im Netz: darf nicht, muss nicht, sollte', kurz: 'Man <b>darf</b> nicht … = verboten · Man <b>muss</b> nicht … = nicht nötig · Man <b>sollte</b> … = ein guter Rat',
-      html: () => lead('Für den Klassenchat gibt es Regeln (<b>Netiquette</b>). Achte genau auf das Modalverb:') +
-        tabelle(['Regel', 'Bedeutung'], [['Man <b>darf</b> keine Fotos ohne Erlaubnis posten.', 'Das ist <b>verboten</b>.'], ['Man <b>muss</b> nachts <b>nicht</b> antworten.', 'Das ist <b>nicht nötig</b> – du kannst, aber du musst nicht.'], ['Man <b>sollte</b> freundlich bleiben.', 'Das ist ein <b>guter Rat</b>.']]) +
-        achtung('„muss nicht“ ist <b>nicht</b> „darf nicht“! Nicht müssen = es ist nicht nötig. Nicht dürfen = es ist verboten.') +
-        trick('Wirst du im Netz beleidigt oder bloßgestellt? Mach Screenshots, antworte nicht und sprich mit einer erwachsenen Person. Hilfe: <b>BEE SECURE Helpline</b> oder <b>116 111</b> (gratis).') +
+      html: () => lead('Für den Klassenchat gibt es Regeln (<b>Netiquette</b>). Das <b>Modalverb</b> zeigt dir die Bedeutung.') +
+        schritte(['Such das Modalverb: darf, muss oder sollte?', '<b>darf</b> + nicht / kein / niemanden → <b>verboten</b>. <b>muss</b> + nicht → <b>nicht nötig</b>.', '<b>sollte</b> → ein <b>guter Rat</b>.']) +
+        tabelle(['Regel', 'Bedeutung'], [['Man <b>darf</b> keine Fotos ohne Erlaubnis posten.', 'Das ist <b>verboten</b>.'], ['Man <b>muss</b> nachts <b>nicht</b> antworten.', 'Das ist <b>nicht nötig</b>.'], ['Man <b>sollte</b> freundlich bleiben.', 'Das ist ein <b>guter Rat</b>.']]) +
+        achtung('„muss nicht“ ist <b>nicht</b> „darf nicht“! Wirst du im Netz beleidigt? Mach Screenshots, antworte nicht, sprich mit einer erwachsenen Person. Hilfe: BEE SECURE Helpline <b>8002 1234</b> oder <b>116 111</b>.') +
         soTest('Was bedeutet die Regel?', '', '„Man muss nachts nicht antworten.“', '<b>Das ist nicht nötig.</b>'),
       aufgaben: ['netz', 'netz'] },
   ],
@@ -149,36 +153,38 @@ const E2 = {
   imTest: [['Bilde das passende Adjektiv.'], ['Was bedeutet das Adjektiv?'], ['Schreib die Anweisung kurz – wie auf einer Packung.'], ['Ergänze den Komparativ oder Superlativ.']],
   regeln: [
     { t: '-frei, -los, -arm: ohne oder wenig', kurz: '<b>-frei</b> / <b>-los</b> = ohne (zuckerfrei, kostenlos) · <b>-arm</b> = mit wenig (fettarm) · <b>-ig</b> = mit viel (salzig)',
-      html: () => lead('Auf Packungen stehen viele Adjektive mit einer <b>Endung</b>. Die Endung sagt dir die Bedeutung:') +
-        tabelle(['Endung', 'Bedeutung', 'Beispiele'], [['<b>-frei</b>', 'ohne', 'nussfrei, zuckerfrei, glutenfrei'], ['<b>-los</b>', 'ohne', 'kostenlos, farblos, hilflos'], ['<b>-arm</b>', 'mit wenig', 'zuckerarm, fettarm'], ['<b>-ig</b>, <b>-lich</b>', 'mit viel, wie …', 'salzig, fettig, gefährlich']]) +
+      html: () => lead('Auf Packungen stehen viele Adjektive mit einer <b>Endung</b>. Die Endung sagt dir die Bedeutung.') +
+        schritte(['Lies die Bedeutung in der Klammer: ohne Zucker.', 'Nimm das Nomen: Zucker.', 'Häng die passende Endung an: ohne → <b>-frei</b> oder <b>-los</b>, wenig → <b>-arm</b>, viel → <b>-ig</b>. Klein schreiben: zucker<b>frei</b>.']) +
+        tabelle(['Endung', 'Bedeutung', 'Beispiele'], [['<b>-frei</b>', 'ohne', 'nussfrei, zuckerfrei, glutenfrei'], ['<b>-los</b>', 'ohne', 'kostenlos, farblos'], ['<b>-arm</b>', 'mit wenig', 'zuckerarm, fettarm'], ['<b>-ig</b>, <b>-lich</b>', 'mit viel, wie …', 'salzig, gefährlich (eine Gefahr)']]) +
         achtung('<b>zuckerfrei</b> = gar kein Zucker. <b>zuckerarm</b> = ein bisschen Zucker. Bei einer Allergie zählt nur <b>-frei</b>!') +
         soTest('Bilde das passende Adjektiv.', '', '(ohne Zucker) Dieser Saft ist ' + L + '.', 'Dieser Saft ist <b>zuckerfrei</b>.'),
-      aufgaben: ['adjBilden', 'adjBilden'] },
+      aufgaben: ['adjBilden@ohne', 'adjBilden@ohne'] },
     { t: '-bar und un-', kurz: '<b>-bar</b> = man kann es … (waschbar, essbar, haltbar) · <b>un-</b> = nicht (ungesund, unglaublich, unschlagbar)',
-      html: () => lead('Zwei weitere wichtige Bausteine – oft in der Werbung:') +
-        tabelle(['Baustein', 'Bedeutung', 'Beispiele'], [['<b>-bar</b>', 'man kann es …', 'waschbar (man kann es waschen), essbar, haltbar (bleibt lange gut), tragbar'], ['<b>un-</b>', 'nicht', 'ungesund, unzugänglich (man kommt nicht dran)'], ['<b>un- … -bar</b>', 'man kann es nicht …', 'unschlagbar (man kann es nicht schlagen), unglaublich']]) +
-        trick('Zerleg das Wort: <b>un</b>|<b>schlag</b>|<b>bar</b> = nicht – schlagen – kann man → man kann es nicht schlagen.') +
+      html: () => lead('Zwei weitere wichtige Bausteine – oft in der Werbung: <b>-bar</b> und <b>un-</b>.') +
+        schritte(['Zerleg das Wort in Teile: <b>un</b> | <b>schlag</b> | <b>bar</b>.', 'Übersetze jeden Teil: un = nicht · schlag = schlagen · bar = man kann.', 'Setz es zusammen: Man kann es <b>nicht schlagen</b>.']) +
+        tabelle(['Baustein', 'Bedeutung', 'Beispiele'], [['<b>-bar</b>', 'man kann es …', 'waschbar, essbar, tragbar, haltbar (bleibt lange gut)'], ['<b>un-</b>', 'nicht', 'ungesund, unzugänglich (man kommt nicht dran)'], ['<b>un- … -bar</b>, <b>un- … -lich</b>', 'man kann es nicht …', 'unschlagbar, unglaublich']]) +
+        achtung('<b>haltbar</b> heißt nicht „man kann es halten“, sondern: Es <b>bleibt lange gut</b>.') +
         soTest('Was bedeutet das Adjektiv?', '', '„waschbar“', '<b>Man kann es waschen.</b>'),
       aufgaben: ['bedeutung', 'adjBilden'] },
     { t: 'Anweisungen auf Packungen', kurz: 'Kurz mit Infinitiv am Ende: <b>Kühl lagern.</b> · <b>Vor Gebrauch schütteln.</b> · <b>höchstens</b> = nicht mehr als · <b>mindestens</b> = nicht weniger als',
-      html: () => lead('Auf Packungen ist wenig Platz. Darum steht dort oft nur der <b>Infinitiv</b> – am Ende.') +
+      html: () => lead('Auf Packungen ist wenig Platz. Darum steht dort oft nur der <b>Infinitiv</b> (Grundform) – am Ende.') +
+        schritte(['Streich „Sie müssen / sollen / dürfen“.', 'Streich auch Artikel wie „das Produkt“, wenn klar ist, was gemeint ist. „nicht“ bleibt.', 'Der Infinitiv kommt ans Ende, der erste Buchstabe ist groß: <b>Kühl lagern.</b>']) +
         tabelle(['ganzer Satz', 'auf der Packung'], [['Sie müssen das Produkt kühl lagern.', '<b>Kühl lagern.</b>'], ['Sie sollen die Flasche vor Gebrauch schütteln.', '<b>Vor Gebrauch schütteln.</b>'], ['Sie dürfen die Pizza nicht wieder einfrieren.', '<b>Nicht wieder einfrieren.</b>'], ['Sie müssen den Backofen vorheizen.', '<b>Backofen vorheizen.</b>']]) +
-        regeln(['<b>Mindestens haltbar bis 10.2027</b> = bis Oktober 2027 ist es sicher gut.', '<b>Höchstens 6 Tabletten pro Tag</b> = nicht mehr als 6.']) +
-        achtung('Bei Medikamenten: Lies die Packungsbeilage und nimm nie mehr als angegeben. Bei Fragen: Ärztin, Arzt oder Apotheke.') +
+        achtung('Der Infinitiv hat keine Endung: <b>lagern</b> – nicht „lagert“. Und: <b>Mindestens haltbar bis 10.2027</b> = bis Oktober 2027 ist es sicher gut.') +
         soTest('Schreib die Anweisung kurz – wie auf einer Packung.', '', 'Sie müssen die Folie entfernen.', '<b>Folie entfernen.</b>'),
       aufgaben: ['packung', 'packung'] },
     { t: 'Werbesprache: Komparativ und Superlativ', kurz: 'leicht – <b>leichter</b> (als) – am <b>leichtesten</b> · gut – <b>besser</b> – am <b>besten</b> · die leicht<b>esten</b> Schuhe · das <b>beste</b> Handy',
       html: () => lead('Werbung übertreibt gern: Alles ist das <b>Beste</b>, das <b>Schnellste</b>, das <b>Leichteste</b>.') +
+        schritte(['Steht <b>als</b> danach? → Komparativ: leicht<b>er</b> als.', 'Steht <b>am</b> davor? → am …<b>sten</b>. Steht der / das / die davor? → …<b>ste</b>. Plural (die Schuhe) → …<b>sten</b>.', 'Nach t, s, z, sch: mit <b>e</b> (leicht<b>e</b>sten). Unregelmäßig: gut → besser → am besten.']) +
         tabelle(['Grundform', 'Komparativ', 'Superlativ', 'vor dem Nomen'], [['leicht', 'leicht<b>er</b>', 'am leicht<b>esten</b>', 'die leicht<b>esten</b> Schuhe'], ['schnell', 'schnell<b>er</b>', 'am schnell<b>sten</b>', 'der schnell<b>ste</b> Laptop'], ['stark', 'st<b>ä</b>rk<b>er</b>', 'am st<b>ä</b>rk<b>sten</b>', 'der st<b>ä</b>rk<b>ste</b> Akku'],
           ['gut', '<b>besser</b>', 'am <b>besten</b>', 'das <b>beste</b> Handy'], ['teuer', 'teu<b>rer</b>', 'am teuer<b>sten</b>', 'der teuer<b>ste</b> Tarif']]) +
-        regeln(['Vergleich mit <b>als</b>: Das Headset ist leiser <b>als</b> das alte.', 'Vor dem Nomen braucht der Superlativ eine Endung: der/das/die …<b>ste</b>, Plural: die …<b>sten</b>.']) +
-        achtung('Nach -t, -s, -z, -sch kommt ein <b>e</b>: am leicht<b>e</b>sten, am frisch<b>e</b>sten. Und: alt → <b>ä</b>lter, gut → <b>besser</b> (nicht: guter).') +
+        achtung('Kurze Wörter mit a, o, u bekommen oft einen Umlaut: alt → <b>ä</b>lter, stark → st<b>ä</b>rker. Und nie „guter“: gut → <b>besser</b>.') +
         soTest('Ergänze den Superlativ.', '', 'Die ' + L + ' Schuhe aller Zeiten! (leicht)', 'Die <b>leichtesten</b> Schuhe aller Zeiten!'),
       aufgaben: ['steigern', 'steigern'] },
   ],
   karten: {
-    adjBilden: { t: 'Adjektive bilden', gen: (b) => {
-      const [h, s, r, f, alt] = zufall(ADJ), warum = h + ' → <b>' + r + '</b>: ' + fuell(s, r), con = ['Bilde das passende Adjektiv.'];
+    adjBilden: { t: 'Adjektive bilden', gen: (b, thema) => {
+      const [h, s, r, f, alt] = zufall(thema === 'ohne' ? ADJ.filter((x) => !/bar$|^un/.test(x[2])) : ADJ), warum = h + ' → <b>' + r + '</b>: ' + fuell(s, r), con = ['Bilde das passende Adjektiv.'];
       if (b === 0) return W(lueckeSatz(s) + ' <small>(' + esc(h) + ')</small>', r, f, warum, { consigne: con });
       return TL('Bilde das passende Adjektiv: <b>' + esc(h) + '</b>', s, [r, ...alt], warum, { consigne: con });
     } },
@@ -234,29 +240,31 @@ const E3 = {
   imTest: [['Ergänze das Fragewort.'], ['Ergänze wurde oder wurden.'], ['Schreib die Sätze im Passiv.'], ['Stimmt die Nachricht? Kreuze an.']],
   regeln: [
     { t: 'Nachrichten verstehen: die W-Fragen', kurz: '<b>Was?</b> <b>Wann?</b> <b>Wo?</b> <b>Wer?</b> <b>Wie?</b> <b>Warum?</b> – die wichtigsten Infos stehen im <b>ersten Satz</b>.',
-      html: () => lead('Eine gute Nachricht beantwortet die <b>W-Fragen</b>. Die Antwort zeigt dir, welches Fragewort passt:') +
-        tabelle(['Frage', 'fragt nach', 'Beispiel'], [['Was?', 'Ereignis', 'ein starker Sturm'], ['Wann?', 'Zeit', 'in der Nacht auf Mittwoch'], ['Wo?', 'Ort', 'im Osten von Luxemburg'], ['Wer?', 'Person', 'die Feuerwehr'], ['Wie?', 'Art und Weise', 'mit bis zu 110 km/h'], ['Warum?', 'Grund', 'weil Bäume auf der Straße lagen']]) +
-        trick('Lies den <b>ersten Satz</b> einer Nachricht ganz genau – dort stehen meistens schon Was, Wann und Wo.') +
+      html: () => lead('Eine gute Nachricht beantwortet die <b>W-Fragen</b>. Im Test siehst du die Antwort und ergänzt das passende Fragewort.') +
+        schritte(['Lies die Antwort.', 'Frag dich: Nennt sie eine Zeit, einen Ort, eine Person, einen Grund (weil, wegen) …?', 'Nimm das Fragewort aus der Tabelle.']) +
+        tabelle(['Frage', 'fragt nach', 'Beispiel'], [['Was?', 'Ereignis, Sache', 'ein starker Sturm'], ['Wann?', 'Zeit', 'in der Nacht auf Mittwoch'], ['Wo?', 'Ort', 'im Osten von Luxemburg'], ['Wer?', 'Person', 'die Feuerwehr'], ['Wie?', 'Art und Weise', 'mit bis zu 110 km/h'], ['Warum?', 'Grund', 'weil Bäume auf der Straße lagen · wegen …']]) +
+        achtung('Steht in der Antwort <b>weil</b> oder <b>wegen</b>, ist das Fragewort <b>Warum</b>.') +
         soTest('Ergänze das Fragewort.', '', L + ' gibt es Stau? – Auf der A7 Richtung Ettelbrück.', '<b>Wo</b> gibt es Stau?'),
       aufgaben: ['wfrage', 'wfrage'] },
     { t: 'Passiv in Nachrichten: wurde / wurden', kurz: 'Die Straße <b>wurde</b> gesperrt. · Viele Bäume <b>wurden</b> umgerissen. · Verletzt <b>wurde</b> niemand.',
-      html: () => lead('Nachrichten erzählen oft im <b>Passiv</b>. Wichtig ist, <b>was passiert ist</b> – nicht, wer es gemacht hat.') +
-        tabelle(['Subjekt', 'wurde / wurden', 'Partizip II am Ende'], [['Die Straße', '<b>wurde</b>', 'am Morgen gesperrt.'], ['Viele Bäume', '<b>wurden</b>', 'umgerissen.'], ['Zwei Schulen', '<b>wurden</b>', 'geschlossen.'], ['Verletzt', '<b>wurde</b>', 'niemand.']]) +
-        regeln(['eins → <b>wurde</b> · viele → <b>wurden</b>', '„niemand“ ist Singular: Verletzt <b>wurde</b> niemand.']) +
+      html: () => lead('Nachrichten erzählen oft im <b>Passiv</b>: Wichtig ist, <b>was passiert ist</b> – nicht, wer es gemacht hat. Für die Vergangenheit nimmst du <b>wurde</b> oder <b>wurden</b>.') +
+        schritte(['Frag: <b>Was</b> wurde gemacht? Die Straße? Viele Bäume?', 'Eins → <b>wurde</b>. Viele → <b>wurden</b>.', '„niemand“ ist eins: Verletzt <b>wurde</b> niemand.']) +
+        tabelle(['Subjekt', 'wurde / wurden', 'Partizip II am Ende'], [['Die Straße', '<b>wurde</b>', 'am Morgen gesperrt.'], ['Viele Bäume', '<b>wurden</b>', 'umgerissen.'], ['Zwei Schulen', '<b>wurden</b>', 'geschlossen.']]) +
+        achtung('Das Subjekt steht nicht immer vorn: Verletzt wurde <b>niemand</b>. Am Abend wurde <b>der Strom</b> eingeschaltet. Such es!') +
         soTest('Ergänze wurde oder wurden.', '', 'Viele Bäume ' + L + ' umgerissen.', 'Viele Bäume <b>wurden</b> umgerissen.'),
       aufgaben: ['wurde', 'wurde'] },
     { t: 'Aktiv → Passiv', kurz: 'Die Feuerwehr sperrte <b>die Straße</b>. → <b>Die Straße wurde gesperrt.</b> (Man brachte <b>den</b> Fahrer … → <b>Der</b> Fahrer wurde … gebracht.)',
-      html: () => lead('So machst du aus einem Aktiv-Satz einen Passiv-Satz:') +
-        regeln(['① Das <b>Objekt</b> wird das neue Subjekt: die Straße.', '② <b>wurde / wurden</b> auf Position 2.', '③ Das <b>Partizip II</b> ans Ende: gesperrt.', '④ Wer es gemacht hat, lässt du weg – oder sagst es mit <b>von</b>: von der Feuerwehr.']) +
+      html: () => lead('So machst du aus einem Aktiv-Satz einen Passiv-Satz.') +
+        schritte(['Das <b>Objekt</b> wird das neue Subjekt und kommt nach vorn: die Straße (aus den → der).', 'Position 2: <b>wurde</b> (eins) oder <b>wurden</b> (viele).', 'Das <b>Partizip II</b> kommt ans Ende: gesperrt. Wer es gemacht hat, lässt du weg – oder sagst es mit <b>von</b>.']) +
         tabelle(['Aktiv (Präteritum)', 'Passiv'], [['Die Feuerwehr sperrte die Straße.', 'Die Straße <b>wurde</b> gesperrt.'], ['Der Sturm riss viele Bäume um.', 'Viele Bäume <b>wurden</b> umgerissen.'], ['Man brachte <b>den</b> Fahrer ins Krankenhaus.', '<b>Der</b> Fahrer <b>wurde</b> ins Krankenhaus gebracht.']]) +
-        achtung('Aus dem Akkusativ wird der Nominativ: <b>den</b> Fahrer → <b>der</b> Fahrer.') +
+        achtung('Aus dem Akkusativ wird der Nominativ: <b>den</b> Fahrer → <b>der</b> Fahrer. Nicht: „Den Fahrer wurde …“.') +
         soTest('Schreib die Sätze im Passiv.', '', 'Die Feuerwehr löschte das Feuer.', '<b>Das Feuer wurde gelöscht.</b>'),
       aufgaben: ['passivSatz', 'passivSatz'] },
     { t: 'Stimmt die Nachricht?', kurz: 'Prüfe: <b>Wer</b> schreibt das? Gibt es ein <b>Datum</b>? Finde ich die Info in einer <b>zweiten Quelle</b>?',
-      html: () => lead('Im Internet gibt es auch <b>falsche Nachrichten</b> (Fake News). Bevor du etwas glaubst oder teilst, prüfst du es:') +
-        regeln(['① <b>Wer</b> schreibt das? Eine Zeitung, ein Radio – oder ein unbekannter Account?', '② Gibt es ein <b>Datum</b>? Alte Nachrichten werden oft neu geteilt.', '③ Steht es auch in einer <b>zweiten Quelle</b>?']) +
-        trick('Viele Likes oder viele Ausrufezeichen sagen <b>nichts</b> darüber, ob etwas stimmt.') +
-        soTest('Was machst du?', '', 'Im Internet steht: „Morgen ist schulfrei!“', '<b>Ich prüfe, ob die Schule das auch sagt.</b>'),
+      html: () => lead('Im Internet gibt es auch <b>falsche Nachrichten</b> (Fake News). Bevor du etwas glaubst oder teilst, prüfst du es.') +
+        schritte(['<b>Wer</b> schreibt das? Eine Zeitung, ein Radio – oder ein unbekannter Account?', 'Gibt es ein <b>Datum</b>? Alte Nachrichten werden oft neu geteilt.', 'Steht es auch in einer <b>zweiten Quelle</b>? Erst dann glaubst oder teilst du es.']) +
+        achtung('Viele Likes oder viele Ausrufezeichen sagen <b>nichts</b> darüber, ob etwas stimmt.') +
+        soTest('Stimmt die Nachricht? Kreuze an.', '', 'Im Internet steht: „Morgen ist schulfrei!“ Was machst du zuerst?', '<b>Ich prüfe, ob die Schule das auch sagt.</b>'),
       aufgaben: ['pruefen', 'pruefen'] },
   ],
   karten: {
@@ -314,39 +322,43 @@ const E4 = {
   imTest: [['Ergänze: ob oder das Fragewort.'], ['Mach eine indirekte Frage.'], ['Ergänze das Verb am Ende.'], ['Fragezeichen oder Punkt?']],
   regeln: [
     { t: 'W-Fragen indirekt: Verb am Ende', kurz: 'Wann fährt der Bus? → Kannst du mir sagen, <b>wann</b> der Bus <b>fährt</b>?',
-      html: () => lead('Eine <b>indirekte Frage</b> ist höflicher. Das Fragewort bleibt, aber das Verb geht ans <b>Ende</b> – wie bei weil und dass.') +
+      html: () => lead('Eine <b>indirekte Frage</b> ist eine Frage in einem Nebensatz. Sie ist höflicher. Das Fragewort bleibt, aber das Verb geht ans <b>Ende</b> – wie bei weil und dass.') +
+        schritte(['Schreib den Anfang und ein Komma: Weißt du, …', 'Dann das <b>Fragewort</b> aus der Frage: wann.', 'Dann den Rest und das Verb <b>ganz am Ende</b>: … wann das Konzert <b>beginnt</b>?']) +
         tabelle(['direkte Frage', 'indirekte Frage (Verb am Ende)'], [['Wann beginnt das Konzert?', 'Weißt du, <b>wann</b> das Konzert <b>beginnt</b>?'], ['Wo ist die Jugendherberge?', 'Können Sie mir sagen, <b>wo</b> die Jugendherberge <b>ist</b>?'], ['Wie viel kostet die Fahrt?', 'Weißt du, <b>wie viel</b> die Fahrt <b>kostet</b>?']]) +
         achtung('Nicht: „Weißt du, wann beginnt das Konzert?“ Das Verb steht am <b>Ende</b>.') +
         soTest('Mach eine indirekte Frage.', '', 'Wann beginnt das Konzert? → Weißt du, …', 'Weißt du, <b>wann</b> das Konzert <b>beginnt</b>?'),
-      aufgaben: ['umformen', 'obW'] },
+      aufgaben: ['umformen@w', 'obW@w'] },
     { t: 'Ja-/Nein-Fragen indirekt: ob', kurz: 'Gibt es noch Plätze? → Weißt du, <b>ob</b> es noch Plätze <b>gibt</b>?',
       html: () => lead('Hat die Frage <b>kein</b> Fragewort (Antwort: ja oder nein), nimmst du <b>ob</b>.') +
+        schritte(['Schau auf das erste Wort der Frage.', 'Ist es ein Fragewort (wann, wo, wie viel …)? → Das Fragewort bleibt.', 'Ist es ein Verb (Gibt es …? Ist …?) → Nimm <b>ob</b>. Das Verb kommt ans Ende.']) +
         tabelle(['direkte Frage', 'indirekte Frage'], [['Gibt es noch Plätze?', 'Weißt du, <b>ob</b> es noch Plätze <b>gibt</b>?'], ['Ist der Kletterpark offen?', 'Weißt du, <b>ob</b> der Kletterpark offen <b>ist</b>?'], ['Darf ich mitfahren?', 'Ich frage zu Hause, <b>ob</b> ich mitfahren <b>darf</b>.']]) +
         achtung('Nicht „wenn“ und nicht „dass“: Weißt du, <b>ob</b> … (nicht: Weißt du, wenn …).') +
         soTest('Ergänze: ob oder das Fragewort.', '', 'Weißt du, ' + L + ' der Kletterpark offen ist?', 'Weißt du, <b>ob</b> der Kletterpark offen ist?'),
       aufgaben: ['obW', 'obW'] },
-    { t: 'Höflich fragen: typische Anfänge', kurz: 'Weißt du, …? · Kannst du mir sagen, …? · Können Sie mir sagen, …? · Ich möchte wissen, … . · Ich frage mal nach, … .',
-      html: () => lead('So beginnst du eine indirekte Frage. Das <b>Satzzeichen</b> hängt vom Anfang ab:') +
+    { t: 'Fragezeichen oder Punkt?', kurz: 'Weißt du, …? · Kannst du mir sagen, …? · Können Sie mir sagen, …? · Ich möchte wissen, … . · Ich frage mal nach, … .',
+      html: () => lead('Das <b>Satzzeichen</b> am Ende hängt vom <b>Anfang</b> ab – nicht vom Nebensatz.') +
+        schritte(['Lies nur den Anfang bis zum Komma.', 'Ist der Anfang eine Frage (Weißt du …? Kannst du …? Können Sie …?) → <b>?</b>', 'Ist der Anfang eine Aussage (Ich möchte wissen … Ich frage mal nach … Ich weiß nicht …) → <b>.</b>']) +
         tabelle(['Anfang', 'Satzzeichen am Ende'], [['Weißt du, …', '<b>?</b> (Frage)'], ['Kannst du / Können Sie mir sagen, …', '<b>?</b> (Frage)'], ['Ich möchte wissen, …', '<b>.</b> (Aussage)'], ['Ich frage mal nach, …', '<b>.</b> (Aussage)']]) +
-        trick('Mit Erwachsenen und am Telefon: <b>Können Sie mir sagen, …?</b> – das ist besonders höflich.') +
+        achtung('„Ich möchte wissen, ob …“ fragt zwar etwas – aber der Satz ist eine Aussage. Darum: <b>Punkt</b>.') +
         soTest('Fragezeichen oder Punkt?', '', 'Ich möchte wissen, ob die Führung etwas kostet ▢', 'ein <b>Punkt</b> – der Satz ist eine Aussage.'),
-      aufgaben: ['punkt', 'umformen'] },
+      aufgaben: ['punkt', 'umformen@ohneTrenn'] },
     { t: 'Trennbare Verben am Ende', kurz: 'Wann kommt der Zug <b>an</b>? → Weißt du, wann der Zug <b>ankommt</b>? – am Ende wieder zusammen.',
-      html: () => lead('Trennbare Verben (ankommen, abfahren, mitkommen) kommen im Nebensatz am Ende <b>wieder zusammen</b>.') +
+      html: () => lead('Trennbare Verben (an|kommen, ab|fahren, mit|kommen) kommen im Nebensatz am Ende <b>wieder zusammen</b>.') +
+        schritte(['Such den kleinen Teil am Ende der Frage: an, ab, mit.', 'Setz ihn vor das Verb: kommt + an → <b>ankommt</b>.', 'Schreib alles als <b>ein</b> Wort ans Ende: …, wann der Zug <b>ankommt</b>?']) +
         tabelle(['direkte Frage', 'indirekte Frage'], [['Wann kommt der Zug <b>an</b>?', 'Weißt du, wann der Zug <b>ankommt</b>?'], ['Wann fährt der Bus <b>ab</b>?', 'Kannst du mir sagen, wann der Bus <b>abfährt</b>?'], ['Kommt Ben <b>mit</b>?', 'Weißt du, ob Ben <b>mitkommt</b>?']]) +
         achtung('Mit Modalverb steht das Modalverb ganz am Ende: …, ob ich mitfahren <b>darf</b>.') +
         soTest('Ergänze das Verb am Ende.', '', 'Weißt du, wann der Zug ' + L + '? (ankommen)', 'Weißt du, wann der Zug <b>ankommt</b>?'),
       aufgaben: ['verbEnde', 'verbEnde'] },
   ],
   karten: {
-    obW: { t: 'ob oder Fragewort?', gen: (b) => {
-      const [d, s, r] = zufall(OBW), warum = (r === 'ob' ? 'Die Frage hat kein Fragewort (ja / nein) → <b>ob</b>' : 'Das Fragewort bleibt → <b>' + r + '</b>') + ': ' + fuell(s, r), con = ['Ergänze: ob oder das Fragewort.'];
+    obW: { t: 'ob oder Fragewort?', gen: (b, thema) => {
+      const [d, s, r] = zufall(thema === 'w' ? OBW.filter((x) => x[2] !== 'ob') : OBW), warum = (r === 'ob' ? 'Die Frage hat kein Fragewort (ja / nein) → <b>ob</b>' : 'Das Fragewort bleibt → <b>' + r + '</b>') + ': ' + fuell(s, r), con = ['Ergänze: ob oder das Fragewort.'];
       const frage = 'Die Frage: <b>' + esc(d) + '</b><br>' + lueckeSatz(s);
       if (b < 2) return W(frage, r, r === 'ob' ? ['wenn', 'dass', 'wann'] : ['ob', 'wenn', 'dass'], warum, { consigne: con });
       return TL('Die Frage: <b>' + esc(d) + '</b> Ergänze <b>ob</b> oder das Fragewort.', s, r, warum, { consigne: con });
     } },
-    umformen: { t: 'Indirekte Fragen bauen', gen: (b) => {
-      const U = zufall(UMF), k = U.k, r = U.a + ', ' + k.join(' ') + U.p, ob = k[0] === 'ob', con = ['Mach eine indirekte Frage.'];
+    umformen: { t: 'Indirekte Fragen bauen', gen: (b, thema) => {
+      const U = zufall(thema ? UMF.filter((x) => !/ (an|ab|mit|auf|ein)\?$/.test(x.d) && (thema !== 'w' || x.k[0] !== 'ob')) : UMF), k = U.k, r = U.a + ', ' + k.join(' ') + U.p, ob = k[0] === 'ob', con = ['Mach eine indirekte Frage.'];
       const frage = 'Mach eine indirekte Frage: <b>' + esc(U.d) + '</b><br>' + esc(U.a) + ', …', warum = (ob ? '<b>ob</b>' : 'Fragewort <b>' + k[0] + '</b>') + ', das Verb am Ende: <b>' + esc(r) + '</b>';
       const direkt = klein(U.d.slice(0, -1));
       if (b === 0) return W(frage, r, [U.a + ', ' + (ob ? 'ob ' : '') + direkt + U.p, ob ? U.a + ', wenn ' + k.slice(1).join(' ') + U.p : U.a + ', ' + [k[1], k[0], ...k.slice(2)].join(' ') + U.p], warum);
@@ -400,32 +412,33 @@ const E5 = {
   imTest: [['Ergänze das Relativpronomen.'], ['Verbinde die Sätze mit einem Relativsatz.']],
   regeln: [
     { t: 'Relativsätze: Komma, Pronomen, Verb am Ende', kurz: 'Malik ist der Junge, <b>der</b> Gitarre <b>spielt</b>. – Komma, Relativpronomen, Verb am Ende.',
-      html: () => lead('Ein <b>Relativsatz</b> erklärt ein Nomen genauer – zum Beispiel in einer Kritik über Musik oder Filme. Du kennst ihn aus Modul 5:') +
-        tabelle(['Nomen', 'Relativsatz (Verb am Ende)'], [['Malik ist der Junge,', '<b>der</b> Gitarre <b>spielt</b>.'], ['Das ist die Band,', '<b>die</b> im Jugendhaus gespielt <b>hat</b>.'], ['Ich mag Serien,', '<b>die</b> spannend <b>sind</b>.']]) +
-        regeln(['Im <b>Nominativ</b> (der Relativsatz hat kein anderes Subjekt) sieht das Pronomen aus wie der Artikel: der, die, das, Plural die.']) +
+      html: () => lead('Ein <b>Relativsatz</b> erklärt ein Nomen genauer – zum Beispiel in einer Kritik über Musik oder Filme. Du kennst ihn aus Modul 5.') +
+        schritte(['Such das Nomen vor dem Komma: der Junge.', 'Hat der Relativsatz <b>kein eigenes Subjekt</b> (kein ich, du, wir …)? → Das Pronomen ist das Subjekt (Nominativ): wie der Artikel – der, die, das, Plural die.', 'Das Verb steht am Ende: …, der Gitarre <b>spielt</b>.']) +
+        tabelle(['Nomen', 'Relativsatz (Verb am Ende)'], [['Malik ist der Junge,', '<b>der</b> Gitarre <b>spielt</b>.'], ['Das ist die Band,', '<b>die</b> im Jugendhaus gespielt <b>hat</b>.'], ['Das ist ein Konzert,', '<b>das</b> nichts <b>kostet</b>.'], ['Ich mag Serien,', '<b>die</b> spannend <b>sind</b>.']]) +
         achtung('Nicht: „der Junge, der spielt Gitarre“. Das Verb steht <b>am Ende</b>.') +
         soTest('Ergänze das Relativpronomen.', '', 'Wir sehen einen Film, ' + L + ' in Luxemburg spielt.', '…, <b>der</b> in Luxemburg spielt.'),
       aufgaben: ['relNom', 'relNom'] },
-    { t: 'Der Fall im Relativsatz', kurz: 'Nom.: der, die, das, die · Akk.: <b>den</b>, die, das, die · Dat.: <b>dem</b>, <b>der</b>, <b>dem</b>, <b>denen</b>',
-      html: () => lead('Das Relativpronomen bekommt den <b>Fall</b>, den es im <b>Relativsatz</b> hat. Diese Tabelle brauchst du:') +
-        tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural'], [['Nominativ', 'der', 'die', 'das', 'die'], ['Akkusativ', '<b>den</b>', 'die', 'das', 'die'], ['Dativ', '<b>dem</b>', '<b>der</b>', '<b>dem</b>', '<b>denen</b>']]) +
-        regeln(['„Nachtbus“ ist der Song, <b>den</b> ich am liebsten höre. (Akkusativ)', 'Jo ist die Sängerin, <b>der</b> alle zuhören. (Dativ)', 'Das sind die Fans, <b>denen</b> das Konzert gefallen hat. (Dativ Plural)']) +
-        trick('Fast wie der Artikel – nur der Dativ Plural ist besonders: <b>denen</b>.') +
-        soTest('Ergänze das Relativpronomen.', '', 'Der Song, ' + L + ' ich am liebsten höre, heißt „Nachtbus“.', 'Der Song, <b>den</b> ich am liebsten höre, …'),
-      aufgaben: ['relAkk', 'relDat'] },
     { t: 'So findest du den Fall', kurz: 'Mach aus dem Relativsatz einen eigenen Satz: der Song, ___ ich höre → Ich höre <b>den</b> Song → <b>den</b>.',
-      html: () => lead('Der Trick: Bau aus dem Relativsatz einen <b>eigenen Satz</b> mit dem Nomen. Der Artikel dort ist dein Pronomen.') +
-        tabelle(['Relativsatz', 'eigener Satz', 'Pronomen'], [['der Song, ___ ich am liebsten höre', 'Ich höre <b>den</b> Song.', '<b>den</b> (Akk.)'], ['die Sängerin, ___ alle zuhören', 'Alle hören <b>der</b> Sängerin zu.', '<b>der</b> (Dat.)'], ['der Freund, ___ ich ein Foto geschickt habe', 'Ich habe <b>dem</b> Freund ein Foto geschickt.', '<b>dem</b> (Dat.)'], ['der Junge, ___ Gitarre spielt', '<b>Der</b> Junge spielt Gitarre.', '<b>der</b> (Nom.)']]) +
-        achtung('Hat der Relativsatz <b>schon ein Subjekt</b> (ich, alle, du …)? Dann ist das Pronomen <b>nicht</b> im Nominativ.') +
+      html: () => lead('Das Relativpronomen bekommt den <b>Fall</b>, den das Nomen im Relativsatz hat. Der Trick: Bau einen <b>eigenen Satz</b>.') +
+        schritte(['Nimm den Relativsatz und setz das Nomen ein: der Song, ___ ich höre → Ich höre … Song.', 'Welcher Artikel passt? Ich höre <b>den</b> Song.', 'Dieser Artikel ist dein Pronomen: der Song, <b>den</b> ich höre. (Nur Dativ Plural ist anders: <b>denen</b>.)']) +
+        tabelle(['', 'maskulin', 'feminin', 'neutral', 'Plural'], [['Nominativ (wer?)', 'der', 'die', 'das', 'die'], ['Akkusativ (wen?)', '<b>den</b>', 'die', 'das', 'die'], ['Dativ (wem?)', '<b>dem</b>', '<b>der</b>', '<b>dem</b>', '<b>denen</b>']]) +
+        achtung('Hat der Relativsatz <b>schon ein Subjekt</b> (ich, alle, du …)? Dann ist das Pronomen <b>nicht</b> im Nominativ: der Film, <b>den</b> wir gesehen haben.') +
         soTest('Ergänze das Relativpronomen.', '', 'Das ist der Film, ' + L + ' wir am Freitag gesehen haben.', 'Wir haben <b>den</b> Film gesehen → <b>den</b>.'),
-      aufgaben: ['relAkk', 'relVerbinden'] },
+      aufgaben: ['relAkk', 'relAkk'] },
     { t: 'Dativ: dem, der, denen', kurz: 'Verben mit Dativ: <b>helfen, gefallen, zuhören, folgen</b> · jemandem etwas <b>schicken, geben, empfehlen</b>',
-      html: () => lead('Nach diesen Verben steht die Person im <b>Dativ</b> – auch im Relativsatz:') +
-        tabelle(['Verb', 'Beispiel', 'Relativsatz'], [['helfen', 'Wir helfen <b>den</b> Leuten.', 'die Leute, <b>denen</b> wir helfen'], ['gefallen', 'Das Konzert gefällt <b>dem</b> Kind.', 'das Kind, <b>dem</b> das Konzert gefällt'], ['zuhören', 'Alle hören <b>der</b> Sängerin zu.', 'die Sängerin, <b>der</b> alle zuhören'],
-          ['folgen', 'Viele folgen <b>dem</b> Gitarristen.', 'der Gitarrist, <b>dem</b> viele folgen'], ['schicken', 'Ich schicke <b>dem</b> Freund ein Foto.', 'der Freund, <b>dem</b> ich ein Foto schicke']]) +
+      html: () => lead('Nach diesen Verben steht die Person im <b>Dativ</b> (wem?) – auch im Relativsatz.') +
+        schritte(['Such das Verb im Relativsatz: zuhören, helfen, gefallen, folgen, schicken …', 'Frag: <b>Wem</b>? Alle hören <b>der</b> Sängerin zu.', 'Nimm den Dativ: der → <b>dem</b>, die → <b>der</b>, das → <b>dem</b>, Plural → <b>denen</b>.']) +
+        tabelle(['Verb', 'eigener Satz', 'Relativsatz'], [['helfen', 'Wir helfen <b>den</b> Leuten.', 'die Leute, <b>denen</b> wir helfen'], ['gefallen', 'Der Film gefällt <b>dem</b> Kind.', 'das Kind, <b>dem</b> der Film gefällt'], ['zuhören', 'Alle hören <b>der</b> Sängerin zu.', 'die Sängerin, <b>der</b> alle zuhören'], ['folgen', 'Viele folgen <b>dem</b> Gitarristen.', 'der Gitarrist, <b>dem</b> viele folgen']]) +
         achtung('Dativ Plural heißt <b>denen</b> – nicht „den“: die Fans, <b>denen</b> das Konzert gefallen hat.') +
+        soTest('Ergänze das Relativpronomen.', '', 'Jo ist die Sängerin, ' + L + ' alle zuhören.', 'Alle hören <b>der</b> Sängerin zu → <b>der</b>.'),
+      aufgaben: ['relDat', 'relDat'] },
+    { t: 'Zwei Sätze verbinden', kurz: 'Im zweiten Satz steht er / ihn / ihm / sie / ihr / ihnen → daraus wird der / den / dem / die / der / denen.',
+      html: () => lead('Im Test machst du aus zwei Sätzen einen. Im zweiten Satz steht ein <b>Pronomen</b> für das Nomen. Daraus wird das Relativpronomen.') +
+        schritte(['Such im zweiten Satz das Pronomen: Malik hat <b>ihn</b> geschrieben.', 'Tausch es mit der Tabelle: ihn → <b>den</b>.', 'Erster Satz ohne Punkt, Komma, Pronomen, Rest, Verb am Ende: Ich mag den Song, <b>den</b> Malik geschrieben <b>hat</b>.']) +
+        tabelle(['Pronomen im 2. Satz', 'er / es / sie', 'ihn', 'ihm', 'ihr (eine Frau)', 'ihnen'], [['Relativpronomen', 'der / das / die', '<b>den</b>', '<b>dem</b>', '<b>der</b>', '<b>denen</b>']]) +
+        achtung('Mit Perfekt steht das Hilfsverb ganz am Ende: …, der ich ein Foto geschickt <b>habe</b> (nicht: habe geschickt).') +
         soTest('Verbinde die Sätze mit einem Relativsatz.', '', 'Das ist die Schlagzeugerin. Ich habe ihr ein Foto geschickt.', 'Das ist die Schlagzeugerin, <b>der</b> ich ein Foto geschickt <b>habe</b>.'),
-      aufgaben: ['relDat', 'relVerbinden'] },
+      aufgaben: ['relVerbinden', 'relVerbinden'] },
   ],
   karten: {
     relNom: { t: 'Relativpronomen: Nominativ', gen: relKarte(RNOM, 'Nominativ') },
@@ -446,27 +459,27 @@ const E5 = {
 // ---------- Etappe 6: Leseverstehen ----------
 const TEXTE = [
   { titel: 'Klassenzeitung: Wir und die Bildschirme', text: 'Unsere Klasse hat eine Umfrage gemacht. 20 Jugendliche haben mitgemacht. Alle haben ein Handy. Die meisten sind jeden Tag zwei bis drei Stunden am Bildschirm. Am liebsten schauen wir Videos, danach kommt Musik. Niemand liest die Zeitung auf Papier, aber einige lesen Nachrichten in einer App. Fünf Jugendliche haben schon eine Woche ohne Handy ausprobiert. Sie sagen: „Am Anfang war es schwer, dann war es entspannt.“',
-    rf: [['20 Jugendliche haben bei der Umfrage mitgemacht.', true], ['Einige haben kein Handy.', false], ['Am liebsten hören die Jugendlichen Musik.', false], ['Niemand liest die Zeitung auf Papier.', true], ['Einige lesen Nachrichten in einer App.', true], ['Die Woche ohne Handy war die ganze Zeit schwer.', false]],
+    rf: [['20 Jugendliche haben bei der Umfrage mitgemacht.', true, 'Im Text: „20 Jugendliche haben mitgemacht.“'], ['Einige haben kein Handy.', false, 'Im Text: „Alle haben ein Handy.“'], ['Am liebsten hören die Jugendlichen Musik.', false, 'Im Text: „Am liebsten schauen wir Videos, danach kommt Musik.“'], ['Niemand liest die Zeitung auf Papier.', true, 'Im Text: „Niemand liest die Zeitung auf Papier“.'], ['Einige lesen Nachrichten in einer App.', true, 'Im Text: „aber einige lesen Nachrichten in einer App.“'], ['Die Woche ohne Handy war die ganze Zeit schwer.', false, 'Im Text: „Am Anfang war es schwer, dann war es entspannt.“']],
     info: [['Wie lange sind die meisten jeden Tag am Bildschirm?', 'Zwei bis drei Stunden.', ['Eine Stunde.', 'Vier bis fünf Stunden.', 'Den ganzen Tag.'], ['zwei bis drei Stunden', '2 bis 3 Stunden', '2-3 Stunden', 'zwei oder drei Stunden']],
       ['Was machen die Jugendlichen am liebsten?', 'Sie schauen Videos.', ['Sie hören Musik.', 'Sie lesen Zeitung.', 'Sie spielen Spiele.'], ['Videos', 'Videos schauen', 'Sie schauen Videos']],
       ['Wie viele haben schon eine Woche ohne Handy ausprobiert?', 'Fünf.', ['Zwei.', 'Zehn.', 'Alle.'], ['fünf', '5', 'fünf Jugendliche', '5 Jugendliche']]] },
   { titel: 'Auf dem Glas: Gemüsesuppe', text: 'Zubereitung: Glas öffnen, Suppe in einen Topf geben und 5 Minuten erwärmen. Nicht kochen lassen. · Lagerung: Trocken und kühl lagern. Nach dem Öffnen im Kühlschrank aufbewahren und innerhalb von 2 Tagen verbrauchen. · Zutaten: Wasser, Karotten, Kartoffeln, Lauch, Sellerie, Salz. Glutenfrei und ohne Zuckerzusatz. · Mindestens haltbar bis: 10.2027',
-    rf: [['Man erwärmt die Suppe 5 Minuten.', true], ['Die Suppe soll kochen.', false], ['Nach dem Öffnen kommt das Glas in den Kühlschrank.', true], ['Man kann die offene Suppe eine Woche lang essen.', false], ['In der Suppe sind Karotten.', true], ['Die Suppe ist bis Oktober 2026 haltbar.', false]],
+    rf: [['Man erwärmt die Suppe 5 Minuten.', true, 'Im Text: „5 Minuten erwärmen.“'], ['Die Suppe soll kochen.', false, 'Im Text: „Nicht kochen lassen.“'], ['Nach dem Öffnen kommt das Glas in den Kühlschrank.', true, 'Im Text: „Nach dem Öffnen im Kühlschrank aufbewahren“.'], ['Man kann die offene Suppe eine Woche lang essen.', false, 'Im Text: „innerhalb von 2 Tagen verbrauchen.“'], ['In der Suppe sind Karotten.', true, 'Im Text: „Zutaten: Wasser, Karotten, …“'], ['Die Suppe ist bis Oktober 2026 haltbar.', false, 'Im Text: „Mindestens haltbar bis: 10.2027“ – also Oktober 2027.']],
     info: [['Wie lange erwärmt man die Suppe?', '5 Minuten.', ['2 Minuten.', '10 Minuten.', '2 Tage.'], ['5 Minuten', 'fünf Minuten', '5', 'fünf']],
       ['Bis wann muss man die offene Suppe essen?', 'Innerhalb von 2 Tagen.', ['Innerhalb von 5 Minuten.', 'Bis Oktober 2027.', 'Innerhalb von einer Woche.'], ['innerhalb von 2 Tagen', 'in 2 Tagen', '2 Tage', 'zwei Tage', 'innerhalb von zwei Tagen', 'in zwei Tagen']],
       ['Bis wann ist die Suppe mindestens haltbar?', 'Bis Oktober 2027.', ['Bis Oktober 2026.', 'Bis Februar 2027.', 'Bis Dezember 2027.'], ['bis Oktober 2027', 'Oktober 2027', '10.2027', 'bis 10.2027']]] },
   { titel: 'Lokalzeitung: Stromausfall in Mersch (ausgedachte Meldung)', text: 'Am Montagabend gab es in Mersch einen Stromausfall. Ein Bagger hatte bei Bauarbeiten ein Kabel beschädigt. Etwa 2.000 Haushalte waren drei Stunden ohne Strom. Auch die Ampeln im Zentrum fielen aus. Die Polizei regelte den Verkehr. Verletzt wurde niemand. Um 21 Uhr wurde der Strom wieder eingeschaltet.',
-    rf: [['Der Stromausfall war am Montagabend.', true], ['Ein Sturm hat das Kabel beschädigt.', false], ['Die Haushalte waren drei Stunden ohne Strom.', true], ['Die Ampeln funktionierten normal.', false], ['Zwei Personen wurden verletzt.', false], ['Um 21 Uhr gab es wieder Strom.', true]],
+    rf: [['Der Stromausfall war am Montagabend.', true, 'Im Text: „Am Montagabend gab es in Mersch einen Stromausfall.“'], ['Ein Sturm hat das Kabel beschädigt.', false, 'Im Text: „Ein Bagger hatte bei Bauarbeiten ein Kabel beschädigt.“'], ['Die Haushalte waren drei Stunden ohne Strom.', true, 'Im Text: „waren drei Stunden ohne Strom.“'], ['Die Ampeln funktionierten normal.', false, 'Im Text: „Auch die Ampeln im Zentrum fielen aus.“'], ['Zwei Personen wurden verletzt.', false, 'Im Text: „Verletzt wurde niemand.“'], ['Um 21 Uhr gab es wieder Strom.', true, 'Im Text: „Um 21 Uhr wurde der Strom wieder eingeschaltet.“']],
     info: [['Was ist passiert?', 'Es gab einen Stromausfall.', ['Es gab einen Sturm.', 'Es gab einen Brand.', 'Es gab einen Unfall.'], ['ein Stromausfall', 'Stromausfall', 'Es gab einen Stromausfall', 'kein Strom']],
       ['Warum gab es keinen Strom?', 'Ein Bagger hatte ein Kabel beschädigt.', ['Ein Baum lag auf der Straße.', 'Die Ampeln waren kaputt.', 'Die Polizei hat den Strom abgeschaltet.'], ['Ein Bagger hatte ein Kabel beschädigt', 'Ein Bagger hat ein Kabel beschädigt', 'Ein Kabel war beschädigt', 'wegen eines Baggers', 'Kabel beschädigt']],
       ['Wer regelte den Verkehr?', 'Die Polizei.', ['Die Feuerwehr.', 'Der Bürgermeister.', 'Die Bauarbeiter.'], ['die Polizei', 'Polizei']]] },
   { titel: 'Anzeige: Sneaker FLASH 9 (ausgedachte Marke)', text: 'Die schnellsten Schuhe aller Zeiten! Unglaublich leicht und super bequem. Profis tragen sie – und du? · Nur diese Woche: 30 % Rabatt! Jetzt nur 69,99 €* · Gratis-Socken für die ersten 100 Kundinnen und Kunden. · *Preis gilt nur online. Versand: 5,99 €.',
-    rf: [['Die Werbung benutzt einen Superlativ.', true], ['Der Rabatt gilt einen ganzen Monat.', false], ['Im Laden kosten die Schuhe auch 69,99 €.', false], ['Der Versand ist kostenlos.', false], ['Die ersten 100 Kunden bekommen Socken gratis.', true], ['Wichtige Infos stehen im Kleingedruckten.', true]],
+    rf: [['Die Werbung benutzt einen Superlativ.', true, 'Im Text: „Die schnellsten Schuhe aller Zeiten!“ – schnellsten ist ein Superlativ.'], ['Der Rabatt gilt einen ganzen Monat.', false, 'Im Text: „Nur diese Woche: 30 % Rabatt!“'], ['Im Laden kosten die Schuhe auch 69,99 €.', false, 'Im Kleingedruckten: „*Preis gilt nur online.“'], ['Der Versand ist kostenlos.', false, 'Im Text: „Versand: 5,99 €.“'], ['Die ersten 100 Kunden bekommen Socken gratis.', true, 'Im Text: „Gratis-Socken für die ersten 100 Kundinnen und Kunden.“'], ['Wichtige Infos stehen im Kleingedruckten.', true, 'Im Text: Nach dem Sternchen * steht „Preis gilt nur online“ – das ist wichtig.']],
     info: [['Wie viel Rabatt gibt es?', '30 %.', ['10 %.', '50 %.', '69 %.'], ['30 %', '30 Prozent', '30%', 'dreißig Prozent', '30']],
       ['Was kostet der Versand?', '5,99 €.', ['Nichts.', '69,99 €.', '9,99 €.'], ['5,99 €', '5,99', '5,99 Euro', '5 Euro 99']],
       ['Welcher Satz macht Zeitdruck?', '„Nur diese Woche“.', ['„Profis tragen sie“.', '„super bequem“.', '„unglaublich leicht“.'], ['Nur diese Woche', 'nur diese Woche', 'Nur diese Woche: 30 % Rabatt']]] },
   { titel: 'Schülerzeitung: Konzertkritik „Die Laternen“ (ausgedachte Band)', text: 'Am Samstag spielte die Band „Die Laternen“ im Jugendhaus Ettelbrück. Der Saal, der nur 120 Plätze hat, war ganz voll. Der Sänger Ben, den viele aus der Schule kennen, war am Anfang nervös. Aber dann sang er sehr stark. Am besten war das Lied „Regenbogen“, das die Band zum ersten Mal spielte. Nicht so gut: Die Musik war oft zu laut, und das Konzert dauerte nur eine Stunde. Unser Fazit: drei von fünf Sternen.',
-    rf: [['Das Konzert war im Jugendhaus Ettelbrück.', true], ['Der Saal war halb leer.', false], ['Der Sänger war am Anfang nervös.', true], ['„Regenbogen“ spielte die Band zum ersten Mal.', true], ['Die Musik war zu leise.', false], ['Die Kritik gibt vier Sterne.', false]],
+    rf: [['Das Konzert war im Jugendhaus Ettelbrück.', true, 'Im Text: „spielte die Band … im Jugendhaus Ettelbrück.“'], ['Der Saal war halb leer.', false, 'Im Text: „war ganz voll.“'], ['Der Sänger war am Anfang nervös.', true, 'Im Text: „war am Anfang nervös.“'], ['„Regenbogen“ spielte die Band zum ersten Mal.', true, 'Im Text: „das Lied „Regenbogen“, das die Band zum ersten Mal spielte.“'], ['Die Musik war zu leise.', false, 'Im Text: „Die Musik war oft zu laut“.'], ['Die Kritik gibt vier Sterne.', false, 'Im Text: „drei von fünf Sternen.“']],
     info: [['Wie viele Plätze hat der Saal?', '120.', ['200.', '100.', '150.'], ['120', '120 Plätze', 'hundertzwanzig']],
       ['Welches Lied war am besten?', '„Regenbogen“.', ['„Nachtbus“.', '„Sonnenschein“.', '„Laterne“.'], ['Regenbogen', '„Regenbogen“', 'das Lied Regenbogen']],
       ['Was war nicht so gut?', 'Die Musik war zu laut und das Konzert war kurz.', ['Der Sänger sang schlecht.', 'Der Saal war leer.', 'Das Lied „Regenbogen“.'], ['zu laut', 'Die Musik war zu laut', 'Die Musik war oft zu laut', 'nur eine Stunde', 'zu kurz', 'zu laut und zu kurz']]] },
@@ -475,30 +488,38 @@ const TEXTE = [
 let leseZ = ganz(0, 14);
 const leseText = () => TEXTE[Math.floor(leseZ++ / 3) % TEXTE.length];
 const kasten = (tx) => textKasten(tx.titel, esc(tx.text).replace(/ · /g, '<br>'));
+// Die Stelle im Text, in der die Antwort steht (für die Erklärung bei „Fragen zum Text“): erster Satz, der eine Lösung enthält
+const stelle = (text, ls) => { const S = text.replace(/ · /g, '|').replace(/([^0-9\s][.!?])\s+(?=[A-ZÄÖÜ„0-9])/g, '$1|').split('|'); for (const l of ls) { const w = String(l).replace(/[.!?„“"]/g, '').trim(); if (w.length < 4) continue; const s = S.find((x) => x.toLowerCase().includes(w.toLowerCase())); if (s) return s.trim(); } return ''; };
 const E6 = {
   id: 'lesen', t: 'Texte lesen', sy: '📖', farbe: '#ff9f6b', ex: 'Teil 6', punkte: 10,
   imTest: [['Lies den Text. Richtig oder falsch?'], ['Lies den Text. Beantworte die Fragen.']],
   regeln: [
     { t: 'Erst die Aufgabe, dann der Text', kurz: 'Lies zuerst die Frage. Dann suchst du im Text <b>genau die Stelle</b>, die dazu passt.',
-      html: () => lead('Umfragen, Packungen, Meldungen, Werbung, Kritiken: Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such im Text das <b>Schlüsselwort</b> (Zahl, Zeit, Name, Preis).', '③ Lies die Stelle <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest('Lies den Text. Richtig oder falsch?', '', '„Einige haben kein Handy.“', '<b>falsch</b> – im Text steht: <b>Alle</b> haben ein Handy.'),
+      html: () => lead('Umfragen, Packungen, Meldungen, Werbung, Kritiken: Du musst <b>nicht jedes Wort</b> verstehen. Wichtig ist nur die Stelle, die zur Frage passt.') +
+        schritte(['Lies zuerst die <b>Frage</b> oder den Satz.', 'Such im Text das <b>Schlüsselwort</b>. Das ist das wichtigste Wort der Frage: eine Zahl, eine Zeit, ein Name, ein Preis.', 'Lies die Stelle <b>genau</b> und vergleiche.']) +
+        kasten(TEXTE[0]) +
+        achtung('Nicht raten! Die Antwort steht immer im Text.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Einige haben kein Handy.“', '<b>falsch</b> – im Text steht: <b>Alle</b> haben ein Handy.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Richtig oder falsch: auf Details achten', kurz: 'Achte auf <b>Zahlen, Preise, Daten</b>, auf <b>alle / einige / niemand</b> und auf das <b>Sternchen *</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „<b>Niemand</b> liest die Zeitung auf Papier“ – Satz: „<b>Einige</b> lesen Zeitung.“ → falsch', 'Text: „Mindestens haltbar bis: 10.<b>2027</b>“ – Satz: „bis Oktober <b>2026</b>“ → falsch', 'Text: „69,99 €<b>*</b> … *Preis gilt nur online“ – Satz: „Im Laden kosten die Schuhe auch 69,99 €.“ → falsch']) +
-        trick('In der Werbung steht das Wichtige oft im <b>Kleingedruckten</b> – such das Sternchen <b>*</b>.'),
+      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders.') +
+        schritte(['Such die passende Stelle im Text.', 'Vergleiche genau: <b>Zahlen, Preise, Daten</b> und <b>alle / einige / niemand</b>.', 'Stimmt <b>alles</b>? → richtig. Ist ein Teil anders? → falsch.']) +
+        regeln(['Text: „<b>Niemand</b> liest die Zeitung auf Papier“ – Satz: „<b>Einige</b> lesen Zeitung.“ → falsch', 'Text: „Mindestens haltbar bis: 10.<b>2027</b>“ – Satz: „bis Oktober <b>2026</b>“ → falsch']) +
+        achtung('In der Werbung steht das Wichtige oft im <b>Kleingedruckten</b>. Such das Sternchen <b>*</b>: „69,99 €* … *Preis gilt nur online“.') +
+        soTest('Lies den Text. Richtig oder falsch?', '', '„Die Woche ohne Handy war die ganze Zeit schwer.“', '<b>falsch</b> – im Text steht: Am Anfang war es schwer, dann war es entspannt.'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Wie viel?</b> → Zahl, Preis · <b>Wann?</b> → Zeit · <b>Wer?</b> → Person · <b>Warum?</b> → Grund. Antworte kurz.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        regeln(['Wie viel Rabatt gibt es? – <b>30 %.</b>', 'Wer regelte den Verkehr? – <b>Die Polizei.</b>', 'Warum gab es keinen Strom? – <b>Ein Bagger hatte ein Kabel beschädigt.</b>']) +
-        trick('In Meldungen helfen dir die <b>W-Fragen</b>: Was? Wann? Wo? Wer? Warum?'),
+      html: () => lead('Das <b>Fragewort</b> sagt dir, was du im Text suchst: <b>Wie viel?</b> → eine Zahl, einen Preis. <b>Wann?</b> → eine Zeit. <b>Wer?</b> → eine Person. <b>Warum?</b> → einen Grund.') +
+        schritte(['Lies das Fragewort: Was suchst du?', 'Such das Schlüsselwort im Text.', 'Schreib eine <b>kurze</b> Antwort. Ein paar Wörter reichen.']) +
+        regeln(['Wie viel Rabatt gibt es? – <b>30 %.</b>', 'Wer regelte den Verkehr? – <b>Die Polizei.</b>']) +
+        achtung('In Meldungen steht der Grund manchmal ohne „weil“: „Ein Bagger hatte … ein Kabel beschädigt.“ Das ist die Antwort auf <b>Warum?</b>') +
+        soTest('Lies den Text. Beantworte die Fragen.', '', 'Warum gab es keinen Strom?', '<b>Ein Bagger hatte ein Kabel beschädigt.</b>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>.', { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
+    rf: { t: 'Richtig oder falsch?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('„' + esc(s) + '“', ok ? 'richtig' : 'falsch', [], 'Der Satz ist <b>' + (ok ? 'richtig' : 'falsch') + '</b>. ' + (beleg ? esc(beleg) : 'Lies im Text nach.'), { text: kasten(tx), optionen: ['richtig', 'falsch'], consigne: ['Lies den Text. Richtig oder falsch?'] }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
-      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
+      const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), st = stelle(tx.text, [r, ...(ls || [])]), warum = 'Im Text steht es: <b>' + esc(r) + '</b>' + (st ? ' Die Stelle im Text: „' + esc(st) + '“' : '');
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: ['Lies den Text. Beantworte die Fragen.'] });
       return T('<b>' + esc(f) + '</b>', [r, ...ls], warum, { text: kasten(tx), breit: true, aehnlich: 0.8, muster: r, consigne: ['Lies den Text. Beantworte die Fragen.'] });
     } },
@@ -513,6 +534,7 @@ const E7 = {
   regeln: [{ t: 'So schreibst du deine Meinung', kurz: '',
     html: () => lead('Im Test schreibst du eine kurze <b>Stellungnahme</b>: Pro, Kontra und deine Meinung mit Grund. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Amira über Werbung', 'Ich schreibe über Werbung im Internet. Erstens zeigt Werbung neue Produkte. Außerdem gibt es manchmal Rabatt. Andererseits kauft man oft Dinge, die man nicht braucht. Unfair finde ich, dass das Wichtige oft klein unten steht. Meiner Meinung nach gibt es zu viel Werbung, weil sie überall ist. Deshalb vergleiche ich vor dem Kauf die Preise. Mein Tipp: Schlaf eine Nacht darüber, bevor du etwas kaufst.') +
+      schritte(['Lies die Frage und nimm den Satzanfang.', 'Ergänze mit deinen Wörtern: zuerst Argumente dafür, dann eins dagegen, dann deine Meinung.', 'Prüfe das Verb mit der Tabelle.']) +
       tabelle(['Wort', 'danach', 'Beispiel'], [['Erstens, Außerdem, Andererseits, Deshalb, Trotzdem', 'sofort das <b>Verb</b>', 'Außerdem <b>gibt</b> es manchmal Rabatt.'], ['weil, dass', 'Verb am <b>Ende</b>', '…, weil sie überall <b>ist</b>.'], ['Meiner Meinung nach', 'sofort das <b>Verb</b>', 'Meiner Meinung nach <b>gibt</b> es zu viel Werbung.']]) +
       achtung('Kritisiere Argumente, nicht Personen. Nenne keine echten Personen – Marken und Namen im Übungstext dürfen ausgedacht sein.') }],
   schreiben: {

@@ -3,6 +3,7 @@
 // Experiment mit Vorhersage und eine Achtsamkeitsübung, am Ende der Kapitel-Check (😀 😐 🙁) und ein Blatt. Klare, ruhige
 // Sprache ohne Jugendsprache. Die Inhalte stehen in kompass-daten.js; hier sind nur die Spielformen (Teil-Arten):
 //   karte      – eine Erklärung mit großem Symbol
+//   erklaeren  – Selbstlernen ohne Unterricht: 3–5 kurze Karten (Was ist das? Beispiel, Merke), eine Karte je Seite, am Ende eine Verständnisfrage
 //   paare      – Dies oder das: Blitzrunde mit Paaren, am Ende „deine Mischung“
 //   molekuel   – Identitätsmolekül: Atome wählen, Sterne setzen, Bild wächst mit
 //   test       – Selbsttest A/B mit Ergebnis auf einer Skala und Typ-Karte
@@ -638,6 +639,7 @@ async function achtsam(R, t) {
 // Auswahl fürs Blatt: t.frage, t.optionen = [[sy, Text]], t.min, t.max
 async function wahl(R, t, stand) {
   const S = (stand['w_' + t.id] = stand['w_' + t.id] || { an: [], privat: false });
+  S.an = S.an.filter((x) => t.optionen.some(([, o]) => o === x));   // Optionen, die es nicht mehr gibt (gekürzte Listen), fallen weg
   const el = R.seite('<span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>' + esc(t.frage) + '</h2>' + (t.text ? '<p class="kr-lead" data-vor>' + t.text + '</p>' : '') +
     '<div class="kr-chips kp-wahl">' + t.optionen.map(([sy, x]) => '<button type="button" class="kr-chip' + (S.an.includes(x) ? ' an' : '') + '" data-o="' + esc(x) + '">' + sy + ' ' + esc(x) + '</button>').join('') + '</div>' +
     '<div class="kp-privat"><button type="button" data-p="0">👥 aufs Blatt</button><button type="button" data-p="1">🔒 nur für mich</button></div>' +
@@ -675,7 +677,47 @@ async function ampel(R, t, stand) {
   return { ja: true, rot, marke: '✓ ' + rot.length + ' rot' };
 }
 
-const ARTEN = { karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel };
+// Erklären (Selbstlernen ohne Unterricht): t.karten = [{ sy, titel, text, beispiel?, merke? }] – eine Karte je Seite, kurz und konkret.
+// t.check = { frage, optionen: [..], richtig: Index, x } – eine Verständnisfrage am Ende. Falsch → Erklärung und die passende Karte noch einmal.
+async function erklaeren(R, t) {
+  const n = t.karten.length;
+  // Aufzählungen „1. … 2. … 3. …“ in einem Absatz: jede Nummer auf eine eigene Zeile (leichter zu lesen)
+  const zeilen = (s) => (/(^|\s)1\.\s/.test(s) && /\s2\.\s/.test(s) && !/<br/.test(s) ? s.replace(/\s(?=[2-9]\.\s)/g, '<br>') : s);
+  const kartenSeite = (i, zurueck) => {
+    const k = t.karten[i], letzte = i === n - 1;
+    return R.seite('<span class="kr-kicker">' + esc(t.t) + (zurueck ? ' · noch einmal' : ' · ' + (i + 1) + ' von ' + n) + '</span>' +
+      '<div class="kp-erkl"><span class="kp-erkl-sy">' + k.sy + '</span><h2 class="kr-h2" data-vor>' + esc(k.titel) + '</h2><p class="kr-lead" data-vor>' + zeilen(k.text) + '</p>' +
+      (k.beispiel ? '<div class="kp-erkl-bsp" data-vor><b>Beispiel:</b> ' + zeilen(k.beispiel) + '</div>' : '') +
+      (k.merke ? '<div class="kp-erkl-merke" data-vor><b>Merke:</b> ' + k.merke + '</div>' : '') + '</div>' +
+      '<div class="kp-erkl-punkte">' + t.karten.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</div>' +
+      weiter(zurueck ? 'Zurück zur Frage ➜' : letzte && !t.check ? 'Verstanden ➜' : 'Weiter ➜'), { schmal: true, aufgabe: 'Lies die Karte. Mit 🔊 oben wird sie vorgelesen. Dann „Weiter“.' });
+  };
+  for (let i = 0; i < n; i++) { const el = kartenSeite(i); await R.warte(el, '[data-w="weiter"]'); }
+  let versuche = 0, ok = true;
+  if (t.check) {
+    const c = t.check;
+    for (;;) {
+      versuche++;
+      const reihe = misch(c.optionen.map((o, j) => j));
+      const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Hast du es verstanden?</span><div class="kp-aussage klein" data-vor>' + esc(c.frage) + '</div>' +
+        '<div class="kp-ab">' + reihe.map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(c.optionen[j]) + '</b></button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>',
+        { schmal: true, aufgabe: 'Tipp die richtige Antwort.' });
+      const { w } = await R.warte(el, '.kp-mf');
+      ok = +w === c.richtig;
+      el.querySelectorAll('.kp-mf').forEach((b) => { b.disabled = true; b.classList.add(+b.dataset.w === c.richtig ? 'kp-ok' : b.dataset.w === w ? 'kp-falsch' : 'kp-aus'); });
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '" data-vor>' + (ok ? '✓ <b>Richtig.</b> ' : '✗ <b>Noch nicht.</b> ') + esc(c.x || '') + '</div>';
+      el.querySelector('.tk-knoepfe').innerHTML = ok || versuche >= 2 ? '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>'
+        : '<button type="button" class="kr-btn" data-w="lesen">📖 Karte noch einmal lesen</button><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>';
+      R.ton(ok ? 'pling' : 'falsch'); sichtbar(el);
+      const r = await R.warte(el, '[data-w]');
+      if (r.w === 'lesen') { const el2 = kartenSeite(Math.max(0, Math.min(n - 1, c.karte == null ? n - 1 : c.karte)), true); await R.warte(el2, '[data-w="weiter"]'); continue; }
+      break;
+    }
+  }
+  return { ja: ok, versuche, marke: ok ? '✓ verstanden' : 'gelesen' };
+}
+
+const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel };
 
 // ---------------------------------------------------------------- Kapitel-Spiel
 // def = { code, heft, nr, titel, frage, a1, a2, emoji, teile: [{ id, art, t, sy, x, …, blatt?: (erg) => [[Titel, Wert]] }], check: [3 Sätze], fragen: [Gesprächsfragen] }
@@ -717,7 +759,7 @@ export function kompassSpiel(def) {
     async function lauf() {
       const teile = def.teile.map((t) => ({ id: t.id, t: t.t, sy: t.sy, x: t.x, lauf: () => ARTEN[t.art](R, t, stand), marke: (e) => (e && e.marke) || 'gespielt' }));
       return ablauf(R, stand, {
-        hero: { emoji: def.emoji, kicker: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr + ' · Vertiefung', titel: def.titel, text: def.einstieg, unter: () => 'Die große Frage: ' + esc(def.frage) },
+        hero: { emoji: def.emoji, kicker: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr, titel: def.titel, text: def.einstieg, unter: () => 'Die große Frage: ' + esc(def.frage) },
         teile, abschluss, schluss: { sy: '⭐', t: 'Kapitel-Check und Blatt', x: 'Drei Sätze, dann dein Blatt zum Teilen oder Drucken' },
       });
     }

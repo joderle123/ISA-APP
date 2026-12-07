@@ -21,6 +21,13 @@ const fett = (s, r) => esc(s).replace('___', '<b>' + esc(r) + '</b>').replace(/�
 // Französisches Beispiel mit 🔊
 const fr = (s) => s + ' ' + hoerKnopf(s);
 const hoerAlle = (t, was = 'Alle Formen anhören') => '<p class="kr-leise">' + hoerKnopf(t) + ' ' + was + '</p>';
+// Beispiele: Französisch mit 🔊 und deutscher Bedeutung · Schritte „So gehst du vor“
+const bsp = (f, de) => f + ' ' + hoerKnopf(f) + (de ? ' <span class="pf-leise">= ' + de + '</span>' : '');
+const beispiele = (paare) => regeln(paare.map(([f, de]) => bsp(f, de)));
+const schritte = (zeilen, titel = 'So gehst du vor:') => '<p><b>' + titel + '</b></p><ol class="pf-schritte">' + zeilen.map((z) => '<li>' + z + '</li>').join('') + '</ol>';
+const de = (z) => '<br><small>= ' + z + '</small>';
+// Themen-Filter für ① Lernen (karte@thema): nur Beispiele, die schon erklärt sind – ohne thema der ganze Pool
+const ausThema = (pool, thema, filter) => { const p = thema && filter[thema] ? pool.filter(filter[thema]) : pool; return zufall(p.length ? p : pool); };
 // Lückensatz: bis Stufe 1 antippen, ab Stufe 2 selbst schreiben
 function LK(b, { satz, r, falsche = [], warum, consigne, hinweis, klein = '', alt = [], optionen = null }) {
   const hoerNach = voll(satz, r);
@@ -34,6 +41,9 @@ const kachelnAus = (s) => s.replace(/\s*[.?!]$/, '').split(' ').reduce((a, w) =>
 const ADJ = { grand: ['grand', 'grande', 'grands', 'grandes'], petit: ['petit', 'petite', 'petits', 'petites'], blond: ['blond', 'blonde', 'blonds', 'blondes'], brun: ['brun', 'brune', 'bruns', 'brunes'],
   content: ['content', 'contente', 'contents', 'contentes'], mignon: ['mignon', 'mignonne', 'mignons', 'mignonnes'], roux: ['roux', 'rousse', 'roux', 'rousses'], long: ['long', 'longue', 'longs', 'longues'],
   court: ['court', 'courte', 'courts', 'courtes'], frisé: ['frisé', 'frisée', 'frisés', 'frisées'], gris: ['gris', 'grise', 'gris', 'grises'], vert: ['vert', 'verte', 'verts', 'vertes'], noir: ['noir', 'noire', 'noirs', 'noires'] };
+// Regel 1: einfache Fälle (Person, normale Adjektive) · Regel 2: Haare, Augen und besondere Adjektive
+const BESONDERS = ['mignon', 'roux', 'long', 'gris'];
+const ACCORD_THEMA = { einfach: ([satz, a]) => !/(cheveux|yeux) ___/.test(satz) && !BESONDERS.includes(a), besonders: ([satz, a]) => /(cheveux|yeux) ___/.test(satz) || BESONDERS.includes(a) };
 const ADJ_FEHL = { mignon: ['mignone'], roux: ['rouxs', 'rouse'], long: ['longe'], gris: ['griss'], frisé: ['friséé'] };
 const ART = ['masculin singulier (il)', 'féminin singulier (elle)', 'masculin pluriel (ils)', 'féminin pluriel (elles)'];
 const ACCORD = [['Zoé est assez ___.', 'grand', 1, 'Zoé = elle'], ['Lou est ___ et elle a les cheveux frisés.', 'petit', 1, 'Lou = elle'], ['Emma est ___ : elle a les cheveux bruns.', 'brun', 1, 'Emma = elle'],
@@ -69,38 +79,43 @@ const E1 = {
   id: 'portrait', t: 'Décrire une personne', sy: '👤', farbe: '#5ec8ff', ex: 'Ex. 1', punkte: 10,
   imTest: [C_ACC, C_ESTA, C_DECR],
   regeln: [
-    { t: 'Für elle: + e', kurz: 'il est grand · elle est grand<b>e</b>. Endet das Adjektiv schon auf <b>-e</b>, bleibt es gleich: timide → timide.',
-      html: () => lead('Ein <b>Adjektiv</b> (Eigenschaftswort wie groß, klein, blond) passt sich der Person an. Für ein Mädchen oder eine Frau (<b>elle</b>) hängst du meistens ein <b>-e</b> an.') +
-        tabelle(['il (masculin)', 'elle (féminin)'], [['grand', 'grand<b>e</b>'], ['petit', 'petit<b>e</b>'], ['blond', 'blond<b>e</b>'], ['brun', 'brun<b>e</b>'], ['content', 'content<b>e</b>'], ['timide', 'timide (hat schon ein e)']]) +
-        regeln([fr('Le professeur est grand.'), fr('Zoé est grand<b>e</b>.'), fr('Ma cousine est très content<b>e</b>.')]) +
-        trick('Hör genau hin: Bei <b>grand</b> ist das d stumm, bei <b>grande</b> hörst du es. So erkennst du die weibliche Form.') +
-        achtung('Ein paar Adjektive sind besonders: mignon → mignon<b>ne</b> · roux → rou<b>sse</b> · long → long<b>ue</b>.') +
+    { t: 'Das Adjektiv passt sich an', kurz: 'il est grand · elle est grand<b>e</b> · ils sont grand<b>s</b> · elles sont grand<b>es</b>. Endet es schon auf <b>-e</b>, bleibt es: timide.',
+      html: () => lead('Ein <b>Adjektiv</b> beschreibt jemanden: grand (groß), petit (klein), blond. Es passt sich der Person an.') +
+        schritte(['<b>Wer?</b> Such die Person: Tom → il · Zoé → elle · les garçons → ils · Mia et Lina → elles.', '<b>Endung anhängen:</b> il → nichts · elle → <b>+e</b> · ils → <b>+s</b> · elles → <b>+es</b>.', 'Endet das Adjektiv schon auf <b>-e</b> (timide, jaune), kommt kein zweites e dazu.']) +
+        tabelle(['', 'masculin', 'féminin'], [['eine Person', 'il est grand', 'elle est grand<b>e</b>'], ['mehrere', 'ils sont grand<b>s</b>', 'elles sont grand<b>es</b>']]) +
+        beispiele([['Le professeur est grand.', 'Der Lehrer ist groß.'], ['Zoé est grand<b>e</b>.', 'Zoé ist groß.'], ['Mia et Lina sont blond<b>es</b>.', 'Mia und Lina sind blond.']]) +
+        trick('Hör genau hin: Bei <b>grand</b> ist das d stumm, bei <b>grande</b> hörst du es.') +
+        achtung('Ein Junge und ein Mädchen zusammen sind <b>ils</b>: Lina et Tom sont grand<b>s</b>.') +
         soTest(C_ACC[0], C_ACC[1], 'Zoé est assez ' + L + '. <small>(grand)</small>', 'Zoé est assez <b>grande</b>.'),
-      aufgaben: ['accord', 'accord'] },
-    { t: 'Mehrzahl: + s', kurz: 'ils sont grand<b>s</b> · elles sont grand<b>es</b> · <b>les cheveux</b> und <b>les yeux</b> sind männlich Mehrzahl: les cheveux long<b>s</b>, les yeux vert<b>s</b>.',
-      html: () => lead('Sprichst du über <b>mehrere</b>, kommt noch ein <b>-s</b> dazu. Wichtig: <b>les cheveux</b> (die Haare) und <b>les yeux</b> (die Augen) sind <b>männlich</b> und <b>Mehrzahl</b>.') +
-        tabelle(['', 'masculin', 'féminin'], [['singulier', 'grand', 'grand<b>e</b>'], ['pluriel', 'grand<b>s</b>', 'grand<b>es</b>']]) +
-        regeln([fr('Les garçons sont grand<b>s</b>.'), fr('Mia et Lina sont blond<b>es</b>.'), fr('Elle a les cheveux long<b>s</b> et les yeux vert<b>s</b>.')]) +
-        achtung('Endet das Adjektiv schon auf <b>-s</b> oder <b>-x</b>, kommt nichts dazu: les cheveux gri<b>s</b> · les cheveux rou<b>x</b>.') +
-        trick('Ein Junge und ein Mädchen zusammen = <b>ils</b> → männliche Mehrzahl: Lina et Tom sont grand<b>s</b>.'),
-      aufgaben: ['accord', 'decrire'] },
+      aufgaben: ['accord@einfach', 'accord@einfach'] },
+    { t: 'Haare, Augen und besondere Formen', kurz: '<b>les cheveux</b> und <b>les yeux</b> sind männlich Mehrzahl: les cheveux long<b>s</b>, les yeux vert<b>s</b>. Besonders: mignon<b>ne</b>, rou<b>sse</b>, long<b>ue</b>; gris und roux bekommen kein extra s.',
+      html: () => lead('<b>les cheveux</b> (die Haare) und <b>les yeux</b> (die Augen) sind <b>männlich Mehrzahl</b> – wie ils. Das Adjektiv bekommt also ein <b>-s</b>.') +
+        beispiele([['Elle a les cheveux long<b>s</b>.', 'Sie hat lange Haare.'], ['Zoé a les yeux vert<b>s</b>.', 'Zoé hat grüne Augen.']]) +
+        schritte(['<b>Haare oder Augen?</b> les cheveux, les yeux → wie <b>ils</b> → <b>+s</b>.', '<b>Besonderes Adjektiv?</b> Dann die Form aus der Tabelle nehmen.']) +
+        '<p>Ein paar Adjektive haben <b>besondere Formen</b>:</p>' +
+        tabelle(['il', 'elle', 'ils', 'elles'], [['mignon', 'mignon<b>ne</b>', 'mignons', 'mignon<b>nes</b>'], ['roux', 'rou<b>sse</b>', 'rou<b>x</b>', 'rou<b>sses</b>'], ['long', 'long<b>ue</b>', 'longs', 'long<b>ues</b>'], ['gris', 'gris<b>e</b>', 'gri<b>s</b>', 'gris<b>es</b>']]) +
+        achtung('Endet das Adjektiv schon auf <b>-s</b> oder <b>-x</b>, kommt in der Mehrzahl nichts dazu: les cheveux gri<b>s</b>, les cheveux rou<b>x</b> – nicht „griss“ oder „rouxs“.') +
+        soTest(C_ACC[0], C_ACC[1], 'Zoé a les cheveux ' + L + '. <small>(roux)</small>', 'Zoé a les cheveux <b>roux</b>.'),
+      aufgaben: ['accord@besonders', 'accord@besonders'] },
     { t: 'est oder a?', kurz: 'Wie ist sie? → <b>être</b>: Elle <b>est</b> grande. · Haare, Augen, Alter → <b>avoir</b>: Elle <b>a</b> les cheveux longs. · Kleidung, Brille → <b>porter</b>: Elle <b>porte</b> des lunettes.',
-      html: () => lead('Für Größe und Charakter nimmst du <b>être</b> (sein). Für Haare, Augen, Bart und Alter nimmst du <b>avoir</b> (haben) – genau wie auf Deutsch: Sie <b>hat</b> lange Haare.') +
-        tabelle(['Verb', 'wofür?', 'Beispiel'], [['<b>être</b>', 'Größe, Charakter', 'Il <b>est</b> grand. · Elle <b>est</b> timide.'], ['<b>avoir</b>', 'Haare, Augen, Bart, Alter', 'Elle <b>a</b> les yeux verts. · Il <b>a</b> une barbe.'], ['<b>porter</b>', 'Kleidung, Brille', 'Zoé <b>porte</b> des lunettes.']]) +
-        regeln([fr('Il <b>est</b> grand et il <b>a</b> les cheveux gris.'), fr('Les filles <b>ont</b> les cheveux longs. Elles <b>sont</b> contentes.')]) +
-        achtung('Nicht: „Elle <s>est</s> les cheveux longs.“ Bei Haaren und Augen immer <b>avoir</b>: il <b>a</b>, ils <b>ont</b>.') +
+      html: () => lead('Für Größe und Charakter nimmst du <b>être</b> (sein). Für Haare, Augen, Bart und Alter nimmst du <b>avoir</b> (haben) – wie auf Deutsch: Sie <b>hat</b> lange Haare.') +
+        schritte(['<b>Worum geht es?</b> Größe, Charakter → <b>être</b> · Haare, Augen, Bart, Alter → <b>avoir</b> · Kleidung, Brille → <b>porter</b>.', '<b>Wie viele?</b> Eine Person → <b>est</b> / <b>a</b> · mehrere → <b>sont</b> / <b>ont</b>.']) +
+        tabelle(['', 'être', 'avoir'], [['il / elle', '<b>est</b>', '<b>a</b>'], ['ils / elles', '<b>sont</b>', '<b>ont</b>']]) +
+        beispiele([['Il <b>est</b> grand et il <b>a</b> les cheveux gris.', 'Er ist groß und hat graue Haare.'], ['Les filles <b>ont</b> les yeux bleus.', 'Die Mädchen haben blaue Augen.'], ['Zoé <b>porte</b> des lunettes.', 'Zoé trägt eine Brille.']]) +
+        achtung('Nicht: „Elle <s>est</s> les cheveux longs.“ Bei Haaren, Augen und Alter immer <b>avoir</b>: Ma sœur <b>a</b> six ans.') +
         soTest(C_ESTA[0], C_ESTA[1], 'Il ' + L + ' les cheveux gris.', 'Il <b>a</b> les cheveux gris.'),
-      aufgaben: ['estA', 'estA', 'decrire'] },
+      aufgaben: ['estA', 'estA', 'decrire@ohneStufe'] },
     { t: 'un peu, assez, très, trop', kurz: '<b>un peu</b> = ein bisschen · <b>assez</b> = ziemlich · <b>très</b> = sehr · <b>trop</b> = zu. Das Wort steht <b>vor</b> dem Adjektiv.',
-      html: () => lead('Mit diesen kleinen Wörtern sagst du, <b>wie stark</b> etwas ist. Sie stehen direkt <b>vor</b> dem Adjektiv.') +
+      html: () => lead('Mit diesen Wörtern sagst du, <b>wie stark</b> etwas ist. Sie stehen direkt <b>vor</b> dem Adjektiv.') +
         tabelle(['Wort', 'Deutsch', 'Beispiel'], [['un peu', 'ein bisschen', fr('Il est <b>un peu</b> timide.')], ['assez', 'ziemlich', fr('Elle est <b>assez</b> grande.')], ['très', 'sehr', fr('Il est <b>très</b> grand.')], ['trop', 'zu (ein Problem!)', fr('Le pull est <b>trop</b> petit.')]]) +
-        achtung('<b>trop</b> heißt „zu“: Le pull est trop petit = Der Pulli ist zu klein, er passt nicht. Jugendliche sagen manchmal „trop mignon“ für „sehr süß“ – im Test heißt <b>trop</b> aber „zu“.') +
-        trick('Beschreibe Menschen immer freundlich. Man macht sich nie über das Aussehen von jemandem lustig.'),
+        schritte(['Lies das <b>deutsche Wort</b> in Klammern: ein bisschen, ziemlich, sehr oder zu?', 'Nimm das passende Wort aus der Tabelle und setz es <b>vor</b> das Adjektiv.']) +
+        achtung('<b>trop</b> heißt „zu“: Le pull est trop petit = Der Pulli ist zu klein, er passt nicht. <b>très</b> heißt „sehr“.') +
+        soTest(C_INT[0], C_INT[1], 'Zoé est ' + L + ' grande. <small>(= ziemlich groß)</small>', 'Zoé est <b>assez</b> grande.'),
       aufgaben: ['intens', 'intens'] },
   ],
   karten: {
-    accord: { t: 'grand, grande, grands …', gen: (b) => {
-      const [satz, a, i, wer] = zufall(ACCORD), r = ADJ[a][i];
+    accord: { t: 'grand, grande, grands …', gen: (b, thema) => {
+      const [satz, a, i, wer] = ausThema(ACCORD, thema, ACCORD_THEMA), r = ADJ[a][i];
       const warum = wer + ' → ' + ART[i] + ' → <b>' + esc(r) + '</b>: ' + fett(satz, r);
       return LK(b, { satz, r, falsche: [...ADJ[a], ...(ADJ_FEHL[a] || [])], warum, consigne: C_ACC, klein: a, hinweis: 'Ergänze die richtige Form von <b>' + a + '</b>.' });
     } },
@@ -112,8 +127,8 @@ const E1 = {
       const [satz, r, de] = zufall(INT);
       return LK(b, { satz, r, warum: '„' + de + '“ → <b>' + r + '</b>: ' + fett(satz, r), consigne: C_INT, klein: '= ' + de, optionen: ['un peu', 'assez', 'très', 'trop'], hinweis: 'Ergänze: <b>' + de + '</b>' });
     } },
-    decrire: { t: 'Eine Person beschreiben', gen: (b) => {
-      const d = zufall(DECR), s = d.k.join(' ') + '.';
+    decrire: { t: 'Eine Person beschreiben', gen: (b, thema) => {
+      const d = ausThema(DECR, thema, { ohneStufe: (x) => !x.k.some((w) => /^(un peu|très|assez|trop)$/.test(w)) }), s = d.k.join(' ') + '.';
       const warum = '<b>' + esc(s) + '</b> – Haare und Augen mit <b>avoir</b>, Größe mit <b>être</b>; das Adjektiv passt sich an und steht hinter dem Nomen.';
       if (b === 0) return W('Welcher Satz ist richtig? <small>(' + esc(d.stich) + ')</small>', s, d.falsch, warum, { consigne: C_DECR, hoerNach: s });
       if (b === 1) return K('Bau den Satz: <b>' + esc(d.stich) + '</b>', d.k, [d.k.join(' '), ...d.alt], warum, { consigne: C_DECR, hoerNach: s });
@@ -173,7 +188,7 @@ const PERS = { je: 'je / j’', tu: 'tu', il: 'il / elle / on', nous: 'nous', vo
 const ER = [['Je ___ un jean et un sweat.', 'porter', 'je'], ['Tu ___ un bonnet aujourd’hui ?', 'porter', 'tu'], ['Elle ___ une veste rouge.', 'porter', 'il'], ['Nous ___ des baskets blanches.', 'porter', 'nous'],
   ['Vous ___ une cravate, Monsieur ?', 'porter', 'vous'], ['Les élèves ___ un maillot de sport.', 'porter', 'ils', 'les élèves = ils'], ['Yusuf ___ un sweat à capuche.', 'chercher', 'il', 'Yusuf = il'],
   ['Vous ___ quelque chose, Madame ?', 'chercher', 'vous'], ['Le sweat ___ 25 euros.', 'coûter', 'il', 'le sweat = il'], ['Les baskets ___ 49,90 euros.', 'coûter', 'ils', 'les baskets = elles'],
-  ['Tu ___ le sweat bleu ou le gris ?', 'aimer', 'tu'], ['Mes amis ___ les soldes.', 'adorer', 'ils', 'mes amis = ils'], ['Nous ___ un cadeau pour Lina.', 'chercher', 'nous'], ['Je ___ la veste noire.', 'aimer', 'je']];
+  ['Tu ___ le sweat bleu ou le gris ?', 'aimer', 'tu'], ['Mes amis ___ les soldes.', 'adorer', 'ils', 'mes amis = ils'], ['Nous ___ un cadeau pour Lina.', 'chercher', 'nous'], ['J’___ la veste noire.', 'aimer', 'je']];
 const C_COUL = ['Accorde la couleur.', 'Pass die Farbe an das Nomen an.'];
 const C_PLACE = ['Écris en français : le vêtement et la couleur.', 'Schreib auf Französisch: Kleidungsstück und Farbe.'];
 const C_PRIX = ['Écris le prix en lettres.', 'Schreib den Preis in Buchstaben.'];
@@ -183,31 +198,38 @@ const E2 = {
   imTest: [C_COUL, C_PRIX, C_ER],
   regeln: [
     { t: 'Die Farbe passt sich an', kurz: 'un pull vert · une veste vert<b>e</b> · des baskets vert<b>es</b>. Ausnahme: blanc → blan<b>che</b>. Mit -e am Ende bleibt es: une veste rouge.',
-      html: () => lead('Eine Farbe ist ein Adjektiv. Sie passt sich dem Kleidungsstück an: männlich oder weiblich, eins oder mehrere.') +
+      html: () => lead('Eine Farbe ist ein Adjektiv. Sie passt sich dem Kleidungsstück an – genau wie grand, grande, grands, grandes.') +
+        schritte(['<b>Schau auf das Nomen:</b> le / un → masculin · la / une → féminin · les / des → Mehrzahl.', '<b>Endung:</b> féminin <b>+e</b> · Mehrzahl <b>+s</b> · féminin Mehrzahl <b>+es</b>.', 'Endet die Farbe schon auf <b>-e</b> (rouge, jaune, rose), kommt nur in der Mehrzahl ein <b>s</b> dazu.']) +
         tabelle(['masculin', 'féminin', 'pluriel'], [['un pull vert', 'une veste vert<b>e</b>', 'des baskets vert<b>es</b>'], ['un pull noir', 'une veste noir<b>e</b>', 'des baskets noir<b>es</b>'], ['un pull gris', 'une veste gris<b>e</b>', 'des pulls gris'], ['un pull blanc', 'une veste blan<b>che</b>', 'des baskets blan<b>ches</b>'], ['un pull rouge', 'une veste rouge', 'des baskets rouge<b>s</b>']]) +
         hoerAlle('un pull vert, une veste verte, des baskets vertes. Un pull blanc, une veste blanche, des baskets blanches.', 'Beispiele anhören') +
-        achtung('<b>marron</b> und <b>orange</b> ändern sich nie: des chaussures marron, une veste orange.') +
+        beispiele([['Mia porte une veste <b>verte</b>.', 'Mia trägt eine grüne Jacke.'], ['J’ai des chaussures <b>noires</b>.', 'Ich habe schwarze Schuhe.']]) +
+        achtung('<b>blanc</b> wird weiblich zu <b>blanche</b> – nicht „blance“. <b>marron</b> und <b>orange</b> ändern sich nie: des chaussures marron.') +
         soTest(C_COUL[0], C_COUL[1], 'Mia porte une veste ' + L + '. <small>(vert)</small>', 'Mia porte une veste <b>verte</b>.'),
       aufgaben: ['couleur', 'couleur'] },
     { t: 'Die Farbe steht hinter dem Nomen', kurz: 'un pull <b>bleu</b> – nicht „un bleu pull“. Auf Deutsch ist es umgekehrt: ein <b>blauer</b> Pulli.',
       html: () => lead('Auf Deutsch steht die Farbe <b>vor</b> dem Nomen, auf Französisch <b>dahinter</b>.') +
+        schritte(['<b>Artikel:</b> le → <b>un</b> · la, l’ (féminin) → <b>une</b> · les → <b>des</b>.', '<b>Nomen</b> schreiben: un pull …', '<b>Farbe</b> dahinter – passend gemacht: une veste vert<b>e</b>.']) +
         tabelle(['Deutsch', 'Français'], [['ein <b>blauer</b> Pulli', fr('un pull <b>bleu</b>')], ['eine <b>grüne</b> Jacke', fr('une veste <b>verte</b>')], ['<b>weiße</b> Turnschuhe', fr('des baskets <b>blanches</b>')]]) +
-        achtung('Das Geschlecht ist nicht immer wie auf Deutsch: <b>die</b> Mütze = <b>le</b> bonnet · <b>der</b> Schal = <b>l’écharpe</b> (féminin).'),
+        achtung('Das Geschlecht ist nicht immer wie auf Deutsch: <b>die</b> Mütze = <b>le</b> bonnet · <b>der</b> Schal = <b>l’écharpe</b> (féminin) → une écharpe noir<b>e</b>.') +
+        soTest(C_PLACE[0], C_PLACE[1], 'ein blauer Pulli <small>(le pull · bleu)</small>', 'un pull <b>bleu</b>'),
       aufgaben: ['place', 'place'] },
     { t: 'Die Zahlen von 70 bis 99', kurz: '70 = <b>soixante-dix</b> (60 + 10) · 71 = soixante <b>et</b> onze · 80 = <b>quatre-vingts</b> (4 × 20) · 81 = quatre-vingt-un · 90 = <b>quatre-vingt-dix</b> (80 + 10)',
       html: () => lead('Ab 70 rechnet das Französische: <b>60 + 10</b>, <b>4 × 20</b>, <b>4 × 20 + 10</b>.') +
+        schritte(['<b>Zerlege die Zahl:</b> 70 bis 79 = 60 + Rest · 80 bis 99 = 80 + Rest.', '<b>Schreib:</b> soixante + Rest oder quatre-vingt + Rest. Dazwischen ein Bindestrich: soixante-quinze (60 + 15).']) +
         tabelle(['Zahl', 'so rechnet man', 'en lettres'], [['70', '60 + 10', 'soixante-dix'], ['71', '60 + 11', 'soixante <b>et</b> onze'], ['75', '60 + 15', 'soixante-quinze'], ['80', '4 × 20', 'quatre-vingt<b>s</b>'], ['81', '4 × 20 + 1', 'quatre-vingt-un'], ['90', '4 × 20 + 10', 'quatre-vingt-dix'], ['99', '4 × 20 + 19', 'quatre-vingt-dix-neuf']]) +
         hoerAlle('soixante-dix, soixante et onze, soixante-quinze, quatre-vingts, quatre-vingt-un, quatre-vingt-dix, quatre-vingt-dix-neuf', 'Zahlen anhören') +
-        regeln([fr('Le manteau coûte soixante-dix-neuf euros.'), fr('Il coûte combien ? – Il coûte quatre-vingt-cinq euros.')]) +
-        achtung('Nur <b>80</b> hat ein s: quatre-vingt<b>s</b>. Bei 81, 85, 92 … ohne s: quatre-vingt-cinq. In Belgien und in der Schweiz sagt man auch septante (70) und nonante (90).') +
-        soTest(C_PRIX[0], C_PRIX[1], 'Le manteau coûte 79 €.', 'soixante-dix-neuf euros'),
+        beispiele([['Le manteau coûte soixante-dix-neuf euros.', 'Der Mantel kostet 79 Euro.'], ['Il coûte quatre-vingt-cinq euros.', 'Er kostet 85 Euro.']]) +
+        achtung('Nur <b>80</b> hat ein s: quatre-vingt<b>s</b>. Bei 81, 85, 92 … ohne s: quatre-vingt-cinq. <b>et</b> gibt es nur bei 71: soixante et onze.') +
+        soTest(C_PRIX[0], C_PRIX[1], 'Le manteau coûte 79 €.', 'Le manteau coûte <b>soixante-dix-neuf</b> euros.'),
       aufgaben: ['prix', 'prix'] },
     { t: 'porter und die Verben auf -er', kurz: 'je port<b>e</b> · tu port<b>es</b> · il port<b>e</b> · nous port<b>ons</b> · vous port<b>ez</b> · ils port<b>ent</b> – genauso chercher, aimer, coûter.',
-      html: () => lead('<b>porter</b> heißt tragen (Kleidung). Es ist ein Verb auf <b>-er</b>: Du nimmst den Stamm (port<s>er</s>) und hängst die Endung an.') +
+      html: () => lead('<b>porter</b> heißt tragen (Kleidung). Es ist ein Verb auf <b>-er</b> – wie chercher (suchen), aimer (mögen), coûter (kosten).') +
+        schritte(['<b>Wer?</b> Ein Nomen ist wie il / elle oder ils / elles: le sweat → il · les baskets → elles.', '<b>Stamm:</b> -er weg: port<s>er</s> → port.', '<b>Endung</b> aus der Tabelle anhängen: ils → port<b>ent</b>.']) +
         tabelle(['', 'porter', 'chercher'], [['je', 'port<b>e</b>', 'cherch<b>e</b>'], ['tu', 'port<b>es</b>', 'cherch<b>es</b>'], ['il / elle / on', 'port<b>e</b>', 'cherch<b>e</b>'], ['nous', 'port<b>ons</b>', 'cherch<b>ons</b>'], ['vous', 'port<b>ez</b>', 'cherch<b>ez</b>'], ['ils / elles', 'port<b>ent</b>', 'cherch<b>ent</b>']]) +
         hoerAlle('je porte, tu portes, il porte, nous portons, vous portez, ils portent') +
-        trick('je porte, tu portes, il porte und ils portent klingen <b>gleich</b>. Schau beim Schreiben genau, wer es tut.') +
-        achtung('Ein Nomen in der Mehrzahl ist wie <b>ils / elles</b>: Les baskets coût<b>ent</b> 49,90 euros.'),
+        beispiele([['Elle porte une veste rouge.', 'Sie trägt eine rote Jacke.'], ['Les baskets coûtent 49,90 euros.', 'Die Turnschuhe kosten 49,90 Euro.']]) +
+        achtung('je porte, tu portes, il porte und ils portent klingen <b>gleich</b>. Schau beim Schreiben genau, wer es tut: tu → <b>-es</b>, ils → <b>-ent</b>.') +
+        soTest(C_ER[0], C_ER[1], 'Nous ' + L + ' des baskets blanches. <small>(porter)</small>', 'Nous <b>portons</b> des baskets blanches.'),
       aufgaben: ['porter', 'porter'] },
   ],
   karten: {
@@ -259,6 +281,7 @@ const MENGE = [['Au marché, j’achète ___ de pommes.', 'un kilo', ['une boute
   ['Pour le goûter, j’achète ___ de biscuits.', 'un paquet', ['une bouteille', 'un verre', 'une tasse']], ['Pour la salade, il faut ___ de thon.', 'une boîte', ['un verre', 'une tasse', 'une bouteille']],
   ['Le matin, je bois ___ de lait.', 'un verre', ['un kilo', 'un paquet', 'une boîte']], ['Ma grand-mère boit ___ de thé.', 'une tasse', ['un kilo', 'un paquet', 'une boîte']],
   ['Pour la fête, nous achetons ___ de jus d’orange.', 'une bouteille', ['un kilo', 'une tasse', 'un paquet']], ['Pour le gâteau, il faut ___ de farine.', 'un kilo', ['un verre', 'une bouteille', 'une tasse']]];
+const MENGE_WORT = { 'un kilo': 'ein Kilo (für Obst, Gemüse, Mehl)', 'une bouteille': 'eine Flasche (für Getränke)', 'un paquet': 'eine Packung (für Kekse)', 'une boîte': 'eine Dose (für Thunfisch)', 'un verre': 'ein Glas (zum Trinken)', 'une tasse': 'eine Tasse (für Tee)' };
 const MENGE_DE = [['Je voudrais 500 grammes ___ raisin.', 'de', ['du', 'des', 'de la']], ['Un kilo ___ carottes, s’il vous plaît.', 'de', ['des', 'du', 'de la']], ['Une bouteille ___ eau, s’il vous plaît.', 'd’', ['de l’', 'de la', 'des']],
   ['Un paquet ___ biscuits, s’il vous plaît.', 'de', ['des', 'du', 'de la']], ['Je mets un peu ___ sucre.', 'de', ['du', 'des', 'de la']], ['Un verre ___ lait, s’il te plaît !', 'de', ['du', 'des', 'de la']],
   ['Deux cents grammes ___ fromage, s’il vous plaît.', 'de', ['du', 'des', 'de la']], ['Une tasse ___ thé, s’il vous plaît.', 'de', ['du', 'des', 'de la']], ['Une boîte ___ thon, s’il vous plaît.', 'de', ['du', 'des', 'de la']]];
@@ -271,42 +294,49 @@ const MAG = [['Pour acheter du pain, je vais ___ boulangerie.', 'à la', 'la bou
 const C_PART = ['Complète avec du, de la, de l’ ou des.', 'Ergänze du, de la, de l’ oder des.'];
 const C_NEG = ['Réponds par non. Écris la phrase à la forme négative.', 'Antworte mit Nein. Schreib den Satz verneint.'];
 const C_MENGE = ['Complète avec la bonne quantité.', 'Ergänze die passende Menge.'];
+const C_MENGE_DE = ['Complète avec de, d’, du, de la ou des.', 'Ergänze de, d’, du, de la oder des.'];
 const C_GOUT = ['Complète avec le, la, l’ ou les.', 'Ergänze le, la, l’ oder les.'];
 const C_MAG = ['Complète avec au, à la, à l’ ou chez le.', 'Ergänze au, à la, à l’ oder chez le.'];
 const E3 = {
   id: 'repas', t: 'Manger et acheter', sy: '🍽', farbe: '#ff8a8a', ex: 'Ex. 3', punkte: 8,
-  imTest: [C_PART, C_NEG, C_MENGE, C_GOUT],
+  imTest: [C_PART, C_NEG, C_MENGE, C_MENGE_DE, C_GOUT],
   regeln: [
     { t: 'du, de la, de l’, des – ein Teil von etwas', kurz: 'Je mange <b>du</b> pain, <b>de la</b> confiture, <b>des</b> frites. Je bois <b>de l’</b>eau. – eine unbestimmte Menge',
-      html: () => lead('Isst oder trinkst du <b>etwas davon</b> (keine genaue Menge), steht <b>du, de la, de l’</b> oder <b>des</b>. Auf Deutsch steht da oft gar nichts: Ich esse Brot.') +
-        tabelle(['', 'Artikel', 'Beispiel'], [['masculin', '<b>du</b>', fr('Je mange du pain.')], ['féminin', '<b>de la</b>', fr('Tu veux de la confiture ?')], ['Vokal / stummes h', '<b>de l’</b>', fr('Il boit de l’eau.')], ['Mehrzahl', '<b>des</b>', fr('Nous mangeons des frites.')]]) +
-        trick('Frag dich: Ist das Nomen <b>le</b>, <b>la</b>, <b>l’</b> oder <b>les</b>? le pain → du pain · la soupe → de la soupe · l’eau → de l’eau · les frites → des frites.') +
+      html: () => lead('Isst oder trinkst du <b>etwas davon</b> (keine genaue Menge), steht <b>du, de la, de l’</b> oder <b>des</b>. Auf Deutsch steht da oft nichts: Ich esse Brot.') +
+        schritte(['<b>Welcher Artikel gehört zum Nomen?</b> le pain · la soupe · l’eau · les frites.', '<b>Tauschen:</b> le → <b>du</b> · la → <b>de la</b> · l’ → <b>de l’</b> · les → <b>des</b>.']) +
+        tabelle(['', 'Artikel', 'Beispiel', 'Deutsch'], [['masculin', '<b>du</b>', fr('Je mange du pain.'), 'Ich esse Brot.'], ['féminin', '<b>de la</b>', fr('Tu veux de la confiture ?'), 'Willst du Marmelade?'], ['Vokal / stummes h', '<b>de l’</b>', fr('Il boit de l’eau.'), 'Er trinkt Wasser.'], ['Mehrzahl', '<b>des</b>', fr('Nous mangeons des frites.'), 'Wir essen Pommes.']]) +
+        achtung('Nie „de le“ – das wird immer zu <b>du</b>. Und vor einem Vokal nie „de la eau“, sondern <b>de l’</b>eau.') +
         soTest(C_PART[0], C_PART[1], 'Il boit ' + L + ' eau.', 'Il boit <b>de l’</b>eau.'),
       aufgaben: ['partitif', 'partitif', 'partitif'] },
     { t: 'Verneinung: pas de', kurz: 'Nach <b>ne … pas</b> wird du, de la, des zu <b>de</b> (vor Vokal <b>d’</b>): Je ne mange <b>pas de</b> poulet. · Il ne boit <b>pas d’</b>eau.',
-      html: () => lead('Sagst du <b>nein</b>, wird aus du, de la, de l’ und des immer <b>de</b> – vor einem Vokal <b>d’</b>. <b>ne</b> steht vor dem Verb, <b>pas</b> danach.') +
+      html: () => lead('Sagst du <b>nein</b>, wird aus du, de la, de l’ und des immer <b>de</b> – vor einem Vokal <b>d’</b>.') +
+        schritte(['<b>ne</b> vor das Verb, <b>pas</b> direkt hinter das Verb: Je <b>ne</b> mange <b>pas</b> …', '<b>du, de la, des</b> → <b>de</b>: … pas <b>de</b> poulet.', '<b>Vor einem Vokal:</b> ne → <b>n’</b> und de → <b>d’</b>: Je <b>n’</b>ai pas <b>d’</b>œufs.']) +
         tabelle(['oui', 'non'], [['Je mange <b>du</b> poulet.', 'Je <b>ne</b> mange <b>pas de</b> poulet.'], ['Je veux <b>de la</b> soupe.', 'Je <b>ne</b> veux <b>pas de</b> soupe.'], ['Il boit <b>de l’</b>eau.', 'Il <b>ne</b> boit <b>pas d’</b>eau.'], ['Il y a <b>des</b> frites.', 'Il <b>n’</b>y a <b>pas de</b> frites.']]) +
-        regeln([fr('Amira ne mange pas de viande.'), fr('Je n’ai pas d’œufs.')]) +
-        achtung('Vor einem Vokal wird <b>ne</b> zu <b>n’</b>: Je <b>n’</b>ai pas … · On <b>n’</b>achète pas … · Il <b>n’</b>y a pas …') +
+        beispiele([['Amira ne mange pas de viande.', 'Amira isst kein Fleisch.'], ['Je n’ai pas d’œufs.', 'Ich habe keine Eier.']]) +
+        achtung('Nicht: „Je ne mange pas <s>du</s> poulet.“ Nach <b>pas</b> steht nur <b>de</b>.') +
         soTest(C_NEG[0], C_NEG[1], 'Tu manges du poulet ? – Non, …', 'Je <b>ne</b> mange <b>pas de</b> poulet.'),
       aufgaben: ['pasDe', 'pasDe'] },
-    { t: 'Mengen: un kilo de …', kurz: 'un kilo <b>de</b> pommes · une bouteille <b>d’</b>eau · un paquet <b>de</b> biscuits · une boîte <b>de</b> thon · un verre <b>de</b> lait · une tasse <b>de</b> thé',
+    { t: 'Mengen: un kilo de …', kurz: 'un kilo <b>de</b> pommes · une bouteille <b>d’</b>eau · un paquet <b>de</b> biscuits · une boîte <b>de</b> thon · un verre <b>de</b> lait · une tasse <b>de</b> thé · un peu <b>de</b> sucre',
       html: () => lead('Nach einer <b>Menge</b> steht immer nur <b>de</b> (vor Vokal <b>d’</b>) – nie du, de la oder des.') +
-        tabelle(['Menge', 'Deutsch', 'Beispiel'], [['un kilo', 'ein Kilo', 'un kilo <b>de</b> pommes'], ['500 grammes', '500 Gramm', '500 grammes <b>de</b> raisin'], ['une bouteille', 'eine Flasche', 'une bouteille <b>d’</b>eau'], ['un paquet', 'eine Packung', 'un paquet <b>de</b> biscuits'], ['une boîte', 'eine Dose', 'une boîte <b>de</b> thon'], ['un verre', 'ein Glas', 'un verre <b>de</b> lait'], ['une tasse', 'eine Tasse', 'une tasse <b>de</b> thé']]) +
+        schritte(['<b>Welche Menge passt?</b> Getränk im Glas → un verre · Tee → une tasse · Obst → un kilo …', '<b>Danach nur de</b> (vor Vokal d’): une bouteille <b>d’</b>eau.']) +
+        tabelle(['Menge', 'Deutsch', 'Beispiel'], [['un kilo', 'ein Kilo', 'un kilo <b>de</b> pommes'], ['500 grammes', '500 Gramm', '500 grammes <b>de</b> raisin'], ['une bouteille', 'eine Flasche', 'une bouteille <b>d’</b>eau'], ['un paquet', 'eine Packung', 'un paquet <b>de</b> biscuits'], ['une boîte', 'eine Dose', 'une boîte <b>de</b> thon'], ['un verre', 'ein Glas', 'un verre <b>de</b> lait'], ['une tasse', 'eine Tasse', 'une tasse <b>de</b> thé'], ['un peu', 'ein bisschen', 'un peu <b>de</b> sucre']]) +
         hoerAlle('un kilo de pommes, une bouteille d’eau, un paquet de biscuits, une boîte de thon, un verre de lait, une tasse de thé', 'Beispiele anhören') +
         achtung('Nicht: „un kilo <s>des</s> carottes“. Richtig: un kilo <b>de</b> carottes.') +
-        soTest(C_MENGE[0], C_MENGE[1], L + ' d’eau', '<b>une bouteille</b> d’eau'),
+        soTest(C_MENGE[0], C_MENGE[1], 'Pour le pique-nique, on prend ' + L + ' d’eau.', 'Pour le pique-nique, on prend <b>une bouteille</b> d’eau.'),
       aufgaben: ['menge', 'mengeDe'] },
     { t: 'aimer, adorer, détester + le, la, les', kurz: 'Nach <b>aimer, adorer, préférer, détester</b> steht <b>le, la, l’, les</b>: J’adore <b>les</b> frites. · Je déteste <b>la</b> soupe.',
-      html: () => lead('Sagst du, was du <b>magst</b> oder <b>nicht magst</b>, sprichst du über die Sache <b>allgemein</b>. Dann steht der bestimmte Artikel <b>le, la, l’, les</b>.') +
-        regeln([fr('J’adore <b>les</b> frites.'), fr('Je déteste <b>la</b> soupe.'), fr('Elle préfère <b>le</b> poisson.'), fr('Il adore <b>l’</b>eau gazeuse.')]) +
-        achtung('Nicht: „J’aime <s>du</s> chocolat.“ Richtig: J’aime <b>le</b> chocolat. Aber: Je mange <b>du</b> chocolat (ein Stück davon).') +
+      html: () => lead('Sagst du, was du <b>magst</b> oder <b>nicht magst</b>, sprichst du über die Sache <b>allgemein</b>. Dann steht <b>le, la, l’</b> oder <b>les</b>.') +
+        schritte(['<b>Steht aimer, adorer, préférer oder détester davor?</b> → le, la, l’, les.', '<b>Welches Nomen?</b> masculin → le · féminin → la · Vokal → l’ · Mehrzahl → les.']) +
+        beispiele([['J’adore <b>les</b> frites.', 'Ich liebe Pommes.'], ['Je déteste <b>la</b> soupe.', 'Ich hasse Suppe.'], ['Elle préfère <b>le</b> poisson.', 'Sie mag lieber Fisch.'], ['Il adore <b>l’</b>eau gazeuse.', 'Er liebt Sprudelwasser.']]) +
+        achtung('Nicht: „J’aime <s>du</s> chocolat.“ Richtig: J’aime <b>le</b> chocolat. Auch verneint bleibt es: Je n’aime pas <b>la</b> viande.') +
         soTest(C_GOUT[0], C_GOUT[1], 'J’adore ' + L + ' frites.', 'J’adore <b>les</b> frites.'),
       aufgaben: ['gout', 'gout'] },
     { t: 'Einkaufen: au, à la, chez', kurz: 'Ich gehe in einen Laden: <b>au</b> marché · <b>à la</b> boulangerie · <b>à l’</b>épicerie. Zu einer Person: <b>chez le</b> boucher.',
-      html: () => lead('Für einen <b>Ort</b> oder <b>Laden</b> nimmst du <b>à</b>. Für eine <b>Person</b> nimmst du <b>chez</b> (bei).') +
-        tabelle(['', 'Beispiel'], [['à + le = <b>au</b>', fr('Je vais au marché.')], ['à + la = <b>à la</b>', fr('Il va à la boulangerie.')], ['à + l’ = <b>à l’</b>', fr('Tu vas à l’épicerie ?')], ['chez + Person', fr('Nous allons chez le boucher.')]]) +
-        trick('Laden = Ort → <b>à</b>: à la boulangerie. Der Verkäufer = Person → <b>chez</b>: chez le boulanger.'),
+      html: () => lead('Für einen <b>Ort</b> oder <b>Laden</b> nimmst du <b>à</b>. Für eine <b>Person</b> nimmst du <b>chez</b> (bei, zu).') +
+        schritte(['<b>Ort oder Person?</b> la boulangerie (Bäckerei) = Ort · le boulanger (Bäcker) = Person.', '<b>Ort:</b> à + le = <b>au</b> · à + la = <b>à la</b> · à + l’ = <b>à l’</b>.', '<b>Person:</b> <b>chez le</b> boucher, <b>chez le</b> boulanger.']) +
+        tabelle(['', 'Beispiel', 'Deutsch'], [['à + le = <b>au</b>', fr('Je vais au marché.'), 'Ich gehe auf den Markt.'], ['à + la = <b>à la</b>', fr('Il va à la boulangerie.'), 'Er geht in die Bäckerei.'], ['à + l’ = <b>à l’</b>', fr('Tu vas à l’épicerie ?'), 'Gehst du in den Laden?'], ['chez + Person', fr('Nous allons chez le boucher.'), 'Wir gehen zum Metzger.']]) +
+        achtung('Nie „à le“ – das wird immer zu <b>au</b>: Je vais <b>au</b> supermarché.') +
+        soTest(C_MAG[0], C_MAG[1], 'Pour acheter du pain, je vais ' + L + ' boulangerie.', 'Pour acheter du pain, je vais <b>à la</b> boulangerie.'),
       aufgaben: ['magasin', 'magasin'] },
   ],
   karten: {
@@ -324,11 +354,11 @@ const E3 = {
     } },
     menge: { t: 'Mengen: un kilo, une bouteille …', gen: (b) => {
       const [satz, r, falsch] = zufall(MENGE);
-      return LK(b, { satz, r, falsche: falsch, warum: 'Das passt: ' + fett(satz, r), consigne: C_MENGE, hinweis: 'Ergänze die passende Menge (un kilo, une bouteille, un paquet, une boîte, un verre, une tasse).' });
+      return LK(b, { satz, r, falsche: falsch, warum: '<b>' + r + '</b> = ' + MENGE_WORT[r] + ': ' + fett(satz, r), consigne: C_MENGE, hinweis: 'Ergänze die passende Menge (un kilo, une bouteille, un paquet, une boîte, un verre, une tasse).' });
     } },
     mengeDe: { t: 'Nach einer Menge: de', gen: (b) => {
       const [satz, r, falsch] = zufall(MENGE_DE);
-      return LK(b, { satz, r, falsche: falsch, warum: 'Nach einer Menge steht nur <b>de</b> (vor Vokal <b>d’</b>): ' + fett(satz, r), consigne: C_PART, hinweis: 'Ergänze das kleine Wort nach der Menge.' });
+      return LK(b, { satz, r, falsche: falsch, warum: 'Nach einer Menge steht nur <b>de</b> (vor Vokal <b>d’</b>): ' + fett(satz, r), consigne: C_MENGE_DE, hinweis: 'Ergänze das kleine Wort nach der Menge.' });
     } },
     gout: { t: 'J’adore les … / Je déteste la …', gen: (b) => {
       const [satz, r] = zufall(GOUT);
@@ -375,28 +405,36 @@ const E4 = {
   regeln: [
     { t: 'prendre und apprendre', kurz: 'je <b>prends</b> · tu <b>prends</b> · il <b>prend</b> · nous <b>prenons</b> · vous <b>prenez</b> · ils <b>prennent</b> – apprendre genauso: j’<b>apprends</b> …',
       html: () => lead('<b>prendre</b> = nehmen (auch: essen, trinken, den Bus nehmen). <b>apprendre</b> = lernen – es geht genauso, mit <b>ap</b> davor.') +
+        schritte(['<b>Wer?</b> Ein Nomen ist wie il oder ils: Noah → il · les élèves → ils.', '<b>Form</b> aus der Tabelle nehmen.', '<b>Prüfen:</b> ils → <b>nn</b> (prennent).']) +
         tabelle(['', 'prendre', 'apprendre'], [['je / j’', 'prend<b>s</b>', 'apprend<b>s</b>'], ['tu', 'prend<b>s</b>', 'apprend<b>s</b>'], ['il / elle / on', 'prend', 'apprend'], ['nous', 'pren<b>ons</b>', 'appren<b>ons</b>'], ['vous', 'pren<b>ez</b>', 'appren<b>ez</b>'], ['ils / elles', 'pre<b>nn</b>ent', 'appre<b>nn</b>ent']]) +
         hoerAlle('je prends, tu prends, il prend, nous prenons, vous prenez, ils prennent') +
-        achtung('ils pre<b>nn</b>ent mit <b>zwei n</b> – aber nous pre<b>n</b>ons und vous pre<b>n</b>ez mit einem n. Bei il prend gibt es kein t.') +
-        soTest(C_VERBE[0], C_VERBE[1], 'Ils ' + L + ' le bus. <small>(prendre)</small>', 'Ils <b>prennent</b> le bus.'),
+        beispiele([['Le matin, Noah prend un bol de céréales.', 'Am Morgen isst Noah eine Schüssel Müsli.'], ['J’apprends le français.', 'Ich lerne Französisch.']]) +
+        achtung('ils pre<b>nn</b>ent mit <b>zwei n</b> – aber nous pre<b>n</b>ons und vous pre<b>n</b>ez mit einem n. Bei il prend gibt es <b>kein t</b>.') +
+        soTest(C_VERBE[0], C_VERBE[1], 'Ils ' + L + ' une part de tarte. <small>(prendre)</small>', 'Ils <b>prennent</b> une part de tarte.'),
       aufgaben: ['prendre', 'prendre', 'prendre'] },
     { t: 'vouloir und pouvoir', kurz: 'je <b>veux</b> / <b>peux</b> · tu <b>veux</b> / <b>peux</b> · il <b>veut</b> / <b>peut</b> · nous voulons / pouvons · vous voulez / pouvez · ils <b>veulent</b> / <b>peuvent</b>',
-      html: () => lead('<b>vouloir</b> = wollen, <b>pouvoir</b> = können, dürfen. Die beiden gehen fast gleich. Danach steht oft ein zweites Verb im Infinitiv: Je peux <b>venir</b>.') +
+      html: () => lead('<b>vouloir</b> = wollen, <b>pouvoir</b> = können, dürfen. Die beiden gehen fast gleich. Danach steht oft ein zweites Verb in der <b>Grundform (Infinitiv)</b>: Je peux <b>venir</b>.') +
+        schritte(['<b>Welches Verb?</b> Es steht in Klammern: (vouloir) oder (pouvoir).', '<b>Wer?</b> Person bestimmen – „on“ ist wie il.', '<b>Form</b> aus der Tabelle nehmen.']) +
         tabelle(['', 'vouloir', 'pouvoir'], [['je', 've<b>ux</b>', 'pe<b>ux</b>'], ['tu', 've<b>ux</b>', 'pe<b>ux</b>'], ['il / elle / on', 've<b>ut</b>', 'pe<b>ut</b>'], ['nous', 'voulons', 'pouvons'], ['vous', 'voulez', 'pouvez'], ['ils / elles', '<b>veulent</b>', '<b>peuvent</b>']]) +
         hoerAlle('je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent. Je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent.') +
-        regeln([fr('Tu veux un thé ?'), fr('Vous pouvez m’aider, Madame ?')]) +
-        achtung('je und tu mit <b>x</b> (veux, peux), il mit <b>t</b> (veut, peut). Und: ils <b>veulent</b>, ils <b>peuvent</b> – nicht „voulent“, „pouvent“.'),
+        beispiele([['Tu veux un thé ?', 'Willst du einen Tee?'], ['Vous pouvez m’aider, Madame ?', 'Können Sie mir helfen?']]) +
+        achtung('je und tu mit <b>x</b> (veux, peux), il mit <b>t</b> (veut, peut). Und: ils <b>veulent</b>, ils <b>peuvent</b> – nicht „voulent“, „pouvent“.') +
+        soTest(C_VERBE[0], C_VERBE[1], 'Mes parents ' + L + ' partir à huit heures. <small>(vouloir)</small>', 'Mes parents <b>veulent</b> partir à huit heures.'),
       aufgaben: ['veux', 'veux', 'veux'] },
     { t: 'aller und partir', kurz: 'aller: je <b>vais</b>, tu <b>vas</b>, il <b>va</b>, nous allons, vous allez, ils <b>vont</b> · partir: je <b>pars</b>, tu <b>pars</b>, il <b>part</b>, nous partons, vous partez, ils partent',
       html: () => lead('<b>aller</b> = gehen, fahren. <b>partir</b> = abfahren, wegfahren, in die Ferien fahren.') +
+        schritte(['<b>Welches Verb?</b> (aller) oder (partir) – es steht in Klammern.', '<b>Wer?</b> Person bestimmen, dann die Form aus der Tabelle nehmen.']) +
         tabelle(['', 'aller', 'partir'], [['je', '<b>vais</b>', 'par<b>s</b>'], ['tu', '<b>vas</b>', 'par<b>s</b>'], ['il / elle / on', '<b>va</b>', 'par<b>t</b>'], ['nous', 'allons', 'partons'], ['vous', 'allez', 'partez'], ['ils / elles', '<b>vont</b>', 'partent']]) +
         hoerAlle('je vais, tu vas, il va, nous allons, vous allez, ils vont. Je pars, tu pars, il part, nous partons, vous partez, ils partent.') +
-        regeln([fr('Comment allez-vous, Madame ?'), fr('Je pars en vacances le 28 juillet.')]) +
-        achtung('ils <b>vont</b> – nicht „allent“. Bei partir fällt bei je, tu, il das <b>t</b> vom Stamm weg: je par<b>s</b>, il par<b>t</b>.'),
+        beispiele([['Comment allez-vous, Madame ?', 'Wie geht es Ihnen?'], ['Je pars en vacances le 28 juillet.', 'Ich fahre am 28. Juli in die Ferien.']]) +
+        achtung('ils <b>vont</b> – nicht „allent“. Bei partir fällt bei je, tu, il das <b>t</b> vom Stamm weg: je par<b>s</b>, il par<b>t</b>.') +
+        soTest(C_VERBE[0], C_VERBE[1], 'Nous ' + L + ' chez le boucher. <small>(aller)</small>', 'Nous <b>allons</b> chez le boucher.'),
       aufgaben: ['partir', 'partir'] },
     { t: 'Höflich bestellen: je voudrais', kurz: 'Im Laden und im Café sagst du: <b>Je voudrais</b> … , s’il vous plaît. (wir: <b>Nous voudrions</b> …)',
-      html: () => lead('„Je veux“ ist sehr direkt. Im Café, am Markt oder im Laden sagst du höflich <b>je voudrais</b> (ich hätte gern).') +
-        regeln([fr('Je voudrais un chocolat chaud, s’il vous plaît.'), fr('Nous voudrions deux cents grammes de fromage.'), fr('L’addition, s’il vous plaît !')]) +
+      html: () => lead('„Je veux“ klingt sehr direkt. Im Café, am Markt oder im Laden sagst du höflich <b>je voudrais</b> (ich hätte gern).') +
+        schritte(['<b>Ich</b> bestelle → <b>Je voudrais</b> … · <b>wir</b> bestellen → <b>Nous voudrions</b> …', 'Dann die Sache – und am Ende: <b>s’il vous plaît</b>.']) +
+        tabelle(['', 'höflich', 'Deutsch'], [['je', '<b>voudrais</b>', 'ich hätte gern'], ['nous', '<b>voudrions</b>', 'wir hätten gern']]) +
+        beispiele([['Je voudrais un chocolat chaud, s’il vous plaît.', 'Ich hätte gern eine heiße Schokolade, bitte.'], ['Nous voudrions deux cents grammes de fromage.', 'Wir hätten gern 200 Gramm Käse.']]) +
         achtung('je voudrai<b>s</b> – mit <b>s</b> am Ende. „je voudrai“ ohne s ist eine andere Zeit (Zukunft).') +
         soTest(C_POLI[0], C_POLI[1], 'Au café : « ' + L + ' un chocolat chaud, s’il vous plaît. »', '« <b>Je voudrais</b> un chocolat chaud, s’il vous plaît. »'),
       aufgaben: ['poli', 'poli'] },
@@ -446,26 +484,33 @@ const E5 = {
   imTest: [C_TUVOUS, C_SONSA],
   regeln: [
     { t: 'tu oder vous?', kurz: 'Freunde, Familie: <b>tu</b> – Salut ! Ça va ? · Erwachsene: <b>vous</b> – Bonjour, Madame ! Comment <b>allez-vous</b> ?',
-      html: () => lead('Mit Freunden sagst du <b>tu</b> (du). Mit Erwachsenen, die du nicht gut kennst (Lehrerin, Verkäufer, Nachbarin), sagst du <b>vous</b> (Sie). Das Verb bei vous endet fast immer auf <b>-ez</b>.') +
-        tabelle(['mit Freunden (tu)', 'mit Erwachsenen (vous)'], [[fr('Salut ! Ça va ?'), fr('Bonjour, Madame ! Comment allez-vous ?')], [fr('Tu peux m’aider ?'), fr('Vous pouvez m’aider ?')], [fr('Et toi ?'), fr('Et vous ?')], ['die Bise oder ein Check', 'die Hand geben']]) +
-        achtung('Ausnahmen bei vous: vous <b>êtes</b>, vous <b>faites</b>, vous <b>dites</b>. Und: s’il <b>te</b> plaît (tu) – s’il <b>vous</b> plaît (vous).') +
+      html: () => lead('Mit Freunden und Familie sagst du <b>tu</b> (du). Mit Erwachsenen, die du nicht gut kennst (Lehrerin, Verkäufer, Nachbarin), sagst du <b>vous</b> (Sie).') +
+        schritte(['<b>tu</b> durch <b>vous</b> ersetzen.', '<b>Verb</b> anpassen: Bei vous endet es fast immer auf <b>-ez</b>: tu peux → vous pouv<b>ez</b>.', '<b>Kleine Wörter</b> mitändern: s’il <b>te</b> plaît → s’il <b>vous</b> plaît · toi → vous.']) +
+        tabelle(['mit Freunden (tu)', 'mit Erwachsenen (vous)'], [[fr('Salut ! Ça va ?') + de('Hallo! Wie geht’s?'), fr('Bonjour, Madame ! Comment allez-vous ?') + de('Guten Tag! Wie geht es Ihnen?')], [fr('Tu peux m’aider ?') + de('Kannst du mir helfen?'), fr('Vous pouvez m’aider ?') + de('Können Sie mir helfen?')], [fr('Et toi ?') + de('Und du?'), fr('Et vous ?') + de('Und Sie?')]]) +
+        achtung('Ausnahmen bei vous: vous <b>êtes</b> (nicht „vous es“), vous <b>faites</b>, vous <b>dites</b>.') +
         soTest(C_TUVOUS[0], C_TUVOUS[1], 'Tu peux m’aider ?', 'Vous pouvez m’aider ?'),
       aufgaben: ['tuVous', 'tuVous'] },
     { t: 'Comment ça va ?', kurz: '++ Ça va très bien ! · + Ça va bien. · +/– Comme ci, comme ça. / Bof. · – Pas très bien. · Je suis fatigué(e) / malade.',
-      html: () => lead('So fragst du, wie es geht, und so antwortest du:') +
-        tabelle(['', 'Antwort'], [['++', fr('Ça va très bien ! · Super !')], ['+', fr('Ça va bien. · Ça va.')], ['+/–', fr('Comme ci, comme ça. · Bof.')], ['–', fr('Pas très bien. · Ça ne va pas.')], ['krank, müde', fr('Je suis malade. · Je suis fatigué.')], ['Schmerzen', fr('J’ai mal à la tête.')]]) +
-        achtung('Ein Mädchen schreibt: Je suis fatigu<b>ée</b>. (mit e)'),
+      html: () => lead('So fragst du, wie es geht, und so antwortest du.') +
+        schritte(['<b>Schau auf das Gesicht</b> (😀 🙂 😐 🙁 🤒 😴 🤕).', '<b>Such die passende Antwort</b> in der Tabelle.']) +
+        tabelle(['', 'Antwort', 'Deutsch'], [['😀', fr('Ça va très bien !'), 'Sehr gut!'], ['🙂', fr('Ça va bien.'), 'Gut.'], ['😐', fr('Comme ci, comme ça.'), 'Es geht so.'], ['🙁', fr('Pas très bien.'), 'Nicht so gut.'], ['🤒', fr('Je suis malade.'), 'Ich bin krank.'], ['😴', fr('Je suis fatigué.'), 'Ich bin müde.'], ['🤕', fr('J’ai mal à la tête.'), 'Ich habe Kopfweh.']]) +
+        achtung('Ein Mädchen schreibt: Je suis fatigu<b>ée</b>. (mit e) – wie bei grand, grand<b>e</b>.') +
+        soTest(C_CAVA[0], C_CAVA[1], 'Comment ça va ? 🤒', 'Je suis malade.'),
       aufgaben: ['caVa', 'caVa'] },
     { t: 'mon, ma, mes · son, sa, ses', kurz: 'mein: <b>mon</b> père · <b>ma</b> mère · <b>mes</b> cousins · sein/ihr: <b>son</b> père · <b>sa</b> mère · <b>ses</b> cousins. Vor Vokal: <b>mon</b> amie, <b>son</b> école.',
-      html: () => lead('<b>mon, ma, mes</b> = mein(e). <b>son, sa, ses</b> = sein(e) <b>oder</b> ihr(e). Welches du nimmst, hängt vom <b>Nomen</b> ab: le père → son père, la mère → sa mère.') +
-        tabelle(['', 'masculin', 'féminin', 'pluriel'], [['à moi (mein)', '<b>mon</b> père', '<b>ma</b> mère', '<b>mes</b> cousins'], ['à lui, à elle (sein, ihr)', '<b>son</b> père', '<b>sa</b> mère', '<b>ses</b> cousins']]) +
-        regeln([fr('Noah présente sa grand-mère.'), fr('Lina joue avec ses cousins.')]) +
-        achtung('<b>sa</b> mère = die Mutter von Noah <b>oder</b> von Lina – es zählt nur das Nomen (la mère → sa). Vor einem Vokal steht immer <b>mon / son</b>: <b>son</b> amie, <b>mon</b> école.') +
+      html: () => lead('<b>mon, ma, mes</b> = mein(e). <b>son, sa, ses</b> = sein(e) <b>oder</b> ihr(e).') +
+        schritte(['<b>Wessen?</b> Meins → mon, ma, mes · seins oder ihrs → son, sa, ses.', '<b>Schau auf das Nomen:</b> le père → mon / son · la mère → ma / sa · les cousins → mes / ses.', '<b>Beginnt das Nomen mit einem Vokal?</b> Dann immer mon / son: <b>son</b> amie, <b>mon</b> école.']) +
+        tabelle(['', 'masculin', 'féminin', 'pluriel'], [['mein', '<b>mon</b> père', '<b>ma</b> mère', '<b>mes</b> cousins'], ['sein, ihr', '<b>son</b> père', '<b>sa</b> mère', '<b>ses</b> cousins']]) +
+        beispiele([['Noah présente sa grand-mère.', 'Noah stellt seine Oma vor.'], ['Lina joue avec ses cousins.', 'Lina spielt mit ihren Cousins.']]) +
+        achtung('Es zählt nur das <b>Nomen</b>, nicht die Person: Noah → <b>sa</b> mère (seine Mutter), Lina → <b>son</b> père (ihr Vater).') +
         soTest(C_SONSA[0], C_SONSA[1], 'Noah présente ' + L + ' grand-mère.', 'Noah présente <b>sa</b> grand-mère.'),
       aufgaben: ['sonSa', 'sonSa', 'sonSa'] },
     { t: 'pour moi, pour toi, pour lui, pour elle', kurz: 'Nach <b>pour</b> steht <b>moi, toi, lui, elle</b>: Un chocolat <b>pour moi</b> ! · Et <b>pour toi</b> ? · Une tarte <b>pour lui</b>.',
       html: () => lead('Nach <b>pour</b> (für) sagst du nicht je, tu, il – sondern <b>moi, toi, lui, elle</b>.') +
-        tabelle(['Person', 'nach pour', 'Beispiel'], [['je', '<b>moi</b>', fr('Un chocolat chaud pour moi !')], ['tu', '<b>toi</b>', fr('Et pour toi ?')], ['il', '<b>lui</b>', fr('Une tarte pour lui.')], ['elle', '<b>elle</b>', fr('Un thé pour elle.')]]),
+        schritte(['<b>Für wen?</b> Für mich selbst → moi · für die Person, mit der ich spreche → toi.', '<b>Für einen anderen?</b> Junge, Mann → <b>lui</b> · Mädchen, Frau → <b>elle</b>.']) +
+        tabelle(['Person', 'nach pour', 'Beispiel', 'Deutsch'], [['je', '<b>moi</b>', fr('Un chocolat chaud pour moi !'), 'für mich'], ['tu', '<b>toi</b>', fr('Et pour toi ?'), 'für dich'], ['il', '<b>lui</b>', fr('Une tarte pour lui.'), 'für ihn'], ['elle', '<b>elle</b>', fr('Un thé pour elle.'), 'für sie']]) +
+        achtung('Nicht: „pour <s>je</s>“ oder „pour <s>il</s>“. Richtig: pour <b>moi</b>, pour <b>lui</b>.') +
+        soTest(C_POUR[0], C_POUR[1], 'Le gâteau est pour Hugo ? – Oui, c’est pour ' + L + '.', 'Oui, c’est pour <b>lui</b>.'),
       aufgaben: ['pourMoi', 'pourMoi'] },
   ],
   karten: {
@@ -501,7 +546,7 @@ const TEXTE = [
     info: [['Qui est Malik ?', 'Le cousin de Jade.', ['Le frère de Jade.', 'Le père d’Inès.', 'Un copain de classe.'], ['C’est le cousin de Jade.', 'Il est le cousin de Jade.', 'Son cousin.', 'C’est son cousin.']],
       ['Comment sont les cheveux de Malik ?', 'Courts et noirs.', ['Longs et noirs.', 'Courts et blonds.', 'Frisés et roux.'], ['Il a les cheveux courts et noirs.', 'Ils sont courts et noirs.', 'Noirs et courts.']],
       ['Qu’est-ce que Jade adore ?', 'Les pâtes.', ['La viande.', 'Les frites.', 'La soupe.'], ['Elle adore les pâtes.', 'Jade adore les pâtes.']]] },
-  { titel: 'Message de Lina à Amira', text: 'Coucou Amira ! Je suis à la boutique « Mode Jeune » avec ma mère. C’est les soldes ! Il y a un sweat bleu à 25 euros et une veste noire à 79 euros. J’essaie le sweat en taille S, mais il est trop petit. La taille M est parfaite : je le prends ! J’achète aussi un bonnet gris : il coûte 12 euros. La veste est trop chère pour moi. On va au café après ? Lina',
+  { titel: 'Message de Lina à Amira', text: 'Coucou Amira ! Je suis à la boutique « Mode Jeune » avec ma mère. Ce sont les soldes ! Il y a un sweat bleu à 25 euros et une veste noire à 79 euros. J’essaie le sweat en taille S, mais il est trop petit. La taille M est parfaite : je le prends ! J’achète aussi un bonnet gris : il coûte 12 euros. La veste est trop chère pour moi. On va au café après ? Lina',
     rf: [['Lina est à la boutique avec sa mère.', true, 'Je suis à la boutique « Mode Jeune » avec ma mère.'], ['Le sweat coûte 25 euros.', true, 'un sweat bleu à 25 euros'], ['La veste est blanche.', false, 'une veste noire'],
       ['La taille S est parfaite.', false, 'J’essaie le sweat en taille S, mais il est trop petit.'], ['Lina achète la veste.', false, 'La veste est trop chère pour moi.'], ['Le bonnet coûte 12 euros.', true, 'il coûte 12 euros']],
     info: [['Où est Lina ?', 'À la boutique « Mode Jeune ».', ['Au café.', 'Au marché.', 'À la maison.'], ['À la boutique.', 'Elle est à la boutique.', 'Elle est à la boutique « Mode Jeune ».', 'Dans une boutique.']],
@@ -520,7 +565,7 @@ const TEXTE = [
       ['Qu’est-ce que Ben apporte ?', 'Des gobelets.', ['Des biscuits.', 'Du fromage.', 'Des pommes.'], ['Il apporte des gobelets.', 'Ben apporte des gobelets.']],
       ['Qu’est-ce que Sara préfère ?', 'Les fruits.', ['Le fromage.', 'Les biscuits.', 'Le jus d’orange.'], ['Elle préfère les fruits.', 'Sara préfère les fruits.', 'Des fruits.']]] },
   { titel: 'Samedi matin', text: 'Samedi matin, Sara va à la boulangerie. Devant la boulangerie, elle rencontre son voisin, M. Petit. « Bonjour, Monsieur Petit ! Comment allez-vous ? » – « Très bien, merci, Sara. Et toi ? » Ensuite, elle voit sa copine Chloé. Les deux filles se font la bise. « Salut, Chloé ! Ça va ? » – « Bof, je suis un peu fatiguée. » Elles prennent un chocolat chaud au café. Sara paie pour elle et pour Chloé : ça fait six euros.',
-    rf: [['Sara va à la boulangerie samedi matin.', true, 'Samedi matin, Sara va à la boulangerie.'], ['M. Petit est le voisin de Sara.', true, 'son voisin, M. Petit'], ['Sara vouvoie M. Petit.', true, 'Bonjour, Monsieur Petit ! Comment allez-vous ?'],
+    rf: [['Sara va à la boulangerie samedi matin.', true, 'Samedi matin, Sara va à la boulangerie.'], ['M. Petit est le voisin de Sara.', true, 'son voisin, M. Petit'], ['Sara dit « vous » à M. Petit.', true, 'Bonjour, Monsieur Petit ! Comment allez-vous ?'],
       ['Chloé va très bien.', false, 'Bof, je suis un peu fatiguée.'], ['Sara et Chloé se serrent la main.', false, 'Les deux filles se font la bise.'], ['Les deux chocolats coûtent huit euros.', false, 'ça fait six euros']],
     info: [['Qui est M. Petit ?', 'Le voisin de Sara.', ['Le professeur de Sara.', 'Le père de Chloé.', 'Le boulanger.'], ['C’est le voisin de Sara.', 'Son voisin.', 'C’est son voisin.', 'Il est le voisin de Sara.']],
       ['Comment va Chloé ?', 'Elle est un peu fatiguée.', ['Très bien.', 'Elle est malade.', 'Elle est très contente.'], ['Un peu fatiguée.', 'Elle est fatiguée.', 'Fatiguée.', 'Bof, elle est un peu fatiguée.']],
@@ -539,19 +584,25 @@ const E6 = {
   imTest: [C_RF, C_INFO],
   regeln: [
     { t: 'Erst die Frage, dann der Text', kurz: 'Lies zuerst den Satz oder die Frage. Such dann im Text das <b>Schlüsselwort</b> (Name, Zahl, Farbe, Essen …).',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies den <b>Satz</b> oder die <b>Frage</b>.', '② Such im Text das <b>Schlüsselwort</b>: einen Namen, eine Zahl, eine Farbe.', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest(C_RF[0], C_RF[1], '« Malik a treize ans. »', '<b>faux</b> – im Text steht: Malik a <b>quatorze</b> ans.'),
+      html: () => lead('Du musst nicht jedes Wort verstehen. Du suchst nur die Stelle, an der die Antwort steht.') +
+        schritte(['Lies den <b>Satz</b> oder die <b>Frage</b>.', 'Such im Text das <b>Schlüsselwort</b>: einen Namen, eine Zahl, eine Farbe.', 'Lies den Satz im Text <b>genau</b> – und vergleiche Wort für Wort.']) +
+        kasten(TEXTE[0]) +
+        achtung('Antworte nicht aus dem Bauch. Was <b>im Text</b> steht, zählt – nicht, was du denkst.') +
+        soTest(C_RF[0], C_RF[1], '« Malik a treize ans. »<small>= Malik ist dreizehn.</small>', '<b>faux</b> – im Text steht: Malik a <b>quatorze</b> ans.<small>= Malik ist vierzehn.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Vrai ou faux: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Farben, Namen</b> und auf <b>ne … pas</b>. Nur wenn <b>alles</b> stimmt, ist der Satz <b>vrai</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: « quatorze ans » – Satz: « treize ans » → <b>faux</b>', 'Text: « Je <b>ne</b> mange <b>pas</b> de viande. » – Satz: « Jade mange de la viande. » → <b>faux</b>', 'Text: « Il est très grand. » – Satz: « Malik est petit. » → <b>faux</b>']) +
-        trick('<b>vrai</b> = richtig · <b>faux</b> = falsch. Ein Satz ist nur vrai, wenn <b>alles</b> stimmt.'),
+      html: () => lead('<b>vrai</b> = richtig · <b>faux</b> = falsch. Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
+        schritte(['Such die <b>Stelle im Text</b>, um die es geht.', 'Vergleiche <b>Wort für Wort</b>: Zahl, Name, Ort, Zeit, ne … pas.', 'Alles gleich → <b>vrai</b>. Ein Wort anders → <b>faux</b>.']) +
+        regeln(['Text: « quatorze ans » – Satz: « treize ans » → <b>faux</b> <span class="pf-leise">= vierzehn Jahre – dreizehn Jahre</span>', 'Text: « Je <b>ne</b> mange <b>pas</b> de viande. » – Satz: « Jade mange de la viande. » → <b>faux</b> <span class="pf-leise">= Ich esse kein Fleisch. – Jade isst Fleisch.</span>', 'Text: « Il est très grand. » – Satz: « Malik est petit. » → <b>faux</b> <span class="pf-leise">= Er ist sehr groß. – Malik ist klein.</span>']) +
+        achtung('Achte besonders auf <b>ne … pas</b>: Es dreht den Sinn um. Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt.') +
+        soTest(C_RF[0], C_RF[1], '« Jade mange de la viande. »<small>= Jade isst Fleisch.</small>', '<b>faux</b> – im Text steht: Je <b>ne</b> mange <b>pas</b> de viande.<small>= Ich esse kein Fleisch.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Qui ?</b> Person · <b>Où ?</b> Ort · <b>Quand ?</b> Zeit · <b>Qu’est-ce que … ?</b> Sache · <b>Combien ?</b> Zahl, Preis. Aus je wird <b>il / elle</b>.',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht – oder ein ganzer Satz mit <b>il / elle</b>.') +
-        tabelle(['Frage', 'du suchst', 'Antwort'], [['Qui est Malik ?', 'eine Person', 'Le cousin de Jade.'], ['Où est Lina ?', 'einen Ort', 'À la boutique.'], ['Quand … ?', 'eine Zeit', 'Jeudi après l’école.'], ['Combien coûte la veste ?', 'einen Preis', '79 euros.'], ['Qu’est-ce que Jade adore ?', 'eine Sache', 'Les pâtes.']]) +
-        achtung('Im Text spricht Jade selbst: « J’adore les pâtes. » Du schreibst <b>über</b> sie: <b>Elle</b> adore les pâtes.'),
+      html: () => lead('Das Fragewort sagt dir, was du im Text suchst.') +
+        tabelle(['Frage', 'du suchst', 'Antwort'], [[fr('<b>Qui</b> est Malik ?') + de('Wer ist Malik?'), 'eine Person', 'Le cousin de Jade.' + de('Jades Cousin.')], [fr('<b>Où</b> est Lina ?') + de('Wo ist Lina?'), 'einen Ort', 'À la boutique.' + de('Im Laden.')], ['<b>Quand</b> … ?' + de('Wann …?'), 'eine Zeit', 'Jeudi après l’école.' + de('Donnerstag nach der Schule.')], [fr('<b>Combien</b> coûte la veste ?') + de('Wie viel kostet die Jacke?'), 'einen Preis', '79 euros.' + de('79 Euro.')], [fr('<b>Qu’est-ce que</b> Jade adore ?') + de('Was liebt Jade?'), 'eine Sache', 'Les pâtes.' + de('Nudeln.')]]) +
+        schritte(['<b>Fragewort</b> lesen: Was suchst du?', '<b>Stelle im Text</b> finden.', '<b>Kurz antworten</b> – oder als ganzer Satz mit <b>il / elle</b>.']) +
+        achtung('Im Text spricht Jade selbst: « J’adore les pâtes. » (= Ich liebe Nudeln.) Du schreibst <b>über</b> sie: <b>Elle</b> adore les pâtes. (= Sie liebt Nudeln.)') +
+        soTest(C_INFO[0], C_INFO[1], 'Qu’est-ce que Jade adore ?<small>= Was liebt Jade?</small>', 'Les pâtes. / Elle adore les pâtes.<small>= Nudeln. / Sie liebt Nudeln.</small>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
@@ -577,7 +628,8 @@ const E7 = {
     html: () => lead('Im Test schreibst du einen kurzen Text über dich (oder über eine ausgedachte Person). Hier baust du ihn <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: Rui écrit à Zoé', esc(BSP7)) + hoerAlle(BSP7, 'Beispiel anhören') +
       regeln(['Haare und Augen mit <b>avoir</b>: J’<b>ai</b> les cheveux courts. · Größe mit <b>être</b>: Je <b>suis</b> assez grand.', 'Als Mädchen passt du das Adjektiv an: Je suis grand<b>e</b>. · Haare: les cheveux long<b>s</b> (Mehrzahl).', 'Nach <b>j’adore</b> und <b>je déteste</b> steht le, la, les: J’adore <b>la</b> pizza.']) +
-      achtung('Du darfst auch eine ausgedachte Person beschreiben. Deine Adresse oder Handynummer gehören <b>nicht</b> in den Text.') }],
+      achtung('Du darfst auch eine ausgedachte Person beschreiben. Deine Adresse oder Handynummer gehören <b>nicht</b> in den Text.') +
+      soTest('Écris ton portrait : nom, âge, taille, cheveux, yeux, vêtements, ce que tu adores, ce que tu détestes.', 'Beschreib dich: Name, Alter, Größe, Haare, Augen, Kleidung, was du sehr magst, was du gar nicht magst.', '', 'Je m’appelle … J’ai … ans. Je suis … J’ai les cheveux …') }],
   schreiben: {
     consigne: ['Écris ton portrait. Écris une phrase complète.', 'Schreib dein Porträt. Schreib einen ganzen Satz.'],
     merken: ['Je m’appelle … · J’ai … ans. · Je suis grand(e) / petit(e).', 'J’ai les cheveux … · J’ai les yeux … (avoir!) · Aujourd’hui, je porte …', 'J’adore les … · Je déteste la … – Großbuchstabe am Anfang, Punkt am Ende.'],

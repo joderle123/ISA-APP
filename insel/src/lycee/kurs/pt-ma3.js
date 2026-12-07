@@ -13,6 +13,22 @@ const stW = (k) => (k === 1 ? 'eine Stelle' : k + ' Stellen');
 // falsche Antworten: nur echte positive Zahlen, die nicht gleich der Lösung sind
 const anders = (r, xs) => xs.filter((x) => Number.isFinite(x) && x > 1e-9 && Math.abs(x - r) > 1e-9);
 const nks = (x) => { const s = String(rd(x)); return s.includes('.') ? s.split('.')[1].length : 0; };   // Stellen nach dem Komma
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
+// Schriftlich teilen Schritt für Schritt (Dezimalzahl x : ganze Zahl n, Ergebnis q): von links, beim Komma das Komma setzen, Nullen anhängen
+function teilWeg(x, n, q) {
+  const L = Math.max(nks(x), nks(q)), [gs, ds = ''] = zahl(x, L).replace(/\./g, '').split(','), out = [], xL = nks(x);
+  let cur = 0, start = false;
+  gs.split('').forEach((c, i) => {
+    cur = cur * 10 + +c;
+    if (!start && cur < n && i < gs.length - 1) return;
+    out.push(cur + ' : ' + n + ' = ' + Math.floor(cur / n) + (cur % n ? ' Rest ' + (cur % n) : '')); start = true; cur %= n;
+  });
+  out.push('Komma');
+  ds.split('').forEach((c, i) => { cur = cur * 10 + +c; out.push((i >= xL ? '0 anhängen: ' : '') + cur + ' : ' + n + ' = ' + Math.floor(cur / n) + (cur % n ? ' Rest ' + (cur % n) : '')); cur %= n; });
+  return out.join(' · ');
+}
 const tafel = (kopf, zeilen) => '<div class="pt-tab-wrap"><table class="pt-tab pt-umw"><tr>' + kopf.map((k) => (Array.isArray(k) ? '<th colspan="' + k[1] + '">' + k[0] + '</th>' : '<th>' + k + '</th>')).join('') + '</tr>' +
   zeilen.map((z) => '<tr>' + z.map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';
 
@@ -82,28 +98,37 @@ const E1 = {
   imTest: [['Runde auf die Einheit.'], ['Runde auf Zehntel.'], ['Mache einen Überschlag.']],
   regeln: [
     { t: 'Auf die Einheit runden', kurz: 'Auf die Einheit = auf eine <b>ganze Zahl</b>. Es zählt nur die <b>erste Ziffer nach dem Komma</b>.',
-      html: () => lead('„Auf die Einheit runden“ heißt: Am Ende steht eine <b>ganze Zahl</b>. Alles hinter dem Komma fällt weg. Damit du weißt, ob die Zahl größer oder kleiner wird, schaust du auf <b>eine</b> Ziffer: die <b>erste nach dem Komma</b>.') +
-        regeln(['7,<b>4</b>8 → die 4 entscheidet (nicht die 8!)', '12,<b>6</b>8 → die 6 entscheidet', 'Das Zeichen <b>≈</b> heißt „ungefähr“: 7,48 ≈ 7']) +
-        achtung('Nur die <b>erste</b> Ziffer nach dem Komma zählt. 7,48 wird <b>nicht</b> aufgerundet, auch wenn danach eine 8 kommt.'),
+      html: () => lead('„Auf die Einheit runden“ heißt: Am Ende steht eine <b>ganze Zahl</b>. Das Zeichen <b>≈</b> heißt „ungefähr“.') +
+        SO(['Schau auf die <b>erste Ziffer nach dem Komma</b>. Nur sie entscheidet.', '0, 1, 2, 3, 4 → <b>abrunden</b>: Die ganze Zahl bleibt.', '5, 6, 7, 8, 9 → <b>aufrunden</b>: Die ganze Zahl wird um 1 größer.', 'Alles hinter dem Komma fällt weg.']) +
+        BSP('7,48 auf die Einheit', ['erste Ziffer nach dem Komma: die <b>4</b>', '4 → abrunden: die 7 bleibt', '7,48 ≈ <b>7</b>']) +
+        achtung('Nur die <b>erste</b> Ziffer nach dem Komma zählt. 7,48 wird <b>nicht</b> aufgerundet, auch wenn danach eine 8 kommt.') +
+        soTest('Runde auf die Einheit.', '', '12,68', '12,68 ≈ <b>13</b>'),
       aufgaben: ['ziffer', 'ziffer'] },
-    { t: '0 bis 4 ab, 5 bis 9 auf', kurz: '<b>0–4 → abrunden, 5–9 → aufrunden</b>. 7,4 ≈ 7 · 7,5 ≈ 8 · 9,8 ≈ 10.',
-      html: () => lead('Ist die entscheidende Ziffer <b>0, 1, 2, 3 oder 4</b>, bleibt die ganze Zahl gleich (abrunden). Ist sie <b>5, 6, 7, 8 oder 9</b>, wird die ganze Zahl um 1 größer (aufrunden).') +
+    { t: 'Abrunden oder aufrunden – am Zahlenstrahl', kurz: '0–4 → abrunden, 5–9 → aufrunden. 7,4 ≈ 7 · 7,5 ≈ 8 · 9,8 ≈ 10.',
+      html: () => lead('Am Zahlenstrahl siehst du, warum: Die Zahl wird zur <b>näheren</b> ganzen Zahl.') +
         zahlenstrahl(7, 8, 0.1, [[7.4, '7,4']], { beschriften: (v, i) => i % 5 === 0 }) +
-        regeln(['7,4 liegt näher bei 7 → <b>7,4 ≈ 7</b>', '7,5 liegt genau in der Mitte → die 5 rundet <b>auf</b> → <b>7,5 ≈ 8</b>', '9,8 → aufrunden: aus 9 wird 10 → <b>9,8 ≈ 10</b>']) +
+        SO(['Such die zwei ganzen Zahlen links und rechts: 7,4 liegt zwischen 7 und 8.', 'Welche ist näher? Das zeigt die erste Ziffer nach dem Komma.', 'Genau in der Mitte (7,5)? Dann wird <b>aufgerundet</b>.']) +
+        BSP('drei Zahlen', ['7,4 liegt näher bei 7 → 7,4 ≈ <b>7</b>', '7,5 liegt genau in der Mitte → aufrunden → 7,5 ≈ <b>8</b>', '9,8 → aufrunden: aus 9 wird 10 → 9,8 ≈ <b>10</b>']) +
+        achtung('Aufrunden heißt nicht „hinter dem Komma streichen“: 9,8 ≈ <b>10</b>, nicht 9.') +
         trick('Beim Geld: 24,80 € ≈ 25 €. Der Preis liegt näher bei 25 € als bei 24 €.') +
-        soTest('Runde auf die Einheit.', '', '12,68', '12,68 ≈ 13'),
+        soTest('Runde auf die Einheit.', '', '24,80 €', '24,80 € ≈ <b>25 €</b>'),
       aufgaben: ['strahl', 'einheit', 'euro'] },
     { t: 'Auf Zehntel runden', kurz: 'Auf Zehntel = <b>eine</b> Stelle nach dem Komma bleibt. Jetzt entscheidet die <b>2. Ziffer</b> nach dem Komma: 3,47 ≈ 3,5.',
-      html: () => lead('Beim Runden auf <b>Zehntel</b> bleibt eine Stelle nach dem Komma stehen. Es entscheidet die Ziffer <b>rechts daneben</b> – die zweite nach dem Komma. Die Regel ist die gleiche: 0–4 ab, 5–9 auf.') +
-        regeln(['3,4<b>7</b> → 7 → aufrunden → <b>3,5</b>', '5,8<b>2</b> → 2 → abrunden → <b>5,8</b>', '2,9<b>6</b> → aufrunden: aus 2,9 wird <b>3,0</b>']) +
-        achtung('Beim Runden auf Zehntel steht am Ende <b>genau eine</b> Ziffer nach dem Komma: 2,96 ≈ 3,0.') +
-        soTest('Runde auf Zehntel.', '', '6,35', '6,35 ≈ 6,4'),
+      html: () => lead('Beim Runden auf <b>Zehntel</b> bleibt <b>eine</b> Stelle nach dem Komma stehen. Die Regel ist die gleiche: 0–4 ab, 5–9 auf.') +
+        SO(['Am Ende steht <b>genau eine</b> Ziffer nach dem Komma.', 'Schau auf die <b>zweite</b> Ziffer nach dem Komma. Sie entscheidet.', '0–4 → abrunden. 5–9 → aufrunden: Die erste Ziffer nach dem Komma wird um 1 größer.']) +
+        BSP('3,47 auf Zehntel', ['bleibt: 3,4 · entscheidet: die <b>7</b>', '7 → aufrunden: 3,4 wird 3,5', '3,47 ≈ <b>3,5</b>']) +
+        regeln(['5,82 → die 2 entscheidet → abrunden → <b>5,8</b>', '2,96 → die 6 entscheidet → aufrunden: aus 2,9 wird <b>3,0</b>']) +
+        achtung('Beim Runden auf Zehntel steht am Ende genau <b>eine</b> Ziffer nach dem Komma: 2,96 ≈ <b>3,0</b>.') +
+        soTest('Runde auf Zehntel.', '', '6,35', '6,35 ≈ <b>6,4</b>'),
       aufgaben: ['zehntel', 'zehntel'] },
     { t: 'Überschlag mit gerundeten Zahlen', kurz: 'Erst jede Zahl runden, dann im Kopf rechnen: 4,8 + 3,1 ≈ 5 + 3 = 8. So prüfst du ein Ergebnis.',
       html: () => lead('Mit einem <b>Überschlag</b> weißt du schnell, wie groß das Ergebnis ungefähr ist – zum Beispiel an der Kasse.') +
-        regeln(['2,95 € + 4,10 € + 1,85 € ≈ 3 € + 4 € + 2 € = <b>9 €</b>', 'Genau sind es 8,90 € – das passt zum Überschlag.']) +
-        trick('Ist das genaue Ergebnis weit weg vom Überschlag, hast du dich verrechnet.'),
-      aufgaben: ['ueberschlag'] },
+        SO(['Runde <b>jede</b> Zahl auf die Einheit.', 'Rechne mit den gerundeten Zahlen im Kopf.', 'Vergleiche mit dem genauen Ergebnis: Es muss in der Nähe liegen.']) +
+        BSP('2,95 € + 4,10 € + 1,85 €', ['runden: 3 € + 4 € + 2 €', 'Überschlag: ≈ <b>9 €</b>', 'genau: 8,90 € → passt ✓']) +
+        achtung('Der Überschlag ist nur ungefähr. Schreib <b>≈</b>, nicht =: 2,95 + 4,10 + 1,85 ≈ 9.') +
+        trick('Ist das genaue Ergebnis weit weg vom Überschlag, hast du dich verrechnet.') +
+        soTest('Mache einen Überschlag.', '', '4,8 + 3,1', '≈ 5 + 3 = <b>8</b>'),
+      aufgaben: ['ueberschlag', 'ueberschlag'] },
   ],
   karten: {
     ziffer: { t: 'Welche Ziffer entscheidet?', gen: () => {
@@ -174,27 +199,33 @@ const E2 = {
   imTest: [['Rechne. Setze das Komma richtig.'], ['Rechne. Mache die Probe.'], ['Löse die Sachaufgabe.']],
   regeln: [
     { t: 'Mal: erst ohne Komma rechnen', kurz: 'Erst ohne Komma malnehmen, dann so viele Stellen nach dem Komma wie die Dezimalzahl: 2,4 · 3 → 24 · 3 = 72 → <b>7,2</b>.',
-      html: () => lead('Eine Dezimalzahl mal eine ganze Zahl rechnest du in drei Schritten:') +
-        regeln(['① <b>Ohne Komma</b> rechnen: 2,4 · 3 → 24 · 3 = 72', '② <b>Stellen zählen</b>: 2,4 hat <b>1</b> Stelle nach dem Komma', '③ Im Ergebnis von rechts <b>1</b> Stelle abzählen und das Komma setzen → <b>7,2</b>']) +
+      html: () => lead('Eine Dezimalzahl mal eine ganze Zahl: Du rechnest erst <b>ohne Komma</b> und setzt das Komma am Ende.') +
+        SO(['Rechne <b>ohne Komma</b>: 2,4 · 3 → 24 · 3 = 72.', 'Zähl die Stellen nach dem Komma in der Aufgabe: 2,4 hat <b>1</b> Stelle.', 'Zähl im Ergebnis von rechts genauso viele Stellen ab und setz das Komma: <b>7,2</b>.']) +
         tabelle(['Aufgabe', 'ohne Komma', 'Stellen', 'Ergebnis'], [['2,4 · 3', '24 · 3 = 72', '1', '<b>7,2</b>'], ['1,25 · 4', '125 · 4 = 500', '2', '5,00 = <b>5</b>'], ['0,5 · 6', '5 · 6 = 30', '1', '3,0 = <b>3</b>']]) +
+        BSP('3,21 · 9', ['ohne Komma: 321 · 9 = 2.889', '3,21 hat 2 Stellen nach dem Komma', 'von rechts 2 Stellen abzählen: <b>28,89</b>', 'Überschlag: 3 · 9 = 27 → passt ✓']) +
         achtung('Nicht die Ganzen und die Teile einzeln malnehmen: 2,4 · 3 ist <b>nicht</b> 6,12!') +
-        soTest('Rechne.', '', '3,4 · 5', '34 · 5 = 170 → 17,0 = 17'),
+        soTest('Rechne. Setze das Komma richtig.', '', '3,4 · 5', '34 · 5 = 170 → 17,0 = <b>17</b>'),
       aufgaben: ['komma', 'mal'] },
     { t: 'Mit Geld malnehmen – und der Überschlag', kurz: '4 · 2,30 € → 230 · 4 = 920 → <b>9,20 €</b>. Überschlag: 4 · 2 = 8 – das passt.',
-      html: () => lead('Bei Geld hast du immer <b>zwei</b> Stellen nach dem Komma (Cent).') +
-        regeln(['4 Hefte zu je 2,30 €: 230 · 4 = 920 → 2 Stellen → <b>9,20 €</b>', '<b>Überschlag</b>: 2,30 € ≈ 2 € → 4 · 2 € = 8 €. 9,20 € liegt in der Nähe ✓', 'Ein falsches Komma merkst du sofort: 92 € oder 0,92 € passen nicht.']) +
-        soTest('Was kosten 3 Getränke zu je 1,80 €?', '', '', '180 · 3 = 540 → 5,40 €'),
-      aufgaben: ['malGeld', 'probe'] },
-    { t: 'Geteilt: das Komma mitnehmen', kurz: 'Von links teilen. Kommst du zum Komma, setzt du <b>sofort auch im Ergebnis das Komma</b>: 6,9 : 3 = <b>2,3</b>.',
+      html: () => lead('Bei Geld hast du immer <b>zwei</b> Stellen nach dem Komma (die Cent).') +
+        SO(['Rechne ohne Komma, also in Cent: 2,30 € → 230.', 'Setz das Komma: Bei Geld sind es <b>2</b> Stellen.', 'Überschlag: Runde den Preis auf ganze Euro und rechne im Kopf.']) +
+        BSP('4 Hefte zu je 2,30 €', ['230 · 4 = 920', '2 Stellen → <b>9,20 €</b>', 'Überschlag: 2,30 € ≈ 2 € → 4 · 2 € = 8 € → passt ✓']) +
+        achtung('Ein falsches Komma merkst du am Überschlag: 92 € oder 0,92 € passen nicht zu 8 €.') +
+        soTest('Löse die Sachaufgabe.', '', 'Was kosten 3 Getränke zu je 1,80 €?', '180 · 3 = 540 → <b>5,40 €</b>'),
+      aufgaben: ['malGeld', 'malGeld'] },
+    { t: 'Geteilt: das Komma mitnehmen', kurz: 'Von links teilen. Kommst du zum Komma, setzt du sofort auch im Ergebnis das Komma: 6,9 : 3 = 2,3.',
       html: () => lead('Du teilst wie bei ganzen Zahlen – von links. Sobald du beim Komma ankommst, schreibst du auch im Ergebnis ein Komma.') +
-        regeln(['6,9 : 3: zuerst 6 : 3 = <b>2</b>', 'Jetzt kommt das Komma → Komma ins Ergebnis: <b>2,</b>', 'Dann 9 : 3 = 3 → <b>2,3</b>', '7,5 : 5: 7 : 5 = 1 Rest 2 · Komma · 25 : 5 = 5 → <b>1,5</b>']) +
-        achtung('Das Komma im Ergebnis nicht vergessen: 6,9 : 3 ist <b>nicht</b> 23.') +
-        soTest('Rechne.', '', '9,6 : 3', '3,2'),
-      aufgaben: ['geteilt', 'geteilt'] },
-    { t: 'Rest? Null anhängen – und die Probe', kurz: 'Bleibt ein Rest, hängst du eine 0 an: 9 : 4 = 9,00 : 4 = <b>2,25</b>. Probe: Ergebnis · Teiler = 2,25 · 4 = 9 ✓.',
+        SO(['Teile von links, Ziffer für Ziffer.', 'Kommst du zum Komma: Setz <b>sofort</b> auch im Ergebnis das Komma.', 'Teile die Ziffern nach dem Komma weiter. Ein Rest wandert zur nächsten Ziffer.']) +
+        BSP('7,5 : 5', ['7 : 5 = 1 Rest 2 → Ergebnis: 1', 'Komma! → Ergebnis: 1,', 'der Rest 2 und die 5 → 25 : 5 = 5 → Ergebnis: <b>1,5</b>']) +
+        achtung('Das Komma im Ergebnis nicht vergessen: 6,9 : 3 ist <b>nicht</b> 23, sondern <b>2,3</b>.') +
+        soTest('Rechne.', '', '9,6 : 3', '9 : 3 = 3 · Komma · 6 : 3 = 2 → <b>3,2</b>'),
+      aufgaben: ['geteilt@ohneRest', 'geteilt@ohneRest'] },
+    { t: 'Rest? Null anhängen – und die Probe', kurz: 'Bleibt ein Rest, hängst du eine 0 an: 9 : 4 = 9,00 : 4 = 2,25. <b>Probe</b>: Ergebnis · Teiler = 2,25 · 4 = 9 ✓.',
       html: () => lead('Geht die Rechnung nicht auf, hängst du hinten eine <b>0</b> an und teilst weiter. Das ändert den Wert nicht: 9 = 9,0 = 9,00.') +
-        regeln(['9 : 4 → 9 : 4 = 2 Rest 1 · Komma · 10 : 4 = 2 Rest 2 · 20 : 4 = 5 → <b>2,25</b>', '4,50 € : 3 = <b>1,50 €</b> (jeder von drei Freunden)', '<b>Probe</b>: Ergebnis mal Teiler muss die Zahl am Anfang geben: 1,50 · 3 = 4,50 ✓']) +
-        trick('Die Probe für Mal ist Geteilt – und umgekehrt: 7,2 : 3 = 2,4, also 2,4 · 3 = 7,2.'),
+        SO(['Bleibt am Ende ein Rest: Häng eine <b>0</b> an und teile weiter.', 'Mach das, bis kein Rest mehr bleibt.', '<b>Probe</b>: Ergebnis · Teiler muss die Zahl vom Anfang geben.']) +
+        BSP('9 : 4', ['9 : 4 = 2 Rest 1 → Ergebnis: 2', 'Komma, 0 anhängen: 10 : 4 = 2 Rest 2 → 2,2', '0 anhängen: 20 : 4 = 5 → <b>2,25</b>', 'Probe: 2,25 · 4 = 9 ✓']) +
+        achtung('Die Probe für Geteilt ist <b>Mal</b> – und die Probe für Mal ist Geteilt: 7,2 : 3 = 2,4, also 2,4 · 3 = 7,2.') +
+        soTest('Rechne. Mache die Probe.', '', '4,50 € : 3', '<b>1,50 €</b> · Probe: 1,50 · 3 = 4,50 ✓'),
       aufgaben: ['teilenGeld', 'probe'] },
   ],
   karten: {
@@ -214,20 +245,20 @@ const E2 = {
     malGeld: { t: 'Mal mit Geld', gen: (b) => {
       const [viele, eins, mi, ma] = zufall(KAUF), ct = Math.round(ganz(mi, ma) / 5) * 5, n = ganz(2, 8), s = ct * n;
       const frage = eins + ' kostet <b>' + geld(ct / 100) + ' €</b>. Was kosten <b>' + n + ' ' + viele + '</b>?';
-      const warum = 'Ohne Komma: ' + ct + ' · ' + n + ' = ' + s + ' → 2 Stellen nach dem Komma → <b>' + geld(s / 100) + ' €</b>. Überschlag: ' + n + ' · ' + Math.round(ct / 100) + ' € = ' + n * Math.round(ct / 100) + ' €.';
+      const warum = 'Ohne Komma: ' + ct + ' · ' + n + ' = ' + Z(s) + ' → 2 Stellen nach dem Komma → <b>' + geld(s / 100) + ' €</b>. Überschlag: ' + n + ' · ' + Math.round(ct / 100) + ' € = ' + n * Math.round(ct / 100) + ' €.';
       if (b === 0) return W(frage, geld(s / 100) + ' €', anders(s, [s * 10, s / 10, s + 100, ct + n * 100]).map((x) => geld(x / 100) + ' €'), warum);
       return T(frage, geld(s / 100), warum, { nach: '€', consigne: ['Löse die Sachaufgabe.'] });
     } },
-    geteilt: { t: 'Dezimalzahl geteilt durch ganze Zahl', gen: (b) => {
-      const n = ganz(2, b >= 2 ? 9 : 5), q = dez(b >= 2 ? 15 : 9), x = rd(q * n), rest = nks(x) < nks(q);
+    geteilt: { t: 'Dezimalzahl geteilt durch ganze Zahl', gen: (b, thema) => {   // thema 'ohneRest': nur Aufgaben ohne angehängte 0 (für die Regel vor „Rest? Null anhängen“)
+      let n, q, x, rest; do { n = ganz(2, b >= 2 ? 9 : 5); q = dez(b >= 2 ? 15 : 9); x = rd(q * n); rest = nks(x) < nks(q); } while (thema === 'ohneRest' && rest);
       const frage = B(Z(x) + ' : ' + n + ' = ?');
-      const warum = 'Von links teilen, beim Komma auch im Ergebnis das Komma setzen' + (rest ? '. Es bleibt ein Rest → ' + Z(x) + ' = ' + zahl(x, nks(q)) + ', Nullen anhängen und weiterteilen' : '') + ': ' + Z(x) + ' : ' + n + ' = <b>' + Z(q) + '</b>. Probe: ' + Z(q) + ' · ' + n + ' = ' + Z(x) + ' ✓';
+      const warum = 'Von links teilen, beim Komma das Komma setzen' + (rest ? ', bei Rest eine 0 anhängen' : '') + ': ' + teilWeg(x, n, q) + ' → <b>' + Z(q) + '</b>. Probe: ' + Z(q) + ' · ' + n + ' = ' + Z(x) + ' ✓';
       if (b === 0) return W(frage, Z(q), anders(q, [rd(q * 10), rd(q / 10), Math.floor(q * 10) / 10, rd(q + 1)]).map(Z), warum);
       return T(frage, Z(q), warum, { consigne: ['Rechne. Mache die Probe.'] });
     } },
     teilenGeld: { t: 'Gerecht teilen', gen: (b) => {
       const n = ganz(2, 6), f = zufall(TEILEN), geldA = f(1, 1)[2], q = geldA ? (Math.round(ganz(100, 2000) / 5) * 5) / 100 : dez(6), x = rd(q * n), [frage, e] = f(x, n);
-      const F = (v) => (geldA ? geld(v) : Z(v)), warum = (geldA ? geld(x) + ' € : ' : Z(x) + ' ' + e + ' : ') + n + ' = <b>' + F(q) + ' ' + e + '</b>. Probe: ' + F(q) + ' · ' + n + ' = ' + F(x) + ' ✓';
+      const F = (v) => (geldA ? geld(v) : Z(v)), warum = (geldA ? geld(x) + ' € : ' : Z(x) + ' ' + e + ' : ') + n + ': ' + teilWeg(x, n, q) + ' → <b>' + F(q) + ' ' + e + '</b>. Probe: ' + F(q) + ' · ' + n + ' = ' + F(x) + ' ✓';
       if (b === 0) return W(frage, F(q) + ' ' + e, anders(q, [rd(q * 10), rd(q / 10), rd(x - n), rd(q + 1)]).map((v) => F(v) + ' ' + e), warum);
       return T(frage, F(q), warum, { nach: e, consigne: ['Löse die Sachaufgabe.'] });
     } },
@@ -265,29 +296,37 @@ const E3 = {
   imTest: [['Berechne den Flächeninhalt.'], ['Umfang oder Flächeninhalt?'], ['Wandle um. Benutze die Umwandlungstabelle.']],
   regeln: [
     { t: 'Fläche = Kästchen zählen', kurz: 'Der <b>Flächeninhalt</b> sagt, wie viele Einheitsquadrate (z. B. 1 cm²) in die Figur passen.',
-      html: () => lead('Der <b>Flächeninhalt</b> ist das <b>Innere</b> einer Figur. Du legst die Figur mit Kästchen aus, die 1 cm lang und 1 cm breit sind. Jedes Kästchen ist <b>1 cm²</b> (ein Quadratzentimeter).') +
+      html: () => lead('Der <b>Flächeninhalt</b> ist das <b>Innere</b> einer Figur. Ein Kästchen, das 1 cm lang und 1 cm breit ist, hat <b>1 cm²</b> (ein Quadratzentimeter).') +
         gitterBild(6, 4) +
-        regeln(['6 Kästchen in einer Reihe, 4 Reihen → 6 · 4 = <b>24 Kästchen</b>', 'Jedes Kästchen ist 1 cm² → Flächeninhalt <b>24 cm²</b>']) +
-        trick('Statt einzeln zu zählen: Kästchen in einer Reihe <b>mal</b> Anzahl der Reihen.'),
+        SO(['Zähl die Kästchen in <b>einer Reihe</b>.', 'Zähl die <b>Reihen</b>.', 'Rechne: Kästchen in einer Reihe · Anzahl der Reihen. Die Einheit ist cm².']) +
+        BSP('das blaue Rechteck im Bild', ['6 Kästchen in einer Reihe', '4 Reihen', '6 · 4 = <b>24 cm²</b>']) +
+        achtung('Zähl die Kästchen <b>innen</b>, nicht die Striche am Rand.') +
+        soTest('Berechne den Flächeninhalt.', '', 'Jedes Kästchen ist 1 cm². 5 Kästchen in einer Reihe, 3 Reihen.', '5 · 3 = <b>15 cm²</b>'),
       aufgaben: ['kaestchen', 'kaestchen'] },
     { t: 'Rechteck und Quadrat', kurz: 'Rechteck: <b>A = Länge · Breite</b>. Quadrat: <b>A = Seite · Seite</b>. Einheit: cm², m² …',
-      html: () => lead('Mit der Formel geht es schneller als mit Zählen:') +
+      html: () => lead('Mit der Formel geht es schneller als mit Zählen. <b>A</b> steht für den Flächeninhalt.') +
         '<div class="pt-reihe">' + rechteckBild(6, 4, 'cm') + rechteckBild(5, 5, 'cm', true) + '</div>' +
-        regeln(['<b>Rechteck</b>: A = Länge · Breite = 6 cm · 4 cm = <b>24 cm²</b>', '<b>Quadrat</b>: alle Seiten gleich → A = Seite · Seite = 5 cm · 5 cm = <b>25 cm²</b>', 'cm · cm = <b>cm²</b> · m · m = <b>m²</b>', 'Rückwärts: A = 24 cm², Länge 6 cm → Breite = 24 : 6 = <b>4 cm</b>']) +
-        achtung('Beide Seiten müssen die <b>gleiche Einheit</b> haben. Und die Einheit ist cm² – nicht cm.') +
-        soTest('Berechne den Flächeninhalt.', '', 'Rechteck: 8 cm lang, 5 cm breit', 'A = 8 · 5 = 40 cm²'),
+        SO(['Rechteck: <b>A = Länge · Breite</b>. Quadrat: <b>A = Seite · Seite</b>.', 'Einheit: cm · cm = <b>cm²</b>, m · m = <b>m²</b>.', 'Rückwärts beim Rechteck: Breite = A : Länge. Beim Quadrat: Welche Zahl mal sich selbst gibt A?']) +
+        BSP('drei Aufgaben', ['Rechteck 6 cm lang, 4 cm breit: A = 6 · 4 = <b>24 cm²</b>', 'Quadrat mit 5 cm: A = 5 · 5 = <b>25 cm²</b>', 'Rückwärts: A = 24 cm², Länge 6 cm → Breite = 24 : 6 = <b>4 cm</b>']) +
+        achtung('Beide Seiten müssen die gleiche Einheit haben. Und die Einheit ist <b>cm²</b> – nicht cm.') +
+        soTest('Berechne den Flächeninhalt.', '', 'Rechteck: 8 cm lang, 5 cm breit', 'A = 8 · 5 = <b>40 cm²</b>'),
       aufgaben: ['rechteck', 'quadrat', 'rueck'] },
     { t: 'Umfang oder Flächeninhalt?', kurz: '<b>Umfang</b> = der Rand (cm, m). <b>Flächeninhalt</b> = das Innere (cm², m²). Zaun → Umfang, Rasen → Fläche.',
       html: () => lead('Der Umfang läuft <b>am Rand</b> entlang. Der Flächeninhalt <b>füllt das Innere</b> aus.') +
-        tabelle(['', 'Umfang', 'Flächeninhalt'], [['Was?', 'der Rand, einmal rundherum', 'das Innere'], ['Rechteck 6 cm · 4 cm', 'U = 2 · (6 + 4) = 20 cm', 'A = 6 · 4 = 24 cm²'], ['Einheit', 'cm, m', '<b>cm², m²</b>'], ['Beispiele', 'Zaun, Rahmen, Borte', 'Rasen, Teppich, Fliesen']]) +
-        trick('Frag dich: Geht es <b>rundherum</b> (Umfang) oder wird etwas <b>bedeckt</b> (Fläche)?'),
+        tabelle(['', 'Umfang', 'Flächeninhalt'], [['Was?', 'der Rand, einmal rundherum', 'das Innere'], ['Rechteck 6 cm · 4 cm', 'U = 2 · (6 + 4) = 20 cm', 'A = 6 · 4 = 24 cm²'], ['Einheit', 'cm, m', '<b>cm², m²</b>'], ['Beispiele', 'Zaun, Rahmen, Borte', 'Rasen, Teppich, Farbe']]) +
+        SO(['Lies genau: Was wird gemacht?', 'Geht es <b>rundherum</b> am Rand? → <b>Umfang</b>.', 'Wird etwas <b>bedeckt</b> oder <b>ausgefüllt</b>? → <b>Flächeninhalt</b>.']) +
+        BSP('Du streichst eine Wand mit Farbe.', ['Die Farbe bedeckt die ganze Wand.', '→ <b>Flächeninhalt</b>']) +
+        achtung('Die Einheit verrät es: Umfang in cm oder m, Flächeninhalt in <b>cm²</b> oder <b>m²</b>.') +
+        soTest('Umfang oder Flächeninhalt?', '', 'Du legst eine Lichterkette rund um das Fenster.', '<b>Umfang</b>'),
       aufgaben: ['uOderA', 'uOderA'] },
     { t: 'Flächeneinheiten umwandeln', kurz: 'Benachbarte Flächeneinheiten: <b>mal 100</b>. 1 m² = 100 dm² · 1 dm² = 100 cm² · 1 a = 100 m² · 1 ha = 100 a.',
-      html: () => lead('Ein Quadrat mit 1 dm Seite ist 10 cm lang <b>und</b> 10 cm breit: 10 · 10 = 100 kleine Quadrate. Darum ist der Schritt bei Flächen immer <b>mal 100</b> – und jede Einheit hat in der Tabelle <b>zwei</b> Spalten.') +
+      html: () => lead('Ein Quadrat mit 1 dm Seite ist 10 cm lang <b>und</b> 10 cm breit: 10 · 10 = 100 cm². Darum ist der Schritt bei Flächen <b>mal 100</b>.') +
         tafel([['ha', 2], ['a', 2], ['m²', 2], ['dm²', 2], ['cm²', 2]], [['', '', '', '', '', '<b>3</b>', '0', '0', '', ''], ['', '<b>2</b>,', '5', '0', '0', '0', '', '', '', '']]) +
-        regeln(['3 m² → 3 in die letzte m²-Spalte, Nullen bis dm² → <b>300 dm²</b>', '2,5 ha → 2 in die letzte ha-Spalte, 5 dahinter, Nullen bis m² → <b>25.000 m²</b>', 'Ar und Hektar für Grundstücke: 1 a = 100 m² · 1 ha = 100 a = 10.000 m²']) +
+        SO(['Jede Einheit hat in der Tabelle <b>zwei</b> Spalten.', 'Die letzte Ziffer vor dem Komma kommt in die <b>letzte</b> Spalte ihrer Einheit. Ziffern nach dem Komma gehen rechts weiter.', 'Füll mit Nullen auf bis zur neuen Einheit und lies dort ab.']) +
+        BSP('3 m² in dm² und 2,5 ha in m²', ['3 m² → 3 in die letzte m²-Spalte, Nullen bis dm² → <b>300 dm²</b>', '2,5 ha → 2 in die letzte ha-Spalte, 5 dahinter, Nullen bis m² → <b>25.000 m²</b>']) +
+        regeln(['1 m² = 100 dm² · 1 dm² = 100 cm² · 1 a = 100 m² · 1 ha = 100 a = 10.000 m²']) +
         achtung('Nicht mal 10! 1 m² = <b>100</b> dm² (nicht 10 dm²).') +
-        soTest('Wandle um.', '', '300 cm² = ___ dm²', '3 dm²'),
+        soTest('Wandle um. Benutze die Umwandlungstabelle.', '', '300 cm² = ___ dm²', '<b>3</b> dm²'),
       aufgaben: ['einheiten', 'einheiten'] },
   ],
   karten: {
@@ -340,28 +379,36 @@ const E4 = {
   id: 'temperatur', t: 'Temperatur', sy: '🌡️', farbe: '#ff9f6b', ex: 'Teil 4', punkte: 8,
   imTest: [['Lies die Temperatur ab.'], ['Was ist kälter, was ist wärmer?'], ['Berechne die Temperaturänderung.']],
   regeln: [
-    { t: 'Das Thermometer: ein Zahlenstrahl nach oben', kurz: 'Über 0 °C: Plusgrade. Unter 0 °C: Minusgrade. −5 °C heißt: 5 Grad <b>unter</b> null.',
-      html: () => lead('Die Skala am Thermometer ist ein <b>senkrechter Zahlenstrahl</b>. Über der 0 stehen die Plusgrade, unter der 0 die <b>Minusgrade</b>.') +
+    { t: 'Das Thermometer: ein Zahlenstrahl nach oben', kurz: 'Über 0 °C: Plusgrade. Unter 0 °C: <b>Minusgrade</b>. −5 °C heißt: 5 Grad unter null.',
+      html: () => lead('Die Skala am Thermometer ist ein <b>senkrechter Zahlenstrahl</b>. Über der 0 stehen die Plusgrade, unter der 0 die <b>Minusgrade</b>. Bei 0 °C gefriert Wasser zu Eis.') +
         '<div class="pt-reihe">' + thermo(-3).replace('width="200"', 'width="150"').replace(/height="(\d+(\.\d+)?)"/, (m, h) => 'height="' + Math.round(h * 0.75) + '"') + '</div>' +
-        regeln(['Jeder kleine Strich ist <b>1 Grad</b>, die langen Striche sind 5er-Schritte.', 'Hier steht die rote Säule 3 Striche <b>unter</b> der 0 → <b>−3 °C</b> („minus drei Grad“).', '0 °C: Wasser gefriert zu Eis.']) +
-        achtung('Unter der 0 zählst du <b>nach unten</b>: Der Strich unter −5 ist −6, nicht −4.') +
-        soTest('Lies die Temperatur ab.', '', 'Die Säule endet 2 Striche unter der 0.', '−2 °C'),
+        SO(['Such die <b>0</b> auf der Skala.', 'Zähl die Striche von der 0 bis zum Ende der roten Säule. Jeder kleine Strich ist 1 Grad, die langen Striche sind 5er-Schritte.', 'Endet die Säule <b>über</b> der 0 → Plusgrade (5 °C). Endet sie <b>unter</b> der 0 → Minusgrade (−3 °C).']) +
+        BSP('das Thermometer im Bild', ['Die Säule endet <b>unter</b> der 0.', 'Es sind 3 Striche bis zur 0.', '→ <b>−3 °C</b> („minus drei Grad“)']) +
+        achtung('Unter der 0 zählst du nach <b>unten</b>: Der Strich unter −5 ist −6, nicht −4.') +
+        soTest('Lies die Temperatur ab.', '', 'Die Säule endet 2 Striche unter der 0.', '<b>−2 °C</b>'),
       aufgaben: ['ablesen', 'ablesen'] },
     { t: 'Kälter oder wärmer?', kurz: 'Je tiefer unter 0, desto <b>kälter</b>: −7 °C ist kälter als −2 °C. Jede Plustemperatur ist wärmer als jede Minustemperatur.',
       html: () => lead('Auf dem Thermometer ist <b>oben wärmer</b> und <b>unten kälter</b>.') +
-        regeln(['−7 °C liegt tiefer als −2 °C → <b>−7 °C ist kälter</b>.', '1 °C ist wärmer als −10 °C.', 'Von kalt nach warm: −8 °C, −3 °C, 0 °C, 4 °C']) +
-        achtung('Bei Minusgraden ist die <b>größere Zahl hinter dem Minus</b> kälter: −9 °C ist kälter als −4 °C.'),
+        SO(['Stell dir das Thermometer vor: oben warm, unten kalt.', 'Jede Plustemperatur ist wärmer als jede Minustemperatur.', 'Zwei Minusgrade? Die größere Zahl hinter dem Minus liegt <b>tiefer</b> – sie ist <b>kälter</b>.']) +
+        BSP('Ordne von kalt nach warm: 4 °C, −3 °C, 0 °C, −8 °C', ['ganz unten: −8 °C (8 Grad unter 0)', 'dann −3 °C, dann 0 °C', 'ganz oben: 4 °C → <b>−8 °C, −3 °C, 0 °C, 4 °C</b>']) +
+        achtung('Bei Minusgraden ist die größere Zahl hinter dem Minus <b>kälter</b>: −9 °C ist kälter als −4 °C.') +
+        soTest('Was ist kälter, was ist wärmer?', '', 'Was ist kälter: −7 °C oder −2 °C?', '<b>−7 °C</b> (liegt tiefer)'),
       aufgaben: ['kaelter', 'ordnenT'] },
     { t: 'Der Temperaturunterschied', kurz: 'Schritte auf der Skala zählen. Über die 0 in zwei Teilen: von −3 °C bis 5 °C = 3 + 5 = <b>8 Grad</b>.',
       html: () => lead('Wie viel wärmer oder kälter ist es geworden? Du zählst die <b>Schritte</b> zwischen den beiden Temperaturen.') +
-        regeln(['Beide über 0: von 4 °C bis 9 °C → 9 − 4 = <b>5 Grad</b>', 'Über die 0: von −3 °C bis 5 °C → erst bis 0 (3 Schritte), dann bis 5 (5 Schritte) → 3 + 5 = <b>8 Grad</b>', 'Beide unter 0: von −8 °C bis −2 °C → 8 − 2 = <b>6 Grad</b>']) +
+        SO(['Beide über 0 oder beide unter 0? Rechne große Zahl − kleine Zahl (ohne das Minus).', 'Eine unter 0, eine über 0? Zähl in <b>zwei Teilen</b>: erst bis 0, dann weiter.', 'Zähl beide Teile zusammen.']) +
+        BSP('von −3 °C bis 5 °C', ['von −3 °C bis 0: <b>3</b> Grad', 'von 0 bis 5 °C: <b>5</b> Grad', '3 + 5 = <b>8 Grad</b>']) +
+        regeln(['Beide über 0: von 4 °C bis 9 °C → 9 − 4 = <b>5 Grad</b>', 'Beide unter 0: von −8 °C bis −2 °C → 8 − 2 = <b>6 Grad</b>']) +
         achtung('Über die 0 wird <b>addiert</b>: von −3 °C bis 5 °C sind es 8 Grad – nicht 2.') +
-        soTest('Morgens −4 °C, mittags 6 °C. Um wie viel Grad ist es wärmer?', '', '', '4 + 6 = 10 Grad'),
+        soTest('Berechne die Temperaturänderung.', '', 'Morgens −4 °C, mittags 6 °C. Um wie viel Grad ist es wärmer?', '4 + 6 = <b>10 Grad</b>'),
       aufgaben: ['unterschied', 'unterschied'] },
     { t: 'Wärmer und kälter werden', kurz: 'Wärmer → nach oben zählen, kälter → nach unten. 4 °C, dann 9 Grad kälter: 4 bis 0, noch 5 → <b>−5 °C</b>.',
       html: () => lead('Steigt die Temperatur, gehst du auf der Skala <b>nach oben</b>. Fällt sie, gehst du <b>nach unten</b>.') +
-        regeln(['4 °C, dann 9 Grad kälter: 4 Schritte bis 0, es bleiben 5 → <b>−5 °C</b>', '−6 °C, dann 10 Grad wärmer: 6 Schritte bis 0, es bleiben 4 → <b>4 °C</b>', '−2 °C, dann 5 Grad kälter → <b>−7 °C</b>']) +
-        trick('Zähl immer zuerst <b>bis zur 0</b> – dann den Rest.'),
+        SO(['Wärmer → nach <b>oben</b> zählen. Kälter → nach <b>unten</b> zählen.', 'Kommst du an der 0 vorbei? Zähl zuerst bis zur 0.', 'Zähl dann den Rest weiter.']) +
+        BSP('4 °C, dann 9 Grad kälter', ['von 4 °C bis 0: 4 Schritte', 'es bleiben 9 − 4 = 5 Schritte unter die 0', '→ <b>−5 °C</b>']) +
+        regeln(['−6 °C, dann 10 Grad wärmer: 6 Schritte bis zur 0, es bleiben 4 → <b>4 °C</b>']) +
+        achtung('„Kälter“ heißt nach <b>unten</b>: −2 °C, dann 5 Grad kälter, ist <b>−7 °C</b> – nicht 3 °C.') +
+        soTest('Berechne die Temperaturänderung.', '', 'Es sind −2 °C. Es wird 5 Grad kälter.', '<b>−7 °C</b>'),
       aufgaben: ['neu', 'neu'] },
   ],
   karten: {
@@ -390,7 +437,7 @@ const E4 = {
       let a, c; if (art === 'ueber0') { a = -ganz(1, 12); c = ganz(1, 15); } else if (art === 'plus') { a = ganz(1, 10); c = a + ganz(2, 12); } else { a = -ganz(6, 15); c = a + ganz(2, 5); }
       const morgens = Math.random() < 0.7, [t1, t2] = morgens ? [a, c] : [c, a], d = c - a;
       const frage = morgens ? 'Morgens sind es <b>' + TG(t1) + '</b>, mittags <b>' + TG(t2) + '</b>. Um wie viel Grad ist es wärmer geworden?' : 'Mittags sind es <b>' + TG(t1) + '</b>, in der Nacht <b>' + TG(t2) + '</b>. Um wie viel Grad ist es kälter geworden?';
-      const warum = art === 'ueber0' ? 'Über die 0 in zwei Teilen: von ' + TG(a) + ' bis 0 sind es ' + -a + ' Grad, von 0 bis ' + TG(c) + ' sind es ' + c + ' Grad → ' + -a + ' + ' + c + ' = <b>' + d + ' Grad</b>.' : 'Schritte zählen: von ' + TG(a) + ' bis ' + TG(c) + ' sind es <b>' + d + ' Grad</b>.';
+      const warum = art === 'ueber0' ? 'Über die 0 in zwei Teilen: von ' + TG(a) + ' bis 0 ' + (a === -1 ? 'ist es 1 Grad' : 'sind es ' + -a + ' Grad') + ', von 0 bis ' + TG(c) + ' ' + (c === 1 ? 'ist es 1 Grad' : 'sind es ' + c + ' Grad') + ' → ' + -a + ' + ' + c + ' = <b>' + d + ' Grad</b>.' : 'Schritte zählen: von ' + TG(a) + ' bis ' + TG(c) + ' sind es <b>' + d + ' Grad</b>.';
       if (b === 0) return W(frage, d + ' °C', anders(d, [Math.abs(Math.abs(c) - Math.abs(a)), d + 1, d - 1, d + 2]).map((x) => x + ' °C'), warum);
       return T(frage, String(d), warum, { nach: '°C', consigne: ['Berechne die Temperaturänderung.'] });
     } },
@@ -398,7 +445,7 @@ const E4 = {
       const kaelter = Math.random() < 0.6, t = kaelter ? ganz(-5, 10) : -ganz(1, 12), d = kaelter ? ganz(Math.max(2, t + 1), t + 12) : ganz(2, 18), r = kaelter ? t - d : t + d;
       const frage = 'Es sind <b>' + TG(t) + '</b>. Die Temperatur ' + (kaelter ? '<b>fällt</b>' : '<b>steigt</b>') + ' um <b>' + d + ' Grad</b>. Wie viel Grad sind es dann?';
       const ueber = (t > 0 && r < 0) || (t < 0 && r > 0);
-      const warum = (ueber ? 'Erst bis zur 0: ' + Math.abs(t) + ' Schritte. Es bleiben ' + (d - Math.abs(t)) + ' Schritte ' + (kaelter ? 'unter' : 'über') + ' der 0' : 'Auf der Skala ' + d + ' Schritte nach ' + (kaelter ? 'unten' : 'oben')) + ' → <b>' + TG(r) + '</b>.';
+      const warum = (ueber ? 'Erst bis zur 0: ' + Math.abs(t) + (Math.abs(t) === 1 ? ' Schritt' : ' Schritte') + '. Es ' + (d - Math.abs(t) === 1 ? 'bleibt 1 Schritt ' : 'bleiben ' + (d - Math.abs(t)) + ' Schritte ') + (kaelter ? 'unter' : 'über') + ' der 0' : 'Auf der Skala ' + d + (d === 1 ? ' Schritt' : ' Schritte') + ' nach ' + (kaelter ? 'unten' : 'oben')) + ' → <b>' + TG(r) + '</b>.';
       if (b === 0) return W(frage, TG(r), [...new Set([-r, t + (kaelter ? d : -d), r + 1, r - 1].filter((x) => x !== r))].map(TG), warum);
       return TT(frage, r, warum, { consigne: ['Wie viel Grad sind es dann?'] });
     } },
@@ -436,26 +483,36 @@ const E5 = {
   imTest: [['Lies das Balkendiagramm.'], ['Werte die Strichliste aus.']],
   regeln: [
     { t: 'Das Balkendiagramm lesen', kurz: 'Unten die Kategorien, links die Anzahl. Folge dem Balken nach oben und lies <b>links</b> ab.',
-      html: () => lead('Ein <b>Balkendiagramm</b> zeigt Zahlen als Balken. Unten (waagerecht) stehen die <b>Kategorien</b>, links (senkrecht) die <b>Anzahl</b>.') +
+      html: () => lead('Ein <b>Balkendiagramm</b> zeigt Zahlen als Balken. Unten (waagerecht) stehen die <b>Kategorien</b> (die Gruppen), links (senkrecht) die <b>Anzahl</b>.') +
         balken('Lieblingsobst der Klasse', ['Apfel', 'Banane', 'Birne', 'Kiwi'], [6, 4, 2, 5]) +
-        regeln(['Suche die Kategorie unten, z. B. „Apfel“.', 'Folge dem Balken bis nach oben und dann waagerecht nach <b>links</b> zur Zahl.', 'Der Balken „Apfel“ endet bei <b>6</b> → 6 Kinder.']) +
-        achtung('Nimm ein Lineal oder deinen Finger, um waagerecht nach links zu gehen – dann verrutschst du nicht.'),
+        SO(['Lies den <b>Titel</b>: Worum geht es?', 'Such die Kategorie <b>unten</b>, z. B. „Apfel“.', 'Folge dem Balken bis zu seinem Ende. Geh dann waagerecht nach <b>links</b> zur Zahl.']) +
+        BSP('Wie viele Kinder mögen Äpfel am liebsten?', ['Kategorie „Apfel“ unten suchen', 'Der Balken endet auf der Höhe der 6.', '→ <b>6 Kinder</b>']) +
+        achtung('Nimm ein Lineal oder deinen Finger, um waagerecht nach links zu gehen – dann verrutschst du nicht.') +
+        soTest('Lies das Balkendiagramm.', '', 'Wie viele Kinder mögen Kiwi am liebsten?', '<b>5</b> Kinder'),
       aufgaben: ['balken', 'balken'] },
     { t: 'Vergleichen: am meisten, am wenigsten, Unterschied', kurz: 'Höchster Balken = am meisten. <b>Unterschied = großer Wert − kleiner Wert</b>.',
-      html: () => lead('Im Diagramm oben:') +
-        regeln(['Höchster Balken: <b>Apfel</b> (6) → am beliebtesten.', 'Niedrigster Balken: <b>Birne</b> (2) → am wenigsten beliebt.', 'Wie viele mehr mögen Äpfel als Birnen? 6 − 2 = <b>4 Kinder</b>.']) +
-        trick('„Wie viele mehr …?“ heißt immer: <b>minus</b> rechnen.'),
+      html: () => lead('Mit dem Diagramm kannst du Gruppen vergleichen.') +
+        balken('Lieblingsobst der Klasse', ['Apfel', 'Banane', 'Birne', 'Kiwi'], [6, 4, 2, 5]) +
+        SO(['<b>Am meisten</b>: der höchste Balken. <b>Am wenigsten</b>: der niedrigste.', '„Wie viele <b>mehr</b> …?“: Lies beide Werte ab.', 'Rechne: großer Wert − kleiner Wert.']) +
+        BSP('Wie viele Kinder mehr mögen Äpfel als Birnen?', ['Apfel: 6 · Birne: 2', '6 − 2 = <b>4 Kinder</b> mehr']) +
+        achtung('„Wie viele mehr …?“ heißt <b>minus</b>, nicht plus: 6 + 2 = 8 ist falsch.') +
+        soTest('Lies das Balkendiagramm.', '', 'Welches Obst ist am beliebtesten?', '<b>Apfel</b> (höchster Balken: 6)'),
       aufgaben: ['meiste', 'diff'] },
     { t: 'Die Gesamtzahl', kurz: 'Alle Balken zusammenzählen = <b>Gesamtzahl</b> (z. B. wie viele Kinder befragt wurden).',
       html: () => lead('Willst du wissen, wie viele <b>insgesamt</b> mitgemacht haben, addierst du alle Werte.') +
-        regeln(['Im Diagramm oben: 6 + 4 + 2 + 5 = <b>17 Kinder</b>', 'Tipp: Erst zwei Zahlen zu einer runden Zahl: 6 + 4 = 10, dann 10 + 2 + 5 = 17.']) +
-        achtung('Keinen Balken vergessen! Zähl am Ende nach, wie viele Zahlen du addiert hast.'),
-      aufgaben: ['gesamt'] },
+        balken('Lieblingsobst der Klasse', ['Apfel', 'Banane', 'Birne', 'Kiwi'], [6, 4, 2, 5]) +
+        SO(['Lies <b>jeden</b> Balken ab und schreib die Zahl auf.', 'Zähl alle Zahlen zusammen. Tipp: Erst zwei Zahlen zu einer runden Zahl.', 'Zähl nach: So viele Zahlen wie Balken?']) +
+        BSP('Wie viele Kinder wurden befragt?', ['Apfel 6 · Banane 4 · Birne 2 · Kiwi 5', '6 + 4 = 10 → 10 + 2 + 5 = <b>17 Kinder</b>', '4 Balken, 4 Zahlen ✓']) +
+        achtung('Keinen Balken vergessen! Zähl am Ende nach, wie viele Zahlen du addiert hast.') +
+        soTest('Lies das Balkendiagramm.', '', 'Wie viele Kinder mögen Banane oder Birne am liebsten?', '4 + 2 = <b>6</b> Kinder'),
+      aufgaben: ['gesamt', 'gesamt'] },
     { t: 'Die Strichliste', kurz: 'Für jeden Fall ein Strich, jeder <b>5. Strich quer</b>: ein Bündel = 5. Häufigkeit = Anzahl der Striche.',
       html: () => lead('Mit einer <b>Strichliste</b> zählst du, wie oft etwas vorkommt. Den <b>fünften</b> Strich ziehst du quer über die vier davor – so entstehen Fünferbündel.') +
         strichliste('Lieblingsfarbe', [['Blau', 7], ['Rot', 5], ['Grün', 3], ['Gelb', 11]]) +
-        regeln(['Blau: ein Bündel (5) und 2 Striche → <b>7</b>', 'Gelb: zwei Bündel (10) und 1 Strich → <b>11</b>', 'Die <b>Häufigkeit</b> ist die Anzahl der Striche. Alle zusammen: 7 + 5 + 3 + 11 = 26']) +
-        achtung('Ein Bündel hat <b>5</b> Striche – den queren Strich mitzählen!'),
+        SO(['Zähl die <b>Bündel</b>: Jedes Bündel (4 Striche + 1 quer) sind 5.', 'Zähl die <b>einzelnen</b> Striche dazu.', 'Bündel · 5 + einzelne Striche = die <b>Häufigkeit</b> (wie oft).']) +
+        BSP('Gelb', ['2 Bündel → 2 · 5 = 10', 'dazu 1 einzelner Strich', '10 + 1 = <b>11</b>']) +
+        achtung('Ein Bündel hat <b>5</b> Striche – den queren Strich mitzählen!') +
+        soTest('Werte die Strichliste aus.', '', 'Blau: 1 Bündel und 2 Striche', '5 + 2 = <b>7</b>'),
       aufgaben: ['strich', 'strich'] },
   ],
   karten: {
@@ -510,26 +567,34 @@ const E6 = {
   id: 'mittelwert', t: 'Der Mittelwert', sy: '⚖️', farbe: '#ff8ac6', ex: 'Teil 6', punkte: 10,
   imTest: [['Berechne den Mittelwert.'], ['Löse die Sachaufgabe.']],
   regeln: [
-    { t: 'Die Idee: gerecht verteilen', kurz: 'Der <b>Mittelwert</b> (Durchschnitt) ist die Zahl, die jeder hätte, wenn man alles gleich verteilt: 4, 6, 8 → je 6.',
-      html: () => lead('Drei Kinder haben 4, 6 und 8 Bonbons. Sie verteilen sie gerecht: Jedes Kind bekommt <b>6</b>. Das ist der <b>Mittelwert</b>.') +
+    { t: 'Der Mittelwert: gerecht verteilen', kurz: 'Der <b>Mittelwert</b> (moy) = <b>Summe : Anzahl</b>. Lina 4, Sam 6, Mia 8 → 18 : 3 = 6.',
+      html: () => lead('Der <b>Mittelwert</b> (auch <b>Durchschnitt</b>) ist die Zahl, die jeder hätte, wenn man alles <b>gerecht</b> verteilt. Kurz schreibt man <b>moy</b> (französisch „moyenne“).') +
         balken('Bonbons', ['Lina', 'Sam', 'Mia'], [4, 6, 8], 6) +
-        regeln(['Mia gibt 2 Bonbons an Lina: dann hat jedes Kind 6.', 'Der Mittelwert heißt auch <b>Durchschnitt</b>.']),
-      aufgaben: ['schritt', 'mittel'] },
-    { t: 'Erst addieren, dann durch die Anzahl teilen', kurz: 'Mittelwert = <b>Summe : Anzahl</b>. 12 + 8 + 10 + 14 = 44 → 44 : 4 = <b>11</b>.',
-      html: () => lead('So rechnest du den Mittelwert:') +
-        regeln(['① Alle Werte <b>addieren</b> → Summe: 12 + 8 + 10 + 14 = 44', '② <b>Zählen</b>, wie viele Werte es sind → Anzahl: 4', '③ <b>Summe : Anzahl</b> → 44 : 4 = <b>11</b>']) +
+        SO(['Zähl alle Werte zusammen → <b>Summe</b>.', 'Zähl, wie viele Werte es sind → <b>Anzahl</b>.', 'Rechne <b>Summe : Anzahl</b>.']) +
+        BSP('Lina hat 4, Sam 6, Mia 8 Bonbons.', ['Summe: 4 + 6 + 8 = 18', 'Anzahl: 3 Kinder', 'moy = 18 : 3 = <b>6</b> → Mia gibt Lina 2, dann hat jedes Kind 6.']) +
         achtung('Durch die <b>Anzahl der Werte</b> teilen – nicht immer durch 2!') +
-        soTest('Berechne den Mittelwert.', '', '4, 8, 6, 2', '(4 + 8 + 6 + 2) : 4 = 20 : 4 = 5'),
-      aufgaben: ['mittel', 'sachM'] },
+        soTest('Berechne den Mittelwert.', '', '4, 8, 6, 2', 'moy = (4 + 8 + 6 + 2) : 4 = 20 : 4 = <b>5</b>'),
+      aufgaben: ['schritt', 'mittel'] },
+    { t: 'Mittelwert in Sachaufgaben', kurz: 'Werte aus dem Text holen, <b>Summe : Anzahl</b>, Einheit dazuschreiben.',
+      html: () => lead('In Sachaufgaben stehen die Werte in einem Text: Punkte, Temperaturen, Alter …') +
+        SO(['Schreib alle Werte aus dem Text heraus.', 'Rechne Summe : Anzahl.', 'Schreib die Einheit dazu (Punkte, °C, Jahre).']) +
+        BSP('Amira hat in 4 Spielen 12, 8, 15 und 9 Punkte.', ['Summe: 12 + 8 + 15 + 9 = 44', 'Anzahl: 4 Spiele', 'moy = 44 : 4 = <b>11 Punkte</b>']) +
+        achtung('Lies genau, wie viele Werte es sind: an 5 Tagen gemessen → durch <b>5</b> teilen.') +
+        soTest('Löse die Sachaufgabe.', '', 'Drei Geschwister sind 9, 13 und 11 Jahre alt. Wie alt sind sie im Durchschnitt?', '33 : 3 = <b>11 Jahre</b>'),
+      aufgaben: ['sachM', 'sachM'] },
     { t: 'Kontrolle: zwischen klein und groß', kurz: 'Der Mittelwert liegt immer <b>zwischen</b> dem kleinsten und dem größten Wert.',
-      html: () => lead('Mit dieser Regel prüfst du dein Ergebnis in einer Sekunde:') +
-        regeln(['Werte 4, 6, 8 → Mittelwert 6 liegt zwischen 4 und 8 ✓', 'Werte 12, 8, 10, 14 → 11 liegt zwischen 8 und 14 ✓', 'Hast du 44 heraus? Dann hast du vergessen zu teilen.']) +
-        trick('Ist dein Mittelwert größer als der größte Wert, stimmt etwas nicht.'),
-      aufgaben: ['kontrolle', 'schritt'] },
+      html: () => lead('Mit dieser Regel prüfst du dein Ergebnis in einer Sekunde.') +
+        SO(['Such den <b>kleinsten</b> und den <b>größten</b> Wert.', 'Der Mittelwert muss <b>dazwischen</b> liegen.', 'Liegt er außerhalb? Dann hast du dich verrechnet – oft fehlt das Teilen.']) +
+        BSP('Werte 12, 8, 10, 14 – du hast 11 heraus.', ['kleinster Wert: 8 · größter Wert: 14', '11 liegt dazwischen ✓', 'Hättest du 44: viel zu groß → du hast vergessen, durch 4 zu teilen.']) +
+        achtung('Ist dein Mittelwert größer als der größte Wert, stimmt etwas nicht.') +
+        soTest('Welcher Mittelwert kann stimmen?', '', 'Werte 15, 4, 14 – ist es 3, 11 oder 33?', '<b>11</b> (liegt zwischen 4 und 15)'),
+      aufgaben: ['kontrolle', 'kontrolle'] },
     { t: 'Rückwärts: ein Wert fehlt', kurz: 'Mittelwert · Anzahl = Summe. Mittelwert von 6 und ? ist 10 → Summe 20 → 20 − 6 = <b>14</b>.',
       html: () => lead('Kennst du den Mittelwert, kannst du die Summe ausrechnen – und damit einen fehlenden Wert finden.') +
-        regeln(['Der Mittelwert von 6 und einer zweiten Zahl ist 10.', 'Summe = Mittelwert · Anzahl = 10 · 2 = 20', 'Zweite Zahl = 20 − 6 = <b>14</b>. Probe: (6 + 14) : 2 = 10 ✓']) +
-        soTest('Löse.', '', 'Der Mittelwert von 3 Zahlen ist 8. Zwei Zahlen sind 5 und 9. Wie heißt die dritte?', '8 · 3 = 24, 24 − 5 − 9 = 10'),
+        SO(['Rechne <b>Summe = Mittelwert · Anzahl</b>.', 'Zieh die bekannten Werte von der Summe ab.', 'Was übrig bleibt, ist der fehlende Wert. Mach die Probe.']) +
+        BSP('Der Mittelwert von 6 und einer zweiten Zahl ist 10.', ['Summe = 10 · 2 = 20', 'zweite Zahl: 20 − 6 = <b>14</b>', 'Probe: (6 + 14) : 2 = 10 ✓']) +
+        achtung('Anzahl genau zählen: Bei „3 Zahlen“ ist die Summe Mittelwert · <b>3</b>.') +
+        soTest('Löse die Sachaufgabe.', '', 'Der Mittelwert von 3 Zahlen ist 8. Zwei Zahlen sind 5 und 9. Wie heißt die dritte?', '8 · 3 = 24 → 24 − 5 − 9 = <b>10</b>'),
       aufgaben: ['fehlt', 'fehlt'] },
   ],
   karten: {

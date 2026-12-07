@@ -16,6 +16,9 @@ const ggT = (a, b) => (b ? ggT(b, a % b) : a);
 // Bruch übereinander (nur in Fragen und Erklärungen; in Antworten und Optionen: 3/4)
 const BR = (z, n) => '<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;font-size:.92em"><span>' + z + '</span><span style="border-top:2px solid currentColor;padding:0 .2em">' + n + '</span></span>';
 const bs = (z, n) => z + '/' + n;
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
 const kL = (z, n) => [z + '/' + n, z + ' / ' + n];   // genau diese Schreibweise
 // alle gleichwertigen Schreibweisen (auch gekürzt) – wo jeder gleich große Bruch richtig ist
 const bL = (z, n) => { const g = ggT(z, n), out = []; for (let t = 1; t <= g; t++) if (g % t === 0) out.push(...kL(z / t, n / t)); return out; };
@@ -132,27 +135,37 @@ const E1 = {
   id: 'teilbar', t: 'Teilbarkeit', sy: '➗', farbe: '#5ec8ff', ex: 'Teil 1', punkte: 10,
   imTest: [['Ist die Zahl teilbar? Kreuze an.'], ['Berechne die Quersumme.'], ['Kreise alle Zahlen ein, die teilbar sind.']],
   regeln: [
-    { t: 'Durch 2, 5 und 10: die letzte Ziffer', kurz: 'Nur die <b>letzte Ziffer</b> zählt: 0, 2, 4, 6, 8 → durch 2 · 0 oder 5 → durch 5 · 0 → durch 10.',
-      html: () => lead('„Teilbar“ heißt: Die Division geht <b>ohne Rest</b> auf. Für 2, 5 und 10 musst du nicht rechnen – du schaust nur die <b>letzte Ziffer</b> an.') +
+    { t: 'Durch 2, 5 und 10: die letzte Ziffer', kurz: 'Nur die letzte Ziffer zählt: 0, 2, 4, 6, 8 → durch 2 · 0 oder 5 → durch 5 · 0 → durch 10.',
+      html: () => lead('<b>Teilbar</b> heißt: Die Division geht ohne Rest auf. 15 : 5 = 3 → 15 ist durch 5 teilbar.') +
         tabelle(['Teiler', 'Regel', 'Beispiel'], [['2', 'endet auf 0, 2, 4, 6, 8 (gerade Zahl)', '24 ✓ · 37 ✗'], ['5', 'endet auf 0 oder 5', '45 ✓ · 52 ✗'], ['10', 'endet auf 0', '80 ✓ · 85 ✗']]) +
+        SO(['Schau <b>nur</b> die letzte Ziffer an.', 'Durch 2: Sie ist 0, 2, 4, 6 oder 8.', 'Durch 5: Sie ist 0 oder 5. Durch 10: Sie ist 0.']) +
+        BSP('Ist 4.736 durch 2, 5 oder 10 teilbar?', ['letzte Ziffer: <b>6</b>', '6 ist gerade → durch 2 ✓', '6 ist nicht 0 oder 5 → durch 5 ✗ und durch 10 ✗']) +
         achtung('Eine Zahl, die durch 10 teilbar ist, ist auch durch 2 und durch 5 teilbar: 150 → durch 2, 5 und 10.') +
-        soTest('Ist die Zahl durch 5 teilbar?', '', '4.736', 'nein – letzte Ziffer 6'),
+        soTest('Ist die Zahl teilbar? Kreuze an.', '', 'Ist 4.735 durch 5 teilbar?', '<b>ja</b> – letzte Ziffer 5'),
       aufgaben: ['endziffer', 'endziffer'] },
     { t: 'Durch 3 und 9: die Quersumme', kurz: '<b>Quersumme</b> = alle Ziffern addieren. Quersumme durch 3 teilbar → Zahl durch 3. Quersumme durch 9 teilbar → Zahl durch 9.',
       html: () => lead('Die <b>Quersumme</b> ist die Summe aller Ziffern einer Zahl.') +
-        regeln(['Quersumme von 4.572 = 4 + 5 + 7 + 2 = <b>18</b>', '18 ist durch 3 teilbar → 4.572 ist durch <b>3</b> teilbar', '18 ist durch 9 teilbar → 4.572 ist auch durch <b>9</b> teilbar', '555: Quersumme 15 → durch 3 ✓, aber nicht durch 9 ✗']) +
+        SO(['Rechne die Quersumme: Zähl alle Ziffern zusammen.', 'Ist die Quersumme durch 3 teilbar? Dann ist die Zahl durch 3 teilbar.', 'Ist die Quersumme durch 9 teilbar? Dann ist die Zahl durch 9 teilbar.']) +
+        BSP('4.572', ['Quersumme: 4 + 5 + 7 + 2 = <b>18</b>', '18 : 3 = 6 → 4.572 ist durch 3 teilbar ✓', '18 : 9 = 2 → 4.572 ist auch durch 9 teilbar ✓']) +
+        regeln(['555: Quersumme 15 → durch 3 ✓, aber nicht durch 9 ✗']) +
+        achtung('Du prüfst die <b>Quersumme</b>, nicht die letzte Ziffer: 27 endet auf 7, ist aber durch 3 teilbar (2 + 7 = 9).') +
         trick('Was durch 9 teilbar ist, ist immer auch durch 3 teilbar – aber nicht umgekehrt.') +
-        soTest('Berechne die Quersumme. Ist die Zahl durch 3 teilbar?', '', '342', '3 + 4 + 2 = 9 → ja'),
+        soTest('Berechne die Quersumme. Ist die Zahl durch 3 teilbar?', '', '342', '3 + 4 + 2 = 9 → <b>ja</b>'),
       aufgaben: ['quersumme', 'dreiNeun', 'dreiNeun'] },
-    { t: 'Durch 4 und 25: die letzten zwei Ziffern', kurz: 'Durch 4: die <b>letzten zwei Ziffern</b> sind durch 4 teilbar (oder 00). Durch 25: endet auf <b>00, 25, 50, 75</b>.',
+    { t: 'Durch 4 und 25: die letzten zwei Ziffern', kurz: 'Durch 4: die letzten zwei Ziffern sind durch 4 teilbar (oder 00). Durch 25: endet auf 00, 25, 50, 75.',
       html: () => lead('Für 4 und 25 schaust du die <b>letzten zwei</b> Ziffern an.') +
-        regeln(['516 → 16 = 4 · 4 → durch 4 ✓', '530 → 30 ist nicht durch 4 teilbar → ✗ (obwohl 530 gerade ist!)', '175 → endet auf 75 → durch 25 ✓ · 120 → endet auf 20 → ✗']) +
-        achtung('Gerade heißt noch nicht „durch 4“: 18, 30, 50 sind gerade, aber nicht durch 4 teilbar.'),
+        SO(['Nimm die letzten zwei Ziffern als Zahl: 516 → 16.', 'Durch 4: Ist diese Zahl durch 4 teilbar (oder 00)?', 'Durch 25: Ist sie 00, 25, 50 oder 75?']) +
+        BSP('516 und 175', ['516 → 16 = 4 · 4 → durch 4 ✓', '175 → 75 → durch 25 ✓', '120 → 20 → durch 4 ✓, aber nicht durch 25 ✗']) +
+        achtung('Gerade heißt noch nicht „durch 4“: 18, 30, 50 sind gerade, aber nicht durch 4 teilbar.') +
+        soTest('Ist die Zahl teilbar? Kreuze an.', '', 'Ist 1.530 durch 4 teilbar?', '<b>nein</b> – 30 ist nicht durch 4 teilbar'),
       aufgaben: ['vier25', 'vier25'] },
     { t: 'Durch 6: durch 2 UND durch 3', kurz: 'Durch 6 teilbar = durch 2 <b>und</b> durch 3 teilbar. Beides prüfen!',
-      html: () => lead('Für 6 prüfst du zwei Regeln. Nur wenn <b>beide</b> stimmen, ist die Zahl durch 6 teilbar.') +
+      html: () => lead('Für 6 prüfst du <b>zwei</b> Regeln. Nur wenn beide stimmen, ist die Zahl durch 6 teilbar.') +
+        SO(['Durch 2? Ist die letzte Ziffer gerade?', 'Durch 3? Ist die Quersumme durch 3 teilbar?', 'Nur wenn <b>beides</b> ja ist → durch 6.']) +
         tabelle(['Zahl', 'durch 2?', 'durch 3? (Quersumme)', 'durch 6?'], [['348', 'ja (8)', 'ja (15)', '<b>ja</b>'], ['346', 'ja (6)', 'nein (13)', 'nein'], ['345', 'nein (5)', 'ja (12)', 'nein']]) +
-        soTest('Kreise alle Zahlen ein, die durch 6 teilbar sind.', '', '12 · 15 · 18 · 20', '12 und 18'),
+        BSP('348', ['letzte Ziffer 8 → durch 2 ✓', 'Quersumme 3 + 4 + 8 = 15 → durch 3 ✓', 'beides ✓ → <b>durch 6</b>']) +
+        achtung('345 ist durch 3 teilbar, aber ungerade → <b>nicht</b> durch 6.') +
+        soTest('Kreise alle Zahlen ein, die teilbar sind.', '', 'durch 6: 12 · 15 · 18 · 20', '<b>12 und 18</b>'),
       aufgaben: ['sechs', 'welche'] },
   ],
   karten: {
@@ -184,28 +197,36 @@ const E2 = {
   imTest: [['Schreib den Bruch. Benenne Zähler und Nenner.'], ['Berechne den Bruchteil.'], ['Vergleiche und ordne die Brüche.']],
   regeln: [
     { t: 'Zähler, Nenner und Bruchstrich', kurz: '<b>Nenner</b> (unten): in wie viele gleiche Teile. <b>Zähler</b> (oben): wie viele davon. „Der Nenner nennt, der Zähler zählt.“',
-      html: () => lead('Ein Bruch beschreibt <b>gleich große</b> Teile eines Ganzen.') +
+      html: () => lead('Ein Bruch beschreibt <b>gleich große</b> Teile eines Ganzen. Oben steht der <b>Zähler</b>, unten der <b>Nenner</b>, dazwischen der <b>Bruchstrich</b>.') +
         '<div class="pt-reihe">' + kreisBild(4, 3, 120) + streifenBild(5, 2) + '</div>' +
-        regeln(['Pizza in <b>4</b> gleiche Teile, <b>3</b> gegessen → ' + BR(3, 4) + ' (drei Viertel): Zähler 3, Nenner 4', 'Streifen in <b>5</b> Teile, <b>2</b> gefärbt → ' + BR(2, 5) + ' (zwei Fünftel)']) +
-        trick('Am Handy schreibst du einen Bruch mit Schrägstrich: <b>3/4</b>.') +
-        soTest('Schreib den Bruch.', '', '3 von 8 Kästchen sind gefärbt.', '3/8'),
+        SO(['Zähl <b>alle</b> gleichen Teile → das ist der <b>Nenner</b> (unten).', 'Zähl die gefärbten Teile → das ist der <b>Zähler</b> (oben).', 'Schreib Zähler/Nenner, z. B. 3/4.']) +
+        BSP('die Pizza im Bild', ['4 gleiche Teile → Nenner 4', '3 Teile gefärbt → Zähler 3', '→ <b>' + BR(3, 4) + '</b> (drei Viertel)']) +
+        achtung('Für den Nenner zählst du <b>alle</b> Teile: 3 gefärbt und 1 weiß sind ' + BR(3, 4) + ', nicht 3/1.') +
+        trick('„Der Nenner nennt, der Zähler zählt.“ Am Handy schreibst du einen Bruch mit Schrägstrich: <b>3/4</b>.') +
+        soTest('Schreib den Bruch. Benenne Zähler und Nenner.', '', '3 von 8 Kästchen sind gefärbt.', '<b>3/8</b> – Zähler 3, Nenner 8'),
       aufgaben: ['begriff', 'bild', 'bild'] },
-    { t: 'Bruchteil einer Menge', kurz: '<b>Erst durch den Nenner teilen, dann mal den Zähler</b>: 3/5 von 25 → 25 : 5 = 5 → 5 · 3 = 15.',
-      html: () => lead('Wie viel sind ' + BR(2, 3) + ' von 12 Bonbons?') +
-        regeln(['① Durch den <b>Nenner</b>: 12 : 3 = 4 → ein Drittel sind 4 Bonbons', '② Mal den <b>Zähler</b>: 4 · 2 = <b>8</b> → zwei Drittel sind 8 Bonbons', 'Rückwärts: ' + BR(3, 5) + ' einer Strecke sind 18 m → ' + BR(1, 5) + ' = 18 : 3 = 6 m → ganz = 6 · 5 = <b>30 m</b>']) +
-        achtung('Nicht nur durch den Nenner teilen! 2/3 von 12 ist 8 – nicht 4.') +
-        soTest('Berechne.', '', '3/4 von 20 €', '20 : 4 = 5, 5 · 3 = 15 €'),
+    { t: 'Bruchteil einer Menge', kurz: 'Erst durch den <b>Nenner</b> teilen, dann mal den <b>Zähler</b>: 3/5 von 25 → 25 : 5 = 5 → 5 · 3 = 15.',
+      html: () => lead('Ein <b>Bruchteil</b> einer Menge ist ein Teil davon, z. B. „zwei Drittel von 12 Bonbons“.') +
+        SO(['Teile die Menge durch den <b>Nenner</b>: So viel ist ein Teil.', 'Nimm das mal den <b>Zähler</b>.', 'Rückwärts (Bruchteil bekannt, Ganzes gesucht): durch den Zähler teilen, dann mal den Nenner.']) +
+        BSP(BR(2, 3) + ' von 12 Bonbons', ['12 : 3 = 4 → ein Drittel sind 4 Bonbons', '4 · 2 = <b>8</b> → zwei Drittel sind 8 Bonbons']) +
+        regeln(['Rückwärts: ' + BR(3, 5) + ' einer Strecke sind 18 m → ' + BR(1, 5) + ' = 18 : 3 = 6 m → ganz = 6 · 5 = <b>30 m</b>']) +
+        achtung('Nicht nur durch den Nenner teilen! ' + BR(2, 3) + ' von 12 ist 8 – nicht 4.') +
+        soTest('Berechne den Bruchteil.', '', BR(3, 4) + ' von 20 €', '20 : 4 = 5 → 5 · 3 = <b>15 €</b>'),
       aufgaben: ['menge', 'menge'] },
     { t: 'Brüche auf dem Zahlenstrahl', kurz: 'Die Strecke von 0 bis 1 in so viele Teile teilen, wie der <b>Nenner</b> sagt, dann den <b>Zähler</b> abzählen.',
       html: () => lead('Auch Brüche haben einen Platz auf dem Zahlenstrahl – zwischen 0 und 1.') +
-        bruchStrahl(8, 3, '3/8') +
-        regeln(['Von 0 bis 1 sind es <b>8</b> gleiche Schritte → Achtel', 'Der Pfeil steht beim <b>3.</b> Strich → ' + BR(3, 8), 'Bei ' + BR(4, 8) + ' bist du genau in der Mitte – das ist die Hälfte.']) +
-        trick('Zähl die <b>Schritte</b> (Abstände), nicht die Striche: Von 0 bis 1 mit 8 Schritten gibt es 9 Striche.'),
+        bruchStrahl(8, 3, '?') +
+        SO(['Zähl die <b>Schritte</b> (Abstände) von 0 bis 1 → das ist der Nenner.', 'Zähl die Schritte von 0 bis zum Pfeil → das ist der Zähler.', 'Schreib Zähler/Nenner.']) +
+        BSP('der Pfeil im Bild', ['von 0 bis 1: 8 Schritte → Achtel', 'von 0 bis zum Pfeil: 3 Schritte', '→ <b>' + BR(3, 8) + '</b>']) +
+        achtung('Zähl die <b>Schritte</b>, nicht die Striche: Von 0 bis 1 mit 8 Schritten gibt es 9 Striche.') +
+        soTest('Welcher Bruch gehört zum Pfeil?', '', 'Pfeil wie im Bild oben', '<b>3/8</b>'),
       aufgaben: ['strahl', 'strahl'] },
     { t: 'Gleichnamige Brüche vergleichen und ordnen', kurz: 'Gleicher Nenner? Dann nur die <b>Zähler</b> vergleichen: 5/8 > 3/8, weil 5 > 3.',
       html: () => lead('Brüche mit dem <b>gleichen Nenner</b> heißen <b>gleichnamig</b>. Die Teile sind gleich groß – mehr Teile sind mehr.') +
-        regeln([BR(5, 8) + ' &gt; ' + BR(3, 8) + ', weil 5 &gt; 3', 'Ordnen: ' + BR(2, 5) + ', ' + BR(4, 5) + ', ' + BR(1, 5) + ' → ' + BR(1, 5) + ' &lt; ' + BR(2, 5) + ' &lt; ' + BR(4, 5)]) +
-        soTest('Setze <, > oder = ein.', '', '2/7 ▢ 5/7', '2/7 &lt; 5/7'),
+        SO(['Prüf: Haben die Brüche den gleichen Nenner?', 'Dann vergleich nur die <b>Zähler</b>.', 'Größerer Zähler = größerer Bruch.']) +
+        BSP('Ordne ' + BR(2, 5) + ', ' + BR(4, 5) + ', ' + BR(1, 5), ['gleicher Nenner: 5', 'Zähler: 1 &lt; 2 &lt; 4', '→ <b>' + BR(1, 5) + ' &lt; ' + BR(2, 5) + ' &lt; ' + BR(4, 5) + '</b>']) +
+        achtung('Das geht nur bei <b>gleichem</b> Nenner. ' + BR(1, 2) + ' und ' + BR(1, 4) + ' haben verschiedene Nenner – dort ist ' + BR(1, 2) + ' größer.') +
+        soTest('Vergleiche und ordne die Brüche.', '', BR(2, 7) + ' ▢ ' + BR(5, 7), BR(2, 7) + ' &lt; ' + BR(5, 7)),
       aufgaben: ['vergleich', 'ordnen'] },
   ],
   karten: {
@@ -218,7 +239,7 @@ const E2 = {
     } },
     bild: { t: 'Welcher Bruch ist gefärbt?', gen: (b) => {
       const n = zufall([3, 4, 5, 6, 8, 10, 12]), k = ganz(1, n - 1), bild = n <= 10 && Math.random() < 0.5 ? kreisBild(n, k) : streifenBild(n, k, b >= 2 && Math.random() < 0.5);
-      const warum = 'Das Ganze hat <b>' + n + '</b> gleiche Teile → Nenner ' + n + '. Gefärbt sind <b>' + k + '</b> → Zähler ' + k + ' → <b>' + BR(k, n) + '</b>.';
+      const warum = 'Das Ganze hat <b>' + n + '</b> gleiche Teile → Nenner ' + n + '. Gefärbt ' + (k === 1 ? 'ist' : 'sind') + ' <b>' + k + '</b> → Zähler ' + k + ' → <b>' + BR(k, n) + '</b>.';
       if (b < 2) return W('Welcher Bruch ist gefärbt?', bs(k, n), [bs(n, k), bs(n - k, n), bs(k, n - k)], warum, { bild });
       return T('Welcher Bruch ist gefärbt? Schreib ihn so: 3/4', bL(k, n), warum, { bild, zahl: false, consigne: ['Schreib den Bruch.'] });
     } },
@@ -233,7 +254,7 @@ const E2 = {
       return T(frage, String(r), warum, e ? { nach: e, consigne: ['Berechne den Bruchteil.'] } : { consigne: ['Berechne den Bruchteil.'] });
     } },
     strahl: { t: 'Brüche am Zahlenstrahl', gen: (b) => {
-      const n = zufall([3, 4, 5, 6, 8, 10]), k = ganz(1, n - 1), bild = bruchStrahl(n, k), warum = 'Von 0 bis 1 sind es <b>' + n + '</b> gleiche Schritte → Nenner ' + n + '. Der Pfeil steht nach <b>' + k + '</b> Schritten → <b>' + BR(k, n) + '</b>.';
+      const n = zufall([3, 4, 5, 6, 8, 10]), k = ganz(1, n - 1), bild = bruchStrahl(n, k), warum = 'Von 0 bis 1 sind es <b>' + n + '</b> gleiche Schritte → Nenner ' + n + '. Der Pfeil steht nach <b>' + k + '</b> ' + (k === 1 ? 'Schritt' : 'Schritten') + ' → <b>' + BR(k, n) + '</b>.';
       if (b < 2) return W('Welcher Bruch gehört zum Pfeil?', bs(k, n), [bs(k, n + 1), bs(k + 1, n), bs(n, k), bs(k, 10)], warum, { bild });
       return T('Welcher Bruch gehört zum Pfeil? Schreib ihn so: 3/4', bL(k, n), warum, { bild, zahl: false, consigne: ['Welcher Bruch gehört zum Pfeil?'] });
     } },
@@ -259,29 +280,37 @@ const E3 = {
   id: 'kuerzen', t: 'Erweitern, Kürzen, Rechnen', sy: '✂️', farbe: '#7dffb0', ex: 'Teil 3', punkte: 10,
   imTest: [['Erweitere. Kürze so weit wie möglich.'], ['Rechne. Kürze das Ergebnis, wenn es geht.']],
   regeln: [
-    { t: 'Erweitern: oben und unten mal', kurz: 'Erweitern = Zähler <b>und</b> Nenner mit derselben Zahl malnehmen. Der Wert bleibt gleich: 1/2 = 3/6.',
+    { t: 'Erweitern: oben und unten mal', kurz: 'Erweitern = Zähler und Nenner mit derselben Zahl malnehmen. Der Wert bleibt gleich: 1/2 = 3/6.',
       html: () => lead('Beim <b>Erweitern</b> teilst du jedes Stück in kleinere Stücke. Es sind dann mehr Stücke – aber genauso viel Pizza.') +
         '<div class="pt-reihe">' + kreisBild(2, 1, 100) + kreisBild(6, 3, 100) + '</div>' +
-        regeln([BR(1, 2) + ' mit 3 erweitern: ' + BR('1 · 3', '2 · 3') + ' = ' + BR(3, 6), 'Ergänze: ' + BR(3, 4) + ' = ' + BR('▢', 12) + ' → Nenner mal 3 → Zähler auch mal 3 → <b>9</b>']) +
+        SO(['Such die Zahl, mit der der Nenner malgenommen wurde: 4 → 12 heißt <b>mal 3</b>.', 'Nimm den Zähler mit <b>derselben</b> Zahl mal.', 'Der Wert bleibt gleich – nur die Stücke sind kleiner.']) +
+        BSP(BR(3, 4) + ' = ' + BR('▢', 12), ['Nenner: 4 · 3 = 12 → mal 3', 'Zähler: 3 · 3 = 9', '→ ' + BR(3, 4) + ' = <b>' + BR(9, 12) + '</b>']) +
         achtung('Nicht addieren! ' + BR(2, 3) + ' wird nicht zu ' + BR(6, 7) + ', wenn du „plus 4“ rechnest. Immer <b>mal</b>.') +
-        soTest('Ergänze.', '', '2/5 = ▢/20', '8 (2 · 4)'),
+        soTest('Erweitere.', '', BR(2, 5) + ' = ' + BR('▢', 20), '<b>8</b> (2 · 4)'),
       aufgaben: ['erweitern', 'erweitern'] },
-    { t: 'Kürzen: oben und unten geteilt', kurz: 'Kürzen = Zähler <b>und</b> Nenner durch dieselbe Zahl teilen: 9/12 = 3/4. „So weit wie möglich“: bis es nicht mehr geht.',
-      html: () => lead('Beim <b>Kürzen</b> suchst du eine Zahl, durch die Zähler <b>und</b> Nenner teilbar sind (die Teilbarkeitsregeln helfen!).') +
-        regeln([BR(9, 12) + ': 9 und 12 sind durch 3 teilbar → ' + BR('9 : 3', '12 : 3') + ' = <b>' + BR(3, 4) + '</b>', BR(8, 16) + ': durch 2 → ' + BR(4, 8) + ', durch 2 → ' + BR(2, 4) + ', durch 2 → <b>' + BR(1, 2) + '</b> (oder gleich durch 8)', BR(6, 9) + ' und ' + BR(8, 12) + ' sind beide gleich ' + BR(2, 3) + ' → sie sind <b>gleichwertig</b>']) +
+    { t: 'Kürzen: oben und unten geteilt', kurz: 'Kürzen = Zähler und Nenner durch dieselbe Zahl teilen: 9/12 = 3/4. „So weit wie möglich“: bis es nicht mehr geht.',
+      html: () => lead('Beim <b>Kürzen</b> teilst du Zähler und Nenner durch dieselbe Zahl. Der Wert bleibt gleich.') +
+        SO(['Such eine Zahl, durch die Zähler <b>und</b> Nenner teilbar sind (die Teilbarkeitsregeln helfen!).', 'Teile Zähler und Nenner durch diese Zahl.', 'Geht es noch weiter? Dann noch einmal kürzen – bis es nicht mehr geht.']) +
+        BSP(BR(8, 16), ['beide durch 2: ' + BR(4, 8), 'noch einmal durch 2: ' + BR(2, 4), 'noch einmal durch 2: <b>' + BR(1, 2) + '</b> (oder gleich durch 8)']) +
+        regeln([BR(6, 9) + ' und ' + BR(8, 12) + ' sind beide gleich ' + BR(2, 3) + ' → sie sind <b>gleichwertig</b> (gleich viel).']) +
         achtung('„So weit wie möglich kürzen“: ' + BR(4, 8) + ' ist noch nicht fertig – es geht weiter bis ' + BR(1, 2) + '.') +
-        soTest('Kürze so weit wie möglich.', '', '10/25', '2/5 (durch 5)'),
+        soTest('Kürze so weit wie möglich.', '', BR(10, 25), '<b>2/5</b> (durch 5)'),
       aufgaben: ['kuerzen', 'gleichwertig'] },
     { t: 'Gleichnamige Brüche addieren und subtrahieren', kurz: 'Gleicher Nenner: nur die <b>Zähler</b> rechnen, der Nenner bleibt: 2/8 + 3/8 = 5/8. Am Ende kürzen.',
-      html: () => lead('Bei gleichem Nenner rechnest du nur oben. Der Nenner sagt ja nur, wie groß die Stücke sind – das ändert sich nicht.') +
-        regeln([BR(2, 8) + ' + ' + BR(3, 8) + ' = ' + BR(5, 8), BR(7, 10) + ' − ' + BR(4, 10) + ' = ' + BR(3, 10), BR(7, 12) + ' − ' + BR(3, 12) + ' = ' + BR(4, 12) + ' = <b>' + BR(1, 3) + '</b> (gekürzt durch 4)']) +
+      html: () => lead('Bei gleichem Nenner rechnest du nur <b>oben</b>. Der Nenner sagt ja nur, wie groß die Stücke sind – das ändert sich nicht.') +
+        SO(['Prüf: Haben beide Brüche den gleichen Nenner?', 'Rechne nur mit den <b>Zählern</b>. Der Nenner bleibt.', 'Kürze das Ergebnis, wenn es geht.']) +
+        BSP(BR(7, 12) + ' − ' + BR(3, 12), ['Zähler: 7 − 3 = 4 → ' + BR(4, 12), 'kürzen durch 4 → <b>' + BR(1, 3) + '</b>']) +
+        regeln([BR(2, 8) + ' + ' + BR(3, 8) + ' = <b>' + BR(5, 8) + '</b>']) +
         achtung('Der Nenner wird <b>nie</b> addiert: ' + BR(2, 8) + ' + ' + BR(3, 8) + ' ist nicht ' + BR(5, 16) + '!') +
-        soTest('Rechne und kürze.', '', '4/9 + 2/9', '6/9 = 2/3'),
+        soTest('Rechne. Kürze das Ergebnis, wenn es geht.', '', BR(4, 9) + ' + ' + BR(2, 9), BR(6, 9) + ' = <b>2/3</b>'),
       aufgaben: ['plus', 'minus'] },
-    { t: 'Ein Ganzes minus einen Bruch', kurz: 'Ein Ganzes = <b>n/n</b>: 1 − 3/7 = 7/7 − 3/7 = <b>4/7</b>.',
-      html: () => lead('Ein Ganzes kannst du als Bruch mit gleichem Zähler und Nenner schreiben: 1 = ' + BR(7, 7) + ' = ' + BR(8, 8) + ' …') +
-        regeln(['1 − ' + BR(3, 7) + ' = ' + BR(7, 7) + ' − ' + BR(3, 7) + ' = <b>' + BR(4, 7) + '</b>', 'Du isst ' + BR(3, 8) + ' der Pizza, dein Bruder ' + BR(2, 8) + '. Weg: ' + BR(5, 8) + '. Übrig: ' + BR(8, 8) + ' − ' + BR(5, 8) + ' = <b>' + BR(3, 8) + '</b>']) +
-        trick('Wie viel fehlt bis zum Ganzen? Nenner minus Zähler: bei ' + BR(3, 7) + ' fehlen ' + BR(4, 7) + '.'),
+    { t: 'Ein Ganzes minus einen Bruch', kurz: 'Ein Ganzes = n/n: 1 − 3/7 = 7/7 − 3/7 = 4/7.',
+      html: () => lead('Ein <b>Ganzes</b> kannst du als Bruch mit gleichem Zähler und Nenner schreiben: 1 = ' + BR(7, 7) + ' = ' + BR(8, 8) + ' …') +
+        SO(['Schreib die 1 als Bruch mit dem <b>gleichen Nenner</b> wie der andere Bruch.', 'Rechne Zähler minus Zähler.', 'Kürze, wenn es geht.']) +
+        BSP('1 − ' + BR(3, 7), ['1 = ' + BR(7, 7), BR(7, 7) + ' − ' + BR(3, 7) + ' = <b>' + BR(4, 7) + '</b>']) +
+        regeln(['Du isst ' + BR(3, 8) + ' der Pizza, dein Bruder ' + BR(2, 8) + '. Weg: ' + BR(5, 8) + '. Übrig: ' + BR(8, 8) + ' − ' + BR(5, 8) + ' = <b>' + BR(3, 8) + '</b>']) +
+        achtung('Die 1 ist nicht ' + BR(1, 7) + '! Ein Ganzes sind <b>alle</b> Teile: ' + BR(7, 7) + '.') +
+        soTest('Rechne. Kürze das Ergebnis, wenn es geht.', '', '1 − ' + BR(4, 12), BR(12, 12) + ' − ' + BR(4, 12) + ' = ' + BR(8, 12) + ' = <b>2/3</b>'),
       aufgaben: ['ganz', 'ganz'] },
   ],
   karten: {
@@ -335,26 +364,37 @@ const E4 = {
   id: 'dezimal', t: 'Brüche und Dezimalzahlen', sy: '🔁', farbe: '#ff9f6b', ex: 'Teil 4', punkte: 8,
   imTest: [['Schreib als Dezimalzahl.'], ['Schreib als gekürzten Bruch.'], ['Was ist größer?']],
   regeln: [
-    { t: 'Zehntel und Hundertstel', kurz: 'Nenner 10 → <b>eine</b> Stelle nach dem Komma (3/10 = 0,3). Nenner 100 → <b>zwei</b> Stellen (7/100 = 0,07).',
-      html: () => lead('Brüche mit dem Nenner 10 oder 100 kannst du direkt als Dezimalzahl schreiben.') +
+    { t: 'Zehntel und Hundertstel', kurz: 'Nenner 10 → eine Stelle nach dem Komma (3/10 = 0,3). Nenner 100 → zwei Stellen (7/100 = 0,07).',
+      html: () => lead('Brüche mit dem Nenner <b>10</b> oder <b>100</b> kannst du direkt als Dezimalzahl schreiben.') +
         tabelle(['Bruch', '3/10', '7/100', '25/100', '37/10'], [['Dezimalzahl', '0,3', '0,07', '0,25', '3,7']]) +
-        regeln(['Nenner <b>10</b>: eine Stelle nach dem Komma → ' + BR(3, 10) + ' = 0,3', 'Nenner <b>100</b>: zwei Stellen nach dem Komma → ' + BR(7, 100) + ' = 0,0<b>7</b> (die 0 hält den Zehntel-Platz)']) +
-        achtung(BR(7, 100) + ' ist <b>nicht</b> 0,7 – das wären ' + BR(7, 10) + '.'),
+        SO(['Nenner <b>10</b> → <b>eine</b> Stelle nach dem Komma.', 'Nenner <b>100</b> → <b>zwei</b> Stellen nach dem Komma.', 'Zu wenig Ziffern? Füll vorne mit 0 auf.']) +
+        BSP(BR(7, 100), ['Nenner 100 → zwei Stellen nach dem Komma', 'der Zähler 7 hat nur eine Ziffer → 07', '→ <b>0,07</b> (die 0 hält den Zehntel-Platz)']) +
+        achtung(BR(7, 100) + ' ist <b>nicht</b> 0,7 – das wären ' + BR(7, 10) + '.') +
+        soTest('Schreib als Dezimalzahl.', '', BR(65, 100), '<b>0,65</b>'),
       aufgaben: ['zehntel', 'zehntel'] },
-    { t: 'Die wichtigsten Brüche auswendig', kurz: '<b>1/2 = 0,5 · 1/4 = 0,25 · 3/4 = 0,75 · 1/5 = 0,2 · 1/10 = 0,1</b>',
+    { t: 'Die wichtigsten Brüche auswendig', kurz: '1/2 = 0,5 · 1/4 = 0,25 · 3/4 = 0,75 · 1/5 = 0,2 · 1/10 = 0,1',
       html: () => lead('Diese Brüche brauchst du immer wieder – lern sie wie deinen Namen:') +
         tabelle(['Bruch', '1/2', '1/4', '3/4', '1/5', '2/5', '1/10'], [['Dezimalzahl', '0,5', '0,25', '0,75', '0,2', '0,4', '0,1'], ['Prozent', '50 %', '25 %', '75 %', '20 %', '40 %', '10 %']]) +
-        trick('Denk an Geld: ein Viertel von 1 € sind 25 Cent = 0,25 €.'),
+        SO(['Steht der Bruch in der Tabelle? Dann weißt du die Dezimalzahl.', 'Sonst: Erweitere so, dass unten 10 oder 100 steht: ' + BR(1, 25) + ' = ' + BR(4, 100) + ' = 0,04.', 'Vergleichen: Schreib beide als Dezimalzahl, mach sie gleich lang und vergleiche.']) +
+        BSP('Was ist größer: ' + BR(2, 5) + ' oder 0,45?', [BR(2, 5) + ' = 0,4 = 0,40', '0,40 &lt; 0,45', '→ <b>0,45</b> ist größer']) +
+        achtung(BR(1, 4) + ' ist <b>nicht</b> 0,4! ' + BR(1, 4) + ' = 0,25 – wie 25 Cent von 1 €.') +
+        soTest('Was ist größer?', '', BR(3, 4) + ' oder 0,7', BR(3, 4) + ' = 0,75 → <b>3/4</b>'),
       aufgaben: ['merk', 'ordnenBD'] },
-    { t: 'Umwandeln über 10 oder 100', kurz: 'Erweitere so, dass unten <b>10 oder 100</b> steht: 1/5 = 2/10 = 0,2 · 3/25 = 12/100 = 0,12.',
-      html: () => lead('Steht unten nicht 10 oder 100, erweiterst du zuerst.') +
-        regeln([BR(1, 5) + ': mal 2 → ' + BR(2, 10) + ' = <b>0,2</b>', BR(3, 25) + ': mal 4 → ' + BR(12, 100) + ' = <b>0,12</b>', BR(7, 20) + ': mal 5 → ' + BR(35, 100) + ' = <b>0,35</b>']) +
-        soTest('Schreib als Dezimalzahl.', '', '9/50', '18/100 = 0,18'),
+    { t: 'Umwandeln über 10 oder 100', kurz: 'Erweitere so, dass unten 10 oder 100 steht: 1/5 = 2/10 = 0,2 · 3/25 = 12/100 = 0,12.',
+      html: () => lead('Steht unten nicht 10 oder 100, <b>erweiterst</b> du zuerst.') +
+        SO(['Frag: Mit welcher Zahl wird der Nenner zu 10 oder 100? (5 · 2 = 10, 25 · 4 = 100, 20 · 5 = 100)', 'Erweitere: Zähler und Nenner mal diese Zahl.', 'Schreib den neuen Bruch als Dezimalzahl.']) +
+        BSP(BR(3, 25), ['25 · 4 = 100 → mal 4', 'Zähler: 3 · 4 = 12 → ' + BR(12, 100), '→ <b>0,12</b>']) +
+        regeln([BR(1, 5) + ': mal 2 → ' + BR(2, 10) + ' = <b>0,2</b>', BR(7, 20) + ': mal 5 → ' + BR(35, 100) + ' = <b>0,35</b>']) +
+        achtung('Nicht Zähler und Nenner einfach hinschreiben: ' + BR(3, 25) + ' ist <b>nicht</b> 3,25!') +
+        soTest('Schreib als Dezimalzahl.', '', BR(9, 50), BR(18, 100) + ' = <b>0,18</b>'),
       aufgaben: ['erw', 'erw'] },
-    { t: 'Von der Dezimalzahl zum Bruch', kurz: '0,6 = 6/10 = <b>3/5</b> (kürzen!) · 0,35 = 35/100 = <b>7/20</b>.',
-      html: () => lead('Rückwärts: Eine Stelle nach dem Komma → Nenner 10. Zwei Stellen → Nenner 100. Dann <b>kürzen</b>.') +
-        regeln(['0,6 → ' + BR(6, 10) + ' → durch 2 → <b>' + BR(3, 5) + '</b>', '0,75 → ' + BR(75, 100) + ' → durch 25 → <b>' + BR(3, 4) + '</b>', '0,05 → ' + BR(5, 100) + ' → durch 5 → <b>' + BR(1, 20) + '</b>']) +
-        soTest('Schreib als gekürzten Bruch.', '', '0,2', '2/10 = 1/5'),
+    { t: 'Von der Dezimalzahl zum Bruch', kurz: '0,6 = 6/10 = 3/5 (kürzen!) · 0,35 = 35/100 = 7/20.',
+      html: () => lead('Rückwärts: Du machst aus einer Dezimalzahl einen Bruch.') +
+        SO(['Eine Stelle nach dem Komma → Nenner <b>10</b>. Zwei Stellen → Nenner <b>100</b>.', 'Die Ziffern nach dem Komma sind der Zähler.', 'Kürze so weit wie möglich.']) +
+        BSP('0,75', ['zwei Stellen → Nenner 100 → ' + BR(75, 100), 'kürzen durch 25 → <b>' + BR(3, 4) + '</b>']) +
+        regeln(['0,6 → ' + BR(6, 10) + ' → durch 2 → <b>' + BR(3, 5) + '</b>', '0,05 → ' + BR(5, 100) + ' → durch 5 → <b>' + BR(1, 20) + '</b>']) +
+        achtung('0,05 hat <b>zwei</b> Stellen → Nenner 100: ' + BR(5, 100) + ', nicht ' + BR(5, 10) + '.') +
+        soTest('Schreib als gekürzten Bruch.', '', '0,2', BR(2, 10) + ' = <b>1/5</b>'),
       aufgaben: ['zurueck', 'zurueck'] },
   ],
   karten: {
@@ -415,28 +455,37 @@ const E5 = {
   id: 'prozent', t: 'Prozente im Alltag', sy: '🏷️', farbe: '#b48cff', ex: 'Teil 5', punkte: 12,
   imTest: [['Schreib als Bruch und als Prozent.'], ['Berechne den Prozentwert.'], ['Berechne den neuen Preis nach Rabatt oder Aufschlag.']],
   regeln: [
-    { t: 'Prozent heißt „von hundert“', kurz: '<b>x % = x/100</b>. 50 % = die Hälfte · 25 % = ein Viertel · 10 % = ein Zehntel · 100 % = alles.',
-      html: () => lead('Prozent (%) bedeutet <b>Hundertstel</b>. Im Hunderterfeld ist jedes Kästchen <b>1 %</b>.') +
+    { t: 'Prozent heißt „von hundert“', kurz: 'x % = x/100. 50 % = die Hälfte · 25 % = ein Viertel · 10 % = ein Zehntel · 100 % = alles.',
+      html: () => lead('<b>Prozent</b> (%) bedeutet <b>Hundertstel</b>. Im Hunderterfeld ist jedes Kästchen <b>1 %</b>. 100 % ist das Ganze.') +
         hunderterFeld(25) +
-        regeln(['25 Kästchen von 100 sind gefärbt → <b>25 %</b> = ' + BR(25, 100) + ' = ' + BR(1, 4) + ' = 0,25', '40 % = ' + BR(40, 100) + ' = <b>' + BR(2, 5) + '</b> (gekürzt durch 20)', '100 % ist das Ganze – alles.']) +
-        tabelle(['Prozent', '50 %', '25 %', '75 %', '20 %', '10 %'], [['Bruch', '1/2', '1/4', '3/4', '1/5', '1/10']]),
-      aufgaben: ['feld', 'bruchP', 'restP'] },
-    { t: 'Den Prozentwert berechnen', kurz: 'x % von einer Menge: <b>50 % = : 2 · 25 % = : 4 · 10 % = : 10 · 1 % = : 100</b>. Dann malnehmen.',
-      html: () => lead('Mit diesen Tricks rechnest du Prozente im Kopf:') +
-        regeln(['50 % von 40 € = 40 : 2 = <b>20 €</b>', '10 % von 70 = 70 : 10 = 7 · 30 % von 80 = 3 · 8 = <b>24</b>', '<b>1-%-Trick</b>: 35 % von 240 € → 1 % = 240 : 100 = 2,40 € → 35 · 2,40 € = <b>84 €</b>']) +
-        trick('15 % = 10 % + 5 %: 15 % von 200 € = 20 € + 10 € = 30 €.') +
-        soTest('Berechne.', '', '20 % von 150 €', '10 % = 15 €, 20 % = 30 €'),
+        SO(['Zähl die gefärbten Kästchen von 100 → so viel Prozent.', 'Prozent als Bruch: x % = x/100. Dann kürzen.', 'Was fehlt bis zum Ganzen? Rechne 100 % − x %.']) +
+        BSP('das Feld im Bild', ['25 von 100 Kästchen → <b>25 %</b>', '25 % = ' + BR(25, 100) + ' = <b>' + BR(1, 4) + '</b> = 0,25', 'nicht gefärbt: 100 % − 25 % = <b>75 %</b>']) +
+        tabelle(['Prozent', '50 %', '25 %', '75 %', '20 %', '10 %'], [['Bruch', '1/2', '1/4', '3/4', '1/5', '1/10']]) +
+        achtung('25 % ist <b>nicht</b> ' + BR(1, 25) + '! Prozent heißt immer „von 100“: ' + BR(25, 100) + '.') +
+        soTest('Schreib als Bruch und als Prozent.', '', '40 von 100 Kästchen sind gefärbt.', BR(40, 100) + ' = <b>2/5</b> = <b>40 %</b>'),
+      aufgaben: ['feld', 'bruchP', 'feld'] },
+    { t: 'Den Prozentwert berechnen', kurz: 'x % von einer Menge: 50 % = : 2 · 25 % = : 4 · 10 % = : 10 · 1 % = : 100. Dann malnehmen.',
+      html: () => lead('Der <b>Prozentwert</b> ist das Ergebnis: Wie viel sind x % von einer Menge?') +
+        SO(['50 % → durch 2. 25 % → durch 4. 10 % → durch 10. 1 % → durch 100.', 'Andere Prozente: Rechne zuerst 10 % (oder 1 %) aus.', 'Nimm dann mal: 30 % = 3 · 10 %.']) +
+        BSP('30 % von 80', ['10 % = 80 : 10 = 8', '30 % = 3 · 8 = <b>24</b>']) +
+        regeln(['15 % = 10 % + 5 %: 15 % von 200 € = 20 € + 10 € = <b>30 €</b>', '1-%-Trick: 35 % von 240 € → 1 % = 2,40 € → 35 · 2,40 € = <b>84 €</b>']) +
+        achtung('10 % von 70 ist 7 – <b>nicht</b> 70 − 10 = 60.') +
+        soTest('Berechne den Prozentwert.', '', '20 % von 150 €', '10 % = 15 € → 20 % = <b>30 €</b>'),
       aufgaben: ['wert', 'wert'] },
-    { t: 'Rabatt: der Preis wird kleiner', kurz: 'Neuer Preis = alter Preis − Rabatt. Oder direkt: bei 30 % Rabatt zahlst du <b>70 %</b>.',
-      html: () => lead('Im Sale (Soldes) gibt es Rabatt. Zwei Wege führen zum neuen Preis:') +
-        regeln(['<b>Weg 1</b>: Jacke 80 €, −30 %. Rabatt: 30 % von 80 € = 24 €. Neuer Preis: 80 € − 24 € = <b>56 €</b>', '<b>Weg 2</b>: 100 % − 30 % = 70 %. 70 % von 80 € = <b>56 €</b>']) +
-        achtung('Nicht einfach die Prozentzahl abziehen: 80 € − 30 = 50 € ist falsch! Und kontrolliere: Der neue Preis ist <b>kleiner</b> als der alte.'),
+    { t: 'Rabatt: der Preis wird kleiner', kurz: 'Neuer Preis = alter Preis − Rabatt. Oder direkt: bei 30 % Rabatt zahlst du 70 %.',
+      html: () => lead('<b>Rabatt</b> heißt: Der Preis wird kleiner. Im Sale (Soldes) gibt es Rabatt.') +
+        SO(['Rechne den Rabatt aus: x % vom alten Preis.', 'Neuer Preis = alter Preis − Rabatt.', 'Kontrolle: Der neue Preis ist kleiner als der alte.']) +
+        BSP('Jacke 80 €, 30 % Rabatt', ['10 % = 8 € → 30 % = 3 · 8 € = 24 €', 'neuer Preis: 80 € − 24 € = <b>56 €</b>', 'oder direkt: 100 % − 30 % = 70 % → 70 % von 80 € = 56 €']) +
+        achtung('Nicht einfach die Prozentzahl abziehen: 80 € − 30 = 50 € ist falsch!') +
+        soTest('Berechne den neuen Preis nach Rabatt oder Aufschlag.', '', 'Ein Rucksack kostet 40 €. Es gibt 25 % Rabatt.', '25 % = 10 € → 40 € − 10 € = <b>30 €</b>'),
       aufgaben: ['rabatt', 'rabatt'] },
-    { t: 'Aufschlag und MwSt: der Preis wird größer', kurz: 'Neuer Preis = alter Preis + Aufschlag. In Luxemburg kommen meist <b>17 % MwSt</b> dazu: 200 € + 34 € = 234 €.',
-      html: () => lead('Steigt ein Preis um x %, rechnest du den Aufschlag aus und zählst ihn dazu. Die <b>Mehrwertsteuer (MwSt)</b> ist auch ein Aufschlag: Zum Preis ohne Steuer (netto) kommen in Luxemburg meist <b>17 %</b>.') +
-        regeln(['Ticket 15 €, +20 %: 20 % von 15 € = 3 € → <b>18 €</b>', 'Oder direkt: 100 % + 20 % = 120 % von 15 € = 18 €', 'Netto 200 € + 17 % MwSt: 1 % = 2 €, 17 % = 34 € → brutto <b>234 €</b>']) +
-        trick('Kontrolle: Nach einem Aufschlag ist der neue Preis <b>größer</b>.') +
-        soTest('Berechne den neuen Preis.', '', 'Ein Abo kostet 30 € und wird 10 % teurer.', '30 € + 3 € = 33 €'),
+    { t: 'Aufschlag und MwSt: der Preis wird größer', kurz: 'Neuer Preis = alter Preis + Aufschlag. In Luxemburg kommen meist 17 % MwSt dazu: 200 € + 34 € = 234 €.',
+      html: () => lead('Ein <b>Aufschlag</b> macht den Preis größer. Die <b>Mehrwertsteuer</b> (MwSt) ist auch ein Aufschlag: Zum Preis ohne Steuer (netto) kommen in Luxemburg meist 17 %.') +
+        SO(['Rechne den Aufschlag aus: x % vom alten Preis (oft über 1 %).', 'Neuer Preis = alter Preis + Aufschlag.', 'Kontrolle: Der neue Preis ist größer als der alte.']) +
+        BSP('netto 200 € + 17 % MwSt', ['1 % = 200 € : 100 = 2 €', '17 % = 17 · 2 € = 34 €', 'mit Steuer (brutto): 200 € + 34 € = <b>234 €</b>']) +
+        regeln(['Ticket 15 €, 20 % teurer: 20 % von 15 € = 3 € → <b>18 €</b> (oder 120 % von 15 €)']) +
+        achtung('Nicht die Prozentzahl addieren: 200 € + 17 = 217 € ist falsch.') +
+        soTest('Berechne den neuen Preis nach Rabatt oder Aufschlag.', '', 'Ein Abo kostet 30 € und wird 10 % teurer.', '30 € + 3 € = <b>33 €</b>'),
       aufgaben: ['aufschlag', 'restP'] },
   ],
   karten: {
@@ -497,27 +546,43 @@ const E6 = {
     { t: 'Dreiecke nach Winkeln', kurz: 'Schau den <b>größten</b> Winkel an: alle kleiner als 90° → spitzwinklig · einer genau 90° → rechtwinklig · einer größer als 90° → stumpfwinklig.',
       html: () => lead('Ein Dreieck hat drei Winkel. Für den Namen zählt der <b>größte</b> Winkel.') +
         '<div class="pt-reihe">' + [[70, 60, 50], [90, 35, 55], [120, 35, 25]].map(([a, c, d], i) => '<figure>' + winkelDreieck(c, d, a).replace('width="340" height="185"', 'width="240" height="131"') + '<figcaption>' + WOPT[i] + '</figcaption></figure>').join('') + '</div>' +
-        regeln(['70°, 60°, 50° → alle kleiner als 90° → <b>spitzwinklig</b>', '90°, 35°, 55° → ein rechter Winkel → <b>rechtwinklig</b>', '120°, 35°, 25° → ein Winkel größer als 90° → <b>stumpfwinklig</b>']) +
-        achtung('Jedes Dreieck hat mindestens zwei spitze Winkel. Entscheidend ist nur der <b>größte</b>.'),
+        SO(['Such den <b>größten</b> Winkel. Ein kleines Kästchen in der Ecke heißt 90°.', 'Kleiner als 90° → <b>spitzwinklig</b>. Genau 90° → <b>rechtwinklig</b>. Größer als 90° → <b>stumpfwinklig</b>.']) +
+        BSP('Winkel 120°, 35°, 25°', ['größter Winkel: 120°', '120° ist größer als 90°', '→ <b>stumpfwinklig</b>']) +
+        achtung('Jedes Dreieck hat mindestens zwei spitze Winkel. Entscheidend ist nur der <b>größte</b>.') +
+        soTest('Benenne das Dreieck nach Winkeln und nach Seiten.', '', 'Winkel 70°, 60°, 50°', 'alle kleiner als 90° → <b>spitzwinklig</b>'),
       aufgaben: ['nachWinkel', 'nachWinkel'] },
     { t: 'Dreiecke nach Seiten', kurz: '3 gleich lange Seiten → <b>gleichseitig</b> · 2 gleich lange → <b>gleichschenklig</b> · alle verschieden → <b>ungleichseitig</b>.',
-      html: () => lead('Jetzt vergleichst du die <b>Seiten</b>:') +
+      html: () => lead('Jetzt vergleichst du die <b>Seiten</b>. Ein Dreieck hat oft <b>zwei Namen</b>: einen nach Winkeln und einen nach Seiten.') +
         '<div class="pt-reihe">' + [[5, 5, 5], [6, 6, 4], [4, 6, 7]].map(([a, b, c], i) => '<figure>' + dreieckBild(a, b, c, 'cm').replace('width="340" height="180"', 'width="240" height="127"') + '<figcaption>' + SOPT[i] + '</figcaption></figure>').join('') + '</div>' +
-        regeln(['Ein Dreieck hat oft <b>zwei Namen</b>: einen nach Winkeln und einen nach Seiten.', 'Winkel 90°, 45°, 45° und zwei gleiche Seiten → <b>rechtwinklig und gleichschenklig</b>']) +
-        trick('Gleichseitig: alle Winkel sind 60°. Gleichschenklig: die zwei Winkel unten (an der Basis) sind gleich groß.'),
+        SO(['Vergleiche die drei Seitenlängen.', 'Alle 3 gleich → <b>gleichseitig</b>. Genau 2 gleich → <b>gleichschenklig</b>. Alle verschieden → <b>ungleichseitig</b>.']) +
+        BSP('Seiten 6 cm, 6 cm, 4 cm', ['zwei Seiten sind gleich lang (6 cm)', '→ <b>gleichschenklig</b>']) +
+        achtung('Nicht verwechseln: gleich<b>seitig</b> = alle Seiten gleich, gleich<b>schenklig</b> = zwei Seiten gleich.') +
+        trick('Gleichseitig: alle Winkel sind 60°. Gleichschenklig: die zwei Winkel unten (an der Basis) sind gleich groß.') +
+        soTest('Benenne das Dreieck nach Winkeln und nach Seiten.', '', 'Winkel 90°, 45°, 45° und zwei gleich lange Seiten', '<b>rechtwinklig und gleichschenklig</b>'),
       aufgaben: ['nachSeiten', 'nachSeiten'] },
-    { t: 'Winkel messen und die Winkelsumme', kurz: '0-Punkt auf den Scheitel, Nulllinie auf einen Schenkel, auf der Skala mit der 0 ablesen. Im Dreieck: <b>α + β + γ = 180°</b>.',
-      html: () => lead('So misst du mit dem Geodreieck: Leg den <b>0-Punkt</b> genau auf die Ecke (den Scheitel) und die <b>Nulllinie</b> auf einen Schenkel. Am anderen Schenkel liest du ab – auf der Skala, die beim ersten Schenkel mit <b>0</b> beginnt.') +
+    { t: 'Winkel messen mit dem Geodreieck', kurz: '0-Punkt auf den Scheitel, Nulllinie auf einen Schenkel, auf der Skala mit der 0 ablesen.',
+      html: () => lead('Mit dem <b>Geodreieck</b> misst du Winkel in Grad (°). Der <b>Scheitel</b> ist die Ecke, die <b>Schenkel</b> sind die zwei Linien.') +
         winkelmesser(50, false) +
-        regeln(['Der erste Schenkel liegt rechts auf der 0 → äußere Skala → <b>50°</b> (nicht 130°!)', 'Spitzer Winkel → Zahl kleiner als 90. Stumpfer Winkel → größer als 90.', 'Die drei Winkel im Dreieck ergeben zusammen immer <b>180°</b>: 180° − 50° − 60° = <b>70°</b>']) +
-        achtung('Auf die richtige Skala achten! Schätz vorher: spitz oder stumpf?') +
-        soTest('Berechne den dritten Winkel.', '', 'α = 50°, β = 60°', 'γ = 180° − 50° − 60° = 70°'),
-      aufgaben: ['messen', 'dritter', 'dritter'] },
+        SO(['Leg den <b>0-Punkt</b> genau auf den Scheitel.', 'Leg die <b>Nulllinie</b> genau auf einen Schenkel.', 'Lies am anderen Schenkel ab – auf der Skala, die beim ersten Schenkel mit <b>0</b> beginnt.']) +
+        BSP('der Winkel im Bild', ['Der erste Schenkel liegt rechts auf der 0 → äußere Skala.', 'abgelesen: <b>50°</b> (nicht 130°!)', 'Kontrolle: spitzer Winkel → kleiner als 90° ✓']) +
+        achtung('Auf die richtige Skala achten! Schätz vorher: spitz (unter 90°) oder stumpf (über 90°)?') +
+        soTest('Miss den Winkel.', '', 'Der Winkel ist spitz. Am Schenkel stehen 40 und 140.', '<b>40°</b> (spitz → kleiner als 90°)'),
+      aufgaben: ['messen', 'messen'] },
+    { t: 'Die Winkelsumme im Dreieck', kurz: 'Im Dreieck: <b>α + β + γ = 180°</b>. Dritter Winkel = 180° − die zwei anderen.',
+      html: () => lead('Die drei Winkel in einem Dreieck ergeben zusammen <b>immer 180°</b>. Man nennt sie oft α (Alpha), β (Beta) und γ (Gamma).') +
+        SO(['Zähl die zwei bekannten Winkel zusammen.', 'Rechne 180° minus diese Summe.', 'Kontrolle: Alle drei zusammen = 180°.']) +
+        BSP('α = 50°, β = 60°', ['50° + 60° = 110°', 'γ = 180° − 110° = <b>70°</b>', 'Kontrolle: 50° + 60° + 70° = 180° ✓']) +
+        achtung('Im Dreieck sind es <b>180°</b>, nicht 360° (360° gilt für Vierecke).') +
+        soTest('Berechne den dritten Winkel.', '', 'α = 35°, β = 90°', 'γ = 180° − 35° − 90° = <b>55°</b>'),
+      aufgaben: ['dritter', 'dritter'] },
     { t: 'Höhe und Flächeninhalt', kurz: 'Die <b>Höhe</b> geht von einer Ecke <b>senkrecht</b> (90°) auf die gegenüberliegende Seite. <b>A = (g · h) : 2</b>.',
-      html: () => lead('Die <b>Höhe h</b> geht von der Spitze <b>senkrecht</b> (im rechten Winkel) auf die Grundseite g. Den rechten Winkel markierst du mit einem kleinen Kästchen.') +
+      html: () => lead('Die <b>Höhe h</b> geht von der Spitze <b>senkrecht</b> (im rechten Winkel) auf die <b>Grundseite g</b>. Den rechten Winkel markierst du mit einem kleinen Kästchen.') +
         gHBild(6, 4, 'cm') +
-        regeln(['A = (g · h) : 2 = (6 · 4) : 2 = 24 : 2 = <b>12 cm²</b>', 'Warum durch 2? Das Dreieck ist genau die Hälfte eines Rechtecks mit 6 cm und 4 cm.', 'Rückwärts: A = 24 cm², g = 8 cm → h = 24 · 2 : 8 = <b>6 cm</b>']) +
-        achtung('Die Höhe ist <b>nicht</b> die schräge Seite! Sie steht senkrecht auf g. Und die Einheit ist cm².'),
+        SO(['Such die Höhe: Sie steht <b>senkrecht</b> auf g (Kästchen).', 'Rechne <b>A = (g · h) : 2</b>.', 'Rückwärts: g · h = 2 · A. Dann durch die bekannte Länge teilen.']) +
+        BSP('g = 6 cm, h = 4 cm (Bild)', ['g · h = 6 · 4 = 24', '24 : 2 = <b>12 cm²</b>', 'Warum : 2? Das Dreieck ist die Hälfte eines Rechtecks mit 6 cm und 4 cm.']) +
+        regeln(['Rückwärts: A = 24 cm², g = 8 cm → g · h = 2 · 24 = 48 → h = 48 : 8 = <b>6 cm</b>']) +
+        achtung('Die Höhe ist <b>nicht</b> die schräge Seite! Sie steht senkrecht auf g. Und die Einheit ist cm².') +
+        soTest('Berechne den Flächeninhalt des Dreiecks.', '', 'g = 10 cm, h = 5 cm', '(10 · 5) : 2 = <b>25 cm²</b>'),
       aufgaben: ['hoehe', 'flaecheD', 'hoeheRueck'] },
   ],
   karten: {

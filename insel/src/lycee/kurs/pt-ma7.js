@@ -10,6 +10,9 @@ const Z = (n) => zahl(rund(n));
 const ein = (n) => Z(n).replace('−', '-');            // so tippt man die Zahl: Minus von der Tastatur
 const T = (frage, wert, warum, x = {}) => ({ typ: 'tippen', frage, loesungen: [ein(wert)], muster: Z(wert), zahl: true, warum, ...x });
 const B = (t) => '<b class="pt-zahl">' + t + '</b>';
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
 const KL = (n) => (n < 0 ? '(' + Z(n) + ')' : Z(n));
 const geld = (x) => zahl(rund(x), 2);
 const PI = '<b>π ≈ 3,14</b>';
@@ -94,35 +97,43 @@ const E1 = {
   id: 'gleichungen', t: 'Gleichungen lösen', sy: '⚖️', farbe: '#5ec8ff', ex: 'Teil 1', punkte: 12,
   imTest: [['Löse die Gleichung. Mach die Probe.'], ['Schreib jeden Schritt in eine neue Zeile.']],
   regeln: [
-    { t: 'Die Gleichung ist eine Waage', kurz: 'Links und rechts ist <b>gleich viel</b>. Was du links machst, machst du auch rechts. Am Ende steht <b>x allein</b>.',
-      html: () => lead('Eine Gleichung ist wie eine Waage im Gleichgewicht. Die unbekannte Zahl heißt <b>x</b>.') +
+    { t: 'Die Gleichung ist eine Waage', kurz: 'Links und rechts ist gleich viel. Was du links machst, machst du auch rechts. Am Ende steht x allein.',
+      html: () => lead('Eine <b>Gleichung</b> ist wie eine Waage im Gleichgewicht: Links und rechts ist gleich viel. Die unbekannte Zahl heißt <b>x</b>.') +
         waage('x + 7', '15') +
-        regeln(['Links: ein Päckchen x und 7. Rechts: 15.', 'Nimm auf <b>beiden</b> Seiten 7 weg: x = 15 − 7 = <b>8</b>', '<b>Probe</b>: Setz 8 für x ein: 8 + 7 = 15 ✓ – die Waage stimmt.']) +
-        trick('Mit der Probe merkst du selbst, ob deine Lösung stimmt.') +
-        soTest('Löse die Gleichung. Mach die Probe.', '', 'x + 12 = 30', 'x = 18 · Probe: 18 + 12 = 30 ✓'),
-      aufgaben: ['umkehr', 'probe'] },
+        SO(['Schau, was mit x passiert (hier: + 7).', 'Mach auf <b>beiden</b> Seiten das Gegenteil (hier: − 7). So bleibt die Waage gerade.', 'Am Ende steht x allein. <b>Probe</b>: Setz die Lösung für x ein.']) +
+        BSP('x + 7 = 15 (Waage im Bild)', ['auf beiden Seiten 7 weg: x = 15 − 7', 'x = <b>8</b>', 'Probe: 8 + 7 = 15 ✓ – die Waage stimmt.']) +
+        achtung('Nimm immer auf <b>beiden</b> Seiten gleich viel weg. Sonst kippt die Waage.') +
+        soTest('Löse die Gleichung. Mach die Probe.', '', 'x + 12 = 30', 'x = <b>18</b> · Probe: 18 + 12 = 30 ✓'),
+      aufgaben: ['umkehr@plusminus', 'probe'] },
     { t: 'Ein Schritt: das Gegenteil rechnen', kurz: 'Rechne das <b>Gegenteil</b> auf beiden Seiten: aus + wird −, aus − wird +, aus · wird :, aus : wird ·.',
-      html: () => lead('Schau, was mit x passiert. Dann rechnest du auf beiden Seiten das <b>Gegenteil</b> (die Umkehroperation). Du schreibst es hinter einen Strich.') +
+      html: () => lead('Schau, was mit x passiert. Dann rechnest du auf beiden Seiten das <b>Gegenteil</b>. Du schreibst es hinter einen Strich: | − 7.') +
         tabelle(['Gleichung', 'mit x passiert', 'Gegenteil', 'Lösung'], [['x + 7 = 15', '+ 7', '| − 7', 'x = 8'], ['x − 3 = 9', '− 3', '| + 3', 'x = 12'], ['4x = 20', '· 4', '| : 4', 'x = 5'], ['x : 4 = 9', ': 4', '| · 4', 'x = 36']]) +
+        SO(['Finde die Rechnung mit x: + 7? − 3? · 4? : 4?', 'Schreib das Gegenteil hinter den Strich.', 'Rechne es auf der anderen Seite aus. Dann die Probe.']) +
+        BSP('x − 3 = 9', ['mit x passiert − 3 → Gegenteil: | + 3', 'x = 9 + 3 = <b>12</b>', 'Probe: 12 − 3 = 9 ✓']) +
         achtung('4x = 20 heißt 4 · x. Das Gegenteil ist <b>: 4</b> – nicht − 4.') +
-        soTest('Löse die Gleichung.', '', '8x = 96', 'x = 96 : 8 = 12'),
+        soTest('Löse die Gleichung. Mach die Probe.', '', '8x = 96', '| : 8 → x = 96 : 8 = <b>12</b>'),
       aufgaben: ['einSchritt', 'einSchritt'] },
-    { t: 'Zwei Schritte: erst + und −, dann · und :', kurz: '3x + 5 = 20 <b>| − 5</b> → 3x = 15 <b>| : 3</b> → <b>x = 5</b>. Zuerst die Zahl ohne x weg, dann die Zahl vor dem x.',
-      html: () => lead('Bei 3x + 5 passieren zwei Rechnungen mit x. Du machst sie <b>rückwärts</b> rückgängig: zuerst das + 5, dann das · 3.') +
+    { t: 'Zwei Schritte: erst + und −, dann · und :', kurz: '3x + 5 = 20 | − 5 → 3x = 15 | : 3 → x = 5. Zuerst die Zahl ohne x weg, dann die Zahl vor dem x.',
+      html: () => lead('Bei 3x + 5 passieren zwei Rechnungen mit x. Du machst sie <b>rückwärts</b> rückgängig.') +
+        SO(['Zuerst die Zahl <b>ohne</b> x wegrechnen (+ 5 → | − 5).', 'Dann die Zahl <b>vor</b> dem x wegrechnen (· 3 → | : 3).', 'Schreib jede Zeile darunter, die Gleichheitszeichen untereinander. Probe!']) +
         tabelle(['Zeile', 'Schritt'], [['3x + 5 = 20', '| − 5'], ['3x = 15', '| : 3'], ['<b>x = 5</b>', 'Probe: 3 · 5 + 5 = 20 ✓']]) +
-        regeln(['4x − 7 = 13 | + 7 → 4x = 20 | : 4 → <b>x = 5</b>']) +
-        trick('Schreib jede neue Zeile darunter – die Gleichheitszeichen untereinander.') +
-        soTest('Löse die Gleichung.', '', '5x − 8 = 27', 'x = 7'),
+        BSP('4x − 7 = 13', ['| + 7 → 4x = 20', '| : 4 → x = <b>5</b>', 'Probe: 4 · 5 − 7 = 13 ✓']) +
+        achtung('Falsche Reihenfolge: Teilst du zuerst durch 4, musst du auch die 7 teilen. Darum: erst + und −, dann · und :.') +
+        soTest('Schreib jeden Schritt in eine neue Zeile.', '', '5x − 8 = 27', '| + 8 → 5x = 35 | : 5 → x = <b>7</b>'),
       aufgaben: ['ersterSchritt', 'zweiSchritt', 'zeilen'] },
-    { t: 'Negative Lösungen und x auf beiden Seiten', kurz: 'Die Lösung kann negativ sein: 2x + 9 = 1 → 2x = −8 → <b>x = −4</b>. x rechts? Erst <b>| − 2x</b>, dann wie gewohnt.',
-      html: () => lead('Mit den Vorzeichenregeln aus Modul 6 klappt es auch, wenn x negativ ist.') +
-        regeln(['2x + 9 = 1 | − 9 → 2x = −8 | : 2 → <b>x = −4</b> · Probe: 2 · (−4) + 9 = 1 ✓', '5x + 2 = 2x + 14 | − 2x → 3x + 2 = 14 | − 2 → 3x = 12 | : 3 → <b>x = 4</b>', 'Probe in der <b>ersten</b> Gleichung: 5 · 4 + 2 = 22 und 2 · 4 + 14 = 22 ✓']) +
-        achtung('Bei x auf beiden Seiten: Die x zuerst auf <b>eine</b> Seite bringen.'),
+    { t: 'Negative Lösungen und x auf beiden Seiten', kurz: 'Die Lösung kann negativ sein: 2x + 9 = 1 → 2x = −8 → x = −4. x rechts? Erst | − 2x, dann wie gewohnt.',
+      html: () => lead('Mit den Vorzeichenregeln klappt es auch, wenn x negativ ist. Steht x auf <b>beiden</b> Seiten, bringst du zuerst alle x auf eine Seite.') +
+        SO(['x auf beiden Seiten? Zieh das kleinere x-Glied auf beiden Seiten ab (| − 2x).', 'Dann wie gewohnt: erst + und −, dann · und :.', 'Probe in der ersten Gleichung: Beide Seiten müssen gleich sein.']) +
+        BSP('5x + 2 = 2x + 14', ['| − 2x → 3x + 2 = 14', '| − 2 → 3x = 12', '| : 3 → x = <b>4</b> · Probe: 5 · 4 + 2 = 22 und 2 · 4 + 14 = 22 ✓']) +
+        regeln(['2x + 9 = 1 | − 9 → 2x = −8 | : 2 → x = <b>−4</b> · Probe: 2 · (−4) + 9 = 1 ✓']) +
+        achtung('Eine negative Lösung ist kein Fehler. Prüf sie mit der Probe – mit Klammern: 2 · (−4).') +
+        soTest('Löse die Gleichung. Mach die Probe.', '', '7x + 7 = 3x + 23', '| − 3x → 4x + 7 = 23 → 4x = 16 → x = <b>4</b>'),
       aufgaben: ['negLoesung', 'beideSeiten'] },
   ],
   karten: {
-    umkehr: { t: 'Das Gegenteil rechnen', gen: () => {
-      const { a, b, O } = einfachGl(), r = O.op(a);
+    umkehr: { t: 'Das Gegenteil rechnen', gen: (_s, thema) => {   // thema 'plusminus': nur + und − (die Waage-Regel), · und : kommen erst in der nächsten Regel
+      let g; do { g = einfachGl(); } while (thema === 'plusminus' && g.art !== 'plus' && g.art !== 'minus');
+      const { a, b, O } = g, r = O.op(a);
       return W('Was rechnest du auf beiden Seiten? ' + B(O.gl(a, b)), r, [], 'Mit x wird <b>' + O.mit(a) + '</b> gerechnet. Das Gegenteil auf beiden Seiten: <b>' + r + '</b>.', { optionen: mischen(['| − ' + a, '| + ' + a, '| · ' + a, '| : ' + a]) });
     } },
     einSchritt: { t: 'Gleichung in einem Schritt', gen: (b) => {
@@ -157,7 +168,7 @@ const E1 = {
     beideSeiten: { t: 'x auf beiden Seiten', gen: (b) => {
       let a, c, x, n, d; do { c = ganz(1, 5); a = c + ganz(1, 5); x = ganz(1, 9); n = ganz(1, 15); d = a * x + n - c * x; } while (d <= 0 || d === n);
       const gl = lin(a, n) + ' = ' + lin(c, d), frage = 'Löse die Gleichung: ' + B(gl);
-      const warum = gl + ' <b>| − ' + (c === 1 ? '' : c) + 'x</b> → ' + lin(a - c, n) + ' = ' + d + ' <b>| − ' + n + '</b> → ' + (a - c === 1 ? '' : a - c) + 'x = ' + (d - n) + (a - c === 1 ? '' : ' <b>| : ' + (a - c) + '</b>') + ' → <b>x = ' + x + '</b>. Probe: ' + a + ' · ' + x + ' + ' + n + ' = ' + (a * x + n) + ' und ' + c + ' · ' + x + ' + ' + d + ' = ' + (c * x + d) + ' ✓';
+      const warum = gl + ' <b>| − ' + (c === 1 ? '' : c) + 'x</b> → ' + lin(a - c, n) + ' = ' + d + ' <b>| − ' + n + '</b> → ' + (a - c === 1 ? '<b>x = ' + x + '</b>' : (a - c) + 'x = ' + (d - n) + ' <b>| : ' + (a - c) + '</b> → <b>x = ' + x + '</b>') + '. Probe: ' + a + ' · ' + x + ' + ' + n + ' = ' + (a * x + n) + ' und ' + c + ' · ' + x + ' + ' + d + ' = ' + (c * x + d) + ' ✓';
       if (b === 0) return W(frage, 'x = ' + x, FZ(x, [(d - n) / (a + c), (d + n) / (a - c), d - n, x + 1].filter((v) => Number.isInteger(v) && v > 0)).map((s) => 'x = ' + s), warum);
       return T(frage, x, warum, { vor: 'x =', consigne: ['Löse die Gleichung. Mach die Probe.'] });
     } },
@@ -204,26 +215,35 @@ const E2 = {
   id: 'sachaufgaben', t: 'Sachaufgaben mit Gleichungen', sy: '🧩', farbe: '#ffd166', ex: 'Teil 2', punkte: 9,
   imTest: [['Stell eine Gleichung auf und löse sie.'], ['Mach die Probe. Schreib einen Antwortsatz.']],
   regeln: [
-    { t: 'Was ist gesucht? Das ist x.', kurz: 'Lies zweimal. Was wird gesucht? <b>Das nennst du x</b> und schreibst es auf: x = Preis einer Karte in €.',
-      html: () => lead('Bei einer Sachaufgabe suchst du zuerst die <b>unbekannte Zahl</b>. Sie bekommt den Namen x.') +
-        regeln(['„Was kostet eine Karte?“ → <b>x = Preis einer Karte in €</b>', '„Wie viele km war die Fahrt?“ → <b>x = Anzahl der km</b>', 'Unterstreiche alle Zahlen im Text.']) +
-        trick('Schreib immer zuerst die Zeile „x = …“. Dann weißt du am Ende, was x bedeutet.'),
-      aufgaben: ['sachGl'] },
-    { t: 'Vom Text zur Gleichung', kurz: 'Übersetze Stück für Stück: „4 Karten“ = <b>4x</b>, „und“ = <b>+</b>, „kosten zusammen“ = <b>=</b>. → 4x + 6 = 42.',
+    { t: 'Was ist gesucht? Das ist x.', kurz: 'Lies zweimal. Was wird gesucht? Das nennst du x und schreibst es auf: x = Preis einer Karte in €.',
+      html: () => lead('Bei einer Sachaufgabe suchst du zuerst die unbekannte Zahl. Sie bekommt den Namen <b>x</b>.') +
+        SO(['Lies den Text zweimal. Unterstreiche alle Zahlen.', 'Such die Frage: Was wird gesucht?', 'Schreib die Zeile „x = …“ mit Einheit, z. B. x = Preis einer Karte in €.']) +
+        BSP('6 Kinokarten und ein Popcorn für 8 € kosten zusammen 80 €. Was kostet eine Karte?', ['Zahlen: 6, 8 €, 80 €', 'gesucht: der Preis einer Karte → <b>x = Preis einer Karte in €</b>', 'Gleichung (mehr dazu in der nächsten Regel): 6 Karten → 6x, Popcorn → + 8, zusammen → = 80 → <b>6x + 8 = 80</b>']) +
+        achtung('x ist das, was in der <b>Frage</b> steht – nicht eine Zahl aus dem Text.') +
+        soTest('Stell eine Gleichung auf und löse sie.', '', '„Wie viele km war die Fahrt?“ Was ist x?', '<b>x = Anzahl der km</b>'),
+      aufgaben: ['sachGl', 'sachGl'] },
+    { t: 'Vom Text zur Gleichung', kurz: 'Übersetze Stück für Stück: „4 Karten“ = 4x, „und“ = +, „kosten zusammen“ = =. → 4x + 6 = 42.',
       html: () => lead('Jedes Stück Text wird ein Stück Gleichung.') +
         tabelle(['Text', 'Gleichung'], [['4 Karten zu je x €', '4x'], ['und Popcorn für 6 €', '+ 6'], ['kosten zusammen 42 €', '= 42'], ['Ich denke mir eine Zahl, nehme sie mal 4 und addiere 9 – ich erhalte 45.', '4x + 9 = 45']]) +
+        SO(['Teil den Text in Stücke.', 'Übersetze: „je“, „pro“, „mal“ → x mit der Zahl davor. „und“, „dazu“ → +. „zusammen“, „ich erhalte“ → =.', 'Schreib die Stücke der Reihe nach.']) +
+        BSP('Ein Taxi: 4 € Grundpreis und 2 € pro km. Die Fahrt kostet 30 €.', ['4 € Grundpreis → 4', 'und 2 € pro km → + 2x', 'kostet 30 € → = 30 → <b>4 + 2x = 30</b>']) +
         achtung('Der feste Betrag (Grundpreis, Anmeldung, Popcorn) kommt <b>einmal</b> dazu – er wird nicht mit x malgenommen.') +
-        soTest('Stell eine Gleichung auf.', '', 'Ein Taxi: 4 € Grundpreis und 2 € pro km. Die Fahrt kostet 30 €.', '4 + 2x = 30'),
+        soTest('Stell eine Gleichung auf und löse sie.', '', 'Ich denke mir eine Zahl und addiere 13. Ich erhalte 38.', '<b>x + 13 = 38</b>'),
       aufgaben: ['raetselGl', 'sachGl'] },
-    { t: 'Lösen und die Probe machen', kurz: '4 + 2x = 30 <b>| − 4</b> → 2x = 26 <b>| : 2</b> → x = 13. Probe: 4 + 2 · 13 = 30 ✓',
+    { t: 'Lösen und die Probe machen', kurz: '4 + 2x = 30 | − 4 → 2x = 26 | : 2 → x = 13. Probe: 4 + 2 · 13 = 30 ✓',
       html: () => lead('Die Gleichung löst du wie in Teil 1. Dann machst du die Probe mit dem Text.') +
-        regeln(['4 + 2x = 30 | − 4 → 2x = 26 | : 2 → <b>x = 13</b>', 'Probe: 4 + 2 · 13 = 4 + 26 = 30 ✓']) +
-        soTest('Löse das Zahlenrätsel.', '', 'Ich denke mir eine Zahl, nehme sie mal 5 und ziehe 8 ab. Ich erhalte 37.', '5x − 8 = 37 → x = 9'),
+        SO(['Stell die Gleichung auf.', 'Löse sie: erst + und −, dann · und :.', '<b>Probe</b>: Setz die Lösung in die Gleichung ein.']) +
+        BSP('4 + 2x = 30', ['| − 4 → 2x = 26', '| : 2 → x = <b>13</b>', 'Probe: 4 + 2 · 13 = 4 + 26 = 30 ✓']) +
+        achtung('Beim Zahlenrätsel ist „ich ziehe 8 ab“ ein − 8. Zum Lösen rechnest du dann | + 8.') +
+        soTest('Stell eine Gleichung auf und löse sie.', '', 'Ich denke mir eine Zahl, nehme sie mal 5 und ziehe 8 ab. Ich erhalte 37.', '5x − 8 = 37 → 5x = 45 → x = <b>9</b>'),
       aufgaben: ['raetsel', 'sachLoesen'] },
-    { t: 'Sinn prüfen und Antwortsatz', kurz: 'Passt das Ergebnis zum Text? Dann ein <b>Antwortsatz mit Einheit</b>: „Die Fahrt war 13 km lang.“',
+    { t: 'Sinn prüfen und Antwortsatz', kurz: 'Passt das Ergebnis zum Text? Dann ein <b>Antwortsatz</b> mit Einheit: „Die Fahrt war 13 km lang.“',
       html: () => lead('Frag dich: Kann das stimmen? Eine Kinokarte für 900 € – sicher nicht! Dann schreibst du einen ganzen Satz.') +
-        regeln(['Rechteck: 10 cm lang, Umfang 32 cm → 2 · 10 + 2x = 32 → 2x = 12 → <b>x = 6</b>. Antwort: Das Rechteck ist 6 cm breit.', 'Yusuf ist 3 Jahre älter als Mia, zusammen 29 Jahre → x + x + 3 = 29 → 2x = 26 → <b>x = 13</b>. Antwort: Mia ist 13 Jahre alt.']) +
-        achtung('x = 13 allein ist noch keine Antwort. Schreib, <b>was</b> 13 ist – mit Einheit.'),
+        SO(['Prüf: Passt die Zahl zum Text (nicht zu groß, nicht zu klein)?', 'Schau in deine Zeile „x = …“: Was ist x?', 'Schreib einen <b>Antwortsatz</b> mit Einheit.']) +
+        BSP('Rechteck: 10 cm lang, Umfang 32 cm. Wie breit ist es?', ['x = Breite in cm: 2 · 10 + 2x = 32', '20 + 2x = 32 → 2x = 12 → x = 6', 'Antwort: <b>Das Rechteck ist 6 cm breit.</b>']) +
+        regeln(['Yusuf ist 3 Jahre älter als Mia, zusammen 29 Jahre: x + x + 3 = 29 → 2x = 26 → x = 13. Antwort: <b>Mia ist 13 Jahre alt</b> (Yusuf 16).']) +
+        achtung('x = 13 allein ist noch keine Antwort. Schreib, was 13 ist – mit Einheit.') +
+        soTest('Mach die Probe. Schreib einen Antwortsatz.', '', 'Taxi: 4 + 2x = 30 hat die Lösung x = 13 (x = Anzahl der km).', '<b>Die Fahrt war 13 km lang.</b>'),
       aufgaben: ['antwort', 'rechteckU', 'alter'] },
   ],
   karten: {
@@ -279,26 +299,36 @@ const E3 = {
   id: 'konto', t: 'Das Bankkonto: Soll und Haben', sy: '🏦', farbe: '#7dffb0', ex: 'Teil 3', punkte: 9,
   imTest: [['Berechne den neuen Kontostand.'], ['Ist das Konto im Soll oder im Haben?']],
   regeln: [
-    { t: 'Haben und Soll', kurz: 'Geld kommt aufs Konto: <b>Einnahme = Haben (crédit, +)</b>. Geld geht vom Konto weg: <b>Ausgabe = Soll (débit, −)</b>.',
-      html: () => lead('Auf dem Kontoauszug steht jede Buchung in einer Spalte: <b>Haben</b> für Einnahmen, <b>Soll</b> für Ausgaben.') +
+    { t: 'Haben und Soll', kurz: 'Geld kommt aufs Konto: Einnahme = <b>Haben</b> (crédit, +). Geld geht vom Konto weg: Ausgabe = <b>Soll</b> (débit, −).',
+      html: () => lead('Auf dem Kontoauszug (der Liste der Bank) steht jede Buchung in einer Spalte: <b>Haben</b> für Einnahmen, <b>Soll</b> für Ausgaben.') +
         tabelle(['Buchung', 'Spalte', 'Zeichen'], [['Lohn 450 €', 'Haben (crédit)', '<b>+ 450 €</b>'], ['Handy 35 €', 'Soll (débit)', '<b>− 35 €</b>'], ['Bus-Abo 50 €', 'Soll (débit)', '<b>− 50 €</b>']]) +
-        trick('Haben = Geld, das du jetzt <b>hast</b>. Soll = Geld, das du zahlen <b>sollst</b>.'),
+        SO(['Frag: Kommt das Geld zu <b>mir</b> (Lohn, Taschengeld, Rückzahlung)? → Haben, +.', 'Geht das Geld <b>weg</b> (Einkauf, Rechnung, Abo)? → Soll, −.']) +
+        BSP('Rückzahlung von Lina, 19 €', ['Lina gibt dir Geld zurück → es kommt zu dir', '→ <b>Einnahme, Haben, +19 €</b>']) +
+        achtung('„Soll“ heißt nicht „sollte ich haben“. Soll = Geld, das du <b>zahlen</b> sollst.') +
+        soTest('Ist das Konto im Soll oder im Haben?', '', 'Handy-Rechnung 24 €: Soll oder Haben?', '<b>Soll</b> (Ausgabe, −24 €)'),
       aufgaben: ['habenSoll', 'habenSoll'] },
-    { t: 'Der neue Kontostand', kurz: '<b>Neuer Stand = alter Stand + Einnahmen − Ausgaben.</b> Rechne Zeile für Zeile: 120 + 450 − 35 − 50 = <b>485 €</b>.',
-      html: () => lead('Du startest beim <b>alten Kontostand</b> und rechnest die Buchungen der Reihe nach.') +
-        regeln(['Alter Stand: 120 €', '+ 450 (Lohn) → 570 €', '− 35 (Handy) → 535 €', '− 50 (Bus-Abo) → <b>485 €</b>']) +
-        soTest('Berechne den neuen Kontostand.', '', 'Stand 85 €. Ausgabe 120 €, Einnahme 50 €.', '85 − 120 + 50 = 15 €'),
+    { t: 'Der neue Kontostand', kurz: 'Neuer Stand = alter Stand + Einnahmen − Ausgaben. Rechne Zeile für Zeile: 120 + 450 − 35 − 50 = 485 €.',
+      html: () => lead('Du startest beim alten Kontostand und rechnest die Buchungen der Reihe nach.') +
+        SO(['Schreib den alten Kontostand auf.', 'Einnahme → plus. Ausgabe → minus.', 'Rechne Zeile für Zeile, bis alle Buchungen dran waren.']) +
+        BSP('alter Stand 120 €', ['+ 450 (Lohn) → 570 €', '− 35 (Handy) → 535 €', '− 50 (Bus-Abo) → <b>485 €</b>']) +
+        achtung('Nicht alle Zahlen einfach addieren: Ausgaben werden <b>abgezogen</b>.') +
+        soTest('Berechne den neuen Kontostand.', '', 'Stand 85 €. Ausgabe 120 €, Einnahme 50 €.', '85 − 120 + 50 = <b>15 €</b>'),
       aufgaben: ['neuerStand', 'neuerStand'] },
-    { t: 'Im Minus: das Konto ist überzogen', kurz: 'Geht mehr weg, als da ist, wird der Stand <b>negativ</b>: 40 € − 65 € = <b>−25 €</b>. Das Konto ist <b>überzogen</b> (im Soll).',
-      html: () => lead('Ein negativer Kontostand heißt: Du hast Schulden bei der Bank. Die Bank verlangt dafür meistens <b>Zinsen oder Gebühren</b>.') +
-        regeln(['40 € − 65 € = <b>−25 €</b> → im Soll, überzogen', 'Stand −130 €. Wie viel einzahlen, damit 200 € da sind? 130 € bis 0, dann 200 € → <b>330 €</b>']) +
-        achtung('−25 € heißt nicht „25 € Guthaben“. Das Minus bedeutet: 25 € fehlen.'),
+    { t: 'Im Minus: das Konto ist überzogen', kurz: 'Geht mehr weg, als da ist, wird der Stand negativ: 40 € − 65 € = −25 €. Das Konto ist <b>überzogen</b> (im Soll).',
+      html: () => lead('Ein negativer Kontostand heißt: Du hast <b>Schulden</b> bei der Bank. Das Konto ist <b>überzogen</b>. Die Bank verlangt dafür meistens Zinsen oder Gebühren.') +
+        SO(['Positiver Stand → im Haben (Guthaben). Negativer Stand → im Soll (überzogen).', 'Wie viel musst du einzahlen? Erst bis 0, dann bis zum Ziel.', 'Zähl beide Teile zusammen.']) +
+        BSP('Stand −130 €. Wie viel einzahlen, damit 200 € da sind?', ['bis 0: 130 €', 'dann bis 200 €: 200 €', '130 + 200 = <b>330 €</b>']) +
+        achtung('−25 € heißt <b>nicht</b> „25 € Guthaben“. Das Minus bedeutet: 25 € fehlen.') +
+        soTest('Ist das Konto im Soll oder im Haben?', '', 'Stand 40 €, Ausgabe 65 €. Neuer Stand?', '40 − 65 = <b>−25 €</b> → im Soll (überzogen)'),
       aufgaben: ['ueberzogen', 'einzahlen'] },
     { t: 'Den Kontoauszug lesen', kurz: 'Jede Zeile hat Datum, Text und einen Betrag im <b>Soll</b> (−) oder im <b>Haben</b> (+). Unten steht der neue Kontostand.',
-      html: () => lead('So sieht ein Kontoauszug aus. Alter Kontostand: <b>−20,00 €</b>.') +
+      html: () => lead('So sieht ein <b>Kontoauszug</b> aus. Alter Kontostand: −20,00 €.') +
         tabelle(['Datum', 'Text', 'Soll (−)', 'Haben (+)'], [['03.10.', 'Lohn', '', '300,00'], ['07.10.', 'Proberaum', '90,00', ''], ['15.10.', 'Fitness', '25,00', '']]) +
-        regeln(['−20 + 300 = 280', '280 − 90 = 190', '190 − 25 = <b>165,00 €</b> (im Haben)']),
-      aufgaben: ['auszug'] },
+        SO(['Fang beim <b>alten</b> Kontostand an.', 'Zahl in der Haben-Spalte → plus. Zahl in der Soll-Spalte → minus.', 'Rechne Zeile für Zeile. Das Letzte ist der neue Kontostand.']) +
+        BSP('der Auszug oben', ['−20 + 300 = 280', '280 − 90 = 190', '190 − 25 = <b>165,00 €</b> (im Haben)']) +
+        achtung('Der alte Stand kann negativ sein: Dann beginnst du bei −20, nicht bei 20.') +
+        soTest('Berechne den neuen Kontostand.', '', 'Alter Stand 150 €, Haben 242 €, Soll 30,50 €', '150 + 242 − 30,50 = <b>361,50 €</b>'),
+      aufgaben: ['auszug', 'auszug'] },
   ],
   karten: {
     habenSoll: { t: 'Haben oder Soll?', gen: () => {
@@ -350,24 +380,36 @@ const E4 = {
     { t: 'Kapital, Zinssatz, Zinsen', kurz: '<b>Kapital</b> = das Geld am Anfang. <b>Zinssatz</b> = wie viel Prozent im Jahr. <b>Zinsen</b> = das Geld, das dazukommt. Beim Sparen bekommst du Zinsen, beim Kredit zahlst du Zinsen.',
       html: () => lead('Legst du Geld auf ein Sparkonto, bezahlt dir die Bank dafür <b>Zinsen</b>. Leihst du dir Geld (<b>Kredit</b>), bezahlst du der Bank Zinsen.') +
         tabelle(['Begriff', 'Bedeutung', 'Beispiel'], [['Kapital', 'Geld am Anfang', '800 €'], ['Zinssatz', 'Prozent pro Jahr', '2 %'], ['Zinsen', 'Geld, das dazukommt', '16 €'], ['neuer Betrag', 'Kapital + Zinsen', '816 €']]) +
-        achtung('Beim <b>Kredit</b> zahlst du mehr zurück, als du bekommen hast: Kredit + Zinsen.'),
+        SO(['Das Geld am Anfang ist das <b>Kapital</b>.', 'Die Zahl mit % ist der <b>Zinssatz</b>.', 'Das Geld, das <b>dazukommt</b>, sind die <b>Zinsen</b>. Kapital + Zinsen = neuer Betrag.']) +
+        BSP('Mia legt 500 € zu 4 % an und bekommt 20 € dazu.', ['Kapital: 500 €', 'Zinssatz: 4 %', 'Zinsen: 20 € · neuer Betrag: 500 + 20 = <b>520 €</b>']) +
+        achtung('Beim Kredit zahlst du <b>mehr</b> zurück, als du bekommen hast: Kredit + Zinsen.') +
+        soTest('Berechne die Zinsen.', '', 'Aus 800 € werden 816 €. Wie hoch sind die Zinsen?', '816 − 800 = <b>16 €</b>'),
       aufgaben: ['begriffe', 'begriffe'] },
-    { t: 'Zinsen für ein Jahr', kurz: '<b>Zinsen = Kapital · Zinssatz : 100.</b> 800 € zu 2 %: 800 · 2 : 100 = <b>16 €</b>. Neuer Betrag: 800 + 16 = <b>816 €</b>.',
-      html: () => lead('Zinsen sind Prozente vom Kapital – wie in Modul 4.') +
-        regeln(['1.500 € zu 3 %: 1.500 · 3 : 100 = <b>45 €</b> Zinsen', 'Neuer Betrag: 1.500 + 45 = <b>1.545 €</b>', 'Kredit 900 € zu 6 %: 900 · 6 : 100 = 54 € → du zahlst 900 + 54 = <b>954 €</b> zurück']) +
+    { t: 'Zinsen für ein Jahr', kurz: '<b>Zinsen = Kapital · Zinssatz : 100</b>. 800 € zu 2 %: 800 · 2 : 100 = 16 €. Neuer Betrag: 800 + 16 = 816 €.',
+      html: () => lead('Zinsen sind Prozente vom Kapital – wie beim Prozentrechnen.') +
+        SO(['Rechne <b>Kapital · Zinssatz</b>.', 'Teile durch 100. Das sind die Zinsen für ein Jahr.', 'Neuer Betrag (oder Rückzahlung beim Kredit) = Kapital + Zinsen.']) +
+        BSP('1.500 € zu 3 %', ['1.500 · 3 = 4.500', '4.500 : 100 = <b>45 €</b> Zinsen', 'neuer Betrag: 1.500 + 45 = <b>1.545 €</b>']) +
+        regeln(['Kredit 900 € zu 6 %: 900 · 6 : 100 = 54 € → du zahlst 900 + 54 = <b>954 €</b> zurück']) +
         trick('1 % ist ein Hundertstel: 1 % von 800 € = 8 €. Dann 2 % = 16 €.') +
-        soTest('Berechne die Zinsen.', '', '1.000 € zu 5 % für ein Jahr', '1.000 · 5 : 100 = 50 €'),
+        achtung('Gefragt sind die <b>Zinsen</b> oder der <b>neue Betrag</b>? Lies die Frage genau.') +
+        soTest('Berechne die Zinsen.', '', '1.000 € zu 5 % für ein Jahr', '1.000 · 5 : 100 = <b>50 €</b>'),
       aufgaben: ['jahreszinsen', 'jahreszinsen', 'endbetrag'] },
-    { t: 'Mehrere Jahre und Monate', kurz: 'Mehrere Jahre (gleiche Zinsen jedes Jahr): Jahreszinsen <b>· Jahre</b>. Monate: Jahreszinsen <b>: 12 · Monate</b>.',
-      html: () => lead('Die Jahreszinsen sind dein Startpunkt.') +
-        regeln(['2.000 € zu 1,5 %: Jahreszinsen 30 € → 3 Jahre: 30 · 3 = <b>90 €</b>', '1.200 € zu 2 %: Jahreszinsen 24 € → 1 Monat: 24 : 12 = 2 € → 6 Monate: 2 · 6 = <b>12 €</b>', 'Kredit 600 € zu 8 % für 9 Monate: 48 : 12 · 9 = <b>36 €</b>']) +
+    { t: 'Mehrere Jahre und Monate', kurz: 'Mehrere Jahre (gleiche Zinsen jedes Jahr): Jahreszinsen · Jahre. Monate: Jahreszinsen : 12 · Monate.',
+      html: () => lead('Die <b>Jahreszinsen</b> (die Zinsen für ein Jahr) sind dein Startpunkt.') +
+        SO(['Rechne zuerst die Jahreszinsen: Kapital · Zinssatz : 100.', 'Mehrere Jahre: Jahreszinsen · Anzahl der Jahre.', 'Monate: Jahreszinsen : 12 (ein Monat), dann · Anzahl der Monate.']) +
+        BSP('1.200 € zu 2 % für 6 Monate', ['Jahreszinsen: 1.200 · 2 : 100 = 24 €', 'ein Monat: 24 : 12 = 2 €', '6 Monate: 2 · 6 = <b>12 €</b>']) +
+        regeln(['2.000 € zu 1,5 %: Jahreszinsen 30 € → 3 Jahre: 30 · 3 = <b>90 €</b>']) +
         achtung('Ein Jahr hat <b>12</b> Monate. Für Monate erst durch 12 teilen!') +
-        soTest('Berechne die Zinsen.', '', '1.200 € zu 2 % für 6 Monate', '24 : 12 · 6 = 12 €'),
+        soTest('Berechne die Zinsen.', '', 'Kredit 600 € zu 8 % für 9 Monate', '48 : 12 · 9 = <b>36 €</b>'),
       aufgaben: ['jahre', 'monate'] },
-    { t: 'Den Zinssatz finden', kurz: 'Zinssatz = <b>Zinsen : Kapital · 100</b>. Aus 2.500 € werden 2.575 €: 75 : 2.500 · 100 = <b>3 %</b>.',
-      html: () => lead('Kennst du das Kapital und die Zinsen, findest du den Zinssatz.') +
-        regeln(['Aus 2.500 € werden nach einem Jahr 2.575 €.', 'Zinsen: 2.575 − 2.500 = 75 €', 'Zinssatz: 75 : 2.500 · 100 = <b>3 %</b>']),
-      aufgaben: ['zinssatz'] },
+    { t: 'Den Zinssatz finden', kurz: '<b>Zinssatz = Zinsen : Kapital · 100</b>. Aus 2.500 € werden 2.575 €: 75 : 2.500 · 100 = 3 %.',
+      html: () => lead('Kennst du das Kapital und die Zinsen, findest du den <b>Zinssatz</b>.') +
+        SO(['Rechne die Zinsen aus: neuer Betrag − Kapital.', 'Teile die Zinsen durch das Kapital.', 'Nimm mal 100 → Zinssatz in %.']) +
+        BSP('Aus 2.500 € werden nach einem Jahr 2.575 €.', ['Zinsen: 2.575 − 2.500 = 75 €', '75 : 2.500 = 0,03', '0,03 · 100 = <b>3 %</b>']) +
+        achtung('Nicht den neuen Betrag durch das Kapital teilen: 2.575 : 2.500 · 100 = 103 – das sind <b>nicht</b> 103 %.') +
+        trick('Kontrolle: 3 % von 2.500 € = 2.500 · 3 : 100 = 75 € ✓') +
+        soTest('Berechne die Zinsen.', '', 'Aus 1.200 € werden nach einem Jahr 1.224 €. Zinssatz?', '24 : 1.200 · 100 = <b>2 %</b>'),
+      aufgaben: ['zinssatz', 'zinssatz'] },
   ],
   karten: {
     begriffe: { t: 'Kapital, Zinssatz, Zinsen', gen: () => {
@@ -430,29 +472,37 @@ const E5 = {
   id: 'einheiten', t: 'Volumeneinheiten umwandeln', sy: '🥛', farbe: '#ff9f6b', ex: 'Teil 5', punkte: 10,
   imTest: [['Wandle um. Benutze die Umwandlungstabelle.'], ['Wandle in Liter oder Milliliter um.']],
   regeln: [
-    { t: 'Was ist Volumen?', kurz: 'Das <b>Volumen</b> sagt, wie viel Platz ein Körper hat. <b>1 cm³</b> ist ein Würfel mit 1 cm Kante. Einheiten: <b>mm³, cm³, dm³, m³</b>.',
-      html: () => lead('Volumen misst du mit kleinen Würfeln. Ein Würfel mit 1 cm Kante hat <b>1 cm³</b> (Kubikzentimeter).') +
+    { t: 'Was ist Volumen?', kurz: 'Das <b>Volumen</b> sagt, wie viel Platz ein Körper hat. 1 cm³ ist ein Würfel mit 1 cm Kante. Einheiten: mm³, cm³, dm³, m³.',
+      html: () => lead('Das <b>Volumen</b> sagt, wie viel Platz ein Körper hat. Du misst es mit kleinen Würfeln. Ein Würfel mit 1 cm Kante hat <b>1 cm³</b> (Kubikzentimeter).') +
         tabelle(['Einheit', 'so groß ist das ungefähr'], [['1 mm³', 'ein Sandkorn'], ['1 cm³', 'ein Zuckerwürfel'], ['1 dm³ = 1 l', 'ein Milchkarton'], ['1 m³', 'eine große Kiste, 1 m lang, breit und hoch']]) +
-        trick('Die kleine 3 heißt „hoch 3“: Ein Würfel hat 3 Richtungen – lang, breit, hoch.'),
+        SO(['Stell dir das Ding vor: Wie groß ist es?', 'Vergleiche mit der Tabelle: Zuckerwürfel, Milchkarton oder große Kiste?', 'Wähle die passende Einheit.']) +
+        BSP('Ein Schwimmbecken hat etwa 400 ___ Wasser.', ['Ein Becken ist viel größer als eine Kiste.', '→ <b>m³</b>']) +
+        achtung('Die kleine 3 heißt „hoch 3“: Ein Würfel hat 3 Richtungen – lang, breit, hoch. cm³ ist etwas anderes als cm².') +
+        soTest('Welche Einheit passt?', '', 'Ein Milchkarton hat etwa 1 ___.', '<b>dm³</b> (= 1 l)'),
       aufgaben: ['einheitV', 'einheitV'] },
     { t: 'Immer mal 1.000: die Umwandlungstabelle', kurz: '<b>1 m³ = 1.000 dm³ · 1 dm³ = 1.000 cm³ · 1 cm³ = 1.000 mm³.</b> In der Tabelle hat jede Einheit <b>drei Spalten</b>.',
       html: () => lead('Von einer Volumeneinheit zur nächsten ist der Faktor <b>1.000</b> (nicht 10 und nicht 100!). Darum hat jede Einheit drei Spalten.') +
         umwTab([['m³', 3], ['dm³ (l)', 3], ['cm³ (ml)', 3], ['mm³', 3]], [['', '', '<b>4</b>', '0', '0', '0', '', '', '', '', '', ''], ['', '', '', '', '', '<b>6</b>', '0', '0', '0', '', '', '']]) +
-        regeln(['4 m³ = <b>4.000 dm³</b> (in die kleinere Einheit: mal 1.000)', '6 dm³ = <b>6.000 cm³</b>', '7.000 mm³ = <b>7 cm³</b> (in die größere Einheit: geteilt durch 1.000)']) +
+        SO(['In die <b>kleinere</b> Einheit (m³ → dm³): mal 1.000, also 3 Nullen anhängen.', 'In die <b>größere</b> Einheit (mm³ → cm³): geteilt durch 1.000, also 3 Nullen streichen.', 'Zwei Schritte (m³ → cm³)? Zweimal mal 1.000.']) +
+        BSP('4 m³ in dm³ und 7.000 mm³ in cm³', ['4 · 1.000 = <b>4.000 dm³</b>', '7.000 : 1.000 = <b>7 cm³</b>']) +
         achtung('Bei Längen ist der Faktor 10, bei Flächen 100, bei <b>Volumen 1.000</b>.') +
-        soTest('Wandle um.', '', '3 m³ = ___ dm³', '3.000 dm³'),
-      aufgaben: ['faktor1000', 'umwandeln', 'umwandeln'] },
+        soTest('Wandle um. Benutze die Umwandlungstabelle.', '', '3 m³ = ___ dm³', '<b>3.000</b> dm³'),
+      aufgaben: ['faktor1000@ohneLiter', 'umwandeln', 'umwandeln'] },
     { t: 'Kommazahlen in der Tabelle', kurz: 'Die letzte Ziffer <b>vor dem Komma</b> kommt in die letzte Spalte ihrer Einheit. 1,5 m³ = <b>1.500 dm³</b> · 250 cm³ = <b>0,25 dm³</b>.',
-      html: () => lead('So wandelst du Kommazahlen um: Die Ziffer vor dem Komma steht in der <b>letzten Spalte</b> ihrer Einheit. Dann füllst du mit Nullen auf und setzt das Komma hinter die neue Einheit.') +
+      html: () => lead('Auch Kommazahlen wandelst du mit der Tabelle um. Mal 1.000 heißt: Das Komma rückt <b>3 Stellen</b>.') +
         umwTab([['m³', 3], ['dm³ (l)', 3], ['cm³ (ml)', 3]], [['', '', '<b>1</b>', '5', '0', '0', '', '', ''], ['', '', '', '', '', '<b>0</b>', '2', '5', '0']]) +
-        regeln(['1,5 m³: die 1 in die letzte m³-Spalte, die 5 dahinter, Nullen bis dm³ → <b>1.500 dm³</b>', '250 cm³ in dm³: 0 in die letzte dm³-Spalte, dann 2 5 0 → <b>0,25 dm³</b>', '7.500 mm³ = <b>7,5 cm³</b>']) +
-        soTest('Wandle um.', '', '3,2 m³ = ___ dm³', '3.200 dm³'),
+        SO(['Die Ziffer <b>vor</b> dem Komma kommt in die <b>letzte</b> Spalte ihrer Einheit, die anderen rechts daneben.', 'Füll mit Nullen auf bis zur neuen Einheit.', 'Setz das Komma hinter die neue Einheit.']) +
+        BSP('1,5 m³ in dm³ und 250 cm³ in dm³', ['1,5 m³: die 1 in die letzte m³-Spalte, die 5 dahinter, Nullen bis dm³ → <b>1.500 dm³</b>', '250 cm³: in der dm³-Spalte steht nichts → 0 → <b>0,25 dm³</b>']) +
+        achtung('Das Komma rückt um <b>3</b> Stellen, nicht um 1: 7,72 dm³ = 7.720 cm³ (nicht 77,2).') +
+        soTest('Wandle um. Benutze die Umwandlungstabelle.', '', '3,2 m³ = ___ dm³', '<b>3.200</b> dm³'),
       aufgaben: ['komma', 'komma'] },
     { t: 'Liter und Milliliter', kurz: '<b>1 dm³ = 1 l</b> und <b>1 cm³ = 1 ml</b>. 1 l = 1.000 ml. 2,5 l = 2.500 ml = 2.500 cm³.',
       html: () => lead('Für Flüssigkeiten nimmst du Liter (l) und Milliliter (ml). Sie passen genau in die Tabelle: <b>l steht bei dm³</b>, <b>ml bei cm³</b>.') +
-        regeln(['2,5 l = 2,5 dm³ = <b>2.500 cm³</b> = 2.500 ml', '750 ml = <b>0,75 l</b>', '45 m³ = 45.000 dm³ = <b>45.000 l</b>']) +
+        SO(['Ersetze l durch dm³ und ml durch cm³.', 'Wandle in der Tabelle um (Faktor 1.000).', 'Vergleichen? Erst beide in dieselbe Einheit (z. B. ml).']) +
+        BSP('2,5 l in cm³ und 45 m³ in l', ['2,5 l = 2,5 dm³ = <b>2.500 cm³</b> (= 2.500 ml)', '45 m³ = 45.000 dm³ = <b>45.000 l</b>']) +
         trick('Ein Milchkarton (1 l) ist ein Würfel mit 1 dm = 10 cm Kante: 10 · 10 · 10 = 1.000 cm³.') +
-        soTest('Wandle um.', '', '0,75 l = ___ cm³', '750 cm³'),
+        achtung('1 l = <b>1.000</b> ml, nicht 100 ml: 750 ml = 0,75 l.') +
+        soTest('Wandle in Liter oder Milliliter um.', '', '0,75 l = ___ cm³', '<b>750</b> cm³'),
       aufgaben: ['liter', 'vergleichV'] },
   ],
   karten: {
@@ -460,8 +510,8 @@ const E5 = {
       const [s, e, art] = zufall(SCHAETZ), opt = art === 'k' ? ['mm³', 'cm³', 'dm³', 'm³'] : ['ml', 'l', 'mm³', 'm³'];
       return W(s.replace('…', '<b>___</b>') + (s.endsWith('…') ? '.' : '') + ' Welche Einheit passt?', e, [], 'mm³ für ganz Winziges, cm³/ml für Kleines, dm³/l für Flaschen und Kartons, m³ für Räume und Becken → <b>' + e + '</b>.', { optionen: opt });
     } },
-    faktor1000: { t: 'Mal 1.000', gen: () => {
-      const [von, nach, f] = zufall(FAKT);
+    faktor1000: { t: 'Mal 1.000', gen: (_s, thema) => {   // thema 'ohneLiter': nur m³, dm³, cm³, mm³ (Liter erklärt erst eine spätere Regel)
+      const [von, nach, f] = zufall(thema === 'ohneLiter' ? FAKT.filter(([v, n]) => !/l$/.test(n) && !/ l$/.test(v)) : FAKT);
       return W(B(von + ' = ___ ' + nach), Z(f) + ' ' + nach, [1, 10, 100, 1000, 1000000].filter((x) => x !== f).map((x) => Z(x) + ' ' + nach), f === 1 ? 'dm³ und l sind gleich groß, cm³ und ml auch → <b>' + von + ' = 1 ' + nach + '</b>.' : 'Von einer Volumeneinheit zur nächsten: mal 1.000' + (f === 1000000 ? ' – hier zweimal: 1.000 · 1.000' : '') + ' → <b>' + von + ' = ' + Z(f) + ' ' + nach + '</b>.');
     } },
     umwandeln: { t: 'Umwandeln', gen: (b) => {
@@ -511,32 +561,41 @@ const E6 = {
   id: 'koerper', t: 'Volumen von Quader, Prisma, Zylinder', sy: '📦', farbe: '#ff8ac6', ex: 'Teil 6', punkte: 10,
   imTest: [['Berechne das Volumen.'], ['Wie viele Liter passen hinein?'], ['Rechne mit π ≈ 3,14.']],
   regeln: [
-    { t: 'Quader und Würfel: V = a · b · c', kurz: '<b>Quader: V = Länge · Breite · Höhe.</b> <b>Würfel: V = a · a · a.</b> Das Ergebnis hat eine Kubik-Einheit (cm³, m³).',
-      html: () => lead('Erst rechnest du, wie viele Würfel auf den <b>Boden</b> passen (Länge · Breite). Dann, wie viele <b>Schichten</b> übereinander passen (Höhe).') +
+    { t: 'Quader und Würfel: V = a · b · c', kurz: 'Quader: <b>V = Länge · Breite · Höhe</b>. Würfel: <b>V = a · a · a</b>. Das Ergebnis hat eine Kubik-Einheit (cm³, m³).',
+      html: () => lead('Ein <b>Quader</b> ist ein Körper wie ein Schuhkarton. Erst rechnest du, wie viele Würfel auf den Boden passen. Dann, wie viele Schichten übereinander passen.') +
         quaderBild(5, 3, 4, 'a = 5 cm', 'b = 3 cm', 'c = 4 cm') +
-        regeln(['Boden: 5 · 3 = 15 Würfel · 4 Schichten → V = 5 · 3 · 4 = <b>60 cm³</b>', 'Würfel mit 4 cm Kante: V = 4 · 4 · 4 = <b>64 cm³</b>']) +
+        SO(['Boden: Länge · Breite.', 'Mal die Höhe (Anzahl der Schichten).', 'Einheit: cm · cm · cm = <b>cm³</b>. Würfel: alle Kanten gleich → a · a · a.']) +
+        BSP('der Quader im Bild', ['Boden: 5 · 3 = 15 Würfel', '4 Schichten: 15 · 4', 'V = <b>60 cm³</b>']) +
+        regeln(['Würfel mit 4 cm Kante: V = 4 · 4 · 4 = <b>64 cm³</b>']) +
         achtung('Nicht addieren! 5 + 3 + 4 = 12 ist kein Volumen.') +
-        soTest('Berechne das Volumen.', '', 'Quader 5 cm × 4 cm × 2 cm', '40 cm³'),
+        soTest('Berechne das Volumen.', '', 'Quader 5 cm × 4 cm × 2 cm', '5 · 4 · 2 = <b>40 cm³</b>'),
       aufgaben: ['quader', 'wuerfel'] },
-    { t: 'Gleiche Einheiten – und Liter', kurz: 'Alle Längen in <b>derselben Einheit</b>. Rechne in <b>dm</b>, dann sind dm³ gleich Liter: 2 m × 50 cm × 40 cm = 20 · 5 · 4 = <b>400 l</b>.',
+    { t: 'Gleiche Einheiten – und Liter', kurz: 'Alle Längen in derselben Einheit. Rechne in dm, dann sind dm³ gleich Liter: 2 m × 50 cm × 40 cm = 20 · 5 · 4 = 400 l.',
       html: () => lead('Stehen verschiedene Einheiten da, wandelst du zuerst um. Für Liter ist <b>dm</b> am praktischsten, weil 1 dm³ = 1 l.') +
-        regeln(['Karton 50 cm × 30 cm × 40 cm = 60.000 cm³ = 60 dm³ = <b>60 l</b>', 'Becken 2 m × 80 cm × 50 cm → 20 dm · 8 dm · 5 dm = <b>800 l</b>']) +
-        achtung('2 · 50 · 40 = 4.000 ist falsch – da sind m und cm gemischt.') +
-        soTest('Wie viele Liter passen hinein?', '', 'Aquarium 60 cm × 30 cm × 40 cm', '6 dm · 3 dm · 4 dm = 72 l'),
+        SO(['Wandle alle Längen in <b>dm</b> um (1 m = 10 dm, 10 cm = 1 dm).', 'Rechne Länge · Breite · Höhe.', 'Das Ergebnis in dm³ ist gleich viel in Liter.']) +
+        BSP('Becken 2 m × 80 cm × 50 cm', ['in dm: 20 dm · 8 dm · 5 dm', '20 · 8 · 5 = 800 dm³', '= <b>800 l</b>']) +
+        regeln(['Karton 50 cm × 30 cm × 40 cm = 60.000 cm³ = 60 dm³ = <b>60 l</b>']) +
+        achtung('2 · 80 · 50 = 8.000 ist falsch – da sind m und cm gemischt.') +
+        soTest('Wie viele Liter passen hinein?', '', 'Aquarium 60 cm × 30 cm × 40 cm', '6 dm · 3 dm · 4 dm = <b>72 l</b>'),
       aufgaben: ['quaderLiter', 'quaderLiter'] },
     { t: 'Prisma: Grundfläche mal Höhe', kurz: 'Für Quader, Prisma und Zylinder gilt <b>V = G · h</b>. Dreiecksprisma: G = g · h : 2, dann mal die Länge des Prismas.',
-      html: () => lead('<b>G</b> ist die Grundfläche (die Fläche vorne), <b>h</b> die Höhe oder Länge des Körpers.') +
+      html: () => lead('Ein <b>Prisma</b> hat vorne und hinten die gleiche Fläche. <b>G</b> ist diese Grundfläche, h die Höhe (oder Länge) des Körpers. Es gilt: <b>V = G · h</b>.') +
         prismaBild(6, 4, 10, 'g = 6 cm', 'h = 4 cm', 'Länge 10 cm') +
-        regeln(['Dreieck: G = 6 · 4 : 2 = <b>12 cm²</b>', 'Prisma: V = 12 · 10 = <b>120 cm³</b>', 'Ein Zelt: Dreieck g = 2 m, h = 1,5 m, 3 m lang → G = 1,5 m² → V = <b>4,5 m³</b>']) +
-        achtung('Beim Dreieck das <b>: 2</b> nicht vergessen!'),
-      aufgaben: ['gh', 'prisma', 'welcherKoerper'] },
-    { t: 'Zylinder: G = π · r · r', kurz: '<b>V = π · r · r · h</b> mit π ≈ 3,14. Ist der Durchmesser gegeben, rechnest du zuerst <b>r = d : 2</b>.',
-      html: () => lead('Ein Zylinder (eine Dose) hat einen <b>Kreis</b> als Grundfläche.') +
+        SO(['Berechne die Grundfläche G (beim Dreieck: g · h : 2).', 'Nimm G mal die Länge des Prismas.', 'Einheit: cm³ oder m³.']) +
+        BSP('das Prisma im Bild', ['Dreieck: G = 6 · 4 : 2 = 12 cm²', 'V = 12 · 10', '= <b>120 cm³</b>']) +
+        regeln(['Zelt: Dreieck g = 2 m, h = 1,5 m, 3 m lang → G = 1,5 m² → V = <b>4,5 m³</b>']) +
+        achtung('Beim Dreieck das <b>: 2</b> nicht vergessen!') +
+        soTest('Berechne das Volumen.', '', 'Grundfläche G = 6 cm², Höhe h = 13 cm', 'V = 6 · 13 = <b>78 cm³</b>'),
+      aufgaben: ['gh', 'prisma'] },
+    { t: 'Zylinder: G = π · r · r', kurz: '<b>V = π · r · r · h</b> mit π ≈ 3,14. Ist der Durchmesser gegeben, rechnest du zuerst r = d : 2.',
+      html: () => lead('Ein <b>Zylinder</b> (eine Dose) hat einen Kreis als Grundfläche.') +
         zylinderBild(3, 10, 'r', 'r = 3 cm', 'h = 10 cm') +
-        regeln(['G = 3,14 · 3 · 3 = <b>28,26 cm²</b>', 'V = 28,26 · 10 = <b>282,6 cm³</b> (≈ 283 ml)', 'Dose mit d = 8 cm, h = 12 cm: r = 4 → V = 3,14 · 4 · 4 · 12 = <b>602,88 cm³</b>']) +
+        SO(['Durchmesser gegeben? Erst r = d : 2.', 'Grundfläche: G = 3,14 · r · r.', 'V = G · h. Einheit: cm³ (= ml).']) +
+        BSP('der Zylinder im Bild', ['G = 3,14 · 3 · 3 = 28,26 cm²', 'V = 28,26 · 10', '= <b>282,6 cm³</b> (≈ 283 ml)']) +
+        regeln(['Dose mit d = 8 cm, h = 12 cm: r = 4 → V = 3,14 · 4 · 4 · 12 = <b>602,88 cm³</b>']) +
         achtung('Nicht mit dem Durchmesser rechnen! Erst r = d : 2.') +
-        soTest('Berechne das Volumen. Rechne mit π ≈ 3,14.', '', 'Zylinder: r = 2 cm, h = 15 cm', '3,14 · 2 · 2 · 15 = 188,4 cm³'),
-      aufgaben: ['zylinder', 'zylinder'] },
+        soTest('Berechne das Volumen. Rechne mit π ≈ 3,14.', '', 'Zylinder: r = 2 cm, h = 15 cm', '3,14 · 2 · 2 · 15 = <b>188,4 cm³</b>'),
+      aufgaben: ['zylinder', 'welcherKoerper', 'zylinder'] },
   ],
   karten: {
     quader: { t: 'Volumen Quader', gen: (b) => {

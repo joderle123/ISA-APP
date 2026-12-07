@@ -3,7 +3,7 @@
 import { createKursRahmen, spielResuemeeHtml, spielText } from './rahmen.js';
 import { testFr1Spiel } from './fr1.js';
 import { kompassSpiel } from './kompass.js';
-import { KOMPASS, KP_FARBEN } from './kompass-daten.js';
+import { KOMPASS, KP_FARBEN, KOMPASS_HEFTE } from './kompass-daten.js';
 import { pruefungSpiel, FAECHER } from './pruefung.js';
 import { PRUEFUNGEN } from './pruefung-daten.js';
 
@@ -15,7 +15,7 @@ export const KURSSPIELE = {
 // Kompass-Vertiefungen (Auftrag 1.12.2026): je Kapitel der Kompass-Hefte ein Spiel, Inhalte in kompass-daten.js
 for (const [code, d] of Object.entries(KOMPASS)) {
   const f = KP_FARBEN[d.nr];
-  KURSSPIELE[code] = { titel: d.titel, kicker: 'Kompass #' + d.heft + ' · Kapitel ' + d.nr + ' · Vertiefung', a1: f[0], a2: f[1], runden: d.teile.map((t) => t.t),
+  KURSSPIELE[code] = { titel: d.titel, kicker: 'Kompass #' + d.heft + ' ' + ((KOMPASS_HEFTE.find((h) => h[0] === d.heft) || [])[1] || '') + ' · Kapitel ' + d.nr, a1: f[0], a2: f[1], runden: d.teile.map((t) => t.t),
     dauer: 'etwa ' + Math.max(10, d.teile.length * 3) + ' Minuten · ' + d.teile.length + ' Teile, dann Kapitel-Check und dein Blatt', spiel: kompassSpiel({ ...d, code, a1: f[0], a2: f[1], akzent: f[2] }) };
 }
 

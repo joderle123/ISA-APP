@@ -10,6 +10,9 @@ const Z = (n) => zahl(rund(n));
 const ein = (n) => Z(n).replace('−', '-');            // so tippt man die Zahl: Minus von der Tastatur
 const T = (frage, wert, warum, x = {}) => ({ typ: 'tippen', frage, loesungen: [ein(wert)], muster: Z(wert), zahl: true, warum, ...x });
 const B = (t) => '<b class="pt-zahl">' + t + '</b>';
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
 const VZ = (n) => (n > 0 ? '+' + Z(n) : Z(n));         // mit Vorzeichen: +3, −5
 const geld = (x) => zahl(rund(x), 2);
 const PI = '<b>π ≈ 3,14</b>';
@@ -153,32 +156,39 @@ const E1 = {
   id: 'negativ', t: 'Negative Zahlen', sy: '🌡', farbe: '#5ec8ff', ex: 'Teil 1', punkte: 10,
   imTest: [['Schreib als Zahl mit Vorzeichen.'], ['Setze < oder > ein. Ordne die Zahlen.'], ['Berechne die Temperaturänderung.']],
   regeln: [
-    { t: 'Zahlen unter null', kurz: 'Unter null → <b>Minus</b> davor: 5 Grad unter null = <b>−5 °C</b>. Negative Zahlen liegen <b>links</b> von der 0.',
-      html: () => lead('Negative Zahlen liegen <b>unter null</b>. Du schreibst ein <b>Minus</b> davor. Du findest sie beim Thermometer, im Parkhaus und auf dem Konto.') +
+    { t: 'Zahlen unter null', kurz: 'Unter null → <b>Minus</b> davor: 5 Grad unter null = −5 °C. Negative Zahlen liegen links von der 0.',
+      html: () => lead('<b>Negative Zahlen</b> liegen <b>unter null</b>. Du schreibst ein <b>Minus</b> davor. Du findest sie beim Thermometer, im Parkhaus und auf dem Konto.') +
         strahl(-6, 6, [[-5, '−5'], [3, '+3', BLAU]]) +
-        regeln(['7 Grad unter null → <b>−7 °C</b>', 'Etage 2 unter dem Erdgeschoss → <b>−2</b>', 'Rechts von der 0: positive Zahlen (+3). Links von der 0: negative Zahlen (−5).', 'Je größer die Zahl nach dem Minus, desto <b>tiefer</b>: −10 liegt tiefer als −3.']) +
-        trick('Denk an ein Thermometer: oben ist es warm (plus), unten ist es kalt (minus).') +
-        soTest('Schreib als Zahl mit Vorzeichen.', '', 'Es ist 6 Grad unter null.', '−6 °C'),
+        SO(['Lies: Liegt der Wert <b>unter</b> null (unter dem Erdgeschoss, Schulden)? Dann Minus davor.', 'Liegt er <b>über</b> null? Dann Plus davor – oder gar kein Zeichen.', 'Auf dem Zahlenstrahl: rechts von der 0 positiv, links von der 0 negativ.']) +
+        BSP('drei Sätze', ['7 Grad unter null → <b>−7 °C</b>', 'Etage 2 unter dem Erdgeschoss → <b>−2</b>', 'Etage 3 über dem Erdgeschoss → <b>+3</b> (oder 3)']) +
+        achtung('Je größer die Zahl nach dem Minus, desto <b>tiefer</b>: −10 liegt tiefer als −3.') +
+        soTest('Schreib als Zahl mit Vorzeichen.', '', 'Es ist 6 Grad unter null.', '<b>−6 °C</b>'),
       aufgaben: ['alltag', 'thermo'] },
     { t: 'Vergleichen und ordnen', kurz: '<b>Weiter rechts = größer.</b> −2 > −8, weil −2 näher an der 0 liegt. Jede positive Zahl ist größer als jede negative.',
       html: () => lead('Auf dem Zahlenstrahl gilt immer: Die Zahl <b>weiter rechts</b> ist größer.') +
         strahl(-10, 4, [[-8, '−8'], [-2, '−2', BLAU]]) +
-        regeln(['−2 liegt rechts von −8 → <b>−2 &gt; −8</b> (−2 °C ist wärmer als −8 °C)', '0 &gt; −3 und +1 &gt; −100: positiv schlägt negativ', 'Ordnen von klein nach groß: <b>−7 &lt; −3 &lt; 0 &lt; 2 &lt; 5</b>']) +
+        SO(['Stell dir die Zahlen auf dem Zahlenstrahl vor.', 'Die Zahl weiter <b>rechts</b> ist größer.', 'Jede positive Zahl und die 0 sind größer als jede negative Zahl.']) +
+        BSP('−8 ▢ −2', ['−2 liegt weiter rechts (näher an der 0).', '→ <b>−8 &lt; −2</b> (−8 °C ist kälter)']) +
+        regeln(['Ordnen von klein nach groß: <b>−7 &lt; −3 &lt; 0 &lt; 2 &lt; 5</b>']) +
         achtung('−8 ist <b>nicht</b> größer als −2, nur weil 8 größer als 2 ist. −8 °C ist kälter – also kleiner!') +
-        soTest('Setze < oder > ein.', '', '−6 ▢ −2', '−6 &lt; −2'),
+        soTest('Setze < oder > ein. Ordne die Zahlen.', '', '−6 ▢ −2', '<b>−6 &lt; −2</b>'),
       aufgaben: ['vergleichN', 'vergleichN', 'ordnenN'] },
-    { t: 'Änderungen: Schritte zählen', kurz: 'Änderung = Schritte auf dem Zahlenstrahl. Über die 0? <b>In zwei Teilen</b> zählen: von −4 bis +3 sind es 4 + 3 = <b>7</b>.',
+    { t: 'Änderungen: Schritte zählen', kurz: 'Änderung = Schritte auf dem Zahlenstrahl. Über die 0? In zwei Teilen zählen: von −4 bis +3 sind es 4 + 3 = 7.',
       html: () => lead('Wie viel Grad ist es wärmer oder kälter geworden? Du zählst die <b>Schritte</b> vom Start bis zum Ziel.') +
         strahl(-6, 5, [[-4, 'Start', BLAU], [3, 'Ziel']]) +
-        regeln(['Von −4 °C bis 0 °C: <b>4</b> Schritte. Von 0 °C bis +3 °C: <b>3</b> Schritte. Zusammen: <b>7 Grad wärmer</b>.', 'Beide unter null: von −8 °C bis −3 °C → 8 − 3 = <b>5 Grad wärmer</b>.', 'Wärmer = Änderung <b>plus</b> (+7 °C). Kälter = Änderung <b>minus</b> (−7 °C).']) +
-        achtung('Über die 0 darfst du nicht einfach abziehen: von −4 bis +3 sind es nicht 4 − 3 = 1, sondern <b>4 + 3 = 7</b>.') +
-        soTest('Um wie viel Grad ist es wärmer geworden?', '', 'Morgens −6 °C, mittags +4 °C.', '6 + 4 = 10 Grad'),
+        SO(['Liegen Start und Ziel auf <b>verschiedenen</b> Seiten der 0? Zähl erst bis 0, dann weiter – und addiere.', 'Liegen beide auf der <b>gleichen</b> Seite? Große Zahl − kleine Zahl (ohne Vorzeichen).', 'Wärmer → Änderung mit Plus (+7 °C). Kälter → mit Minus (−7 °C).']) +
+        BSP('von −4 °C bis +3 °C', ['von −4 bis 0: <b>4</b> Schritte', 'von 0 bis +3: <b>3</b> Schritte', '4 + 3 = <b>7 Grad wärmer</b> → Änderung +7 °C']) +
+        regeln(['Beide unter null: von −8 °C bis −3 °C → 8 − 3 = <b>5 Grad wärmer</b>']) +
+        achtung('Über die 0 darfst du nicht einfach abziehen: von −4 bis +3 sind es nicht 4 − 3 = 1, sondern 4 + 3 = <b>7</b>.') +
+        soTest('Berechne die Temperaturänderung.', '', 'Morgens −6 °C, mittags +4 °C. Um wie viel Grad ist es wärmer?', '6 + 4 = <b>10 Grad</b>'),
       aufgaben: ['aenderung', 'aenderung'] },
-    { t: 'Neue Temperatur, neuer Kontostand', kurz: 'Wärmer / einzahlen → <b>nach oben</b> zählen. Kälter / abheben → <b>nach unten</b> zählen. 3 °C, 7 Grad kälter → <b>−4 °C</b>.',
-      html: () => lead('Du kennst den Start und die Änderung. Dann gehst du auf dem Zahlenstrahl nach oben (plus) oder nach unten (minus).') +
-        regeln(['Es sind <b>3 °C</b>, es wird <b>7 Grad kälter</b>: 3 Schritte bis 0, dann noch 4 Schritte → <b>−4 °C</b>', 'Konto <b>−20 €</b>, du zahlst <b>50 €</b> ein: 20 € bis 0, dann noch 30 € → <b>30 €</b>', 'Taucher auf <b>−12 m</b>, 5 m tiefer → <b>−17 m</b>']) +
-        trick('Mach immer einen Halt bei der 0: erst bis 0, dann den Rest.') +
-        soTest('Wie warm ist es jetzt?', '', 'Es sind −6 °C. Es wird 4 Grad wärmer.', '−2 °C'),
+    { t: 'Neue Temperatur, neuer Kontostand', kurz: 'Wärmer / einzahlen → nach <b>oben</b> zählen. Kälter / abheben → nach <b>unten</b> zählen. 3 °C, 7 Grad kälter → −4 °C.',
+      html: () => lead('Du kennst den Start und die Änderung. Dann gehst du auf dem Zahlenstrahl nach <b>oben</b> (plus) oder nach <b>unten</b> (minus).') +
+        SO(['Wärmer, einzahlen, höher → <b>plus</b> (nach oben). Kälter, abheben, tiefer → <b>minus</b> (nach unten).', 'Kommst du an der 0 vorbei? Zähl zuerst bis zur 0.', 'Zähl dann den Rest weiter.']) +
+        BSP('3 °C, es wird 7 Grad kälter', ['von 3 bis 0: 3 Schritte nach unten', 'es bleiben 7 − 3 = 4 Schritte unter die 0', '→ <b>−4 °C</b>']) +
+        regeln(['Konto −20 €, du zahlst 50 € ein: 20 € bis 0, dann noch 30 € → <b>30 €</b>', 'Taucher auf −12 m, 5 m tiefer → <b>−17 m</b>']) +
+        achtung('Kälter heißt nach <b>unten</b>: −5 °C und 2 Grad kälter ist −7 °C, nicht −3 °C.') +
+        soTest('Berechne die Temperaturänderung.', '', 'Es sind −6 °C. Es wird 4 Grad wärmer. Wie warm ist es jetzt?', '<b>−2 °C</b>'),
       aufgaben: ['neueTemp', 'neueTemp'] },
   ],
   karten: {
@@ -261,22 +271,27 @@ const E2 = {
   regeln: [
     { t: 'Proportional: doppelt so viel → doppelt so viel', kurz: '<b>Verdoppeln-Test</b>: Wird die eine Größe doppelt so groß, wird auch die andere doppelt so groß? Dann ist es proportional.',
       html: () => lead('Zwei Größen sind <b>proportional</b>, wenn sie immer gleich mitwachsen: doppelt so viel → doppelt so viel, dreimal so viel → dreimal so viel.') +
-        regeln(['1 Brötchen 0,50 € · 2 Brötchen 1,00 € · 4 Brötchen 2,00 € → <b>proportional</b> ✓', 'Alter und Körpergröße: Mit 10 Jahren bist du nicht doppelt so groß wie mit 5 → <b>nicht proportional</b>', 'Taxi mit 3 € Grundgebühr: 1 km 5 €, 2 km 7 € → <b>nicht proportional</b>']) +
-        achtung('Eine <b>Grundgebühr</b> (fester Betrag, der immer dazukommt) macht es <b>nicht proportional</b>.') +
-        soTest('Was kosten 6 Äpfel?', '', '3 Äpfel kosten 1,50 €.', 'Doppelt so viele → 3,00 €'),
+        SO(['Verdopple die erste Größe (z. B. die Anzahl).', 'Frag: Wird die zweite Größe (z. B. der Preis) <b>genau</b> doppelt so groß?', 'Ja → proportional. Nein (oder es gibt einen festen Betrag dazu) → nicht proportional.']) +
+        BSP('Brötchen', ['1 Brötchen 0,50 € · 2 Brötchen 1,00 € · 4 Brötchen 2,00 €', 'doppelt so viele → doppelt so teuer ✓', '→ <b>proportional</b>']) +
+        regeln(['Alter und Körpergröße: Mit 10 Jahren bist du nicht doppelt so groß wie mit 5 → <b>nicht</b> proportional']) +
+        achtung('Eine <b>Grundgebühr</b> (ein fester Betrag, der immer dazukommt) macht es nicht proportional: Taxi 3 € + 2 € pro km → 1 km 5 €, 2 km 7 €.') +
+        soTest('Ist die Zuordnung proportional? Begründe.', '', '3 Äpfel kosten 1,50 €. Was kosten 6 Äpfel?', 'doppelt so viele → <b>3,00 €</b>'),
       aufgaben: ['situation', 'verdoppeln'] },
-    { t: 'Die Tabelle: immer mit derselben Zahl mal', kurz: 'In einer proportionalen Tabelle rechnest du von oben nach unten <b>immer mit derselben Zahl mal</b>. Der Schlüssel ist der <b>Wert für 1</b>.',
-      html: () => lead('So prüfst du eine Tabelle: Rechne den <b>Wert für 1</b> aus. Passt er für alle Spalten, ist die Tabelle proportional.') +
+    { t: 'Die Tabelle: immer mit derselben Zahl mal', kurz: 'In einer proportionalen Tabelle rechnest du von oben nach unten immer mit <b>derselben Zahl</b> mal. Der Schlüssel ist der Wert für 1.',
+      html: () => lead('Bei einer proportionalen Tabelle rechnest du von oben nach unten immer mit <b>derselben Zahl</b> mal. Diese Zahl ist der <b>Wert für 1</b>.') +
         tabelle(['Anzahl', '1', '2', '4', '5'], [['Preis in €', '<b>3</b>', '6', '12', '15']]) +
-        regeln(['Wert für 1: 6 : 2 = <b>3</b>. Prüfen: 4 · 3 = 12 ✓, 5 · 3 = 15 ✓ → proportional', 'Lücke füllen: 7 Stück → 7 · 3 = <b>21 €</b>', 'Tabelle 1 → 5, 2 → 10, 3 → 14: 3 · 5 wäre 15, nicht 14 → <b>nicht proportional</b>']) +
-        trick('Schreib unter die Tabelle „· 3“ mit einem Pfeil von oben nach unten.') +
-        soTest('Ergänze die proportionale Tabelle.', '', '2 Stück → 6 €, 5 Stück → ?', '6 : 2 = 3, 5 · 3 = 15 €'),
+        SO(['Rechne den Wert für 1 aus: Preis : Anzahl (6 : 2 = 3).', 'Prüf alle Spalten: Anzahl · Wert für 1 = Preis?', 'Lücke füllen: Anzahl · Wert für 1.']) +
+        BSP('Ist die Tabelle proportional?', ['Wert für 1: 6 : 2 = 3', 'prüfen: 4 · 3 = 12 ✓ · 5 · 3 = 15 ✓', '→ <b>proportional</b> · Lücke bei 7 Stück: 7 · 3 = <b>21 €</b>']) +
+        achtung('Eine einzige Spalte, die nicht passt, reicht: 1 → 5, 2 → 10, 3 → 14 ist <b>nicht</b> proportional (3 · 5 = 15).') +
+        soTest('Ergänze die proportionale Tabelle.', '', '2 Stück → 6 €, 5 Stück → ?', '6 : 2 = 3 → 5 · 3 = <b>15 €</b>'),
       aufgaben: ['propJaNein', 'tabelleErg', 'tabelleErg'] },
-    { t: 'Proportional im Graph: Gerade durch (0;0)', kurz: 'Proportional im Graph = alle Punkte auf <b>einer Geraden</b>, die durch den <b>Nullpunkt (0;0)</b> geht.',
-      html: () => lead('Zeichnest du die Wertepaare einer proportionalen Tabelle als Punkte ein, liegen sie auf einer <b>Geraden durch (0;0)</b>. 0 kg kosten 0 €.') +
+    { t: 'Proportional im Graph: Gerade durch (0;0)', kurz: 'Proportional im Graph = alle Punkte auf einer <b>Geraden</b>, die durch den <b>Nullpunkt (0;0)</b> geht.',
+      html: () => lead('Zeichnest du die Werte als Punkte ein, liegen sie bei einer proportionalen Zuordnung auf einer <b>Geraden durch (0;0)</b>. 0 kg kosten 0 €.') +
         gitter([['', 1, 2], ['', 2, 4], ['', 3, 6]], { geraden: [[0, 0, 1, 2]], ax: ['kg', '€'] }) +
-        regeln(['Gerade <b>und</b> durch (0;0) → proportional', 'Gerade, aber sie beginnt bei (0;3) → <b>nicht</b> proportional (Grundgebühr)', 'Ablesen: Gehe bei 3 kg senkrecht nach oben bis zur Geraden, dann waagerecht zur €-Achse → <b>6 €</b>']) +
-        achtung('Ein Knick in der Linie oder ein Start über der 0: dann ist es nicht proportional.'),
+        SO(['Prüf: Liegen alle Punkte auf einer <b>geraden</b> Linie?', 'Prüf: Geht die Linie durch den <b>Nullpunkt (0;0)</b>?', 'Beides ja → proportional.', 'Ablesen: Bei der Zahl unten senkrecht hoch bis zur Linie, dann waagerecht nach links.']) +
+        BSP('Was kosten 3 kg? (Graph im Bild)', ['bei 3 kg senkrecht nach oben bis zur Geraden', 'dann waagerecht nach links zur €-Achse', '→ <b>6 €</b>']) +
+        achtung('Ein Knick in der Linie oder ein Start über der 0, z. B. bei (0;3): dann ist es <b>nicht</b> proportional.') +
+        soTest('Lies am Graph ab.', '', 'Was kosten 2 kg? (Graph oben)', '<b>4 €</b>'),
       aufgaben: ['graphProp', 'graphAblesen'] },
   ],
   karten: {
@@ -353,29 +368,37 @@ const E3 = {
   id: 'dreisatz', t: 'Der Dreisatz', sy: '🧮', farbe: '#ffd166', ex: 'Teil 3', punkte: 10,
   imTest: [['Löse mit dem Dreisatz.'], ['Rechne zuerst den Wert für 1 aus.'], ['Löse die Sachaufgabe. Schreib einen Antwortsatz.']],
   regeln: [
-    { t: 'Schritt 1: zurück auf 1 (teilen)', kurz: 'Erst den <b>Wert für 1</b> ausrechnen: 3 Stifte kosten 6 € → 1 Stift: 6 € <b>: 3</b> = 2 €.',
-      html: () => lead('Beim Dreisatz rechnest du zuerst aus, was <b>ein</b> Stück kostet. Dafür <b>teilst</b> du.') +
-        regeln(['3 Stifte → 6 € · 1 Stift → 6 € : 3 = <b>2 €</b>', '4 Hefte → 10 € · 1 Heft → 10 € : 4 = <b>2,50 €</b>', '2 kg → 3 € · 1 kg → 3 € : 2 = <b>1,50 €</b>']) +
+    { t: 'Schritt 1: zurück auf 1 (teilen)', kurz: 'Erst den <b>Wert für 1</b> ausrechnen: 3 Stifte kosten 6 € → 1 Stift: 6 € : 3 = 2 €.',
+      html: () => lead('Der <b>Dreisatz</b> ist ein Rechenweg in drei Zeilen. Zuerst rechnest du aus, was <b>ein</b> Stück kostet. Dafür teilst du.') +
+        SO(['Schreib auf, was gegeben ist: 4 Hefte → 10 €.', 'Teile den Preis durch die Anzahl.', 'Das ist der <b>Wert für 1</b>: 1 Heft → 2,50 €.']) +
+        BSP('4 Hefte kosten 10 €', ['gegeben: 4 Hefte → 10 €', '10 € : 4 = 2,50 €', '→ 1 Heft kostet <b>2,50 €</b>']) +
+        regeln(['3 Stifte → 6 € · 1 Stift → 6 € : 3 = <b>2 €</b>', '2 kg → 3 € · 1 kg → 3 € : 2 = <b>1,50 €</b>']) +
         achtung('Zurück auf 1 heißt <b>geteilt</b> durch die Anzahl – nicht mal!') +
-        soTest('Wie viel kostet 1 Heft?', '', '5 Hefte kosten 7,50 €.', '7,50 € : 5 = 1,50 €'),
+        soTest('Rechne zuerst den Wert für 1 aus.', '', '5 Hefte kosten 7,50 €. Wie viel kostet 1 Heft?', '7,50 € : 5 = <b>1,50 €</b>'),
       aufgaben: ['fuerEins', 'fuerEins'] },
-    { t: 'Schritt 2: hoch auf die gesuchte Zahl (mal)', kurz: '„<b>Erst durch, dann mal.</b>“ 3 Stifte → 6 €, 1 Stift → 2 €, 5 Stifte → 2 € · 5 = 10 €.',
+    { t: 'Schritt 2: hoch auf die gesuchte Zahl (mal)', kurz: '„Erst durch, dann mal.“ 3 Stifte → 6 €, 1 Stift → 2 €, 5 Stifte → 2 € · 5 = 10 €.',
       html: () => lead('Dann nimmst du den Wert für 1 <b>mal</b> die gesuchte Anzahl. Schreib immer drei Zeilen untereinander:') +
         tabelle(['', 'Anzahl', 'Preis'], [['gegeben', '3 Stifte', '6,00 €'], [': 3 ↓', '1 Stift', '<b>2,00 €</b>'], ['· 5 ↓', '5 Stifte', '<b>10,00 €</b>']]) +
-        trick('Die mittlere Zeile (für 1) ist der Schlüssel. Markiere sie farbig.') +
+        SO(['Zeile 1: das Gegebene (3 Stifte → 6 €).', 'Zeile 2: zurück auf 1 – <b>teilen</b> (1 Stift → 2 €).', 'Zeile 3: hoch auf die gesuchte Zahl – <b>mal</b> (5 Stifte → 10 €).']) +
+        BSP('4 Brote kosten 8 €. Was kosten 7 Brote?', ['4 Brote → 8 €', ': 4 → 1 Brot → 2 €', '· 7 → 7 Brote → <b>14 €</b>']) +
         achtung('Nicht einfach dazuzählen: 3 Stifte 6 €, 5 Stifte sind <b>nicht</b> 6 € + 2 = 8 €.') +
-        soTest('Löse mit dem Dreisatz.', '', '4 Brote kosten 8 €. Was kosten 7 Brote?', '1 Brot 2 €, 7 Brote 14 €'),
+        trick('Die mittlere Zeile (für 1) ist der Schlüssel. Markiere sie farbig.') +
+        soTest('Löse mit dem Dreisatz.', '', '6 Kinokarten kosten 54 €. Was kosten 4 Kinokarten?', '1 Karte: 54 € : 6 = 9 € → 4 Karten: 9 € · 4 = <b>36 €</b>'),
       aufgaben: ['dreisatz', 'schema', 'dreisatz'] },
-    { t: 'Sachaufgaben mit dem Dreisatz', kurz: '① Die <b>zwei Größen</b> finden (Zeit und Weg, Personen und Mehl …). ② Dreisatz. ③ <b>Antwortsatz mit Einheit</b>.',
-      html: () => lead('Viele Aufgaben aus dem Alltag sind Dreisatz-Aufgaben. Unterstreiche die zwei Größen, die zusammengehören.') +
-        regeln(['Ein Zug fährt in <b>3 Stunden 240 km</b>. Wie weit in 5 Stunden?', '1 Stunde: 240 km : 3 = <b>80 km</b> · 5 Stunden: 80 km · 5 = <b>400 km</b>', 'Antwort: In 5 Stunden fährt der Zug <b>400 km</b>.']) +
-        trick('Frag dich am Ende: Kann das stimmen? Mehr Stunden → mehr km.'),
+    { t: 'Sachaufgaben mit dem Dreisatz', kurz: '① Die zwei Größen finden (Zeit und Weg, Personen und Mehl …). ② Dreisatz. ③ Antwortsatz mit Einheit.',
+      html: () => lead('Viele Aufgaben aus dem Alltag sind Dreisatz-Aufgaben. Es gibt immer <b>zwei Größen</b>, die zusammengehören.') +
+        SO(['Unterstreiche die zwei Größen (z. B. Stunden und km).', 'Rechne den Dreisatz: erst auf 1, dann auf die gesuchte Zahl.', 'Schreib einen <b>Antwortsatz</b> mit Einheit.']) +
+        BSP('Ein Zug fährt in 3 Stunden 240 km. Wie weit in 5 Stunden?', ['1 Stunde: 240 km : 3 = 80 km', '5 Stunden: 80 km · 5 = 400 km', 'Antwort: In 5 Stunden fährt der Zug <b>400 km</b>.']) +
+        achtung('Frag dich am Ende: Kann das stimmen? Mehr Stunden → mehr km. Weniger Stunden → weniger km.') +
+        soTest('Löse die Sachaufgabe. Schreib einen Antwortsatz.', '', 'Ein Drucker druckt in 6 Minuten 150 Seiten. Wie viele Seiten in 3 Minuten?', '150 : 6 = 25 → 25 · 3 = 75 → In 3 Minuten druckt er <b>75 Seiten</b>.'),
       aufgaben: ['sach', 'sach'] },
     { t: 'Umgekehrt: Wie viele bekomme ich?', kurz: 'Für 12 € bekommst du 4 Hefte → 1 Heft 3 €. Für 21 € bekommst du 21 : 3 = <b>7 Hefte</b>.',
-      html: () => lead('Manchmal ist das Geld gegeben und die <b>Anzahl</b> gesucht. Auch dann rechnest du zuerst den Preis für 1.') +
-        regeln(['4 Hefte kosten 12 € → 1 Heft: 12 € : 4 = <b>3 €</b>', 'Für 21 € bekommst du: 21 € : 3 € = <b>7 Hefte</b>']) +
-        soTest('Wie viele Hefte bekommst du für 21 €?', '', '4 Hefte kosten 12 €.', '7 Hefte'),
-      aufgaben: ['wieViele'] },
+      html: () => lead('Manchmal ist das <b>Geld</b> gegeben und die <b>Anzahl</b> gesucht. Auch dann rechnest du zuerst den Preis für 1.') +
+        SO(['Rechne den Preis für 1 Stück aus.', 'Teile das Geld, das du hast, durch den Preis für 1.', 'Das Ergebnis ist die Anzahl.']) +
+        BSP('4 Hefte kosten 12 €. Wie viele bekommst du für 21 €?', ['1 Heft: 12 € : 4 = 3 €', '21 € : 3 € = 7', '→ <b>7 Hefte</b>']) +
+        achtung('Hier teilst du zweimal: erst für den Preis von 1, dann das Geld durch diesen Preis.') +
+        soTest('Löse mit dem Dreisatz.', '', '5 Lampen kosten 75 €. Wie viele Lampen bekommst du für 45 €?', '1 Lampe: 15 € → 45 : 15 = <b>3 Lampen</b>'),
+      aufgaben: ['wieViele', 'wieViele'] },
   ],
   karten: {
     fuerEins: { t: 'Wert für 1', gen: (b) => {
@@ -427,31 +450,40 @@ const E4 = {
   id: 'koordinaten', t: 'Das Koordinatensystem', sy: '🗺', farbe: '#b48cff', ex: 'Teil 4', punkte: 9,
   imTest: [['Lies die Koordinaten der Punkte ab.'], ['Zeichne die Punkte ein und verbinde sie.'], ['Sind die Geraden parallel oder senkrecht?']],
   regeln: [
-    { t: 'Die Achsen und der Ursprung', kurz: '<b>x-Achse</b> waagerecht (nach rechts), <b>y-Achse</b> senkrecht (nach oben). Sie treffen sich im <b>Ursprung (0;0)</b>.',
-      html: () => lead('Ein Koordinatensystem hat zwei Achsen. Sie treffen sich im <b>Ursprung</b>, dem Punkt (0;0).') +
+    { t: 'Die Achsen und der Ursprung', kurz: '<b>x-Achse</b> waagerecht (nach rechts), <b>y-Achse</b> senkrecht (nach oben). Sie treffen sich im <b>Ursprung</b> (0;0).',
+      html: () => lead('Ein <b>Koordinatensystem</b> hat zwei Achsen: die <b>x-Achse</b> (waagerecht, nach rechts) und die <b>y-Achse</b> (senkrecht, nach oben). Sie treffen sich im <b>Ursprung</b> (0;0).') +
         gitter([['O', 0, 0, DK], ['A', 4, 0, BLAU], ['B', 0, 3, GRUEN]]) +
-        regeln(['<b>x-Achse</b>: die waagerechte Achse (nach rechts)', '<b>y-Achse</b>: die senkrechte Achse (nach oben)', 'A(4;0) liegt <b>auf der x-Achse</b> (y = 0) · B(0;3) liegt <b>auf der y-Achse</b> (x = 0)']) +
-        achtung('(0;3) liegt auf der <b>y</b>-Achse – nicht auf der x-Achse! Die 0 vorne heißt: 0 nach rechts.'),
-      aufgaben: ['achse'] },
-    { t: 'Koordinaten (x;y): erst rechts, dann hoch', kurz: '<b>P(3;2)</b>: erst <b>3 nach rechts</b> (x), dann <b>2 nach oben</b> (y). x kommt immer zuerst.',
-      html: () => lead('Ein Punkt hat zwei Koordinaten: <b>(x;y)</b>. Du startest im Ursprung.') +
+        SO(['Schau den Punkt (x;y) an.', 'Ist y = 0? Dann liegt der Punkt <b>auf der x-Achse</b>.', 'Ist x = 0? Dann liegt er <b>auf der y-Achse</b>. Sind beide 0 → Ursprung.']) +
+        BSP('A(4;0) und B(0;3) im Bild', ['A: y = 0 → 0 nach oben → <b>auf der x-Achse</b>', 'B: x = 0 → 0 nach rechts → <b>auf der y-Achse</b>']) +
+        achtung('(0;3) liegt auf der <b>y-Achse</b> – nicht auf der x-Achse! Die 0 vorne heißt: 0 nach rechts.') +
+        soTest('Lies die Koordinaten der Punkte ab.', '', 'Wo liegt der Punkt (5;0)?', '<b>auf der x-Achse</b>'),
+      aufgaben: ['achse', 'achse'] },
+    { t: 'Koordinaten (x;y): erst rechts, dann hoch', kurz: 'P(3;2): erst <b>3 nach rechts</b> (x), dann <b>2 nach oben</b> (y). x kommt immer zuerst.',
+      html: () => lead('Ein Punkt hat zwei <b>Koordinaten</b>: (x;y). Du startest im Ursprung.') +
         gitter([['P', 3, 2], ['Q', 2, 3, BLAU]]) +
-        regeln(['P(3;2): <b>3 nach rechts</b>, dann <b>2 nach oben</b>', 'Q(2;3) ist ein anderer Punkt: 2 nach rechts, 3 nach oben', 'Ablesen: vom Punkt senkrecht nach unten → x, waagerecht nach links → y']) +
+        SO(['Starte im Ursprung (0;0).', 'Geh <b>x</b> Kästchen nach <b>rechts</b>.', 'Geh dann <b>y</b> Kästchen nach <b>oben</b>.', 'Ablesen andersherum: vom Punkt senkrecht nach unten → x, waagerecht nach links → y.']) +
+        BSP('P im Bild', ['vom Ursprung 3 nach rechts → x = 3', 'dann 2 nach oben → y = 2', '→ <b>P(3;2)</b>']) +
+        achtung('Nicht vertauschen: Q(2;3) ist ein anderer Punkt als P(3;2).') +
         trick('„Erst durch den Flur (x, nach rechts), dann die Treppe hoch (y).“') +
-        soTest('Lies die Koordinaten ab.', '', 'Ein Punkt liegt 4 rechts und 1 oben.', '(4;1)'),
+        soTest('Lies die Koordinaten der Punkte ab.', '', 'Ein Punkt liegt 4 nach rechts und 1 nach oben.', '<b>(4;1)</b>'),
       aufgaben: ['ablesen', 'finden', 'ablesen'] },
-    { t: 'Geraden: parallel, senkrecht, schneidend', kurz: '<b>Parallel</b>: gleicher Abstand, treffen sich nie. <b>Senkrecht</b>: kreuzen sich im <b>90°-Winkel</b>. <b>Schneidend</b>: treffen sich im <b>Schnittpunkt</b>.',
-      html: () => lead('Durch zwei Punkte geht genau eine Gerade. Zwei Geraden können so zueinander liegen:') +
+    { t: 'Geraden: parallel, senkrecht, schneidend', kurz: '<b>Parallel</b>: gleicher Abstand, treffen sich nie. <b>Senkrecht</b>: kreuzen sich im 90°-Winkel. <b>Schneidend</b>: treffen sich im Schnittpunkt.',
+      html: () => lead('Durch zwei Punkte geht genau eine <b>Gerade</b>. Zwei Geraden können so zueinander liegen:') +
         '<div class="pt-reihe">' + gitter([], { n: 5, geraden: [[0, 1, 1, 2], [2, 0, 3, 1, BLAU]] }) + gitter([['S', 2, 3, DK]], { n: 5, geraden: [[0, 3, 1, 3], [2, 0, 2, 1, BLAU]] }) + '</div>' +
         '<p class="kr-leise">links: parallel · rechts: senkrecht mit Schnittpunkt S(2;3)</p>' +
-        regeln(['<b>parallel</b>: wie Bahngleise – überall gleicher Abstand', '<b>senkrecht</b>: wie ein Pluszeichen + (90°, prüfe mit dem Geodreieck)', '<b>schneidend</b>: sie kreuzen sich in einem Punkt, dem <b>Schnittpunkt</b>']) +
-        achtung('Senkrechte Geraden schneiden sich auch – aber immer genau im rechten Winkel.'),
+        SO(['Treffen sich die Geraden nie, mit überall gleichem Abstand (wie Bahngleise)? → <b>parallel</b>.', 'Kreuzen sie sich im rechten Winkel (wie +)? → <b>senkrecht</b>. Prüf mit dem Geodreieck.', 'Kreuzen sie sich schräg? → <b>schneidend</b>. Der Kreuzungspunkt heißt <b>Schnittpunkt</b>.']) +
+        BSP('rechtes Bild', ['rot waagerecht, blau senkrecht → Winkel 90°', '→ <b>senkrecht</b>', 'Schnittpunkt: 2 nach rechts, 3 nach oben → <b>S(2;3)</b>']) +
+        achtung('Senkrechte Geraden schneiden sich auch – aber immer genau im <b>rechten</b> Winkel.') +
+        soTest('Sind die Geraden parallel oder senkrecht?', '', 'Linkes Bild oben', '<b>parallel</b>'),
       aufgaben: ['geradenArt', 'schnittpunkt'] },
-    { t: 'Figuren im Koordinatensystem', kurz: 'Rechteck A(1;1), B(5;1), C(5;4) → <b>D(1;4)</b>. Länge: 5 − 1 = <b>4</b>, Breite: 4 − 1 = <b>3</b>.',
-      html: () => lead('Mit Punkten kannst du Figuren zeichnen. Seitenlängen findest du durch Abziehen der Koordinaten.') +
+    { t: 'Figuren im Koordinatensystem', kurz: 'Rechteck A(1;1), B(5;1), C(5;4) → D(1;4). Länge: 5 − 1 = 4, Breite: 4 − 1 = 3.',
+      html: () => lead('Mit Punkten kannst du Figuren zeichnen. Seitenlängen findest du durch <b>Abziehen</b> der Koordinaten.') +
         gitter([['A', 1, 1], ['B', 5, 1], ['C', 5, 4], ['D', 1, 4, GRUEN]], { strecken: [[1, 1, 5, 1], [5, 1, 5, 4], [5, 4, 1, 4, GRUEN, true], [1, 4, 1, 1, GRUEN, true]] }) +
-        regeln(['D hat das x von A (1) und das y von C (4) → <b>D(1;4)</b>', 'AB waagerecht: 5 − 1 = <b>4</b> Einheiten · BC senkrecht: 4 − 1 = <b>3</b> Einheiten']),
-      aufgaben: ['viereck'] },
+        SO(['Fehlende Ecke beim Rechteck: Sie hat das <b>x</b> vom Punkt darunter (oder darüber) und das <b>y</b> vom Punkt daneben.', 'Waagerechte Seite: großes x − kleines x.', 'Senkrechte Seite: großes y − kleines y.']) +
+        BSP('Rechteck ABCD im Bild', ['D liegt über A (x = 1) und neben C (y = 4) → <b>D(1;4)</b>', 'AB waagerecht: 5 − 1 = <b>4</b> Einheiten', 'BC senkrecht: 4 − 1 = <b>3</b> Einheiten']) +
+        achtung('Zähl die <b>Kästchen</b> zwischen den Punkten, nicht die Gitterlinien.') +
+        soTest('Zeichne die Punkte ein und verbinde sie.', '', 'A(2;1), B(6;1), C(6;3). Welche Koordinaten hat D beim Rechteck ABCD?', '<b>D(2;3)</b>'),
+      aufgaben: ['viereck', 'viereck'] },
   ],
   karten: {
     ablesen: { t: 'Koordinaten ablesen', gen: (b) => {
@@ -519,31 +551,36 @@ const E5 = {
   imTest: [['Berechne die Fläche und den Umfang.'], ['Zerlege die Figur und berechne ihre Fläche.']],
   regeln: [
     { t: 'Parallelogramm: Fläche = g · h', kurz: '<b>A = g · h</b> (Grundseite mal Höhe). Die Höhe steht <b>senkrecht</b> auf g – sie ist nicht die schräge Seite!',
-      html: () => lead('Schneide beim Parallelogramm links ein Dreieck ab und setze es rechts an: Es entsteht ein <b>Rechteck</b> mit der Grundseite g und der Höhe h.') +
+      html: () => lead('Ein <b>Parallelogramm</b> hat zwei Paare paralleler Seiten. Schneidest du links ein Dreieck ab und setzt es rechts an, entsteht ein Rechteck mit g und h.') +
         paraBild({ g: 6, h: 4, s: 5, lg: 'g = 6 cm', lh: 'h = 4 cm', ls: '5 cm' }) +
-        regeln(['A = g · h = 6 · 4 = <b>24 cm²</b>', 'Die schräge Seite (5 cm) brauchst du für die Fläche <b>nicht</b>.', 'Höhe gesucht: A = 24 cm², g = 6 cm → h = 24 : 6 = <b>4 cm</b>']) +
-        achtung('Die Höhe ist der <b>senkrechte</b> Abstand (gestrichelt, mit rechtem Winkel). 6 · 5 = 30 wäre falsch.') +
-        soTest('Berechne die Fläche.', '', 'g = 8 cm, h = 4 cm, schräge Seite 5 cm', 'A = 8 · 4 = 32 cm²'),
-      aufgaben: ['paraA', 'paraA', 'hoehe'] },
-    { t: 'Umfang: alle Seiten zusammen', kurz: 'Parallelogramm: <b>U = 2 · a + 2 · b</b>. Trapez: <b>U = a + b + c + d</b>. Der Umfang hat die Einheit <b>cm</b> (nicht cm²).',
-      html: () => lead('Der Umfang ist der Weg einmal um die Figur herum. Du addierst <b>alle Seiten</b>.') +
-        regeln(['Parallelogramm mit a = 5 cm und b = 3 cm: U = 2 · 5 + 2 · 3 = 10 + 6 = <b>16 cm</b>', 'Trapez mit den Seiten 6 cm, 4 cm, 3 cm, 5 cm: U = 6 + 4 + 3 + 5 = <b>18 cm</b>']) +
+        SO(['Such die Grundseite <b>g</b> und die Höhe <b>h</b> (gestrichelt, mit rechtem Winkel).', 'Rechne <b>A = g · h</b>. Die schräge Seite brauchst du nicht.', 'Höhe gesucht? <b>h = A : g</b>.']) +
+        BSP('das Parallelogramm im Bild', ['g = 6 cm, h = 4 cm (die 5 cm sind die schräge Seite)', 'A = 6 · 4 = <b>24 cm²</b>', 'rückwärts: A = 24 cm², g = 6 cm → h = 24 : 6 = <b>4 cm</b>']) +
+        achtung('Die Höhe ist der <b>senkrechte</b> Abstand. 6 · 5 = 30 wäre falsch.') +
+        soTest('Berechne die Fläche und den Umfang.', '', 'Parallelogramm: g = 8 cm, h = 4 cm, schräge Seite 5 cm. Fläche?', 'A = 8 · 4 = <b>32 cm²</b>'),
+      aufgaben: ['paraA', 'paraA'] },
+    { t: 'Umfang: alle Seiten zusammen', kurz: 'Parallelogramm: <b>U = 2 · a + 2 · b</b>. Trapez: <b>U = a + b + c + d</b>. Der Umfang hat die Einheit cm (nicht cm²).',
+      html: () => lead('Der <b>Umfang</b> ist der Weg einmal um die Figur herum. Du addierst alle Seiten.') +
+        SO(['Schreib alle Seitenlängen auf.', 'Parallelogramm: Gegenüberliegende Seiten sind gleich lang → <b>U = 2 · a + 2 · b</b>.', 'Trapez: alle 4 Seiten addieren → <b>U = a + b + c + d</b>. Einheit: cm oder m.']) +
+        BSP('zwei Figuren', ['Parallelogramm a = 5 cm, b = 3 cm: U = 2 · 5 + 2 · 3 = 10 + 6 = <b>16 cm</b>', 'Trapez 6 cm, 4 cm, 3 cm, 5 cm: U = 6 + 4 + 3 + 5 = <b>18 cm</b>']) +
         achtung('Die Höhe h gehört <b>nicht</b> zum Umfang – sie ist keine Seite.') +
-        soTest('Berechne den Umfang.', '', 'Parallelogramm: a = 8 cm, b = 5 cm', 'U = 2 · 8 + 2 · 5 = 26 cm'),
+        soTest('Berechne die Fläche und den Umfang.', '', 'Parallelogramm: a = 8 cm, b = 5 cm. Umfang?', 'U = 2 · 8 + 2 · 5 = <b>26 cm</b>'),
       aufgaben: ['paraU', 'trapezU'] },
-    { t: 'Trapez: Fläche = (a + c) : 2 · h', kurz: '<b>A = (a + c) : 2 · h</b>. a und c sind die zwei <b>parallelen</b> Seiten. Erst addieren, dann halbieren, dann mal h.',
-      html: () => lead('Ein Trapez hat zwei <b>parallele</b> Seiten a und c. (a + c) : 2 ist die mittlere Breite – als wäre es ein Rechteck.') +
+    { t: 'Trapez: Fläche = (a + c) : 2 · h', kurz: '<b>A = (a + c) : 2 · h</b>. a und c sind die zwei parallelen Seiten. Erst addieren, dann halbieren, dann mal h.',
+      html: () => lead('Ein <b>Trapez</b> hat zwei parallele Seiten a und c. (a + c) : 2 ist die mittlere Breite – als wäre es ein Rechteck.') +
         trapezBild({ a: 8, c: 4, h: 3, lA: 'a = 8 cm', lC: 'c = 4 cm', lH: 'h = 3 cm' }) +
-        regeln(['① a + c = 8 + 4 = 12', '② 12 : 2 = 6', '③ 6 · 3 = <b>18 cm²</b>']) +
+        SO(['Addiere die zwei parallelen Seiten: a + c.', 'Teile durch 2.', 'Nimm mal die Höhe h.', 'Höhe gesucht? h = A : ((a + c) : 2).']) +
+        BSP('das Trapez im Bild', ['a + c = 8 + 4 = 12', '12 : 2 = 6', '6 · 3 = <b>18 cm²</b>']) +
         achtung('Das „: 2“ nicht vergessen! (8 + 4) · 3 = 36 wäre doppelt so viel.') +
-        soTest('Berechne die Fläche des Trapezes.', '', 'a = 12 cm, c = 8 cm, h = 5 cm', '(12 + 8) : 2 · 5 = 50 cm²'),
-      aufgaben: ['trapezA', 'trapezA', 'formel'] },
-    { t: 'Zusammengesetzte Figuren', kurz: '① In bekannte Figuren <b>zerlegen</b>. ② Jede Fläche einzeln rechnen. ③ <b>Addieren</b> – ein Loch <b>abziehen</b>.',
-      html: () => lead('Schwierige Figuren zerlegst du in Rechtecke, Dreiecke und Trapeze.') +
+        soTest('Berechne die Fläche und den Umfang.', '', 'Trapez: a = 12 cm, c = 8 cm, h = 5 cm. Fläche?', '(12 + 8) : 2 · 5 = <b>50 cm²</b>'),
+      aufgaben: ['trapezA', 'hoehe', 'formel'] },
+    { t: 'Zusammengesetzte Figuren', kurz: '① In bekannte Figuren zerlegen. ② Jede Fläche einzeln rechnen. ③ Addieren – ein Loch abziehen.',
+      html: () => lead('Schwierige Figuren <b>zerlegst</b> du in Rechtecke, Dreiecke und Trapeze.') +
         hausBild(8, 5, 3, 'm') +
-        regeln(['Wand (Rechteck): 8 · 5 = 40 m²', 'Dach (Dreieck): 8 · 3 : 2 = 12 m²', 'Zusammen: 40 + 12 = <b>52 m²</b>', 'Rechteck 10 · 6 mit quadratischem Loch 2 · 2: 60 − 4 = <b>56 cm²</b>']) +
-        trick('Bei einer L-Form: das große Rechteck rechnen und die fehlende Ecke abziehen.') +
-        soTest('Berechne die Fläche der Figur.', '', 'Haus: Rechteck 6 m · 4 m, Dach 6 m breit und 2 m hoch', '24 + 6 = 30 m²'),
+        SO(['Zerlege die Figur in bekannte Figuren.', 'Rechne jede Fläche einzeln.', 'Zähl die Flächen zusammen. Ein <b>Loch</b> ziehst du ab.']) +
+        BSP('das Haus im Bild', ['Wand (Rechteck): 8 · 5 = 40 m²', 'Dach (Dreieck): 8 · 3 : 2 = 12 m²', 'zusammen: 40 + 12 = <b>52 m²</b>']) +
+        regeln(['Rechteck 10 cm · 6 cm mit quadratischem Loch 2 cm · 2 cm: 60 − 4 = <b>56 cm²</b>']) +
+        achtung('Beim Dreieck das „: 2“ nicht vergessen: Dach = 8 · 3 : 2, nicht 8 · 3.') +
+        soTest('Zerlege die Figur und berechne ihre Fläche.', '', 'Haus: Rechteck 6 m · 4 m, Dach 6 m breit und 2 m hoch', '24 + 6 = <b>30 m²</b>'),
       aufgaben: ['zusammen', 'zusammen'] },
   ],
   karten: {
@@ -623,27 +660,35 @@ const E6 = {
     { t: 'Radius und Durchmesser', kurz: '<b>Radius r</b>: vom Mittelpunkt M zum Rand. <b>Durchmesser d</b>: ganz durch. <b>d = 2 · r</b> und <b>r = d : 2</b>.',
       html: () => lead('Jeder Punkt auf dem Kreis ist gleich weit vom <b>Mittelpunkt M</b> entfernt.') +
         '<div class="pt-reihe">' + kreisBild('r', 'r = 5 cm') + kreisBild('d', 'd = 10 cm') + '</div>' +
-        regeln(['r = 5 cm → d = 2 · 5 = <b>10 cm</b>', 'd = 10 cm → r = 10 : 2 = <b>5 cm</b>']) +
-        achtung('Lies genau: Steht in der Aufgabe <b>d</b>, musst du für die Formeln zuerst r = d : 2 rechnen.'),
+        SO(['<b>Radius r</b>: von M bis zum Rand. <b>Durchmesser d</b>: einmal ganz durch, durch M.', 'Radius gegeben → <b>d = 2 · r</b>.', 'Durchmesser gegeben → <b>r = d : 2</b>.']) +
+        BSP('r und d', ['r = 5 cm → d = 2 · 5 = <b>10 cm</b>', 'd = 10 cm → r = 10 : 2 = <b>5 cm</b>']) +
+        achtung('Lies genau: Steht in der Aufgabe <b>d</b>, musst du für die Formeln zuerst r = d : 2 rechnen.') +
+        soTest('Berechne den Umfang und die Fläche des Kreises. Rechne mit π ≈ 3,14.', '', 'Der Durchmesser ist 14 cm. Wie groß ist der Radius?', 'r = 14 : 2 = <b>7 cm</b>'),
       aufgaben: ['rd', 'rd'] },
-    { t: 'Der Umfang: U = 2 · π · r', kurz: '<b>U = 2 · π · r</b> (oder π · d). Wir rechnen mit <b>π ≈ 3,14</b>. Einheit: cm, m.',
-      html: () => lead('π (sprich „Pi“) ist eine besondere Zahl: Der Umfang ist immer etwas mehr als <b>3-mal</b> der Durchmesser. Wir rechnen mit ' + PI + '.') +
-        regeln(['r = 5 cm: U = 2 · 3,14 · 5 = <b>31,4 cm</b>', 'd = 10 cm: U = 3,14 · 10 = <b>31,4 cm</b> (gleich, weil d = 2 · r)', 'Ein Rad mit r = 30 cm: U = 2 · 3,14 · 30 = <b>188,4 cm</b>']) +
-        trick('Rechne zuerst 2 · 3,14 = 6,28. Dann U = 6,28 · r.') +
-        soTest('Berechne den Umfang. Rechne mit π ≈ 3,14.', '', 'r = 10 cm', 'U = 2 · 3,14 · 10 = 62,8 cm'),
+    { t: 'Der Umfang: U = 2 · π · r', kurz: '<b>U = 2 · π · r</b> (oder π · d). Wir rechnen mit π ≈ 3,14. Einheit: cm, m.',
+      html: () => lead('<b>π</b> (sprich „Pi“) ist eine besondere Zahl: Der Umfang ist immer etwas mehr als 3-mal der Durchmesser. Wir rechnen mit <b>π ≈ 3,14</b>.') +
+        SO(['Schreib r auf. Ist d gegeben? Dann r = d : 2 (oder gleich U = 3,14 · d).', 'Rechne 2 · 3,14 = 6,28.', 'Rechne <b>U = 6,28 · r</b>. Einheit: cm oder m.']) +
+        BSP('r = 5 cm', ['U = 2 · 3,14 · 5', '= 6,28 · 5', '= <b>31,4 cm</b>']) +
+        regeln(['d = 10 cm: U = 3,14 · 10 = <b>31,4 cm</b> (gleich, weil d = 2 · r)']) +
+        achtung('Umfang ist eine Länge: Einheit <b>cm</b>, nicht cm².') +
+        soTest('Berechne den Umfang und die Fläche des Kreises. Rechne mit π ≈ 3,14.', '', 'r = 10 cm. Umfang?', 'U = 2 · 3,14 · 10 = <b>62,8 cm</b>'),
       aufgaben: ['kreisU', 'kreisU'] },
-    { t: 'Die Fläche: A = π · r · r', kurz: '<b>A = π · r · r</b> (π · r²). Beim Umfang kommt r <b>einmal</b> vor, bei der Fläche <b>zweimal</b>. Einheit: cm², m².',
-      html: () => lead('Für die Fläche nimmst du den Radius <b>zweimal</b>: π · r · r.') +
-        regeln(['r = 5 cm: A = 3,14 · 5 · 5 = 3,14 · 25 = <b>78,5 cm²</b>', 'd = 4 cm → r = 2 cm: A = 3,14 · 2 · 2 = <b>12,56 cm²</b>', 'Zaun um ein Beet → <b>Umfang</b>. Rasen für ein Beet → <b>Fläche</b>.']) +
-        achtung('r · r ist nicht r · 2! Bei r = 5 ist r · r = 25, aber r · 2 = 10.') +
-        soTest('Berechne die Fläche. Rechne mit π ≈ 3,14.', '', 'Eine Pizza hat r = 15 cm.', 'A = 3,14 · 15 · 15 = 706,5 cm²'),
+    { t: 'Die Fläche: A = π · r · r', kurz: '<b>A = π · r · r</b> (π · r²). Beim Umfang kommt r einmal vor, bei der Fläche zweimal. Einheit: cm², m².',
+      html: () => lead('Für die <b>Fläche</b> nimmst du den Radius <b>zweimal</b>: A = π · r · r.') +
+        SO(['Schreib r auf. Ist d gegeben? Erst r = d : 2.', 'Rechne r · r.', 'Nimm mal 3,14. Einheit: cm² oder m².']) +
+        BSP('r = 5 cm', ['r · r = 5 · 5 = 25', 'A = 3,14 · 25 = <b>78,5 cm²</b>']) +
+        regeln(['d = 4 cm → r = 2 cm: A = 3,14 · 2 · 2 = <b>12,56 cm²</b>', 'Zaun um ein Beet → Umfang. Rasen für ein Beet → Fläche.']) +
+        achtung('r · r ist <b>nicht</b> r · 2! Bei r = 5 ist r · r = 25, aber r · 2 = 10.') +
+        soTest('Berechne den Umfang und die Fläche des Kreises. Rechne mit π ≈ 3,14.', '', 'Eine Pizza hat r = 15 cm. Fläche?', 'A = 3,14 · 15 · 15 = <b>706,5 cm²</b>'),
       aufgaben: ['kreisA', 'kreisA', 'kreisWas'] },
-    { t: 'Halbkreis und Figuren mit Kreisen', kurz: 'Halbkreis: <b>π · r · r : 2</b>. Figur mit Halbkreis: Rechteck + Halbkreis. Rundes Loch: Rechteck <b>minus</b> Kreis.',
-      html: () => lead('Ein Halbkreis ist ein halber Kreis – also rechnest du die Kreisfläche und teilst durch 2.') +
+    { t: 'Halbkreis und Figuren mit Kreisen', kurz: 'Halbkreis: π · r · r : 2. Figur mit Halbkreis: Rechteck + Halbkreis. Rundes Loch: Rechteck minus Kreis.',
+      html: () => lead('Ein <b>Halbkreis</b> ist ein halber Kreis – also rechnest du die Kreisfläche und teilst durch 2.') +
         halbBild('rechteckHalb', 4, 10, 'm') +
-        regeln(['Rechteck: 10 · 8 = 80 m²', 'Halbkreis: 3,14 · 4 · 4 : 2 = 25,12 m²', 'Zusammen: 80 + 25,12 = <b>105,12 m²</b>']) +
-        achtung('Die Höhe des Rechtecks ist hier der <b>Durchmesser</b> (8 m). Der Radius ist 4 m.'),
-      aufgaben: ['halbkreis'] },
+        SO(['Zerlege die Figur: Rechteck, Halbkreis, Kreis.', 'Halbkreis: 3,14 · r · r : 2.', 'Zusammenzählen – ein rundes Loch ziehst du ab.']) +
+        BSP('die Figur im Bild', ['Rechteck: 10 · 8 = 80 m²', 'Halbkreis (r = 4 m): 3,14 · 4 · 4 : 2 = 25,12 m²', 'zusammen: 80 + 25,12 = <b>105,12 m²</b>']) +
+        achtung('Die Höhe des Rechtecks ist hier der <b>Durchmesser</b> (8 m). Der Radius ist 4 m.') +
+        soTest('Berechne die Fläche der Figur.', '', 'Halbkreis mit r = 10 cm', '3,14 · 10 · 10 : 2 = <b>157 cm²</b>'),
+      aufgaben: ['halbkreis', 'halbkreis'] },
   ],
   karten: {
     rd: { t: 'Radius und Durchmesser', gen: (b) => {

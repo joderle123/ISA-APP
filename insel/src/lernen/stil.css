@@ -1,0 +1,76 @@
+/* Lernen – Startseite (Kompass und Fächer). Ruhig, dunkel wie das Kurs-Fenster, große Tippflächen, ab 15 px Schrift. */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-latin-wght-normal.woff2) format("woff2"); }
+:root { --bg: #0b0f1d; --bg2: #121933; --karte: rgba(255, 255, 255, .06); --rand: rgba(255, 255, 255, .12); --text: #f4f6fb; --leise: #a6afc4; --gut: #3ddc97; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; background: radial-gradient(900px 500px at 90% -10%, rgba(111, 99, 224, .28), transparent 60%), radial-gradient(800px 500px at -10% 110%, rgba(20, 165, 133, .2), transparent 60%), var(--bg); }
+body.im-kurs { overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#app { max-width: 1080px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marke { display: flex; align-items: center; gap: 10px; } .marke > span { font-size: 34px; }
+.marke b { display: block; font-size: 24px; font-weight: 1000; line-height: 1; } .marke small { color: var(--leise); font-size: 14px; }
+.wer { display: flex; align-items: center; gap: 10px; text-align: right; } .wer b { display: block; font-size: 17px; } .wer small { display: block; color: var(--leise); font-size: 13px; }
+.rund { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--rand); background: var(--karte); font-size: 18px; }
+.reiter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 6px; padding: 6px; border-radius: 18px; background: rgba(255, 255, 255, .05); border: 1px solid var(--rand); }
+.reiter button { min-height: 50px; border: 0; border-radius: 13px; background: transparent; font-size: 18px; font-weight: 900; color: var(--leise); }
+.reiter button.an { background: linear-gradient(135deg, #6f63e0, #14a585); color: #fff; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .6); }
+.intro { font-size: 17px; line-height: 1.45; color: #dfe4f0; margin: 14px 2px; max-width: 760px; }
+.leise { color: var(--leise); font-size: 15px; margin: 18px 2px; }
+.weiter { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; margin: 6px 0 14px; padding: 14px 16px; border-radius: 20px; border: 0; background: linear-gradient(120deg, #6f63e0, #2fb8a8); color: #fff; }
+.weiter .sy { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .22); font-size: 18px; }
+.weiter div { flex: 1; min-width: 0; } .weiter small { display: block; font-size: 13px; opacity: .9; text-transform: uppercase; letter-spacing: .06em; }
+.weiter b { display: block; font-size: 19px; } .weiter em { display: block; font-style: normal; font-size: 14px; opacity: .9; margin-bottom: 6px; }
+.bereich { margin: 18px 0 8px; } .bereich h2 { margin: 0; font-size: 21px; font-weight: 1000; } .bereich > p { margin: 2px 0 10px; color: var(--leise); font-size: 15px; }
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.raster.module { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.thema, .modul { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 118px; padding: 14px; text-align: left; border-radius: 20px; border: 1px solid var(--rand);
+  background: linear-gradient(150deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); transition: transform .12s; }
+.thema:active, .modul:active, .weiter:active { transform: scale(.98); }
+.thema .sy { font-size: 30px; line-height: 1; } .thema b, .modul b { font-size: 18px; font-weight: 900; line-height: 1.2; }
+.thema small, .modul small { color: var(--leise); font-size: 14px; margin-top: auto; }
+.thema.bald, .modul:disabled { opacity: .5; }
+.modul .nr { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--a1); }
+.modul.fertig { border-color: rgba(61, 220, 151, .5); } .modul.fertig .nr { color: var(--gut); }
+.lb { display: block; width: 100%; height: 7px; border-radius: 5px; background: rgba(255, 255, 255, .13); overflow: hidden; margin-top: 4px; } .lb i { display: block; height: 100%; border-radius: inherit; }
+.heft { margin-top: 10px; }
+.zurueck { min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--rand); background: var(--karte); font-size: 16px; }
+.heft-kopf { display: flex; align-items: center; gap: 14px; margin: 16px 2px; } .heft-kopf .sy { font-size: 52px; }
+.heft-text { margin: -4px 2px 16px; font-size: 18px; line-height: 1.5; color: var(--text); max-width: 46em; }
+.heft-kopf small { color: var(--a1); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; } .heft-kopf h2 { margin: 0; font-size: 30px; font-weight: 1000; }
+.kapitel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kapitel button, .kapitel li.bald { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; border-radius: 20px; border: 1px solid var(--rand); background: linear-gradient(150deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); }
+.kapitel li.bald { opacity: .5; }
+.kapitel .nr { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 1000; background: linear-gradient(135deg, var(--a1), var(--a2)); color: #10142a; }
+.kapitel .nr.f { background: var(--gut); }
+.kapitel div { flex: 1; min-width: 0; } .kapitel b { display: block; font-size: 19px; } .kapitel small { display: block; color: #dfe4f0; font-size: 15px; margin-top: 2px; }
+.kapitel em { display: block; font-style: normal; color: var(--leise); font-size: 14px; margin-top: 4px; } .kapitel em.gut { color: var(--gut); }
+.kapitel .los { flex: none; font-size: 18px; color: var(--a1); }
+.fuss { margin: 26px 2px 6px; color: var(--leise); font-size: 14px; line-height: 1.45; border-top: 1px solid var(--rand); padding-top: 14px; }
+/* Kurs-Fenster: Ebene wie in Annexe Junglinster */
+.ly-ebene { position: fixed; inset: 0; z-index: 50; display: grid; padding: 0; background: #070a14; overscroll-behavior: contain; }
+.ly-ebene[hidden] { display: none; }
+.ly-karte { position: relative; }
+.ly-ebene[data-art="name"] { place-items: center; padding: 16px; background: rgba(7, 10, 20, .92); }
+.namekarte { width: min(460px, 100%); padding: 24px; border-radius: 24px; background: linear-gradient(160deg, #1a2140, #10152a); border: 1px solid var(--rand); text-align: center; }
+.namekarte .sy { font-size: 46px; } .namekarte h2 { margin: 6px 0; font-size: 26px; } .namekarte p { color: #dfe4f0; font-size: 16px; line-height: 1.4; }
+.namekarte input { width: 100%; min-height: 52px; margin: 8px 0 14px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--rand); background: rgba(255, 255, 255, .06); color: #fff; font: inherit; font-size: 20px; }
+.namekarte .knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.namekarte button { min-height: 50px; padding: 0 22px; border-radius: 14px; border: 1px solid var(--rand); background: var(--karte); font-size: 17px; }
+.namekarte button.haupt { border: 0; background: linear-gradient(135deg, #6f63e0, #14a585); color: #fff; }
+/* Kurs-Fenster auf dem Handy quer: Kopf und Aufgabe schmaler, Kerbe frei */
+.ly-ebene .kr-kopf, .ly-ebene .kr-aufgabe { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+@media (max-height: 500px) {
+  .ly-ebene .kr-kopf { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; gap: 8px; }
+  .ly-ebene .kr-rund { width: 38px; height: 38px; border-radius: 12px; font-size: 17px; }
+  .ly-ebene .kr-titel b { font-size: 17px; } .ly-ebene .kr-aufgabe { padding-top: 5px; padding-bottom: 5px; } .ly-ebene .kr-aufgabe p { font-size: 15px; }
+  .ly-ebene .kr .kr-h2 { font-size: 23px; } .ly-ebene .kr-gross { font-size: 40px; } .ly-ebene .kr-hero { padding: 20px; }
+}
+@media (max-width: 520px) { .raster, .raster.module { grid-template-columns: 1fr 1fr; } .thema, .modul { min-height: 108px; padding: 12px; } .heft-kopf h2 { font-size: 26px; } }
+
+.namekarte.breit { width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto; text-align: left; }
+.namekarte.breit .sy, .namekarte.breit h2 { text-align: center; } .namekarte.breit h2 + p { text-align: center; }
+.namekarte h3 { margin: 18px 0 6px; font-size: 18px; }
+.tab { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tab td { padding: 8px 6px; border-top: 1px solid var(--rand); vertical-align: top; } .tab td:last-child { color: var(--gut); white-space: nowrap; }
+@media (max-width: 520px) { .tab td:last-child { white-space: normal; } }

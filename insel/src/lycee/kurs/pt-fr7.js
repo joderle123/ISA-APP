@@ -22,19 +22,27 @@ const U = (s) => esc(s).replace(/\[([^\]]+)\]/g, '<u>$1</u>');        // [Wort] 
 // Französische Beispielzeilen mit 🔊 (Tags werden für die Stimme entfernt)
 const bsp = (zeilen) => regeln(zeilen.map((z) => z + ' ' + hoerKnopf(z)));
 const H = (z) => z + ' ' + hoerKnopf(z);
+// Beispiel mit 🔊 und deutscher Bedeutung · Schritte „So gehst du vor“
+const bspDe = (paare) => regeln(paare.map(([f, d]) => f + ' ' + hoerKnopf(f) + (d ? ' <span class="pf-leise">= ' + d + '</span>' : '')));
+const schritte = (zeilen, titel = 'So gehst du vor:') => '<p><b>' + titel + '</b></p><ol class="pf-schritte">' + zeilen.map((z) => '<li>' + z + '</li>').join('') + '</ol>';
+const de = (z) => '<br><small>= ' + z + '</small>';
 const PERS = { je: 'je', tu: 'tu', il: 'il / elle / on', nous: 'nous', vous: 'vous', ils: 'ils / elles' };
 
 // ---------- Etappe 1: Le conditionnel ----------
 const END_C = { je: 'ais', tu: 'ais', il: 'ait', nous: 'ions', vous: 'iez', ils: 'aient' };
 const END_F = { je: 'ai', tu: 'as', il: 'a', nous: 'ons', vous: 'ez', ils: 'ont' };
 const ANDERE = { je: ['il', 'ils'], tu: ['il', 'ils'], il: ['ils', 'nous'], nous: ['ils', 'vous'], vous: ['nous', 'ils'], ils: ['il', 'nous'] };
-const KONTEXT = ['Si j’étais riche,', 'Si nous avions le temps,', 'S’il faisait beau,', 'Si on gagnait un concours,'];
-const COND_SUBJ = [['je', 'je'], ['tu', 'tu'], ['ma sœur', 'il'], ['mon frère', 'il'], ['on', 'il'], ['nous', 'nous'], ['vous', 'vous'], ['mes parents', 'ils'], ['mes amies', 'ils']];
-// [Infinitiv, Stamm (wie Futur), falscher Stamm oder null, Rest]
-const COND_V = [
-  ['aller', 'ir', 'aller', 'au Canada'], ['faire', 'fer', 'fair', 'le tour du monde'], ['visiter', 'visiter', null, 'le Japon'], ['partir', 'partir', null, 'pendant un an'],
-  ['prendre', 'prendr', 'prender', 'le train de nuit pour Rome'], ['voyager', 'voyager', null, 'en voilier'], ['acheter', 'achèter', 'achetr', 'une nouvelle guitare'],
-  ['avoir', 'aur', 'avoir', 'une grande maison'], ['pouvoir', 'pourr', 'pouvoir', 'voyager partout'], ['venir', 'viendr', 'venir', 'à Vianden avec la classe'], ['être', 'ser', null, 'en vacances tout le temps'],
+// Konditional: feste Sätze – Bedingung (si + Imparfait) und Folge passen inhaltlich zusammen
+// [Satz, Grundform, Stamm (wie im Futur), falscher Stamm oder null, Person]
+const COND = [
+  ['Si j’étais riche, j’___ au Canada.', 'aller', 'ir', 'aller', 'je'], ['Si j’étais riche, j’___ une grande maison avec un jardin.', 'avoir', 'aur', 'avoir', 'je'],
+  ['Si je n’avais pas d’école, je ___ en vacances tout le temps.', 'être', 'ser', null, 'je'], ['Si tu aimais la mer, tu ___ en voilier.', 'voyager', 'voyager', null, 'tu'],
+  ['Si tu parlais japonais, tu ___ les mangas en japonais.', 'lire', 'lir', 'lirer', 'tu'], ['Si on gagnait un voyage, on ___ le Japon.', 'visiter', 'visiter', null, 'il'],
+  ['Si ma sœur avait une année libre, elle ___ en Australie.', 'partir', 'partir', null, 'il'], ['Si mon frère gagnait un concours, il ___ une nouvelle guitare.', 'acheter', 'achèter', 'achetr', 'il'],
+  ['S’il faisait beau, on ___ un pique-nique au parc.', 'faire', 'fer', 'fair', 'il'], ['Si nous avions un bateau, nous ___ le tour du monde.', 'faire', 'fer', 'fair', 'nous'],
+  ['Si nous avions un avion, nous ___ voyager partout.', 'pouvoir', 'pourr', 'pouvoir', 'nous'], ['Si vous aviez le temps, vous ___ à Vianden avec la classe ?', 'venir', 'viendr', 'venir', 'vous'],
+  ['Si vous étiez riches, vous ___ le Japon ?', 'visiter', 'visiter', null, 'vous'], ['Si mes parents avaient des vacances, ils ___ le train de nuit pour Rome.', 'prendre', 'prendr', 'prender', 'ils'],
+  ['S’il faisait beau, mes amies ___ à la plage.', 'aller', 'ir', 'aller', 'ils'], ['Si mes cousins venaient chez nous, ils ___ dans ma chambre.', 'dormir', 'dormir', null, 'ils'],
 ];
 const POLI = [
   ['Donnez-moi un plan !', 'Pourriez-vous me donner un plan ?', ['Pourrais-vous me donner un plan ?', 'Pourriez-vous me donnez un plan ?', 'Pourriez-vous donner moi un plan ?']],
@@ -60,7 +68,7 @@ const CONS = [
 ];
 const woerter = (s) => s.replace(/[.!?]$/, '').split(' ');
 const fremdWort = (r, fs) => { const rw = woerter(r); for (const f of fs) { const x = woerter(f).find((w) => !rw.includes(w)); if (x) return x; } return null; };
-// [Satz, Infinitiv, richtig, falsche, Teil]
+// [Satz, Grundform, richtig, falsche, Teil]
 const SIIMP = [
   ['Si j’avais un avion, j’___ en Australie.', 'aller', 'irais', ['irai', 'allerais', 'vais'], 'haupt'],
   ['Si nous avions le temps, nous ___ du vélo.', 'faire', 'ferions', ['ferons', 'fairions', 'faisons'], 'haupt'],
@@ -84,31 +92,34 @@ const E1 = {
   imTest: [C_COND, C_POLI, C_CONS, C_SI],
   regeln: [
     { t: 'Das Konditional bilden', kurz: 'Futur-Stamm + Imparfait-Endungen: je parler<b>ais</b>, j’<b>ir</b>ais, je <b>fer</b>ais, je <b>ser</b>ais, j’<b>aur</b>ais, je <b>pourr</b>ais, je <b>voudr</b>ais',
-      html: () => lead('Mit dem <b>Konditional</b> sagst du, was du <b>gern</b> tun <b>würdest</b>. Du nimmst den Stamm vom <b>Futur</b> und hängst die Endungen vom <b>Imparfait</b> an: -ais, -ais, -ait, -ions, -iez, -aient.') +
+      html: () => lead('Mit dem <b>Konditional</b> sagst du, was du <b>gern</b> tun <b>würdest</b>.') +
+        schritte(['<b>Stamm wie im Futur:</b> die Grundform (Infinitiv): parler-, partir-, prendr- (-re: e weg) – oder besonderer Stamm (ir-, fer-, ser-, aur-, pourr-, viendr-, achèter-).', '<b>Endung wie im Imparfait:</b> je <b>-ais</b> · tu <b>-ais</b> · il <b>-ait</b> · nous <b>-ions</b> · vous <b>-iez</b> · ils <b>-aient</b>.']) +
         tabelle(['', 'parler', 'aller (ir-)', 'faire (fer-)', 'être (ser-)'], [['je / j’', 'parler<b>ais</b>', 'ir<b>ais</b>', 'fer<b>ais</b>', 'ser<b>ais</b>'], ['tu', 'parler<b>ais</b>', 'ir<b>ais</b>', 'fer<b>ais</b>', 'ser<b>ais</b>'], ['il / elle / on', 'parler<b>ait</b>', 'ir<b>ait</b>', 'fer<b>ait</b>', 'ser<b>ait</b>'],
           ['nous', 'parler<b>ions</b>', 'ir<b>ions</b>', 'fer<b>ions</b>', 'ser<b>ions</b>'], ['vous', 'parler<b>iez</b>', 'ir<b>iez</b>', 'fer<b>iez</b>', 'ser<b>iez</b>'], ['ils / elles', 'parler<b>aient</b>', 'ir<b>aient</b>', 'fer<b>aient</b>', 'ser<b>aient</b>']]) +
-        regeln(['Weitere Stämme wie im Futur: avoir → <b>aur</b>- · pouvoir → <b>pourr</b>- · vouloir → <b>voudr</b>- · venir → <b>viendr</b>- · devoir → <b>devr</b>-']) +
-        bsp(['Si j’avais de l’argent, j’<b>irais</b> au Japon.', 'Je <b>visiterais</b> Tokyo et je <b>mangerais</b> des sushis.', 'Ce <b>serait</b> l’aventure !']) +
+        regeln(['Weitere Stämme wie im Futur: avoir → <b>aur</b>- · pouvoir → <b>pourr</b>- · vouloir → <b>voudr</b>- · venir → <b>viendr</b>- · devoir → <b>devr</b>- · acheter → <b>achèter</b>-']) +
+        bspDe([['Si j’avais de l’argent, j’<b>irais</b> au Japon.', 'Wenn ich Geld hätte, würde ich nach Japan fahren.'], ['Ce <b>serait</b> l’aventure !', 'Das wäre ein Abenteuer!']]) +
         achtung('Futur oder Konditional? je parler<b>ai</b> (ich werde sprechen) – je parler<b>ais</b> (ich würde sprechen). Das <b>s</b> macht den Unterschied!') +
         soTest(C_COND[0], C_COND[1], 'Si j’étais riche, j’' + L + ' au Canada. <small>(aller)</small>', 'Si j’étais riche, j’<b>irais</b> au Canada.'),
       aufgaben: ['cond', 'cond'] },
     { t: 'Höflich bitten und wünschen', kurz: '<b>J’aimerais</b> … · <b>Je voudrais</b> … · <b>On pourrait</b> … · <b>Ce serait</b> … · <b>Pourriez-vous</b> … ? · <b>Auriez-vous</b> … ?',
-      html: () => lead('Das Konditional ist <b>höflich</b>. Damit äußerst du Wünsche und fragst freundlich nach Auskünften – zum Beispiel im Office de tourisme.') +
-        tabelle(['direkt', 'höflich'], [['Je veux aller à Bruxelles.', H('<b>J’aimerais</b> aller à Bruxelles.')], ['Je veux des renseignements.', H('<b>Je voudrais</b> des renseignements.')], ['Donnez-moi un plan !', H('<b>Pourriez-vous</b> me donner un plan, s’il vous plaît ?')], ['Vous avez une brochure ?', H('<b>Auriez-vous</b> une brochure ?')]]) +
-        bsp(['<b>On pourrait</b> faire une randonnée.', 'Ce <b>serait</b> super !']) +
-        achtung('Nach <b>pourriez-vous</b> kommt ein <b>Infinitiv</b>: Pourriez-vous me donn<b>er</b> … (nicht „donnez“). Und: <b>j’</b>aimerais – nie „je aimerais“.') +
+      html: () => lead('Das Konditional ist <b>höflich</b>. Damit äußerst du Wünsche und fragst freundlich – zum Beispiel im Office de tourisme.') +
+        schritte(['<b>Je veux</b> → <b>Je voudrais</b> oder <b>J’aimerais</b>.', '<b>Befehl</b> (Donnez-moi …) → <b>Pourriez-vous</b> + me + Verb in der Grundform: Pourriez-vous me donn<b>er</b> … ?', '<b>Vous avez …?</b> → <b>Auriez-vous</b> … ?']) +
+        tabelle(['direkt', 'höflich'], [['Je veux des renseignements.', H('<b>Je voudrais</b> des renseignements.') + de('Ich hätte gern Auskünfte.')], ['Donnez-moi un plan !', H('<b>Pourriez-vous</b> me donner un plan ?') + de('Könnten Sie mir einen Plan geben?')], ['Vous avez une brochure ?', H('<b>Auriez-vous</b> une brochure ?') + de('Hätten Sie eine Broschüre?')]]) +
+        achtung('Nach <b>pourriez-vous</b> kommt die <b>Grundform</b>: Pourriez-vous me donn<b>er</b> … (nicht „donnez“). Und: <b>j’</b>aimerais – nie „je aimerais“.') +
         soTest(C_POLI[0], C_POLI[1], 'Donnez-moi un plan !', '<b>Pourriez-vous</b> me donner un plan, s’il vous plaît ?'),
       aufgaben: ['poli', 'poli'] },
-    { t: 'Ratschläge geben', kurz: '<b>Tu devrais</b> … · <b>Il vaut mieux</b> … · <b>Je te conseille de</b> … · <b>Si j’étais toi, je</b> + Konditional · <b>N’hésite pas à</b> … – immer + Infinitiv',
-      html: () => lead('Jemand hat ein Problem? So gibst du einen Rat – nach allen Ausdrücken kommt ein <b>Infinitiv</b>:') +
-        tabelle(['Ausdruck', 'Beispiel'], [['Tu devrais … (du solltest)', H('<b>Tu devrais</b> faire un planning.')], ['Il vaut mieux … (es ist besser)', H('<b>Il vaut mieux</b> arrêter les écrans le soir.')], ['Je te conseille de … (ich rate dir)', H('<b>Je te conseille de</b> parler à un adulte.')],
+    { t: 'Ratschläge geben', kurz: '<b>Tu devrais</b> … · <b>Il vaut mieux</b> … · <b>Je te conseille de</b> … · <b>Si j’étais toi, je</b> + Konditional · <b>N’hésite pas à</b> … – immer + Grundform',
+      html: () => lead('Jemand hat ein Problem? So gibst du einen Rat.') +
+        schritte(['<b>Ausdruck wählen</b> aus der Tabelle.', 'Danach das Verb in der <b>Grundform</b>: Tu devrais <b>faire</b> …', 'Nur bei <b>Si j’étais toi</b> kommt danach <b>je</b> + Konditional: je <b>ferais</b> …']) +
+        tabelle(['Ausdruck', 'Beispiel'], [['Tu devrais … (du solltest)', H('<b>Tu devrais</b> faire un planning.') + de('Du solltest einen Plan machen.')], ['Il vaut mieux … (es ist besser)', H('<b>Il vaut mieux</b> arrêter les écrans le soir.') + de('Es ist besser, abends keine Bildschirme zu benutzen.')], ['Je te conseille de … (ich rate dir)', H('<b>Je te conseille de</b> lui parler.')],
           ['Si j’étais toi, je … (wenn ich du wäre)', H('<b>Si j’étais toi, je ferais</b> du sport.')], ['N’hésite pas à … (zögere nicht)', H('<b>N’hésite pas à</b> demander de l’aide.')]]) +
         achtung('Kleine Wörter: conseiller <b>de</b>, hésiter <b>à</b>, il vaut mieux <b>ohne</b> de. Und: Il <b>vaut</b> mieux – nicht „il faut mieux“.') +
         soTest(C_CONS[0], C_CONS[1], '« Je suis très stressée avant les examens. »', '<b>Tu devrais</b> faire un planning.'),
       aufgaben: ['conseil', 'conseil'] },
     { t: 'si + Imparfait → Konditional', kurz: '<b>Si</b> + Imparfait, … Konditional: <b>Si</b> j’<b>avais</b> de l’argent, je <b>ferais</b> le tour du monde. – Nach <b>si</b> nie Konditional!',
-      html: () => lead('Wenn du dir etwas <b>vorstellst</b>, das (noch) nicht wahr ist, steht nach <b>si</b> das <b>Imparfait</b> und im anderen Teil das <b>Konditional</b>.') +
-        tabelle(['si + Imparfait', 'Konditional'], [[H('<b>Si</b> j’<b>avais</b> des ailes,'), H('je <b>volerais</b>.')], [H('<b>Si</b> j’<b>étais</b> invisible,'), H('j’<b>irais</b> partout.')], [H('<b>Si</b> tu <b>pouvais</b> partir,'), H('où <b>irais</b>-tu ?')]]) +
+      html: () => lead('Wenn du dir etwas <b>vorstellst</b>, das (noch) nicht wahr ist, brauchst du zwei Zeiten.') +
+        schritte(['<b>Wo ist die Lücke?</b> Im Teil mit <b>si</b> → <b>Imparfait</b> (si j’av<b>ais</b>).', 'Im <b>anderen</b> Teil → <b>Konditional</b> (je fer<b>ais</b>).']) +
+        tabelle(['si + Imparfait', 'Konditional'], [[H('<b>Si</b> j’<b>avais</b> des ailes,') + de('Wenn ich Flügel hätte,'), H('je <b>volerais</b>.') + de('würde ich fliegen.')], [H('<b>Si</b> j’<b>étais</b> invisible,') + de('Wenn ich unsichtbar wäre,'), H('j’<b>irais</b> partout.') + de('würde ich überall hingehen.')]]) +
         regeln(['Vorstellung: <b>Si</b> j’<b>avais</b> le temps, je <b>viendrais</b>. (si + Imparfait → Konditional)', 'Wirklich möglich: <b>Si</b> j’<b>ai</b> le temps, je <b>viendrai</b>. (si + Präsens → Futur)']) +
         achtung('Nach <b>si</b> steht <b>nie</b> das Konditional: si j’<s>aurais</s> → si j’<b>avais</b> · si j’<s>serais</s> → si j’<b>étais</b>.') +
         soTest(C_SI[0], C_SI[1], 'Si j’' + L + ' un chien, je le promènerais. <small>(avoir)</small>', 'Si j’<b>avais</b> un chien, je le promènerais.'),
@@ -116,21 +127,22 @@ const E1 = {
   ],
   karten: {
     cond: { t: 'Konditional: irais, ferais …', gen: (b) => {
-      const [s, p] = zufall(COND_SUBJ), [inf, st, falsch, rest] = zufall(COND_V), k = zufall(KONTEXT), r = st + END_C[p];
-      const sub = s === 'je' ? (vokal(r) ? 'j’' : 'je ') : s + ' ', satz = k + ' ' + sub + '___ ' + rest + '.';
+      const [satz, inf, st, falsch, p] = zufall(COND), r = st + END_C[p], apo = /j’___/.test(satz);
       const warum = 'Stamm wie im Futur <b>' + st + '-</b> + Imparfait-Endung für ' + PERS[p] + ' <b>-' + END_C[p] + '</b>: ' + fett(satz, r);
       const f = [st + END_F[p], ...ANDERE[p].map((q) => st + END_C[q])].concat(falsch ? [falsch + END_C[p]] : []);
       if (b < 2) return W(lueckeSatz(satz) + ' <small>(' + inf + ')</small>', r, f, warum, { consigne: C_COND, hoerNach: voll(satz, r) });
-      return TL('Setz <b>' + inf + '</b> ins Konditional.', satz, [r].concat(sub === 'j’' ? ['j’' + r] : []), warum, { consigne: C_COND, hoerNach: voll(satz, r) });
+      return TL('Setz <b>' + inf + '</b> ins Konditional.', satz, [r].concat(apo ? ['j’' + r] : []), warum, { consigne: C_COND, hoerNach: voll(satz, r) });
     } },
     poli: { t: 'Höflich fragen', gen: (b) => {
       const [d, r, f] = zufall(POLI), frage = 'Sag es höflich: <i>« ' + esc(d) + ' »</i>', warum = 'Höflich mit dem Konditional: <b>' + esc(r) + '</b>';
       if (b < 2) return W(frage, r, f, warum, { consigne: C_POLI, hoerNach: r });
       const alt = /\?$/.test(r) ? [r.replace(' ?', ', s’il vous plaît ?')] : [r.replace(/\.$/, ', s’il vous plaît.')];
+      const tausch = /^J’aimerais/.test(r) ? r.replace('J’aimerais', 'Je voudrais') : /^Je voudrais/.test(r) ? r.replace('Je voudrais', 'J’aimerais') : null;
+      if (tausch) alt.push(tausch, tausch.replace(/\.$/, ', s’il vous plaît.'));
       return T(frage, [r, ...alt], warum, { breit: true, aehnlich: 0.92, muster: r, consigne: C_POLI, hoerNach: r });
     } },
     conseil: { t: 'Ratschläge: tu devrais …', gen: (b) => {
-      const [prob, r, f, teile2] = zufall(CONS), frage = prob + '<br><small>Welcher Rat ist richtig?</small>', warum = 'Nach dem Ausdruck kommt ein Infinitiv: <b>' + esc(r) + '</b>';
+      const [prob, r, f, teile2] = zufall(CONS), frage = prob + '<br><small>Welcher Rat ist richtig?</small>', warum = 'Nach dem Ausdruck kommt eine Grundform: <b>' + esc(r) + '</b>';
       if (b === 0) return W(esc(prob) + '<br><small>Welcher Rat ist richtig geschrieben?</small>', r, f, warum, { consigne: C_CONS, hoerNach: r });
       if (b === 1) {
         const w = woerter(r), x = fremdWort(r, f);
@@ -181,31 +193,42 @@ const E2 = {
   id: 'voyage', t: 'En voyage', sy: '🧳', farbe: '#5ec8ff', ex: 'Ex. 2', punkte: 8,
   imTest: [C_DUREE, C_DATES, C_COMP, C_BAG],
   regeln: [
-    { t: 'Die Dauer: pendant, depuis, il y a', kurz: '<b>pendant</b> deux jours (Dauer) · <b>depuis</b> 2019 (seit, bis heute) · <b>il y a</b> un an (vor) · <b>du</b> 4 <b>au</b> 6 mai · <b>de</b> 10 h <b>à</b> 18 h',
-      html: () => lead('Mit diesen Wörtern sagst du, <b>wann</b> und <b>wie lange</b> etwas ist:') +
-        tabelle(['Wort', 'Bedeutung', 'Beispiel'], [['pendant', 'während, … lang', H('Nous resterons à Vianden <b>pendant</b> deux jours.')], ['depuis', 'seit (dauert noch an)', H('J’apprends le français <b>depuis</b> deux ans.')], ['il y a', 'vor (ist vorbei)', H('Je suis allé à Bruxelles <b>il y a</b> un an.')],
-          ['du … au', 'vom … bis (Daten)', H('Nous partons <b>du</b> 4 <b>au</b> 6 mai.')], ['de … à', 'von … bis (Uhrzeit, Monate)', H('Le château est ouvert <b>de</b> 10 h <b>à</b> 18 h.')]]) +
-        achtung('<b>depuis</b> + Präsens: J’habite ici depuis 2019. · <b>il y a</b> + Passé composé: J’ai acheté ma valise il y a deux ans. Vor Vokal: <b>d’</b>avril à octobre.') +
+    { t: 'Die Dauer: pendant, depuis, il y a', kurz: '<b>pendant</b> deux jours (Dauer) · <b>depuis</b> 2019 (seit, bis heute) · <b>il y a</b> un an (vor)',
+      html: () => lead('Mit diesen Wörtern sagst du, <b>wann</b> und <b>wie lange</b> etwas ist.') +
+        schritte(['<b>Dauert es noch bis heute?</b> (j’habite, je connais, elle est) → <b>depuis</b> = seit.', '<b>Ist es vorbei?</b> (j’ai acheté, j’ai reçu) → <b>il y a</b> = vor.', '<b>Wie lange dauert es?</b> (deux jours, quatre secondes) → <b>pendant</b> = … lang.']) +
+        tabelle(['Wort', 'Bedeutung', 'Beispiel'], [['pendant', 'während, … lang', H('Nous resterons à Vianden <b>pendant</b> deux jours.')], ['depuis', 'seit (dauert noch an)', H('J’habite au Luxembourg <b>depuis</b> 2019.')], ['il y a', 'vor (ist vorbei)', H('J’ai acheté ma valise <b>il y a</b> deux ans.')]]) +
+        achtung('<b>il y a</b> + Zeit heißt „vor“, nicht „es gibt“: il y a deux ans = vor zwei Jahren.') +
         soTest(C_DUREE[0], C_DUREE[1], 'J’habite au Luxembourg ' + L + ' 2019.', 'J’habite au Luxembourg <b>depuis</b> 2019.'),
-      aufgaben: ['duree', 'duree', 'dates'] },
+      aufgaben: ['duree', 'duree'] },
+    { t: 'Von … bis: du … au, de … à', kurz: '<b>du</b> 4 <b>au</b> 6 mai (Datum) · <b>de</b> 10 h <b>à</b> 18 h (Uhrzeit) · <b>de</b> novembre <b>à</b> mars · <b>d’</b>avril à octobre',
+      html: () => lead('Für „von … bis“ gibt es zwei Formen.') +
+        schritte(['<b>Ein Datum mit Zahl</b> (le 4 mai, le 15 juillet) → <b>du</b> … <b>au</b>.', '<b>Uhrzeit oder Monat ohne Zahl</b> → <b>de</b> … <b>à</b>. Vor einem Vokal: <b>d’</b>avril.']) +
+        tabelle(['', 'Beispiel', 'Deutsch'], [['Datum', H('<b>du</b> 4 <b>au</b> 6 mai'), 'vom 4. bis 6. Mai'], ['Uhrzeit', H('<b>de</b> 10 h <b>à</b> 18 h'), 'von 10 bis 18 Uhr'], ['Monat', H('<b>de</b> novembre <b>à</b> mars'), 'von November bis März'], ['Monat mit Vokal', H('<b>d’</b>avril <b>à</b> octobre'), 'von April bis Oktober']]) +
+        achtung('Nicht „de 4 à 6 mai“: Bei einem Datum mit Zahl steht immer <b>du … au</b> (le 4 → du 4).') +
+        soTest(C_DATES[0], C_DATES[1], 'Le château est ouvert ' + L + '. <small>(von 10 bis 18 Uhr)</small>', 'Le château est ouvert <b>de 10 h à 18 h</b>.'),
+      aufgaben: ['dates', 'dates'] },
     { t: 'Verkehrsmittel: en oder à?', kurz: '<b>en</b> train · <b>en</b> bus · <b>en</b> avion · <b>en</b> voiture · <b>en</b> bateau – aber <b>à</b> pied · <b>à</b> vélo · <b>à</b> cheval',
       html: () => lead('Fährst du <b>in</b> etwas drin, sagst du <b>en</b>. Sitzt du <b>auf</b> etwas oder gehst du zu Fuß, sagst du <b>à</b>.') +
+        schritte(['<b>Stell es dir vor:</b> Sitzt du drin (mit Dach)? → <b>en</b>.', '<b>Sitzt du drauf oder gehst du?</b> → <b>à</b>.']) +
         tabelle(['en (drin)', 'à (drauf / zu Fuß)'], [[H('<b>en</b> train'), H('<b>à</b> pied')], [H('<b>en</b> bus'), H('<b>à</b> vélo')], [H('<b>en</b> avion'), H('<b>à</b> cheval')], [H('<b>en</b> voiture · <b>en</b> bateau'), '']]) +
-        bsp(['Le train, c’est plus confortable que le bus.']) +
+        bspDe([['Nous allons à Bruxelles en train.', 'Wir fahren mit dem Zug nach Brüssel.'], ['On y va à pied.', 'Wir gehen zu Fuß hin.']]) +
+        achtung('Zu Fuß heißt immer <b>à pied</b> – nie „en pied“.') +
         soTest(C_TRANS[0], C_TRANS[1], 'Nous allons à Bruxelles ' + L + ' train.', 'Nous allons à Bruxelles <b>en</b> train.'),
       aufgaben: ['transport', 'transport'] },
     { t: 'Angebote vergleichen', kurz: '<b>plus</b> … <b>que</b> (mehr als) · <b>moins</b> … <b>que</b> (weniger als) · <b>aussi</b> … <b>que</b> (genauso … wie) · <b>le plus</b> / <b>le moins</b> cher',
-      html: () => lead('So vergleichst du zwei Reiseangebote. Das Adjektiv steht zwischen <b>plus / moins / aussi</b> und <b>que</b>.') +
+      html: () => lead('So vergleichst du zwei Reiseangebote. Schau in die Tabelle.') +
         tabelle(['', 'Bruxelles', 'Strasbourg', 'Vianden'], [['durée', '2 jours', '3 jours', '2 jours'], ['transport', 'en train', 'en bus', 'en bus'], ['prix', '120 €', '180 €', '70 €']]) +
-        bsp(['Vianden est <b>moins</b> cher <b>que</b> Strasbourg.', 'Le séjour à Bruxelles est <b>aussi</b> long <b>que</b> le séjour à Vianden.', 'Strasbourg, c’est <b>le plus</b> cher. Vianden, c’est <b>le moins</b> cher.']) +
-        trick('Zahlen vergleichen: 70 € &lt; 180 € → <b>moins</b> cher. Gleich viele Tage → <b>aussi</b> long.') +
+        schritte(['<b>Zahlen</b> der beiden Orte in der Tabelle suchen (Preis oder Tage).', 'Der <b>erste</b> Ort im Satz hat mehr → <b>plus</b> · weniger → <b>moins</b> · gleich viel → <b>aussi</b>.', 'Bei <b>le … cher</b>: höchster Preis → le <b>plus</b> cher · niedrigster → le <b>moins</b> cher.']) +
+        bspDe([['Vianden est <b>moins</b> cher <b>que</b> Strasbourg.', 'Vianden ist billiger als Straßburg.'], ['Strasbourg, c’est <b>le plus</b> cher.', 'Straßburg ist am teuersten.']]) +
+        achtung('<b>cher</b> heißt teuer. „moins cher“ = billiger. Lies den Satz bis zum Ende: Welcher Ort steht <b>vor</b> que?') +
         soTest(C_COMP[0], C_COMP[1], 'Vianden est ' + L + ' cher que Strasbourg.', 'Vianden est <b>moins</b> cher que Strasbourg.'),
       aufgaben: ['comparer', 'comparer'] },
     { t: 'Der Koffer: Reisewörter', kurz: 'la valise · le sac à dos · le sac de couchage · la lampe de poche · la gourde · la trousse de toilette · l’imperméable · l’auberge de jeunesse',
-      html: () => lead('Diese Wörter brauchst du für jede Reise:') +
-        tabelle(['Französisch', 'Deutsch'], [['la valise', 'der Koffer'], ['le sac à dos', 'der Rucksack'], ['le sac de couchage', 'der Schlafsack'], ['la lampe de poche', 'die Taschenlampe'], ['la gourde', 'die Trinkflasche'], ['la trousse de toilette', 'der Kulturbeutel'], ['l’imperméable', 'die Regenjacke'],
-          ['la destination · le séjour', 'das Reiseziel · der Aufenthalt'], ['l’auberge de jeunesse', 'die Jugendherberge'], ['le départ · le retour', 'die Abfahrt · die Rückkehr']]) +
-        bsp(['Pour dormir à l’auberge de jeunesse, il faut un <b>sac de couchage</b>.']) +
+      html: () => lead('Diese Wörter brauchst du für jede Reise. Lern sie <b>mit</b> un / une.') +
+        tabelle(['Französisch', 'Deutsch'], [['une valise', 'ein Koffer'], ['un sac à dos', 'ein Rucksack'], ['un sac de couchage', 'ein Schlafsack'], ['une lampe de poche', 'eine Taschenlampe'], ['une gourde', 'eine Trinkflasche'], ['une trousse de toilette', 'ein Kulturbeutel'], ['un imperméable', 'eine Regenjacke'],
+          ['une auberge de jeunesse', 'eine Jugendherberge']]) +
+        schritte(['<b>Lies den Satz:</b> Wofür braucht man es? trinken → gourde · dormir → sac de couchage · il pleut → imperméable · il fait noir → lampe de poche.', '<b>Mit un / une</b> schreiben.']) +
+        achtung('Das Geschlecht ist anders als auf Deutsch: <b>die</b> Regenjacke = <b>un</b> imperméable · <b>der</b> Kulturbeutel = <b>une</b> trousse de toilette.') +
         soTest(C_BAG[0], C_BAG[1], 'S’il pleut, mets ' + L + '.', 'S’il pleut, mets <b>un imperméable</b>.'),
       aufgaben: ['bagage', 'bagage'] },
   ],
@@ -286,28 +309,33 @@ const E3 = {
   imTest: [C_PLACE, C_BEAU, C_CAR, C_CEST],
   regeln: [
     { t: 'Wo steht das Adjektiv?', kurz: 'Meist <b>nach</b> dem Nomen: un sac <b>noir</b> · kurze, häufige <b>davor</b>: <b>grand, petit, beau, joli, bon, jeune, vieux, nouveau</b> → un <b>grand</b> sac <b>noir</b>',
-      html: () => lead('Im Französischen stehen die meisten Adjektive <b>hinter</b> dem Nomen (Farben, Formen, Material …). Nur ein paar kurze, häufige stehen <b>davor</b>.') +
+      html: () => lead('Im Französischen stehen die meisten Adjektive <b>hinter</b> dem Nomen (Farben, Formen, Charakter …). Nur ein paar kurze, häufige stehen <b>davor</b>.') +
+        schritte(['<b>Artikel</b> zuerst: un, une, de.', 'Ist ein Adjektiv aus der Liste dabei (<b>grand, petit, beau, joli, bon, mauvais, jeune, vieux, nouveau</b>)? → <b>vor</b> das Nomen.', '<b>Nomen</b>, dann das andere Adjektiv (Farbe …) <b>dahinter</b>.']) +
         tabelle(['davor', 'Nomen', 'danach'], [['un <b>grand</b>', 'sac', '<b>noir</b>'], ['une <b>petite</b>', 'poche', '<b>rouge</b>'], ['un <b>vieux</b>', 'pull', '<b>gris</b>'], ['de <b>vieilles</b>', 'baskets', '<b>blanches</b>']]) +
-        regeln(['Davor: <b>grand, petit, beau, joli, bon, mauvais, jeune, vieux, nouveau</b>', H('C’est un <b>grand</b> sac à dos <b>noir</b>, avec une <b>petite</b> poche <b>rouge</b>.')]) +
-        achtung('Im Plural wird <b>des</b> vor einem Adjektiv zu <b>de</b> (geschrieben): <b>de</b> vieilles baskets.') +
+        bspDe([['C’est un <b>grand</b> sac à dos <b>noir</b>.', 'Das ist ein großer schwarzer Rucksack.'], ['J’ai une <b>petite</b> gourde <b>bleue</b>.', 'Ich habe eine kleine blaue Trinkflasche.']]) +
+        achtung('In der Mehrzahl wird <b>des</b> vor einem Adjektiv zu <b>de</b> (geschrieben): <b>de</b> vieilles baskets.') +
         soTest(C_PLACE[0], C_PLACE[1], 'un sac · noir · grand', 'un <b>grand</b> sac <b>noir</b>'),
       aufgaben: ['place', 'place'] },
     { t: 'beau – bel – belle, nouveau, vieux', kurz: 'un <b>beau</b> voyage · un <b>bel</b> hôtel (vor Vokal) · une <b>belle</b> vue · un <b>nouvel</b> ami · un <b>vieil</b> ami · une <b>vieille</b> valise',
-      html: () => lead('Diese drei Adjektive haben vor einem <b>männlichen Nomen mit Vokal</b> (oder stummem h) eine eigene Form:') +
-        tabelle(['männlich', 'vor Vokal (m)', 'weiblich', 'Plural (m)'], [['beau', '<b>bel</b> hôtel', 'belle', 'beaux'], ['nouveau', '<b>nouvel</b> ami', 'nouvelle', 'nouveaux'], ['vieux', '<b>vieil</b> ami', 'vieille', 'vieux']]) +
-        bsp(['C’est un <b>bel</b> hôtel.', 'J’ai une <b>nouvelle</b> valise.', 'Quelle <b>belle</b> vue !']) +
-        achtung('Der Trick: <b>bel, nouvel, vieil</b> klingen wie die weibliche Form – aber nur vor einem Vokal!') +
+      html: () => lead('Diese drei Adjektive haben vor einem <b>männlichen Nomen mit Vokal</b> (oder stummem h) eine eigene Form.') +
+        schritte(['<b>Nomen weiblich?</b> → belle, nouvelle, vieille.', '<b>Männlich und mit Vokal/h am Anfang</b> (hôtel, ami, arbre)? → bel, nouvel, vieil.', '<b>Männlich mit Konsonant</b> → beau, nouveau, vieux · <b>Mehrzahl</b> → beaux, nouveaux, vieux.']) +
+        tabelle(['männlich', 'vor Vokal (m)', 'weiblich', 'Mehrzahl (m)'], [['beau', '<b>bel</b> hôtel', 'belle', 'beaux'], ['nouveau', '<b>nouvel</b> ami', 'nouvelle', 'nouveaux'], ['vieux', '<b>vieil</b> ami', 'vieille', 'vieux']]) +
+        bspDe([['C’est un <b>bel</b> hôtel.', 'Das ist ein schönes Hotel.'], ['Quelle <b>belle</b> vue !', 'Was für eine schöne Aussicht!']]) +
+        achtung('<b>bel, nouvel, vieil</b> klingen wie die weibliche Form – aber sie gehören nur vor ein <b>männliches</b> Nomen mit Vokal.') +
         soTest(C_BEAU[0], C_BEAU[1], 'C’est un ' + L + ' hôtel. <small>(beau)</small>', 'C’est un <b>bel</b> hôtel.'),
       aufgaben: ['beau', 'beau'] },
     { t: 'Der Charakter', kurz: 'bavar<b>d</b> → bavar<b>de</b> · généreu<b>x</b> → généreu<b>se</b> · jalou<b>x</b> → jalou<b>se</b> · têtu → têtu<b>e</b> · patient → patient<b>e</b> · drôle, calme, sympa bleiben gleich',
-      html: () => lead('So beschreibst du den Charakter. Das Adjektiv richtet sich nach der Person: weiblich → meist <b>+e</b>, <b>-eux</b> → <b>-euse</b>.') +
-        tabelle(['il est …', 'elle est …', 'auf Deutsch'], [['bavard', 'bavar<b>de</b>', 'gesprächig'], ['généreux', 'généreu<b>se</b>', 'großzügig'], ['sérieux', 'sérieu<b>se</b>', 'ernsthaft'], ['jaloux', 'jalou<b>se</b>', 'eifersüchtig'], ['têtu', 'têtu<b>e</b>', 'stur'], ['patient', 'patient<b>e</b>', 'geduldig'], ['drôle · calme · timide', 'drôle · calme · timide', 'lustig · ruhig · schüchtern']]) +
-        regeln(['Abschwächen: Je suis <b>un peu</b> têtu(e). · <b>plutôt</b> calme · <b>très</b> bavard(e) · <b>pas du tout</b> jaloux / jalouse', H('Mes amis disent que je suis <b>drôle</b> et <b>généreuse</b>.')]) +
+      html: () => lead('So beschreibst du den Charakter. Das Adjektiv richtet sich nach der Person.') +
+        schritte(['<b>Wer?</b> Junge, Mädchen, mehrere Jungen oder mehrere Mädchen?', '<b>Endung:</b> weiblich meist <b>+e</b> · <b>-eux → -euse</b>, jaloux → jalouse · Mehrzahl <b>+s</b> (-x bleibt).']) +
+        tabelle(['il est …', 'elle est …', 'auf Deutsch'], [['bavard', 'bavar<b>de</b>', 'gesprächig'], ['généreux', 'généreu<b>se</b>', 'großzügig'], ['sérieux', 'sérieu<b>se</b>', 'ernsthaft'], ['jaloux', 'jalou<b>se</b>', 'eifersüchtig'], ['têtu', 'têtu<b>e</b>', 'stur'], ['patient', 'patient<b>e</b>', 'geduldig'], ['drôle · calme', 'drôle · calme', 'lustig · ruhig']]) +
+        bspDe([['Clara est très <b>bavarde</b>.', 'Clara ist sehr gesprächig.'], ['Mes frères sont <b>généreux</b>.', 'Meine Brüder sind großzügig.']]) +
+        achtung('Mehrzahl männlich: <b>-eux</b> und <b>-oux</b> bleiben gleich: ils sont généreu<b>x</b>, jalou<b>x</b> – nicht „généreuxs“.') +
         soTest(C_CAR[0], C_CAR[1], 'Clara est très ' + L + '. <small>(bavard)</small>', 'Clara est très <b>bavarde</b>.'),
       aufgaben: ['caractere', 'caractere'] },
     { t: 'C’est oder il est?', kurz: '<b>C’est</b> + Name / un, une … : C’est Hugo. C’est un garçon calme. · <b>Il / Elle est</b> + Adjektiv: Il est calme. · Plural: <b>Ce sont</b> … / <b>Ils sont</b> …',
-      html: () => lead('Beides heißt „er/sie/es ist“. Was danach kommt, entscheidet:') +
-        tabelle(['danach kommt …', 'du sagst', 'Beispiel'], [['ein Name', '<b>C’est</b>', H('<b>C’est</b> Hugo.')], ['un / une / mon … + Nomen', '<b>C’est</b>', H('<b>C’est</b> un garçon calme.')], ['quelqu’un de …', '<b>C’est</b>', H('<b>C’est</b> quelqu’un de patient.')], ['nur ein Adjektiv', '<b>Il est / Elle est</b>', H('<b>Il est</b> calme. <b>Elle est</b> drôle.')], ['Plural', '<b>Ce sont</b> + Nomen · <b>Ils / Elles sont</b> + Adjektiv', H('<b>Ce sont</b> mes amis. <b>Ils sont</b> sympas.')]]) +
+      html: () => lead('Beides heißt „er/sie/es ist“. Was <b>danach</b> kommt, entscheidet.') +
+        schritte(['<b>Schau direkt hinter die Lücke.</b>', 'Ein Name oder <b>un, une, mon, ma …</b> + Nomen → <b>C’est</b> (Mehrzahl: <b>Ce sont</b>).', 'Nur ein <b>Adjektiv</b> (drôle, calme) → <b>Il est / Elle est</b> (Mehrzahl: <b>Ils / Elles sont</b>).']) +
+        tabelle(['danach kommt …', 'du sagst', 'Beispiel'], [['ein Name', '<b>C’est</b>', H('<b>C’est</b> Hugo.') + de('Das ist Hugo.')], ['un / une / mon … + Nomen', '<b>C’est</b>', H('<b>C’est</b> un garçon calme.') + de('Er ist ein ruhiger Junge.')], ['nur ein Adjektiv', '<b>Il est / Elle est</b>', H('<b>Elle est</b> drôle.') + de('Sie ist lustig.')], ['Mehrzahl', '<b>Ce sont</b> + Nomen · <b>Ils / Elles sont</b> + Adjektiv', H('<b>Ce sont</b> mes amis. <b>Ils sont</b> sympas.')]]) +
         achtung('Nicht „Il est un garçon calme“ – vor <b>un / une</b> steht <b>c’est</b>.') +
         soTest(C_CEST[0], C_CEST[1], L + ' un garçon calme.', '<b>C’est</b> un garçon calme.'),
       aufgaben: ['cestIlEst', 'cestIlEst'] },
@@ -370,23 +398,27 @@ const E4 = {
   imTest: [C_EMO, C_PQ, C_REAG],
   regeln: [
     { t: 'Gefühle benennen', kurz: 'content(e) · fier / <b>fière</b> · soulagé(e) · déçu(e) · triste · stressé(e) · <b>en colère</b> · j’ai <b>peur de</b> …',
-      html: () => lead('So sagst du, wie du dich fühlst. Bei einem Mädchen bekommt das Adjektiv meist ein <b>e</b>.') +
+      html: () => lead('So sagst du, wie du dich fühlst.') +
+        schritte(['<b>Lies die Situation:</b> Was ist passiert? Gewonnen → content, fier · verloren → déçu · Prüfung morgen → stressé · Prüfung vorbei → soulagé.', '<b>Wer?</b> Bei einem Mädchen bekommt das Adjektiv meist ein <b>e</b>.']) +
         tabelle(['il est …', 'elle est …', 'auf Deutsch'], [['content', 'content<b>e</b>', 'froh, zufrieden'], ['fier', 'fi<b>ère</b> (!)', 'stolz'], ['soulagé', 'soulagé<b>e</b>', 'erleichtert'], ['déçu', 'déçu<b>e</b>', 'enttäuscht'], ['stressé', 'stressé<b>e</b>', 'gestresst'], ['triste · en colère', 'triste · en colère', 'traurig · wütend']]) +
-        bsp(['Je suis <b>en colère</b> : ce n’est pas juste !', 'Moi, je suis surtout <b>déçue</b>.', 'J’ai <b>peur de</b> tout oublier.']) +
-        achtung('<b>en colère</b> bleibt immer gleich (auch bei Mädchen und im Plural).') +
+        bspDe([['Je suis <b>en colère</b> : ce n’est pas juste !', 'Ich bin wütend: Das ist nicht fair!'], ['Moi, je suis surtout <b>déçue</b>.', 'Ich bin vor allem enttäuscht.']]) +
+        achtung('fier → fi<b>ère</b> (mit Akzent). <b>en colère</b> und <b>triste</b> bleiben immer gleich.') +
         soTest(C_EMO[0], C_EMO[1], 'Lina a réussi son examen : elle est ' + L + '.', 'Lina a réussi son examen : elle est <b>fière</b>.'),
       aufgaben: ['emotion', 'emotion'] },
-    { t: 'Ein Gefühl erklären: parce que', kurz: 'Je suis déçue <b>parce qu’</b>on a perdu. (vor Vokal: qu’) · Elle est triste <b>parce que</b> son chat est malade. · <b>quand</b> = wenn',
-      html: () => lead('Mit <b>parce que</b> (weil) erklärst du, <b>warum</b> du dich so fühlst. Vor einem Vokal wird es zu <b>parce qu’</b>.') +
-        tabelle(['danach', 'Beispiel'], [['Konsonant', H('Elle est triste <b>parce que</b> son chat est malade.')], ['Vokal (il, elle, on …)', H('Je suis déçue <b>parce qu’</b>on a perdu.')]]) +
-        regeln(['<b>quand</b> = wenn, immer wenn: ' + H('<b>Quand</b> je gagne, je suis content.'), '<b>depuis</b> = seit: ' + H('On s’entraîne <b>depuis</b> des mois.')]) +
-        achtung('<b>pourquoi</b> = warum (Frage) · <b>parce que</b> = weil (Antwort).') +
+    { t: 'Ein Gefühl erklären: parce que', kurz: 'Je suis déçue <b>parce qu’</b>on a perdu. (vor Vokal: qu’) · Elle est triste <b>parce que</b> son chat est malade.',
+      html: () => lead('Mit <b>parce que</b> (weil) erklärst du, <b>warum</b> du dich so fühlst.') +
+        schritte(['<b>Schau auf das erste Wort nach der Lücke.</b>', 'Beginnt es mit einem <b>Vokal</b> (il, elle, on, il y a) → <b>parce qu’</b>.', 'Sonst → <b>parce que</b>.']) +
+        tabelle(['danach', 'Beispiel'], [['Konsonant', H('Elle est triste <b>parce que</b> son chat est malade.') + de('… weil ihre Katze krank ist.')], ['Vokal (il, elle, on …)', H('Je suis déçue <b>parce qu’</b>on a perdu.') + de('… weil wir verloren haben.')]]) +
+        achtung('<b>pourquoi</b> = warum (Frage) · <b>parce que</b> = weil (Antwort). Nach parce qu’ kein Leerzeichen: parce qu’<b>il</b>.') +
         soTest(C_PQ[0], C_PQ[1], 'Je suis stressée ' + L + ' il y a un examen demain.', 'Je suis stressée <b>parce qu’</b>il y a un examen demain.'),
       aufgaben: ['parceQue', 'parceQue'] },
     { t: 'Freundlich reagieren', kurz: '<b>Bravo !</b> · <b>Félicitations !</b> · <b>Courage !</b> · <b>Ce n’est pas grave.</b> · <b>Je comprends. Tu veux en parler ?</b>',
-      html: () => lead('Jemand erzählt dir etwas. So reagierst du freundlich:') +
-        tabelle(['Situation', 'Reaktion'], [['etwas geschafft, gewonnen', H('Bravo ! Félicitations !')], ['Angst, Prüfung, Spiel', H('Courage ! Tu vas y arriver.')], ['ein kleines Missgeschick', H('Ce n’est pas grave.')], ['jemand ist traurig', H('Je comprends. Tu veux en parler ?')]]) +
-        achtung('Eine schwierige Emotion dauert lange? Sprich mit einem Erwachsenen, dem du vertraust, oder ruf <b>116 111</b> an (gratis, anonym).'),
+      html: () => lead('Jemand erzählt dir etwas. So reagierst du freundlich.') +
+        schritte(['<b>Ist es eine gute oder eine schlechte Nachricht?</b>', 'Gut → Bravo, Félicitations · Angst vor etwas → Courage · kleines Missgeschick → Ce n’est pas grave · traurig → Je comprends.']) +
+        tabelle(['Situation', 'Reaktion', 'Deutsch'], [['etwas geschafft, gewonnen', H('Bravo ! Félicitations !'), 'Super! Glückwunsch!'], ['Angst, Prüfung, Spiel', H('Courage ! Tu vas y arriver.'), 'Nur Mut! Du schaffst das.'], ['ein kleines Missgeschick', H('Ce n’est pas grave.'), 'Das ist nicht schlimm.'], ['jemand ist traurig', H('Je comprends. Tu veux en parler ?'), 'Ich verstehe. Willst du darüber reden?']]) +
+        achtung('<b>Félicitations</b> passt nur zu guten Nachrichten – nie, wenn jemand traurig ist.') +
+        trick('Ein schwieriges Gefühl geht nicht weg? Sprich mit einem Erwachsenen, dem du vertraust, oder ruf <b>116 111</b> an (gratis, anonym).') +
+        soTest(C_REAG[0], C_REAG[1], '« Demain, j’ai un examen très difficile. »', '<b>Courage !</b>'),
       aufgaben: ['reagir', 'reagir'] },
   ],
   karten: {
@@ -446,23 +478,26 @@ const E5 = {
   imTest: [C_QQ, C_RAP, C_PRON],
   regeln: [
     { t: 'qui, que, où', kurz: '<b>qui</b> + Verb (Subjekt) · <b>que / qu’</b> + Subjekt + Verb (Objekt) · <b>où</b> = Ort: l’auberge <b>où</b> nous dormons',
-      html: () => lead('Mit <b>qui, que</b> und <b>où</b> verbindest du zwei Sätze. Schau, was <b>direkt danach</b> kommt:') +
-        tabelle(['Wort', 'danach kommt …', 'Beispiel'], [['qui', 'ein Verb', H('Hugo est un garçon <b>qui</b> joue de la guitare.')], ['que / qu’', 'ein Subjekt + Verb', H('C’est le musée <b>que</b> je préfère.') + '<br>' + H('C’est un garçon <b>qu’</b>il a rencontré à Lyon.')], ['où', 'ein Ort (dort, wo)', H('Voici l’auberge <b>où</b> nous dormons.')]]) +
-        achtung('<b>que</b> wird vor einem Vokal zu <b>qu’</b> – <b>qui</b> nie: un garçon <b>qui</b> aime …') +
+      html: () => lead('Mit <b>qui, que</b> und <b>où</b> verbindest du zwei Sätze.') +
+        schritte(['<b>Schau direkt hinter die Lücke.</b>', 'Kommt gleich ein <b>Verb</b> (joue, aime, se trouve)? → <b>qui</b>.', 'Kommt eine <b>Person</b> + Verb (je préfère, nous avons)? → <b>que</b>, vor Vokal <b>qu’</b>. Geht es um einen <b>Ort</b> (l’auberge, la ville, la forêt), an dem etwas passiert? → <b>où</b>.']) +
+        tabelle(['Wort', 'danach kommt …', 'Beispiel'], [['qui', 'ein Verb', H('Hugo est un garçon <b>qui</b> joue de la guitare.') + de('… ein Junge, der Gitarre spielt.')], ['que / qu’', 'eine Person + Verb', H('C’est le musée <b>que</b> je préfère.') + de('… das Museum, das ich am liebsten mag.')], ['où', 'ein Ort (dort, wo)', H('Voici l’auberge <b>où</b> nous dormons.') + de('… die Herberge, in der wir schlafen.')]]) +
+        achtung('<b>que</b> wird vor einem Vokal zu <b>qu’</b> (qu’il, qu’elle) – <b>qui</b> nie: un garçon <b>qui</b> aime …') +
         soTest(C_QQ[0], C_QQ[1], 'Je cherche quelqu’un ' + L + ' aime la nature.', 'Je cherche quelqu’un <b>qui</b> aime la nature.'),
       aufgaben: ['quiQue', 'quiQue'] },
     { t: 'Gesagtes wiedergeben', kurz: 'Tom : « <b>Je</b> viens. » → Tom dit qu’<b>il</b> vient. · <b>Il m’a dit que</b> … · Frage ohne Fragewort → <b>Il m’a demandé si</b> …',
       html: () => lead('Du erzählst weiter, was jemand gesagt hat. Achtung: Die <b>Personen</b> ändern sich!') +
-        tabelle(['Tom sagt:', 'du erzählst:'], [['« <b>Je</b> suis content. »', H('Tom m’a dit qu’<b>il</b> est content.')], ['« <b>Mon</b> correspondant arrive en juin. »', H('Tom m’a dit que <b>son</b> correspondant arrive en juin.')], ['« <b>Tu</b> viens à Vianden ? »', H('Tom m’a demandé <b>si je</b> viens à Vianden.')]]) +
-        regeln(['je → <b>il / elle</b> · mon, ma, mes → <b>son, sa, ses</b> · tu → <b>je</b>', 'Aussage → <b>que</b> (vor Vokal <b>qu’</b>) · Ja/Nein-Frage → <b>si</b> (si + il = <b>s’il</b>)']) +
+        schritte(['<b>Aussage oder Ja/Nein-Frage?</b> Aussage → <b>dit que</b> (vor Vokal qu’) · Frage → <b>a demandé si</b>.', '<b>Personen tauschen:</b> je → il / elle · mon → son · tu → je.', '<b>Verb</b> zur neuen Person passend machen: je suis → il <b>est</b>.']) +
+        tabelle(['Tom sagt:', 'du erzählst:'], [['« <b>Je</b> suis content. »', H('Tom m’a dit qu’<b>il</b> est content.') + de('Tom hat mir gesagt, dass er froh ist.')], ['« <b>Mon</b> correspondant arrive en juin. »', H('Tom m’a dit que <b>son</b> correspondant arrive en juin.') + de('… dass sein Brieffreund im Juni kommt.')], ['« <b>Tu</b> viens à Vianden ? »', H('Tom m’a demandé <b>si je</b> viens à Vianden.') + de('Tom hat mich gefragt, ob ich nach Vianden komme.')]]) +
+        achtung('Nicht „que il“ – sondern <b>qu’il</b>. Und bei einer Frage nie „que“, sondern <b>si</b> (si + il = <b>s’il</b>).') +
         trick('Nach „il m’a dit“ kannst du das Präsens lassen (qu’il <b>est</b>) oder das Imparfait nehmen (qu’il <b>était</b>). Beides ist richtig.') +
         soTest(C_RAP[0], C_RAP[1], 'Zoé : « Il fait beau. »', 'Zoé dit <b>qu’il fait beau</b>.'),
       aufgaben: ['rapport', 'rapport'] },
-    { t: 'Pronomen: me, te, le, la, lui, nous, vous, les, leur', kurz: 'ohne à: <b>me, te, le / la / l’, nous, vous, les</b> · mit à + Person: <b>me, te, lui, nous, vous, leur</b> – immer <b>vor</b> dem Verb',
+    { t: 'Pronomen: le, la, lui, les, leur', kurz: 'ohne à: <b>me, te, le / la / l’, nous, vous, les</b> · mit à + Person: <b>me, te, lui, nous, vous, leur</b> – immer <b>vor</b> dem Verb',
       html: () => lead('Ein Pronomen ersetzt eine Person oder Sache. Es steht <b>vor</b> dem Verb.') +
-        tabelle(['', 'ohne à (qui ?)', 'mit à (à qui ?)'], [['moi', 'me / m’', 'me / m’'], ['toi', 'te / t’', 'te / t’'], ['lui / elle', '<b>le / la / l’</b>', '<b>lui</b>'], ['nous', 'nous', 'nous'], ['vous', 'vous', 'vous'], ['eux / elles', '<b>les</b>', '<b>leur</b>']]) +
-        bsp(['J’écris <b>à Zoé</b>. → Je <b>lui</b> écris.', 'Tu appelles <b>Tom</b> ? – Oui, je <b>l’</b>appelle.', 'Tu m’écris ? – Oui, je <b>t’</b>écris.']) +
-        achtung('<b>leur</b> als Pronomen hat nie ein s. Und auf eine Frage mit <b>tu / vous</b> antwortest du mit <b>te / vous</b>: Vous nous attendez ? – Oui, nous <b>vous</b> attendons.') +
+        schritte(['<b>Steht ein à vor dem unterstrichenen Teil?</b> Ja → <b>lui</b> (eine Person) / <b>leur</b> (mehrere). Nein → <b>le, la, l’, les</b>.', '<b>Fragt jemand dich</b> (m’, me)? Dann antwortest du <b>dir</b>: te / t’. Fragt jemand <b>uns</b>? → vous.']) +
+        tabelle(['', 'ohne à', 'mit à'], [['moi', 'me / m’', 'me / m’'], ['toi', 'te / t’', 'te / t’'], ['er / sie', '<b>le / la / l’</b>', '<b>lui</b>'], ['nous', 'nous', 'nous'], ['vous', 'vous', 'vous'], ['sie (mehrere)', '<b>les</b>', '<b>leur</b>']]) +
+        bspDe([['J’écris <b>à Zoé</b>. → Je <b>lui</b> écris.', 'Ich schreibe ihr.'], ['Tu appelles <b>Tom</b> ? – Oui, je <b>l’</b>appelle.', 'Ja, ich rufe ihn an.']]) +
+        achtung('<b>leur</b> als Pronomen hat nie ein s. Vor einem Vokal: le / la → <b>l’</b> (je l’invite).') +
         soTest(C_PRON[0], C_PRON[1], 'Tu réponds à tes parents ? – Oui, je ' + L + ' réponds.', 'Oui, je <b>leur</b> réponds.'),
       aufgaben: ['pronom', 'pronom'] },
   ],
@@ -488,30 +523,30 @@ const E5 = {
 };
 
 // ---------- Etappe 6: Texte inconnu ----------
-// rf: [Satz, vrai?] · info: [Frage, Antwort, falsche Antworten, akzeptierte Antworten]
+// rf: [Satz, vrai?, Beleg im Text] · info: [Frage, Antwort, falsche Antworten, akzeptierte Antworten]
 const TEXTE = [
   { titel: 'Notre voyage à Vianden', text: 'Du 4 au 6 mai, notre classe est partie à Vianden en bus. Nous avons dormi à l’auberge de jeunesse, au pied du château. Le premier jour, nous avons visité le château : la vue était magnifique ! Le deuxième jour, nous avons pris le télésiège et nous avons fait une randonnée de trois heures. Le soir, nous étions très fatigués, mais contents. Le dernier jour, il pleuvait, alors nous avons visité la maison de Victor Hugo. Malheureusement, au retour, Tom a oublié son sac dans le bus ! (Lina, 7P2)',
-    rf: [['La classe est partie à Vianden en train.', false], ['Les élèves ont dormi à l’auberge de jeunesse.', true], ['Le premier jour, ils ont visité le château.', true], ['La randonnée a duré trois heures.', true], ['Le dernier jour, il faisait très beau.', false], ['Tom a oublié son sac à l’auberge.', false]],
+    rf: [['La classe est partie à Vianden en train.', false, 'notre classe est partie à Vianden en bus'], ['Les élèves ont dormi à l’auberge de jeunesse.', true, 'Nous avons dormi à l’auberge de jeunesse'], ['Le premier jour, ils ont visité le château.', true, 'Le premier jour, nous avons visité le château'], ['La randonnée a duré trois heures.', true, 'nous avons fait une randonnée de trois heures'], ['Le dernier jour, il faisait très beau.', false, 'Le dernier jour, il pleuvait'], ['Tom a oublié son sac à l’auberge.', false, 'Tom a oublié son sac dans le bus']],
     info: [['Combien de temps a duré le voyage ?', 'Trois jours.', ['Deux jours.', 'Une semaine.', 'Quatre jours.'], ['trois jours', '3 jours', 'du 4 au 6 mai', 'Le voyage a duré trois jours']],
       ['Qu’est-ce que les élèves ont fait le deuxième jour ?', 'Ils ont pris le télésiège et fait une randonnée.', ['Ils ont visité la maison de Victor Hugo.', 'Ils ont visité le château.', 'Ils sont allés à la piscine.'], ['Ils ont pris le télésiège et ils ont fait une randonnée', 'le télésiège et une randonnée', 'Ils ont fait une randonnée', 'une randonnée', 'Ils ont pris le télésiège']],
       ['Pourquoi est-ce qu’ils ont visité la maison de Victor Hugo ?', 'Parce qu’il pleuvait.', ['Parce qu’ils étaient fatigués.', 'Parce que Tom a oublié son sac.', 'Parce que le château était fermé.'], ['parce qu’il pleuvait', 'il pleuvait', 'à cause de la pluie', 'Il pleuvait']]] },
   { titel: 'Courrier des lecteurs', text: 'Salut ! Je m’appelle Noam et j’ai treize ans. Depuis la rentrée, je suis dans une nouvelle école. Je suis plutôt timide et je ne connais personne. À la récréation, je reste seul et je regarde mon portable. Le soir, je suis triste. Qu’est-ce que je dois faire ? · Notre réponse : Cher Noam, c’est normal d’être timide dans une nouvelle école. Tu devrais participer à un club après l’école : musique, sport ou théâtre. Si j’étais toi, je dirais bonjour à un ou deux élèves chaque jour. Et n’hésite pas à parler à ton professeur principal. Courage !',
-    rf: [['Noam est dans une nouvelle école depuis la rentrée.', true], ['Noam est très bavard.', false], ['À la récréation, Noam joue au foot avec ses amis.', false], ['Le soir, Noam est triste.', true], ['Le magazine conseille de participer à un club.', true], ['Le magazine conseille de ne parler à personne.', false]],
+    rf: [['Noam est dans une nouvelle école depuis la rentrée.', true, 'Depuis la rentrée, je suis dans une nouvelle école.'], ['Noam est très bavard.', false, 'Je suis plutôt timide'], ['À la récréation, Noam joue au foot avec ses amis.', false, 'À la récréation, je reste seul et je regarde mon portable.'], ['Le soir, Noam est triste.', true, 'Le soir, je suis triste.'], ['Le magazine conseille de participer à un club.', true, 'Tu devrais participer à un club après l’école'], ['Le magazine conseille de ne parler à personne.', false, 'n’hésite pas à parler à ton professeur principal']],
     info: [['Comment est Noam ?', 'Plutôt timide.', ['Très bavard.', 'Têtu et jaloux.', 'Drôle et dynamique.'], ['plutôt timide', 'timide', 'Il est timide', 'Il est plutôt timide']],
       ['Qu’est-ce que Noam fait à la récréation ?', 'Il reste seul et il regarde son portable.', ['Il joue au basket.', 'Il parle avec son professeur.', 'Il lit un livre à la bibliothèque.'], ['il reste seul', 'Il reste seul et regarde son portable', 'il regarde son portable', 'Il reste seul et il regarde son portable']],
       ['À qui est-ce que Noam peut parler ?', 'À son professeur principal.', ['À ses parents.', 'À la directrice.', 'À un médecin.'], ['à son professeur principal', 'son professeur principal', 'au professeur principal', 'à son prof principal', 'à son professeur']]] },
   { titel: 'Cherche correspondante !', text: 'Bonjour ! Je m’appelle Jade, j’ai quatorze ans et j’habite à Nantes, dans l’ouest de la France. Mes amis disent que je suis drôle et généreuse, mais un peu têtue. Je fais de la natation trois fois par semaine et j’adore les mangas. Par contre, je n’aime pas beaucoup le bruit. Je cherche une correspondante qui aime le sport et qui voudrait visiter Nantes avec moi. L’été prochain, j’aimerais venir au Luxembourg ! Si tu m’écrivais, je serais très contente.',
-    rf: [['Jade habite à Nantes.', true], ['Jade a treize ans.', false], ['Ses amis disent qu’elle est drôle.', true], ['Jade fait de la natation une fois par mois.', false], ['Jade adore le bruit.', false], ['Jade aimerait venir au Luxembourg.', true]],
+    rf: [['Jade habite à Nantes.', true, 'j’habite à Nantes'], ['Jade a treize ans.', false, 'j’ai quatorze ans'], ['Ses amis disent qu’elle est drôle.', true, 'Mes amis disent que je suis drôle et généreuse'], ['Jade fait de la natation une fois par mois.', false, 'Je fais de la natation trois fois par semaine'], ['Jade adore le bruit.', false, 'je n’aime pas beaucoup le bruit'], ['Jade aimerait venir au Luxembourg.', true, 'L’été prochain, j’aimerais venir au Luxembourg !']],
     info: [['Comment est Jade, selon ses amis ?', 'Drôle et généreuse, mais un peu têtue.', ['Calme et timide.', 'Sérieuse et patiente.', 'Bavarde et jalouse.'], ['drôle et généreuse', 'drôle, généreuse et un peu têtue', 'Elle est drôle et généreuse', 'drôle et généreuse mais un peu têtue', 'Elle est drôle et généreuse, mais un peu têtue']],
       ['Quel sport est-ce que Jade fait ?', 'De la natation.', ['Du basket.', 'Du foot.', 'Du théâtre.'], ['de la natation', 'la natation', 'natation', 'Elle fait de la natation']],
       ['Quelle correspondante est-ce qu’elle cherche ?', 'Une correspondante qui aime le sport.', ['Une correspondante qui aime le bruit.', 'Une correspondante qui joue de la guitare.', 'Une correspondante qui habite à Paris.'], ['une correspondante qui aime le sport', 'qui aime le sport', 'Elle cherche une correspondante qui aime le sport', 'une correspondante sportive']]] },
   { titel: 'Au bureau des objets trouvés', text: 'Employé : Bonjour, je peux vous aider ? · Sara : Bonjour, Monsieur. J’ai oublié ma valise dans le train de Trèves, il y a deux heures. · Employé : Elle est comment, votre valise ? · Sara : C’est une petite valise rouge, avec une étiquette verte. · Employé : Qu’est-ce qu’il y a dedans ? · Sara : Mon vieux pull bleu, une trousse de toilette et un livre. · Employé : Attendez… Une petite valise rouge… La voilà ! · Sara : Oh, merci ! Je suis tellement soulagée !',
-    rf: [['Sara a oublié sa valise dans le bus.', false], ['Sara a oublié sa valise il y a deux heures.', true], ['La valise est grande et noire.', false], ['Dans la valise, il y a un livre.', true], ['L’employé ne trouve pas la valise.', false], ['À la fin, Sara est soulagée.', true]],
+    rf: [['Sara a oublié sa valise dans le bus.', false, 'J’ai oublié ma valise dans le train de Trèves'], ['Sara a oublié sa valise il y a deux heures.', true, 'il y a deux heures'], ['La valise est grande et noire.', false, 'C’est une petite valise rouge'], ['Dans la valise, il y a un livre.', true, 'Mon vieux pull bleu, une trousse de toilette et un livre.'], ['L’employé ne trouve pas la valise.', false, 'Une petite valise rouge… La voilà !'], ['À la fin, Sara est soulagée.', true, 'Je suis tellement soulagée !']],
     info: [['Où est-ce que Sara a oublié sa valise ?', 'Dans le train de Trèves.', ['Dans le bus de Vianden.', 'À l’auberge de jeunesse.', 'À l’office de tourisme.'], ['dans le train', 'dans le train de Trèves', 'Elle l’a oubliée dans le train', 'le train de Trèves']],
       ['Comment est la valise ?', 'Petite et rouge, avec une étiquette verte.', ['Grande et noire.', 'Petite et bleue.', 'Rouge, avec une étiquette jaune.'], ['petite et rouge', 'une petite valise rouge', 'C’est une petite valise rouge', 'petite, rouge, avec une étiquette verte', 'rouge avec une étiquette verte', 'C’est une petite valise rouge avec une étiquette verte']],
       ['Qu’est-ce qu’il y a dans la valise ?', 'Un vieux pull, une trousse de toilette et un livre.', ['Un appareil photo et des baskets.', 'Une gourde et une lampe de poche.', 'Un sac de couchage.'], ['un vieux pull, une trousse de toilette et un livre', 'un pull, une trousse de toilette et un livre', 'son vieux pull bleu, une trousse de toilette et un livre', 'un vieux pull bleu, une trousse de toilette et un livre']]] },
   { titel: 'Sondage : si tu pouvais partir n’importe où…', text: 'Si tu pouvais partir n’importe où, où irais-tu ? Les élèves de la 7P2 répondent. Malik : « J’irais en Islande. Je verrais des volcans et je me baignerais dans l’eau chaude. » Sara : « Moi, j’aimerais aller à New York. Je visiterais les musées et je monterais en haut d’un gratte-ciel. » Noah : « Je resterais au Luxembourg ! Je ferais du kayak sur la Sûre et je camperais dans le Mullerthal. Ce serait moins cher et plus écologique. »',
-    rf: [['Malik irait en Islande.', true], ['Malik verrait des volcans.', true], ['Sara voudrait aller à Londres.', false], ['Sara visiterait les musées.', true], ['Noah partirait très loin.', false], ['Noah ferait du ski dans le Mullerthal.', false]],
+    rf: [['Malik irait en Islande.', true, 'Malik : « J’irais en Islande. »'], ['Malik verrait des volcans.', true, 'Je verrais des volcans'], ['Sara voudrait aller à Londres.', false, 'Moi, j’aimerais aller à New York.'], ['Sara visiterait les musées.', true, 'Je visiterais les musées'], ['Noah partirait très loin.', false, 'Je resterais au Luxembourg !'], ['Noah ferait du ski dans le Mullerthal.', false, 'je ferais du kayak sur la Sûre et je camperais dans le Mullerthal']],
     info: [['Où est-ce que Sara aimerait aller ?', 'À New York.', ['En Islande.', 'Au Japon.', 'Au Luxembourg.'], ['à New York', 'New York', 'Elle aimerait aller à New York']],
       ['Qu’est-ce que Noah ferait sur la Sûre ?', 'Du kayak.', ['De la natation.', 'Du vélo.', 'Du bateau à voile.'], ['du kayak', 'kayak', 'Il ferait du kayak', 'faire du kayak']],
       ['Pourquoi est-ce que Noah resterait au Luxembourg ?', 'Ce serait moins cher et plus écologique.', ['Il a peur de l’avion.', 'Il n’aime pas voyager.', 'Il est malade.'], ['moins cher et plus écologique', 'parce que ce serait moins cher et plus écologique', 'parce que ce serait moins cher', 'moins cher', 'plus écologique', 'C’est moins cher et plus écologique']]] },
@@ -527,23 +562,30 @@ const E6 = {
   imTest: [C_RF, C_INFO],
   regeln: [
     { t: 'Erst die Frage, dann der Text', kurz: 'Lies zuerst die Frage. Such das <b>Schlüsselwort</b> (Name, Zahl, Ort, Zeit) und dann <b>genau diese Stelle</b> im Text.',
-      html: () => lead('Du musst nicht jedes Wort verstehen. So gehst du vor:') +
-        regeln(['① Lies die <b>Frage</b> oder den Satz.', '② Such das <b>Schlüsselwort</b>: einen Namen, eine Zahl, einen Ort, eine Zeit.', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest(C_RF[0], C_RF[1], '« La classe est partie à Vianden en train. »', '<b>faux</b> – im Text steht: en <b>bus</b>.'),
+      html: () => lead('Du musst nicht jedes Wort verstehen. Du suchst nur die Stelle, an der die Antwort steht.') +
+        schritte(['Lies die <b>Frage</b> oder den Satz.', 'Such das <b>Schlüsselwort</b>: einen Namen, eine Zahl, einen Ort, eine Zeit.', 'Lies den Satz im Text <b>genau</b> – und vergleiche Wort für Wort.']) +
+        kasten(TEXTE[0]) +
+        achtung('Was <b>im Text</b> steht, zählt – nicht, was du denkst.') +
+        soTest(C_RF[0], C_RF[1], '« La classe est partie à Vianden en train. »<small>= Die Klasse ist mit dem Zug nach Vianden gefahren.</small>', '<b>faux</b> – im Text steht: en <b>bus</b>.<small>= mit dem Bus</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Vrai ou faux: auf kleine Wörter achten', kurz: 'Achte auf <b>Zahlen, Orte, Namen</b>, auf <b>ne … pas / ne … personne</b> und darauf, <b>wer</b> etwas sagt.',
-      html: () => lead('Ein falscher Satz sieht fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
-        regeln(['Text: „une randonnée de <b>trois</b> heures“ – Satz: „La randonnée a duré <b>trois</b> heures.“ → <b>vrai</b>', 'Text: „Je fais de la natation <b>trois fois par semaine</b>“ – Satz: „<b>une fois par mois</b>“ → <b>faux</b>', 'Text: „je <b>n’</b>aime <b>pas</b> beaucoup le bruit“ – Satz: „Jade <b>adore</b> le bruit.“ → <b>faux</b>']) +
-        trick('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt. Bei Wünschen achte auf das Konditional: j’<b>irais</b>, je <b>visiterais</b> = ich würde …'),
+      html: () => lead('<b>vrai</b> = richtig · <b>faux</b> = falsch. Ein falscher Satz sieht fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders:') +
+        schritte(['Such die <b>Stelle im Text</b>, um die es geht.', 'Vergleiche <b>Wort für Wort</b>: Zahl, Name, Ort, Zeit, ne … pas.', 'Alles gleich → <b>vrai</b>. Ein Wort anders → <b>faux</b>.']) +
+        regeln(['Text: „une randonnée de <b>trois</b> heures“ – Satz: „La randonnée a duré <b>trois</b> heures.“ → <b>vrai</b> <span class="pf-leise">= eine Wanderung von drei Stunden – Die Wanderung hat drei Stunden gedauert.</span>', 'Text: „Je fais de la natation <b>trois fois par semaine</b>“ – Satz: „<b>une fois par mois</b>“ → <b>faux</b> <span class="pf-leise">= Ich schwimme dreimal pro Woche. – einmal im Monat</span>', 'Text: „je <b>n’</b>aime <b>pas</b> beaucoup le bruit“ – Satz: „Jade <b>adore</b> le bruit.“ → <b>faux</b> <span class="pf-leise">= Ich mag Lärm nicht besonders. – Jade liebt Lärm.</span>']) +
+        achtung('Ein Satz ist nur <b>vrai</b>, wenn <b>alles</b> stimmt. Bei Wünschen achte auf das Konditional: j’<b>irais</b>, je <b>visiterais</b> = ich würde …') +
+        soTest(C_RF[0], C_RF[1], '« Jade adore le bruit. »<small>= Jade liebt Lärm.</small>', '<b>faux</b> – im Text steht: je <b>n’</b>aime <b>pas</b> beaucoup le bruit.<small>= Ich mag Lärm nicht besonders.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Où ?</b> → Ort · <b>Combien de temps ?</b> → Dauer · <b>Pourquoi ?</b> → <b>Parce que</b> … · <b>Comment est … ?</b> → Aussehen, Charakter · <b>Qu’est-ce que … ?</b> → was',
-      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht:') +
-        tabelle(['Fragewort', 'du suchst', 'Beispiel'], [['Où … ?', 'einen Ort', H('Où est-ce que Sara a oublié sa valise ? – Dans le train.')], ['Combien de temps … ?', 'eine Dauer', H('Combien de temps a duré le voyage ? – Trois jours.')],
-          ['Pourquoi … ?', 'einen Grund', H('Pourquoi ont-ils visité la maison de Victor Hugo ? – Parce qu’il pleuvait.')], ['Comment est … ?', 'Aussehen, Charakter', H('Comment est Noam ? – Plutôt timide.')], ['Qu’est-ce que … ?', 'eine Sache, eine Handlung', H('Qu’est-ce que Noah ferait sur la Sûre ? – Du kayak.')]]),
+      html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht.') +
+        tabelle(['Fragewort', 'du suchst', 'Beispiel'], [['<b>Où</b> … ?', 'einen Ort', H('Où est-ce que Sara a oublié sa valise ? – Dans le train.') + de('Wo hat Sara ihren Koffer vergessen? – Im Zug.')], ['<b>Combien de temps</b> … ?', 'eine Dauer', H('Combien de temps a duré le voyage ? – Trois jours.') + de('Wie lange hat die Reise gedauert? – Drei Tage.')],
+          ['<b>Pourquoi</b> … ?', 'einen Grund', H('Pourquoi ont-ils visité la maison de Victor Hugo ? – Parce qu’il pleuvait.') + de('Warum haben sie das Haus von Victor Hugo besucht? – Weil es regnete.')], ['<b>Comment est</b> … ?', 'Aussehen, Charakter', H('Comment est Noam ? – Plutôt timide.') + de('Wie ist Noam? – Eher schüchtern.')], ['<b>Qu’est-ce que</b> … ?', 'eine Sache, eine Handlung', H('Qu’est-ce que Noah ferait sur la Sûre ? – Du kayak.') + de('Was würde Noah auf der Sauer machen? – Kajak fahren.')]]) +
+        schritte(['<b>Fragewort</b> lesen: Was suchst du?', '<b>Stelle im Text</b> finden.', '<b>Kurz antworten</b>. Bei Pourquoi ? beginnst du mit <b>Parce que</b>.']) +
+        achtung('Im Text spricht Noam selbst: « <b>je</b> reste seul » (= ich bleibe allein). In der Antwort schreibst du <b>über</b> ihn: <b>Il</b> reste seul. (= Er bleibt allein.)') +
+        soTest(C_INFO[0], C_INFO[1], 'Pourquoi est-ce qu’ils ont visité la maison de Victor Hugo ?<small>= Warum haben sie das Haus von Victor Hugo besucht?</small>', 'Parce qu’il pleuvait.<small>= Weil es regnete.</small>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
-    rf: { t: 'Vrai ou faux?', gen: () => { const tx = leseText(), [s, ok] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Lies im Text nach: Der Satz ist <b>' + (ok ? 'vrai (richtig)' : 'faux (falsch)') + '</b>.', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C_RF }); } },
+    rf: { t: 'Vrai ou faux?', gen: () => { const tx = leseText(), [s, ok, beleg] = zufall(tx.rf); return W('« ' + esc(s) + ' »', ok ? 'vrai' : 'faux', [], 'Der Satz ist <b>' + (ok ? 'vrai (richtig)' : 'faux (falsch)') + '</b>. Im Text steht: <i>' + esc(beleg) + '</i>', { text: kasten(tx), optionen: ['vrai', 'faux'], consigne: C_RF }); } },
     info: { t: 'Fragen zum Text', gen: (b) => {
       const tx = leseText(), [f, r, falsch, ls] = zufall(tx.info), warum = 'Im Text steht es: <b>' + esc(r) + '</b>';
       if (b < 2) return W('<b>' + esc(f) + '</b>', r, falsch, warum, { text: kasten(tx), consigne: C_INFO });
@@ -562,7 +604,8 @@ const E7 = {
       textKasten('Beispiel: Amira raconte', 'L’été dernier, j’ai passé une semaine au bord de la mer. Nous avons voyagé en train. Nous avons dormi dans un petit hôtel. Là-bas, nous avons nagé dans la mer. Dans ma valise, j’avais une nouvelle gourde. C’était génial parce qu’il faisait beau. Par contre, le voyage en train était long. La prochaine fois, j’aimerais aller au Japon.') +
       ' ' + hoerKnopf('L’été dernier, j’ai passé une semaine au bord de la mer. Nous avons voyagé en train. Nous avons dormi dans un petit hôtel. Là-bas, nous avons nagé dans la mer. Dans ma valise, j’avais une nouvelle gourde. C’était génial parce qu’il faisait beau. Par contre, le voyage en train était long. La prochaine fois, j’aimerais aller au Japon.') +
       regeln(['Was ihr gemacht habt → Passé composé: nous <b>avons voyagé</b>, nous <b>avons dormi</b>, nous <b>avons visité</b>', 'Wie es war → Imparfait: c’<b>était</b> génial, il <b>faisait</b> beau, j’<b>avais</b> …', 'Ein Wunsch → Konditional: j’<b>aimerais</b> aller …, je <b>voudrais</b> voir …', 'Adjektive: un <b>grand</b> sac de couchage, une <b>nouvelle</b> gourde, mon <b>vieux</b> pull gris']) +
-      achtung('Du darfst auch eine ausgedachte Reise beschreiben. Deine Adresse gehört <b>nicht</b> in den Text.') }],
+      achtung('Du darfst auch eine ausgedachte Reise beschreiben. Deine Adresse gehört <b>nicht</b> in den Text.') +
+      soTest('Raconte un voyage en 8 phrases.', 'Erzähl in 8 Sätzen von einer Reise.', '', 'L’été dernier, j’ai passé … Nous avons voyagé en … C’était génial parce que … La prochaine fois, j’aimerais …') }],
   schreiben: {
     consigne: ['Écris une phrase complète.', 'Schreib einen ganzen Satz.'],
     merken: ['L’été dernier, j’ai passé … · Nous avons voyagé en … · Nous avons dormi … · Là-bas, nous avons …', 'Dans ma valise, j’avais … · C’était génial parce que … · Par contre, …', 'Ein Wunsch: La prochaine fois, j’aimerais aller … (Konditional)'],

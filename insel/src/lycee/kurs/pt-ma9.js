@@ -8,6 +8,9 @@ import { esc, zufall, mischen, ganz, einige, wahlAus, zahl, lead, achtung, trick
 const W = (frage, richtig, falsche, warum, x = {}) => ({ typ: 'wahl', frage, optionen: x.optionen || wahlAus(String(richtig), falsche.map(String), x.n || 4), richtig: String(richtig), warum, ...x });
 const T = (frage, loesung, warum, x = {}) => ({ typ: 'tippen', frage, loesungen: [].concat(loesung).map(String), zahl: true, warum, ...x });
 const B = (t) => '<b class="pt-zahl">' + t + '</b>';
+// Erklär-Bausteine: Schritte zum Nachmachen und ein vorgerechnetes Beispiel mit allen Zwischenschritten
+const SO = (schritte) => '<div class="pf-regeln"><p><b>So gehst du vor:</b></p>' + schritte.map((s, i) => '<p>' + (i + 1) + '. ' + s + '</p>').join('') + '</div>';
+const BSP = (titel, zeilen) => '<div class="pf-regeln pt-bsp"><p><b>✏️ Beispiel: ' + titel + '</b></p>' + zeilen.map((z) => '<p>' + z + '</p>').join('') + '</div>';
 const Z = (n) => zahl(n);
 const asc = (x) => zahl(x).replace('−', '-');   // Lösung zum Vergleichen: normales Minus
 // Zahl-Antwort: Lösung mit normalem Minus, angezeigt mit −
@@ -197,34 +200,42 @@ const E1 = {
   id: 'rational', t: 'Rationale Zahlen und Rechenregeln', sy: '🧊', farbe: '#5ec8ff', ex: 'Teil 1', punkte: 10,
   imTest: [['Setze < oder > ein. Ordne die Zahlen.'], ['Berechne. Achte auf die Reihenfolge.']],
   regeln: [
-    { t: 'Rationale Zahlen am Zahlenstrahl', kurz: 'Rationale Zahlen (ℚ): alle Zahlen, die man als Bruch schreiben kann – positiv und negativ. Am Zahlenstrahl gilt: <b>links ist kleiner</b>.',
-      html: () => lead('<b>Rationale Zahlen</b> (ℚ) sind alle Zahlen, die man als Bruch schreiben kann: ganze Zahlen, Brüche und Dezimalzahlen – positiv und negativ. Zum Beispiel −4; ' + BR(2, 3) + '; −0,75; 12.') +
+    { t: 'Rationale Zahlen am Zahlenstrahl', kurz: '<b>Rationale Zahlen</b> (ℚ): alle Zahlen, die man als Bruch schreiben kann – positiv und negativ. Am Zahlenstrahl gilt: <b>links ist kleiner</b>.',
+      html: () => lead('<b>Rationale Zahlen</b> (ℚ) sind alle Zahlen, die man als Bruch schreiben kann: ganze Zahlen, Brüche und Dezimalzahlen – positiv und negativ. Zum Beispiel −4; ' + BR(2, 3) + '; −0,75.') +
         zahlenstrahl(-2, 1, 0.25, [[-1.5, '−1,5'], [-0.75, '−3/4'], [0.5, '0,5']], { beschriften: (v) => Math.abs(v - Math.round(v)) < 1e-9 }) +
-        regeln(['Links ist kleiner: −1,5 &lt; −3/4 &lt; 0 &lt; 0,5', 'Jede negative Zahl ist kleiner als 0 und kleiner als jede positive Zahl.', 'Brüche zum Vergleichen als Dezimalzahl schreiben: −3/4 = −0,75']) +
-        soTest('Welche Zahl zeigt der Pfeil?', '', 'Zahlenstrahl von −2 bis 0, 10 Striche pro Einheit', 'Zähl die Striche ab der nächsten ganzen Zahl.'),
-      aufgaben: ['strahl', 'vergleich'] },
+        SO(['Brüche schreibst du als Dezimalzahl: −3/4 = −0,75.', 'Pfeil ablesen: Bestimme, wie viel ein Strich ist. Zähl ab der nächsten ganzen Zahl.', 'Vergleichen: Weiter <b>links</b> am Zahlenstrahl ist <b>kleiner</b>.']) +
+        BSP('−1,5 · −3/4 · 0,5 (Bild)', ['−3/4 = −0,75', 'von links nach rechts: −1,5, dann −0,75, dann 0,5', '→ <b>−1,5 &lt; −3/4 &lt; 0,5</b>']) +
+        achtung('Jede negative Zahl ist kleiner als 0 und kleiner als jede positive Zahl – auch −0,1 &lt; 0,01.') +
+        soTest('Setze < oder > ein. Ordne die Zahlen.', '', '−1,5 ▢ 0,5', '<b>−1,5 &lt; 0,5</b>'),
+      aufgaben: ['strahl', 'vergleich@misch'] },
     { t: 'Zwei negative Zahlen vergleichen', kurz: 'Von zwei negativen Zahlen ist die <b>kleiner</b>, die <b>weiter von null weg</b> ist: −7 < −2 und −2,4 < −2,35.',
-      html: () => lead('Bei negativen Zahlen ist es umgekehrt wie bei positiven: Die Zahl, die <b>weiter von null weg</b> ist, ist die <b>kleinere</b>.') +
-        regeln(['−7 &lt; −2 (−7 ist weiter von null weg)', '−2,4 &lt; −2,35, denn 2,4 = 2,40 ist mehr als 2,35', '−0,8 &lt; −3/4, denn −3/4 = −0,75']) +
-        trick('Denk an Temperaturen: −7 °C ist kälter als −2 °C.') +
-        achtung('Nicht nur auf die Ziffern schauen: −2,4 ist <b>kleiner</b> als −2,35.') +
-        soTest('Ordne von klein nach groß.', '', '0,4; −1,5; −1/2; 1/4; −2', '−2 &lt; −1,5 &lt; −1/2 &lt; 1/4 &lt; 0,4'),
+      html: () => lead('Bei negativen Zahlen ist es umgekehrt wie bei positiven: Die Zahl, die <b>weiter von null weg</b> ist, ist die kleinere.') +
+        SO(['Schreib Brüche als Dezimalzahlen und mach alle gleich lang: −2,4 = −2,40.', 'Vergleiche die Zahlen ohne Minus: Welche ist weiter von null weg?', 'Die Zahl weiter weg von null ist die <b>kleinere</b>.']) +
+        BSP('−2,4 ▢ −2,35', ['gleich lang: 2,40 und 2,35', '2,40 ist weiter von null weg', '→ <b>−2,4 &lt; −2,35</b>']) +
+        regeln(['−0,8 &lt; ' + BR('−3', 4) + ', denn −3/4 = −0,75']) +
+        achtung('Nicht nur auf die Ziffern schauen: −2,4 ist <b>kleiner</b> als −2,35. Denk an Temperaturen: −7 °C ist kälter als −2 °C.') +
+        soTest('Setze < oder > ein. Ordne die Zahlen.', '', '0,4; −1,5; −1/2; 1/4; −2', '<b>−2 &lt; −1,5 &lt; −1/2 &lt; 1/4 &lt; 0,4</b>'),
       aufgaben: ['vergleich', 'ordnen'] },
     { t: 'Rechnen mit Vorzeichen', kurz: 'Plus: gleiche Vorzeichen → Beträge addieren; verschiedene → Beträge subtrahieren. Minus = plus die Gegenzahl. Mal/geteilt: gleiche Vorzeichen +, verschiedene −.',
-      html: () => lead('So rechnest du mit positiven und negativen Zahlen (der <b>Betrag</b> ist die Zahl ohne Vorzeichen):') +
+      html: () => lead('So rechnest du mit positiven und negativen Zahlen. Der <b>Betrag</b> ist die Zahl ohne Vorzeichen.') +
         tabelle(['Rechnung', 'Regel', 'Beispiel'], [['plus, gleiche Vorzeichen', 'Beträge addieren, Vorzeichen bleibt', '−1,2 + (−0,8) = −2'], ['plus, verschiedene Vorzeichen', 'großer Betrag − kleiner Betrag; Vorzeichen der Zahl mit dem größeren Betrag', '−2,5 + 4 = 1,5'], ['minus', 'plus die Gegenzahl', '3 − (−2) = 3 + 2 = 5'], ['mal / geteilt', 'gleiche Vorzeichen → +, verschiedene → −', '(−0,5) · 4 = −2 · (−6) : (−2) = 3']]) +
-        achtung('Minus mal minus gibt plus: (−3) · (−4) = <b>12</b>.'),
+        SO(['Steht minus vor einer Zahl in Klammern? Mach daraus plus die Gegenzahl: − (−2) → + 2.', 'Plus: gleiche oder verschiedene Vorzeichen? Regel aus der Tabelle.', 'Mal/geteilt: erst das Vorzeichen, dann die Zahl.']) +
+        BSP('3,8 − (−2,7)', ['minus (−2,7) → plus 2,7', '3,8 + 2,7', '= <b>6,5</b>']) +
+        achtung('Minus mal minus gibt plus: (−3) · (−4) = <b>12</b>. Aber −3 + (−4) = −7.') +
+        soTest('Berechne. Achte auf die Reihenfolge.', '', '−2,5 + 4', '4 − 2,5 = 1,5 → <b>1,5</b>'),
       aufgaben: ['rechnen', 'rechnen'] },
-    { t: 'Die Reihenfolge: Klammer, Potenz, Punkt, Strich', kurz: '<b>Klammern</b> (innen zuerst) → <b>Potenzen</b> → <b>Punkt</b> (· :) → <b>Strich</b> (+ −). Gleiche Stufe: von links nach rechts.',
-      html: () => lead('Wenn mehrere Rechenzeichen vorkommen, gilt diese Reihenfolge:') +
-        regeln(['① Klammern – die innerste zuerst, außen stehen oft eckige Klammern [ ]', '② Potenzen: 2² = 4', '③ Punktrechnung: · und :', '④ Strichrechnung: + und −', '4 + 3 · 2² = 4 + 3 · 4 = 4 + 12 = <b>16</b>', '20 − (8 − 3) = 20 − 8 + 3 = <b>15</b> (Minus vor der Klammer dreht die Vorzeichen um)']) +
+    { t: 'Die Reihenfolge: Klammer, Potenz, Punkt, Strich', kurz: 'Klammern (innen zuerst) → Potenzen → Punkt (· :) → Strich (+ −). Gleiche Stufe: von links nach rechts.',
+      html: () => lead('Wenn mehrere Rechenzeichen vorkommen, gilt eine feste Reihenfolge. Außen stehen oft eckige Klammern [ ].') +
+        SO(['<b>Klammern</b> – die innerste zuerst.', '<b>Potenzen</b>: 2² = 4.', '<b>Punkt</b>: · und :', '<b>Strich</b>: + und − (gleiche Stufe: von links nach rechts).']) +
+        BSP('50 − 2 · [3 + (7 − 2) · 4]', ['innen: 7 − 2 = 5', 'eckige Klammer: 3 + 5 · 4 = 3 + 20 = 23', '50 − 2 · 23 = 50 − 46 = <b>4</b>']) +
+        regeln(['4 + 3 · 2² = 4 + 3 · 4 = 4 + 12 = <b>16</b>']) +
         achtung('−3² = −9, aber (−3)² = 9. Ohne Klammer gehört das Minus nicht zur Potenz.') +
-        soTest('Berechne.', '', '50 − 2 · [3 + (7 − 2) · 4]', '50 − 2 · [3 + 20] = 50 − 46 = 4'),
+        soTest('Berechne. Achte auf die Reihenfolge.', '', '10 + 3 · (1 − 7)²', '(−6)² = 36 → 3 · 36 = 108 → 10 + 108 = <b>118</b>'),
       aufgaben: ['reihenfolge', 'klammern', 'reihenfolge'] },
   ],
   karten: {
-    vergleich: { t: '< oder >', gen: () => {
-      const art = zufall(['neg', 'neg', 'bruch', 'ganz', 'misch']);
+    vergleich: { t: '< oder >', gen: (_s, thema) => {   // thema 'misch': negativ gegen positiv oder 0 (zwei negative Zahlen erklärt die nächste Regel)
+      const art = thema === 'misch' ? 'misch' : zufall(['neg', 'neg', 'bruch', 'ganz', 'misch']);
       let A, C;
       if (art === 'neg') { const x = ganz(10, 49); A = rz(-x / 10, zahl(-x / 10)); const y = -(x * 10 + zufall([-9, -7, -5, -3, 3, 5, 7, 9])) / 100; C = rz(y, zahl(y)); }
       else if (art === 'bruch') { A = rational('bruch'); if (A.w > 0) A = rz(-A.w, '−' + A.t, '−' + A.h); const y = (Math.round(A.w * 100) + zufall([-10, -5, 5, 10])) / 100; C = rz(y, zahl(y)); }
@@ -318,27 +329,35 @@ const E2 = {
   imTest: [['Fasse zusammen (réduire).'], ['Addiere und subtrahiere die Polynome.']],
   regeln: [
     { t: 'Monom und Polynom', kurz: '<b>Monom</b> = Zahl mal Variable, z. B. −3x² (Koeffizient −3). <b>Polynom</b> = Summe aus Monomen: 4x² − x + 9.',
-      html: () => lead('Ein <b>Monom</b> ist eine Zahl mal eine Variable, zum Beispiel 3x², −5x oder 7. Die Zahl davor heißt <b>Koeffizient</b>. Ein <b>Polynom</b> ist eine Summe aus Monomen.') +
+      html: () => lead('Ein <b>Monom</b> ist eine Zahl mal eine Variable, zum Beispiel 3x², −5x oder 7. Die Zahl davor heißt <b>Koeffizient</b>. Ein <b>Polynom</b> ist eine Summe aus mehreren Monomen.') +
         tabelle(['', 'Beispiel', 'Koeffizient'], [['Monom', '3x²', '3'], ['Monom', '−x', '−1 (−x = −1 · x)'], ['Monom', '9', '9 (eine Zahl allein)'], ['Polynom', '4x² − x + 9', 'aus drei Monomen']]) +
-        achtung('Bei x steht der Koeffizient 1, bei −x der Koeffizient −1 – du siehst die 1 nur nicht.'),
+        SO(['Zähl die Glieder (getrennt durch + oder −): ein Glied → Monom, mehrere → Polynom.', 'Der Koeffizient ist die Zahl vor der Variable – <b>mit</b> Vorzeichen.', 'Steht keine Zahl da, ist der Koeffizient 1 (oder −1).']) +
+        BSP('Koeffizient von x in −9x² + x − 5', ['das Glied mit x: + x', 'x = 1 · x', '→ Koeffizient <b>1</b>']) +
+        achtung('Bei x steht der Koeffizient 1, bei −x der Koeffizient −1 – du siehst die 1 nur nicht.') +
+        soTest('Ist das ein Monom oder ein Polynom?', '', '−8x³', '<b>Monom</b> (nur ein Glied)'),
       aufgaben: ['art', 'art'] },
-    { t: 'Nur Gleichartiges zusammenfassen', kurz: '<b>Gleichartig</b> = gleiche Variable <b>und</b> gleiche Hochzahl. Nur die Koeffizienten addieren: 3x² + 5x − x² + 2x = 2x² + 7x.',
-      html: () => lead('Gleichartig sind Monome mit <b>genau derselben</b> Variable und Hochzahl. Du addierst nur ihre Koeffizienten – die Variable bleibt.') +
-        regeln(['7x − 2x + x = (7 − 2 + 1)x = <b>6x</b>', '3a + 4 + 2a − 1 = <b>5a + 3</b>', '3x² + 5x − x² + 2x = <b>2x² + 7x</b>']) +
+    { t: 'Nur Gleichartiges zusammenfassen', kurz: '<b>Gleichartig</b> = gleiche Variable und gleiche Hochzahl. Nur die Koeffizienten addieren: 3x² + 5x − x² + 2x = 2x² + 7x.',
+      html: () => lead('<b>Gleichartig</b> sind Monome mit genau derselben Variable und Hochzahl. Du addierst nur ihre Koeffizienten – die Variable bleibt.') +
+        SO(['Markiere gleichartige Glieder mit derselben Farbe (x² rot, x blau, Zahlen grün).', 'Rechne die Koeffizienten jeder Farbe zusammen – mit ihrem Vorzeichen.', 'Ordne das Ergebnis: zuerst x², dann x, dann die Zahl.']) +
+        BSP('x² + 3x − 4 − 2x² + x + 10', ['x²: 1 − 2 = −1 → −x²', 'x: 3 + 1 = 4 → 4x · Zahlen: −4 + 10 = 6', '→ <b>−x² + 4x + 6</b>']) +
+        regeln(['7x − 2x + x = (7 − 2 + 1)x = <b>6x</b>']) +
         achtung('x² und x sind <b>nicht</b> gleichartig: 3x² + 2x bleibt so. Es ist nicht 5x² und nicht 5x³.') +
-        trick('Markiere gleichartige Glieder mit derselben Farbe. Ordne das Ergebnis: zuerst x², dann x, dann die Zahl.') +
-        soTest('Fasse zusammen.', '', 'x² + 3x − 4 − 2x² + x + 10', '−x² + 4x + 6'),
+        soTest('Fasse zusammen (réduire).', '', '3x² + 5x − x² + 2x', '<b>2x² + 7x</b>'),
       aufgaben: ['gleichartig', 'zusammen', 'quadrat'] },
-    { t: 'Polynome addieren', kurz: '<b>Plus</b> vor der Klammer: Die Klammer fällt einfach weg. Dann gleichartige Glieder zusammenfassen.',
+    { t: 'Polynome addieren', kurz: 'Plus vor der Klammer: Die Klammer fällt einfach weg. Dann gleichartige Glieder zusammenfassen.',
       html: () => lead('Steht ein <b>Plus</b> vor der Klammer, lässt du die Klammer weg. Dann fasst du zusammen.') +
-        regeln(['(5x² − 2x + 4) + (−3x² + 6x − 9)', '= 5x² − 2x + 4 − 3x² + 6x − 9', 'x²: 5 − 3 = 2 · x: −2 + 6 = 4 · Zahlen: 4 − 9 = −5 → <b>2x² + 4x − 5</b>']) +
-        trick('Ins Feld tippst du ein Polynom so: <b>4x + 7</b> oder <b>2x - 5</b>. Polynome mit x² legst du mit Kacheln.'),
+        SO(['Lass die Klammern weg – alle Vorzeichen bleiben.', 'Fasse x², x und Zahlen getrennt zusammen.', 'Schreib das Ergebnis geordnet: x², x, Zahl.']) +
+        BSP('(5x² − 2x + 4) + (−3x² + 6x − 9)', ['Klammern weg: 5x² − 2x + 4 − 3x² + 6x − 9', 'x²: 5 − 3 = 2 · x: −2 + 6 = 4 · Zahlen: 4 − 9 = −5', '→ <b>2x² + 4x − 5</b>']) +
+        achtung('Das Vorzeichen <b>vor</b> einem Glied gehört dazu: Aus + (−3x²) wird − 3x².') +
+        trick('Ins Feld tippst du ein Polynom so: 4x + 7 oder 2x - 5. Polynome mit x² legst du mit Kacheln.') +
+        soTest('Addiere und subtrahiere die Polynome.', '', '(5x² + 2x − 2) + (5x² + 2x − 4)', '<b>10x² + 4x − 6</b>'),
       aufgaben: ['plusKlammer', 'plusKlammer'] },
-    { t: 'Minus vor der Klammer', kurz: '<b>Minus</b> vor der Klammer: <b>alle</b> Vorzeichen in der Klammer umdrehen. (4x − 7) − (6x − 2) = 4x − 7 − 6x + 2 = −2x − 5.',
+    { t: 'Minus vor der Klammer', kurz: 'Minus vor der Klammer: <b>alle</b> Vorzeichen in der Klammer umdrehen. (4x − 7) − (6x − 2) = 4x − 7 − 6x + 2 = −2x − 5.',
       html: () => lead('Steht ein <b>Minus</b> vor der Klammer, drehst du beim Weglassen der Klammer <b>alle</b> Vorzeichen in der Klammer um: aus + wird −, aus − wird +.') +
-        regeln(['(4x − 7) − (6x − 2) = 4x − 7 <b>− 6x + 2</b> = <b>−2x − 5</b>', '(6x + 4) − (2x − 3) = 6x + 4 <b>− 2x + 3</b> = <b>4x + 7</b>']) +
+        SO(['Die erste Klammer: einfach weglassen.', 'Die Klammer mit Minus davor: weglassen und <b>jedes</b> Vorzeichen drinnen umdrehen.', 'Gleichartige Glieder zusammenfassen.']) +
+        BSP('(6x + 4) − (2x − 3)', ['zweite Klammer drehen: − 2x + 3', '6x + 4 − 2x + 3', '→ <b>4x + 7</b>']) +
         achtung('Nicht nur das erste Vorzeichen umdrehen! (6x + 4) − (2x − 3) ist <b>nicht</b> 4x + 1.') +
-        soTest('Subtrahiere.', '', '(3x² − x + 2) − (−x² + 5x − 7)', '4x² − 6x + 9'),
+        soTest('Addiere und subtrahiere die Polynome.', '', '(3x² − x + 2) − (−x² + 5x − 7)', '3x² − x + 2 + x² − 5x + 7 = <b>4x² − 6x + 9</b>'),
       aufgaben: ['minusKlammer', 'minusKlammer'] },
   ],
   karten: {
@@ -421,29 +440,38 @@ const E3 = {
   id: 'klammer', t: 'Ausmultiplizieren und Ausklammern', sy: '🧩', farbe: '#7dffb0', ex: 'Teil 3', punkte: 10,
   imTest: [['Multipliziere aus (développer).'], ['Klammere den größten gemeinsamen Faktor aus (factoriser).']],
   regeln: [
-    { t: 'Monom mal Monom', kurz: 'Zahl mal Zahl, Buchstabe mal Buchstabe: 2x · 3x = 6x². Hochzahlen <b>addieren</b>: x² · x = x³.',
+    { t: 'Monom mal Monom', kurz: 'Zahl mal Zahl, Buchstabe mal Buchstabe: 2x · 3x = 6x². Hochzahlen addieren: x² · x = x³.',
       html: () => lead('Du multiplizierst zuerst die Zahlen, dann die Buchstaben. Bei gleichen Buchstaben werden die <b>Hochzahlen addiert</b> (x ist x¹).') +
-        regeln(['2x · 3x = (2 · 3) · (x · x) = <b>6x²</b>', '4x² · 5x = 20 · x²⁺¹ = <b>20x³</b>', '(−3x) · 4x = <b>−12x²</b>']) +
-        achtung('x · x ist <b>x²</b>, nicht 2x. Und x² · x ist <b>x³</b> – die Hochzahlen werden addiert, nicht multipliziert.'),
+        SO(['Zahl mal Zahl – mit Vorzeichenregel.', 'Buchstabe mal Buchstabe: Hochzahlen addieren (x · x = x², x² · x = x³).', 'Schreib beides zusammen: zuerst die Zahl, dann den Buchstaben.']) +
+        BSP('4x² · 5x', ['Zahlen: 4 · 5 = 20', 'Buchstaben: x² · x = x²⁺¹ = x³', '→ <b>20x³</b>']) +
+        regeln(['2x · 3x = <b>6x²</b> · (−3x) · 4x = <b>−12x²</b>']) +
+        achtung('x · x ist x², nicht 2x. Und x² · x ist x³ – die Hochzahlen werden <b>addiert</b>, nicht multipliziert.') +
+        soTest('Multipliziere aus (développer).', '', '5x · (−6x)', '<b>−30x²</b>'),
       aufgaben: ['monom', 'monom'] },
     { t: 'Ausmultiplizieren (développer)', kurz: 'Jedes Glied in der Klammer mit dem Faktor davor malnehmen: 5(x + 3) = 5x + 15 · 2x(3x − 5) = 6x² − 10x.',
-      html: () => lead('<b>Ausmultiplizieren</b> heißt: die Klammer auflösen. <b>Jedes</b> Glied in der Klammer wird mit dem Faktor davor malgenommen. Zeichne Bögen vom Faktor zu jedem Glied.') +
+      html: () => lead('<b>Ausmultiplizieren</b> heißt: die Klammer auflösen. Jedes Glied in der Klammer wird mit dem Faktor davor malgenommen.') +
         flaechenModell('3', ['x', '2'], ['3x', '6']) +
-        regeln(['3(x + 2) = 3 · x + 3 · 2 = <b>3x + 6</b> – das Rechteck oben zeigt es', '2x(3x − 5) = 2x · 3x − 2x · 5 = <b>6x² − 10x</b>', '2(x + 5) + 3(x − 1) = 2x + 10 + 3x − 3 = <b>5x + 7</b>']) +
+        SO(['Zeichne Bögen vom Faktor zu <b>jedem</b> Glied in der Klammer.', 'Rechne jeden Bogen aus (mit Vorzeichen).', 'Steht noch mehr da? Zusammenfassen.']) +
+        BSP('2x(3x − 5)', ['2x · 3x = 6x²', '2x · (−5) = −10x', '→ <b>6x² − 10x</b>']) +
+        regeln(['3(x + 2) = 3x + 6 (Rechteck oben) · 2(x + 5) + 3(x − 1) = 2x + 10 + 3x − 3 = <b>5x + 7</b>']) +
         achtung('Nicht nur das erste Glied malnehmen: 5(x + 3) ist <b>nicht</b> 5x + 3.') +
-        soTest('Multipliziere aus.', '', '4x(x + 5)', '4x² + 20x'),
-      aufgaben: ['ausmult', 'ausmultX', 'zusammen'] },
+        soTest('Multipliziere aus (développer).', '', '4x(x + 5)', '<b>4x² + 20x</b>'),
+      aufgaben: ['ausmult', 'ausmultX'] },
     { t: 'Minus vor der Klammer', kurz: 'Negative Zahl vor der Klammer: <b>alle</b> Vorzeichen drehen sich um: −4(2x − 3) = −8x + 12.',
       html: () => lead('Steht vor der Klammer eine <b>negative</b> Zahl, ändern sich beim Ausmultiplizieren alle Vorzeichen. Denk an die Regel: minus mal minus gibt plus.') +
-        regeln(['−4(2x − 3) = (−4) · 2x + (−4) · (−3) = <b>−8x + 12</b>', '−2(3x + 7) = <b>−6x − 14</b>', '3(2x + 1) − 2(x − 4) = 6x + 3 − 2x + 8 = <b>4x + 11</b>']) +
-        achtung('(−4) · (−3) = <b>+12</b>. Der häufigste Fehler: −8x − 12.'),
-      aufgaben: ['minusVor', 'minusVor'] },
+        SO(['Nimm die negative Zahl <b>mit</b> ihrem Minus: (−4).', 'Multipliziere jedes Glied: (−4) · 2x und (−4) · (−3).', 'Vorzeichenregel: gleiche → +, verschiedene → −.']) +
+        BSP('−4(2x − 3)', ['(−4) · 2x = −8x', '(−4) · (−3) = +12', '→ <b>−8x + 12</b>']) +
+        regeln(['3(2x + 1) − 2(x − 4) = 6x + 3 − 2x + 8 = <b>4x + 11</b>']) +
+        achtung('(−4) · (−3) = <b>+12</b>. Der häufigste Fehler: −8x − 12.') +
+        soTest('Multipliziere aus (développer).', '', '−2(3x + 7)', '<b>−6x − 14</b>'),
+      aufgaben: ['minusVor', 'zusammen', 'minusVor'] },
     { t: 'Ausklammern (factoriser)', kurz: 'Größten gemeinsamen Faktor (ggT und gemeinsame Buchstaben) vor die Klammer, jedes Glied dadurch teilen: 6x² + 9x = 3x(2x + 3). Probe: ausmultiplizieren.',
-      html: () => lead('<b>Ausklammern</b> ist das Gegenteil von Ausmultiplizieren. So gehst du vor:') +
-        regeln(['① ggT der Zahlen suchen: 6x² + 9x → ggT(6; 9) = 3', '② Gemeinsame Buchstaben: x steckt in beiden Gliedern → Faktor <b>3x</b>', '③ Jedes Glied durch den Faktor teilen: 6x² : 3x = 2x und 9x : 3x = 3', '④ Ergebnis: <b>3x(2x + 3)</b> · Probe: 3x · 2x + 3x · 3 = 6x² + 9x ✓']) +
-        achtung('12x + 18 = 2(6x + 9) stimmt, ist aber nicht fertig: Der <b>größte</b> Faktor ist 6 → <b>6(2x + 3)</b>.') +
-        trick('Ins Feld tippst du so: <b>4(2x - 3)</b> oder <b>3x(2x + 3)</b>.') +
-        soTest('Klammere aus.', '', '8x − 12', '4(2x − 3)'),
+      html: () => lead('<b>Ausklammern</b> ist das Gegenteil von Ausmultiplizieren.') +
+        SO(['Such den ggT der Zahlen.', 'Steckt ein Buchstabe in <b>allen</b> Gliedern? Dann kommt er auch vor die Klammer.', 'Teile jedes Glied durch diesen Faktor und schreib es in die Klammer.', '<b>Probe</b>: wieder ausmultiplizieren.']) +
+        BSP('6x² + 9x', ['ggT(6; 9) = 3, x steckt in beiden → Faktor 3x', '6x² : 3x = 2x und 9x : 3x = 3', '→ <b>3x(2x + 3)</b> · Probe: 3x · 2x + 3x · 3 = 6x² + 9x ✓']) +
+        achtung('12x + 18 = 2(6x + 9) stimmt, ist aber nicht fertig: Der <b>größte</b> Faktor ist 6 → 6(2x + 3).') +
+        trick('Ins Feld tippst du so: 4(2x - 3) oder 3x(2x + 3).') +
+        soTest('Klammere den größten gemeinsamen Faktor aus (factoriser).', '', '8x − 12', '<b>4(2x − 3)</b>'),
       aufgaben: ['ausklammern', 'ausklammern'] },
   ],
   karten: {
@@ -519,29 +547,37 @@ const E4 = {
   imTest: [['Berechne die fehlende Seite. Runde auf eine Stelle nach dem Komma.'], ['Welche Seite ist die Hypotenuse?']],
   regeln: [
     { t: 'Quadrat und Wurzel – auch mit Komma', kurz: '1,5² = 1,5 · 1,5 = 2,25 (doppelt so viele Stellen nach dem Komma). √2,25 = 1,5. Probe: quadrieren.',
-      html: () => lead('Auch Dezimalzahlen kannst du quadrieren: Zahl mal sich selbst. Das Ergebnis hat <b>doppelt so viele</b> Stellen nach dem Komma.') +
+      html: () => lead('Auch Dezimalzahlen kannst du <b>quadrieren</b>: Zahl mal sich selbst. Das Ergebnis hat <b>doppelt so viele</b> Stellen nach dem Komma.') +
         tabelle(['x', '0,3', '0,5', '0,7', '1,2', '1,5', '2,5'], [['x²', '0,09', '0,25', '0,49', '1,44', '2,25', '6,25']]) +
-        regeln(['2,5² = 2,5 · 2,5 → 25 · 25 = 625 → zwei Stellen: <b>6,25</b>', '√1,44 = <b>1,2</b>, weil 1,2 · 1,2 = 1,44', '√50 = 7,071… ≈ <b>7,1</b> (auf eine Stelle gerundet)']) +
-        achtung('0,7² = <b>0,49</b> – nicht 1,4 (das wäre 0,7 · 2) und nicht 4,9.'),
+        SO(['Quadrieren: Rechne ohne Komma (25 · 25 = 625).', 'Setz das Komma: doppelt so viele Stellen wie die Zahl (2,5 hat 1 → Ergebnis 2 Stellen).', 'Wurzel: Welche Zahl mal sich selbst gibt die Zahl? Probe durch Quadrieren. Sonst Taschenrechner und runden.']) +
+        BSP('2,5² und √1,44', ['2,5²: 25 · 25 = 625 → zwei Stellen → <b>6,25</b>', '√1,44: 1,2 · 1,2 = 1,44 → <b>1,2</b>', '√50 = 7,071… ≈ <b>7,1</b> (auf eine Stelle gerundet)']) +
+        achtung('0,7² = 0,49 – nicht 1,4 (das wäre 0,7 · 2) und nicht 4,9.') +
+        soTest('Berechne die fehlende Seite. Runde auf eine Stelle nach dem Komma.', '', '1,6²', '16 · 16 = 256 → <b>2,56</b>'),
       aufgaben: ['quadratDez', 'wurzelDez'] },
     { t: 'Hypotenuse und Katheten', kurz: 'Die <b>Hypotenuse</b> liegt gegenüber dem rechten Winkel und ist die längste Seite. Die zwei Seiten am rechten Winkel sind die <b>Katheten</b>.',
-      html: () => lead('Im rechtwinkligen Dreieck haben die Seiten Namen: Die <b>Hypotenuse</b> liegt <b>gegenüber</b> dem rechten Winkel – sie ist immer die längste Seite. Die zwei Seiten <b>am</b> rechten Winkel heißen <b>Katheten</b>.') +
+      html: () => lead('Im <b>rechtwinkligen</b> Dreieck haben die Seiten Namen. Die <b>Hypotenuse</b> liegt gegenüber dem rechten Winkel – sie ist immer die längste Seite. Die zwei Seiten am rechten Winkel heißen <b>Katheten</b>.') +
         '<div class="pt-reihe">' + rdreieck(4, 3, { r: 2, lage: 0, seiten: ['Kathete a', 'Kathete b', 'Hypotenuse c'], farben: [BLAU, BLAU, ROT] }) + rdreieck(3, 4, { r: 1, lage: 3, namen: ['D', 'E', 'F'], seiten: ['d', 'e (Hypotenuse)', 'f'], farben: [BLAU, ROT, BLAU] }) + '</div>' +
-        achtung('Die Hypotenuse heißt nicht immer c! Such zuerst den rechten Winkel – die Seite gegenüber ist die Hypotenuse.'),
+        SO(['Such den rechten Winkel (das Kästchen ∟).', 'Die Seite <b>gegenüber</b> ist die Hypotenuse.', 'Die zwei Seiten am rechten Winkel sind die Katheten. Gleichung: Kathete² + Kathete² = Hypotenuse².']) +
+        BSP('rechter Winkel bei R, Seiten r, s, t', ['gegenüber von R liegt r → Hypotenuse', 's und t liegen am rechten Winkel → Katheten', '→ <b>s² + t² = r²</b>']) +
+        achtung('Die Hypotenuse heißt <b>nicht immer c</b>! Such zuerst den rechten Winkel.') +
+        soTest('Welche Seite ist die Hypotenuse?', '', 'rechter Winkel bei E (rechtes Bild)', '<b>e</b>'),
       aufgaben: ['hypName', 'gleichung'] },
-    { t: 'Der Satz: a² + b² = c²', kurz: 'Im rechtwinkligen Dreieck gilt: a² + b² = c² (c = Hypotenuse). Hypotenuse gesucht: c = √(a² + b²).',
+    { t: 'Der Satz: a² + b² = c²', kurz: 'Im rechtwinkligen Dreieck gilt: <b>a² + b² = c²</b> (c = Hypotenuse). Hypotenuse gesucht: c = √(a² + b²).',
       html: () => lead('In jedem rechtwinkligen Dreieck gilt der <b>Satz des Pythagoras</b>: Die Quadrate der Katheten sind zusammen so groß wie das Quadrat der Hypotenuse.') +
         abcBild(6, 8, 'a = 6 cm', 'b = 8 cm', 'c = ?', 0) +
-        regeln(['<b>a² + b² = c²</b>', 'a = 6 cm, b = 8 cm: c² = 36 + 64 = 100 → c = √100 = <b>10 cm</b>', 'a = 4 cm, b = 7 cm: c² = 16 + 49 = 65 → c = √65 = 8,06… ≈ <b>8,1 cm</b>']) +
-        trick('Kontrolle: Die Hypotenuse muss die <b>längste</b> Seite sein.') +
-        soTest('Berechne die Hypotenuse.', '', 'a = 9 cm, b = 12 cm', 'c² = 81 + 144 = 225 → c = 15 cm'),
+        SO(['Quadriere beide Katheten.', 'Addiere: a² + b² = c².', 'Zieh die Wurzel: c = √(a² + b²). Runde, wenn nötig, auf eine Stelle.']) +
+        BSP('a = 6 cm, b = 8 cm (Bild)', ['6² = 36 und 8² = 64', 'c² = 36 + 64 = 100', 'c = √100 = <b>10 cm</b>']) +
+        regeln(['a = 4 cm, b = 7 cm: c² = 16 + 49 = 65 → c = √65 = 8,06… ≈ <b>8,1 cm</b>']) +
+        achtung('Die Wurzel am Ende nicht vergessen! c² = 100 heißt c = 10, nicht 100. Kontrolle: Die Hypotenuse ist die längste Seite.') +
+        soTest('Berechne die fehlende Seite. Runde auf eine Stelle nach dem Komma.', '', 'a = 9 cm, b = 12 cm, c = ?', 'c² = 81 + 144 = 225 → c = <b>15 cm</b>'),
       aufgaben: ['hypo', 'hypo'] },
     { t: 'Eine Kathete gesucht', kurz: 'Kathete gesucht: a² = c² − b², also a = √(c² − b²) – hier wird <b>subtrahiert</b>.',
       html: () => lead('Fehlt eine <b>Kathete</b>, nimmst du das Quadrat der Hypotenuse und ziehst das Quadrat der anderen Kathete ab.') +
         abcBild(5, 12, 'a = ?', 'b = 12 cm', 'c = 13 cm', 3) +
-        regeln(['<b>a² = c² − b²</b>', 'c = 13 cm, b = 12 cm: a² = 169 − 144 = 25 → a = √25 = <b>5 cm</b>', 'c = 10 cm, a = 6 cm: b² = 100 − 36 = 64 → b = <b>8 cm</b>']) +
+        SO(['Quadriere die Hypotenuse und die bekannte Kathete.', 'Rechne <b>Hypotenuse² − Kathete²</b>.', 'Zieh die Wurzel. Runde, wenn nötig, auf eine Stelle.']) +
+        BSP('c = 13 cm, b = 12 cm (Bild)', ['13² = 169 und 12² = 144', 'a² = 169 − 144 = 25', 'a = √25 = <b>5 cm</b>']) +
         achtung('Hypotenuse gesucht → <b>plus</b>. Kathete gesucht → <b>minus</b>. Und am Ende die Wurzel nicht vergessen!') +
-        soTest('Berechne die fehlende Kathete.', '', 'c = 10 cm, a = 6 cm, b = ?', 'b = √(100 − 36) = √64 = 8 cm'),
+        soTest('Berechne die fehlende Seite. Runde auf eine Stelle nach dem Komma.', '', 'c = 10 cm, a = 6 cm, b = ?', 'b = √(100 − 36) = √64 = <b>8 cm</b>'),
       aufgaben: ['kathete', 'kathete'] },
   ],
   karten: {
@@ -618,27 +654,38 @@ const E5 = {
   imTest: [['Ist das Dreieck rechtwinklig? Begründe mit einer Rechnung.'], ['Mach eine Skizze. Berechne mit dem Satz des Pythagoras.']],
   regeln: [
     { t: 'Ist das Dreieck rechtwinklig? (Umkehrung)', kurz: 'Längste Seite = c. Gilt a² + b² = c², dann ist das Dreieck rechtwinklig. Sonst nicht.',
-      html: () => lead('Mit der <b>Umkehrung</b> des Satzes prüfst du, ob ein Dreieck einen rechten Winkel hat. Die längste Seite ist die mögliche Hypotenuse.') +
+      html: () => lead('Mit der <b>Umkehrung</b> des Satzes prüfst du, ob ein Dreieck einen rechten Winkel hat.') +
         tabelle(['Seiten', 'kurze Seiten²', 'längste²', 'rechtwinklig?'], [['8, 15, 17', '64 + 225 = 289', '289', '<b>ja</b>'], ['6, 7, 9', '36 + 49 = 85', '81', '<b>nein</b>']]) +
+        SO(['Such die <b>längste</b> Seite – sie wäre die Hypotenuse.', 'Quadriere die zwei kürzeren Seiten und addiere.', 'Vergleiche mit dem Quadrat der längsten Seite: gleich → rechtwinklig, sonst nicht.']) +
+        BSP('7 cm, 24 cm, 25 cm', ['längste Seite: 25 cm', '7² + 24² = 49 + 576 = 625', '25² = 625 → gleich → <b>ja, rechtwinklig</b>']) +
+        achtung('Nimm für c immer die <b>längste</b> Seite, egal in welcher Reihenfolge die Zahlen stehen.') +
         trick('So prüfen Handwerker eine Ecke: 60 cm und 80 cm abmessen – ist die Schräge genau 100 cm, ist die Ecke rechtwinklig.') +
-        soTest('Ist das Dreieck rechtwinklig? Begründe.', '', '7 cm, 24 cm, 25 cm', '49 + 576 = 625 = 25² → ja'),
+        soTest('Ist das Dreieck rechtwinklig? Begründe mit einer Rechnung.', '', '6 cm, 7 cm, 9 cm', '36 + 49 = 85, aber 9² = 81 → <b>nein</b>'),
       aufgaben: ['umkehr', 'umkehr'] },
     { t: 'Das Dreieck im Alltag finden', kurz: 'Rechten Winkel suchen (Wand und Boden), Dreieck skizzieren, Hypotenuse markieren (die Leiter, die Schnur, die Rampe), dann rechnen.',
       html: () => lead('Bei Sachaufgaben suchst du zuerst den <b>rechten Winkel</b>: Wand und Boden, Höhe und Boden. Dann zeichnest du das Dreieck heraus.') +
         alltagBild('leiter', { schraeg: 'Leiter 5 m', waag: '1,4 m', senk: '?' }) +
-        regeln(['Die Leiter liegt gegenüber dem rechten Winkel → sie ist die <b>Hypotenuse</b>.', 'Höhe² = 5² − 1,4² = 25 − 1,96 = 23,04 → Höhe = √23,04 = <b>4,8 m</b>']) +
-        achtung('Antworte mit einem Satz und der Einheit: „Die Leiter reicht 4,8 m hoch.“'),
+        SO(['Mach eine Skizze und markiere den rechten Winkel.', 'Die schräge Seite (Leiter, Schnur, Rampe, Dachseite) ist die <b>Hypotenuse</b>.', 'Ist die Hypotenuse gesucht → plus. Sonst → minus. Dann Antwortsatz mit Einheit.']) +
+        BSP('Leiter 5 m, unten 1,4 m von der Wand (Bild)', ['die Leiter ist die Hypotenuse → minus', 'Höhe² = 5² − 1,4² = 25 − 1,96 = 23,04', 'Höhe = √23,04 = <b>4,8 m</b> → Die Leiter reicht 4,8 m hoch.']) +
+        achtung('Gleichschenkliges Dreieck: Die Höhe teilt die Basis in <b>zwei Hälften</b>. Rechne mit der halben Basis.') +
+        soTest('Mach eine Skizze. Berechne mit dem Satz des Pythagoras.', '', 'Eine Rampe ist 13 m lang und hinten 5 m hoch. Wie weit reicht sie waagerecht?', '13² − 5² = 169 − 25 = 144 → <b>12 m</b>'),
       aufgaben: ['leiter', 'leiter', 'hoehe'] },
-    { t: 'Die Diagonale im Rechteck', kurz: 'Die Diagonale teilt das Rechteck in zwei rechtwinklige Dreiecke: d = √(Länge² + Breite²).',
-      html: () => lead('Die <b>Diagonale</b> eines Rechtecks ist die Hypotenuse. Länge und Breite sind die Katheten.') +
+    { t: 'Die Diagonale im Rechteck', kurz: 'Die Diagonale teilt das Rechteck in zwei rechtwinklige Dreiecke: <b>d = √(Länge² + Breite²)</b>.',
+      html: () => lead('Die <b>Diagonale</b> eines Rechtecks geht von Ecke zu Ecke. Sie ist die Hypotenuse, Länge und Breite sind die Katheten.') +
         rechteckBild(80, 60, '80 cm', '60 cm', 'd = ?') +
-        regeln(['Fernseher 80 cm × 60 cm: d² = 6.400 + 3.600 = 10.000 → d = <b>100 cm</b>', 'Quadratischer Platz mit 30 m Seite: d² = 900 + 900 = 1.800 → d = 42,4… ≈ <b>42,4 m</b>']),
+        SO(['Quadriere Länge und Breite.', 'Addiere: d² = Länge² + Breite².', 'Zieh die Wurzel.']) +
+        BSP('Fernseher 80 cm × 60 cm (Bild)', ['80² = 6.400 und 60² = 3.600', 'd² = 6.400 + 3.600 = 10.000', 'd = √10.000 = <b>100 cm</b>']) +
+        regeln(['Quadratischer Platz mit 30 m Seite: d² = 900 + 900 = 1.800 → d = 42,43… ≈ <b>42,4 m</b>']) +
+        achtung('Die Diagonale ist <b>länger</b> als jede Seite, aber kürzer als Länge + Breite zusammen.') +
+        soTest('Mach eine Skizze. Berechne mit dem Satz des Pythagoras.', '', 'Ein Schulhof ist 48 m lang und 20 m breit. Wie lang ist der Weg quer darüber?', '2.304 + 400 = 2.704 → <b>52 m</b>'),
       aufgaben: ['diagonale', 'diagonale'] },
     { t: 'Die Raumdiagonale im Quader', kurz: 'Zweimal Pythagoras: erst die Bodendiagonale d² = a² + b², dann die Raumdiagonale r² = d² + h².',
-      html: () => lead('Die <b>Raumdiagonale</b> geht quer durch den Quader. Du rechnest zweimal mit Pythagoras:') +
+      html: () => lead('Die <b>Raumdiagonale</b> geht quer durch den Quader – von einer Ecke unten zur gegenüberliegenden Ecke oben.') +
         quaderBild('a = 3 cm', 'b = 4 cm', 'h = 12 cm') +
-        regeln(['① Boden: d² = 3² + 4² = 9 + 16 = 25 → d = 5 cm', '② Raum: r² = d² + h² = 25 + 144 = 169 → r = <b>13 cm</b>']) +
-        trick('Du musst d nicht ausrechnen: r² = a² + b² + h² = 9 + 16 + 144 = 169.'),
+        SO(['Boden: d² = a² + b².', 'Raum: r² = d² + h² (d² gleich einsetzen, ohne Wurzel).', 'Zieh am Ende die Wurzel: r = √(a² + b² + h²).']) +
+        BSP('a = 3 cm, b = 4 cm, h = 12 cm (Bild)', ['Boden: d² = 9 + 16 = 25', 'Raum: r² = 25 + 144 = 169', 'r = √169 = <b>13 cm</b>']) +
+        achtung('Nicht vergessen: Die Höhe kommt als <b>dritte</b> Zahl dazu: r² = a² + b² + h².') +
+        soTest('Mach eine Skizze. Berechne mit dem Satz des Pythagoras.', '', 'Quader: 12 cm lang, 16 cm breit, 21 cm hoch', '144 + 256 + 441 = 841 → r = <b>29 cm</b>'),
       aufgaben: ['raum', 'raum'] },
   ],
   karten: {
@@ -749,22 +796,29 @@ const E6 = {
   imTest: [['Wie liegen die Geraden zueinander?'], ['Spiegle an der Achse. Gib den Bildpunkt an.']],
   regeln: [
     { t: 'Parallel und senkrecht', kurz: '<b>g ∥ h</b>: parallel – überall gleich weit weg, sie schneiden sich nie. <b>g ⊥ h</b>: senkrecht – sie schneiden sich im rechten Winkel (90°, Zeichen ∟).',
-      html: () => lead('Zwei Geraden können <b>parallel</b> (∥) sein: Sie sind überall gleich weit voneinander entfernt und schneiden sich nie. Oder sie sind <b>senkrecht</b> (⊥): Sie schneiden sich im rechten Winkel.') +
+      html: () => lead('Zwei Geraden können <b>parallel</b> (∥) sein: überall gleich weit voneinander entfernt, sie schneiden sich nie. Oder <b>senkrecht</b> (⊥): Sie schneiden sich im rechten Winkel.') +
         '<div class="pt-reihe"><figure>' + linienBild('parallel') + '<figcaption>g ∥ h</figcaption></figure><figure>' + linienBild('senkrecht') + '<figcaption>g ⊥ h</figcaption></figure></div>' +
-        regeln(['g ∥ h und h ∥ k → <b>g ∥ k</b>', 'g ∥ h und h ⊥ k → <b>g ⊥ k</b>', 'g ⊥ h und h ⊥ k → <b>g ∥ k</b>']) +
-        achtung('Den rechten Winkel markierst du in der Zeichnung mit ∟.'),
+        SO(['Schneiden sich die Geraden nie? → <b>parallel</b> (∥).', 'Schneiden sie sich im rechten Winkel (∟)? → <b>senkrecht</b> (⊥).', 'Schneiden sie sich schräg? → <b>weder</b> parallel noch senkrecht.']) +
+        BSP('g ∥ h und h ⊥ k. Wie liegen g und k?', ['k steht senkrecht auf h', 'g läuft wie h', '→ k steht auch senkrecht auf g: <b>g ⊥ k</b>']) +
+        regeln(['g ∥ h und h ∥ k → <b>g ∥ k</b> · g ⊥ h und h ⊥ k → <b>g ∥ k</b>']) +
+        achtung('Zwei Senkrechte zur selben Geraden sind <b>parallel</b> zueinander, nicht senkrecht.') +
+        soTest('Wie liegen die Geraden zueinander?', '', 'g ⊥ h und h ⊥ k. Wie liegen g und k?', '<b>g ∥ k</b>'),
       aufgaben: ['zeichen', 'lage'] },
     { t: 'Mit dem Geodreieck zeichnen', kurz: 'Senkrechte durch P: <b>Mittellinie</b> auf g, Kante durch P. Parallele durch P: <b>Hilfslinie</b> auf g, Kante durch P.',
-      html: () => lead('Mit dem Geodreieck zeichnest du Senkrechte und Parallele durch einen Punkt P:') +
-        regeln(['<b>Senkrechte</b> zu g durch P: Leg die <b>Mittellinie</b> (0-Linie) genau auf g. Schieb das Geodreieck, bis die Kante durch P geht. Zeichne entlang der Kante.', '<b>Parallele</b> zu g durch P: Leg eine <b>Hilfslinie</b> (die Linien parallel zur langen Kante) genau auf g. Schieb, bis die Kante durch P geht. Zeichne.', 'Der <b>Abstand</b> von P zu g ist die Länge der Senkrechten von P auf g – der kürzeste Weg.']) +
-        trick('Senkrecht = „Mittellinie“, parallel = „Hilfslinie“. Beides Mal muss die Kante durch P gehen.'),
+      html: () => lead('Mit dem Geodreieck zeichnest du Senkrechte und Parallele durch einen Punkt P. Die <b>Mittellinie</b> ist die 0-Linie in der Mitte, die <b>Hilfslinien</b> laufen parallel zur langen Kante.') +
+        SO(['<b>Senkrechte</b> zu g durch P: Leg die Mittellinie genau auf g.', '<b>Parallele</b> zu g durch P: Leg eine Hilfslinie genau auf g.', 'Schieb das Geodreieck, bis die Kante durch P geht. Zeichne entlang der Kante.']) +
+        BSP('Senkrechte zu g durch P', ['Mittellinie auf g legen', 'schieben, bis die lange Kante durch P geht', 'entlang der Kante zeichnen, rechten Winkel mit ∟ markieren']) +
+        achtung('Durch einen Punkt P gibt es <b>genau eine</b> Senkrechte und genau eine Parallele zu g.') +
+        trick('Senkrecht = „Mittellinie“, parallel = „Hilfslinie“. Der Abstand von P zu g ist die Länge der Senkrechten – der kürzeste Weg.') +
+        soTest('Wie liegen die Geraden zueinander?', '', 'Du willst die Senkrechte zu g durch P zeichnen. Was legst du auf g?', 'die <b>Mittellinie</b> (die 0-Linie)'),
       aufgaben: ['geodreieck', 'geodreieck'] },
-    { t: 'Achsenspiegelung', kurz: 'Bildpunkt P\': auf der Senkrechten zur Achse, <b>gleich weit</b> weg auf der anderen Seite. An der y-Achse: (3|2) → (−3|2); an der x-Achse: (3|2) → (3|−2).',
-      html: () => lead('Beim <b>Spiegeln</b> an einer Achse s liegt jeder Bildpunkt auf der Senkrechten zur Achse – auf der anderen Seite und <b>gleich weit</b> von der Achse weg. Dann verbindest du die Bildpunkte.') +
+    { t: 'Achsenspiegelung', kurz: 'Bildpunkt P\': auf der Senkrechten zur Achse, gleich weit weg auf der anderen Seite. An der y-Achse: (3|2) → (−3|2); an der x-Achse: (3|2) → (3|−2).',
+      html: () => lead('Beim <b>Spiegeln</b> an einer Achse s liegt jeder Bildpunkt P\' auf der Senkrechten zur Achse – auf der <b>anderen</b> Seite und <b>gleich weit</b> von der Achse weg.') +
         gitter([[2, 5, 'P', BLAU], [8, 5, 'P\'', ROT]], true) +
-        regeln(['P liegt 3 Kästchen links von s → P\' liegt 3 Kästchen rechts von s, auf derselben Höhe.', 'An der <b>y-Achse</b> ändert sich das Vorzeichen von x: A(3|2) → A\'(−3|2)', 'An der <b>x-Achse</b> ändert sich das Vorzeichen von y: A(3|2) → A\'(3|−2)']) +
+        SO(['Zähl die Kästchen von P senkrecht bis zur Achse.', 'Zähl genauso viele Kästchen auf der anderen Seite weiter. Dort ist P\'.', 'Mit Koordinaten: an der y-Achse wechselt das Vorzeichen von x, an der x-Achse das von y.']) +
+        BSP('P im Bild und A(3|2)', ['P liegt 3 Kästchen links von s → P\' liegt 3 Kästchen rechts von s, auf derselben Höhe', 'A an der y-Achse: x wird −x → <b>A\'(−3|2)</b>', 'A an der x-Achse: y wird −y → <b>A\'(3|−2)</b>']) +
         achtung('P und P\' sind <b>doppelt</b> so weit voneinander weg wie P von der Achse: 3 cm von s → 6 cm von P\'.') +
-        soTest('Spiegle an der y-Achse.', '', 'A(4|1)', 'A\'(−4|1)'),
+        soTest('Spiegle an der Achse. Gib den Bildpunkt an.', '', 'A(4|1) an der y-Achse', '<b>A\'(−4|1)</b>'),
       aufgaben: ['spiegel', 'koordinate', 'abstand'] },
   ],
   karten: {

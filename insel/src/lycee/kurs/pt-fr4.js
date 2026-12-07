@@ -22,6 +22,13 @@ const fett = (s, r) => esc(s).replace('___', '<b>' + esc(r) + '</b>').replace(/�
 // Französisches Beispiel mit 🔊
 const fr = (s) => s + ' ' + hoerKnopf(s);
 const hoerAlle = (t, was = 'Alle Formen anhören') => '<p class="kr-leise">' + hoerKnopf(t) + ' ' + was + '</p>';
+// Beispiele: Französisch mit 🔊 und deutscher Bedeutung · Schritte „So gehst du vor“
+const bsp = (f, de) => f + ' ' + hoerKnopf(f) + (de ? ' <span class="pf-leise">= ' + de + '</span>' : '');
+const beispiele = (paare) => regeln(paare.map(([f, de]) => bsp(f, de)));
+const schritte = (zeilen, titel = 'So gehst du vor:') => '<p><b>' + titel + '</b></p><ol class="pf-schritte">' + zeilen.map((z) => '<li>' + z + '</li>').join('') + '</ol>';
+const de = (z) => '<br><small>= ' + z + '</small>';
+// Themen-Filter für ① Lernen (karte@thema): nur Beispiele, die schon erklärt sind – ohne thema der ganze Pool
+const ausThema = (pool, thema, filter) => { const p = thema && filter[thema] ? pool.filter(filter[thema]) : pool; return zufall(p.length ? p : pool); };
 // Lückensatz: bis Stufe 1 antippen, ab Stufe 2 selbst schreiben
 function LK(b, { satz, r, falsche = [], warum, consigne, hinweis, klein = '', alt = [], optionen = null, vorFrage = '', hoer = null }) {
   const hoerNach = hoer || voll(satz, r);
@@ -76,27 +83,35 @@ const E1 = {
   imTest: [C_QW, C_FRAGE, C_NEWS],
   regeln: [
     { t: 'Die Fragewörter', kurz: '<b>qui ?</b> Person · <b>qu’est-ce que ?</b> Sache · <b>où ?</b> Ort · <b>quand ?</b> Zeit · <b>comment ?</b> wie · <b>pourquoi ?</b> warum · <b>combien (de) ?</b> wie viel',
-      html: () => lead('Das Fragewort sagt, was du wissen willst. Die Antwort zeigt dir, welches Fragewort passt.') +
-        tabelle(['Fragewort', 'fragt nach', 'Beispiel'], [['qui ?', 'Person', fr('Qui a gagné ? – Les filles de Wiltz.')], ['qu’est-ce que ?', 'Sache', fr('Qu’est-ce que tu lis ? – Un article.')], ['où ?', 'Ort', fr('Où est le concert ? – À Esch.')], ['quand ?', 'Zeit', fr('Le concert est quand ? – Samedi.')], ['comment ?', 'Art und Weise', fr('Comment tu viens ? – En bus.')], ['pourquoi ?', 'Grund', fr('Pourquoi ? – Parce que …')], ['combien ?', 'Zahl, Preis', fr('Combien de personnes ? – 3000.')]]) +
-        trick('Schau zuerst auf die Antwort: ein Ort → <b>où</b>, ein Grund mit <b>parce que</b> → <b>pourquoi</b>, eine Zahl → <b>combien</b>.') +
+      html: () => lead('Das Fragewort sagt, was du wissen willst. Im Test steht die <b>Antwort</b> schon da – sie zeigt dir das Fragewort.') +
+        schritte(['<b>Lies die Antwort</b> hinter dem Strich (–).', '<b>Was nennt sie?</b> Eine Person, einen Ort, eine Zeit, eine Zahl …', '<b>Fragewort</b> aus der Tabelle nehmen. Am Satzanfang groß: Qui, Où …']) +
+        tabelle(['Fragewort', 'Deutsch', 'Antwort nennt'], [['qui ?', 'wer?', 'eine Person'], ['qu’est-ce que ?', 'was?', 'eine Sache'], ['où ?', 'wo? wohin?', 'einen Ort'], ['quand ?', 'wann?', 'eine Zeit'], ['comment ?', 'wie?', 'die Art (en bus …)'], ['pourquoi ?', 'warum?', 'einen Grund: parce que …'], ['combien ?', 'wie viel?', 'eine Zahl, einen Preis']]) +
+        beispiele([['Qui a gagné ? – Les filles de Wiltz.', 'Wer hat gewonnen? – Die Mädchen aus Wiltz.'], ['Où est le concert ? – À Esch.', 'Wo ist das Konzert? – In Esch.']]) +
+        achtung('<b>qui</b> (wer) und <b>qu’est-ce que</b> (was) nicht verwechseln: Person → qui · Sache → qu’est-ce que.') +
         soTest(C_QW[0], C_QW[1], L + ' a chanté samedi soir ? – Nora Valen.', '<b>Qui</b> a chanté samedi soir ?'),
       aufgaben: ['interro', 'interro', 'interro'] },
     { t: 'Fragen selbst schreiben', kurz: 'Fragewort + <b>est-ce que</b> + Satz: <b>Quand est-ce que</b> tu écoutes la radio ? · oder kurz: Tu écoutes la radio <b>quand</b> ?',
-      html: () => lead('So baust du eine Frage: <b>Fragewort + est-ce que + Person + Verb</b>. Im Gespräch kannst du das Fragewort auch ans Ende stellen.') +
-        tabelle(['Antwort', 'Frage'], [['J’écoute la radio le matin.', fr('Quand est-ce que tu écoutes la radio ?')], ['Je lis le journal sur mon portable.', fr('Comment est-ce que tu lis le journal ?')], ['Je regarde une série.', fr('Qu’est-ce que tu regardes ?')], ['Nora Valen chante.', fr('Qui chante ?')]]) +
-        achtung('Nach <b>qui</b> als Subjekt kommt direkt das Verb: <b>Qui chante</b> ce soir ? (nicht: qui est-ce que chante)') +
+      html: () => lead('Im Test steht eine Antwort. Du schreibst die Frage dazu.') +
+        schritte(['<b>Fragewort</b> finden (wie in Regel 1).', '<b>Frage bauen:</b> Fragewort + <b>est-ce que</b> + <b>tu</b> + Verb + Rest.', '<b>Verb</b> für tu: j’écoute → tu écout<b>es</b>.']) +
+        tabelle(['Antwort', 'Frage'], [['J’écoute la radio le matin.', fr('Quand est-ce que tu écoutes la radio ?') + de('Wann hörst du Radio?')], ['Je lis le journal sur mon portable.', fr('Comment est-ce que tu lis le journal ?') + de('Wie liest du die Zeitung?')], ['Je regarde une série.', fr('Qu’est-ce que tu regardes ?') + de('Was schaust du?')], ['Nora Valen chante.', fr('Qui chante ?') + de('Wer singt?')]]) +
+        achtung('Fragst du mit <b>qui</b> nach der Person, die etwas tut, kommt direkt das Verb: <b>Qui chante</b> ce soir ? Mit être geht es kurz: <b>Où est</b> le concert ?') +
         soTest(C_FRAGE[0], C_FRAGE[1], 'Réponse : « J’écoute la radio le matin. »', 'Quand est-ce que tu écoutes la radio ?'),
       aufgaben: ['question', 'question'] },
     { t: 'Die Medien', kurz: 'la presse écrite: <b>le journal</b>, <b>le magazine</b>, <b>l’article</b> · audiovisuell: <b>la radio</b>, <b>la télévision</b>, <b>le journal télévisé</b> · internet: <b>le site</b>, <b>le podcast</b>',
       html: () => lead('Wo bekommst du Nachrichten? Das sind die wichtigsten Wörter:') +
         woerter([['le journal', 'die Zeitung'], ['le magazine', 'die Zeitschrift'], ['l’article', 'der Artikel'], ['la radio', 'das Radio'], ['la télévision', 'das Fernsehen'], ['le journal télévisé', 'die Nachrichten im TV'], ['le flash info', 'Kurznachrichten'], ['le site internet', 'die Webseite'], ['le podcast', 'der Podcast'], ['le / la journaliste', 'Journalist/in']]) +
         hoerAlle('le journal, le magazine, l’article, la radio, la télévision, le journal télévisé, le flash info, le site internet, le podcast, le journaliste', 'Wörter anhören') +
-        achtung('<b>le journal</b> = die Zeitung · <b>le journal télévisé</b> = die Nachrichten im Fernsehen. Und Vorsicht: Im Internet gibt es auch <b>fausses nouvelles</b> (Falschmeldungen) – prüf, wer es geschrieben hat.'),
+        schritte(['Lies die Beschreibung und such das <b>Schlüsselwort</b>: on <b>lit</b> (man liest) · on <b>écoute</b> (man hört) · à la <b>télévision</b> · sur <b>internet</b>.', 'Wähl das passende Medium.']) +
+        achtung('<b>le journal</b> = die Zeitung · <b>le journal télévisé</b> = die Nachrichten im Fernsehen. Nicht verwechseln!') +
+        soTest(C_MEDIA[0], C_MEDIA[1], '« On l’écoute dans la voiture ou dans la cuisine. »', '<b>la radio</b>'),
       aufgaben: ['medium', 'medium'] },
     { t: 'Eine Nachricht: qui ? quoi ? où ? quand ?', kurz: 'Eine gute Nachricht antwortet auf <b>qui ? quoi ? où ? quand ?</b> – Zeit und Ort stehen oft am Anfang.',
       html: () => lead('Eine kurze Nachricht (une nouvelle brève) beantwortet vier Fragen. Such sie im Satz:') +
-        tabelle(['Frage', 'im Satz', ''], [['Quand ?', '<b>Mardi dernier</b>', 'Zeit'], ['Qui ?', '<b>60 élèves</b>', 'Person'], ['Quoi ?', '<b>ont planté 200 arbres</b>', 'was passiert ist'], ['Où ?', '<b>à Ettelbruck</b>', 'Ort']]) +
-        regeln([fr('Mardi dernier, 60 élèves ont planté 200 arbres à Ettelbruck.')]),
+        tabelle(['Frage', 'im Satz', 'Deutsch'], [['Quand ?', '<b>Mardi dernier</b>', 'wann? – eine Zeit'], ['Qui ?', '<b>60 élèves</b>', 'wer? – eine Person'], ['Quoi ?', '<b>ont planté 200 arbres</b>', 'was? – was passiert ist'], ['Où ?', '<b>à Ettelbruck</b>', 'wo? – ein Ort']]) +
+        beispiele([['Mardi dernier, 60 élèves ont planté 200 arbres à Ettelbruck.', 'Letzten Dienstag haben 60 Schüler in Ettelbruck 200 Bäume gepflanzt.']]) +
+        schritte(['<b>Lies die Frage:</b> Qui, Quoi, Où oder Quand?', '<b>Tipp den passenden Teil an.</b> Ein Ort hat oft à oder dans · eine Zeit: lundi, hier soir, ce matin.']) +
+        achtung('<b>Quoi ?</b> fragt nach dem, was passiert ist – das ist meistens der Teil mit dem <b>Verb</b>: ils ont planté 200 arbres.') +
+        soTest(C_NEWS[0], C_NEWS[1], '« Hier soir, les filles de Wiltz ont gagné la finale à Luxembourg. » <b>Où ?</b>', '<b>à Luxembourg</b>'),
       aufgaben: ['news', 'news'] },
   ],
   karten: {
@@ -162,28 +177,37 @@ const E2 = {
   imTest: [C_FEM, C_QUAL, C_PLUR, C_VOUS],
   regeln: [
     { t: 'Berufe: männlich und weiblich', kurz: 'act<b>eur</b> → act<b>rice</b> · chant<b>eur</b> → chant<b>euse</b> · cuisin<b>ier</b> → cuisin<b>ière</b> · musici<b>en</b> → musici<b>enne</b> · journaliste → journaliste',
-      html: () => lead('Viele Berufe haben eine <b>weibliche Form</b>. Die Endung zeigt dir, wie sie gebildet wird:') +
-        tabelle(['Endung', 'masculin', 'féminin'], [['-teur → -trice', 'un acteur, un présentateur', 'une act<b>rice</b>, une présenta<b>trice</b>'], ['-eur → -euse', 'un chanteur, un vendeur', 'une chant<b>euse</b>, une vend<b>euse</b>'], ['-ier → -ière', 'un cuisinier, un infirmier', 'une cuisini<b>ère</b>, une infirmi<b>ère</b>'], ['-ien → -ienne', 'un musicien', 'une musici<b>enne</b>'], ['-e bleibt', 'un journaliste, un photographe', 'une journaliste, une photographe']]) +
+      html: () => lead('Viele Berufe haben eine <b>weibliche Form</b>. Die Endung zeigt dir, wie sie gebildet wird.') +
+        schritte(['<b>Schau auf die Endung</b> des männlichen Berufs: -teur, -eur, -ier, -er, -ien oder -e?', '<b>Tausch die Endung</b> nach der Tabelle.']) +
+        tabelle(['Endung', 'masculin', 'féminin'], [['-teur → -trice', 'un acteur, un présentateur', 'une act<b>rice</b>, une présenta<b>trice</b>'], ['-eur → -euse', 'un chanteur, un vendeur', 'une chant<b>euse</b>, une vend<b>euse</b>'], ['-ier → -ière', 'un cuisinier, un infirmier', 'une cuisini<b>ère</b>, une infirmi<b>ère</b>'], ['-er → -ère', 'un boulanger', 'une boulang<b>ère</b>'], ['-ien → -ienne', 'un musicien', 'une musici<b>enne</b>'], ['-e bleibt', 'un journaliste, un photographe', 'une journaliste, une photographe']]) +
         hoerAlle('un acteur, une actrice. Un chanteur, une chanteuse. Un cuisinier, une cuisinière. Un musicien, une musicienne.', 'Beispiele anhören') +
-        trick('Gibt es ein Verb dazu (chanter, vendre, danser, servir)? Dann meistens <b>-euse</b>: chanteuse, vendeuse, danseuse, serveuse. Sonst wird <b>-teur</b> zu <b>-trice</b>: actrice, directrice.') +
-        soTest(C_FEM[0], C_FEM[1], 'un acteur → une ' + L, 'une <b>actrice</b>'),
+        beispiele([['Il est acteur. Elle est <b>actrice</b>.', 'Er ist Schauspieler. Sie ist Schauspielerin.'], ['Mon oncle est cuisinier, ma tante est <b>cuisinière</b>.', 'Mein Onkel ist Koch, meine Tante ist Köchin.']]) +
+        trick('Gibt es ein Verb dazu (chanter, vendre, danser, servir)? Dann meistens <b>-euse</b>: chanteuse, vendeuse. Sonst wird <b>-teur</b> zu <b>-trice</b>: actrice, directrice.') +
+        achtung('Akzent nicht vergessen: cuisini<b>è</b>re, infirmi<b>è</b>re, boulang<b>è</b>re. Und doppeltes n: musicie<b>nn</b>e.') +
+        soTest(C_FEM[0], C_FEM[1], 'Il est acteur. Elle est ' + L + '.', 'Elle est <b>actrice</b>.'),
       aufgaben: ['feminin', 'feminin', 'feminin'] },
     { t: 'Eigenschaften anpassen', kurz: 'curi<b>eux</b> → curi<b>euse</b> · créat<b>if</b> → créat<b>ive</b> · patient → patient<b>e</b> · gent<b>il</b> → genti<b>lle</b> · Mehrzahl: + s (curieux bleibt curieux)',
-      html: () => lead('Auch Eigenschaften passen sich an. Achte auf die besonderen Endungen:') +
+      html: () => lead('Auch Eigenschaften passen sich an. Achte auf die besonderen Endungen.') +
+        schritte(['<b>Wer?</b> il, elle, ils oder elles? (Inès → elle · mes frères → ils)', '<b>Endung</b> aus der Tabelle: -eux → -euse · -if → -ive · -il → -ille · sonst + e.', '<b>Mehrzahl:</b> + s – aber -eux bleibt gleich.']) +
         tabelle(['il est …', 'elle est …', 'ils sont …', 'elles sont …'], [['curieu<b>x</b>', 'curieu<b>se</b>', 'curieu<b>x</b>', 'curieu<b>ses</b>'], ['sérieu<b>x</b>', 'sérieu<b>se</b>', 'sérieu<b>x</b>', 'sérieu<b>ses</b>'], ['créat<b>if</b>', 'créat<b>ive</b>', 'créat<b>ifs</b>', 'créat<b>ives</b>'], ['patient', 'patient<b>e</b>', 'patient<b>s</b>', 'patient<b>es</b>'], ['gentil', 'genti<b>lle</b>', 'gentil<b>s</b>', 'genti<b>lles</b>']]) +
-        regeln([fr('Mia est curieuse et créative.'), fr('Ils sont sérieux et organisés.')]) +
-        achtung('-eux bleibt in der männlichen Mehrzahl gleich: ils sont curieu<b>x</b> (nicht: curieuxs).'),
+        beispiele([['Mia est curieuse et créative.', 'Mia ist neugierig und kreativ.'], ['Ils sont sérieux et organisés.', 'Sie sind ernsthaft und gut organisiert.']]) +
+        achtung('-eux bleibt in der männlichen Mehrzahl gleich: ils sont curieu<b>x</b> (nicht: curieuxs).') +
+        soTest(C_QUAL[0], C_QUAL[1], 'Inès est très ' + L + '. <small>(créatif)</small>', 'Inès est très <b>créative</b>.'),
       aufgaben: ['qualite', 'qualite'] },
     { t: 'Die Mehrzahl: + s, -aux, -eaux', kurz: 'un film → des film<b>s</b> · un journ<b>al</b> → des journ<b>aux</b> · un bat<b>eau</b> → des bat<b>eaux</b> · un j<b>eu</b> → des j<b>eux</b> · un prix → des prix',
-      html: () => lead('Normalerweise hängst du ein <b>-s</b> an. Aber es gibt besondere Endungen:') +
+      html: () => lead('Normalerweise hängst du ein <b>-s</b> an. Aber ein paar Endungen sind besonders.') +
+        schritte(['<b>Schau auf das Ende</b> des Wortes: -al, -eau, -eu, -s/-x oder etwas anderes?', '<b>Mehrzahl</b> nach der Tabelle bilden.']) +
         tabelle(['Endung', 'singulier', 'pluriel'], [['normal: + s', 'un film, un métier', 'des film<b>s</b>, des métier<b>s</b>'], ['-al → -aux', 'un journal, un animal', 'des journ<b>aux</b>, des anim<b>aux</b>'], ['-eau → -eaux', 'un bateau, un gâteau', 'des bate<b>aux</b>, des gâte<b>aux</b>'], ['-eu → -eux', 'un jeu', 'des je<b>ux</b>'], ['-s, -x bleiben', 'un prix', 'des prix']]) +
+        beispiele([['Je lis des journaux.', 'Ich lese Zeitungen.'], ['Il aime les animaux.', 'Er mag Tiere.']]) +
+        achtung('Nicht „des journals“. Und nach -aux kommt <b>kein</b> s mehr: journaux – nicht „journauxs“.') +
         soTest(C_PLUR[0], C_PLUR[1], 'un journal → des ' + L, 'des <b>journaux</b>'),
       aufgaben: ['pluriel', 'pluriel'] },
     { t: 'Höflich fragen: vous', kurz: 'Einen Erwachsenen fragst du mit <b>vous</b>: Vous <b>faites</b> quel métier ? · Vous <b>travaillez</b> ici depuis quand ? · Vous pouvez répéter ?',
-      html: () => lead('Im Interview mit einem Erwachsenen sagst du <b>vous</b>. Das Verb endet dann meistens auf <b>-ez</b>, und aus ton/ta wird <b>votre</b>.') +
-        tabelle(['à un copain (tu)', 'à un adulte (vous)'], [['Tu fais quel métier ?', fr('Vous faites quel métier ?')], ['Tu travailles ici depuis quand ?', fr('Vous travaillez ici depuis quand ?')], ['Qu’est-ce que tu aimes dans ton métier ?', fr('Qu’est-ce que vous aimez dans votre métier ?')]]) +
-        achtung('Besondere Formen: vous <b>êtes</b>, vous <b>faites</b>, vous <b>dites</b> – nicht „vous faisez“.') +
-        trick('Höflich nachfragen: <b>Pardon, je n’ai pas compris. Vous pouvez répéter ?</b>'),
+      html: () => lead('Im Interview mit einem Erwachsenen sagst du <b>vous</b> (Sie).') +
+        schritte(['<b>tu</b> → <b>vous</b>.', '<b>Verb</b> anpassen: meistens <b>-ez</b> (tu travailles → vous travaill<b>ez</b>).', '<b>ton, ta, tes</b> → <b>votre</b> (votre métier).']) +
+        tabelle(['à un copain (tu)', 'à un adulte (vous)'], [['Tu fais quel métier ?', fr('Vous faites quel métier ?') + de('Welchen Beruf haben Sie?')], ['Tu travailles ici depuis quand ?', fr('Vous travaillez ici depuis quand ?') + de('Seit wann arbeiten Sie hier?')], ['Qu’est-ce que tu aimes dans ton métier ?', fr('Qu’est-ce que vous aimez dans votre métier ?') + de('Was mögen Sie an Ihrem Beruf?')]]) +
+        achtung('Besondere Formen: vous <b>êtes</b>, vous <b>faites</b>, vous <b>dites</b> – nicht „vous faisez“. Und: vous <b>avez</b>, vous <b>allez</b>, vous <b>pouvez</b>.') +
+        soTest(C_VOUS[0], C_VOUS[1], 'Tu es journaliste ?', 'Vous êtes journaliste ?'),
       aufgaben: ['vous', 'vous'] },
   ],
   karten: {
@@ -233,28 +257,33 @@ const E3 = {
   regeln: [
     { t: 'Vergleichen: plus, moins, aussi … que', kurz: '<b>plus</b> drôle <b>que</b> (+) · <b>moins</b> triste <b>que</b> (–) · <b>aussi</b> long <b>que</b> (=)',
       html: () => lead('So vergleichst du zwei Filme: <b>plus</b> (mehr), <b>moins</b> (weniger) oder <b>aussi</b> (genauso) + Adjektiv + <b>que</b>.') +
-        tabelle(['', 'Beispiel'], [['+ plus … que', fr('« Robots en vacances » est plus drôle que « Planète Zéro ».')], ['– moins … que', fr('La série est moins triste que le film.')], ['= aussi … que', fr('Ce film est aussi long que l’autre.')]]) +
-        achtung('Das Adjektiv passt sich an: La série est plus <b>drôle</b>. · Les dessins sont plus <b>beaux</b>. Vor einem Vokal: que → <b>qu’</b> (moins drôle qu’une comédie).') +
+        schritte(['<b>Zähl die Sterne:</b> Der erste Film hat mehr → <b>plus</b> · weniger → <b>moins</b> · gleich viele → <b>aussi</b>.', '<b>Satz:</b> Film 1 est plus/moins/aussi + Adjektiv + <b>que</b> Film 2.']) +
+        tabelle(['', 'Beispiel', 'Deutsch'], [['+ plus … que', fr('La comédie est plus drôle que le film.'), 'lustiger als'], ['– moins … que', fr('La série est moins triste que le film.'), 'weniger traurig als'], ['= aussi … que', fr('Ce film est aussi long que l’autre.'), 'genauso lang wie']]) +
+        achtung('Lies die Sterne in der <b>Reihenfolge</b> des Satzes: Der Film, der <b>vorne</b> im Satz steht, ist Film 1.') +
         soTest(C_COMP[0], C_COMP[1], '« Mission Lune » ★★★★☆ – « Rire au collège » ★★☆☆☆ (drôle)<br>« Mission Lune » est ' + L + ' drôle que « Rire au collège ».', '« Mission Lune » est <b>plus</b> drôle que « Rire au collège ».'),
       aufgaben: ['comparatif', 'comparatif'] },
     { t: 'bon → meilleur, bien → mieux', kurz: 'Nie „plus bon“: <b>meilleur</b> (meilleure, meilleurs, meilleures) beim Nomen · <b>mieux</b> beim Verb: Elle chante <b>mieux</b>.',
-      html: () => lead('<b>bon</b> (gut, beim Nomen) wird zu <b>meilleur</b> – und passt sich an. <b>bien</b> (gut, beim Verb) wird zu <b>mieux</b> – das bleibt immer gleich.') +
-        tabelle(['', 'Grundform', 'besser'], [['beim Nomen', 'un <b>bon</b> film · une <b>bonne</b> série', 'un <b>meilleur</b> film · une <b>meilleure</b> série'], ['beim Verb', 'Elle chante <b>bien</b>.', 'Elle chante <b>mieux</b>.']]) +
-        regeln([fr('C’est le meilleur film de l’année !'), fr('La meilleure série, c’est « L’Ombre du port ».'), fr('Elle chante mieux que moi.')]) +
+      html: () => lead('Für „besser“ gibt es zwei Wörter: <b>meilleur</b> (beim Nomen) und <b>mieux</b> (beim Verb).') +
+        schritte(['<b>Was ist besser?</b> Eine Sache, ein Nomen (film, série) → <b>meilleur</b>. Wie jemand etwas <b>tut</b> (chanter, jouer) → <b>mieux</b>.', '<b>meilleur anpassen:</b> la série → meilleur<b>e</b> · les films → meilleur<b>s</b> · les séries → meilleur<b>es</b>. mieux bleibt immer gleich.']) +
+        tabelle(['', 'gut', 'besser'], [['beim Nomen', 'un <b>bon</b> film · une <b>bonne</b> série', 'un <b>meilleur</b> film · une <b>meilleure</b> série'], ['beim Verb', 'Elle chante <b>bien</b>.', 'Elle chante <b>mieux</b>.']]) +
+        beispiele([['C’est le meilleur film de l’année !', 'Das ist der beste Film des Jahres!'], ['Elle chante mieux que moi.', 'Sie singt besser als ich.']]) +
         achtung('Nicht: „plus bon“ oder „plus bien“. Richtig: <b>meilleur</b> und <b>mieux</b>.') +
         soTest(C_MEILL[0], C_MEILL[1], 'Elle chante ' + L + ' que moi.', 'Elle chante <b>mieux</b> que moi.'),
       aufgaben: ['meilleur', 'meilleur', 'meilleur'] },
     { t: 'Der Superlativ: le plus, la plus, les plus', kurz: 'le film <b>le plus</b> drôle · la série <b>la plus</b> drôle · les acteurs <b>les plus</b> connus · <b>le meilleur</b> film',
-      html: () => lead('Ist etwas <b>am</b> lustigsten, sagst du <b>le plus / la plus / les plus</b> + Adjektiv. Der Artikel passt zum Nomen.') +
-        regeln([fr('C’est le film <b>le plus</b> triste du festival.'), fr('C’est la série <b>la plus</b> drôle de l’année.'), fr('Ce sont les acteurs <b>les plus</b> connus du pays.')]) +
-        trick('Der Artikel kommt <b>zweimal</b>: <b>la</b> série <b>la</b> plus drôle.') +
+      html: () => lead('Ist etwas <b>am</b> lustigsten, sagst du <b>le plus / la plus / les plus</b> + Adjektiv.') +
+        schritte(['<b>Schau auf das Nomen</b> vor der Lücke: le film, la série, les acteurs?', '<b>Gleicher Artikel</b> vor plus: le film <b>le</b> plus · la série <b>la</b> plus · les acteurs <b>les</b> plus.']) +
+        beispiele([['C’est le film <b>le plus</b> triste du festival.', 'Das ist der traurigste Film des Festivals.'], ['C’est la série <b>la plus</b> drôle de l’année.', 'Das ist die lustigste Serie des Jahres.'], ['Ce sont les acteurs <b>les plus</b> connus du pays.', 'Das sind die bekanntesten Schauspieler des Landes.']]) +
+        achtung('Bei l’ vor dem Nomen: l’émission ist féminin → l’émission <b>la plus</b> intéressante.') +
         soTest(C_SUPER[0], C_SUPER[1], 'C’est la série ' + L + ' drôle de l’année.', 'C’est la série <b>la plus</b> drôle de l’année.'),
       aufgaben: ['superlatif', 'superlatif'] },
     { t: 'Die Filmarten', kurz: 'une comédie · un film d’action · un film d’horreur · un film d’animation · un film de science-fiction · un film d’aventure · une série policière · un documentaire',
       html: () => lead('So heißen die Arten von Filmen und Serien:') +
         woerter([['une comédie', 'eine Komödie'], ['un film d’action', 'ein Actionfilm'], ['un film d’horreur', 'ein Horrorfilm'], ['un film d’animation', 'ein Animationsfilm'], ['un film de science-fiction', 'ein Science-Fiction-Film'], ['un film d’aventure', 'ein Abenteuerfilm'], ['une série policière', 'eine Krimiserie'], ['un documentaire', 'eine Dokumentation']]) +
         hoerAlle('une comédie, un film d’action, un film d’horreur, un film d’animation, un film de science-fiction, un film d’aventure, une série policière, un documentaire', 'Wörter anhören') +
-        achtung('Ein Film macht dir Angst? Schau aufs Alter: <b>à partir de 12 ans</b> = ab 12 Jahren. Du darfst immer Nein sagen.'),
+        schritte(['Lies die Beschreibung und such das <b>Schlüsselwort</b>: drôle, peur, espace, policiers, trésor, nature …', 'Wähl die passende Filmart.']) +
+        achtung('Vor einem Vokal steht <b>d’</b>: un film <b>d’</b>action, <b>d’</b>horreur. Aber: un film <b>de</b> science-fiction.') +
+        soTest(C_GENRE[0], C_GENRE[1], '« On rit beaucoup. C’est très drôle. »', '<b>une comédie</b>'),
       aufgaben: ['genre', 'genre'] },
   ],
   karten: {
@@ -319,33 +348,40 @@ const E4 = {
   id: 'passe', t: 'Raconter au passé', sy: '🗞', farbe: '#7dffb0', ex: 'Ex. 4', punkte: 10,
   imTest: [C_PCF, C_DATES, C_DEJA, C_RECIT],
   regeln: [
-    { t: 'passé composé mit avoir', kurz: '<b>avoir</b> + Partizip: il <b>a vu</b> · il <b>a appelé</b> · ils <b>ont gagné</b> · elle <b>a écrit</b> · il <b>a fait</b> · il <b>a plu</b>',
-      html: () => lead('In einer Nachricht (fait divers) wird im <b>passé composé</b> erzählt. Die meisten Verben nehmen <b>avoir</b>. Das Partizip ändert sich dann <b>nicht</b>.') +
-        tabelle(['Infinitiv', 'Partizip', 'Beispiel'], [['appeler, gagner, chanter', 'appel<b>é</b>, gagn<b>é</b>, chant<b>é</b>', fr('Kevin a appelé les pompiers.')], ['applaudir', 'applaud<b>i</b>', fr('Les gens ont applaudi.')], ['voir', '<b>vu</b>', fr('Un automobiliste a vu la vache.')], ['écrire', '<b>écrit</b>', fr('Elle a écrit une chanson.')], ['faire · pleuvoir', '<b>fait</b> · <b>plu</b>', fr('Il a fait beau. Dimanche, il a plu.')]]) +
-        achtung('Mit avoir keine Endung: Nora a chant<b>é</b> (nicht: chantée).') +
+    { t: 'passé composé: avoir oder être?', kurz: 'Die meisten Verben: <b>avoir</b> + Partizip: il <b>a vu</b>, ils <b>ont gagné</b> · Bewegung und naître: <b>être</b>: il <b>est arrivé</b>, elle <b>est née</b>',
+      html: () => lead('In einer Nachricht (fait divers) wird im <b>passé composé</b> erzählt: Hilfsverb (<b>avoir</b> oder <b>être</b>) + <b>Partizip</b>.') +
+        schritte(['<b>être-Verb?</b> aller, venir, partir, sortir, arriver, rester, tomber, naître → <b>être</b>. Alle anderen → <b>avoir</b>.', '<b>Hilfsverb</b> passend zur Person: il a / il est · ils ont / ils sont.', '<b>Partizip</b> aus der Tabelle. Mit avoir bleibt es immer gleich.']) +
+        tabelle(['Grundform (Infinitiv)', 'Partizip', 'Beispiel'], [['-er: appeler, gagner …', 'appel<b>é</b>, gagn<b>é</b>', fr('Kevin a appelé les pompiers.') + de('Kevin hat die Feuerwehr gerufen.')], ['applaudir, sortir, partir', 'applaud<b>i</b>, sort<b>i</b>, part<b>i</b>', fr('Les gens ont applaudi.') + de('Die Leute haben geklatscht.')], ['voir · venir', '<b>vu</b> · <b>venu</b>', fr('Un automobiliste a vu la vache.') + de('Ein Autofahrer hat die Kuh gesehen.')], ['écrire · faire', '<b>écrit</b> · <b>fait</b>', fr('Elle a écrit une chanson.')], ['naître', '<b>né</b>', fr('Léo est né à Dudelange.')]]) +
+        achtung('Mit <b>avoir</b> keine Endung: Nora a chant<b>é</b> (nicht: chantée). Und: il <b>est</b> tombé – nicht „il a tombé“.') +
         soTest(C_PCF[0], C_PCF[1], 'Kevin ' + L + ' les pompiers. <small>(appeler)</small>', 'Kevin <b>a appelé</b> les pompiers.'),
-      aufgaben: ['pcForm', 'pcForm'] },
-    { t: 'passé composé mit être – und naître', kurz: 'aller, venir, partir, sortir, arriver, rester, tomber, <b>naître</b> → <b>être</b> + Angleichung: elle est sorti<b>e</b> · ils sont arrivé<b>s</b> · elle est né<b>e</b>',
-      html: () => lead('Verben der <b>Bewegung</b> und <b>naître</b> (geboren werden) bilden das passé composé mit <b>être</b>. Das Partizip passt sich an: + <b>e</b> (weiblich), + <b>s</b> (Mehrzahl).') +
-        tabelle(['', 'masculin', 'féminin'], [['singulier', 'Le chien est tombé.', 'La vache est sorti<b>e</b>.'], ['pluriel', 'Les pompiers sont arrivé<b>s</b>.', '3000 personnes sont venu<b>es</b>.'], ['naître', 'Léo est né à Dudelange.', 'Nora est né<b>e</b> en 2006.']]) +
-        regeln([fr('Les voitures se sont arrêtées.') + ' – auch reflexive Verben nehmen être.']) +
-        achtung('Nicht: „Elle <s>a né</s>“. Richtig: Elle <b>est née</b>. · une personne ist weiblich: 3000 personnes sont venu<b>es</b>.'),
-      aufgaben: ['pcForm', 'recit'] },
+      aufgaben: ['pcForm@avoir', 'pcForm@avoir'] },
+    { t: 'Mit être: die Endung passt sich an', kurz: 'aller, venir, partir, sortir, arriver, rester, tomber, <b>naître</b> → <b>être</b> + Angleichung: elle est sorti<b>e</b> · ils sont arrivé<b>s</b> · elle est né<b>e</b>',
+      html: () => lead('Mit <b>être</b> passt sich das Partizip an die Person an – wie ein Adjektiv.') +
+        schritte(['<b>Wer?</b> Ein Nomen ist wie il, elle, ils oder elles: la vache → elle · les pompiers → ils.', '<b>Endung:</b> elle <b>+e</b> · ils <b>+s</b> · elles <b>+es</b>.']) +
+        tabelle(['', 'masculin', 'féminin'], [['eins', 'Le chien est tombé.', 'La vache est sorti<b>e</b>.'], ['mehrere', 'Les pompiers sont arrivé<b>s</b>.', '3000 personnes sont venu<b>es</b>.'], ['naître', 'Léo est né à Dudelange.', 'Nora est né<b>e</b> en 2006.']]) +
+        beispiele([['Notre classe est partie en train.', 'Unsere Klasse ist mit dem Zug gefahren.'], ['Les voitures se sont arrêtées.', 'Die Autos haben angehalten. – Auch Verben mit se nehmen être.']]) +
+        achtung('Nicht: „Elle <s>a né</s>“. Richtig: Elle <b>est née</b>. · la classe und une personne sind weiblich: la classe est parti<b>e</b>.') +
+        soTest(C_RECIT[0], C_RECIT[1], 'La vache sort de son pré.', 'La vache <b>est sortie</b> de son pré.'),
+      aufgaben: ['pcForm@etre', 'recit'] },
     { t: 'Daten: en, à, pendant, entre, depuis', kurz: '<b>en</b> 2006, <b>en</b> mars · <b>à</b> six ans · <b>pendant</b> son enfance · <b>entre</b> 2023 <b>et</b> 2025 · <b>depuis</b> ce jour (seit)',
-      html: () => lead('In einer Biografie brauchst du Wörter für die Zeit:') +
-        tabelle(['Wort', 'wofür?', 'Beispiel'], [['en', 'Jahr, Monat', fr('Elle est née en 2006.')], ['à', 'Alter', fr('À six ans, elle a commencé le piano.')], ['pendant', 'ein Zeitraum (während)', fr('Pendant son enfance, elle a chanté.')], ['entre … et', 'von … bis', fr('Entre 2023 et 2025, elle a donné cent concerts.')], ['depuis', 'seit (bis heute)', fr('Depuis ce jour, tout le monde connaît son nom.')]]) +
+      html: () => lead('In einer Biografie brauchst du Wörter für die Zeit.') +
+        schritte(['<b>Was steht nach der Lücke?</b> Ein Jahr oder Monat → <b>en</b> · ein Alter (six ans) → <b>à</b>.', 'Ein Zeitraum (les vacances, son enfance) → <b>pendant</b> · zwei Jahre mit et → <b>entre</b> · seit damals bis heute → <b>depuis</b>.']) +
+        tabelle(['Wort', 'Deutsch', 'Beispiel'], [['en', 'im (Jahr, Monat)', fr('Elle est née en 2006.')], ['à', 'mit (Alter)', fr('À six ans, elle a commencé le piano.')], ['pendant', 'während', fr('Pendant son enfance, elle a chanté.')], ['entre … et', 'zwischen … und', fr('Entre 2023 et 2025, elle a donné cent concerts.')], ['depuis', 'seit', fr('Depuis ce jour, tout le monde connaît son nom.')]]) +
+        achtung('Beim Jahr nie „à 2006“ oder „dans 2006“ – richtig: <b>en</b> 2006. Beim Alter: <b>à</b> six ans.') +
         soTest(C_DATES[0], C_DATES[1], L + ' six ans, elle a commencé le piano.', '<b>À</b> six ans, elle a commencé le piano.'),
       aufgaben: ['dates', 'dates'] },
     { t: 'déjà, jamais, pas encore, plus', kurz: 'J’ai <b>déjà</b> vu ça. (schon) · Je <b>n’</b>ai <b>jamais</b> vu ça. (nie) · Il <b>n’</b>a <b>pas encore</b> commencé. (noch nicht) · Il <b>n’</b>est <b>plus</b> là. (nicht mehr)',
-      html: () => lead('Mit diesen Wörtern sagst du, <b>ob</b> und <b>wann</b> etwas passiert ist. jamais, pas encore und plus brauchen <b>ne</b> vor dem Verb.') +
+      html: () => lead('Mit diesen Wörtern sagst du, <b>ob</b> und <b>wann</b> etwas passiert ist.') +
+        schritte(['<b>Steht ne / n’ im Satz?</b> Dann ist es jamais, pas encore oder plus. Ohne ne → meistens <b>déjà</b>.', '<b>Bedeutung prüfen:</b> nie → jamais · noch nicht (kommt noch) → pas encore · nicht mehr (war früher so) → plus.']) +
         tabelle(['Wort', 'Deutsch', 'Beispiel'], [['déjà', 'schon', fr('Tu as déjà fini ? – Oui !')], ['ne … jamais', 'nie', fr('Je n’ai jamais vu ça !')], ['ne … pas encore', 'noch nicht', fr('Le film n’a pas encore commencé.')], ['ne … plus', 'nicht mehr', fr('Il n’est plus là.')]]) +
-        trick('Die Antwort auf „Tu as déjà … ?“ ist oft: <b>Oui, déjà !</b> oder <b>Non, pas encore.</b>') +
-        soTest(C_DEJA[0], C_DEJA[1], 'Je n’ai ' + L + ' vu une vache sur la route !', 'Je n’ai <b>jamais</b> vu une vache sur la route !'),
+        achtung('Auf „Tu as déjà mangé ?“ antwortest du kurz: <b>Oui, déjà !</b> oder <b>Non, pas encore.</b> – nicht „non, jamais“, wenn es noch kommt.') +
+        soTest(C_DEJA[0], C_DEJA[1], 'Je n’ai ' + L + ' vu une vache sur la route. C’est la première fois !', 'Je n’ai <b>jamais</b> vu une vache sur la route.'),
       aufgaben: ['deja', 'deja'] },
   ],
   karten: {
-    pcForm: { t: 'a vu, est arrivé …', gen: (b) => {
-      const [inf, satz, r, falsch, hv] = zufall(PCF);
+    pcForm: { t: 'a vu, est arrivé …', gen: (b, thema) => {
+      // Regel 1: nur Verben mit avoir · Regel 2: Verben mit être (Endung passt sich an)
+      const [inf, satz, r, falsch, hv] = ausThema(PCF, thema, { avoir: (x) => x[4] === 'avoir', etre: (x) => x[4] === 'être' });
       return LK(b, { satz, r, falsche: falsch, warum: inf + ' → <b>' + hv + '</b>' + (hv === 'être' ? ' + Angleichung' : '') + ': ' + fett(satz, r), consigne: C_PCF, klein: inf, hinweis: 'Ergänze <b>' + inf + '</b> im passé composé.' });
     } },
     dates: { t: 'en, à, pendant, entre, depuis', gen: (b) => {
@@ -358,7 +394,9 @@ const E4 = {
     } },
     recit: { t: 'Einen Fait divers erzählen', gen: (b) => {
       const [a, r, falsch] = zufall(RECIT);
-      return SATZ(b, { frage: 'Schreib im passé composé: <b>' + esc(a) + '</b>', r, falsche: falsch, warum: '<b>' + esc(r) + '</b>', consigne: C_RECIT });
+      const mitEtre = / (sont|est|suis|sommes|êtes|es) /.test(r);
+      const warum = (mitEtre ? 'Bewegung (oder Verb mit se) → <b>être</b> + Partizip, die Endung passt sich an' : '<b>avoir</b> + Partizip, ohne Endung') + ': <b>' + esc(r) + '</b>';
+      return SATZ(b, { frage: 'Schreib im passé composé: <b>' + esc(a) + '</b>', r, falsche: falsch, warum, consigne: C_RECIT });
     } },
   },
   test: () => [['pcForm', 1], ['pcForm', 1], ['pcForm', 1], ['pcForm', 1], ['dates', 1], ['dates', 1], ['deja', 1], ['deja', 1], ['recit', 2]],
@@ -376,15 +414,15 @@ const YQ = [['Tu vas au festival ? (oui)', 'Oui, j’y vais.', ['Oui, je y vais.
   ['Tu vas à Paris cet été ? (non)', 'Non, je n’y vais pas.', ['Non, je ne vais pas y.', 'Non, je ne y vais pas.', 'Non, je n’y vais.'], []]];
 const SAV = { je: 'sais', tu: 'sais', il: 'sait', nous: 'savons', vous: 'savez', ils: 'savent' };
 const CON = { je: 'connais', tu: 'connais', il: 'connaît', nous: 'connaissons', vous: 'connaissez', ils: 'connaissent' };
-const SC = [['Je ___ jouer du piano.', 'savoir', 'je', '+ Infinitiv (etwas können) → savoir'], ['Tu ___ ce film ?', 'connaître', 'tu', '+ ein Film, den man kennt → connaître'],
+const SC = [['Je ___ jouer du piano.', 'savoir', 'je', '+ Grundform (etwas können) → savoir'], ['Tu ___ ce film ?', 'connaître', 'tu', '+ ein Film, den man kennt → connaître'],
   ['Elle ___ bien Esch.', 'connaître', 'il', '+ ein Ort → connaître'], ['Nous ___ où est la salle.', 'savoir', 'nous', '+ où … (eine Information) → savoir'],
-  ['Vous ___ Nora Valen ?', 'connaître', 'vous', '+ eine Person → connaître'], ['Ils ___ nager.', 'savoir', 'ils', '+ Infinitiv → savoir'],
+  ['Vous ___ Nora Valen ?', 'connaître', 'vous', '+ eine Person → connaître'], ['Ils ___ nager.', 'savoir', 'ils', '+ Grundform → savoir'],
   ['Tu ___ à quelle heure commence le film ?', 'savoir', 'tu', '+ eine Information → savoir'], ['Je ne ___ pas cette ville.', 'connaître', 'je', '+ ein Ort → connaître'],
-  ['Mia ___ chanter en anglais.', 'savoir', 'il', '+ Infinitiv → savoir'], ['Mes parents ___ le chanteur.', 'connaître', 'ils', '+ eine Person → connaître'],
+  ['Mia ___ chanter en anglais.', 'savoir', 'il', '+ Grundform → savoir'], ['Mes parents ___ le chanteur.', 'connaître', 'ils', '+ eine Person → connaître'],
   ['Vous ___ quand sort l’album ?', 'savoir', 'vous', '+ quand … (eine Information) → savoir']];
 const CEQ = [['___ j’aime, c’est la piscine.', 'Ce que'], ['___ me plaît, c’est le parc.', 'Ce qui'], ['___ je déteste, c’est le bruit.', 'Ce que'], ['___ est super, c’est le cinéma.', 'Ce qui'],
   ['___ je préfère, c’est jouer dehors.', 'Ce que'], ['___ m’intéresse, c’est la musique.', 'Ce qui'], ['___ tu fais, c’est génial !', 'Ce que'], ['___ est difficile, c’est de parler au micro.', 'Ce qui'],
-  ['___ nous a plu, c’est le kayak.', 'Ce qui'], ['___ nous avons aimé, c’est le feu de camp.', 'Ce que']];
+  ['___ m’a plu, c’est le kayak.', 'Ce qui'], ['___ nous avons aimé, c’est le feu de camp.', 'Ce que']];
 const COMM = [['Pas un seul bus le dimanche : il n’y a ___ bus.', 'aucun', ['aucune', 'pas', 'trop de'], 'le bus = masculin → aucun'],
   ['Pas une seule piste cyclable : il n’y a ___ piste cyclable.', 'aucune', ['aucun', 'pas', 'trop de'], 'la piste = féminin → aucune'],
   ['La rue est très bruyante : il y a ___ voitures.', 'trop de', ['trop des', 'aucune', 'trop'], 'zu viele → trop de'],
@@ -403,28 +441,34 @@ const E5 = {
   imTest: [C_Y, C_SC, C_CEQ, C_COMM],
   regeln: [
     { t: 'Das Pronomen y = dorthin', kurz: '<b>y</b> ersetzt einen Ort: Tu vas au festival ? – Oui, j’<b>y</b> vais. · Non, je <b>n’y</b> vais <b>pas</b>. · On <b>y</b> va !',
-      html: () => lead('<b>y</b> heißt „dort“ oder „dorthin“. So musst du den Ort nicht wiederholen. <b>y</b> steht <b>vor dem Verb</b>.') +
-        tabelle(['Frage', 'Antwort'], [['Tu vas au festival ?', fr('Oui, j’y vais.')], ['Tu vas à la piscine ?', fr('Non, je n’y vais pas.')], ['Vous allez au cinéma ?', fr('Oui, nous y allons.')]]) +
-        achtung('je + y → <b>j’y</b>. Verneint: <b>ne</b> + y + Verb + <b>pas</b> → je <b>n’y</b> vais <b>pas</b>. Nicht: „je vais y“.') +
+      html: () => lead('<b>y</b> heißt „dort“ oder „dorthin“. So musst du den Ort nicht wiederholen.') +
+        schritte(['<b>Ort weglassen:</b> au festival, à la piscine, chez Mia → <b>y</b>.', '<b>y vor das Verb:</b> je + y → <b>j’y</b> vais · nous <b>y</b> allons.', '<b>Bei non:</b> ne + y + Verb + pas → je <b>n’y</b> vais <b>pas</b>.']) +
+        tabelle(['Frage', 'Antwort', 'Deutsch'], [['Tu vas au festival ?', fr('Oui, j’y vais.'), 'Ja, ich gehe hin.'], ['Tu vas à la piscine ?', fr('Non, je n’y vais pas.'), 'Nein, ich gehe nicht hin.'], ['Vous allez au cinéma ?', fr('Oui, nous y allons.'), 'Ja, wir gehen hin.']]) +
+        achtung('Nicht: „je vais y“ oder „je y vais“. Richtig: <b>j’y vais</b>. Die Frage mit <b>vous</b> beantwortest du mit <b>nous</b>.') +
         soTest(C_Y[0], C_Y[1], 'Tu vas au festival ? (oui)', 'Oui, j’y vais.'),
       aufgaben: ['y', 'y'] },
-    { t: 'savoir oder connaître?', kurz: '<b>savoir</b> + Infinitiv oder Information: Je <b>sais</b> chanter. Je <b>sais</b> où elle habite. · <b>connaître</b> + Person, Ort, Film: Je <b>connais</b> Nora. Je <b>connais</b> Esch.',
+    { t: 'savoir oder connaître?', kurz: '<b>savoir</b> + Grundform oder Information: Je <b>sais</b> chanter. Je <b>sais</b> où elle habite. · <b>connaître</b> + Person, Ort, Film: Je <b>connais</b> Nora. Je <b>connais</b> Esch.',
       html: () => lead('Beide heißen „wissen“ oder „kennen“ – aber sie werden verschieden benutzt.') +
+        schritte(['<b>Was kommt nach der Lücke?</b> Ein Verb (nager) oder où, quand, à quelle heure → <b>savoir</b>. Eine Person, ein Ort, ein Film → <b>connaître</b>.', '<b>Form</b> passend zur Person aus der Tabelle.']) +
         tabelle(['', 'savoir', 'connaître'], [['je', 'sais', 'connais'], ['tu', 'sais', 'connais'], ['il / elle', 'sait', 'conna<b>î</b>t'], ['nous', 'savons', 'connaissons'], ['vous', 'savez', 'connaissez'], ['ils / elles', 'savent', 'connaissent']]) +
         hoerAlle('je sais, tu sais, il sait, nous savons, vous savez, ils savent. Je connais, tu connais, il connaît, nous connaissons, vous connaissez, ils connaissent.') +
-        trick('Kommt danach ein <b>Verb</b> oder <b>où, quand, à quelle heure</b>? → savoir. Kommt eine <b>Person</b>, ein <b>Ort</b> oder ein <b>Film</b>? → connaître.') +
+        beispiele([['Je sais jouer du piano.', 'Ich kann Klavier spielen.'], ['Vous connaissez Nora Valen ?', 'Kennen Sie Nora Valen?']]) +
+        achtung('il conna<b>î</b>t mit Hut auf dem i. Und „ich kann schwimmen“ heißt <b>je sais nager</b> (savoir!).') +
         soTest(C_SC[0], C_SC[1], 'Vous ' + L + ' Nora Valen ?', 'Vous <b>connaissez</b> Nora Valen ?'),
       aufgaben: ['savoir', 'savoir'] },
-    { t: 'ce que oder ce qui?', kurz: '<b>Ce que</b> j’aime, c’est … (danach eine Person: je, tu …) · <b>Ce qui</b> me plaît, c’est … (danach gleich das Verb)',
+    { t: 'ce que oder ce qui?', kurz: '<b>Ce que</b> j’aime, c’est … (danach eine Person, die etwas tut: je, tu …) · <b>Ce qui</b> me plaît, c’est … (danach gleich das Verb)',
       html: () => lead('Mit <b>ce que</b> und <b>ce qui</b> sagst du deine Meinung: „Was ich mag, ist …“.') +
-        tabelle(['', 'danach kommt', 'Beispiel'], [['<b>ce que</b>', 'eine Person (je, tu, nous …)', fr('Ce que j’aime, c’est le parc.')], ['<b>ce qui</b>', 'direkt das Verb (oder me, te)', fr('Ce qui me plaît, c’est le cinéma.')]]) +
-        regeln([fr('À mon avis, c’est une bonne idée.'), fr('Je suis pour. · Je suis contre.')]) +
+        schritte(['<b>Schau direkt hinter die Lücke.</b>', 'Steht dort <b>je, tu, nous …</b> (wer etwas tut)? → <b>Ce que</b>.', 'Steht dort gleich ein <b>Verb</b> oder <b>me / m’</b> + Verb? → <b>Ce qui</b>.']) +
+        tabelle(['', 'danach kommt', 'Beispiel', 'Deutsch'], [['<b>ce que</b>', 'je, tu, nous …', fr('Ce que j’aime, c’est le parc.'), 'Was ich mag, ist der Park.'], ['<b>ce qui</b>', 'ein Verb (oder me + Verb)', fr('Ce qui me plaît, c’est le cinéma.'), 'Was mir gefällt, ist das Kino.']]) +
+        achtung('Vor einem Vokal: ce que → <b>ce qu’</b>il aime. Aber ce qui bleibt immer ce qui.') +
         soTest(C_CEQ[0], C_CEQ[1], L + ' j’aime, c’est la piscine.', '<b>Ce que</b> j’aime, c’est la piscine.'),
       aufgaben: ['ceQue', 'ceQue'] },
     { t: 'Was es gibt und was fehlt', kurz: 'Il y a <b>trop de</b> voitures. · Il <b>manque</b> un endroit pour les jeunes. · Il <b>n’</b>y a <b>aucun</b> bus (m.) / <b>aucune</b> piste (f.).',
-      html: () => lead('So sagst du, was in deiner Gemeinde gut ist und was fehlt:') +
+      html: () => lead('So sagst du, was in deiner Gemeinde gut ist und was fehlt.') +
+        schritte(['<b>Zu viel?</b> → il y a <b>trop de</b>.', '<b>Es fehlt etwas?</b> → il <b>manque</b> + un / une …', '<b>Kein einziges?</b> → il n’y a <b>aucun</b> (le …) / <b>aucune</b> (la …).']) +
         tabelle(['', 'Deutsch', 'Beispiel'], [['il y a trop de', 'es gibt zu viel(e)', fr('Il y a trop de voitures.')], ['il manque', 'es fehlt', fr('Il manque une maison des jeunes.')], ['il n’y a aucun …', 'es gibt keinen einzigen', fr('Il n’y a aucun bus le dimanche.')], ['il n’y a aucune …', 'es gibt keine einzige', fr('Il n’y a aucune piste cyclable.')]]) +
-        achtung('<b>aucun</b> braucht immer <b>ne</b>: Il <b>n’</b>y a aucun bus. Und es passt sich an: aucun (m.), aucun<b>e</b> (f.).'),
+        achtung('<b>aucun</b> braucht immer <b>ne</b>: Il <b>n’</b>y a aucun bus. Und es passt sich an: aucun (le bus), aucun<b>e</b> (la piste). Nach trop nur <b>de</b>: trop <b>de</b> bruit.') +
+        soTest(C_COMM[0], C_COMM[1], 'Pas un seul bus le dimanche : il n’y a ' + L + ' bus.', 'il n’y a <b>aucun</b> bus.'),
       aufgaben: ['commune', 'commune'] },
   ],
   karten: {
@@ -439,7 +483,7 @@ const E5 = {
     } },
     ceQue: { t: 'ce que oder ce qui?', gen: (b) => {
       const [satz, r] = zufall(CEQ);
-      const warum = (r === 'Ce que' ? 'Danach kommt eine Person (je, tu, nous …) → <b>Ce que</b>: ' : 'Danach kommt direkt das Verb → <b>Ce qui</b>: ') + fett(satz, r);
+      const warum = (r === 'Ce que' ? 'Danach kommt eine Person, die etwas tut (je, tu, nous …) → <b>Ce que</b>: ' : 'Danach kommt direkt das Verb (oder me, m’ + Verb) → <b>Ce qui</b>: ') + fett(satz, r);
       return LK(b, { satz, r, warum, consigne: C_CEQ, optionen: ['Ce que', 'Ce qui', 'Qu’est-ce que'], alt: [klein1(r)], hinweis: 'Ergänze: <b>Ce que</b> oder <b>Ce qui</b>?' });
     } },
     commune: { t: 'trop de, il manque, aucun', gen: (b) => {
@@ -497,19 +541,25 @@ const E6 = {
   imTest: [C_RF, C_INFO],
   regeln: [
     { t: 'Erst die Frage, dann der Text', kurz: 'Lies zuerst den Satz oder die Frage. Such dann im Text das <b>Schlüsselwort</b> (Name, Zahl, Datum, Ort …).',
-      html: () => lead('Nachrichten, Porträts und Anzeigen haben viele Zahlen und Namen. Du musst nicht jedes Wort verstehen:') +
-        regeln(['① Lies den <b>Satz</b> oder die <b>Frage</b>.', '② Such im Text das <b>Schlüsselwort</b>: einen Namen, eine Zahl, ein Datum.', '③ Lies den Satz im Text <b>genau</b> – und vergleiche.']) +
-        kasten(TEXTE[0]) + soTest(C_RF[0], C_RF[1], '« 300 jeunes sont venus au festival. »', '<b>faux</b> – im Text steht: <b>400</b> jeunes sont venus.'),
+      html: () => lead('Nachrichten, Porträts und Anzeigen haben viele Zahlen und Namen. Du musst nicht jedes Wort verstehen.') +
+        schritte(['Lies den <b>Satz</b> oder die <b>Frage</b>.', 'Such im Text das <b>Schlüsselwort</b>: einen Namen, eine Zahl, ein Datum.', 'Lies den Satz im Text <b>genau</b> – und vergleiche Wort für Wort.']) +
+        kasten(TEXTE[0]) +
+        achtung('Was <b>im Text</b> steht, zählt – nicht, was du denkst.') +
+        soTest(C_RF[0], C_RF[1], '« 300 jeunes sont venus au festival. »<small>= 300 Jugendliche sind zum Festival gekommen.</small>', '<b>faux</b> – im Text steht: <b>400</b> jeunes sont venus.<small>= 400 Jugendliche sind gekommen.</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Vrai ou faux: genau vergleichen', kurz: 'Achte auf <b>Zahlen, Daten, Berufe</b> und auf <b>ne … plus / ne … jamais</b>. Nur wenn <b>alles</b> stimmt, ist der Satz <b>vrai</b>.',
-      html: () => lead('Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders – oder der Satz sagt das Gegenteil:') +
-        regeln(['Text: « un jeune <b>policier</b> » – Satz: « il joue un <b>médecin</b> » → <b>faux</b>', 'Text: « Le festival <b>va revenir</b>. » – Satz: « Il <b>n’y aura plus</b> de festival. » → <b>faux</b>', 'Text: « plus drôle que » – Satz: « la comédie est plus drôle » → <b>vrai</b>']) +
-        trick('<b>vrai</b> = richtig · <b>faux</b> = falsch. Ein Satz ist nur vrai, wenn <b>alles</b> stimmt.'),
+      html: () => lead('<b>vrai</b> = richtig · <b>faux</b> = falsch. Falsche Sätze sehen fast so aus wie der Text. Oft ist nur <b>ein</b> Wort anders – oder der Satz sagt das Gegenteil:') +
+        schritte(['Such die <b>Stelle im Text</b>, um die es geht.', 'Vergleiche <b>Wort für Wort</b>: Zahl, Name, Ort, Zeit, ne … pas.', 'Alles gleich → <b>vrai</b>. Ein Wort anders → <b>faux</b>.']) +
+        regeln(['Text: « un jeune <b>policier</b> » – Satz: « il joue un <b>médecin</b> » → <b>faux</b> <span class="pf-leise">= ein junger Polizist – er spielt einen Arzt</span>', 'Text: « Le festival <b>va revenir</b>. » – Satz: « Il <b>n’y aura plus</b> de festival. » → <b>faux</b> <span class="pf-leise">= Das Festival kommt wieder. – Es wird kein Festival mehr geben.</span>', 'Text: « Rire au collège est plus drôle que Mission Lune » – Satz: « la comédie est plus drôle » → <b>vrai</b> <span class="pf-leise">= … ist lustiger als … – die Komödie ist lustiger</span>']) +
+        achtung('Ein Satz kann <b>andere Wörter</b> benutzen und trotzdem vrai sein. Frag dich: Sagt er <b>dasselbe</b> wie der Text?') +
+        soTest(C_RF[0], C_RF[1], '« Dans la série, il joue un médecin. »<small>= In der Serie spielt er einen Arzt.</small>', '<b>faux</b> – im Text steht: un jeune <b>policier</b>.<small>= ein junger Polizist</small>'),
       aufgaben: ['rf', 'rf'] },
     { t: 'Fragen beantworten', kurz: '<b>Qui ?</b> Person · <b>Où ?</b> Ort · <b>Quand ?</b> Zeit · <b>Combien ?</b> Zahl · <b>Pourquoi ?</b> Grund (parce que …). Kurz antworten – oder mit <b>il / elle</b>.',
       html: () => lead('Das Fragewort sagt dir, was du im Text suchst. Eine kurze Antwort reicht.') +
-        tabelle(['Frage', 'du suchst', 'Antwort'], [['Qui a gagné le prix ?', 'eine Person, eine Gruppe', 'La classe 5P2 de Wiltz.'], ['Quand est-il né ?', 'ein Datum', 'En 2004.'], ['Où habite-t-il ?', 'einen Ort', 'À Paris.'], ['Combien de minutes ?', 'eine Zahl', 'Quinze minutes.'], ['Pourquoi … ?', 'einen Grund', 'Parce que …']]) +
-        achtung('Im Text spricht der Chauffeur selbst: « Je n’ai jamais vu ça ! » Du schreibst <b>über</b> ihn: <b>Il</b> n’a jamais vu ça.'),
+        tabelle(['Frage', 'du suchst', 'Antwort'], [[fr('<b>Qui</b> a gagné le prix ?') + de('Wer hat den Preis gewonnen?'), 'eine Person, eine Gruppe', 'La classe 5P2 de Wiltz.' + de('Die Klasse 5P2 aus Wiltz.')], [fr('<b>Quand</b> est-il né ?') + de('Wann ist er geboren?'), 'ein Datum', 'En 2004.' + de('2004.')], [fr('<b>Où</b> habite-t-il ?') + de('Wo wohnt er?'), 'einen Ort', 'À Paris.' + de('In Paris.')], [fr('<b>Combien</b> de minutes ?') + de('Wie viele Minuten?'), 'eine Zahl', 'Quinze minutes.' + de('Fünfzehn Minuten.')], ['<b>Pourquoi</b> … ?' + de('Warum …?'), 'einen Grund', 'Parce que …' + de('Weil …')]]) +
+        schritte(['<b>Fragewort</b> lesen: Was suchst du?', '<b>Stelle im Text</b> finden.', '<b>Kurz antworten</b> – oder als ganzer Satz mit <b>il / elle</b>.']) +
+        achtung('Im Text spricht der Chauffeur selbst: « Je n’ai jamais vu ça ! » (= So etwas habe ich nie gesehen!) Du schreibst <b>über</b> ihn: <b>Il</b> n’a jamais vu ça. (= Er hat so etwas nie gesehen.)') +
+        soTest(C_INFO[0], C_INFO[1], 'Où est-ce que le festival a eu lieu ?<small>= Wo hat das Festival stattgefunden?</small>', 'À Echternach.<small>= In Echternach.</small>'),
       aufgaben: ['info', 'info'] },
   ],
   karten: {
@@ -535,7 +585,8 @@ const E7 = {
     html: () => lead('Im Test stellst du eine Serie vor – eine echte oder eine ausgedachte. Hier baust du deinen Text <b>einmal</b> – dann lernst du ihn, bis er sitzt.') +
       textKasten('Beispiel: la série préférée de Sami', esc(BSP7)) + hoerAlle(BSP7, 'Beispiel anhören') +
       regeln(['Die Art: C’est <b>une</b> série policière · <b>une</b> comédie · <b>un</b> dessin animé.', '<b>la</b> série ist weiblich: <b>Elle</b> est plus drôl<b>e</b> · plus passionnant<b>e</b> – und es heißt <b>la meilleure</b> série.', 'Vergleichen: plus … <b>que</b> · moins … <b>que</b> · aussi … <b>que</b>. Begründen: <b>parce que</b> …']) +
-      achtung('Du darfst eine Serie erfinden. Schreib nur, was du auch sagen möchtest.') }],
+      achtung('Du darfst eine Serie erfinden. Schreib nur, was du auch sagen möchtest.') +
+      soTest('Présente ta série préférée : le titre, le genre, l’histoire, le personnage principal, quand tu la regardes, une comparaison, ton avis.', 'Stell deine Lieblingsserie vor: Titel, Art, Handlung, Hauptfigur, wann du sie schaust, einen Vergleich, deine Meinung.', '', 'Ma série préférée, c’est « … ». C’est une comédie. …') }],
   schreiben: {
     consigne: ['Présente ta série préférée. Écris une phrase complète.', 'Stell deine Lieblingsserie vor. Schreib einen ganzen Satz.'],
     merken: ['Ma série préférée, c’est « … ». · C’est une série … / une comédie …', 'C’est l’histoire de / d’ … · Le personnage principal s’appelle … · C’est un personnage …', 'Elle est plus … que … · Pour moi, c’est la meilleure série parce que …'],
