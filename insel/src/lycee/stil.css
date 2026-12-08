@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2d3d5c; color: var(--ink); font-family: var(--font); -webkit-tap-highlight-color: transparent; }
-#ly-root { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#ly-root { position: fixed; inset: 0; overflow: hidden; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
 #ly-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 button { font-family: inherit; }
 kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .45em; border: 1px solid var(--rand); border-bottom-width: 2px; border-radius: 6px; background: #fff; font: 700 .8em/1.5 var(--font); text-align: center; color: var(--ink2); }
@@ -1877,3 +1877,12 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.f5.flow .sb-tafel { box-shadow: 0 0 0 3px #ffb347, 0 0 22px rgba(255, 140, 60, 0.7); }
 .sb.f5 .sb-k.f5-trick { background: #b06bff; }
 
+
+/* iPad (8.12.2026): Fenster lassen sich wieder wischen. touch-action: none auf #ly-root galt in Safari auch für alle Fenster
+   darüber; gesperrt ist jetzt nur noch die Spielfläche (Canvas). Die Steuerung blockiert Gesten auf der Spielfläche selbst (engine/input.js). */
+#ly-root canvas { touch-action: none; }
+.ly-ebene, .ly-karte, .ly-dialog { touch-action: pan-x pan-y; }
+.ly-karte { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+.ly-ebene[data-art="kurs"] > .ly-karte { max-height: none; }
+.kr-buehne { touch-action: pan-x pan-y; }
+.ly-knoepfe [data-k="vollbild"] span { font-size: 20px; font-weight: 900; }

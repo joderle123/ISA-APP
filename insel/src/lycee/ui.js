@@ -17,7 +17,7 @@ export function createUI({ root, input, speech }) {
   const hinweis = el('button', 'ly-hinweis'); hinweis.type = 'button'; hinweis.hidden = true; hud.appendChild(hinweis);
   const toastBox = el('div', 'ly-toasts'); hud.appendChild(toastBox);
   const bingo = el('div', 'ly-bingo hud-interactive'); bingo.hidden = true; hud.appendChild(bingo);
-  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button>'); hud.appendChild(knoepfe);
+  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button><button type="button" data-k="vollbild" title="Vollbild" aria-label="Vollbild" hidden><span>⤢</span></button>'); hud.appendChild(knoepfe);
   const mutEl = el('div', 'ly-mut'); mutEl.hidden = true; hud.appendChild(mutEl);   // Anspannung während einer Mutprobe
   const anzEl = el('div', 'ly-anz'); anzEl.hidden = true; hud.appendChild(anzEl);
   const pultEl = el('div', 'ly-pult'); pultEl.hidden = true; hud.appendChild(pultEl);   // Steuerpult: welches Gefühl sitzt am Steuer (0–10)
@@ -506,6 +506,14 @@ export function createUI({ root, input, speech }) {
   knoepfe.querySelector('[data-k="fahrt"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onFahrt && ui.onFahrt(null); };   // tippen: Brett → Trottinette → absteigen
   knoepfe.querySelector('[data-k="raus"]').onclick = () => { if (ebene.hidden && (!dialogOffen || ui.pauseImDialog)) ui.onRaus && ui.onRaus(); else if (ebene.dataset.art === 'raus' && ui.rausZu) ui.rausZu(); };
   knoepfe.querySelector('[data-k="journal"]').onclick = () => { if (ebene.hidden) ui.onJournal && ui.onJournal(); else ebeneZu(); };
+  // Vollbild (iPad im Browser): nur zeigen, wenn der Browser es kann und das Spiel nicht schon als App vom Home-Bildschirm läuft
+  { const d = document, w = window, html = d.documentElement, vb = knoepfe.querySelector('[data-k="vollbild"]');
+    const an = () => d.fullscreenElement || d.webkitFullscreenElement;
+    const app = (w.matchMedia && w.matchMedia('(display-mode: standalone)').matches) || w.navigator.standalone === true;
+    if (vb && !app && (html.requestFullscreen || html.webkitRequestFullscreen)) {
+      vb.hidden = false;
+      vb.onclick = () => { try { if (an()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { const p = (html.requestFullscreen || html.webkitRequestFullscreen).call(html); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* nicht erlaubt */ } };
+    } }
 
   // ---------- Bingo-Karte ----------
   ui.bingo = (felder) => {
