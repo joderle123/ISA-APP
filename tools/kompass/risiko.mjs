@@ -1,14 +1,17 @@
-// KOMPASS #14 „Risiko“ – Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
-// Vier Kapitel à Doppelstunde, gebaut nach dem Muster von #10 Mobbing (siehe README.md, Abschnitt „Vorgehen“).
-//   1 Mutprobe oder Risiko? · 2 Rauchen, Vapen, Alkohol · 3 Gaming und Glücksspiel · 4 Nein sagen und dazugehören
+// KOMPASS #14 „Risiko“ – Fassung 6 (8.12.2026, Feedback der Lehrperson zu #01): Schülerheft, kleines Lehrerheft und Material
+//   (jede Vorlage auf eigener Seite, Nummer M1 …), je auf Deutsch, Französisch und Englisch.
+//   Neu in Fassung 6: alles klappt zu dritt (Lehrperson spielt mit, Drängler wechselt die Seite, Nein-danke-Runde zu dritt statt Karussell),
+//   Risiko-Linie und Mutproben mit „kommt drauf an“ und Wechsel-Fragen (keine offensichtlichen Antworten), Wurf-Experiment fair getestet
+//   (halbe Gruppe beginnt mit Zuschauern) und mit Brücke, Schätz-Runde mit Zahlen der WHO-Studie HBSC 2022 und geheime Stimmzettel statt
+//   Augen-zu-Umfrage (in kleinen Gruppen nicht anonym), Becher-Experiment mit Blind-Runde als Kontrolle, Lootbox mit Rechnung,
+//   Juwelen, Spiel-Bildschirm und Papier-Handy zum Ausschneiden, Ja-Plan statt Ja-Liste.
+// Vier Kapitel à Doppelstunde: 1 Mutprobe oder Risiko? · 2 Rauchen, Vapen, Alkohol · 3 Gaming und Glücksspiel · 4 Nein sagen und dazugehören
 //   node tools/kompass/risiko.mjs [<zielordner>]        (Standard: offline/kompass)
-// Die Stunde in der Klasse ist das Erleben in der Gruppe (Aufstellung, Wurf-Experiment, Becher-Test, Lootbox-Spiel, Szenen-Parcours).
-// Die Online-Kapitel KP14-1 … KP14-4 (insel/src/lycee/kurs/kp14.js) vertiefen allein, mit anderen Beispielen.
 // Prävention nach bewährten Ansätzen: Lebenskompetenzen, soziale Normen richtigstellen, Nein sagen üben.
-// Schutzregeln: keine Abschreckungsbilder, keine Konsum-Details, niemand wird nach eigenem Konsum gefragt, Rollen nur per Karte.
+// Schutzregeln: keine Abschreckungsbilder, keine Konsum-Details, niemand wird nach eigenem Konsum gefragt, Rollen nur per Karte, Hilfe-Wege auf jeder Kapitel-Schlussseite.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, KARTEN_CSS, LEHRER_CSS, videoBox, lehrerFuss, zeitplan, sag, ausgeben, raster, karte, leerkarte } from './basis.mjs';
-import { vid } from './videos.mjs';
+import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+  mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): g = #05 Grenzen, n = #07 Netz, d = #03 Druck, a = #08 Akku, h = #04 Gedanken, f = #02 Gefühle
@@ -20,33 +23,63 @@ const KAP = kapitel({
   3: ['Gaming und Glücksspiel', 'Ich bestimme, nicht das Spiel'],
   4: ['Nein sagen und dazugehören', 'Mit Plan dabei sein'],
 });
-const { seite, opener, deckel, zuruecksetzen } = rahmen({ nr: '14', thema: 'Risiko', KAP, peep, fussText: 'Du entscheidest. Hilfe: Klassenlehrer/in, SePAS, 116 111, Notruf 112' });
+const { seite, opener, deckel, zuruecksetzen, seitenNr } = rahmen({ nr: '14', thema: 'Risiko', KAP, peep, fussText: 'Du entscheidest. Hilfe: Klassenlehrer/in, SePAS, 116 111, Notruf 112' });
+
+let MARKEN = {}, NEU = {};
+const merk = (k) => { NEU[k] = seitenNr() + 1; return ''; };
+const S = (k) => MARKEN[k] ?? '?';
+
+const MATERIAL = [
+  ['linie', 'Schilder „kleines Risiko“ und „großes Risiko“', '1.1', 'linie', 1, 'an die Enden einer Linie auf dem Boden'],
+  ['wurf', 'Wurf-Linien 1–4', '1.2', 'wurf', 1, 'ein Satz pro Gruppe · auf den Boden legen'],
+  ['waage', 'Risiko-Waage', '1.3', 'waage', 1, 'auf A3 vergrößern · eine pro Gruppe'],
+  ['mutprobe', 'Mutprobe-Karten', '1.3', 'waage', 1, 'ein Satz pro Gruppe · ausschneiden'],
+  ['stimme', 'Stimmzettel', '2.1', 'schaetzen', 2, 'vier pro Person · ausschneiden'],
+  ['etikett', 'Etiketten für Becher B', '2.2', 'becher', 2, 'eins pro Person · auf kleine Becher kleben'],
+  ['mythos', 'Schilder „Mythos“ und „Fakt“', '2.3', 'mythos', 2, 'an zwei gegenüberliegende Wände'],
+  ['angebot', 'Angebots-Karten und Themen-Karten', '2.4', 'nein', 2, 'ein Satz pro Dreiergruppe · ausschneiden'],
+  ['loot', 'Lootbox-Karten', '3.1', 'loot', 3, 'ein Bogen pro Gruppe = ein Beutel · nur einseitig drucken'],
+  ['juwelen', 'Juwelen', '3.1', 'loot', 3, 'ein Streifen (10 Juwelen) pro Person · ausschneiden'],
+  ['tricks', 'Trick-Karten und Fair-Karten', '3.2', 'firma', 3, 'ein Satz pro Gruppe · ausschneiden'],
+  ['screen', 'Spiel-Bildschirm', '3.2', 'firma', 3, 'einer pro Gruppe'],
+  ['rollen', 'Rollen-Karten „Allein oder mit Partner?“', '4.1', 'partner', 4, 'ein Satz pro Gruppe · ausschneiden'],
+  ['plan', 'Plan-Kärtchen', '4.2', 'plan', 4, 'eins pro Person · ausschneiden'],
+  ['stationen', 'Stations-Karten', '4.3', 'parcours', 4, 'eine pro Station · groß sichtbar hinlegen'],
+  ['handy', 'Papier-Handy', '4.3', 'parcours', 4, 'eins für die Notruf-Station · ausschneiden'],
+];
+const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
+const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
+const minfo = (k) => `Übung ${MI[k].ueb} · Heft S. ${S(MI[k].marke)} · ${MI[k].info}`;
 
 // ---------------------------------------------------------------- Inhalte Kapitel 1
-// Risiko-Linie: [Zeichen, Idee, gut oder unnötig]
+// Risiko-Linie: [Zeichen, Idee, Vorschlag g = gut, n = unnötig, d = kommt drauf an]
 const LINIE = [
-  ['🎤', 'Beim Schulfest am Mikrofon einen Witz erzählen', 'gut'],
-  ['🛴', 'Im Dunkeln ohne Licht mit dem Roller über die Straße fahren', 'nein'],
-  ['🧗', 'In der Kletterhalle die erste Wand probieren, mit Seil und Trainerin', 'gut'],
-  ['🧊', 'Auf einen zugefrorenen Weiher gehen. Niemand weiß, wie dick das Eis ist.', 'nein'],
-  ['🙋', 'Im Unterricht eine Frage stellen, obwohl alle zuhören', 'gut'],
-  ['🏗️', 'Für ein Foto über den Zaun einer Baustelle klettern', 'nein'],
-  ['⚽', 'Zum Probetraining in einen neuen Verein gehen', 'gut'],
-  ['🚦', 'Bei Rot über eine große Straße rennen, weil der Bus gleich fährt', 'nein'],
+  ['🎤', 'Beim Schulfest am Mikrofon einen Witz erzählen', 'g'],
+  ['🛴', 'Im Dunkeln ohne Licht mit dem Roller über die Straße fahren', 'n'],
+  ['🏊', 'Zum ersten Mal vom 5-Meter-Turm springen. Der Bademeister schaut zu.', 'g'],
+  ['🧊', 'Auf einen zugefrorenen Weiher gehen. Niemand weiß, wie dick das Eis ist.', 'n'],
+  ['🌳', 'Allein im Wald auf einen hohen Baum klettern', 'd'],
+  ['🙋', 'Vor allen sagen: „Ich finde das nicht witzig.“', 'g'],
+  ['🚲', 'Ohne Helm mit dem Fahrrad zum Bäcker um die Ecke', 'd'],
+  ['🚌', 'Zum ersten Mal allein mit dem Bus in die Stadt fahren', 'g'],
 ];
-// Mutprobe-Karten für die Risiko-Waage: [Zeichen, Ort, Mutprobe, gut oder unnötig]
+const KLEINER = [['🦺', 'Schutz', 'Helm, Seil, Licht'], ['🏋️', 'Übung', 'erst klein anfangen'], ['📍', 'Jemand weiß Bescheid', 'wo ich bin, was ich mache']];
+// Mutprobe-Karten: [Zeichen, Ort, Mutprobe, Vorschlag, Wechsel-Frage]
 const MUTPROBEN = [
-  ['🌉', 'Auf dem Ausflug', 'Setz dich für ein Foto auf das Geländer der Aussichtsplattform.', 'nein'],
-  ['🎸', 'Beim Schulkonzert', 'Wetten, du traust dich nicht, ein Solo zu singen?', 'gut'],
-  ['🏊', 'Im Freibad', 'Spring dort, wo „Springen verboten“ steht. Unten schwimmen Kinder.', 'nein'],
-  ['🚲', 'Auf dem Heimweg', 'Zu zweit auf einem Fahrrad, ohne Helm, den steilen Weg runter.', 'nein'],
-  ['🗳️', 'In der Schule', 'Kandidier für die Schülervertretung und halte eine kurze Rede.', 'gut'],
-  ['🌶️', 'Im Netz', 'Iss für eine Challenge etwas extrem Scharfes und film dich dabei.', 'nein'],
+  ['🌉', 'Auf dem Ausflug', 'Setz dich für ein Foto auf das Geländer der Aussichtsplattform.', 'n', 'Und wenn das Geländer nur einen Meter über einer Wiese ist?'],
+  ['🎸', 'Beim Schulkonzert', 'Wetten, du traust dich nicht, ein Solo zu singen?', 'g', 'Und wenn alle es filmen und posten?'],
+  ['🏊', 'Im Freibad', 'Spring vom 5-Meter-Turm. Du bist erst einmal vom 3er gesprungen.', 'd', 'Und wenn der Bademeister gerade nicht hinschaut?'],
+  ['🚲', 'Auf dem Heimweg', 'Zu zweit auf einem Fahrrad den steilen Weg runter, ohne Helm.', 'n', 'Und wenn es nur 50 Meter bis nach Hause sind?'],
+  ['🗳️', 'In der Schule', 'Kandidier für die Schülervertretung und halte eine kurze Rede.', 'g', 'Und wenn deine Freunde dich dafür auslachen?'],
+  ['🌶️', 'Im Netz', 'Iss für eine Challenge etwas extrem Scharfes und film dich dabei.', 'd', 'Und wenn du Scharfes sonst auch gern isst?'],
 ];
 const WAAGE_FRAGEN = [['💥', 'Was kann passieren?', 'Denk an das Schlimmste, das passieren kann.'], ['🩹', 'Wie schlimm wäre das?', 'Kann man es wieder gutmachen?'], ['⚖️', 'Lohnt es sich?', 'Was gewinne ich wirklich?']];
 const AUSSTIEG = [['🚪', '„Ohne mich.“'], ['⚠️', '„Das ist mir zu gefährlich.“'], ['⬇️', '„Ich warte unten.“'], ['🚶', '„Ich geh schon mal vor.“'], ['🏥', '„Ich hab keine Lust auf Krankenhaus.“'], ['🍦', '„Kommt, wir holen lieber ein Eis.“']];
+const TOENE = [['🐭', 'leise und unsicher'], ['🦁', 'laut und wütend'], ['🌳', 'ruhig und fest']];
 
 // ---------------------------------------------------------------- Inhalte Kapitel 2
+// Schätz-Runde: WHO-Studie HBSC 2021/22 (44 Länder), 15-Jährige, letzte 30 Tage: E-Zigarette 20 %, Zigarette 15 %, Alkohol 37 %
+const SCHAETZEN = [['💨', '… gevapt', '2'], ['🚬', '… Zigaretten geraucht', '1 bis 2'], ['🍺', '… Alkohol getrunken', 'knapp 4']];
 const UMFRAGE = ['Ich finde es okay, wenn jemand auf einer Feier Nein zu Alkohol sagt.', 'Wer nicht raucht oder vapt, kann trotzdem gut dazugehören.', 'Ich finde, man muss nicht alles ausprobieren.', 'Ich möchte nicht, dass neben mir gevapt wird.'];
 const TRICKS_WERBUNG = [['🍭', 'Süßer Geschmack', 'Mango, Kaugummi, Zuckerwatte'], ['🖍️', 'Aussieht wie Spielzeug', 'bunt, klein, wie ein Stift'], ['🤳', 'Bekannte Vorbilder', 'Stars und Influencer'], ['🏖️', 'Spaß und Freunde', 'Party, Sommer, Lachen']];
 // Mythos oder Fakt: [Satz, wahr?, Erklärung]
@@ -60,7 +93,6 @@ const MYTHEN = [
   ['Wer raucht, wird beim Sport schneller müde.', true, 'Mit dem Rauch kommt weniger Sauerstoff ins Blut. Die Puste geht schneller aus.'],
   ['Nikotin beruhigt nur die Unruhe, die es selbst macht.', true, 'Ohne Nikotin wird man unruhig. Die nächste Vape nimmt diese Unruhe kurz weg. Ein Kreislauf.'],
 ];
-// Angebots-Karten für das Nein-danke-Karussell: [Zeichen, Ort, Satz]
 const ANGEBOTE = [
   ['🥤', 'Auf einer Feier', 'Probier mal, da ist was drin.'], ['💨', 'An der Bushaltestelle', 'Zieh mal, schmeckt nach Melone.'],
   ['🚬', 'Auf dem Schulweg', 'Willst du eine? Nur eine.'], ['🍺', 'Beim Grillfest', 'Ein Schluck Bier ist doch nichts.'],
@@ -68,6 +100,7 @@ const ANGEBOTE = [
   ['🌙', 'Am Handy', 'Heute Abend bei mir. Bring was zu trinken mit.'], ['🎮', 'Beim Spieleabend', 'Wer verliert, muss einen Schluck trinken.'],
 ];
 const THEMA = ['Hast du das Spiel gestern gesehen?', 'Kommst du mit zum Kuchen?', 'Welche Musik ist das?', 'Wann fährt dein Bus?'];
+const NEIN_ARTEN = [['💬', 'mit Worten', '„Nein danke.“ und Thema wechseln'], ['🙅', 'ohne Worte', 'Kopf schütteln, Hand heben, gehen'], ['😄', 'mit Humor', '„Nee, ich bleib bei Cola.“']];
 const NEIN_SAETZE = [['🙂', '„Nein danke.“'], ['🥤', '„Nein danke, ich hab schon eine Cola.“'], ['💪', '„Nein, ich muss morgen fit sein.“'], ['🤷', '„Nein, darauf hab ich keine Lust.“'], ['🙅', '„Nein, das ist nichts für mich.“'], ['🚶', 'Lächeln, Kopf schütteln, weitergehen.']];
 
 // ---------------------------------------------------------------- Inhalte Kapitel 3
@@ -80,14 +113,16 @@ const SPIEL_TRICKS = [
 ];
 const SPIEL_FAIR = [['⏱️', 'Spielzeit sichtbar', 'Das Spiel zeigt, wie lange du schon spielst.'], ['💾', 'Jederzeit speichern', 'Du kannst immer aufhören.'], ['💶', 'Preise in Euro', 'Du siehst, was es wirklich kostet.'], ['👀', 'Kein Zufall', 'Du siehst vor dem Kauf, was du bekommst.'], ['🔕', 'Ruhe in der Nacht', 'Keine Nachrichten nach 21 Uhr.'], ['🏁', 'Mit Ende', 'Das Spiel hat ein Ziel und ein Ende.']];
 const SPIELPLAN = [['🗓️', 'Vorher festlegen', 'wie lange und bis wann'], ['⏰', 'Wecker stellen', 'an einem guten Punkt aufhören'], ['💶', 'Geld nur nach Absprache', 'immer in Euro umrechnen']];
-// Ampel: [Situation, Lösung g/y/r]
+// Ampel: [Situation, Vorschlag g/y/r, Hinweis]
 const AMPEL = [
-  ['Mateo spielt am Samstag zwei Stunden mit Freunden online. Danach geht er zum Training.', 'g'],
-  ['Inès spielt oft länger als geplant. Die Hausaufgaben macht sie dann sehr spät.', 'y'],
-  ['Jonas spielt jede Nacht heimlich bis 3 Uhr. In der Schule schläft er ein.', 'r'],
-  ['Amira hat heimlich mit der Karte ihres Vaters 80 Euro für Lootboxen ausgegeben.', 'r'],
-  ['Ben wird richtig wütend, wenn er das Spiel ausmachen soll.', 'y'],
-  ['Elif stellt sich einen Wecker und hört nach einer Stunde auf.', 'g'],
+  ['Mateo spielt am Samstag zwei Stunden mit Freunden online. Danach geht er zum Training.', 'g', ''],
+  ['Inès spielt oft länger als geplant. Die Hausaufgaben macht sie dann sehr spät.', 'y', ''],
+  ['Jonas spielt jede Nacht heimlich bis 3 Uhr. In der Schule schläft er ein.', 'r', ''],
+  ['Lina spielt in den Ferien einen ganzen Tag mit ihrer Cousine ein neues Spiel.', 'g', 'ein Tag, zusammen: grün. Jeden Tag so: gelb.'],
+  ['Tim spielt nur 30 Minuten am Tag. Aber jede Woche gibt er sein ganzes Taschengeld für Skins aus.', 'y', 'wenig Zeit, aber viel Geld: gelb bis rot.'],
+  ['Ben wird richtig wütend, wenn er das Spiel ausmachen soll. Dann hört er doch auf.', 'y', ''],
+  ['Amira hat heimlich mit der Karte ihres Vaters 80 Euro für Lootboxen ausgegeben.', 'r', ''],
+  ['Elif stellt sich einen Wecker und hört nach einer Stunde auf.', 'g', ''],
 ];
 const WARNZEICHEN = [['⏳', 'oft länger als geplant'], ['😠', 'ohne Spiel gereizt'], ['😴', 'Schlaf, Schule, Freunde leiden'], ['🤫', 'heimlich Geld ausgeben']];
 
@@ -97,7 +132,6 @@ const PLAN3 = [['💬', 'Ein Satz', '„Wenn mir jemand etwas anbietet, dann sag
 const MEIN_SATZ = ['Nein danke.', 'Ohne mich.', 'Ich hab morgen Training.', 'Ich bleib bei Cola.', 'Das ist nichts für mich.', 'Ich muss gleich los.'];
 const PARTNER_ZEICHEN = [['💬', '„Kommst du mit zum Bus?“'], ['👂', 'am Ohrläppchen ziehen'], ['📱', 'Nachricht mit 🍕'], ['👟', 'Schuh neu binden']];
 const AUSGANG = [['🔑', 'Codewort mit der Familie'], ['🚌', 'Bus-Zeiten kennen'], ['🚗', 'Jemand holt mich ab'], ['🚶', 'Ich gehe einfach']];
-// Szenen-Parcours: [Zeichen, Station, Satz von A]
 const STATIONEN = [
   ['🌭', 'Im Garten bei einer Feier', 'Hier, ein Bier. Alle trinken eins.'],
   ['🛹', 'Im Skatepark', 'Spring über die Treppe. Ohne Helm, sonst zählt es nicht.'],
@@ -108,7 +142,6 @@ const NOTRUF = [['📍', 'Wo?', 'Adresse, Ort'], ['❓', 'Was ist passiert?', 'k
 const JA_LISTE = [['⚽', 'Fußball'], ['🎬', 'Kino'], ['🍕', 'zusammen kochen'], ['🎮', 'spielen, mit Wecker'], ['🎵', 'Musik machen'], ['🚴', 'Radtour mit Helm'], ['🏊', 'Schwimmbad'], ['🎨', 'malen'], ['📸', 'Fotos machen'], ['🛹', 'Skatepark mit Helm'], ['🎲', 'Brettspiele'], ['🎤', 'Karaoke']];
 const HILFE = [['🧑‍🏫', 'Klassenlehrerin oder Klassenlehrer', 'jeden Schultag'], ['🧡', 'SePAS in deiner Schule', 'Raum:'], ['📞', 'Kinder- und Jugendtelefon 116 111', 'kostenlos und anonym, auch wenn du schwer aufhören kannst'], ['💻', 'BEE SECURE Helpline 8002 1234', 'bei Problemen im Netz, kostenlos und anonym'], ['🚨', 'Notruf 112 · Polizei 113', 'wenn jemand verletzt ist oder nicht richtig wach wird']];
 
-// ---------------------------------------------------------------- Stil nur für dieses Heft
 const RIS_CSS = `
 table.tab { width: 100%; border-collapse: collapse; flex: none; }
 table.tab th { font: 700 8pt 'Bricolage'; color: var(--k); padding: 0 1mm 1mm; text-align: center; }
@@ -177,6 +210,25 @@ table.tab td.gut i { display: inline-block; font-style: normal; font-size: 12pt;
 .feder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; flex: none; }
 .feder > span { background: var(--kz); border-radius: 3mm; padding: 2mm 3mm; display: flex; align-items: center; gap: 2mm; font-weight: 700; font-size: 10pt; color: var(--k); }
 .feder i { width: 14mm; height: 8mm; border: 0.45mm solid var(--k); border-radius: 1.8mm; background: #fff; display: inline-block; }
+/* Fassung 6 */
+.schaetz { display: grid; gap: 1.6mm; background: var(--kz); border-radius: 3.5mm; padding: 2.6mm 4mm; flex: none; }
+.schaetz > div { display: grid; grid-template-columns: 8mm 46mm 1fr; gap: 2mm; align-items: center; }
+.schaetz .e { font-size: 15pt; text-align: center; } .schaetz b { font: 700 11pt 'Bricolage'; color: var(--k); }
+.schaetz .leute { display: flex; gap: 1.6mm; } .schaetz .leute i { width: 7.5mm; height: 7.5mm; border-radius: 50%; border: 0.45mm solid var(--k); background: #fff; display: inline-block; }
+.kopfstand { transform: rotate(180deg); font-size: 9pt; color: var(--leise); background: var(--sanft); border-radius: 2.5mm; padding: 1.8mm 3mm; flex: none; }
+.toene { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; flex: none; }
+.toene > span { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 2mm 3mm; display: flex; gap: 2mm; align-items: center; font-weight: 700; font-size: 10.5pt; }
+.toene .e { font-size: 16pt; } .toene i { width: 5mm; height: 5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; margin-left: auto; flex: none; }
+.becher .rz { display: grid; grid-template-columns: 22mm 1fr; gap: 1mm 2mm; align-items: center; font-size: 9pt; font-weight: 700; color: var(--leise); margin-top: 1mm; }
+.becher .rz .punkte { margin-top: 0; } .becher .punkte span { width: 6.4mm; height: 6.4mm; font-size: 9pt; }
+.nein-arten { display: grid; flex: none; }
+.nein-arten > div { display: grid; grid-template-columns: 9mm 32mm 1fr auto; gap: 2.5mm; align-items: center; border-bottom: 0.3mm solid var(--linie); padding: 1.6mm 0; font-size: 10pt; }
+.nein-arten .e { font-size: 15pt; text-align: center; } .nein-arten b { font: 700 11pt 'Bricolage'; color: var(--k); } .nein-arten .h { color: var(--leise); font-size: 9.4pt; }
+.nein-arten .punkte { margin-top: 0; } .nein-arten .punkte span { width: 6.4mm; height: 6.4mm; font-size: 9pt; }
+.kleiner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; flex: none; }
+.kleiner > div { background: var(--kz); border-radius: 3mm; padding: 2mm 3mm; display: grid; grid-template-columns: 9mm 1fr; gap: 0 2mm; align-items: center; }
+.kleiner .e { font-size: 16pt; grid-row: span 2; text-align: center; } .kleiner b { font: 700 10.5pt 'Bricolage'; color: var(--k); } .kleiner span.t { font-size: 9pt; color: var(--leise); }
+.satz.voll { white-space: normal; } .satz.voll > b { flex: none; }
 `;
 
 // ---------------------------------------------------------------- Grafiken
@@ -228,79 +280,82 @@ function handAtemSvg() {
 const hilfeLeiste = (netz = false) => `<div class="hilfe-leiste"><b>Hilfe:</b><span><span class="e">🧑‍🏫</span>Klassenlehrer/in</span><span><span class="e">🧡</span>SePAS</span><span><span class="e">📞</span>116 111</span>${netz ? '<span><span class="e">💻</span>BEE SECURE 8002 1234</span>' : ''}<span><span class="e">🚨</span>Notruf 112</span></div>`;
 const kreisEin = (l) => `<div class="kreis3">${l.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`;
 const bunt = (l, farben, n = 3) => `<div class="bunt${n}">${l.map(([e, t, b], i) => `<div style="background:${farben[i]}"><span class="sn">${i + 1}</span><span class="e">${e}</span><b>${t}</b>${b ? `<span class="t">${esc(b)}</span>` : ''}</div>`).join('')}</div>`;
-const merk = (t) => `<div class="merk">${t}</div>`;
+const merksatz = (t) => `<div class="merk">${t}</div>`;
 const FARB3 = ['#d4446c', '#e08a0b', '#0e8a73'];
 const FARB4 = ['#2f7fbf', '#5a4fcf', '#e08a0b', '#0e8a73'];
 
+
 // ---------------------------------------------------------------- Heft
+const pkt = (n = 5) => `<div class="punkte">${Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join('')}</div>`;
 function heft() {
-  zuruecksetzen();
+  zuruecksetzen(); NEU = {};
   const s = [];
   s.push(deckel('Risiken einschätzen, Fakten kennen, Spiele durchschauen und mit Plan Nein sagen', [['g:u-yusuf', 80], ['a:u-finn', 70], ['n:u-ines', 80], ['g:u-lio', 60], ['a:u-lea', 80], ['d:u-noah', 82]]));
 
   // ---------------- Kapitel 1
-  s.push(opener(1, 'Mut ist gut. Aber nicht jede Mutprobe ist mutig. Manche Risiken lassen dich wachsen, andere können dir schaden. In diesem Kapitel stellst du dich auf eine Risiko-Linie, testest in einem Wurf-Experiment, ob Zuschauer dich verändern, und wiegst Mutproben auf der Risiko-Waage. Zum Schluss findest du deinen Satz zum Aussteigen.', [
-    ['1.1', 'Die Risiko-Linie', meta(['uhr', '20 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
+  s.push(opener(1, 'Mut ist gut. Aber nicht jede Mutprobe ist mutig. Manche Risiken lassen dich wachsen, andere können dir schaden. In diesem Kapitel stellst du dich auf eine Risiko-Linie, testest im Wurf-Experiment, ob Zuschauer dich verändern, und wiegst Mutproben auf der Risiko-Waage. Zum Schluss findest du deinen Satz zum Aussteigen.', [
+    ['1.1', 'Die Risiko-Linie', meta(['uhr', '20 Min'], ['raum', 'Raum'])],
     ['1.2', 'Das Wurf-Experiment', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
-    ['1.3', 'Die Risiko-Waage', meta(['uhr', '30 Min'], ['gruppe', 'zu viert'])],
-    ['1.4', 'Füße am Boden, Satz bereit', meta(['uhr', '10 Min'], ['klasse', 'Klasse'])],
+    ['1.3', 'Die Risiko-Waage', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe'])],
+    ['1.4', 'Füße am Boden, Satz bereit', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'])],
   ], 'Lohnt sich das Risiko?', 'd:k1-kopf'));
 
-  s.push(seite(1, `
-    ${ueb('1.1', 'Die Risiko-Linie', meta(['uhr', '20 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
+  s.push(seite(1, `${merk('linie')}
+    ${ueb('1.1', 'Die Risiko-Linie', meta(['uhr', '20 Min'], ['raum', 'Raum']))}
     <p class="lead">Ein Risiko heißt: Etwas kann schiefgehen. Aber Risiko ist nicht gleich Risiko. Stellt euch auf und findet es heraus.</p>
-    ${aktion('raum', 'So geht es', ['Quer durch den Raum liegt eine Linie. An einem Ende steht 🟢 <b>kleines Risiko</b>, am anderen 🔴 <b>großes Risiko</b>.', 'Eure Lehrerin oder euer Lehrer liest eine Idee vor. Stell dich auf die Linie: Wie groß ist das Risiko?', 'Dann die zweite Frage: Ist es ein gutes Risiko? Dann streck die Arme hoch 🌱. Ist es ein unnötiges Risiko? Dann geh in die Hocke ⚠️.', 'Kreuz danach in der Tabelle an, wo du warst.'])}
-    <table class="tab"><thead><tr><th></th><th></th><th></th><th><span class="e">🟢</span>klein</th><th><span class="e">🟡</span>mittel</th><th><span class="e">🔴</span>groß</th><th><span class="e">🌱</span>gut</th><th><span class="e">⚠️</span>unnötig</th></tr></thead><tbody>
-      ${LINIE.map(([e, t], i) => `<tr><td class="n">${i + 1}</td><td class="e">${e}</td><td>${esc(t)}</td><td class="c"><i></i></td><td class="c"><i></i></td><td class="c"><i></i></td><td class="c"><i></i></td><td class="c"><i></i></td></tr>`).join('')}
+    ${aktion('raum', `So geht es ${mat(M.linie)}`, ['Quer durch den Raum liegt eine Linie. An einem Ende steht 🟢 <b>kleines Risiko</b>, am anderen 🔴 <b>großes Risiko</b>.', 'Eine Idee wird vorgelesen. Stell dich auf die Linie: Wie groß ist das Risiko? Eure Lehrerin oder euer Lehrer stellt sich mit auf.', 'Dann die zweite Frage: Gutes Risiko? Arme hoch 🌱. Unnötiges Risiko? In die Hocke ⚠️. Kommt drauf an? Hände in die Hüften 🤔.', 'Kreuz danach in der Tabelle an, wo du warst.'])}
+    <table class="tab"><thead><tr><th></th><th></th><th></th><th><span class="e">🟢</span>klein</th><th><span class="e">🟡</span>mittel</th><th><span class="e">🔴</span>groß</th><th><span class="e">🌱</span>gut</th><th><span class="e">⚠️</span>unnötig</th><th><span class="e">🤔</span>drauf an</th></tr></thead><tbody>
+      ${LINIE.map(([e, t], i) => `<tr><td class="n">${i + 1}</td><td class="e">${e}</td><td>${esc(t)}</td>${'<td class="c"><i></i></td>'.repeat(6)}</tr>`).join('')}
     </tbody></table>
+    ${teil('!', 'Kommt drauf an? Diese drei Dinge machen ein Risiko kleiner.')}
+    <div class="kleiner">${KLEINER.map(([e, t, b]) => `<div><span class="e">${e}</span><b>${t}</b><span class="t">${esc(b)}</span></div>`).join('')}</div>
     ${wissen('Ein <b>gutes Risiko</b> lässt dich wachsen, auch wenn es mal schiefgeht: Du wirst mutiger und lernst etwas. Ein <b>unnötiges Risiko</b> kann dir schaden, und du gewinnst fast nichts. Darum: Mutig sein heißt nicht, alles zu machen.')}
-    <div class="zwei" style="align-items:end;flex:1">
-      ${sprecher(peep('d:k4-mut', 34), 'Vor der Klasse reden ist ein Risiko. Aber ein gutes!', 16)}
-      ${sprecher(peep('g:k3-kopf', 38), 'Und auf dünnes Eis gehen? Das bringt mir gar nichts.', 18)}
-    </div>
   `));
 
-  s.push(seite(1, `
+  s.push(seite(1, `${merk('wurf')}
     ${ueb('1.2', 'Das Wurf-Experiment', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
-    <p class="lead">Ein Spiel mit Papierkugeln. Je weiter hinten du stehst, desto mehr Punkte gibt es. Aber desto schwerer triffst du. Wählst du anders, wenn andere zuschauen?</p>
-    ${vorhersage('Mit Zuschauern wähle ich …', ['eine Linie weiter vorn', 'dieselbe Linie', 'eine Linie weiter hinten'])}
-    ${aktion('gruppe', 'So geht es (Gruppen zu viert oder fünft)', ['Vor dem Korb liegen vier Linien. Ein Treffer von Linie 1 bringt 1 Punkt, von Linie 4 bringt er 4 Punkte.', '<b>Runde 1: allein.</b> Die anderen drehen sich um. Du wählst still eine Linie und wirfst drei Kugeln. Trag Linie und Treffer ein.', '<b>Runde 2: mit Zuschauern.</b> Jetzt schauen alle zu und rufen: „Weiter hinten! Trau dich!“ Du wählst wieder eine Linie. Drei Würfe.', 'Die Nächste oder der Nächste ist dran. Am Ende zählt ihr: Wer ist mit Zuschauern weiter nach hinten gegangen?'])}
+    <p class="lead">Ein Spiel mit Papierkugeln. Je weiter hinten du stehst, desto mehr Punkte gibt es. Aber desto schwerer triffst du. Wählst du anders, wenn andere zuschauen und rufen?</p>
+    ${vorhersage('Mit Zuschauern wähle ich …', ['weiter vorn', 'gleich', 'weiter hinten'])}
+    ${aktion('gruppe', `So geht es ${mat(M.wurf)}`, ['Vor dem Korb liegen vier Linien. Ein Treffer von Linie 1 bringt 1 Punkt, von Linie 4 bringt er 4 Punkte.', '<b>Allein:</b> Die anderen drehen sich um. Du wählst still eine Linie und wirfst drei Kugeln.', '<b>Mit Zuschauern:</b> Alle schauen zu und rufen: „Weiter hinten! Trau dich!“ Du wählst wieder eine Linie. Drei Würfe.', 'Damit der Test fair ist, beginnt die Hälfte von euch mit Zuschauern. Zu dritt wirft eure Lehrerin oder euer Lehrer mit.'])}
     <div class="mass2">
       <span></span><span class="k">meine Linie (1–4)</span><span class="k">Treffer (von 3)</span><span class="k">Punkte</span>
       <span><span class="e">🧍</span> <b>allein</b></span><span class="z"><i></i></span><span class="z"><i></i></span><span class="z"><i></i></span>
       <span><span class="e">👥</span> <b>mit Zuschauern</b></span><span class="z"><i></i></span><span class="z"><i></i></span><span class="z"><i></i></span>
     </div>
-    <div class="ankreuzen">${feld('In der Klasse sind mit Zuschauern weiter nach hinten gegangen:', 'von', 14)}${feld('', 'Personen', 14)}</div>
-    ${wissen('Forscher ließen Jugendliche und Erwachsene ein Auto-Spiel am Computer spielen (Gardner und Steinberg, 2005). Wenn Freunde zuschauten, gingen Jugendliche viel mehr Risiken ein. Bei Erwachsenen war das kaum so. In deinem Alter reagiert das Gehirn stark auf Anerkennung. Darum frag dich: <b>Würde ich das auch allein machen?</b>')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('g:k3-gruppe', 46), 'Weiter hinten! Trau dich!', 22)}</div>
+    ${ankreuzen('Ich habe angefangen:', ['allein', 'mit Zuschauern'])}
+    <div class="ankreuzen">${feld('Bei uns gingen mit Zuschauern weiter nach hinten:', 'von', 12)}${feld('', 'Personen', 12)}</div>
+    ${wissen('Forscher ließen Jugendliche und Erwachsene ein Auto-Spiel am Computer spielen (Gardner und Steinberg, 2005). Wenn Freunde zuschauten, gingen Jugendliche viel mehr Risiken ein. Bei Erwachsenen war das kaum so. In deinem Alter reagiert das Gehirn stark auf Anerkennung.')}
+    ${teil('!', 'Du weißt jetzt, wie es sich anfühlt, wenn alle rufen. Wo könnte dir das im echten Leben passieren?')}
+    <div class="satz voll"><b style="color:var(--k)">Hier frage ich mich: Würde ich das auch allein machen?</b><span class="l"></span></div>
+    <div class="satz"><span class="l"></span></div>
   `));
 
-  s.push(seite(1, `
-    ${ueb('1.3', 'Die Risiko-Waage', meta(['uhr', '30 Min'], ['gruppe', 'zu viert']))}
+  s.push(seite(1, `${merk('waage')}
+    ${ueb('1.3', 'Die Risiko-Waage', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe']))}
     <p class="lead">Vor einer Mutprobe hilft eine Waage im Kopf. Drei Fragen, ein paar Sekunden.</p>
     ${bunt(WAAGE_FRAGEN, FARB3)}
-    <div class="zwei" style="grid-template-columns:1fr 62mm;align-items:center">
-      ${aktion('karten', 'So geht es', ['Jede Gruppe hat eine Waage aus Papier und zehn kleine Steine (zum Beispiel Radiergummis).', 'Zieht eine Mutprobe-Karte. Wie schlimm kann es werden? Legt 0 bis 5 Steine auf <b>Gefahr</b>.', 'Was gewinnt ihr wirklich? Legt 0 bis 5 Steine auf <b>Gewinn</b>.', 'Lohnt es sich? Zeigt der Klasse eure Waage und den Daumen. Dann die nächste Karte.'])}
+    <div class="zwei" style="grid-template-columns:1fr 58mm;align-items:center">
+      ${aktion('karten', `So geht es ${mat(M.waage, M.mutprobe)}`, ['Legt die Waage auf den Tisch. Ihr braucht zehn kleine Steine, zum Beispiel Radiergummis.', 'Zieht eine Mutprobe-Karte. Jede Person trägt erst still ihre Zahlen ein: Gefahr 0 bis 5, Gewinn 0 bis 5.', 'Dann legt ihr zusammen Steine auf die Waage. Nicht einig? Jede Person sagt einen Satz, warum.', 'Eure Lehrerin oder euer Lehrer stellt eine Wechsel-Frage. Ändert sich die Waage?'])}
       <div class="bild">${waageSvg()}</div>
     </div>
-    <table class="tab"><thead><tr><th></th><th></th><th style="text-align:left">Mutprobe</th><th><span class="e">⚠️</span>Gefahr 0–5</th><th><span class="e">🌱</span>Gewinn 0–5</th><th><span class="e">⚖️</span>lohnt sich?</th></tr></thead><tbody>
-      ${MUTPROBEN.map(([e, o, t], i) => `<tr><td class="n">${i + 1}</td><td class="e">${e}</td><td><b>${o}:</b> ${esc(t)}</td><td class="z"><i></i></td><td class="z"><i></i></td><td class="amp gut"><i>👍</i><i>👎</i></td></tr>`).join('')}
+    <table class="tab"><thead><tr><th></th><th></th><th style="text-align:left">Mutprobe</th><th><span class="e">⚠️</span>Gefahr 0–5</th><th><span class="e">🌱</span>Gewinn 0–5</th><th><span class="e">⚖️</span>lohnt sich?</th><th><span class="e">🔄</span>Wechsel-Frage: anders?</th></tr></thead><tbody>
+      ${MUTPROBEN.map(([e, o, t], i) => `<tr><td class="n">${i + 1}</td><td class="e">${e}</td><td><b>${o}:</b> ${esc(t)}</td><td class="z"><i></i></td><td class="z"><i></i></td><td class="amp gut"><i>👍</i><i>👎</i></td><td class="c"><i></i></td></tr>`).join('')}
     </tbody></table>
-    ${wissen('Bei einer Mutprobe ist die Gefahr oft groß und der Gewinn klein: ein Video, ein Spruch, ein paar Sekunden Applaus. Wenn etwas passiert, kann man es oft nicht wieder gutmachen. Zwei Mutproben auf den Karten sind aber gute Risiken. Habt ihr sie gefunden?')}
+    ${wissen('Bei einer Mutprobe ist die Gefahr oft groß und der Gewinn klein: ein Video, ein Spruch, ein paar Sekunden Applaus. Wenn etwas passiert, kann man es oft nicht wieder gutmachen. Aber nicht jede Mutprobe ist schlecht. Und eine kleine Änderung kann die Waage kippen.')}
   `));
 
   s.push(seite(1, `
-    ${ueb('1.4', 'Füße am Boden, Satz bereit', meta(['uhr', '10 Min'], ['klasse', 'Klasse']))}
+    ${ueb('1.4', 'Füße am Boden, Satz bereit', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe']))}
     <p class="lead">Wenn alle drängen, klopft das Herz, und der Kopf wird leer. Mit festen Füßen und einem fertigen Satz steigst du sicher aus.</p>
-    <div class="zwei" style="grid-template-columns:1fr 44mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Alle stehen im Kreis. Eure Lehrerin oder euer Lehrer ruft wie eine Gruppe: „Mach schon! Trau dich!“', 'Spür nach: Wie schnell klopft dein Herz? Wo spürst du die Aufregung?', 'Drück die Füße fest in den Boden. Atme langsam aus, länger als du einatmest. Dreimal.', 'Jetzt sagen alle zusammen, ruhig und fest: „Ohne mich.“ Dann sagt jede Person ihren eigenen Satz.'])}
-      ${peep('h:k3-kopf', 52)}
+    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
+      ${aktion('herz', 'So geht es', ['Alle stehen im Kreis. Eure Lehrerin oder euer Lehrer ruft wie eine Gruppe: „Mach schon! Trau dich!“', 'Spür nach: Wie schnell klopft dein Herz? Wo spürst du die Aufregung?', 'Drück die Füße fest in den Boden. Atme langsam aus, länger als du einatmest. Dreimal.', 'Jetzt sagen alle zusammen, ruhig und fest: „Ohne mich.“'])}
+      ${peep('h:k3-kopf', 48)}
     </div>
     ${ankreuzen('Nach dem Atmen fühle ich mich:', ['ruhiger', 'gleich', 'unruhiger'])}
     ${teil('!', 'Mein Satz zum Aussteigen. Kreuz einen oder zwei an.')}
     ${tickliste(AUSSTIEG, 2)}
-    ${teil('!', 'Kreis die drei Fragen der Risiko-Waage ein.')}
-    ${kreisEin(['Was kann passieren?', 'Was denken die anderen?', 'Wie schlimm wäre das?', 'Wer filmt?', 'Lohnt es sich?', 'Wie sehe ich aus?'])}
+    ${teil('?', 'Die Ton-Probe: Sag deinen Satz auf drei Arten. Die anderen zeigen: Was wirkt am stärksten? Kreuz an.')}
+    <div class="toene">${TOENE.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}<i></i></span>`).join('')}</div>
     ${regel('Aussteigen ist nicht feige. Es ist deine Entscheidung.')}
     <div style="flex:1"></div>
     ${hilfeLeiste()}
@@ -308,43 +363,47 @@ function heft() {
   `));
 
   // ---------------- Kapitel 2
-  s.push(opener(2, 'Zigaretten, Vapes und Alkohol begegnen dir auf Feiern, im Netz und vielleicht auf dem Schulhof. Hier gibt es Fakten ohne Panik. Ihr findet geheim heraus, was eure Klasse wirklich denkt, testet in einem Becher-Experiment die Tricks der Werbung und übt im Karussell: Nein danke reicht.', [
-    ['2.1', 'Augen zu: Was denkt die Klasse?', meta(['uhr', '15 Min'], ['klasse', 'Klasse'])],
-    ['2.2', 'Das Becher-Experiment', meta(['uhr', '25 Min'], ['klasse', 'Klasse'])],
-    ['2.3', 'Mythos oder Fakt? Der Lauf', meta(['uhr', '25 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
-    ['2.4', 'Das Nein-danke-Karussell', meta(['uhr', '25 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
+  s.push(opener(2, 'Zigaretten, Vapes und Alkohol begegnen dir auf Feiern, im Netz und vielleicht auf dem Schulhof. Hier gibt es Fakten ohne Panik. Ihr schätzt, wie viele in eurem Alter wirklich mitmachen, testet in einem Becher-Experiment die Tricks der Werbung und übt: Nein danke reicht.', [
+    ['2.1', 'Schätzen und geheim abstimmen', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'])],
+    ['2.2', 'Das Becher-Experiment', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'])],
+    ['2.3', 'Mythos oder Fakt? Der Lauf', meta(['uhr', '25 Min'], ['raum', 'Raum'])],
+    ['2.4', 'Die Nein-danke-Runde', meta(['uhr', '25 Min'], ['gruppe', 'zu dritt'])],
   ], 'Was steckt wirklich drin?', 'h:k1-kopf'));
 
-  s.push(seite(2, `
-    ${ueb('2.1', 'Augen zu: Was denkt die Klasse?', meta(['uhr', '15 Min'], ['klasse', 'Klasse']))}
-    <p class="lead">Viele glauben: Fast alle in meinem Alter rauchen, vapen oder trinken. Und alle finden das gut. Stimmt das? Ihr findet es geheim heraus. Niemand sieht, was du zeigst.</p>
-    <div class="ankreuzen">${feld('Heute sind wir in der Klasse:', 'Personen', 14)}</div>
-    <table class="tab"><thead><tr><th></th><th></th><th>Deine Vorhersage:<br>wie viele zeigen Ja?</th><th>Ergebnis:<br>so viele zeigen Ja</th></tr></thead><tbody>
+  s.push(seite(2, `${merk('schaetzen')}
+    ${ueb('2.1', 'Schätzen und geheim abstimmen', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Viele glauben: Fast alle in meinem Alter rauchen, vapen oder trinken. Stimmt das? Erst schätzt du. Dann kommt die Antwort aus einer großen Studie.</p>
+    ${teil(1, 'Schätz: Von 10 Jugendlichen mit 15 Jahren haben in den letzten 30 Tagen …')}
+    <div class="schaetz">${SCHAETZEN.map(([e, t]) => `<div><span class="e">${e}</span><b>${t}</b><span class="leute">${'<i></i>'.repeat(10)}</span></div>`).join('')}
+      <p class="klein">Mal so viele Kreise aus, wie du schätzt.</p></div>
+    <div class="kopfstand"><b>Auflösung:</b> Eine Studie der WHO hat 2022 in 44 Ländern gefragt (HBSC). Von 10 Jugendlichen mit 15 Jahren hatten in den letzten 30 Tagen etwa 2 gevapt, etwa 1 bis 2 Zigaretten geraucht und knapp 4 Alkohol getrunken. Bei Jüngeren sind es weniger.</div>
+    ${ankreuzen('Ich habe geschätzt:', ['zu viel', 'ungefähr richtig', 'zu wenig'])}
+    ${teil(2, `Was denkt unsere Gruppe? Geheim abstimmen ${mat(M.stimme)}`)}
+    <p>Trag zuerst deine Vorhersage ein. Dann kreuzt jede Person auf einem Stimmzettel geheim Ja oder Nein an und faltet ihn. Eure Lehrerin oder euer Lehrer mischt und zählt.</p>
+    <table class="tab"><thead><tr><th></th><th></th><th>Vorhersage:<br>so viele Ja</th><th>Ergebnis:<br>so viele Ja</th></tr></thead><tbody>
       ${UMFRAGE.map((t, i) => `<tr><td class="n">${i + 1}</td><td>„${esc(t)}“</td><td class="z"><i style="border-color:#a35f00;background:#fdf0d8"></i></td><td class="z"><i></i></td></tr>`).join('')}
     </tbody></table>
-    ${aktion('klasse', 'So geht es', ['Trag zuerst deine Vorhersage ein: Wie viele zeigen bei jedem Satz Ja?', 'Alle legen den Kopf auf die Arme und schließen die Augen.', 'Eure Lehrerin oder euer Lehrer liest einen Satz vor. Ja: Daumen hoch. Nein: Daumen runter. Nur sie oder er zählt.', 'Augen auf. Ihr hört das Ergebnis und tragt es ein. Wo lagt ihr daneben?'])}
-    ${wissen('Die meisten Jugendlichen in eurem Alter rauchen nicht, vapen nicht und trinken keinen Alkohol. Viele schätzen das viel zu hoch. Wer glaubt, dass „alle“ es machen, spürt mehr Druck. Wer die Wahrheit kennt, spürt weniger. <b>Wer Nein sagt, ist in guter Gesellschaft.</b>')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('n:k2-fluester', 36), 'Ich dachte, alle anderen finden das gut.', 18)}</div>
+    ${wissen('Die meisten Jugendlichen in deinem Alter haben im letzten Monat nicht geraucht, nicht gevapt und keinen Alkohol getrunken. Viele schätzen das viel zu hoch. Wer glaubt, dass „alle“ es machen, spürt mehr Druck. <b>Wer Nein sagt, ist in guter Gesellschaft.</b>')}
   `));
 
-  s.push(seite(2, `
-    ${ueb('2.2', 'Das Becher-Experiment', meta(['uhr', '25 Min'], ['klasse', 'Klasse']))}
+  s.push(seite(2, `${merk('becher')}
+    ${ueb('2.2', 'Das Becher-Experiment', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe']))}
     <p class="lead">Zwei Becher, zwei Schlucke. Welcher schmeckt dir besser? Ein Test für deine Zunge und für deinen Kopf.</p>
-    ${vorhersage('Bekommt der bunte Becher B mehr Punkte?', ['ja, mehr', 'gleich viel', 'nein, weniger'])}
-    ${aktion('stern', 'So geht es', ['Jede Person bekommt zwei kleine Becher: A ist weiß, B ist bunt und hat ein Etikett.', 'Probier einen Schluck aus A. Gib Punkte: Wie gut schmeckt es? 1 bis 5. Dann trink einen Schluck Wasser.', 'Probier einen Schluck aus B. Gib wieder Punkte.', 'Eure Lehrerin oder euer Lehrer zählt: Welcher Becher hat mehr Punkte? Dann verrät sie oder er, was drin war.'])}
+    ${vorhersage('Bekommt der bunte Becher B mehr Punkte?', ['ja', 'gleich viel', 'nein'])}
+    ${aktion('stern', `So geht es ${mat(M.etikett)}`, ['<b>Runde 1:</b> Du bekommst zwei kleine Becher. A ist weiß, B ist bunt mit Etikett. Probier A und gib 1 bis 5 Punkte. Trink einen Schluck Wasser. Dann B.', '<b>Runde 2, blind:</b> Augen zu. Du bekommst beide Getränke noch einmal, erst A, dann B. Gib wieder Punkte.', 'Eure Lehrerin oder euer Lehrer verrät, was drin war.', 'Wer nicht probieren will, beobachtet und zählt mit.'])}
     <div class="becher">
-      <div style="background:#f3f5f8">${becherSvg(false)}<div><b>Becher A</b><div class="punkte">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</div></div></div>
-      <div style="background:var(--kz)">${becherSvg(true)}<div><b>Becher B</b><div class="punkte">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</div></div></div>
+      <div style="background:#f3f5f8">${becherSvg(false)}<div><b>Becher A</b><div class="rz"><span>mit Bild</span>${pkt()}<span>blind</span>${pkt()}</div></div></div>
+      <div style="background:var(--kz)">${becherSvg(true)}<div><b>Becher B</b><div class="rz"><span>mit Bild</span>${pkt()}<span>blind</span>${pkt()}</div></div></div>
     </div>
-    ${ankreuzen('In der Klasse hatte mehr Punkte:', ['Becher A', 'Becher B', 'gleich'])}
+    ${ankreuzen('Bei mir:', ['B war nur mit Bild besser', 'kein Unterschied', 'A war besser'])}
     ${teil('!', 'Vier Tricks der Hersteller. Kreis ein, welchen Trick Becher B benutzt hat.')}
     ${bunt(TRICKS_WERBUNG, FARB4, 4)}
-    ${wissen('In einem Versuch schmeckte Erwachsenen dasselbe Getränk besser, wenn ein höherer Preis darauf stand (Plassmann und andere, 2008). Verpackung und Werbung verändern, wie wir etwas erleben. Darum sind Vapes bunt und süß, und Alkohol wird mit Party und Sommer gezeigt. <b>Frag dich: Wer verdient daran?</b>')}
+    ${wissen('Kleine Kinder fanden Pommes leckerer, wenn sie in der Tüte einer bekannten Fast-Food-Kette lagen (Robinson und andere, 2007). Verpackung und Werbung verändern, wie wir etwas erleben. Darum sind Vapes bunt und süß, und Alkohol wird mit Party und Sommer gezeigt. <b>Frag dich: Wer verdient daran?</b>')}
   `));
 
-  s.push(seite(2, `
-    ${ueb('2.3', 'Mythos oder Fakt? Der Lauf', meta(['uhr', '25 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
-    <p class="lead">An einer Wand hängt „Mythos 🧚“, an der anderen „Fakt ✅“. Eure Lehrerin oder euer Lehrer liest vor. Lauf zu der Seite, die du glaubst. Dann kommt die Lösung.</p>
+  s.push(seite(2, `${merk('mythos')}
+    ${ueb('2.3', 'Mythos oder Fakt? Der Lauf', meta(['uhr', '25 Min'], ['raum', 'Raum']))}
+    <p class="lead">An einer Wand hängt „Mythos 🧚“, an der anderen „Fakt ✅“. Eine Aussage wird vorgelesen. Lauf zu der Seite, die du glaubst. Dann kommt die Lösung. ${mat(M.mythos)}</p>
     <table class="tab"><thead><tr><th></th><th style="text-align:left">Aussage</th><th><span class="e">🧚</span>Mythos</th><th><span class="e">✅</span>Fakt</th><th><span class="e">🎯</span>richtig?</th></tr></thead><tbody>
       ${MYTHEN.map(([t], i) => `<tr><td class="n">${i + 1}</td><td>${esc(t)}</td><td class="c"><i></i></td><td class="c"><i></i></td><td class="c"><i style="border-radius:50%"></i></td></tr>`).join('')}
     </tbody></table>
@@ -357,56 +416,58 @@ function heft() {
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('n:k2-detektiv', 44), 'Das Wasser in der Shisha filtert die Stoffe gar nicht raus?', 20)}</div>
   `));
 
-  s.push(seite(2, `
-    ${ueb('2.4', 'Das Nein-danke-Karussell', meta(['uhr', '25 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
+  s.push(seite(2, `${merk('nein')}
+    ${ueb('2.4', 'Die Nein-danke-Runde', meta(['uhr', '25 Min'], ['gruppe', 'zu dritt']))}
     <p class="lead">Du musst nichts erklären. <b>Nein danke reicht.</b> Dann redest du über etwas anderes.</p>
     ${bunt([['🙂', '„Nein danke.“', 'kurz und freundlich'], ['🔄', 'Thema wechseln', '„Hast du das Spiel gestern gesehen?“'], ['🔁', 'Wenn nötig: wiederholen', '„Nein danke.“ Oder gehen.']], ['#0e8a73', '#5a4fcf', '#e08a0b'])}
-    ${aktion('raum', 'So geht das Karussell', ['Zwei Kreise, immer zwei stehen sich gegenüber. Außen zieht eine Angebots-Karte und liest nur den Satz vor.', 'Innen sagt „Nein danke“ und wechselt das Thema. Außen darf einmal „Ach komm!“ sagen. Innen bleibt beim Nein.', 'Außen geht einen Platz weiter. Nach vier Runden tauscht ihr die Kreise.'])}
+    ${aktion('gruppe', `So geht die Runde zu dritt ${mat(M.angebot)}`, ['A zieht eine Angebots-Karte und liest nur den Satz vor. B antwortet. C ist Ohrenzeuge.', 'B sagt Nein und wechselt das Thema. A darf einmal „Ach komm!“ sagen. B bleibt beim Nein.', 'C sagt, was gut geklungen hat. Dann tauscht ihr die Rollen.', 'Als B probierst du drei Arten. Kreis danach ein, wie leicht es war: 1 = schwer, 5 = leicht.'])}
+    <div class="nein-arten">${NEIN_ARTEN.map(([e, t, h]) => `<div><span class="e">${e}</span><b>${t}</b><span class="h">${esc(h)}</span>${pkt()}</div>`).join('')}</div>
     ${teil('!', 'Mein Nein-Satz. Kreuz einen oder zwei an.')}
     ${tickliste(NEIN_SAETZE, 3)}
-    ${aktion('herz', 'Zum Schluss: die Papier-Feder', ['Halt einen Papierstreifen vor den Mund. Atme so langsam aus, dass er sanft flattert, nicht wild.', `Dreimal. Dein Partner zählt die Sekunden. Mein bestes Mal: ${feld('', 'Sekunden', 14)}`])}
     <div style="flex:1"></div>
     ${hilfeLeiste()}
-    ${check(['Ich weiß, dass in den meisten Vapes Nikotin ist.', 'Ich erkenne Tricks, mit denen Hersteller junge Kunden locken.', 'Ich kann „Nein danke“ sagen und das Thema wechseln.'])}
+    ${check(['Ich weiß: Die meisten in meinem Alter machen nicht mit.', 'Ich erkenne Tricks, mit denen Hersteller junge Kunden locken.', 'Ich kann „Nein danke“ sagen und das Thema wechseln.'])}
   `));
 
   // ---------------- Kapitel 3
   s.push(opener(3, 'Spielen macht Spaß. Aber viele Spiele sind so gebaut, dass du immer weiterspielst und Geld ausgibst. In diesem Kapitel spielt ihr ein Lootbox-Spiel mit Papierkarten, werdet selbst zur Spielefirma und baut Tricks ein. Dann macht ihr das Spiel fair, übt das Aufhören mit dem Wecker und lernt Warnzeichen kennen.', [
     ['3.1', 'Das Lootbox-Spiel', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'])],
-    ['3.2', 'Wir sind eine Spielefirma', meta(['uhr', '30 Min'], ['gruppe', 'zu viert'])],
+    ['3.2', 'Wir sind eine Spielefirma', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe'])],
     ['3.3', 'Der Wecker und mein Spiel-Plan', meta(['uhr', '20 Min'], ['paar', 'zu zweit'], ['allein', 'allein'])],
-    ['3.4', 'Die Warnzeichen-Ampel', meta(['uhr', '15 Min'], ['klasse', 'Klasse'])],
+    ['3.4', 'Die Warnzeichen-Ampel', meta(['uhr', '15 Min'], ['raum', 'Raum'])],
   ], 'Wer bestimmt, wie lange ich spiele: ich oder das Spiel?', 'n:k4-kopf'));
 
-  s.push(seite(3, `
+  s.push(seite(3, `${merk('loot')}
     ${ueb('3.1', 'Das Lootbox-Spiel', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe']))}
     <p class="lead">In einem Beutel liegen 20 Karten. Nur eine davon ist die goldene Krone. Jeder Zug kostet Juwelen. Wie viele Züge brauchst du?</p>
     <div class="loot">${LOOT.flatMap(([e, , n, f]) => Array(n).fill(`<span style="background:${f}33;border:0.4mm solid ${f}">${e}</span>`)).join('')}</div>
     ${vorhersage('Die goldene Krone bekomme ich …', ['mit meinen 10 Juwelen', 'erst später', 'gar nicht'])}
-    ${aktion('wuerfel', 'So geht es (Gruppen zu viert)', ['Jede Person hat 10 Juwelen (Büroklammern). Ein Zug kostet 2 Juwelen.', 'Reihum: 2 Juwelen in die Bank legen, ohne Hinschauen eine Karte ziehen, allen zeigen.', 'Die Karte kommt zurück in den Beutel. Gut mischen. Mach einen Strich bei deiner Karte.', 'Du darfst jederzeit aufhören. Wenn eure Lehrerin oder euer Lehrer „Angebot!“ ruft, gilt kurz: 3 Züge für 5 Juwelen.'])}
+    ${aktion('wuerfel', `So geht es ${mat(M.loot, M.juwelen)}`, ['Jede Person hat 10 Juwelen. Ein Zug kostet 2 Juwelen. Eure Lehrerin oder euer Lehrer ist die Bank.', 'Reihum: 2 Juwelen bezahlen, ohne Hinschauen eine Karte ziehen, allen zeigen.', 'Die Karte kommt zurück in den Beutel. Gut mischen. Mach einen Strich bei deiner Karte.', 'Du darfst jederzeit aufhören. Ruft die Bank „Angebot!“, gilt kurz: 3 Züge für 5 Juwelen.'])}
     <div class="strich">${LOOT.map(([e, t, n]) => `<div><span class="e">${e}</span><b>${t}</b><small>${n} von 20 Karten</small><i></i></div>`).join('')}</div>
     <div class="ankreuzen">${feld('Ich habe ausgegeben:', 'Juwelen', 14)}${feld('1 Juwel = 1 Euro, also:', 'Euro', 14)}</div>
     ${ankreuzen('Nach einem blauen Schal (fast!) wollte ich:', ['unbedingt weiter', 'ein bisschen weiter', 'aufhören'])}
-    ${wissen('<b>Lootbox heißt: Geld rein, Zufall raus.</b> Jeder Zug ist neuer Zufall. Der Beutel merkt sich deine Nieten nicht. Ein „Fast-Gewinn“ macht trotzdem Lust auf mehr. Forscher fanden: Wer viel Geld für Lootboxen ausgibt, hat öfter auch Probleme mit Glücksspiel (Zendle und Cairns, 2018).')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('n:k3-tippen', 46), 'Fast! Beim nächsten Mal klappt es bestimmt. Oder?', 22)}</div>
+    ${teil('!', 'Rechne nach: Im Schnitt braucht man 20 Züge für eine Krone.')}
+    <div class="rechnen" style="grid-template-columns:1fr 1fr"><span>20 Züge × 2 Juwelen = <i></i> Juwelen</span><span>Das sind <i></i> Euro für eine Krone.</span></div>
+    ${wissen('<b>Lootbox heißt: Geld rein, Zufall raus.</b> Jeder Zug ist neuer Zufall. Der Beutel merkt sich deine Nieten nicht. Mit 10 Juwelen bekommt nur etwa jede vierte oder fünfte Person die Krone. Ein „Fast-Gewinn“ macht trotzdem Lust auf mehr. Wer viel Geld für Lootboxen ausgibt, hat öfter auch Probleme mit Glücksspiel (Zendle und Cairns, 2018).')}
   `));
 
-  s.push(seite(3, `
-    ${ueb('3.2', 'Wir sind eine Spielefirma', meta(['uhr', '30 Min'], ['gruppe', 'zu viert']))}
+  s.push(seite(3, `${merk('firma')}
+    ${ueb('3.2', 'Wir sind eine Spielefirma', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe']))}
     <p class="lead">Heute seid ihr auf der anderen Seite. Eure Firma will, dass die Spieler nie aufhören und viel kaufen. Welche Tricks baut ihr ein?</p>
-    ${aktion('karten', 'So geht es', ['Zieht vier Trick-Karten. Erfindet einen Namen für euer Spiel und malt den Startbildschirm auf ein Blatt.', 'Stellt euer Spiel der Klasse in einer Minute vor. Bei jedem Trick ruft die Klasse laut: „Trick!“', '<b>Umbau:</b> Tauscht zwei Trick-Karten gegen zwei Fair-Karten. Was ändert sich für die Spieler?', 'Stellt euer faires Spiel in einem Satz vor.'])}
+    ${aktion('karten', `So geht es ${mat(M.tricks, M.screen)}`, ['Zieht vier Trick-Karten. Erfindet einen Namen für euer Spiel und malt den Startbildschirm auf den Spiel-Bildschirm.', 'Eine Person stellt das Spiel in einer Minute vor. Bei jedem Trick rufen die anderen und eure Lehrerin oder euer Lehrer laut: „Trick!“', '<b>Umbau:</b> Tauscht zwei Trick-Karten gegen zwei Fair-Karten. Was ändert sich für die Spieler?', 'Stellt euer faires Spiel in einem Satz vor.'])}
     ${teil(1, 'Diese Tricks hat unser Spiel. Kreuz an.')}
     <div class="kraster">${SPIEL_TRICKS.map(([e, w, s2]) => `<div><span class="e">${e}</span><span>${esc(w)}<small>${esc(s2)}</small></span><i></i></div>`).join('')}</div>
     ${teil(2, 'Diese Fair-Karten haben wir beim Umbau genommen. Kreuz an.')}
     <div class="kraster" style="grid-template-columns:repeat(3,minmax(0,1fr))">${SPIEL_FAIR.map(([e, w, s2]) => `<div><span class="e">${e}</span><span>${esc(w)}<small>${esc(s2)}</small></span><i></i></div>`).join('')}</div>
+    ${teil(3, 'Und jetzt? Verdient eure Firma mit dem fairen Spiel noch genug?')}
+    ${ankreuzen('Ich glaube:', ['ja', 'weniger, aber genug', 'nein'])}
     ${wissen('<b>Nicht du bist schwach. Das Spiel ist so gebaut.</b> Wer Tricks einmal selbst gebaut hat, erkennt sie leichter. Das hat man mit einem Spiel über Falschnachrichten gezeigt (Roozenbeek und van der Linden, 2019). Faire Spiele lassen dich selbst entscheiden.')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;gap:12mm">${sprecher(peep('a:k3-handy', 44), 'Nur noch 10 Minuten? Dann kaufe ich schnell!', 20)}${sprecher(peep('n:k4-stopp', 50), 'Stopp. Das ist ein Trick.', 24)}</div>
   `));
 
   s.push(seite(3, `
     ${ueb('3.3', 'Der Wecker und mein Spiel-Plan', meta(['uhr', '20 Min'], ['paar', 'zu zweit'], ['allein', 'allein']))}
     <p class="lead">Aufhören ist am schwersten, wenn es gerade spannend ist. Darum übt ihr es: mit einem echten Spiel und einem Wecker.</p>
-    ${aktion('uhr', 'Das Wecker-Spiel (zu zweit)', ['Spielt Schere, Stein, Papier. Wer zuerst drei Mal gewinnt, gewinnt die Runde. Dann sofort die nächste Runde.', 'Nach drei Minuten klingelt der Wecker. Regel: Die Runde zu Ende spielen, dann Hände auf den Tisch.', 'Wer hat es geschafft, an einem guten Punkt aufzuhören?'])}
+    ${aktion('uhr', 'Das Wecker-Spiel (zu zweit)', ['Spielt Schere, Stein, Papier. Wer zuerst drei Mal gewinnt, gewinnt die Runde. Dann sofort die nächste Runde. Zu dritt ist eine Person Schiedsrichter.', 'Nach drei Minuten klingelt der Wecker. Regel: Die Runde zu Ende spielen, dann Hände auf den Tisch.', 'Wer hat es geschafft, an einem guten Punkt aufzuhören?'])}
     ${ankreuzen('Ich habe nach der Runde aufgehört:', ['sofort', 'fast', 'nein, ich wollte weiter'])}
     ${teil('!', 'Erst planen, dann spielen: drei Schritte.')}
     ${bunt(SPIELPLAN, ['#5a4fcf', '#e08a0b', '#0e8a73'])}
@@ -419,15 +480,15 @@ function heft() {
     <div class="rechnen"><span>600 Juwelen = <i></i> €</span><span>3.000 Juwelen = <i></i> €</span><span>20 Juwelen am Tag, 30 Tage = <i></i> €</span></div>
   `));
 
-  s.push(seite(3, `
-    ${ueb('3.4', 'Die Warnzeichen-Ampel', meta(['uhr', '15 Min'], ['klasse', 'Klasse']))}
-    <p class="lead">Viel spielen ist nicht automatisch schlimm. Wichtig ist: Hast du das Spiel im Griff, oder hat das Spiel dich im Griff? Alle stehen. Zeig bei jeder Situation mit dem Körper: 🟢 Daumen hoch: okay. 🟡 Hand waagrecht: Achtung. 🔴 Arme kreuzen: Warnzeichen. Dann kreis die Farbe ein.</p>
+  s.push(seite(3, `${merk('ampel')}
+    ${ueb('3.4', 'Die Warnzeichen-Ampel', meta(['uhr', '15 Min'], ['raum', 'Raum']))}
+    <p class="lead">Viel spielen ist nicht automatisch schlimm. Hast du das Spiel im Griff, oder hat das Spiel dich im Griff? Zeig mit dem Körper: 🟢 Daumen hoch: okay. 🟡 Hand waagrecht: Achtung. 🔴 Arme kreuzen: Warnzeichen. Dann kreis die Farbe ein.</p>
     <table class="tab"><tbody>
       ${AMPEL.map(([t], i) => `<tr><td class="n">${i + 1}</td><td>${esc(t)}</td><td class="amp"><i style="border-color:#0e8a73;background:#dcf2ec"></i><i style="border-color:#e0a800;background:#fdf0d8"></i><i style="border-color:#d4446c;background:#fbe3ea"></i></td></tr>`).join('')}
     </tbody></table>
     <div class="ideen"><span class="lab">Warnzeichen</span>${WARNZEICHEN.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>
-    <div class="zwei" style="grid-template-columns:1fr 30mm;align-items:center">
-      ${aktion('herz', 'Der Fünf-Finger-Atem', ['Leg eine Hand vor dich, die Finger gespreizt. Fahr mit dem Zeigefinger der anderen Hand die Finger entlang.', 'Finger hoch: einatmen. Finger runter: ausatmen. Fünf Finger, fünf ruhige Atemzüge.'])}
+    <div class="zwei" style="grid-template-columns:1fr 22mm;align-items:center">
+      ${aktion('herz', 'Wenn Ausmachen schwerfällt: der Fünf-Finger-Atem', 'Fahr mit dem Zeigefinger die Finger der anderen Hand entlang. Finger hoch: einatmen. Finger runter: ausatmen. Fünf ruhige Atemzüge. Dann aus.')}
       <div class="bild">${handAtemSvg()}</div>
     </div>
     ${regel('Warnzeichen bei dir? Rede mit jemandem, dem du vertraust. Es ist nicht deine Schuld.')}
@@ -438,46 +499,46 @@ function heft() {
 
   // ---------------- Kapitel 4
   s.push(opener(4, 'Du willst dazugehören. Das ist ganz normal. Aber dazugehören heißt nicht: alles mitmachen. In diesem Kapitel testet ihr, wie viel leichter Nein mit einem Partner ist. Ihr baut einen Plan aus drei Teilen und probiert ihn im Szenen-Parcours aus. Und ihr übt, wie man im Notfall die 112 anruft.', [
-    ['4.1', 'Allein oder mit Partner?', meta(['uhr', '20 Min'], ['gruppe', 'zu fünft'])],
+    ['4.1', 'Allein oder mit Partner?', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'])],
     ['4.2', 'Die Plan-Werkstatt', meta(['uhr', '20 Min'], ['paar', 'zu zweit'])],
     ['4.3', 'Der Szenen-Parcours', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
-    ['4.4', 'Meine Ja-Liste und der Plan im Kopf', meta(['uhr', '12 Min'], ['allein', 'allein'])],
+    ['4.4', 'Mein Ja-Plan und der Plan im Kopf', meta(['uhr', '15 Min'], ['allein', 'allein'])],
   ], 'Wie bleibe ich dabei, ohne alles mitzumachen?', 'a:k4-kopf'));
 
-  s.push(seite(4, `
-    ${ueb('4.1', 'Allein oder mit Partner?', meta(['uhr', '20 Min'], ['gruppe', 'zu fünft']))}
-    <p class="lead">Nein sagen, wenn drei drängen: Wie fühlt sich das an? Und was ändert sich, wenn eine Person neben dir steht?</p>
+  s.push(seite(4, `${merk('partner')}
+    ${ueb('4.1', 'Allein oder mit Partner?', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Nein sagen, wenn alle drängen: Wie fühlt sich das an? Und was ändert sich, wenn eine Person neben dir steht?</p>
     ${vorhersage('Mit Partner ist mein Nein …', ['leichter', 'gleich', 'schwerer'])}
     ${regel('Die Drängler sagen nur die Sätze von ihrer Karte: „' + DRAENGEL.join('“ · „') + '“. Keine Beleidigungen, kein Anfassen. Danach wird die Rolle abgeschüttelt.')}
-    ${aktion('gruppe', 'So geht es', ['Rollen per Karte: eine Person entscheidet (E), eine ist Partner (P), drei drängen (D). Die Szene: „Hinter der Turnhalle. Komm, wir probieren die Vape von Jonas’ Bruder!“', '<b>Runde 1:</b> E steht allein vor den drei D. 30 Sekunden drängen, E sagt Nein mit eigenem Satz.', '<b>Runde 2:</b> P stellt sich neben E und sagt: „Ich bin auch dagegen. Komm, wir gehen.“ Wieder 30 Sekunden.', 'E trägt ein, wie leicht das Nein war. Dann tauscht ihr, bis drei von euch einmal E waren.'])}
-    <div class="mass2" style="grid-template-columns:auto 1fr 1fr 1fr">
-      <span></span><span class="k">Durchgang 1</span><span class="k">Durchgang 2</span><span class="k">Durchgang 3</span>
-      <span><span class="e">🧍</span> <b>allein</b></span><span class="z"><i></i>/10</span><span class="z"><i></i>/10</span><span class="z"><i></i>/10</span>
-      <span><span class="e">🧍🧍</span> <b>mit Partner</b></span><span class="z"><i></i>/10</span><span class="z"><i></i>/10</span><span class="z"><i></i>/10</span>
+    ${aktion('gruppe', `So geht es ${mat(M.rollen)}`, ['Rollen per Karte: Eine Person entscheidet (E). Alle anderen drängen (D), auch eure Lehrerin oder euer Lehrer. Die Szene: „Hinter der Turnhalle. Komm, wir probieren die Vape von Jonas’ Bruder!“', '<b>Runde 1:</b> E steht allein. 30 Sekunden drängen, E sagt Nein mit eigenem Satz.', '<b>Runde 2:</b> Eine Person wechselt die Seite. Sie ist jetzt Partner (P), stellt sich neben E und sagt: „Ich bin auch dagegen. Komm, wir gehen.“', 'E trägt ein, wie leicht das Nein war. Dann ist die nächste Person E.'])}
+    <div class="mass2" style="grid-template-columns:auto 1fr">
+      <span></span><span class="k">Wie leicht war mein Nein? 1 = sehr schwer, 10 = ganz leicht</span>
+      <span><span class="e">🧍</span> <b>allein</b></span><span class="z"><i></i>/10</span>
+      <span><span class="e">🧍🧍</span> <b>mit Partner</b></span><span class="z"><i></i>/10</span>
     </div>
-    <p class="klein">Trag nur ein, wenn du E warst: 1 = sehr schwer, 10 = ganz leicht.</p>
-    ${wissen('In einem berühmten Versuch gaben viele Menschen der Gruppe nach, obwohl sie es besser wussten. Wenn aber nur <b>eine</b> Person auf ihrer Seite war, gaben viel weniger nach (Asch, 1955). Ein Partner macht Nein leichter. Und: Du kannst für andere dieser Partner sein.')}
+    <div class="ankreuzen">${feld('Bei uns war es mit Partner leichter für', 'von', 12)}${feld('', 'Personen', 12)}</div>
+    ${wissen('In einem berühmten Versuch gaben viele Menschen der Gruppe nach, obwohl sie es besser wussten. Wenn aber nur <b>eine</b> Person auf ihrer Seite war, gaben viel weniger nach (Asch, 1956). Ein Partner macht Nein leichter. Und: Du kannst für andere dieser Partner sein.')}
     <div class="zwei" style="align-items:end;flex:1">
-      ${sprecher(peep('g:k2-druck', 44), 'Komm mit! Alle machen mit!', 22)}
-      ${sprecher(peep('g:k3-mutig', 44), 'Ich bin auch dagegen. Komm, wir gehen.', 22)}
+      ${sprecher(peep('g:k2-druck', 42), 'Komm mit! Alle machen mit!', 20)}
+      ${sprecher(peep('g:k3-mutig', 42), 'Ich bin auch dagegen. Komm, wir gehen.', 20)}
     </div>
   `));
 
-  s.push(seite(4, `
+  s.push(seite(4, `${merk('plan')}
     ${ueb('4.2', 'Die Plan-Werkstatt', meta(['uhr', '20 Min'], ['paar', 'zu zweit']))}
     <p class="lead">Im Moment geht alles schnell: Alle schauen, das Herz klopft, die Worte fehlen. <b>Den Plan macht man vorher, nicht im Moment.</b> Ein guter Plan hat drei Teile.</p>
     ${bunt(PLAN3, ['#5a4fcf', '#0e8a73', '#d4446c'])}
-    ${aktion('paar', 'So geht es', ['Allein: Kreis deinen Satz ein. Er soll kurz sein und zu dir passen.', 'Zu zweit: Sprecht ab, dass ihr Partner seid. Wählt ein geheimes Zeichen: Wenn einer gehen will, kommt der andere mit.', 'Kreuz deinen Ausgang an. Das Codewort machst du zu Hause mit deiner Familie aus.', 'Übertragt alles auf eure Plan-Karte zum Ausschneiden. Sie passt ins Etui.'])}
+    ${aktion('paar', `So geht es ${mat(M.plan)}`, ['Allein: Kreis deinen Satz ein. Er soll kurz sein und zu dir passen.', 'Zu zweit: Sprecht ab, dass ihr Partner seid. Zu dritt seid ihr ein Dreier-Team. Wählt ein geheimes Zeichen: Wenn einer gehen will, kommen die anderen mit.', 'Kreuz deinen Ausgang an. Das Codewort machst du zu Hause mit deiner Familie aus.', 'Schreib alles auf dein Plan-Kärtchen. Es passt ins Etui.'])}
     <div class="planzeile"><b>💬 Mein Satz</b>${kreisEin(MEIN_SATZ)}</div>
     <div class="planzeile"><b>🤝 Unser Zeichen</b><div class="zeichen-wahl">${PARTNER_ZEICHEN.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}<i></i></span>`).join('')}</div></div>
     <div class="planzeile"><b>🚪 Mein Ausgang</b><div class="zeichen-wahl">${AUSGANG.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}<i></i></span>`).join('')}</div></div>
     ${wissen('Pläne in der Form „Wenn …, dann …“ helfen sehr, das zu tun, was man sich vorgenommen hat (Gollwitzer und Sheeran, 2006). Im schwierigen Moment muss der Kopf nicht lange suchen. Der Plan ist schon da. <b>Ein Satz, ein Partner, ein Ausgang.</b>')}
   `));
 
-  s.push(seite(4, `
+  s.push(seite(4, `${merk('parcours')}
     ${ueb('4.3', 'Der Szenen-Parcours', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum']))}
     <p class="lead">Fünf Stationen im Raum. An vier Stationen probiert ihr euren Plan aus. An der fünften übt ihr den Notruf.</p>
-    ${aktion('raum', 'So geht es (zu dritt)', ['A liest den einen Satz von der Stations-Karte. B antwortet mit dem Plan: Satz, Partner-Zeichen oder Ausgang. C beobachtet.', 'C kreuzt an, welchen Teil des Plans B benutzt hat.', 'Rollen tauschen, bis jeder einmal B war. Dann zur nächsten Station.'])}
+    ${aktion('raum', `So geht es (zu dritt) ${mat(M.stationen, M.handy)}`, ['A liest den einen Satz von der Stations-Karte. B antwortet mit dem Plan: Satz, Partner-Zeichen oder Ausgang. C beobachtet.', 'C kreuzt an, welchen Teil des Plans B benutzt hat.', 'Rollen tauschen, bis jeder einmal B war. Dann zur nächsten Station. Seid ihr mehr, beobachten zwei.'])}
     <table class="tab"><thead><tr><th></th><th></th><th style="text-align:left">Station</th><th><span class="e">💬</span>Satz</th><th><span class="e">🤝</span>Partner</th><th><span class="e">🚪</span>Ausgang</th></tr></thead><tbody>
       ${STATIONEN.map(([e, o, t], i) => `<tr><td class="n">${i + 1}</td><td class="e">${e}</td><td><b>${o}:</b> „${esc(t)}“</td><td class="c"><i></i></td><td class="c"><i></i></td><td class="c"><i></i></td></tr>`).join('')}
     </tbody></table>
@@ -489,13 +550,15 @@ function heft() {
   `));
 
   s.push(seite(4, `
-    ${ueb('4.4', 'Meine Ja-Liste und der Plan im Kopf', meta(['uhr', '12 Min'], ['allein', 'allein']))}
+    ${ueb('4.4', 'Mein Ja-Plan und der Plan im Kopf', meta(['uhr', '15 Min'], ['allein', 'allein']))}
     <p class="lead"><b>Dazugehören heißt nicht: alles mitmachen.</b> Wer zu manchen Sachen Nein sagt, hat Zeit für viele Sachen, zu denen er Ja sagt.</p>
-    ${teil('!', 'Meine Ja-Liste: Das mache ich gern mit Freunden. Kreuz an.')}
+    ${teil(1, 'Das mache ich gern mit Freunden. Kreuz an.')}
     ${tickliste(JA_LISTE, 4)}
-    <div class="zwei" style="grid-template-columns:1fr 44mm;align-items:center">
+    ${teil(2, 'Mein Ja-Plan für diese Woche')}
+    <div class="ankreuzen" style="gap:2mm"><b>Ich mache</b><span class="zeile-kurz"></span><b>mit</b><span class="zeile-kurz"></span><b>am</b><span class="zeile-kurz" style="min-width:22mm;flex:0 0 22mm"></span></div>
+    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
       ${aktion('herz', 'Der Plan im Kopf', ['Setz dich bequem hin. Augen zu oder Blick auf den Boden. Atme ruhig.', 'Stell dir die Schueberfouer vor: Lichter, Musik, der Geruch von Waffeln.', 'Jemand bietet dir etwas an, das du nicht willst. Spür kurz die Aufregung. Atme lang aus.', 'Sag ruhig deinen Satz. Geh zu deinem Partner. Ihr lacht und fahrt zusammen Autoscooter.', 'Spür nach: Du warst dabei und bist dir treu geblieben.'])}
-      ${peep('a:k1-ruhe', 52)}
+      ${peep('a:k1-ruhe', 48)}
     </div>
     ${ankreuzen('Danach fühle ich mich:', ['sicherer', 'gleich', 'noch unsicher'])}
     <div style="flex:1"></div>
@@ -513,150 +576,199 @@ function heft() {
   return s.join('\n');
 }
 
-// ---------------------------------------------------------------- Karten
-function karten() {
+// ---------------------------------------------------------------- Material: jede Vorlage auf einer eigenen Seite
+const MAT_CSS = `
+.schild2 { flex: 1; display: flex; flex-direction: column; }
+.schild2 > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; text-align: center; border-bottom: 0.4mm dashed #8f9a94; padding: 6mm; }
+.schild2 > div:last-child { border-bottom: 0; }
+.schild2 .e { font-family: 'Noto Color Emoji'; font-size: 66pt; line-height: 1; }
+.schild2 h1 { font-size: 44pt; } .schild2 p { font-size: 15pt; color: #5b6474; }
+.streifen { flex: 1; border-bottom: 0.4mm dashed #8f9a94; display: flex; align-items: center; justify-content: center; gap: 12mm; }
+.streifen:last-child { border-bottom: 0; }
+.streifen b { font: 700 50pt 'Bricolage'; color: #a35f00; white-space: nowrap; } .streifen span { font-size: 18pt; color: #5b6474; } .streifen .e { font-family: 'Noto Color Emoji'; font-size: 40pt; }
+.zettel { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; border-top: 0.3mm dashed #8f9a94; border-left: 0.3mm dashed #8f9a94; }
+.zettel > div { border-right: 0.3mm dashed #8f9a94; border-bottom: 0.3mm dashed #8f9a94; padding: 2.5mm 4mm; display: grid; grid-template-columns: 9mm 1fr; gap: 1mm 3mm; align-items: center; }
+.zettel .n { grid-row: span 2; width: 9mm; height: 9mm; border-radius: 50%; background: #0e8a73; color: #fff; display: grid; place-items: center; font: 700 12pt 'Bricolage'; }
+.zettel p { font-size: 9.5pt; font-weight: 700; line-height: 1.25; }
+.zettel .jn { display: flex; gap: 8mm; font: 700 11pt 'Bricolage'; } .zettel .jn span { display: inline-flex; gap: 2mm; align-items: center; } .zettel .jn i { width: 5.5mm; height: 5.5mm; border: 0.5mm solid #1b2233; border-radius: 1.2mm; display: inline-block; }
+.gitter { flex: 1; display: grid; grid-auto-rows: 1fr; }
+.juwel { border: 0.3mm dashed #8f9a94; display: grid; place-items: center; align-content: center; gap: .5mm; }
+.juwel .e { font-family: 'Noto Color Emoji'; font-size: 18pt; line-height: 1; } .juwel b { font: 700 9pt 'Bricolage'; color: #5a4fcf; }
+.screen { flex: 1; display: grid; place-items: center; }
+.screen > div { width: 168mm; height: 244mm; border: 2.4mm solid #1f2b4d; border-radius: 12mm; padding: 6mm 8mm; display: grid; grid-template-rows: auto 1fr auto; gap: 4mm; background: #fff; }
+.screen .oben { display: flex; justify-content: space-between; align-items: center; font: 700 13pt 'Bricolage'; color: #5b6474; }
+.screen .oben .l { display: inline-block; width: 70mm; border-bottom: 0.5mm solid #c9d0da; height: 9mm; vertical-align: bottom; margin-left: 3mm; }
+.screen .bild { border: 0.6mm dashed #c9d0da; border-radius: 5mm; display: grid; place-items: center; color: #9aa3ad; font-size: 13pt; }
+.screen .unten { display: flex; gap: 5mm; } .screen .unten span { flex: 1; border: 0.6mm solid #c9d0da; border-radius: 4mm; height: 16mm; display: grid; place-items: center; color: #9aa3ad; font-size: 11pt; }
+.handys { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: center; justify-items: center; }
+.handy { width: 78mm; height: 160mm; border: 2mm solid #1f2b4d; border-radius: 10mm; padding: 10mm 7mm 8mm; display: grid; grid-template-rows: auto auto 1fr auto; gap: 4mm; background: #fff; }
+.handy .anzeige { background: #eef1f6; border-radius: 3mm; padding: 4mm; text-align: center; font: 700 30pt 'Bricolage'; color: #d4446c; letter-spacing: .1em; }
+.handy .klein2 { text-align: center; font-size: 9pt; color: #5b6474; }
+.handy .tasten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.handy .tasten span { aspect-ratio: 1; border-radius: 50%; border: 0.5mm solid #c9d0da; display: grid; place-items: center; font: 700 15pt 'Bricolage'; color: #1f2b4d; }
+.handy .gruen { justify-self: center; width: 22mm; height: 12mm; border-radius: 99px; background: #0e8a73; color: #fff; display: grid; place-items: center; font-size: 16pt; }
+.kaertchen { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+.kaertchen > div { border: 0.3mm dashed #8f9a94; padding: 4mm 5mm; display: grid; gap: 1.6mm; align-content: center; font-size: 9.5pt; }
+`;
+
+function material() {
   const b = [];
+  const k = (key) => [MI[key].kap, MI[key].code, MI[key].titel, minfo(key)];
   const vi = ['#3d33a8', '#eceafc'], gr = ['#0b6b59', '#dcf2ec'], or = ['#a35f00', '#fdf0d8'], ro = ['#b23157', '#fbe3ea'];
-  const schild = (e, t, s2, farbe, zart) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm;text-align:center;padding:10mm 16mm;background:${zart}"><span style="font-family:'Noto Color Emoji';font-size:70pt;line-height:1">${e}</span><h1 style="font-size:44pt;color:${farbe}">${t}</h1><p style="font-size:15pt;color:#5b6474">${s2}</p></div>`;
-  const zwei = (a, c, hinweis) => `<section class="pm" style="padding:0;gap:0">${a}<div style="border-top:0.4mm dashed #8f9a94;font-size:8pt;color:#5b6474;text-align:center;padding:1mm">${hinweis}</div>${c}</section>`;
-  // S. 1: Schilder Risiko-Linie
-  b.push(zwei(schild('🟢', 'kleines Risiko', 'Hier kann wenig passieren.', '#0e8a73', '#dcf2ec'), schild('🔴', 'großes Risiko', 'Hier kann viel passieren.', '#d4446c', '#fbe3ea'), 'Übung 1.1 · an die beiden Enden der Linie legen · auseinanderschneiden'));
-  // S. 2: Risiko-Linie und Wurf-Linien
-  b.push(raster('Risiko-Linie und Wurf-Linien', 'Übung 1.1 und 1.2', [
-    ...LINIE.map(([e, t]) => karte('Risiko-Linie', vi[0], vi[1], 'Übung 1.1', { e, w: t }, 'text')),
-    ...[1, 2, 3, 4].map((n) => karte('Wurf-Linie', or[0], or[1], 'Übung 1.2', { e: ['🟢', '🟡', '🟠', '🔴'][n - 1], w: `Linie ${n}`, s: `${n} ${n === 1 ? 'Punkt' : 'Punkte'} pro Treffer · ${n} m vor dem Korb` })),
-  ]));
-  // S. 3: Risiko-Waage
-  b.push(`<section class="pm"><h1 style="margin-top:4mm">Die Risiko-Waage</h1><p class="hinweis">Übung 1.3 · eine pro Gruppe · auf den Tisch legen · links Steine für die Gefahr, rechts für den Gewinn</p>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:2mm">${WAAGE_FRAGEN.map(([e, t, s2], i) => `<div style="background:${FARB3[i]};color:#fff;border-radius:4mm;padding:4mm;display:grid;gap:1mm"><span style="font:700 22pt Bricolage;opacity:.85">${i + 1}</span><span style="font-family:'Noto Color Emoji';font-size:20pt">${e}</span><b style="font:700 15pt Bricolage">${t}</b><span style="font-size:11pt">${s2}</span></div>`).join('')}</div>
+  const schild = (e, t, s2, farbe, zart) => `<div style="background:${zart}"><span class="e">${e}</span><h1 style="color:${farbe}">${t}</h1><p>${s2}</p></div>`;
+  // M1 Schilder Risiko-Linie
+  b.push(mseite(...k('linie'), `<div class="schild2">${schild('🟢', 'kleines Risiko', 'Hier kann wenig passieren.', '#0e8a73', '#dcf2ec')}${schild('🔴', 'großes Risiko', 'Hier kann viel passieren.', '#d4446c', '#fbe3ea')}</div>`));
+  // M2 Wurf-Linien
+  b.push(mseite(...k('wurf'), `<div class="mfrei">${[1, 2, 3, 4].map((n) => `<div class="streifen"><span class="e">${['🟢', '🟡', '🟠', '🔴'][n - 1]}</span><b>Linie ${n}</b><span>${n} ${n === 1 ? 'Punkt' : 'Punkte'} pro Treffer · ${n} m vor dem Korb</span></div>`).join('')}</div>`));
+  // M3 Risiko-Waage
+  b.push(mseite(...k('waage'), `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;flex:none">${WAAGE_FRAGEN.map(([e, t, s2], i) => `<div style="background:${FARB3[i]};color:#fff;border-radius:4mm;padding:4mm;display:grid;gap:1mm"><span style="font:700 22pt Bricolage;opacity:.85">${i + 1}</span><span style="font-family:'Noto Color Emoji';font-size:20pt">${e}</span><b style="font:700 15pt Bricolage">${t}</b><span style="font-size:11pt">${s2}</span></div>`).join('')}</div>
     <div style="flex:1;display:grid;place-items:center">${waageSvg(true).replace('<svg ', '<svg style="width:180mm;height:auto" ')}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm;flex:none">${['⚠️ Gefahr: 0 bis 5 Steine', '🌱 Gewinn: 0 bis 5 Steine'].map((t, i) => `<div style="border:0.6mm dashed ${i ? '#0e8a73' : '#d4446c'};border-radius:5mm;height:46mm;display:grid;place-items:center;font:700 14pt Bricolage;color:${i ? '#0b6b59' : '#b23157'}">${t}</div>`).join('')}</div></section>`);
-  // S. 4: Mutproben und Rollen für 4.1
-  b.push(raster('Mutprobe-Karten und Rollen', 'Übung 1.3 und 4.1', [
-    ...MUTPROBEN.map(([e, o, t]) => karte('Mutprobe', ro[0], ro[1], 'Übung 1.3', { e, w: o, s: t })),
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm;flex:none">${['⚠️ Gefahr: 0 bis 5 Steine', '🌱 Gewinn: 0 bis 5 Steine'].map((t, i) => `<div style="border:0.6mm dashed ${i ? '#0e8a73' : '#d4446c'};border-radius:5mm;height:56mm;display:grid;place-items:center;font:700 14pt Bricolage;color:${i ? '#0b6b59' : '#b23157'}">${t}</div>`).join('')}</div>`));
+  // M4 Mutprobe-Karten
+  b.push(mraster(...k('mutprobe'), MUTPROBEN.map(([e, o, t]) => karte('Mutprobe', ro[0], ro[1], 'Übung 1.3', { e, w: o, s: t })), 2));
+  // M5 Stimmzettel: 4 Sätze × 5 Personen
+  b.push(mseite(...k('stimme'), `<div class="zettel">${[0, 1, 2, 3, 4].flatMap(() => UMFRAGE.map((t, i) => `<div><span class="n">${i + 1}</span><p>„${esc(t)}“</p><span class="jn"><span><i></i> Ja</span><span><i></i> Nein</span></span></div>`)).join('')}</div>`));
+  // M6 Etiketten für Becher B
+  const etikett = `<div style="border:0.3mm dashed #8f9a94;display:grid;place-items:center;padding:2mm"><div style="width:100%;height:100%;border-radius:3mm;background:linear-gradient(135deg,#ffc15a,#ff8fb0 55%,#a99cff);display:grid;place-items:center;align-content:center;gap:.5mm;color:#fff;text-align:center"><b style="font:700 16pt Bricolage">B</b><b style="font:700 11pt Bricolage;background:#fff;color:#d4446c;border-radius:99px;padding:.3mm 3mm">NEU! ✨</b><b style="font:700 11pt Bricolage">Tropical Kick</b><span style="font-size:7.5pt">Limited Edition</span></div></div>`;
+  b.push(mseite(...k('etikett'), `<p style="font-size:9.5pt;color:#5b6474">Becher A bleibt weiß. In beide Becher kommt dasselbe Getränk.</p><div class="gitter" style="grid-template-columns:repeat(4,1fr)">${etikett.repeat(24)}</div>`));
+  // M7 Mythos und Fakt
+  b.push(mseite(...k('mythos'), `<div class="schild2">${schild('🧚', 'Mythos', 'Das stimmt nicht.', '#5a4fcf', '#eceafc')}${schild('✅', 'Fakt', 'Das stimmt.', '#0e8a73', '#dcf2ec')}</div>`));
+  // M8 Angebots-Karten und Themen-Karten
+  b.push(mraster(...k('angebot'), [
+    ...ANGEBOTE.map(([e, o, t]) => karte('Angebot', or[0], or[1], 'Übung 2.4', { e, w: '„' + t + '“', s: o + ' · nur diesen Satz vorlesen' }, 'text')),
+    ...THEMA.map((t) => karte('Thema wechseln', gr[0], gr[1], 'Übung 2.4', { e: '🔄', w: '„' + t + '“', s: 'Idee für B' }, 'text')),
+  ]));
+  // M9 Lootbox-Karten
+  const lk = ([e, t, , f]) => `<div style="border:0.3mm dashed #8f9a94;display:grid;place-items:center;padding:3mm"><div style="width:100%;height:100%;border-radius:4mm;background:${f}22;border:1mm solid ${f};display:grid;place-items:center;align-content:center;gap:1mm"><span style="font-family:'Noto Color Emoji';font-size:30pt">${e}</span><b style="font:700 12pt Bricolage;color:#1b2233">${t}</b></div></div>`;
+  b.push(mseite(...k('loot'), `<p style="font-size:9.5pt;color:#5b6474">15 graue Mützen, 4 blaue Schals, 1 goldene Krone. In einen Beutel oder Umschlag.</p><div class="gitter" style="grid-template-columns:repeat(4,1fr)">${[...Array(15).fill(LOOT[0]), ...Array(4).fill(LOOT[1]), LOOT[2]].map(lk).join('')}</div>`));
+  // M10 Juwelen
+  b.push(mseite(...k('juwelen'), `<div class="gitter" style="grid-template-columns:repeat(6,1fr)">${'<div class="juwel"><span class="e">💎</span><b>1 Juwel</b></div>'.repeat(60)}</div>`));
+  // M11 Trick- und Fair-Karten
+  const tk = ([e, w, s2], set, f, z) => `<div style="border:0.3mm dashed #8f9a94;padding:9mm 3mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.5mm;position:relative"><span style="position:absolute;top:2.5mm;left:2.5mm;right:2.5mm;background:${z};color:${f};font:700 7pt Bricolage;letter-spacing:.08em;text-transform:uppercase;border-radius:1.5mm;padding:1mm 2mm">${set} · Übung 3.2</span><span style="font-family:'Noto Color Emoji';font-size:24pt">${e}</span><b style="font:700 13pt Bricolage">${esc(w)}</b><span style="font-size:9.5pt;color:#5b6474">${esc(s2)}</span></div>`;
+  b.push(mseite(...k('tricks'), `<div class="gitter" style="grid-template-columns:repeat(4,1fr)">${SPIEL_TRICKS.map((x) => tk(x, 'Trick', ro[0], ro[1])).join('')}${SPIEL_FAIR.map((x) => tk(x, 'Fair', gr[0], gr[1])).join('')}${tk(['✏️', 'eigener Trick', ''], 'Trick', ro[0], ro[1])}${tk(['✏️', 'eigene Fair-Idee', ''], 'Fair', gr[0], gr[1])}</div>`));
+  // M12 Spiel-Bildschirm (quer)
+  b.push(mseite(...k('screen'), `<div class="screen"><div><div class="oben"><span>Name des Spiels:<span class="l"></span></span><span>💎 ______</span></div><div class="bild">Startbildschirm: Malt euer Spiel.</div><div class="unten"><span>Knopf 1</span><span>Knopf 2</span><span>Knopf 3</span></div></div></div>`));
+  // M13 Rollen-Karten
+  b.push(mraster(...k('rollen'), [
     karte('Rolle', vi[0], vi[1], 'Übung 4.1', { e: '🙋', w: 'E: Du entscheidest', s: 'Sag Nein mit deinem eigenen Satz. Bleib ruhig.' }),
-    karte('Rolle', vi[0], vi[1], 'Übung 4.1', { e: '🤝', w: 'P: Partner/in', s: 'Runde 2: Stell dich neben E. Sag: „Ich bin auch dagegen. Komm, wir gehen.“' }),
+    karte('Rolle', vi[0], vi[1], 'Übung 4.1', { e: '🤝', w: 'P: Partner/in', s: 'Runde 2: Wechsle die Seite. Stell dich neben E. Sag: „Ich bin auch dagegen. Komm, wir gehen.“' }),
     ...[0, 1, 2].map(() => karte('Rolle', vi[0], vi[1], 'Übung 4.1', { e: '📣', w: 'D: Du drängst', s: 'Nur diese Sätze: „' + DRAENGEL.join('“ „') + '“' })),
     karte('Szene', or[0], or[1], 'Übung 4.1', { e: '🏫', w: 'Hinter der Turnhalle', s: '„Komm, wir probieren die Vape von Jonas’ Bruder!“' }),
-  ]));
-  // S. 5: Mythos und Fakt
-  b.push(zwei(schild('🧚', 'Mythos', 'Das stimmt nicht.', '#5a4fcf', '#eceafc'), schild('✅', 'Fakt', 'Das stimmt.', '#0e8a73', '#dcf2ec'), 'Übung 2.3 · an zwei gegenüberliegende Wände hängen · auseinanderschneiden'));
-  // S. 6: Becher-Etiketten
-  const etikett = `<div style="border:0.3mm dashed #8f9a94;display:grid;place-items:center;padding:2mm"><div style="width:100%;height:100%;border-radius:3mm;background:linear-gradient(135deg,#ffc15a,#ff8fb0 55%,#a99cff);display:grid;place-items:center;align-content:center;gap:.5mm;color:#fff;text-align:center"><b style="font:700 16pt Bricolage">B</b><b style="font:700 11pt Bricolage;background:#fff;color:#d4446c;border-radius:99px;padding:.3mm 3mm">NEU! ✨</b><b style="font:700 11pt Bricolage">Tropical Kick</b><span style="font-size:7.5pt">Limited Edition</span></div></div>`;
-  b.push(`<section class="bogen"><div class="bogen-kopf"><b>Etiketten für Becher B</b><span>Übung 2.2 · ausschneiden und auf kleine Becher kleben · Becher A bleibt weiß · in beide Becher kommt dasselbe Getränk</span></div><div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr">${etikett.repeat(24)}</div></section>`);
-  // S. 7: Angebots-Karten
-  b.push(raster('Angebots-Karten', 'Übung 2.4 · ein Satz pro Außenkreis', [
-    ...ANGEBOTE.map(([e, o, t]) => karte('Angebot', or[0], or[1], 'Übung 2.4', { e, w: '„' + t + '“', s: o + ' · nur diesen Satz vorlesen' }, 'text')),
-    ...THEMA.map((t) => karte('Thema wechseln', gr[0], gr[1], 'Übung 2.4', { e: '🔄', w: '„' + t + '“', s: 'Idee für den Innenkreis' }, 'text')),
-  ]));
-  // S. 8: Lootbox-Karten (ein Bogen = ein Beutel)
-  const lk = ([e, t, , f]) => `<div style="border:0.3mm dashed #8f9a94;display:grid;place-items:center;padding:3mm"><div style="width:100%;height:100%;border-radius:4mm;background:${f}22;border:1mm solid ${f};display:grid;place-items:center;align-content:center;gap:1mm"><span style="font-family:'Noto Color Emoji';font-size:30pt">${e}</span><b style="font:700 12pt Bricolage;color:#1b2233">${t}</b></div></div>`;
-  b.push(`<section class="bogen"><div class="bogen-kopf"><b>Lootbox-Karten</b><span>Übung 3.1 · ein Bogen pro Gruppe = ein Beutel · 15 graue Mützen, 4 blaue Schals, 1 goldene Krone · ausschneiden, in einen Beutel oder Umschlag</span></div><div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr">${[...Array(15).fill(LOOT[0]), ...Array(4).fill(LOOT[1]), LOOT[2]].map(lk).join('')}</div></section>`);
-  // S. 9: Trick- und Fair-Karten
-  const tk = ([e, w, s2], set, f, z) => `<div style="border:0.3mm dashed #8f9a94;padding:9mm 3mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.5mm;position:relative"><span style="position:absolute;top:2.5mm;left:2.5mm;right:2.5mm;background:${z};color:${f};font:700 7pt Bricolage;letter-spacing:.08em;text-transform:uppercase;border-radius:1.5mm;padding:1mm 2mm">${set} · Übung 3.2</span><span style="font-family:'Noto Color Emoji';font-size:24pt">${e}</span><b style="font:700 13pt Bricolage">${esc(w)}</b><span style="font-size:9.5pt;color:#5b6474">${esc(s2)}</span></div>`;
-  b.push(`<section class="bogen"><div class="bogen-kopf"><b>Trick-Karten und Fair-Karten</b><span>Übung 3.2 · ein Satz pro Gruppe · ausschneiden</span></div><div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr">${SPIEL_TRICKS.map((x) => tk(x, 'Trick', ro[0], ro[1])).join('')}${SPIEL_FAIR.map((x) => tk(x, 'Fair', gr[0], gr[1])).join('')}${tk(['✏️', 'eigener Trick', ''], 'Trick', ro[0], ro[1])}${tk(['✏️', 'eigene Fair-Idee', ''], 'Fair', gr[0], gr[1])}</div></section>`);
-  // S. 10: Stations-Karten Szenen-Parcours
-  b.push(raster('Stations-Karten Szenen-Parcours', 'Übung 4.3 · je Station eine Karte, groß sichtbar hinlegen', [
+  ], 2));
+  // M14 Plan-Kärtchen
+  const kaertchen = `<div><b style="font:700 12pt Bricolage;color:#d4446c">Mein Plan</b>${PLAN3.map(([e, t]) => `<span style="display:flex;gap:1.5mm;align-items:flex-end"><span style="font-family:'Noto Color Emoji'">${e}</span><b>${t}:</b><span style="flex:1;border-bottom:0.3mm solid #c9d0da;height:5mm"></span></span>`).join('')}<span style="font-size:8.5pt;color:#5b6474">Hilfe: SePAS · 116 111 · Notruf 112</span></div>`;
+  b.push(mseite(...k('plan'), `<div class="kaertchen">${kaertchen.repeat(10)}</div>`));
+  // M15 Stations-Karten
+  b.push(mraster(...k('stationen'), [
     ...STATIONEN.map(([e, o, t], i) => karte('Station ' + (i + 1), ro[0], ro[1], 'Übung 4.3', { e, w: o, s: 'A sagt nur: „' + t + '“' })),
     karte('Station 5', ro[0], ro[1], 'Übung 4.3', { e: '🆘', w: 'Notruf 112', s: 'Mia liegt am Boden und wird nicht richtig wach. B ruft an, A ist die Zentrale.' }),
     karte('Station 5', ro[0], ro[1], 'Übung 4.3', { e: '🎧', w: 'Für A: die Zentrale', s: 'Frag: Wo ist das? Was ist passiert? Wie viele? Wer ruft an? Dann: „Bleib dran.“' }),
-    ...PLAN3.map(([e, w, s2]) => karte('Plan', vi[0], vi[1], 'Übung 4.2 · 4.3', { e, w, s: s2 })),
-    leerkarte('Station', ro[0], ro[1], 'eigene Station'), leerkarte('Station', ro[0], ro[1], 'eigene Station'), leerkarte('Plan', vi[0], vi[1], 'eigener Satz'),
-  ]));
-  // S. 11: Plan-Kärtchen
-  const kaertchen = `<div style="border:0.3mm dashed #8f9a94;padding:4mm 5mm;display:grid;gap:1.6mm;align-content:center;font-size:9.5pt"><b style="font:700 12pt Bricolage;color:#d4446c">Mein Plan</b>${PLAN3.map(([e, t]) => `<span style="display:flex;gap:1.5mm;align-items:flex-end"><span style="font-family:'Noto Color Emoji'">${e}</span><b>${t}:</b><span style="flex:1;border-bottom:0.3mm solid #c9d0da;height:5mm"></span></span>`).join('')}<span style="font-size:8.5pt;color:#5b6474">Hilfe: SePAS · 116 111 · Notruf 112</span></div>`;
-  b.push(`<section class="bogen"><div class="bogen-kopf"><b>Plan-Kärtchen</b><span>Übung 4.2 · für jede Schülerin und jeden Schüler · ausschneiden, ins Etui oder in die Handyhülle</span></div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr">${kaertchen.repeat(10)}</div></section>`);
+  ], 2));
+  // M16 Papier-Handy
+  const handy = `<div class="handy"><div class="anzeige">112</div><p class="klein2">Notruf · kostenlos</p><div class="tasten">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((t) => `<span>${t}</span>`).join('')}</div><span class="gruen">📞</span></div>`;
+  b.push(mseite(...k('handy'), `<div class="handys">${handy}${handy}</div>`));
   return b.join('\n');
 }
 
-// ---------------------------------------------------------------- Lehrer-Ablauf
-const VIDEOS = [vid('asch', 'zu Kapitel 4 nach Übung 4.1: wie stark eine Gruppe zieht und wie sehr eine einzige zweite Stimme hilft'), vid('gaming', 'zu Kapitel 3: Spielen ist nicht schlecht, es kommt auf das Maß an'), vid('scrolling', 'zu Kapitel 3: wie Apps und Spiele uns festhalten')];
+// ---------------------------------------------------------------- Kleines Lehrerheft: eine Seite je Doppelstunde
+const { lseite, lband } = lehrerRahmen({ nr: '14', thema: 'Risiko', KAP, kopfText: 'Lehrerheft' });
+const LH_CSS = `
+.l-kap { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; flex: none; }
+.l-kap > div { border-radius: 3mm; padding: 2.4mm 3.4mm; background: var(--kz); font-size: 9pt; }
+.l-kap b { font: 700 11pt 'Bricolage'; color: var(--k); display: block; margin-bottom: .6mm; }
+.wechsel li { margin: .4mm 0; } .wechsel i { color: var(--k); }
+.l-druck2 { columns: 2; column-gap: 6mm; font-size: 8.6pt; } .l-druck2 > div { break-inside: avoid; padding: .7mm 0; border-bottom: 0.25mm solid var(--linie); } .l-druck2 span { color: var(--leise); }
+.l-loes { font-size: 8.8pt; }
+`;
+const mc = (key) => mcode(M[key]);
+const GUD = { g: 'gut', n: 'unnötig', d: 'kommt drauf an' };
+const AMP = { g: 'grün', y: 'gelb', r: 'rot' };
+function lehrerheft() {
+  const p = [];
+  p.push(lseite(null, `
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #14 · Lehrerheft · Fassung 6</span><h1>Risiko · vier Doppelstunden</h1>
+      <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
+    <div class="l-kap">
+      <div style="${kv(1)}"><b>1 · Mutprobe oder Risiko?</b>Risiko-Linie mit „kommt drauf an“ · Wurf-Experiment allein und mit Zuschauern · Risiko-Waage mit Wechsel-Fragen · Füße am Boden, Satz bereit</div>
+      <div style="${kv(2)}"><b>2 · Rauchen, Vapen, Alkohol</b>Schätz-Runde (WHO-Studie) und geheime Abstimmung · Becher-Experiment mit Blind-Runde · Mythos-oder-Fakt-Lauf · Nein-danke-Runde zu dritt</div>
+      <div style="${kv(3)}"><b>3 · Gaming und Glücksspiel</b>Lootbox-Spiel mit Juwelen und Rechnung · Wir sind eine Spielefirma · Wecker-Spiel und Spiel-Plan · Warnzeichen-Ampel</div>
+      <div style="${kv(4)}"><b>4 · Nein sagen und dazugehören</b>Allein oder mit Partner? · Plan-Werkstatt (Satz, Partner, Ausgang) · Szenen-Parcours mit Notruf-Station · Ja-Plan und Plan im Kopf · Hilfe-Seite</div>
+    </div>
+    <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 4 bis 5)</h3>
+      <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
+    <div class="l-zwei">
+      ${lbox('Damit sich alle trauen', ['Keine Abschreckung, keine Schockbilder, keine Konsum-Details (Mengen, Sorten, Wirkungen). Fragen sachlich und kurz beantworten.', 'Niemand wird nach eigenem Konsum gefragt, auch nicht nach dem der Familie. Viele haben Eltern, die rauchen oder trinken: über Stoffe und Tricks reden, nie abwertend über Menschen.', 'Rollen nur per Karte. Danach die Rolle abschütteln.', 'Erzählt jemand von Abhängigkeit, Problemen zu Hause oder einem Notfall: ruhig zuhören, nicht in der Gruppe vertiefen, nach der Stunde allein ansprechen, SePAS einbeziehen.', 'Altersgrenzen und Gesetze nennt das Heft bewusst nicht. Bei Fragen vorher den aktuellen Stand klären.'], 'warn')}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Sie machen mit: Risiko-Linie, Wurf-Experiment (Sie werfen auch), Drängler in 4.1, Bank im Lootbox-Spiel.', 'Becher, Stimmzettel und Schätzen gehen mit jeder Zahl. Die Schätz-Runde vergleicht mit einer großen Studie, nicht mit der Gruppe.', 'Nein-danke-Runde, Szenen-Parcours und Wecker-Spiel sind für drei gebaut (zwei spielen, eine Person beobachtet).', 'In 4.1 wechselt in Runde 2 ein Drängler die Seite und wird Partner.'])}
+    </div>`));
 
-function lehrer() {
-  const kap = (n) => `style="${kv(n)}"`;
-  return `
-  <div class="deckel"><div class="kicker">Kompass · Heft #14 · für Lehrpersonen</div><h1>Risiko · vier Doppelstunden</h1>
-    <p>Die Schüler lernen, gute von unnötigen Risiken zu unterscheiden, erleben den Einfluss von Zuschauern, prüfen Mythen über Nikotin und Alkohol, durchschauen Werbe- und Spieltricks, planen ihre Spielzeit und bauen einen Plan aus Satz, Partner und Ausgang. Die Stunde in der Klasse ist das Erleben in der Gruppe. Die Online-Kapitel KP14-1 bis KP14-4 vertiefen danach allein, mit anderen Beispielen.</p></div>
-  <div class="ueberblick">
-    <div ${kap(1)}><b>1 · Mutprobe oder Risiko?</b><br>Risiko-Linie · Wurf-Experiment allein und mit Zuschauern · Risiko-Waage mit Mutprobe-Karten · Füße am Boden, Satz bereit</div>
-    <div ${kap(2)}><b>2 · Rauchen, Vapen, Alkohol</b><br>Augen-zu-Umfrage (soziale Normen) · Becher-Experiment zu Werbe-Tricks · Mythos-oder-Fakt-Lauf, Nikotin-Kreislauf · Nein-danke-Karussell · Papier-Feder</div>
-    <div ${kap(3)}><b>3 · Gaming und Glücksspiel</b><br>Lootbox-Spiel mit Papierkarten · Wir sind eine Spielefirma (Tricks einbauen, fair umbauen) · Wecker-Spiel und Spiel-Plan · Warnzeichen-Ampel · Fünf-Finger-Atem</div>
-    <div ${kap(4)}><b>4 · Nein sagen und dazugehören</b><br>Experiment allein oder mit Partner · Plan-Werkstatt (Satz, Partner, Ausgang) · Szenen-Parcours mit Notruf-Station · Ja-Liste und Plan im Kopf · Hilfe-Seite</div>
-  </div>
-  <div class="box warn"><b>Bevor Sie beginnen.</b> Das Heft arbeitet nach den Grundsätzen wirksamer Suchtprävention: Lebenskompetenzen üben, falsche Vorstellungen über „alle machen es“ richtigstellen, Nein sagen im Rollenspiel trainieren. Abschreckung und reine Information wirken kaum.
-    <ul><li><b>Keine Abschreckung, keine Konsum-Details.</b> Keine Schockbilder, keine Geschichten über Schwerstfälle, keine Mengen, Sorten oder Wirkungen im Detail. Fragen danach sachlich und kurz beantworten.</li>
-    <li><b>Niemand wird nach eigenem Konsum gefragt.</b> Auch nicht nach dem der Familie. Viele Schüler haben Eltern, die rauchen oder trinken; sprechen Sie über Stoffe und Tricks, nie abwertend über Menschen.</li>
-    <li><b>Rollen nur per Karte.</b> In Rollenspielen wird nur der Satz auf der Karte gesagt. Nach jedem Rollenspiel wird die Rolle abgeschüttelt (Hände ausschütteln, Namen sagen).</li>
-    <li><b>Wenn jemand etwas von sich erzählt</b> (Abhängigkeit, Probleme zu Hause, Notfälle): ruhig zuhören, nicht in der Gruppe vertiefen, nach der Stunde allein ansprechen und den SePAS einbeziehen. Nichts versprechen, was Sie nicht halten können.</li>
-    <li><b>Rechtliches.</b> Altersgrenzen und Regeln für Verkauf und Glücksspiel nennt das Heft bewusst nicht. Wenn Schüler fragen, klären Sie die aktuelle Lage vorher selbst oder mit dem SePAS.</li></ul></div>
+  // Kapitel 1
+  p.push(lseite(1, `${lband(1, `Doppelstunde · 100 Min<br>Heft S. ${S('linie') - 1}–${S('waage') + 1}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen unterscheiden gute von unnötigen Risiken und sehen, was ein Risiko kleiner macht, testen, ob Zuschauer ihre Wahl verändern, wiegen Mutproben mit drei Fragen ab und haben einen Satz zum Aussteigen.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Kreppband: eine Linie im Raum', 'Papierkorb oder Karton, drei Papierkugeln, vier Linien in 1, 2, 3, 4 m Abstand', 'zehn kleine Steine oder Radiergummis'])}${lbox('Drucken', [`${mc('linie')} Schilder · ${mc('wurf')} Wurf-Linien`, `${mc('waage')} Risiko-Waage (A3) · ${mc('mutprobe')} Mutprobe-Karten`])}</div>
+    ${lablauf([
+      ['0–5', `<b>Einstieg.</b> Kapitelseite. Welche Mutproben kennt ihr, ohne Namen? Keine Details zu gefährlichen Challenges. ${lsag('Mut ist gut. Heute schauen wir, welcher Mut sich lohnt.')}`, `S. ${S('linie') - 1}`],
+      ['5–25', `<b>1.1 Risiko-Linie.</b> Sie lesen die acht Ideen vor und stellen sich mit auf. Bei „kommt drauf an“: Was müsste sich ändern? (Schutz, Übung, jemand weiß Bescheid). ${lsag('Ein gutes Risiko lässt mich wachsen. Ein unnötiges kann mir schaden.')}`, `S. ${S('linie')}`],
+      ['25–50', `<b>1.2 Wurf-Experiment.</b> Die Hälfte beginnt allein, die andere mit Zuschauern (sonst wirkt nur die Übung). Zuschauer rufen nur „Weiter hinten! Trau dich!“. Zum Schluss die Brücke ins echte Leben. ${lsag('Würde ich das auch allein machen?')}`, `S. ${S('wurf')}`],
+      ['50–80', `<b>1.3 Risiko-Waage.</b> Erst still eintragen, dann gemeinsam Steine legen. Nach jeder Karte Ihre Wechsel-Frage (unten). ${lsag('Was kann passieren? Wie schlimm? Lohnt es sich?')}`, `S. ${S('waage')}`],
+      ['80–92', `<b>1.4 Füße am Boden.</b> Sie drängeln laut als „Gruppe“, dann leiten Sie langsam die Atmung an. Ton-Probe: Jede Person sagt ihren Satz leise, laut, fest.`, `S. ${S('waage') + 1}`],
+      ['92–100', `<b>Kapitel-Check und Hilfe-Leiste.</b> Notruf 112: Wenn jemand verletzt ist, immer Hilfe holen.`, `S. ${S('waage') + 1}`],
+    ])}
+    ${lbox('Vorschläge und Wechsel-Fragen (keine Musterlösung, Gespräch ist das Ziel)', `<p class="l-loes"><b>1.1:</b> ${LINIE.map(([, , g], i) => `${i + 1} ${GUD[g]}`).join(' · ')}</p><ol class="l-liste wechsel">${MUTPROBEN.map(([, o, , g, w]) => `<li><b>${esc(o)}</b> (${GUD[g]}): <i>${esc(w)}</i></li>`).join('')}</ol>`, 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Risiko-Linie mit sechs Ideen. Beim Wurf werfen nur zwei, die anderen beobachten. Bei der Waage drei Karten.')}${lbox('Darauf achten', 'Keine Vorführung gefährlicher Challenges, keine Videos davon. Der Zuschauer-Effekt zeigt sich nicht in jeder Gruppe; fragen Sie dann, wie es sich angefühlt hat, als alle riefen. Aussteigen nie als feige darstellen.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(1)}>Kapitel 1 · Mutprobe oder Risiko? <span>Doppelstunde · Heft S. 2–6</span></h2>
-  <p><b>Ziel:</b> Die Schüler unterscheiden gute von unnötigen Risiken, erleben, dass Zuschauer die Risikobereitschaft erhöhen, und nutzen die Risiko-Waage mit drei Fragen. Sie haben einen Satz, mit dem sie aus einer Mutprobe aussteigen.</p>
-  <h3>Material</h3><ul><li>Heft S. 2–6</li><li>Schilder „kleines Risiko“ und „großes Risiko“ (Kartenbogen S. 1), Karten Risiko-Linie (S. 2); Kreppband für eine Linie</li><li>Pro Gruppe: ein Papierkorb oder Karton, drei Papierkugeln, vier Wurf-Linien mit Kreppband in 1, 2, 3 und 4 m Abstand (Karten S. 2)</li><li>Pro Gruppe: Risiko-Waage (S. 3), zehn kleine Steine oder Radiergummis, Mutprobe-Karten (S. 4)</li></ul>
-  ${zeitplan([
-    ['0–5', `<b>Einstieg.</b> Kapitelseite S. 2. Kurz sammeln: Welche Mutproben und Challenges kennt ihr, ohne Namen? Nicht vertiefen, keine Details zu gefährlichen Challenges. ${sag('Mut ist gut. Heute schauen wir, welcher Mut sich lohnt.')}`, 'Heft S. 2'],
-    ['5–25', `<b>1.1 Risiko-Linie.</b> Sie lesen die acht Ideen vor. Alle stellen sich auf, zwei Schüler sagen kurz, warum. Dann „gut oder unnötig?“: Arme hoch oder in die Hocke. Lösung: gute Risiken sind 1, 3, 5 und 7; unnötige 2, 4, 6 und 8. ${sag('Ein gutes Risiko lässt mich wachsen. Ein unnötiges kann mir schaden.')}`, 'Schilder, Karten, Heft S. 3'],
-    ['25–50', `<b>1.2 Wurf-Experiment.</b> Vorhersage ankreuzen. Gruppen zu viert oder fünft. Runde 1: Die anderen drehen sich um, die werfende Person wählt still eine Linie. Runde 2: Die Gruppe schaut zu und ruft nur „Weiter hinten! Trau dich!“. Am Ende per Handzeichen zählen, wer mit Zuschauern weiter hinten stand. ${sag('Würde ich das auch allein machen? Diese Frage hilft bei jeder Mutprobe.')}`, 'Korb, Papierkugeln, Linien, Heft S. 4'],
-    ['50–80', `<b>1.3 Risiko-Waage.</b> Die drei Fragen an der Tafel. Gruppen zu viert legen Steine für Gefahr und Gewinn, zeigen den Daumen und stellen kurz vor. Zwei bis drei Karten pro Gruppe, dann tragen alle für alle sechs Karten ein (die anderen Gruppen haben vorgestellt). Gute Risiken: Karte 2 und 5. ${sag('Was kann passieren? Wie schlimm? Lohnt es sich?')}`, 'Waage, Steine, Mutprobe-Karten, Heft S. 5'],
-    ['80–92', `<b>1.4 Füße am Boden, Satz bereit.</b> Stehkreis. Sie drängeln zuerst laut als „Gruppe“, dann leiten Sie langsam die Atmung an. Alle sagen gemeinsam „Ohne mich.“, danach jede Person ihren Satz. Satz ankreuzen, Fragen einkreisen.`, 'Heft S. 6'],
-    ['92–100', `<b>Kapitel-Check.</b> Hilfe-Leiste vorlesen. Den Notruf 112 nennen: Wenn jemand verletzt ist, immer Hilfe holen, auch wenn es Ärger gibt.`, 'Heft S. 6'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Keine Vorführung gefährlicher Challenges, keine Videos davon, keine „Rekorde“. Wenn Schüler von echten Mutproben erzählen, sachlich bleiben und auf die drei Fragen zurückführen. Beim Wurf-Experiment ist der Effekt nicht in jeder Gruppe zu sehen; das ist in Ordnung: Fragen Sie, wie es sich angefühlt hat, als alle riefen. Auch ein Lerneffekt spielt mit (nach Runde 1 kennt man seine Trefferquote). Aussteigen nie als „feige“ oder „vernünftig, aber langweilig“ darstellen.</div>
-  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Bei der Risiko-Linie nur sechs Ideen. Beim Wurf-Experiment werfen nur zwei Personen pro Gruppe, die anderen beobachten. Bei der Waage eine Karte pro Gruppe.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Jugendliche gingen in einem Fahrspiel am Computer deutlich mehr Risiken ein, wenn Gleichaltrige zuschauten; bei Erwachsenen war der Effekt gering (Gardner und Steinberg 2005). Erklärt wird das mit einem früh reifenden Belohnungssystem und einer später reifenden Selbststeuerung (Steinberg 2008). · Das Wurfspiel mit frei gewählter Entfernung ist angelehnt an das Ringwurf-Spiel aus der Motivationsforschung (Atkinson und Litwin 1960). · Gute Risiken (neue Herausforderungen mit Schutz) gehören zur gesunden Entwicklung; Prävention zielt nicht auf „kein Risiko“, sondern auf bewusstes Abwägen.</div>
+  // Kapitel 2
+  p.push(lseite(2, `${lband(2, `Doppelstunde · 100 Min<br>Heft S. ${S('schaetzen') - 1}–${S('nein')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen merken, dass sie den Konsum Gleichaltriger überschätzen, erleben, wie Verpackung das Urteil verändert, kennen Fakten zu Nikotin und Alkohol (auch den Notfall) und üben ein Nein auf drei Arten.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['pro Person zwei kleine Becher, Wasser zum Nachspülen', 'ein Getränk für beide Becher (Wasser mit etwas Saft; Allergien vorher klären)', 'Becher B vorher bekleben'])}${lbox('Drucken', [`${mc('stimme')} Stimmzettel · ${mc('etikett')} Etiketten`, `${mc('mythos')} Schilder Mythos und Fakt`, `${mc('angebot')} Angebots- und Themen-Karten`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> Regel: Wir reden über Fakten, nicht über Personen.`, `S. ${S('schaetzen') - 1}`],
+      ['3–23', `<b>2.1 Schätzen und abstimmen.</b> Erst schätzen, dann Auflösung (WHO-Studie HBSC 2022, 44 Länder, 15-Jährige, letzte 30 Tage: E-Zigarette 20 %, Zigarette 15 %, Alkohol 37 %). Dann geheim abstimmen, Sie zählen. ${lsag('Wer Nein sagt, ist in guter Gesellschaft.')}`, `S. ${S('schaetzen')}`],
+      ['23–48', `<b>2.2 Becher-Experiment.</b> Runde 1 mit Bild, Runde 2 blind (Augen zu, erst A, dann B). Vergleichen, auflösen, dann die vier Tricks. ${lsag('Was hat sich geändert? Nur das Etikett. Frag dich: Wer verdient daran?')}`, `S. ${S('becher')}`],
+      ['48–73', `<b>2.3 Mythos-oder-Fakt-Lauf.</b> Vorlesen, laufen, Lösung mit einem Satz (unten). Dann der Nikotin-Kreislauf. ${lsag('Nikotin beruhigt nur die Unruhe, die es selbst macht.')}`, `S. ${S('mythos')}`],
+      ['73–92', `<b>2.4 Nein-danke-Runde.</b> Einmal mit Ihnen vormachen. Zu dritt A, B, C; jede Person ist einmal B und probiert drei Arten.`, `S. ${S('nein')}`],
+      ['92–100', `<b>Kapitel-Check und Hilfe.</b> Wer schwer aufhören kann oder sich sorgt: SePAS, 116 111. Wer nach Alkohol nicht richtig wach wird: 112.`, `S. ${S('nein')}`],
+    ])}
+    ${lbox('Lösungen Mythos oder Fakt', `<ol class="l-liste l-loes">${MYTHEN.map(([t, w, x]) => `<li><b>${w ? 'Fakt' : 'Mythos'}:</b> ${esc(x)}</li>`).join('')}</ol>`, 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Abstimmung mit zwei Sätzen. Beim Mythos-Lauf sechs Aussagen (1, 3, 4, 6, 7, 8). Nein-Runde nur mit Worten.')}${lbox('Darauf achten', 'Fällt die Abstimmung anders aus als erhofft: sachlich bleiben, auf die große Studie verweisen. Becher: eigene Becher, niemanden zum Probieren drängen. Keine echten oder nachgemachten Vapes, Zigaretten oder Flaschen, nur Karten.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(2)}>Kapitel 2 · Rauchen, Vapen, Alkohol <span>Doppelstunde · Heft S. 7–11</span></h2>
-  <p><b>Ziel:</b> Die Schüler erfahren, dass die meisten Gleichaltrigen nicht rauchen, vapen oder trinken, erleben am eigenen Gaumen, wie Verpackung das Urteil verändert, kennen wichtige Fakten zu Nikotin und Alkohol (auch den Notfall) und üben ein kurzes Nein mit Themenwechsel.</p>
-  <h3>Material</h3><ul><li>Heft S. 7–11</li><li>Pro Schüler zwei kleine Becher; Etiketten für Becher B (Kartenbogen S. 6); ein Krug Leitungswasser (oder ein Saft, wenn Sie Allergien ausschließen können)</li><li>Schilder „Mythos“ und „Fakt“ (S. 5)</li><li>Angebots-Karten (S. 7), ein Satz für den Außenkreis; pro Schüler ein Papierstreifen (ca. 2 × 15 cm)</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 7. Regel nennen: Wir reden über Fakten, nicht über Personen. Niemand erzählt, was er oder seine Familie macht.`, 'Heft S. 7'],
-    ['3–18', `<b>2.1 Augen-zu-Umfrage.</b> Vorhersagen eintragen. Alle legen den Kopf auf die Arme. Sie lesen jeden Satz vor und zählen die Daumen, dann nennen Sie die Zahlen. ${sag('Die meisten hier denken so wie du. Wer Nein sagt, ist in guter Gesellschaft.')}`, 'Heft S. 8'],
-    ['18–43', `<b>2.2 Becher-Experiment.</b> Becher vorher vorbereiten (B mit Etikett), in beide dasselbe Getränk. Vorhersage, dann A probieren, Punkte, Wasser, B probieren, Punkte. Handzeichen: Wer gab B mehr Punkte? Auflösen. Dann die vier Tricks besprechen und auf Vapes und Alkohol übertragen. ${sag('Frag dich: Wer verdient daran?')}`, 'Becher, Etiketten, Krug, Heft S. 9'],
-    ['43–68', `<b>2.3 Mythos-oder-Fakt-Lauf.</b> Sie lesen vor, alle laufen. Nach jeder Aussage die Lösung mit einem Satz: ${MYTHEN.map(([t, w, x], i) => `${i + 1} ${w ? 'Fakt' : 'Mythos'}: ${x}`).join(' ')} Danach den Nikotin-Kreislauf auf S. 10 zeigen. ${sag('Nikotin beruhigt nur die Unruhe, die es selbst macht.')}`, 'Schilder, Heft S. 10'],
-    ['68–90', `<b>2.4 Nein-danke-Karussell.</b> Die drei Schritte vormachen (Sie sind der Außenkreis). Vier Runden je etwa 1 Minute, dann Kreise tauschen. Danach Nein-Satz ankreuzen. Zum Schluss die Papier-Feder: drei Mal, die Partner zählen Sekunden.`, 'Angebots-Karten, Papierstreifen, Heft S. 11'],
-    ['90–100', `<b>Kapitel-Check und Hilfe-Wege.</b> Wer schwer aufhören kann oder sich Sorgen um jemanden macht: SePAS, 116 111. Bei jemandem, der nach Alkohol nicht richtig wach wird: 112.`, 'Heft S. 11'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Fällt die Umfrage anders aus als erhofft, nicht schönreden, sondern sachlich bleiben: „In großen Umfragen ist die Mehrheit in eurem Alter dagegen.“ Beim Becher-Experiment Hygiene beachten (eigene Becher) und niemanden zum Probieren drängen; wer nicht probieren will, beobachtet. Das Karussell nutzt keine echten oder nachgemachten Vapes, Zigaretten oder Flaschen, nur Karten. Die Atemübung mit dem Papierstreifen ist freiwillig; bei Asthma nur sanft ausatmen. Keine Aussagen über Altersgrenzen beim Verkauf, wenn Sie den aktuellen Stand nicht sicher kennen.</div>
-  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Umfrage mit zwei Sätzen. Beim Mythos-Lauf sechs Aussagen (1, 3, 4, 6, 7, 8). Im Karussell zwei Runden pro Kreis.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Ansatz der sozialen Normen: Junge Menschen überschätzen oft den Konsum und die Zustimmung Gleichaltriger; das Richtigstellen dieser Fehleinschätzung kann Druck senken (zuerst bei Studierenden: Perkins und Berkowitz 1986). In Luxemburg erhebt die HBSC-Studie (Health Behaviour in School-aged Children, WHO) regelmäßig den Konsum von Schülern; die große Mehrheit der 11- bis 15-Jährigen raucht nicht täglich. Nennen Sie aktuelle Zahlen nur aus dem neuesten Bericht. · Interaktive Programme, die Lebenskompetenzen und Normen üben, wirken besser als reine Wissensvermittlung (Meta-Analyse: Tobler und andere 2000; Life Skills Training: Botvin und Griffin 2004; Unplugged: Faggiano und andere 2008). · Erste Zeichen einer Nikotinabhängigkeit können bei Jugendlichen schon nach wenigen Wochen gelegentlichen Rauchens auftreten (DiFranza und andere 2000). · Becher-Experiment: Derselbe Wein wurde als angenehmer erlebt, wenn ein höherer Preis genannt wurde (Plassmann, O’Doherty, Shiv und Rangel 2008). · Alkohol: Wer nicht mehr richtig wach wird, kann eine Alkoholvergiftung haben; Notruf 112, Seitenlage, nicht allein lassen.</div>
+  // Kapitel 3
+  p.push(lseite(3, `${lband(3, `Doppelstunde · 100 Min<br>Heft S. ${S('loot') - 1}–${S('ampel')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass sich Zufall nicht austricksen lässt, und rechnen aus, was er kostet. Sie erkennen Bindungs- und Kauftricks, indem sie sie selbst einbauen, üben das Aufhören und kennen Warnzeichen.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Beutel oder Umschlag pro Gruppe; eine Schale als Bank', 'Wecker oder Handy-Timer; Stifte'])}${lbox('Drucken', [`${mc('loot')} Lootbox-Karten (einseitig) · ${mc('juwelen')} Juwelen`, `${mc('tricks')} Trick- und Fair-Karten · ${mc('screen')} Spiel-Bildschirm`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> Wer spielt gern? Spielen ist nicht schlecht. ${lsag('Heute geht es darum, wer bestimmt: du oder das Spiel.')}`, `S. ${S('loot') - 1}`],
+      ['3–28', `<b>3.1 Lootbox-Spiel.</b> Sie sind die Bank. Nach etwa fünf Minuten einmal „Angebot! 3 Züge für 5 Juwelen!“ und laut von 10 rückwärts zählen. Dann rechnen: 20 Züge × 2 = 40 Juwelen = 40 €. ${lsag('Der Beutel merkt sich deine Nieten nicht.')}`, `S. ${S('loot')}`],
+      ['28–58', `<b>3.2 Spielefirma.</b> Vier Trick-Karten, Name und Startbildschirm (10 Min). Vorstellen, alle rufen „Trick!“. Umbau mit zwei Fair-Karten. Frage: Verdient die Firma noch genug? ${lsag('Nicht du bist schwach. Das Spiel ist so gebaut.')}`, `S. ${S('firma')}`],
+      ['58–78', `<b>3.3 Wecker und Spiel-Plan.</b> Drei Minuten Schere, Stein, Papier, dann Wecker. Danach Plan allein. Lösung: 6 €, 30 €, 6 €.`, `S. ${S('firma') + 1}`],
+      ['78–92', `<b>3.4 Warnzeichen-Ampel.</b> Vorlesen, alle zeigen mit dem Körper. Bei 4 und 5 Meinungen sammeln. Dann Fünf-Finger-Atem.`, `S. ${S('ampel')}`],
+      ['92–100', `<b>Kapitel-Check und Hilfe.</b> Warnzeichen bei sich? Familie, SePAS, 116 111.`, `S. ${S('ampel')}`],
+    ])}
+    ${lbox('Lösung Ampel (Vorschlag)', `<p class="l-loes">${AMPEL.map(([, a, h], i) => `${i + 1} ${AMP[a]}${h ? ` <i>(${esc(h)})</i>` : ''}`).join(' · ')}</p><p class="l-loes">Mit 10 Juwelen (5 Zügen) bekommt etwa jede vierte bis fünfte Person die Krone (1 − 0,95⁵ ≈ 23 %).</p>`, 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Lootbox ohne „Angebot“. Spielefirma ohne Umbau, Fair-Karten nur vorlesen. Spiel-Plan als Hausaufgabe.')}${lbox('Darauf achten', 'Keine echten Preise, kein echtes Geld, kein Wettbewerb. „Viel spielen“ ist nicht „spielsüchtig“. Erzählt jemand von heimlichen Ausgaben: allein ansprechen, SePAS. Keine Markennamen echter Spiele.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(3)}>Kapitel 3 · Gaming und Glücksspiel <span>Doppelstunde · Heft S. 12–16</span></h2>
-  <p><b>Ziel:</b> Die Schüler erleben im Lootbox-Spiel, dass Zufall sich nicht austricksen lässt, erkennen Bindungs- und Kauftricks, indem sie sie selbst einbauen und wieder entfernen, üben das Aufhören an einem guten Punkt und kennen Warnzeichen für problematisches Spielen.</p>
-  <h3>Material</h3><ul><li>Heft S. 12–16</li><li>Pro Gruppe ein Satz Lootbox-Karten (Kartenbogen S. 8, nur einseitig drucken – sonst sieht man die goldene Karte durch) in einem Beutel oder Umschlag; pro Schüler 10 Büroklammern als Juwelen; eine Schale als Bank</li><li>Pro Gruppe Trick- und Fair-Karten (S. 9), ein leeres Blatt, Stifte</li><li>Ein Wecker oder Handy-Timer</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 12. Kurz per Handzeichen: Wer spielt gern? Spielen ist nicht schlecht. ${sag('Heute geht es darum, wer bestimmt: du oder das Spiel.')}`, 'Heft S. 12'],
-    ['3–28', `<b>3.1 Lootbox-Spiel.</b> Vorhersage. Gruppen zu viert, jede Person 10 Juwelen, ein Zug 2 Juwelen, Karte zurücklegen und mischen. Nach etwa fünf Minuten rufen Sie einmal „Angebot! Nur jetzt: 3 Züge für 5 Juwelen!“ und zählen laut von 10 rückwärts. Danach: Wer hat die Krone? Wer wollte nach einem blauen Schal weiter? Juwelen in Euro umrechnen. Mit 10 Juwelen (5 Zügen) bekommt nur etwa jede vierte bis fünfte Person die Krone. ${sag('Lootbox heißt: Geld rein, Zufall raus. Der Beutel merkt sich deine Nieten nicht.')}`, 'Lootbox-Karten, Büroklammern, Heft S. 13'],
-    ['28–58', `<b>3.2 Wir sind eine Spielefirma.</b> Vierergruppen ziehen vier Trick-Karten, erfinden Name und Startbildschirm (10 Minuten). Vorstellen je 1 Minute, die Klasse ruft „Trick!“. Dann Umbau mit zwei Fair-Karten und ein Satz zum fairen Spiel. ${sag('Nicht du bist schwach. Das Spiel ist so gebaut.')}`, 'Trick- und Fair-Karten, Blätter, Heft S. 14'],
-    ['58–78', `<b>3.3 Wecker und Spiel-Plan.</b> Drei Minuten Schere, Stein, Papier in Paaren, dann klingelt der Wecker. Kurz auswerten: Wer hat an einem guten Punkt aufgehört? Danach allein den Spiel-Plan ausfüllen und umrechnen (Lösung: 6 €, 30 €, 6 €). ${sag('Erst planen, dann spielen.')}`, 'Wecker, Heft S. 15'],
-    ['78–92', `<b>3.4 Warnzeichen-Ampel.</b> Sie lesen die sechs Situationen; alle zeigen mit dem Körper. Lösung: 1 grün, 2 gelb, 3 rot, 4 rot, 5 gelb, 6 grün. Dann Fünf-Finger-Atem anleiten.`, 'Heft S. 16'],
-    ['92–100', `<b>Kapitel-Check und Hilfe-Wege.</b> Wer Warnzeichen bei sich merkt: Familie, SePAS, 116 111. Es ist nicht deine Schuld.`, 'Heft S. 16'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Im Lootbox-Spiel gibt es keine echten Preise, kein echtes Geld und keine Belohnung für die Krone. Spielen Sie es nicht als Wettbewerb. Schüler, die viel spielen, nicht bloßstellen; „viel spielen“ ist nicht dasselbe wie „spielsüchtig“. Wenn jemand von heimlichen Ausgaben oder großem Kontrollverlust erzählt, nach der Stunde allein ansprechen und den SePAS einbeziehen. Bei der Spielefirma Markennamen echter Spiele vermeiden; die Schüler erfinden eigene Spiele.</div>
-  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Lootbox-Spiel ohne „Angebot“. Spielefirma ohne Umbau, die Fair-Karten nur vorlesen. Wecker-Spiel weglassen, den Spiel-Plan als Hausaufgabe.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Ausgaben für Lootboxen hängen mit problematischem Glücksspiel zusammen (Zendle und Cairns 2018). Kauf- und Bindungsmechanismen in Spielen (Lootboxen, Zeitdruck-Angebote, Spielwährung) werden in der Forschung als „räuberische Monetarisierung“ beschrieben (King und Delfabbro 2018). Fast-Gewinne aktivieren das Belohnungssystem ähnlich wie Gewinne und steigern die Lust weiterzuspielen (Clark und andere 2009). · Die Weltgesundheitsorganisation beschreibt die Computerspielstörung (ICD-11, 6C51) über Kontrollverlust, zunehmenden Vorrang des Spielens und Weitermachen trotz negativer Folgen über längere Zeit; viel Spielzeit allein ist keine Diagnose. · Wer Manipulationstechniken selbst einmal anwendet, erkennt sie danach besser; gezeigt am Spiel „Bad News“ zu Falschnachrichten (Roozenbeek und van der Linden 2019).</div>
-
-  <h2 class="kap" ${kap(4)}>Kapitel 4 · Nein sagen und dazugehören <span>Doppelstunde · Heft S. 17–22</span></h2>
-  <p><b>Ziel:</b> Die Schüler erleben, dass ein Partner das Nein erleichtert, bauen einen Plan aus Satz, Partner und Ausgang, probieren ihn in Szenen aus und üben einen Notruf. Sie wissen: Dazugehören heißt nicht, alles mitzumachen.</p>
-  <h3>Material</h3><ul><li>Heft S. 17–22</li><li>Rollenkarten E, P, D und Szene (Kartenbogen S. 4)</li><li>Stations-Karten (S. 10) an fünf Stellen im Raum; ein gefaltetes Blatt als Papier-Handy pro Station</li><li>Plan-Kärtchen (S. 11), Scheren</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 17. ${sag('Dazugehören ist wichtig. Aber dazugehören heißt nicht: alles mitmachen.')}`, 'Heft S. 17'],
-    ['3–23', `<b>4.1 Allein oder mit Partner?</b> Vorhersage. Fünfergruppen, Rollen per Karte. Je Durchgang 30 Sekunden allein, 30 Sekunden mit Partner, dann eintragen. Drei Durchgänge mit wechselnder Person E. Nach jedem Durchgang Rolle abschütteln. Auswertung per Handzeichen: Bei wem war es mit Partner leichter? ${sag('Ein Partner macht Nein leichter. Und du kannst für andere dieser Partner sein.')}`, 'Rollenkarten, Heft S. 18'],
-    ['23–43', `<b>4.2 Plan-Werkstatt.</b> Die drei Teile erklären. Allein den Satz einkreisen, zu zweit Partner und Zeichen absprechen, Ausgang ankreuzen, Plan-Kärtchen ausfüllen und ausschneiden. Hinweis: Das Codewort wird zu Hause mit der Familie ausgemacht. ${sag('Den Plan macht man vorher, nicht im Moment.')}`, 'Plan-Kärtchen, Scheren, Heft S. 19'],
-    ['43–80', `<b>4.3 Szenen-Parcours.</b> Fünf Stationen, Dreiergruppen, etwa 7 Minuten pro Station. An Station 5 spielen Sie anfangs selbst die Notrufzentrale vor: Wo? Was ist passiert? Wie viele? Wer ruft an? Nicht auflegen. ${sag('Hilfe holen ist kein Petzen. Ärger ist egal, wenn jemand in Gefahr ist.')}`, 'Stations-Karten, Papier-Handys, Heft S. 20'],
-    ['80–92', `<b>4.4 Ja-Liste und Plan im Kopf.</b> Ja-Liste ankreuzen. Dann die Vorstellungsübung langsam vorlesen, mit Pausen.`, 'Heft S. 21'],
-    ['92–100', `<b>Kapitel-Check und Hilfe-Seite.</b> Hilfe-Seite S. 22 gemeinsam lesen, Raum des SePAS eintragen.`, 'Heft S. 21–22'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Die Drängler sagen nur die drei Sätze von der Karte, ohne Beleidigung und ohne Anfassen; wechseln Sie die Rollen, damit nicht immer dieselben drängen. Schüler, die mit sozialer Angst kämpfen, dürfen in Übung 4.1 Partner oder Beobachter statt E sein. An der Notruf-Station wird nicht echt gewählt; das Papier-Handy bleibt Papier. Erklären Sie: Den Notruf 112 darf und soll man in einem Notfall immer wählen, auch ohne Guthaben. Die Kirmes in der Vorstellungsübung kann durch ein anderes Fest ersetzt werden.</div>
-  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Übung 4.1 mit zwei Durchgängen. Im Parcours drei Stationen (2, 3 und die Notruf-Station). Die Ja-Liste zu Hause ausfüllen.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> In den Konformitätsversuchen von Solomon Asch sank die Zustimmung zu einer offensichtlich falschen Gruppenmeinung stark, sobald eine einzige weitere Person abwich (Asch 1955, 1956). · Vorsätze in Wenn-dann-Form (Durchführungsintentionen) erhöhen deutlich die Wahrscheinlichkeit, ein Vorhaben auch umzusetzen (Meta-Analyse: Gollwitzer und Sheeran 2006). · Ablehnungstraining im Rollenspiel ist Teil wirksamer Präventionsprogramme wie Life Skills Training (Botvin und Griffin 2004) und Unplugged (Faggiano und andere 2008). · Alternativen anbieten („Ja-Liste“) stärkt Zugehörigkeit ohne Risikoverhalten. · In Luxemburg: Notruf 112 (Rettung), Polizei 113.</div>
-  <h3>Videos (freiwillig)</h3>
-  <div class="vids">${VIDEOS.map(videoBox).join('')}</div>
-  `;
+  // Kapitel 4
+  p.push(lseite(4, `${lband(4, `Doppelstunde · 100 Min<br>Heft S. ${S('partner') - 1}–${S('parcours') + 2}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass ein Partner das Nein erleichtert, bauen einen Plan aus Satz, Partner und Ausgang, probieren ihn in Szenen aus und üben einen Notruf. Dazugehören heißt nicht, alles mitzumachen.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['fünf Stationen im Raum', 'Scheren für die Plan-Kärtchen'])}${lbox('Drucken', [`${mc('rollen')} Rollen-Karten · ${mc('plan')} Plan-Kärtchen`, `${mc('stationen')} Stations-Karten · ${mc('handy')} Papier-Handy`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> ${lsag('Dazugehören ist wichtig. Aber dazugehören heißt nicht: alles mitmachen.')}`, `S. ${S('partner') - 1}`],
+      ['3–23', `<b>4.1 Allein oder mit Partner?</b> Rollen per Karte, Sie drängen mit. Runde 1 allein (30 s), Runde 2 wechselt ein Drängler die Seite (30 s). Jede Person ist einmal E. Rolle abschütteln. ${lsag('Ein Partner macht Nein leichter. Du kannst für andere dieser Partner sein.')}`, `S. ${S('partner')}`],
+      ['23–43', `<b>4.2 Plan-Werkstatt.</b> Satz einkreisen, Zeichen absprechen, Ausgang wählen, Kärtchen ausfüllen. Das Codewort wird zu Hause ausgemacht. ${lsag('Den Plan macht man vorher, nicht im Moment.')}`, `S. ${S('plan')}`],
+      ['43–80', `<b>4.3 Szenen-Parcours.</b> Etwa 7 Minuten pro Station. An Station 5 spielen Sie zuerst die Zentrale: Wo? Was? Wie viele? Wer? Nicht auflegen. ${lsag('Hilfe holen ist kein Petzen.')}`, `S. ${S('parcours')}`],
+      ['80–92', `<b>4.4 Ja-Plan und Plan im Kopf.</b> Ja-Plan schreiben, dann die Vorstellungsübung langsam vorlesen.`, `S. ${S('parcours') + 1}`],
+      ['92–100', `<b>Kapitel-Check und Hilfe-Seite.</b> Gemeinsam lesen, Raum des SePAS eintragen.`, `S. ${S('parcours') + 1}–${S('parcours') + 2}`],
+    ])}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Übung 4.1 mit zwei Durchgängen. Im Parcours drei Stationen (2, 3, Notruf).')}${lbox('Darauf achten', 'Drängler sagen nur die Sätze der Karte, ohne Anfassen; Rollen wechseln. Wer soziale Angst hat, darf Partner oder Beobachter sein. Am Papier-Handy wird nicht echt gewählt. Die 112 ist kostenlos und darf im Notfall immer gewählt werden.', 'warn')}</div>
+    <div style="flex:1"></div>
+    ${lbox('Quellen', 'Zuschauer und Risiko: Gardner und Steinberg 2005. Wurfspiel: Atkinson und Litwin 1960. Konsum 15-Jähriger: WHO/Europe, HBSC 2021/22, „A focus on adolescent substance use“ (2024). Soziale Normen: Perkins und Berkowitz 1986. Verpackung: Robinson und andere 2007. Nikotinabhängigkeit: DiFranza und andere 2000. Lootboxen: Zendle und Cairns 2018; Fast-Gewinne: Clark und andere 2009. Tricks selbst bauen: Roozenbeek und van der Linden 2019. Partner: Asch 1956. Wenn-dann-Pläne: Gollwitzer und Sheeran 2006. Prävention: Botvin und Griffin 2004; Faggiano und andere 2008. In Luxemburg: Notruf 112, Polizei 113.', 'leise')}`));
+  return p.join('\n');
 }
 
 // ---------------------------------------------------------------- Ausgabe
+heft(); MARKEN = { ...NEU };   // erster Durchlauf: Seitenzahlen sammeln
+const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-14-Risiko-Heft', 'Kompass #14 Risiko · Heft', HEFT_CSS + RIS_CSS, heft()],
-  ['Kompass-14-Risiko-Karten', 'Kompass #14 Risiko · Karten', KARTEN_CSS + RIS_CSS, karten()],
-  ['Kompass-14-Risiko-Lehrer', 'Kompass #14 Risiko · Ablauf', LEHRER_CSS, lehrer(), lehrerFuss('Kompass #14 · Risiko · für Lehrpersonen')],
-]);
+  ['Kompass-14-Risiko-Heft', 'Kompass #14 Risiko · Heft', HEFT_CSS + RIS_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-14-Risiko-Lehrerheft', 'Kompass #14 Risiko · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
+  ['Kompass-14-Risiko-Material', 'Kompass #14 Risiko · Material', MATERIAL_CSS + MAT_CSS, material()],
+], { heft: '14-risiko' });

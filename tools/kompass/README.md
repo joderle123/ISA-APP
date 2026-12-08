@@ -1,4 +1,4 @@
-# Kompass – Skills-Kurs Jahr 1 (Hefte #00–#08)
+# Kompass – Skills-Kurs Jahr 1 (Hefte #00–#15)
 
 Jedes Heft hat **vier Kapitel à Doppelstunde**. Ab Fassung 6 (Rückmeldung zu #01 vom 8.12.2026) entstehen je Sprache drei PDFs:
 
@@ -57,22 +57,22 @@ Begriffe und Regeln stehen in `i18n/GLOSSAR.md` (u. a. „plutôt animé / plut�
 
 | Heft | Kapitel | Stand |
 |---|---|---|
-| #00 Neu hier | Wer ist hier? · Wie wollen wir sein? · Wer hilft mir? · Wir als Klasse | gebaut |
+| #00 Neu hier | Wer ist hier? · Wie wollen wir sein? · Wer hilft mir? · Wir als Klasse | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 6 S., Material 15 S. (M1–M12), DE/FR/EN; klappt zu dritt (stummes Zahlenspiel, Wahr oder erfunden?, Kennen-Experiment, Faltheft „Willkommen bei uns“) |
 | #01 Ich | Wer bin ich? · Was brauche ich? · Was kann ich? · Was ist mir wichtig? | Fassung 6 (8.12.2026): Heft 31 S., Lehrerheft 7 S., Material 25 S. (M1–M17), DE/FR/EN. Neu: Gemeinsamkeiten-Blume statt Bingo, Gefühle-Würfel, Eisberg, Turm in zwei Runden mit Spielbericht, Jonglieren mit Lernkurve und Trainingsplan, Taler und Lose zur Auktion, echte Dilemmas mit Wechsel-Frage, Ziel-Ticket. 1.4 „Ruhe oder Lärm?“ (still, jeder für sich) |
-| #02 Gefühle | Was fühle ich? · Wo spüre ich es? · Was mache ich damit? · Wie geht es den anderen? | gebaut |
-| #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | gebaut |
-| #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | gebaut |
-| #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | gebaut |
-| #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | gebaut |
-| #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | gebaut |
-| #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | gebaut |
-| #09 Freundschaft | Was ist ein guter Freund? · Freunde finden · Wenn es kriselt · Freundschaft oder Druck? | gebaut 7.12.2026 (`freundschaft.mjs`, Muster #10) |
+| #02 Gefühle | Was fühle ich? · Wo spüre ich es? · Was mache ich damit? · Wie geht es den anderen? | Fassung 6 (8.12.2026): Heft 20 S., Lehrerheft 7 S., Material 13 S. (M1–M9), DE/FR/EN; Tabu gegen die Uhr, fairer Herzschlag-Vergleich, Zitronen-Experiment, Wetter-Runde |
+| #03 Druck | Was stresst mich? · Was passiert bei Stress? · Plan statt Panik · Prüfung? Ich bin bereit | Fassung 6 (8.12.2026): Heft 21 S., Lehrerheft 7 S., Material 7 S. (M1–M7), DE/FR/EN; Experimente mit fairer Reihenfolge, Multitasking-Experiment, Wiederholungstest nach einer Woche, Gelb-Plan |
+| #04 Gedanken | Was denke ich? · Gedanke, Gefühl, Handlung · Gedanken prüfen · Mein innerer Trainer | Fassung 6 (8.12.2026): Heft 23 S., Lehrerheft 7 S., Material 13 S. (M1–M11), DE/FR/EN; Fallen-Schnapp, Wandsitz-Experiment, Kritiker/Schönredner/Trainer |
+| #05 Grenzen | Meine Grenzen spüren · Nein sagen · Gruppendruck · Grenzen der anderen | Fassung 6 (8.12.2026): Heft 19 S., Lehrerheft 6 S., Material 11 S. (M1–M10), DE/FR/EN; Punkte-Experiment statt Asch mit Eingeweihten, Der Verbündete, Nachfrage-Test |
+| #06 Ärger | Wut verstehen · Stopp, bevor es knallt · Streit lösen · Wieder gut machen | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 7 S., Material 19 S. (M1–M14), DE/FR/EN; Wut-Eisberg auf #01 aufbauend, Wut-Minute, Ich-Botschaften, Wut-Plan |
+| #07 Netz | Ich im Netz · Echt oder fake? · Miteinander im Netz · Sicher unterwegs | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 6 S., Material 8 S. (M1–M7), DE/FR/EN; Pling in drei Runden, halber Screenshot statt Stille Post, Chat-Theater, Netz-Pakt-Ticket |
+| #08 Akku | Schlaf · Bewegen und essen · Pausen und Handy · Kraft tanken | Fassung 6 (8.12.2026): Heft 21 S., Lehrerheft 7 S., Material 11 S. (M1–M9), DE/FR/EN; Lineal-Protokoll mit Reaktions-Lineal (100 % drucken), Sortier-Rennen, Pausen-Experiment, Werkzeug-Raten |
+| #09 Freundschaft | Was ist ein guter Freund? · Freunde finden · Wenn es kriselt · Freundschaft oder Druck? | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 7 S., Material 15 S. (M1–M12), DE/FR/EN; Gesprächs-Karussell, Gesprächs-Zettel, Freundschafts-Tisch, Grauzonen mit Wechsel-Fragen |
 | #10 Mobbing | Was ist Mobbing? · Wenn es mich trifft · Hinschauen und handeln · Mobbing im Netz | gebaut, Pilot für die neuen Themen #09–#15 (Figuren aus `peeps-grenzen`, `peeps-netz`, `peeps-gefuehle`; Kim aus Papier statt einer Person in der Opferrolle) |
 | #11 Selbstwert | Was mag ich an mir? · Mut im Alltag · Fehler machen dürfen · Ich und die Bilder im Netz | gebaut 7.12.2026 (`selbstwert.mjs`, Muster #10) |
 | #12 Fokus | Was lenkt mich ab? · Eins nach dem anderen · Dranbleiben · Mein Lernplatz | gebaut 7.12.2026 (`fokus.mjs`, Muster #10) |
-| #13 Respekt | Alle anders · Vorurteile erkennen · Mich hineinversetzen · Respektvoll reden | gebaut 7.12.2026 (`respekt.mjs`, Muster #10) |
-| #14 Risiko | Mutprobe oder Risiko? · Rauchen, Vapen, Alkohol · Gaming und Glücksspiel · Nein sagen und dazugehören | gebaut 7.12.2026 (`risiko.mjs`, Muster #10) |
-| #15 Zukunft | Was kann ich gut? · Ziele erreichen · Berufe entdecken · Mich vorstellen | gebaut 7.12.2026 (`zukunft.mjs`, Muster #10) |
+| #13 Respekt | Alle anders · Vorurteile erkennen · Mich hineinversetzen · Respektvoll reden | Fassung 6 (8.12.2026): Heft 24 S., Lehrerheft 5 S., Material 15 S. (M1–M14), DE/FR/EN; Gemeinsamkeiten-Rennen, Schubladen-Raten statt Tajfel-Versuch, Zwei-Fragen-Probe, Zwickmühlen-Ecken, Hilfe-Leiste |
+| #14 Risiko | Mutprobe oder Risiko? · Rauchen, Vapen, Alkohol · Gaming und Glücksspiel · Nein sagen und dazugehören | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 5 S., Material 16 S. (M1–M16), DE/FR/EN; ausbalanciertes Wurf-Experiment, Becher-Experiment, Schätz-Runde mit HBSC 2021/22, Lootbox-Spiel, Papier-Handy (112), Hilfe-Seite |
+| #15 Zukunft | Was kann ich gut? · Ziele erreichen · Berufe entdecken · Mich vorstellen | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 5 S., Material 16 S. (M1–M13), DE/FR/EN; Stärken-Parcours, Ziel-Treppe mit Wenn-dann, Berufe-Würfel, Praktikums-Szenen, Telefon Rücken an Rücken, Zukunfts-Pass |
 
 ## Vertiefung im Spiel Annexe Junglinster (gebaut für alle 36 Kapitel)
 

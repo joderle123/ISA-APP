@@ -1,15 +1,16 @@
-// KOMPASS #09 „Freundschaft“ – Schülerheft, Kartenbögen und Ablauf für Lehrpersonen als PDF.
-// Vier Kapitel à Doppelstunde, gebaut nach dem Muster von #10 Mobbing (siehe README.md, Abschnitt „Vorgehen“).
-//   1 Was ist ein guter Freund? · 2 Freunde finden · 3 Wenn es kriselt · 4 Freundschaft oder Druck?
-//   node tools/kompass/freundschaft.mjs [<zielordner>]        (Standard: offline/kompass)
-// Die Stunde in der Klasse ist das Erleben in der Gruppe (Tablett, Ecken, Kugellager, Boden-Wege, Rollenspiele).
-// Die Online-Kapitel KP09-1 … KP09-4 (insel/src/lycee/kurs/kp09.js) vertiefen allein, mit anderen Beispielen.
-// Gleiche Merkwörter wie online: vier Beine (Vertrauen, Geben und Nehmen, Respekt, Spaß) · zuhören, Wort halten, mitfreuen ·
+// KOMPASS #09 „Freundschaft“ – Fassung 6 (8.12.2026, Feedback der Lehrperson zu #01): Schülerheft, kleines Lehrerheft und Material (jede Vorlage auf eigener Seite, Nummer M1 …), je auf Deutsch, Französisch und Englisch.
+//   Neu in Fassung 6: Tablett-Experiment und Proben ohne Vierergruppen-Zwang (Lehrperson hält die vierte Ecke), Gesprächs-Karussell statt Kugellager (klappt zu dritt),
+//   Sympathie-Lücke mit Gesprächs-Zetteln, die nur die Lehrperson auswertet (statt anonymer Box, die in kleinen Gruppen nicht anonym ist),
+//   „Mein Freundschafts-Tisch“ mit kleinem Schritt statt Einkreis-Quiz, „Vorwurf oder Ich-Botschaft?“ mit versteckten Vorwürfen,
+//   Warnsignal-Linie mit Grauzonen und Wechsel-Fragen, kein „Danke sagen“ als Pflicht, Material mit M-Nummern, Vorlesetexte im Lehrerheft.
+// Vier Kapitel à Doppelstunde: 1 Was ist ein guter Freund? · 2 Freunde finden · 3 Wenn es kriselt · 4 Freundschaft oder Druck?
+//   node tools/kompass/freundschaft.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
+// Gleiche Merkwörter wie online (KP09): vier Beine (Vertrauen, Geben und Nehmen, Respekt, Spaß) · zuhören, Wort halten, mitfreuen ·
 // offene Fragen · ein Nein ist kein Urteil über dich · Ich-Botschaft in drei Teilen · Klärungsgespräch in fünf Schritten ·
 // vier Warnsignale (Kontrolle, Ausnutzen, Druck, Schweigen müssen) · ein echter Freund hält dein Nein aus.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, KARTEN_CSS, LEHRER_CSS, videoBox, lehrerFuss, zeitplan, sag, ausgeben, raster, karte } from './basis.mjs';
-import { vid } from './videos.mjs';
+import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte,
+  mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): u = #00 Neu hier, k = #08 Akku, a = #06 Ärger, n = #07 Netz, g = #05 Grenzen, f = #02 Gefühle, d = #03 Druck
@@ -21,10 +22,31 @@ const KAP = kapitel({
   3: ['Wenn es kriselt', 'Reden, klären, verzeihen'],
   4: ['Freundschaft oder Druck?', 'Gute Freunde lassen dir Luft'],
 });
-const { seite, opener, deckel, zuruecksetzen } = rahmen({ nr: '09', thema: 'Freundschaft', KAP, peep, fussText: 'Ein guter Freund tut dir gut. Hilfe: Klassenlehrer/in, SePAS, 116 111' });
+const { seite, opener, deckel, zuruecksetzen, seitenNr } = rahmen({ nr: '09', thema: 'Freundschaft', KAP, peep, fussText: 'Ein guter Freund tut dir gut. Hilfe: Klassenlehrer/in, SePAS, 116 111' });
+
+let MARKEN = {}, NEU = {};
+const merk = (k) => { NEU[k] = seitenNr() + 1; return ''; };
+const S = (k) => MARKEN[k] ?? '?';
+
+const MATERIAL = [
+  ['beine', 'Bein-Karten', '1.1', 'tablett', 1, 'ein Satz pro Gruppe · ausschneiden'],
+  ['ecken', 'Schilder „Vier Beine“', '1.2', 'ecken', 1, 'in vier Ecken des Raums hängen'],
+  ['themen', 'Themen- und Gute-Nachricht-Karten', '1.3', 'proben', 1, 'ein Satz pro Gruppe · ausschneiden'],
+  ['fragen', 'Frage-Karten Gesprächs-Karussell', '2.2', 'karussell', 2, 'ein Satz · ausschneiden · der Reihe nach ziehen'],
+  ['zettel', 'Gesprächs-Zettel', '2.2', 'karussell', 2, 'pro Person ein Zettel je Runde · ausschneiden'],
+  ['orte', 'Orts- und Antwort-Karten', '2.3', 'treppe', 2, 'ein Satz pro Gruppe · ausschneiden'],
+  ['weg', 'Boden-Karten Ich-Botschafts-Weg', '3.2', 'weg', 3, 'auf den Boden legen'],
+  ['bruecke', 'Boden-Karten Klärungs-Brücke', '3.3', 'bruecke', 3, 'auf den Boden legen'],
+  ['krisen', 'Krisen-Karten', '3.2', 'weg', 3, 'ein Satz pro Gruppe · ausschneiden'],
+  ['signale', 'Schilder „Warnsignale“', '4.2', 'linie', 4, 'an die Wand hängen'],
+  ['enden', 'Schilder „Enden der Linie“', '4.2', 'linie', 4, 'an die zwei Enden einer Linie am Boden legen'],
+  ['druck', 'Druck- und Reaktions-Karten', '4.3', 'nein', 4, 'ein Satz pro Gruppe · ausschneiden'],
+];
+const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
+const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
+const minfo = (k) => `Übung ${MI[k].ueb} · Heft S. ${S(MI[k].marke)} · ${MI[k].info}`;
 
 // ---------------------------------------------------------------- Inhalte
-// Die vier Beine (wie online), mit eigenen Erklärungen
 const BEINE = [['🤝', 'Vertrauen', 'Ich kann mich auf dich verlassen. Was ich dir erzähle, bleibt bei dir.'], ['🔄', 'Geben und Nehmen', 'Mal hilfst du mir, mal helfe ich dir. Keiner nimmt nur.'], ['🙌', 'Respekt', 'Ich lasse dich so, wie du bist. Ich mache dich nicht lächerlich.'], ['😄', 'Spaß', 'Wir lachen zusammen und machen schöne Sachen.']];
 // Vier Ecken: [Szene, Index des Beins, das wackelt]
 const ECKEN_SZENEN = [
@@ -44,6 +66,7 @@ const PROBEN = [
 ];
 const THEMEN = [['🐾', 'Ein Tier, das ich mag'], ['🍝', 'Mein Lieblingsessen'], ['🏖️', 'Mein schönster Ausflug'], ['🎮', 'Ein Spiel, das ich gern spiele'], ['🎵', 'Musik, die ich gern höre'], ['🏠', 'Mein Lieblingsplatz zu Hause']];
 const GUTE_NACHRICHT = [['🏆', 'Ich habe beim Turnier eine Medaille gewonnen!'], ['🐶', 'Wir bekommen einen Hund!'], ['📝', 'Ich habe eine gute Note in Mathe!'], ['🎤', 'Ich darf beim Schulfest singen!'], ['🚲', 'Ich habe ein neues Fahrrad!'], ['✈️', 'Wir fahren in den Ferien ans Meer!']];
+const SCHRITT_FREUND = [['👂', 'richtig zuhören, ohne Handy'], ['🤞', 'ein Versprechen halten'], ['🎉', 'mich mitfreuen und nachfragen'], ['🤝', 'einmal von mir aus helfen'], ['🤫', 'ein Geheimnis für mich behalten'], ['😄', 'etwas Lustiges zusammen machen']];
 
 const ZU_FRAGEN = ['Hast du ein Haustier?', 'Magst du Pizza?', 'Bist du in einem Verein?'];
 const OFFEN_FRAGEN = ['Wie ist dein Haustier so?', 'Was war das Lustigste diese Woche?', 'Wie sieht ein perfekter Sonntag für dich aus?'];
@@ -53,12 +76,15 @@ const TREPPE = [['🙂', 'Lächeln und grüßen'], ['👋', 'Namen sagen'], ['�
 const ORTE = [['🚌', 'Im Bus', 'Jemand hat den gleichen Rucksack wie du.'], ['⚽', 'Im Verein', 'Ein neues Kind steht allein am Rand.'], ['🍽️', 'In der Kantine', 'An einem Tisch ist noch ein Platz frei.'], ['🎨', 'In der AG', 'Jemand zeichnet die gleiche Figur wie du.'], ['🏫', 'Am ersten Schultag', 'Jemand steht allein am Schultor.'], ['🏊', 'Im Schwimmbad', 'Ihr wartet zusammen am Sprungturm.']];
 const ANTWORTEN = [['✅', '„Ja, gern!“', 'Sag, wann und wo.'], ['✅', '„Ja, gern!“', 'Sag, wann und wo.'], ['✅', '„Klar, warum nicht?“', 'Freu dich mit.'], ['🙂', '„Heute nicht, sorry.“', 'Du hast heute keine Zeit.'], ['🙂', '„Nein, danke.“', 'Du bist schon verabredet.'], ['🤐', 'Kurze Antworten', '„Ja.“ „Nein.“ „Weiß nicht.“ Du bist heute müde.']];
 const NACH_NEIN = ['„Okay, vielleicht ein anderes Mal.“', '„Kein Problem. Bis morgen!“', '„Schade. Sag Bescheid, wenn du Lust hast.“'];
+const KLEINER_SCHRITT = [['🙂', 'jemanden im Bus grüßen'], ['❓', 'in der Pause eine offene Frage stellen'], ['🍽️', 'mich in der Kantine zu jemandem setzen'], ['🎨', 'eine AG oder einen Verein anschauen'], ['👂', 'nachfragen: „Und dann?“'], ['📅', 'jemanden fragen: „Kommst du mit?“']];
 
 const ICH3 = [['📍', 'Was ist passiert?', '„Du hast gestern ohne mich Fußball gespielt.“'], ['💬', 'Wie geht es mir?', '„Ich war enttäuscht.“'], ['🎯', 'Was wünsche ich mir?', '„Ich wünsche mir, dass du mich fragst.“']];
-// Welcher Teil? [Satz, Teil 1–3]
 const TEILE = [['„Ich habe mich ausgeschlossen gefühlt.“', 2], ['„Du hast in der Pause nur mit Tiago geredet.“', 1], ['„Ich wünsche mir, dass wir morgen zusammen essen.“', 3], ['„Ich war wütend.“', 2], ['„Du hast mein Foto ohne zu fragen gepostet.“', 1], ['„Bitte lösch es wieder.“', 3]];
+// Vorwurf (V) oder Ich-Botschaft (I)? Zwei Sätze beginnen mit „Ich“ und sind trotzdem Vorwürfe.
+const VORWURF_ICH = [['„Ich finde, du bist total egoistisch.“', 'V'], ['„Ich war enttäuscht, als du nicht gekommen bist.“', 'I'], ['„Du kommst immer zu spät!“', 'V'], ['„Ich habe das Gefühl, dass du mich nie fragst.“', 'V'], ['„Ich wünsche mir, dass du mir vorher schreibst.“', 'I'], ['„Mich hat es geärgert, dass mein Foto in der Gruppe war.“', 'I']];
 const BRUECKE = [['🧊', 'Abkühlen', 'Erst ruhig werden.'], ['📅', 'Moment finden', '„Hast du kurz Zeit? Nur wir zwei?“'], ['🗣️', 'Ich-Botschaft', 'In drei Teilen sagen, was dich stört.'], ['👂', 'Zuhören', '„Wie war es für dich?“'], ['🤝', 'Lösung', '„Was machen wir beim nächsten Mal?“']];
 const BRUECKE_FARBEN = ['#2f7fbf', '#5a4fcf', '#e08a0b', '#0e8a73', '#d4446c'];
+const ICH_FARBEN = ['#2f7fbf', '#5a4fcf', '#0e8a73'];
 const KRISEN = [
   ['💔', 'Eifersucht', 'Dein bester Freund spielt jeden Nachmittag online mit seinem Cousin. Für dich hat er keine Zeit mehr.'],
   ['📸', 'Ein Foto', 'Dein Freund hat ein peinliches Foto von dir in die Gruppe gestellt. Er fand es lustig.'],
@@ -74,24 +100,28 @@ const KRISEN = [
   ['🏆', 'Neid', 'Dein Freund sagt: „Deine gute Note war nur Glück.“'],
 ];
 const VERZEIHEN = ['„Danke. Dann ist es okay.“', '„Danke. Ich brauche noch etwas Zeit.“', '„Danke, dass du es gesagt hast.“'];
+const KRISEL_TRICKS = [['🧊', 'abkühlen, bevor ich rede'], ['❓', 'fragen: „Wie hast du das gemeint?“'], ['🗣️', 'mit „Ich …“ anfangen'], ['👂', 'die andere Seite anhören'], ['🙏', 'Sorry sagen, ohne „aber“'], ['🕊️', 'mir Zeit zum Verzeihen nehmen']];
+const SEIFENBLASE_TEXT = ['Setz dich bequem hin. Beide Füße stehen auf dem Boden. …', 'Stell dir vor, du hältst einen Seifenblasen-Ring vor deinen Mund. …', 'Atme durch die Nase ein. … Ganz ruhig. …', 'Und jetzt puste ganz langsam aus, mit runden Lippen. Die Blase wird größer. … Nicht zu fest, sonst platzt sie. …', 'Mal im Heft die erste Blase aus. …', 'Noch einmal: einatmen durch die Nase … und ganz langsam auspusten. Die Blase wird noch größer. …', 'Mal die zweite Blase aus. …', 'Dritte Blase: einatmen … langsam auspusten. … Spür, wie deine Schultern sinken. …', 'Vierte Blase: einatmen … auspusten, so langsam wie noch nie. …', 'Letzte Blase: einatmen … auspusten. … Stell dir vor, wie sie davonfliegt, über das Dach, in den Himmel. Mit ihr fliegt ein Stück Ärger weg. …', 'Schau ihr nach, bis du sie nicht mehr siehst. … Kreuz im Heft an, wie du dich jetzt fühlst.'];
 
 const SIGNALE = [['👁️', 'Kontrolle', 'Jemand überwacht dich und bestimmt, was du tust.'], ['💶', 'Ausnutzen', 'Jemand nimmt immer nur und gibt nichts zurück.'], ['🗜️', 'Druck', 'Jemand droht: „Sonst bist du nicht mehr mein Freund.“'], ['🤐', 'Schweigen müssen', 'Jemand verlangt ein Geheimnis, das dir Angst macht.']];
 const SIGNAL_FARBEN = ['#5a4fcf', '#e08a0b', '#d4446c', '#2f7fbf'];
-// Warnsignal-Linie: [Szene, -1 = tut gut, sonst Index des Warnsignals]
+// Warnsignal-Linie: [Szene, -1 = tut gut, sonst Index des Warnsignals, Wechsel-Frage (nur Lehrerheft)]
 const LINIE = [
-  ['Jonas sagt zu Tiago: „Gib mir dein Passwort. Freunde haben keine Geheimnisse.“', 0],
-  ['Mia fragt Lea: „Kommst du mit ins Kino? Wenn du keine Lust hast, ist es auch okay.“', -1],
-  ['Ben macht jeden Tag Noahs Hausaufgaben. Noah sagt nur: „Morgen wieder.“', 1],
-  ['Luca sagt: „Wir haben das Fenster kaputt gemacht. Wenn du das erzählst, bist du dran.“', 3],
-  ['Elif schickt Inès jeden Abend zehn Nachrichten: „Wo bist du? Mit wem?“', 0],
-  ['Tiago schreibt Mateo: „Wie war dein Spiel? Erzähl mal!“', -1],
-  ['Die Clique sagt zu Aylin: „Nimm den Lippenstift mit, ohne zu zahlen. Sonst gehörst du nicht mehr dazu.“', 2],
-  ['Amira darf nicht mit Elif reden. Sonst redet Sara eine Woche nicht mit ihr.', 2],
+  ['Jonas sagt zu Tiago: „Gib mir dein Passwort. Freunde haben keine Geheimnisse.“', 0, ''],
+  ['Ben leiht Noah oft Geld. Noah gibt es immer zurück, manchmal erst nach Wochen.', -1, 'Noah sagt jedes Mal: „Wenn du mir nichts leihst, bist du geizig.“'],
+  ['Mateo macht jeden Tag Tiagos Hausaufgaben. Tiago sagt nur: „Morgen wieder.“', 1, ''],
+  ['Luca sagt: „Wir haben das Fenster kaputt gemacht. Wenn du das erzählst, bist du dran.“', 3, ''],
+  ['Elif schickt Inès jeden Abend zehn Nachrichten: „Wo bist du? Mit wem?“', 0, ''],
+  ['Sara sagt Amira ehrlich: „Ich bin traurig, wenn du nur noch mit Elif etwas machst.“', -1, 'Sara sagt dazu: „Wenn du morgen mit Elif gehst, sind wir keine Freunde mehr.“'],
+  ['Die Clique sagt zu Aylin: „Nimm den Lippenstift mit, ohne zu zahlen. Sonst gehörst du nicht mehr dazu.“', 2, ''],
+  ['Amira darf nicht mit Elif reden. Sonst redet Sara eine Woche nicht mit ihr.', 2, ''],
 ];
 const NEIN3 = [['✋', 'Klar Nein sagen', '„Nein, das mache ich nicht.“'], ['💚', 'Freundlich bleiben', '„Ich mag dich trotzdem.“ oder „Lass uns lieber … machen.“'], ['🚪', 'Gehen und Hilfe holen', 'Wenn der Druck bleibt: weggehen und mit einer erwachsenen Person reden.']];
 const DRUCK_KARTEN = [['📱', '„Gib mir dein Handy. Ich will sehen, mit wem du schreibst.“'], ['💶', '„Leih mir noch mal 10 Euro. Du bekommst alles nächste Woche zurück.“'], ['📝', '„Lass mich deine Hausaufgaben abschreiben. Sonst bin ich nicht mehr dein Freund.“'], ['🤐', '„Du sagst keinem, dass ich das Fahrrad kaputt gemacht habe. Sonst …“'], ['🚬', '„Probier mal. Alle machen das. Sei kein Baby.“'], ['🙅', '„Du darfst nicht mehr mit Mia reden. Die mag ich nicht.“']];
 const REAKTIONEN = [['💚', 'Echter Freund', '„Okay. Schade, aber okay.“'], ['💚', 'Echter Freund', '„Na gut. Dann machen wir was anderes.“'], ['💚', 'Echter Freund', '„Okay, ich frag jemand anderen.“'], ['🗜️', 'Mehr Druck', '„Dann bist du nicht mehr mein Freund!“'], ['🗜️', 'Mehr Druck', '„Du bist so langweilig. Alle lachen über dich.“'], ['🗜️', 'Mehr Druck', '„Ich erzähle allen, dass du feige bist.“']];
 const GEHEIMNISSE = ['eine Überraschungsparty für Mama', 'jemand droht dir, wenn du redest', 'ein Geschenk für deinen Freund', 'jemand ist in Gefahr', 'wen du toll findest', 'jemand verletzt dich und sagt: „Erzähl das keinem.“'];
+const NICHT_GUT = [['✋', 'klar Nein sagen'], ['🧭', 'auf mein Bauchgefühl hören'], ['👫', 'mehr Zeit mit anderen verbringen'], ['🧑‍🏫', 'mit dem SePAS reden'], ['👨‍👩‍👧', 'mit meiner Familie reden'], ['📞', '116 111 anrufen']];
+const RUCKSACK_TEXT = ['Nimm deine Schultasche auf den Schoß. Halte sie mit beiden Armen fest an dich gedrückt. …', 'Spür das Gewicht. Zieh die Schultern ein bisschen hoch. …', 'Atme so dreimal ein und aus. Merk, wie eng es sich anfühlt. …', 'So fühlt sich Druck manchmal an: Man trägt ihn überall mit. …', 'Und jetzt stell die Tasche langsam auf den Boden. …', 'Lass die Arme locker hängen. Lass die Schultern sinken. …', 'Atme lange aus. … Noch einmal. …', 'Sag dir in Gedanken: Schwere Sachen muss ich nicht allein tragen. …', 'Spür, wie leicht deine Arme jetzt sind. …', 'Öffne die Augen, wenn sie zu waren. Kreuz im Heft an, wie du dich fühlst.'];
 const HILFE = [['🧑‍🏫', 'Klassenlehrerin oder Klassenlehrer', 'jeden Schultag'], ['🧡', 'SePAS in deiner Schule', 'Raum:'], ['👨‍👩‍👧', 'Jemand aus deiner Familie', 'oder eine andere Person, der du vertraust'], ['📞', 'Kinder- und Jugendtelefon 116 111', 'kostenlos und anonym'], ['💻', 'BEE SECURE Helpline 8002 1234', 'bei Problemen im Netz, kostenlos und anonym'], ['🚨', 'Notruf 112', 'bei Gefahr, sofort']];
 
 // ---------------------------------------------------------------- Stil nur für dieses Heft
@@ -204,26 +234,38 @@ const stufen = (l, farben) => `<div class="stufen" style="grid-template-columns:
 const gesichter = '<span class="g"><span>😀</span><span>🙂</span><span>😐</span><span>🙁</span></span>';
 const atemtakt = () => `<div class="atemtakt"><div style="background:#fdf0d8;color:#a35f00"><b>einatmen durch die Nase</b><div class="z">${[1, 2, 3, 4].map((n) => `<span>${n}</span>`).join('')}</div></div><div style="background:#dcf2ec;color:#0b6b59"><b>ausatmen durch den Mund</b><div class="z">${[1, 2, 3, 4, 5, 6].map((n) => `<span>${n}</span>`).join('')}</div></div></div>`;
 
-// ---------------------------------------------------------------- Heft
+const FS2_CSS = `
+.ftisch { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; }
+.ftisch > div { display: flex; align-items: center; gap: 2mm; font: 700 10.5pt 'Bricolage'; color: var(--k); }
+.ftisch .e { font-size: 13pt; } .ftisch .t { flex: 1; }
+.ftisch .r { display: flex; gap: 1.4mm; } .ftisch .r span { width: 6.4mm; height: 6.4mm; border-radius: 50%; border: 0.45mm solid var(--km); display: grid; place-items: center; font: 700 8pt 'Bricolage'; color: var(--k); }
+.teile6.vi > div { grid-template-columns: 1fr auto; }
+.wahl2 { display: inline-flex; gap: 1.2mm; align-items: center; } .wahl2 i { width: 5mm; height: 5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; display: inline-block; } .wahl2 .e { font-size: 12pt; margin-right: 1mm; }
+.zmuster { display: grid; grid-template-columns: 1fr auto; gap: 1.4mm 4mm; align-items: center; border: 0.5mm dashed var(--km); border-radius: 3.5mm; padding: 2.4mm 4mm; background: #fff; flex: none; font-size: 10pt; }
+.zmuster .r { display: flex; gap: 1.4mm; } .zmuster .r span { width: 6mm; height: 6mm; border-radius: 50%; border: 0.45mm solid var(--k); display: grid; place-items: center; font: 700 8pt 'Bricolage'; color: var(--k); }
+.zmuster .kl { grid-column: 1 / -1; font-size: 8.5pt; color: var(--leise); }
+`;
+
+// ---------------------------------------------------------------- Schülerheft
 function heft() {
-  zuruecksetzen();
+  zuruecksetzen(); NEU = {};
   const s = [];
   s.push(deckel('Gute Freunde erkennen, Freunde finden, Streit klären und Druck erkennen', [['u:u-amira', 80], ['a:u-ben', 82], ['u:u-lio', 60], ['u:u-lea', 80], ['k:u-sami', 80], ['a:u-chloe', 80]]));
 
   // ---------------- Kapitel 1
   s.push(opener(1, 'Freunde sind wichtig. Aber was macht eine gute Freundschaft aus? Eine gute Freundschaft steht auf vier Beinen, wie ein Tisch: Vertrauen, Geben und Nehmen, Respekt und Spaß. In diesem Kapitel testet ihr mit einem Tablett, was passiert, wenn ein Bein fehlt. Ihr lauft zu den vier Beinen und probiert aus, wie man selbst ein guter Freund ist.', [
-    ['1.1', 'Das Tablett-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'zu viert'], ['raum', 'Raum'])],
-    ['1.2', 'Vier Ecken, vier Beine', meta(['uhr', '15 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
-    ['1.3', 'Drei Proben für gute Freunde', meta(['uhr', '45 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
-    ['1.4', 'Rücken an Rücken atmen', meta(['uhr', '10 Min'], ['paar', 'zu zweit'])],
+    ['1.1', 'Das Tablett-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
+    ['1.2', 'Vier Ecken, vier Beine', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
+    ['1.3', 'Drei Proben für gute Freunde', meta(['uhr', '40 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
+    ['1.4', 'Rücken an Rücken und mein Freundschafts-Tisch', meta(['uhr', '15 Min'], ['paar', 'zu zweit'], ['allein', 'allein'])],
   ], 'Worauf steht eine gute Freundschaft?', 'n:k3-kopf'));
 
-  s.push(seite(1, `
-    ${ueb('1.1', 'Das Tablett-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'zu viert'], ['raum', 'Raum']))}
+  s.push(seite(1, `${merk('tablett')}
+    ${ueb('1.1', 'Das Tablett-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
     <p class="lead">Ein Tisch braucht vier Beine. Eine Freundschaft auch. Was passiert, wenn ein Bein fehlt? Ihr testet es mit einem Tablett und einem Ball.</p>
     <div class="beine4">${BEINE.map(([e, t, b]) => `<div><span class="kopf3"><span class="e">${e}</span><b>${t}</b></span><span class="t">${b}</span></div>`).join('')}</div>
     ${vorhersage('Schafft ihr den Weg, wenn nur noch drei das Tablett halten?', ['ja, leicht', 'ja, aber es wackelt', 'nein, der Ball fällt'])}
-    ${aktion('gruppe', 'So geht das Experiment', ['Ihr seid vier. Jede Person zieht eine Bein-Karte und hält eine Ecke vom Tablett.', 'Legt den Ball in die Mitte. Tragt das Tablett zusammen bis zur Tafel und zurück.', 'Runde 2: Die Lehrperson nennt ein Bein. Diese Person lässt los und geht nur mit.', 'Tragt das Tablett wieder den gleichen Weg. Zählt, wie oft der Ball herunterfällt.'])}
+    ${aktion('gruppe', `So geht das Experiment ${mat(M.beine)}`, ['Vier Hände halten das Tablett, jede an einer Ecke. Jede Ecke ist ein Bein: Zieht dafür die Bein-Karten. Seid ihr zu dritt, hält eure Lehrerin oder euer Lehrer die vierte Ecke. Seid ihr mehr, zählt eine Person.', 'Legt den Ball in die Mitte. Tragt das Tablett zusammen bis zur Tafel und zurück.', 'Runde 2: Ein Bein wird genannt. Diese Person lässt los und geht nur mit.', 'Tragt das Tablett wieder den gleichen Weg. Zählt, wie oft der Ball herunterfällt.'])}
     <div class="mass2" style="grid-template-columns:auto 1fr 1fr">
       <span></span><span class="k">Ball gefallen</span><span class="k">Zeit</span>
       <span><span class="e">🪑</span> <b>4 Beine</b></span><span class="z"><i></i>mal</span><span class="z"><i></i>Sek.</span>
@@ -233,10 +275,10 @@ function heft() {
     ${wissen('Fehlt ein Bein, wackelt der Tisch. So ist es auch bei Freunden. Wenn das Vertrauen fehlt oder einer immer nur nimmt, wird die Freundschaft wackelig. Die gute Nachricht: Ein Bein kann man reparieren. Darüber reden ist der erste Schritt.')}
   `));
 
-  s.push(seite(1, `
-    ${ueb('1.2', 'Vier Ecken, vier Beine', meta(['uhr', '15 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
-    <p class="lead">In jeder Ecke des Raums hängt ein Bein der Freundschaft. Eure Lehrperson liest eine Szene vor. Welches Bein wackelt hier?</p>
-    ${aktion('raum', 'So geht es', ['Alle stehen in der Mitte des Raums.', 'Die Lehrperson liest eine Szene vor. Du gehst in die Ecke mit dem Bein, das wackelt.', 'Die Lehrperson fragt zwei Personen: Warum stehst du hier?', 'Zurück in die Mitte. Kreuz in der Tabelle an, welches Bein wackelt.'])}
+  s.push(seite(1, `${merk('ecken')}
+    ${ueb('1.2', 'Vier Ecken, vier Beine', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
+    <p class="lead">In jeder Ecke des Raums hängt ein Bein der Freundschaft. ${mat(M.ecken)} Eine Szene wird vorgelesen. Welches Bein wackelt hier?</p>
+    ${aktion('raum', 'So geht es', ['Alle stehen in der Mitte des Raums, auch eure Lehrerin oder euer Lehrer.', 'Eine Szene wird vorgelesen. Du gehst in die Ecke mit dem Bein, das wackelt.', 'Jede Ecke sagt in einem Satz: Warum stehe ich hier?', 'Zurück in die Mitte. Kreuz in der Tabelle an, welches Bein wackelt.'])}
     ${kreuzTabelle('Szene', BEINE.map(([e, t]) => [e, t]), ECKEN_SZENEN.map(([t]) => t))}
     ${teil('!', 'Welches Bein ist dir bei einem Freund am wichtigsten? Kreis es ein.')}
     ${kreisEin(BEINE.map(([e, t]) => e + ' ' + t))}
@@ -246,12 +288,12 @@ function heft() {
     </div>
   `));
 
-  s.push(seite(1, `
-    ${ueb('1.3', 'Drei Proben für gute Freunde', meta(['uhr', '45 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum']))}
-    <p class="lead">Ein guter Freund hört zu, hält sein Wort und freut sich mit. Das klingt leicht. Probiert es aus, in drei kurzen Proben. Ihr seid zu dritt: A, B und C. Nach jeder Probe tauscht ihr die Rollen.</p>
+  s.push(seite(1, `${merk('proben')}
+    ${ueb('1.3', 'Drei Proben für gute Freunde', meta(['uhr', '40 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum']))}
+    <p class="lead">Ein guter Freund hört zu, hält sein Wort und freut sich mit. Das klingt leicht. Probiert es aus, in drei kurzen Proben. Ihr seid zu dritt: A, B und C. Nach jeder Probe tauscht ihr die Rollen. Fehlt jemand, spielt eure Lehrerin oder euer Lehrer mit. ${mat(M.themen)}</p>
     <div class="proben">${PROBEN.map(([e, t, l]) => `<div><span class="pk"><span class="e">${e}</span><b>${t}</b></span><ol>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
     ${regel('C schaut zu und achtet auf die Zeit. Beim Wort-halten-Gang: langsam gehen, nichts in den Weg stellen. Wer die Augen nicht schließen will, schaut auf den Boden.')}
-    ${vorhersage('Bei der Mitfreu-Probe: Nach welcher Antwort fühlt sich A näher?', ['nach „Aha.“', 'nach „Wow!“', 'gleich'])}
+    ${vorhersage('Mitfreu-Probe: Wie groß ist der Unterschied zwischen „Aha.“ und „Wow!“?', ['kaum', 'etwas', 'sehr groß'])}
     <div class="mass2" style="grid-template-columns:auto 1fr">
       <span><span class="e">👂</span> <b>Zuhören</b></span><span class="z" style="justify-content:flex-start">B hat <i></i> von 3 Dingen behalten.</span>
       <span><span class="e">🤞</span> <b>Wort halten</b></span><span class="z" style="justify-content:flex-start">So sicher habe ich mich gefühlt: ${gesichter}</span>
@@ -261,35 +303,38 @@ function heft() {
       ${sprecher(peep('u:k2-lachen', 40), 'Wir bekommen einen Hund!', 20)}
       ${sprecher(peep('k:k1-wach', 40), 'Wow! Wie soll er heißen?', 20)}
     </div>
-    ${wissen('Wie jemand auf eine gute Nachricht antwortet, ist für eine Freundschaft sehr wichtig. Wer sich mitfreut und nachfragt, hat oft engere Beziehungen (Gable und andere, 2004). Merk dir: zuhören, Wort halten, mitfreuen.')}
+    ${wissen('Wie jemand auf eine gute Nachricht antwortet, ist für eine Freundschaft sehr wichtig. Wer sich mitfreut und nachfragt, hat oft engere Beziehungen. Merk dir: zuhören, Wort halten, mitfreuen.')}
   `));
 
-  s.push(seite(1, `
-    ${ueb('1.4', 'Rücken an Rücken atmen', meta(['uhr', '10 Min'], ['paar', 'zu zweit']))}
+  // 1.4 Fassung 6: Freundschafts-Tisch mit kleinem Schritt statt Einkreis-Quiz
+  s.push(seite(1, `${merk('tisch')}
+    ${ueb('1.4', 'Rücken an Rücken atmen', meta(['uhr', '8 Min'], ['paar', 'zu zweit']))}
     <p class="lead">Freunde merken oft, wie es dem anderen geht, auch ohne Worte. In dieser Übung spürt ihr nur den Atem.</p>
-    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Setzt euch Rücken an Rücken auf den Boden. Wer das nicht mag, setzt sich Schulter an Schulter.', 'Schließt die Augen oder schaut auf den Boden. Atmet ruhig.', 'Spür den Rücken der anderen Person. Merkst du, wann sie einatmet?', 'Versucht, ohne Worte im gleichen Takt zu atmen. Eine Minute lang.', 'Steht langsam auf und sagt: „Danke.“'])}
-      ${peep('u:k4-still', 46)}
+    <div class="zwei" style="grid-template-columns:1fr 36mm;align-items:center">
+      ${aktion('herz', 'So geht es', ['Setzt euch Rücken an Rücken auf den Boden. Zu dritt geht es im Dreieck. Wer das nicht mag, sitzt Schulter an Schulter.', 'Schließt die Augen oder schaut auf den Boden. Atmet ruhig.', 'Spür den Rücken der anderen. Merkst du, wann sie einatmen?', 'Versucht, ohne Worte im gleichen Takt zu atmen. Eine Minute lang.'])}
+      ${peep('u:k4-still', 42)}
     </div>
     ${ankreuzen('Habt ihr im gleichen Takt geatmet?', ['ja', 'manchmal', 'nein'])}
-    ${ankreuzen('Nach der Übung fühle ich mich:', ['ruhiger', 'gleich', 'unruhiger'])}
-    ${teil('!', 'Kreis die vier Beine einer guten Freundschaft ein.')}
-    ${kreisEin(['Vertrauen', 'viel Geld', 'Geben und Nehmen', 'immer gleiche Meinung', 'Respekt', 'beliebt sein', 'Spaß'])}
-    ${teil('!', 'Das kann ich gut als Freund. Kreuz an.')}
-    ${tickliste([['👂', 'zuhören'], ['🤞', 'Wort halten'], ['🎉', 'mich mitfreuen'], ['🤝', 'helfen'], ['😄', 'andere zum Lachen bringen'], ['🤫', 'Geheimnisse für mich behalten']], 3)}
+    <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('schloss')} Mein Freundschafts-Tisch <span style="font-weight:400;color:var(--leise)">· nur für dich</span></p>
+      <p>Denk an eine Freundschaft. Den Namen schreibst du nicht auf. Wie stark ist jedes Bein gerade? Kreis 1 bis 5 ein.</p>
+      <div class="ftisch">${BEINE.map(([e, t]) => `<div><span class="e">${e}</span><span class="t">${t}</span><span class="r">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</span></div>`).join('')}</div>
+      ${ankreuzen('Dieses Bein will ich stärker machen:', BEINE.map(([, t]) => t)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}</div>
+    ${teil('!', 'Mein kleiner Schritt diese Woche: Kreuz einen an.')}
+    ${tickliste(SCHRITT_FREUND, 3)}
+    ${ankreuzen('Nach einer Woche: geschafft?', ['ja', 'zum Teil', 'noch nicht'])}
     <div style="flex:1"></div>
     ${check(['Ich kenne die vier Beine einer guten Freundschaft.', 'Ich merke, wenn ein Bein wackelt.', 'Ich weiß, wie ich selbst ein guter Freund sein kann.'])}
   `));
 
   // ---------------- Kapitel 2
-  s.push(opener(2, 'Freunde findet man nicht an einem Tag. Freundschaft wächst Schritt für Schritt. Am Anfang stehen ein Lächeln, eine Frage und eine Gemeinsamkeit. In diesem Kapitel testest du, welche Fragen ein Gespräch am Laufen halten. Du triffst viele aus deiner Klasse im Kugellager. Und du übst, was du tust, wenn jemand Nein sagt.', [
+  s.push(opener(2, 'Freunde findet man nicht an einem Tag. Freundschaft wächst Schritt für Schritt. Am Anfang stehen ein Lächeln, eine Frage und eine Gemeinsamkeit. In diesem Kapitel testest du, welche Fragen ein Gespräch am Laufen halten. Im Gesprächs-Karussell redest du mit jedem aus der Gruppe. Und du übst, was du tust, wenn jemand Nein sagt.', [
     ['2.1', 'Das Fragen-Experiment', meta(['uhr', '15 Min'], ['gruppe', 'zu dritt'])],
-    ['2.2', 'Das Kugellager', meta(['uhr', '35 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
+    ['2.2', 'Das Gesprächs-Karussell', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe'])],
     ['2.3', 'Die Ansprech-Treppe', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'])],
-    ['2.4', 'Boden, Atem, Lächeln', meta(['uhr', '8 Min'], ['allein', 'allein'])],
+    ['2.4', 'Boden, Atem, Lächeln', meta(['uhr', '10 Min'], ['allein', 'allein'])],
   ], 'Wie wird aus einem Hallo eine Freundschaft?', 'u:k3-kopf'));
 
-  s.push(seite(2, `
+  s.push(seite(2, `${merk('fragen')}
     ${ueb('2.1', 'Das Fragen-Experiment', meta(['uhr', '15 Min'], ['gruppe', 'zu dritt']))}
     <p class="lead">Manche Fragen öffnen ein Gespräch. Andere machen es schnell zu. Findet heraus, welche.</p>
     <div class="fragen2">
@@ -306,33 +351,32 @@ function heft() {
     ${teil('!', 'Offen oder zu? Kreis die offenen Fragen ein.')}
     ${kreisEin(FRAGEN_KREIS)}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 62mm">
-      ${wissen('Wer Fragen stellt und nachfragt, wirkt sympathischer. Das zeigen Versuche (Huang und andere, 2017). Merk dir vier Dinge: fragen, zuhören, nachfragen, von dir erzählen.')}
+      ${wissen('Wer Fragen stellt und nachfragt, wirkt sympathischer. Das zeigen Versuche. Merk dir vier Dinge: fragen, zuhören, nachfragen, von dir erzählen.')}
       ${sprecher(peep('f:k4-zuhoeren', 42), 'Und dann? Erzähl mal!', 20)}
     </div>
   `));
 
-  s.push(seite(2, `
-    ${ueb('2.2', 'Das Kugellager', meta(['uhr', '35 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
-    <p class="lead">Ihr bildet zwei Kreise. Innen und außen stehen sich immer zwei gegenüber. Nach jeder Runde geht der Außenkreis einen Platz weiter. So redest du mit vielen in kurzer Zeit.</p>
-    ${aktion('klasse', 'So geht es', ['Zählt ab: 1, 2, 1, 2. Die Einsen bilden den Innenkreis und schauen nach außen. Die Zweien stellen sich gegenüber.', 'Die Lehrperson liest eine Frage-Karte vor. Ihr habt 90 Sekunden. Beide antworten, beide fragen nach.', 'Habt ihr eine Gemeinsamkeit gefunden? Dann zeigt euch einen Daumen hoch.', 'Der Außenkreis geht einen Platz nach rechts. Neue Frage.'])}
+  // 2.2 Fassung 6: Gesprächs-Karussell (jeder mit jedem) statt Kugellager; Sympathie-Lücke mit Zetteln, die nur die Lehrperson auswertet
+  s.push(seite(2, `${merk('karussell')}
+    ${ueb('2.2', 'Das Gesprächs-Karussell', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Du weißt jetzt, wie offene Fragen ein Gespräch öffnen. Probier es aus: Im Gesprächs-Karussell redest du mit jedem aus der Gruppe, eine Runde nach der anderen. Eure Lehrerin oder euer Lehrer redet mit.</p>
+    ${aktion('gruppe', `So geht es ${mat(M.fragen, M.zettel)}`, ['Bildet Paare. Die nächste Frage-Karte wird gezogen. Ihr habt 90 Sekunden: Beide antworten, beide fragen nach.', 'Habt ihr eine Gemeinsamkeit gefunden? Dann kreuzt sie unten an.', 'Jeder füllt still einen Gesprächs-Zettel aus und gibt ihn gefaltet eurer Lehrerin oder eurem Lehrer. Nur sie oder er liest ihn.', 'Neue Paare, neue Frage. Bis jeder mit jedem geredet hat.'])}
     ${teil('1', 'Kreuz nach jeder Runde an, ob ihr eine Gemeinsamkeit gefunden habt.')}
     <div class="kugel6">${KUGEL.slice(0, 6).map(([e, t], i) => `<div><span class="e">${e}</span><span><b>Runde ${i + 1}:</b> ${esc(t)}</span><span class="ok"><i></i> Gemeinsamkeit</span></div>`).join('')}</div>
-    ${teil('2', 'Die geheime Frage nach der letzten Runde')}
-    <p>Denk an dein letztes Gespräch. Schreib zwei Zahlen von 1 bis 5 auf einen Zettel, ohne Namen. Falte ihn und wirf ihn in die Box.</p>
-    <div class="mass2" style="grid-template-columns:1fr auto">
-      <span><b>Zahl 1:</b> So gut fand ich das Gespräch.</span><span class="z"><i style="width:12mm"></i></span>
-      <span><b>Zahl 2:</b> So gut fand mein Partner das Gespräch, glaube ich.</span><span class="z"><i style="width:12mm"></i></span>
-    </div>
-    ${vorhersage('Bei wie vielen ist Zahl 2 kleiner als Zahl 1?', ['bei wenigen', 'bei etwa der Hälfte', 'bei den meisten'])}
-    <div class="ankreuzen">${feld('Ergebnis: Bei', 'von', 12)}${feld('', 'Personen ist Zahl 2 kleiner.', 12)}</div>
-    ${wissen('Viele glauben nach einem Gespräch, dass sie dem anderen weniger gefallen haben. In Wahrheit mochte der andere sie mehr. Forscher nennen das die Sympathie-Lücke (Boothby und andere, 2018). Andere mögen dich oft mehr, als du denkst.')}
+    ${teil('2', 'Das Experiment: So sieht der Gesprächs-Zettel aus.')}
+    <div class="zmuster"><span>So gut fand <b>ich</b> das Gespräch:</span><span class="r">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</span>
+      <span>So gut fand es <b>mein Partner</b>, glaube ich:</span><span class="r">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</span>
+      <span class="kl">Eure Lehrerin oder euer Lehrer vergleicht: Was hast du geglaubt, und was hat dein Partner wirklich angekreuzt? Einzelne Zettel werden nie vorgelesen.</span></div>
+    ${vorhersage('Fanden die Partner die Gespräche schlechter, gleich gut oder besser als gedacht?', ['schlechter', 'gleich', 'besser'])}
+    <div class="ankreuzen">${feld('Ergebnis: In', 'von', 12)}${feld('', 'Gesprächen fand der Partner es besser als gedacht.', 12)}</div>
+    ${wissen('Viele glauben nach einem Gespräch, dass sie dem anderen weniger gefallen haben. In Wahrheit mochte der andere sie mehr. Forscher nennen das die Sympathie-Lücke. Andere mögen dich oft mehr, als du denkst.')}
   `));
 
-  s.push(seite(2, `
+  s.push(seite(2, `${merk('treppe')}
     ${ueb('2.3', 'Die Ansprech-Treppe', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt']))}
     <p class="lead">Jemanden ansprechen ist leichter in kleinen Schritten. Fünf Stufen führen vom Lächeln zur Verabredung. Manchmal sagt jemand Nein. Auch das übt ihr.</p>
     <div class="treppe5">${TREPPE.map(([e, t], i) => `<div style="background:${BRUECKE_FARBEN[i]};height:${25 + i * 5}mm"><span class="sn">${i + 1}</span><span class="e">${e}</span>${t}</div>`).join('')}</div>
-    ${aktion('karten', 'Das Rollenspiel zu dritt', ['A zieht eine Orts-Karte: Wo trefft ihr euch? B zieht verdeckt eine Antwort-Karte.', 'A geht die Treppe hoch, Stufe für Stufe. B spielt mit und antwortet freundlich.', 'Auf Stufe 5 macht A einen Vorschlag. Jetzt antwortet B so, wie es auf der Antwort-Karte steht.', 'A reagiert freundlich, auch bei einem Nein. C kreuzt an. Dann tauscht ihr.'])}
+    ${aktion('karten', `Das Rollenspiel zu dritt ${mat(M.orte)}`, ['A zieht eine Orts-Karte: Wo trefft ihr euch? B zieht verdeckt eine Antwort-Karte.', 'A geht die Treppe hoch, Stufe für Stufe. B spielt mit und antwortet freundlich.', 'Auf Stufe 5 macht A einen Vorschlag. Jetzt antwortet B so, wie es auf der Antwort-Karte steht.', 'A reagiert freundlich, auch bei einem Nein. C kreuzt an. Dann tauscht ihr.'])}
     <div class="chips-gut"><span class="lab">Bei einem Nein kannst du sagen:</span>${NACH_NEIN.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     ${kreuzTabelle('Für C: Hat A das gemacht?', [...TREPPE.map(([e, t]) => [e, t]), ['💚', 'freundlich bei Nein']], ['Runde 1', 'Runde 2', 'Runde 3'], { nummer: false, fett: true })}
     <div class="zwei" style="align-items:end;flex:1">
@@ -342,8 +386,8 @@ function heft() {
     ${wissen('Ein Nein tut weh. Aber es sagt nichts über deinen Wert. Vielleicht hat der andere keine Zeit oder einen schlechten Tag. Sag freundlich „Okay“ und versuch es später oder bei jemand anderem. Ein Nein ist kein Urteil über dich.')}
   `));
 
-  s.push(seite(2, `
-    ${ueb('2.4', 'Boden, Atem, Lächeln', meta(['uhr', '8 Min'], ['allein', 'allein']))}
+  s.push(seite(2, `${merk('boden')}
+    ${ueb('2.4', 'Boden, Atem, Lächeln', meta(['uhr', '10 Min'], ['allein', 'allein']))}
     <p class="lead">Vor einem Hallo klopft bei vielen das Herz. Das ist normal. Diese Übung macht dich ruhiger. Du kannst sie überall machen, auch im Bus.</p>
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
       ${aktion('herz', 'So geht es', ['Stell beide Füße fest auf den Boden. Spür, wie der Boden dich trägt.', 'Atme durch die Nase ein und zähl bis 4. Atme durch den Mund aus und zähl bis 6. Dreimal.', 'Lächle ein kleines bisschen. Spür, wie sich dein Gesicht verändert.', 'Denk an eine Person, mit der du gern reden würdest. Stell dir vor, wie du „Hallo“ sagst und sie zurücklächelt.'])}
@@ -352,7 +396,8 @@ function heft() {
     ${atemtakt()}
     ${ankreuzen('Nach der Übung fühle ich mich:', ['mutiger', 'gleich', 'nervöser'])}
     ${teil('!', 'Mein kleiner Schritt diese Woche. Kreuz einen an.')}
-    ${tickliste([['🙂', 'jemanden im Bus grüßen'], ['❓', 'in der Pause eine offene Frage stellen'], ['🍽️', 'mich in der Kantine zu jemandem setzen'], ['🎨', 'eine AG oder einen Verein anschauen'], ['👂', 'nachfragen: „Und dann?“'], ['📅', 'jemanden fragen: „Kommst du mit?“']], 3)}
+    ${tickliste(KLEINER_SCHRITT, 3)}
+    ${ankreuzen('Nach einer Woche: geschafft?', ['ja', 'zum Teil', 'noch nicht'])}
     <div style="flex:1"></div>
     ${check(['Ich kann offene Fragen stellen.', 'Ich kenne die fünf Stufen, um jemanden anzusprechen.', 'Ich weiß: Ein Nein ist kein Urteil über mich.'])}
   `));
@@ -365,9 +410,9 @@ function heft() {
     ['3.4', 'Die Seifenblase', meta(['uhr', '8 Min'], ['allein', 'allein'])],
   ], 'Wie klären wir einen Streit, ohne die Freundschaft zu verlieren?', 'a:k3-kopf'));
 
-  s.push(seite(3, `
+  s.push(seite(3, `${merk('haende')}
     ${ueb('3.1', 'Das Hände-Experiment', meta(['uhr', '20 Min'], ['paar', 'zu zweit']))}
-    <p class="lead">Was passiert, wenn jemand Druck macht? Probiert es mit den Händen aus. Vorsichtig und langsam.</p>
+    <p class="lead">Was passiert, wenn jemand Druck macht? Probiert es mit den Händen aus. Vorsichtig und langsam. Seid ihr zu dritt, schaut die dritte Person zu, dann wird getauscht.</p>
     ${vorhersage('A drückt sanft gegen die Hände von B. Was macht B?', ['drückt zurück', 'gibt nach', 'nichts'])}
     ${aktion('paar', 'So geht das Experiment', ['Stellt euch gegenüber. Hebt die Hände auf Schulterhöhe. Die Handflächen berühren sich leicht.', 'A drückt langsam und sanft gegen die Hände von B. A sagt nichts dazu.', 'Was macht B? Merkt es euch.', 'Jetzt öffnet A die Hände und hält sie locker hin. Was macht B jetzt? Dann tauscht ihr.'])}
     ${ankreuzen('Bei Druck habe ich:', ['zurückgedrückt', 'nachgegeben', 'nichts gemacht'])}
@@ -377,44 +422,43 @@ function heft() {
     </div>
     ${wissen('Bei Druck drücken die meisten von allein zurück. Bei einem Vorwurf ist es genauso: Der andere wehrt sich. Eine Ich-Botschaft ist wie eine offene Hand. Dann kann der andere zuhören.')}
     ${teil('2', 'Das Gründe-Rennen')}
-    <p>Deine Freundin Amira sitzt heute in Mathe neben jemand anderem. Dein erster Gedanke: „Sie ist sauer auf mich.“ Sammelt in der Gruppe in einer Minute andere Gründe. Die Lehrperson zählt mit.</p>
-    <div class="ankreuzen">${feld('Unsere Gründe in einer Minute:', '', 16)}</div>
+    <p><b>Runde 1:</b> Deine Freundin Amira sitzt heute in Mathe neben jemand anderem. <b>Runde 2:</b> Noah grüßt dich heute im Bus nicht. Dein erster Gedanke ist jedes Mal: „Bestimmt ist das wegen mir.“ Sammelt in einer Minute so viele andere Gründe wie möglich.</p>
+    <div class="ankreuzen">${feld('Runde 1: Gründe', '', 14)}${feld('Runde 2: Gründe', '', 14)}</div>
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 70mm">
       ${regel('Erst nachfragen, dann urteilen. Frag einfach: „Ist alles okay zwischen uns?“')}
       ${sprecher(peep('f:k4-erzaehlen', 40), 'Ich war traurig, als …', 18)}
     </div>
   `));
 
-  s.push(seite(3, `
+  // 3.2 Fassung 6: Gruppe 3 bis 5; „Vorwurf oder Ich-Botschaft?“ mit versteckten Vorwürfen statt Wörter einkreisen
+  s.push(seite(3, `${merk('weg')}
     ${ueb('3.2', 'Der Ich-Botschafts-Weg', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
     <p class="lead">Drei Karten liegen hintereinander auf dem Boden. Auf jedem Feld sagst du einen Teil der Ich-Botschaft. So lernt dein Körper die Reihenfolge mit.</p>
-    ${stufen(ICH3, ['#2f7fbf', '#5a4fcf', '#0e8a73'])}
-    ${aktion('raum', 'So geht es', ['Ihr seid vier oder fünf. Legt die drei Boden-Karten hintereinander.', 'Eine Person zieht eine Krisen-Karte und liest sie vor.', 'Sie geht über die drei Felder und sagt auf jedem Feld einen Teil.', 'Die Gruppe zeigt Daumen hoch, wenn ein Teil gut war. Dann ist die nächste Person dran.'])}
+    ${stufen(ICH3, ICH_FARBEN)}
+    ${aktion('raum', `So geht es ${mat(M.weg, M.krisen)}`, ['Ihr seid 3 bis 5. Legt die drei Boden-Karten hintereinander.', 'Eine Person zieht eine Krisen-Karte und liest sie vor.', 'Sie geht über die drei Felder und sagt auf jedem Feld einen Teil.', 'Die anderen zeigen Daumen hoch, wenn ein Teil gut war. Dann ist die nächste Person dran.'])}
     ${teil('!', 'Welcher Teil ist das? Schreib 1, 2 oder 3 ins Kästchen.')}
     <div class="teile6">${TEILE.map(([t]) => `<div><span>${esc(t)}</span><i></i></div>`).join('')}</div>
-    ${teil('!', 'Diese Wörter machen aus einer Ich-Botschaft schnell einen Vorwurf. Kreis sie ein.')}
-    ${kreisEin(['immer', 'ich', 'nie', 'traurig', 'du bist so …', 'ich wünsche mir'])}
-    <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 60mm">
-      ${wissen('Eine Ich-Botschaft hat drei Teile: Was ist passiert? Wie geht es mir? Was wünsche ich mir? Wörter wie „immer“ und „nie“ lässt du weg. Sie klingen wie ein Angriff.')}
-      ${peep('a:k3-schlichter', 52)}
-    </div>
+    ${teil('!', 'Vorwurf 👉 oder Ich-Botschaft 🗣️? Kreuz an. Achtung: Nicht jeder Satz mit „Ich“ ist eine Ich-Botschaft.')}
+    <div class="teile6 vi">${VORWURF_ICH.map(([t]) => `<div><span>${esc(t)}</span><span class="wahl2"><i></i><span class="e">👉</span><i></i><span class="e">🗣️</span></span></div>`).join('')}</div>
+    ${wissen('Eine Ich-Botschaft hat drei Teile: Was ist passiert? Wie geht es mir? Was wünsche ich mir? „Ich finde, du bist …“ ist ein Vorwurf mit „Ich“ davor. Und Wörter wie „immer“ und „nie“ klingen wie ein Angriff.')}
   `));
 
-  s.push(seite(3, `
+  s.push(seite(3, `${merk('bruecke')}
     ${ueb('3.3', 'Die Klärungs-Brücke', meta(['uhr', '40 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum']))}
     <p class="lead">Nach einem Streit stehen zwei Freunde auf zwei Seiten. Die Klärungs-Brücke hat fünf Schritte. Ihr geht sie von beiden Seiten und trefft euch in der Mitte.</p>
     <div class="bruecke"><span class="ende">A</span>${BRUECKE.map(([e, t, b], i) => `<div style="background:${BRUECKE_FARBEN[i]}"><span class="sn">${i + 1}</span><span class="e">${e}</span><b>${t}</b><span class="t">${esc(b)}</span></div>`).join('')}<span class="ende">B</span></div>
-    ${aktion('karten', 'Das Rollenspiel zu dritt', ['A und B ziehen eine Krisen-Karte. Die Karte ist erfunden. C beobachtet.', 'A und B stellen sich an die zwei Enden der Brücke. Bei jedem Schritt gehen beide einen Schritt aufeinander zu.', 'In der Mitte findet ihr eine Lösung. Wer etwas falsch gemacht hat, sagt Sorry, ohne „aber“.', 'C kreuzt an. Dann tauscht ihr, bis jeder einmal C war.'])}
+    ${aktion('karten', `Das Rollenspiel zu dritt ${mat(M.bruecke, M.krisen)}`, ['A und B ziehen eine Krisen-Karte. Die Karte ist erfunden. C beobachtet.', 'A und B stellen sich an die zwei Enden der Brücke. Bei jedem Schritt gehen beide einen Schritt aufeinander zu.', 'In der Mitte findet ihr eine Lösung. Wer etwas falsch gemacht hat, sagt Sorry, ohne „aber“.', 'C kreuzt an. Dann tauscht ihr, bis jeder einmal C war.'])}
     ${kreuzTabelle('Für C: Geschafft?', [...BRUECKE.map(([e, t]) => [e, t]), ['🙏', 'Sorry ohne „aber“']], ['Runde 1', 'Runde 2', 'Runde 3'], { nummer: false, fett: true })}
+    ${ankreuzen('Am schwersten war für mich Schritt:', ['1', '2', '3', '4', '5'])}
     <div class="chips-gut"><span class="lab">Nach einer Entschuldigung kannst du sagen:</span>${VERZEIHEN.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     <div class="zwei" style="align-items:end;flex:1">
-      ${sprecher(peep('a:k4-sorry', 44), 'Es tut mir leid, dass ich gelacht habe.', 22)}
-      ${sprecher(peep('a:k4-ok', 44), 'Danke. Ich brauche noch etwas Zeit.', 22)}
+      ${sprecher(peep('a:k4-sorry', 32), 'Es tut mir leid, dass ich gelacht habe.', 16)}
+      ${sprecher(peep('a:k4-ok', 32), 'Danke. Ich brauche noch etwas Zeit.', 16)}
     </div>
     ${wissen('Verzeihen heißt: den Ärger loslassen. Das darf Zeit brauchen. Du darfst sagen: „Ich brauche noch etwas Zeit.“ Und wer sich entschuldigt, sagt kein „aber“. Sonst klingt es wie eine Ausrede.')}
   `));
 
-  s.push(seite(3, `
+  s.push(seite(3, `${merk('blase')}
     ${ueb('3.4', 'Die Seifenblase', meta(['uhr', '8 Min'], ['allein', 'allein']))}
     <p class="lead">Im Ärger ist der Atem schnell und kurz. Ein Gespräch klappt besser, wenn du ruhig bist. Stell dir vor, du pustest eine Seifenblase. Ganz langsam, damit sie nicht platzt.</p>
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
@@ -425,7 +469,7 @@ function heft() {
     <div class="blasen">${blasenSvg()}</div>
     ${ankreuzen('Nach dem Pusten fühle ich mich:', ['ruhiger', 'gleich', 'noch wütend'])}
     ${teil('!', 'Wenn es mit einem Freund kriselt, probiere ich … Kreuz eins oder zwei an.')}
-    ${tickliste([['🧊', 'abkühlen, bevor ich rede'], ['❓', 'fragen: „Wie hast du das gemeint?“'], ['🗣️', 'mit „Ich …“ anfangen'], ['👂', 'die andere Seite anhören'], ['🙏', 'Sorry sagen, ohne „aber“'], ['🕊️', 'mir Zeit zum Verzeihen nehmen']], 3)}
+    ${tickliste(KRISEL_TRICKS, 3)}
     <div style="flex:1"></div>
     ${check(['Ich kann eine Ich-Botschaft in drei Teilen sagen.', 'Ich kenne die fünf Schritte der Klärungs-Brücke.', 'Ich weiß: Erst nachfragen, dann urteilen.'])}
   `));
@@ -433,14 +477,14 @@ function heft() {
   // ---------------- Kapitel 4
   s.push(opener(4, 'Eine gute Freundschaft fühlt sich frei an. Manchmal wird aus Freundschaft aber Druck. Jemand kontrolliert dich, nutzt dich aus oder verlangt, dass du schweigst. In diesem Kapitel spürst du in einem Spiel, wie sich Kontrolle anfühlt. Ihr lernt vier Warnsignale kennen. Und ihr übt, Nein zu sagen und trotzdem freundlich zu bleiben.', [
     ['4.1', 'Folge meiner Hand', meta(['uhr', '20 Min'], ['paar', 'zu zweit'], ['raum', 'Raum'])],
-    ['4.2', 'Die Warnsignal-Linie', meta(['uhr', '20 Min'], ['klasse', 'Klasse'], ['raum', 'Raum'])],
-    ['4.3', 'Nein sagen, Freund bleiben', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'])],
+    ['4.2', 'Die Warnsignal-Linie', meta(['uhr', '22 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
+    ['4.3', 'Nein sagen, Freund bleiben', meta(['uhr', '33 Min'], ['gruppe', 'zu dritt'])],
     ['4.4', 'Den Rucksack abstellen', meta(['uhr', '10 Min'], ['allein', 'allein'])],
   ], 'Woran merke ich, dass aus Freundschaft Druck wird?', 'n:k4-kopf'));
 
-  s.push(seite(4, `
+  s.push(seite(4, `${merk('hand')}
     ${ueb('4.1', 'Folge meiner Hand', meta(['uhr', '20 Min'], ['paar', 'zu zweit'], ['raum', 'Raum']))}
-    <p class="lead">Ein Spiel aus dem Theater. Eine Person führt, die andere folgt. Wie fühlt es sich an, wenn immer nur einer bestimmt? Und wie, wenn ihr es zusammen macht?</p>
+    <p class="lead">Ein Spiel aus dem Theater. Eine Person führt, die andere folgt. Wie fühlt es sich an, wenn immer nur einer bestimmt? Und wie, wenn ihr es zusammen macht? Seid ihr zu dritt, passt die dritte Person auf, dann wird getauscht.</p>
     ${vorhersage('Wann fühlst du dich am wohlsten?', ['wenn ich folge', 'wenn ich führe', 'wenn wir es zusammen machen'])}
     <div class="runden3">
       <div><span class="rn">Runde 1 · 1 Min.</span><b>A führt</b><span>A hält die Hand flach vor das Gesicht von B, eine Handbreit entfernt. B folgt der Hand mit dem Gesicht, immer im gleichen Abstand. A führt B durch den Raum.</span></div>
@@ -460,20 +504,21 @@ function heft() {
     </div>
   `));
 
-  s.push(seite(4, `
-    ${ueb('4.2', 'Die Warnsignal-Linie', meta(['uhr', '20 Min'], ['klasse', 'Klasse'], ['raum', 'Raum']))}
-    <p class="lead">Am Boden liegt eine lange Linie. Auf der einen Seite steht 💚 „tut gut“, auf der anderen 🚩 „Warnsignal“. An der Wand hängen vier Plakate mit den Warnsignalen.</p>
+  // 4.2 Fassung 6: mit Grauzonen und Wechsel-Fragen
+  s.push(seite(4, `${merk('linie')}
+    ${ueb('4.2', 'Die Warnsignal-Linie', meta(['uhr', '22 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
+    <p class="lead">Am Boden liegt eine Linie: an einem Ende 💚 „tut gut“, am anderen 🚩 „Warnsignal“. An der Wand hängen die vier Warnsignale. ${mat(M.signale, M.enden)}</p>
     <div class="signale">${SIGNALE.map(([e, t, b], i) => `<div style="background:${SIGNAL_FARBEN[i]}"><span class="e">${e}</span><b>${t}</b><span class="t">${esc(b)}</span></div>`).join('')}</div>
-    ${aktion('raum', 'So geht es', ['Die Lehrperson liest eine Szene vor. Stell dich auf die Linie: Tut das gut, oder ist es ein Warnsignal?', 'Wer bei 🚩 steht, zeigt auf ein Warnsignal-Plakat an der Wand.', 'Zwei Personen sagen, warum sie da stehen. Danach kreuzt du in der Tabelle an.'])}
+    ${aktion('raum', 'So geht es', ['Eine Szene wird vorgelesen. Stell dich auf die Linie. Auch die Mitte ist erlaubt.', 'Wer bei 🚩 steht, zeigt auf ein Warnsignal. Jeder sagt in einem Satz, warum er da steht.', 'Manchmal kommt eine <b>Wechsel-Frage</b>. Wer jetzt anders denkt, wechselt den Platz. Dann kreuz an.'])}
     ${kreuzTabelle('Szene', [['💚', 'tut gut'], ...SIGNALE.map(([e, t]) => [e, t])], LINIE.map(([t]) => t))}
-    ${wissen('Ein Warnsignal heißt nicht, dass der andere ein schlechter Mensch ist. Aber hier stimmt etwas nicht. Hör auf dein Bauchgefühl. Fühlt sich etwas eng oder schwer an, nimm das ernst und rede darüber.')}
+    ${wissen('Ein Warnsignal heißt nicht, dass der andere ein schlechter Mensch ist. Aber hier stimmt etwas nicht. Manchmal kippt etwas, das okay war, durch einen einzigen Satz. Fühlt sich etwas eng oder schwer an, nimm das ernst und rede darüber.')}
   `));
 
-  s.push(seite(4, `
-    ${ueb('4.3', 'Nein sagen, Freund bleiben', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt']))}
+  s.push(seite(4, `${merk('nein')}
+    ${ueb('4.3', 'Nein sagen, Freund bleiben', meta(['uhr', '33 Min'], ['gruppe', 'zu dritt']))}
     <p class="lead">Ein echter Freund hält dein Nein aus. Ihr übt einen Satz in zwei Teilen: ein klares Nein und ein freundlicher Satz. Und ihr übt, was du tust, wenn der Druck bleibt.</p>
     ${stufen(NEIN3, ['#d4446c', '#0e8a73', '#5a4fcf'])}
-    ${aktion('karten', 'Das Rollenspiel zu dritt', ['A zieht eine Druck-Karte und sagt den Satz zu B. Die Karten sind erfunden.', 'B antwortet mit Schritt 1 und 2. Ruhige Stimme, gerade stehen, A anschauen.', 'A zieht eine Reaktions-Karte. Entweder sagt A „Okay.“ oder macht noch mehr Druck.', 'Bei mehr Druck geht B weg: Schritt 3. C kreuzt an. Dann tauscht ihr.'])}
+    ${aktion('karten', `Das Rollenspiel zu dritt ${mat(M.druck)}`, ['A zieht eine Druck-Karte und sagt den Satz zu B. Die Karten sind erfunden.', 'B antwortet mit Schritt 1 und 2. Ruhige Stimme, gerade stehen, A anschauen.', 'A zieht eine Reaktions-Karte. Entweder sagt A „Okay.“ oder macht noch mehr Druck.', 'Bei mehr Druck geht B weg: Schritt 3. C kreuzt an. Dann tauscht ihr.'])}
     ${kreuzTabelle('Für C: Hat B das gemacht?', [['✋', 'klares Nein'], ['💚', 'freundlicher Satz'], ['🗣️', 'ruhige Stimme'], ['🚪', 'gehen bei Druck']], ['Runde 1', 'Runde 2', 'Runde 3'], { nummer: false, fett: true })}
     ${ankreuzen('Nein sagen und freundlich bleiben war für mich:', ['leicht', 'geht so', 'schwer'])}
     <div class="zwei" style="align-items:end;flex:1">
@@ -483,7 +528,7 @@ function heft() {
     ${wissen('Echte Freunde akzeptieren ein Nein. Vielleicht sind sie kurz enttäuscht, aber sie bleiben deine Freunde. Wer nach einem Nein droht oder dich auslacht, macht Druck. Dann darfst du gehen und Hilfe holen. Es ist nicht deine Schuld.')}
   `));
 
-  s.push(seite(4, `
+  s.push(seite(4, `${merk('rucksack')}
     ${ueb('4.4', 'Den Rucksack abstellen', meta(['uhr', '10 Min'], ['allein', 'allein']))}
     <p class="lead">Druck in einer Freundschaft fühlt sich oft an wie ein schwerer Rucksack. Du trägst ihn überall mit. In dieser Übung spürst du, wie es ist, ihn abzustellen.</p>
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
@@ -495,13 +540,13 @@ function heft() {
     ${kreisEin(GEHEIMNISSE)}
     ${regel('Schlechte Geheimnisse machen Angst oder schaden jemandem. Die darfst du erzählen. Das ist kein Petzen, sondern Hilfe holen.')}
     ${teil('!', 'Wenn mir eine Freundschaft nicht guttut, kann ich … Kreuz an.')}
-    ${tickliste([['✋', 'klar Nein sagen'], ['🧭', 'auf mein Bauchgefühl hören'], ['👫', 'mehr Zeit mit anderen verbringen'], ['🧑‍🏫', 'mit dem SePAS reden'], ['👨‍👩‍👧', 'mit meiner Familie reden'], ['📞', '116 111 anrufen']], 3)}
+    ${tickliste(NICHT_GUT, 3)}
     <div style="flex:1"></div>
     ${hilfeLeiste()}
     ${check(['Ich kenne vier Warnsignale in einer Freundschaft.', 'Ich kann Nein sagen und freundlich bleiben.', 'Ich weiß, wo ich Hilfe bekomme.'])}
   `));
 
-  s.push(seite(4, `
+  s.push(seite(4, `${merk('blick')}
     <div class="ueb"><div class="ueb-zeile"><span class="ueb-nr">Für dich</span></div><h2>Freundschaft auf einen Blick</h2></div>
     <p class="lead">Das Wichtigste aus allen vier Kapiteln. Und wo du Hilfe bekommst, wenn eine Freundschaft dir nicht guttut.</p>
     <div class="blick">${[
@@ -517,130 +562,165 @@ function heft() {
   return s.join('\n');
 }
 
-// ---------------------------------------------------------------- Karten
-function karten() {
+// ---------------------------------------------------------------- Material: jede Vorlage auf einer eigenen Seite
+const MAT_CSS = `
+.plak { flex: 1; display: flex; flex-direction: column; }
+.plak > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; text-align: center; padding: 6mm 16mm; border-bottom: 0.4mm dashed #8f9a94; }
+.plak > div:last-child { border-bottom: 0; }
+.plak .kl { font: 700 13pt 'Bricolage'; }
+.plak .e { font-family: 'Noto Color Emoji'; font-size: 54pt; line-height: 1; }
+.plak h1 { font-size: 36pt; line-height: 1.1; }
+.plak p { font-size: 14pt; color: #5b6474; max-width: 160mm; }
+.plak .nr { width: 24mm; height: 24mm; border-radius: 50%; color: #fff; display: grid; place-items: center; font: 700 44pt/1 'Bricolage'; }
+.plak .zeile3 { display: flex; align-items: center; gap: 7mm; }
+.gz { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); border-top: 0.3mm dashed #8f9a94; border-left: 0.3mm dashed #8f9a94; }
+.gz > div { border-right: 0.3mm dashed #8f9a94; border-bottom: 0.3mm dashed #8f9a94; padding: 4mm 5mm; display: flex; flex-direction: column; gap: 2mm; font-size: 9.6pt; }
+.gz h3 { font-size: 11.5pt; color: #0b6b59; display: flex; justify-content: space-between; align-items: center; }
+.gz h3 i { width: 10mm; height: 7mm; border: 0.45mm solid #0b6b59; border-radius: 1.5mm; display: inline-block; }
+.gz .z { display: flex; gap: 2mm; align-items: flex-end; } .gz .z .l { flex: 1; border-bottom: 0.35mm solid #c9d0da; height: 6mm; }
+.gz .r { display: flex; gap: 1.6mm; } .gz .r span { width: 6.4mm; height: 6.4mm; border-radius: 50%; border: 0.45mm solid #0b6b59; display: grid; place-items: center; font: 700 8.5pt 'Bricolage'; color: #0b6b59; }
+.gz .kl { font-size: 7.6pt; color: #5b6474; margin-top: auto; }
+`;
+
+function material() {
   const b = [];
+  const k = (key) => [MI[key].kap, MI[key].code, MI[key].titel, minfo(key)];
   const vi = ['#3d33a8', '#eceafc'], gr = ['#0b6b59', '#dcf2ec'], or = ['#a35f00', '#fdf0d8'], ro = ['#b23157', '#fbe3ea'];
-  // S. 1: Bein-Karten für drei Vierergruppen
+  const plak = (teile) => `<div class="plak">${teile.join('')}</div>`;
+  // M1 Bein-Karten (drei Sätze)
   const bein = ([e, w, s2]) => karte('Bein', vi[0], vi[1], 'Übung 1.1', { e, w, s: s2 });
-  b.push(raster('Bein-Karten', 'Übung 1.1 · drei Sätze mit je vier Karten · ausschneiden', [...BEINE.map(bein), ...BEINE.map(bein), ...BEINE.map(bein)]));
-  // S. 2–3: Ecken-Plakate, zwei pro Seite
-  const plakat = (inhalt, oben) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm;text-align:center;padding:12mm 18mm;${oben ? 'border-bottom:0.4mm dashed #8f9a94' : ''}">${inhalt}</div>`;
-  for (let i = 0; i < 4; i += 2) {
-    b.push(`<section class="pm" style="padding:0;gap:0">${BEINE.slice(i, i + 2).map(([e, t, s2], j) => plakat(`<span style="font:700 16pt Bricolage;color:#5a4fcf">Ecke ${i + j + 1} · Übung 1.2</span><span style="font-family:'Noto Color Emoji';font-size:60pt;line-height:1">${e}</span><h1 style="font-size:40pt;line-height:1.1;color:#5a4fcf">${esc(t)}</h1><p style="font-size:15pt;color:#5b6474;max-width:150mm">${esc(s2)}</p>`, j === 0)).join('')}</section>`);
-  }
-  // S. 4: Themen und gute Nachrichten (Drei Proben)
-  b.push(raster('Themen und gute Nachrichten', 'Übung 1.3 · ein Satz pro Dreiergruppe', [...THEMEN.map(([e, w]) => karte('Zuhör-Probe', vi[0], vi[1], 'Thema', { e, w, s: 'Erzähl eine Minute lang.' })), ...GUTE_NACHRICHT.map(([e, w]) => karte('Mitfreu-Probe', or[0], or[1], 'gute Nachricht', { e, w }, 'text'))]));
-  // S. 5: Frage-Karten für das Kugellager
-  b.push(raster('Frage-Karten für das Kugellager', 'Übung 2.2 · für die Lehrperson zum Vorlesen', KUGEL.map(([e, w], i) => karte('Kugellager', gr[0], gr[1], 'Runde ' + (i + 1), { e, w }, 'text'))));
-  // S. 6: Orts- und Antwort-Karten
-  b.push(raster('Orte und Antworten', 'Übung 2.3 · ein Satz pro Dreiergruppe', [...ORTE.map(([e, w, s2]) => karte('Ort', gr[0], gr[1], 'Übung 2.3', { e, w, s: s2 })), ...ANTWORTEN.map(([e, w, s2]) => karte('Antwort', or[0], or[1], 'verdeckt ziehen', { e, w, s: s2 }))]));
-  // S. 7–10: Boden-Karten: Ich-Botschafts-Weg (3) und Klärungs-Brücke (5), zwei pro Seite
-  const boden = [...ICH3.map(([e, t, bsp], i) => ['Ich-Botschafts-Weg · Übung 3.2', i + 1, e, t, bsp, ['#2f7fbf', '#5a4fcf', '#0e8a73'][i]]), ...BRUECKE.map(([e, t, bsp], i) => ['Klärungs-Brücke · Übung 3.3', i + 1, e, t, bsp, BRUECKE_FARBEN[i]])];
-  for (let i = 0; i < boden.length; i += 2) {
-    b.push(`<section class="pm" style="padding:0;gap:0">${boden.slice(i, i + 2).map(([set, n, e, t, bsp, farbe], j) => plakat(`<span style="font:700 13pt Bricolage;color:${farbe}">${set}</span><div style="display:flex;align-items:center;gap:8mm"><span style="width:30mm;height:30mm;border-radius:50%;background:${farbe};color:#fff;display:grid;place-items:center;font:700 56pt/1 Bricolage">${n}</span><span style="font-family:'Noto Color Emoji';font-size:54pt;line-height:1">${e}</span></div><h1 style="font-size:36pt;line-height:1.1">${esc(t)}</h1><p style="font-size:16pt;color:#5b6474">${esc(bsp)}</p>`, j === 0)).join('')}</section>`);
-  }
-  // S. 11: Krisen-Karten
-  b.push(raster('Krisen-Karten', 'Übung 3.2 und 3.3 · alle Situationen sind erfunden', KRISEN.map(([e, w, s2]) => karte('Krise', or[0], or[1], 'Übung 3.2 · 3.3', { e, w, s: s2 }))));
-  // S. 12–13: Warnsignal-Plakate, zwei pro Seite
-  for (let i = 0; i < 4; i += 2) {
-    b.push(`<section class="pm" style="padding:0;gap:0">${SIGNALE.slice(i, i + 2).map(([e, t, s2], j) => plakat(`<span style="font:700 16pt Bricolage;color:${SIGNAL_FARBEN[i + j]}">Warnsignal · Übung 4.2</span><span style="font-family:'Noto Color Emoji';font-size:60pt;line-height:1">${e}</span><h1 style="font-size:40pt;line-height:1.1;color:${SIGNAL_FARBEN[i + j]}">${esc(t)}</h1><p style="font-size:15pt;color:#5b6474;max-width:150mm">${esc(s2)}</p>`, j === 0)).join('')}</section>`);
-  }
-  // S. 14: Enden der Linie
-  b.push(`<section class="pm" style="padding:0;gap:0">${[['💚', 'tut gut', 'Hier fühle ich mich frei und sicher.', '#0e8a73'], ['🚩', 'Warnsignal', 'Hier stimmt etwas nicht.', '#d4446c']].map(([e, t, s2, f], j) => plakat(`<span style="font:700 16pt Bricolage;color:${f}">Ende der Linie · Übung 4.2</span><span style="font-family:'Noto Color Emoji';font-size:70pt;line-height:1">${e}</span><h1 style="font-size:44pt;color:${f}">${t}</h1><p style="font-size:16pt;color:#5b6474">${s2}</p>`, j === 0)).join('')}</section>`);
-  // S. 15: Druck- und Reaktions-Karten
-  b.push(raster('Druck-Karten und Reaktionen', 'Übung 4.3 · alle Sätze sind erfunden · ein Satz pro Dreiergruppe', [...DRUCK_KARTEN.map(([e, w]) => karte('Druck', ro[0], ro[1], 'A liest vor', { e, w }, 'text')), ...REAKTIONEN.map(([e, w, s2]) => karte('Reaktion', e === '💚' ? gr[0] : ro[0], e === '💚' ? gr[1] : ro[1], 'verdeckt ziehen', { e, w: s2, s: w }, 'text'))]));
+  b.push(mraster(...k('beine'), [...BEINE.map(bein), ...BEINE.map(bein), ...BEINE.map(bein)]));
+  // M2 Vier Beine (zwei pro Seite)
+  for (let i = 0; i < 4; i += 2) b.push(mseite(MI.ecken.kap, MI.ecken.code, MI.ecken.titel + ` ${i / 2 + 1}/2`, minfo('ecken'), plak(BEINE.slice(i, i + 2).map(([e, t, s2], j) => `<div><span class="kl" style="color:#5a4fcf">Ecke ${i + j + 1}</span><span class="e">${e}</span><h1 style="color:#5a4fcf">${esc(t)}</h1><p>${esc(s2)}</p></div>`))));
+  // M3 Themen und gute Nachrichten
+  b.push(mraster(...k('themen'), [...THEMEN.map(([e, w]) => karte('Zuhören', vi[0], vi[1], 'Thema', { e, w, s: 'Erzähl eine Minute lang.' })), ...GUTE_NACHRICHT.map(([e, w]) => karte('Mitfreuen', or[0], or[1], 'gute Nachricht', { e, w }, 'text'))]));
+  // M4 Frage-Karten
+  b.push(mraster(...k('fragen'), KUGEL.map(([e, w], i) => karte('Karussell', gr[0], gr[1], 'Runde ' + (i + 1), { e, w }, 'text'))));
+  // M5 Gesprächs-Zettel (8 pro Seite)
+  const r5 = `<span class="r">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</span>`;
+  const zettel = `<div><h3><span>Gesprächs-Zettel</span><span style="display:flex;gap:1.5mm;align-items:center;font-size:9pt">Runde <i></i></span></h3>
+    <div class="z"><span>Ich:</span><span class="l"></span><span>Partner:</span><span class="l"></span></div>
+    <span>So gut fand <b>ich</b> das Gespräch:</span>${r5}<span>So gut fand es <b>mein Partner</b>, glaube ich:</span>${r5}
+    <span class="kl">Falten · nur für die Lehrperson</span></div>`;
+  b.push(mseite(...k('zettel'), `<div class="gz">${zettel.repeat(8)}</div>`));
+  // M6 Orte und Antworten
+  b.push(mraster(...k('orte'), [...ORTE.map(([e, w, s2]) => karte('Ort', gr[0], gr[1], 'Übung 2.3', { e, w, s: s2 })), ...ANTWORTEN.map(([e, w, s2]) => karte('Antwort', or[0], or[1], 'verdeckt ziehen', { e, w, s: s2 }))]));
+  // M7 Ich-Botschafts-Weg (drei Boden-Karten auf einer Seite), M8 Klärungs-Brücke (fünf auf zwei Seiten)
+  const boden = (n, e, t, bsp, farbe) => `<div><div class="zeile3"><span class="nr" style="background:${farbe}">${n}</span><span class="e">${e}</span></div><h1>${esc(t)}</h1><p>${esc(bsp)}</p></div>`;
+  b.push(mseite(...k('weg'), plak(ICH3.map(([e, t, bsp], i) => boden(i + 1, e, t, bsp, ICH_FARBEN[i])))));
+  const br = BRUECKE.map(([e, t, bsp], i) => boden(i + 1, e, t, bsp, BRUECKE_FARBEN[i]));
+  b.push(mseite(MI.bruecke.kap, MI.bruecke.code, MI.bruecke.titel + ' 1/2', minfo('bruecke'), plak(br.slice(0, 3))));
+  b.push(mseite(MI.bruecke.kap, MI.bruecke.code, MI.bruecke.titel + ' 2/2', minfo('bruecke'), plak(br.slice(3))));
+  // M9 Krisen-Karten
+  b.push(mraster(...k('krisen'), KRISEN.map(([e, w, s2]) => karte('Krise', or[0], or[1], 'erfunden', { e, w, s: s2 }))));
+  // M10 Warnsignale (zwei pro Seite), M11 Enden der Linie
+  for (let i = 0; i < 4; i += 2) b.push(mseite(MI.signale.kap, MI.signale.code, MI.signale.titel + ` ${i / 2 + 1}/2`, minfo('signale'), plak(SIGNALE.slice(i, i + 2).map(([e, t, s2], j) => `<div><span class="kl" style="color:${SIGNAL_FARBEN[i + j]}">Warnsignal</span><span class="e">${e}</span><h1 style="color:${SIGNAL_FARBEN[i + j]}">${esc(t)}</h1><p>${esc(s2)}</p></div>`))));
+  b.push(mseite(...k('enden'), plak([['💚', 'tut gut', 'Hier fühle ich mich frei und sicher.', '#0e8a73'], ['🚩', 'Warnsignal', 'Hier stimmt etwas nicht.', '#d4446c']].map(([e, t, s2, f]) => `<div><span class="e">${e}</span><h1 style="color:${f}">${t}</h1><p>${s2}</p></div>`))));
+  // M12 Druck- und Reaktions-Karten
+  b.push(mraster(...k('druck'), [...DRUCK_KARTEN.map(([e, w]) => karte('Druck', ro[0], ro[1], 'A liest vor', { e, w }, 'text')), ...REAKTIONEN.map(([e, w, s2]) => karte('Reaktion', e === '💚' ? gr[0] : ro[0], e === '💚' ? gr[1] : ro[1], 'verdeckt ziehen', { e, w: s2, s: w }, 'text'))]));
   return b.join('\n');
 }
 
-// ---------------------------------------------------------------- Lehrer-Ablauf
-const VIDEOS = [vid('einsamkeit', 'zu Kapitel 2, für Sie oder ältere Klassen: Warum sich viele Menschen manchmal einsam fühlen'), vid('introvertiert', 'zu Kapitel 2: Leise und laute Menschen finden auf verschiedenen Wegen Freunde'), vid('asch', 'zu Kapitel 4: wie stark die Meinung einer Gruppe unser Urteil beeinflusst')];
+// ---------------------------------------------------------------- Kleines Lehrerheft
+const { lseite, lband } = lehrerRahmen({ nr: '09', thema: 'Freundschaft', KAP, kopfText: 'Lehrerheft' });
+const LH_CSS = `
+.l-kap { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; flex: none; }
+.l-kap > div { border-radius: 3mm; padding: 2.4mm 3.4mm; background: var(--kz); font-size: 9pt; }
+.l-kap b { font: 700 11pt 'Bricolage'; color: var(--k); display: block; margin-bottom: .6mm; }
+.l-druck2 { columns: 2; column-gap: 6mm; font-size: 8.6pt; } .l-druck2 > div { break-inside: avoid; padding: .7mm 0; border-bottom: 0.25mm solid var(--linie); } .l-druck2 span { color: var(--leise); }
+.wechsel li { margin: .5mm 0; } .wechsel i { color: var(--k); }
+`;
+const mc = (key) => mcode(M[key]);
+function lehrerheft() {
+  const p = [];
+  const beinName = (i) => BEINE[i][1];
+  const sigName = (i) => (i < 0 ? 'tut gut' : SIGNALE[i][1]);
+  p.push(lseite(null, `
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #09 · Lehrerheft · Fassung 6</span><h1>Freundschaft · vier Doppelstunden</h1>
+      <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung. Die Online-Kapitel KP09-1 bis KP09-4 vertiefen danach allein.</p></div>
+    <div class="l-kap">
+      <div style="${kv(1)}"><b>1 · Was ist ein guter Freund?</b>Tablett-Experiment · Vier Ecken, vier Beine · Drei Proben: Zuhören, Wort halten, Mitfreuen · Rücken an Rücken · Mein Freundschafts-Tisch</div>
+      <div style="${kv(2)}"><b>2 · Freunde finden</b>Fragen-Experiment · Gesprächs-Karussell mit Sympathie-Lücke · Ansprech-Treppe mit Antwort-Karten · Boden, Atem, Lächeln</div>
+      <div style="${kv(3)}"><b>3 · Wenn es kriselt</b>Hände-Experiment und Gründe-Rennen · Ich-Botschafts-Weg und Vorwurf oder Ich-Botschaft? · Klärungs-Brücke · Seifenblase</div>
+      <div style="${kv(4)}"><b>4 · Freundschaft oder Druck?</b>Folge meiner Hand · Warnsignal-Linie mit Wechsel-Fragen · Nein sagen, Freund bleiben · Rucksack abstellen · auf einen Blick</div>
+    </div>
+    <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 3 bis 5)</h3>
+      <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
+    <div class="l-zwei">
+      ${lbox('Damit sich alle trauen', ['Keine echten Namen, keine echten Fälle. Alle Szenen und Karten sind erfunden. Wer einen echten Namen nennt: „Wir reden heute nicht über echte Personen. Komm danach zu mir.“', 'Paare und Gruppen bilden Sie (abzählen, Karten ziehen), damit niemand übrig bleibt.', 'Berührung nur mit Erlaubnis; jede Übung hat eine Variante ohne Berührung.', 'In Kapitel 4 kann jemand merken: „Das passiert mir.“ Sagen Sie, wann Sie ansprechbar sind, nennen Sie den SePAS. Bei Gefahr gilt das Schutzkonzept der Schule.'], 'warn')}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Tablett: Sie halten die vierte Ecke.', 'Ecken, Linie und Gesprächs-Karussell: Sie machen mit. Zu dritt plus Sie sind es drei Karussell-Runden.', 'Paarübungen (Rücken an Rücken, Hände, Folge meiner Hand): die dritte Person beobachtet und passt auf, dann wird getauscht.', 'Rollenspiele zu dritt (Proben, Treppe, Brücke, Nein sagen) passen genau.'])}
+    </div>`));
 
-function lehrer() {
-  const kap = (n) => `style="${kv(n)}"`;
-  return `
-  <div class="deckel"><div class="kicker">Kompass · Heft #09 · für Lehrpersonen</div><h1>Freundschaft · vier Doppelstunden</h1>
-    <p>Die Schüler erleben, worauf eine gute Freundschaft steht, üben offene Fragen und das Ansprechen in kleinen Schritten, klären Krisen mit Ich-Botschaft und Klärungs-Brücke und erkennen Warnsignale, wenn aus Freundschaft Druck wird. Die Stunde in der Klasse ist das Erleben in der Gruppe. Die Online-Kapitel KP09-1 bis KP09-4 vertiefen danach allein, mit anderen Beispielen und denselben Merkwörtern.</p></div>
-  <div class="ueberblick">
-    <div ${kap(1)}><b>1 · Was ist ein guter Freund?</b><br>Tablett-Experiment · Vier Ecken, vier Beine · Drei Proben: Zuhören, Wort halten, Mitfreuen · Rücken an Rücken atmen</div>
-    <div ${kap(2)}><b>2 · Freunde finden</b><br>Fragen-Experiment (zu oder offen) · Kugellager mit geheimer Frage zur Sympathie-Lücke · Ansprech-Treppe mit Antwort-Karten · Boden, Atem, Lächeln</div>
-    <div ${kap(3)}><b>3 · Wenn es kriselt</b><br>Hände-Experiment · Gründe-Rennen · Ich-Botschafts-Weg am Boden · Klärungs-Brücke zu dritt · Die Seifenblase</div>
-    <div ${kap(4)}><b>4 · Freundschaft oder Druck?</b><br>Folge meiner Hand · Warnsignal-Linie · gute und schlechte Geheimnisse · Nein sagen, Freund bleiben · Den Rucksack abstellen · Seite „auf einen Blick“</div>
-  </div>
-  <div class="box warn"><b>Bevor Sie beginnen.</b> Freundschaft ist für Jugendliche ein großes Thema. In jeder Klasse gibt es Schüler, die gerade keinen Freund haben, die aus einer Gruppe ausgeschlossen wurden oder die in einer Freundschaft unter Druck stehen.
-    <ul><li><b>Keine echten Namen, keine echten Fälle.</b> Alle Szenen und Karten sind erfunden. Wer einen echten Namen nennt, wird ruhig gestoppt: „Wir reden heute nicht über echte Personen. Komm danach zu mir.“</li>
-    <li><b>Gruppen bilden Sie.</b> Bei Paaren und Dreiergruppen nicht frei wählen lassen (abzählen, Karten ziehen). So bleibt niemand übrig.</li>
-    <li><b>Niemand muss Persönliches erzählen.</b> Jede Übung hat einen stillen Weg (beobachten, nur ankreuzen). Fragen wie „Wer ist dein bester Freund?“ stellen Sie nicht in der Klasse.</li>
-    <li><b>Berührung nur mit Erlaubnis.</b> Beim Rücken-an-Rücken-Atmen und beim Hände-Experiment gibt es immer eine Variante ohne Berührung.</li>
-    <li><b>Warnsignale ernst nehmen.</b> In Kapitel 4 kann jemand merken: „Das passiert mir.“ Kündigen Sie an, dass Sie nach der Stunde ansprechbar sind, und nennen Sie den SePAS. Bei Drohungen, Gewalt oder Gefahr gilt das Schutzkonzept Ihrer Schule.</li></ul></div>
+  p.push(lseite(1, `${lband(1, `Doppelstunde · 100 Min<br>Heft S. 2–${S('tisch')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen kennen die vier Beine einer guten Freundschaft, erkennen in Szenen, welches Bein wackelt, erproben zuhören, Wort halten und mitfreuen und wählen einen eigenen kleinen Schritt.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['ein Tablett oder fester Karton (A3) und ein Tennisball oder Papierknäuel', 'eine Uhr mit Sekundenzeiger · Platz zum Gehen'])}${lbox('Drucken', [`${mc('beine')} Bein-Karten · ${mc('ecken')} Schilder Vier Beine`, `${mc('themen')} Themen- und Gute-Nachricht-Karten`])}</div>
+    ${lablauf([
+      ['0–5', `<b>Einstieg.</b> Kapitelseite. Regeln: keine echten Namen, niemand muss etwas erzählen. ${lsag('Heute geht es um Freundschaft, aber nicht um eure echten Freunde. Alle Beispiele sind erfunden.')}`, 'S. 2'],
+      ['5–25', `<b>1.1 Tablett-Experiment.</b> Vier Beine vorstellen, Vorhersage. Runde 1 mit vier Händen (zu dritt halten Sie die vierte Ecke), Runde 2 lässt ein genanntes Bein los. ${lsag('Fehlt ein Bein, wackelt der Tisch. Bei einer Freundschaft ist es genauso.')}`, `S. ${S('tablett')}`],
+      ['25–40', `<b>1.2 Vier Ecken.</b> Sie lesen die Szenen einzeln vor, alle gehen in eine Ecke, Sie auch. Jede Ecke sagt einen Satz. Lösung unten.`, `S. ${S('ecken')}`],
+      ['40–80', `<b>1.3 Drei Proben.</b> Jede Probe kurz vorzeigen (bei Mitfreuen beide Antworten). Je Probe etwa 12 Minuten, Rollen tauschen. ${lsag('Zuhören, Wort halten, mitfreuen: Das kann man üben.')}`, `S. ${S('proben')}`],
+      ['80–95', `<b>1.4 Rücken an Rücken</b> (zu dritt im Dreieck), dann still der Freundschafts-Tisch und ein kleiner Schritt. Nächste Stunde kurz nachfragen.`, `S. ${S('tisch')}`],
+      ['95–100', `<b>Kapitel-Check.</b>`, `S. ${S('tisch')}`],
+    ])}
+    ${lbox('Lösung Vier Ecken (andere Begründungen sind erlaubt, wenn sie passen)', ECKEN_SZENEN.map(([, b2], i) => `${i + 1} ${beinName(b2)}`).join(' · '), 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Bei den Ecken nur fünf Szenen. Bei den Proben nur Zuhören und Mitfreuen.')}${lbox('Darauf achten', 'Tablett: ruhig gehen, nicht rennen. Beim Wort-halten-Gang führt B nur mit Worten. Das „Aha.“ ist eine gespielte Rolle: vorher sagen. Der Freundschafts-Tisch ist privat und wird nicht eingesammelt.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(1)}>Kapitel 1 · Was ist ein guter Freund? <span>Doppelstunde · Heft S. 2–6</span></h2>
-  <p><b>Ziel:</b> Die Schüler kennen die vier Beine einer guten Freundschaft (Vertrauen, Geben und Nehmen, Respekt, Spaß), erkennen in Szenen, welches Bein wackelt, und erproben drei Haltungen eines guten Freundes: zuhören, Wort halten, mitfreuen.</p>
-  <h3>Material</h3><ul><li>Heft S. 2–6</li><li>Pro Vierergruppe ein Tablett oder ein fester Karton (etwa A3) und ein Tennisball oder ein Papierknäuel; Bein-Karten (Kartenbogen S. 1)</li><li>Ecken-Plakate (S. 2–3) in die vier Ecken des Raums</li><li>Themen und gute Nachrichten (S. 4), ein Satz pro Dreiergruppe; eine Uhr mit Sekundenzeiger</li></ul>
-  ${zeitplan([
-    ['0–5', `<b>Einstieg.</b> Kapitelseite S. 2, die große Frage vorlesen. Die Regeln an die Tafel: keine echten Namen, niemand muss etwas erzählen. ${sag('Heute geht es um Freundschaft, aber nicht um eure echten Freunde. Alle Beispiele sind erfunden.')}`, 'Heft S. 2, Tafel'],
-    ['5–25', `<b>1.1 Tablett-Experiment.</b> Die vier Beine kurz vorstellen, Vorhersage ankreuzen. Vierergruppen, jede Person eine Bein-Karte und eine Ecke. Runde 1 mit vier Händen, Runde 2 nennen Sie ein Bein, diese Person lässt los. Zahlen eintragen, kurz vergleichen. ${sag('Fehlt ein Bein, wackelt der Tisch. Bei einer Freundschaft ist es genauso.')}`, 'Tablett, Ball, Bein-Karten, Heft S. 3'],
-    ['25–40', `<b>1.2 Vier Ecken, vier Beine.</b> Sie lesen die acht Szenen (Heft S. 4) einzeln vor; alle gehen in eine Ecke. Zwei Schüler begründen. Lösung: 1 Geben und Nehmen, 2 Vertrauen, 3 Spaß, 4 Respekt, 5 Vertrauen, 6 Geben und Nehmen, 7 Respekt, 8 Spaß. Andere Begründungen sind erlaubt, wenn sie passen. ${sag('Es gibt nicht immer nur eine Antwort. Wichtig ist, dass du sagen kannst, warum.')}`, 'Ecken-Plakate, Heft S. 4'],
-    ['40–85', `<b>1.3 Drei Proben.</b> Dreiergruppen. Sie zeigen jede Probe kurz vor (bei der Mitfreu-Probe beide Antworten, „Aha.“ und „Wow!“). Je Probe etwa 12 Minuten, die Rollen wechseln, bis jeder einmal A war. Danach eintragen. Kurzes Gespräch: Was war leicht, was schwer? ${sag('Zuhören, Wort halten, mitfreuen: Das kann man üben.')}`, 'Themen und gute Nachrichten, Uhr, Heft S. 5'],
-    ['85–93', `<b>1.4 Rücken an Rücken atmen.</b> Sie leiten langsam an, mit Pausen. Wer nicht Rücken an Rücken sitzen will, sitzt Schulter an Schulter oder allein.`, 'Heft S. 6'],
-    ['93–100', `<b>Kapitel-Check.</b> Kreisaufgabe und Ankreuzen, dann Kapitel-Check.`, 'Heft S. 6'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Beim Tablett-Experiment genug Platz und ruhiges Gehen, kein Rennen. Beim Wort-halten-Gang führt B nur mit Worten, nicht an der Hand; Sie stehen in der Nähe. Bei der Mitfreu-Probe ist das „Aha.“ eine gespielte Rolle; sagen Sie das vorher, damit sich niemand gekränkt fühlt. Achten Sie darauf, wer bei den Gruppen allein wirkt.</div>
-  <div class="box" ${kap(1)}><b>Wenn die Zeit knapp ist.</b> Bei den vier Ecken nur fünf Szenen. Bei den drei Proben nur Zuhören und Mitfreuen.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Die vier Beine fassen zusammen, was Fragebögen zur Freundschaftsqualität messen: Zeit und Spaß zusammen, Hilfe, Sicherheit und Vertrauen, Nähe, und wie Streit gelöst wird (Friendship Qualities Scale, Bukowski, Hoza und Boivin 1994). Zur Bedeutung von Freundschaften im Jugendalter: Hartup (1996). · Mitfreu-Probe: Wie Menschen auf gute Nachrichten antworten („active-constructive responding“), hängt mit der Qualität einer Beziehung zusammen (Gable, Reis, Impett und Asher 2004). · Online (KP09-1) gibt es dazu ein Zielwurf-Experiment: Mit einem Freund an der Seite wirkt ein Hügel weniger steil (Schnall und andere 2008; solche Wahrnehmungsbefunde sind umstritten). · Das Tablett-Experiment ist ein Bild, keine Studie.</div>
+  p.push(lseite(2, `${lband(2, `Doppelstunde · 100 Min<br>Heft S. ${S('fragen') - 1}–${S('boden')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben die Wirkung offener Fragen, reden mit jedem aus der Gruppe, erfahren die Sympathie-Lücke, kennen die fünf Stufen beim Ansprechen und üben, auf ein Nein freundlich zu reagieren.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['eine Uhr · Platz für Paare', 'Gesprächs-Zettel ausschneiden: pro Person so viele wie Runden'])}${lbox('Drucken', [`${mc('fragen')} Frage-Karten · ${mc('zettel')} Gesprächs-Zettel`, `${mc('orte')} Orts- und Antwort-Karten`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> Kapitelseite. Kurz: Hat der kleine Schritt geklappt?`, `S. ${S('fragen') - 1}`],
+      ['3–18', `<b>2.1 Fragen-Experiment.</b> Zu- und offene Fragen erklären, Vorhersage. A fragt, B antwortet, C zählt. Zwei Runden je eine Minute, tauschen. Offene Fragen in der Kreisaufgabe: 2, 4, 6.`, `S. ${S('fragen')}`],
+      ['18–48', `<b>2.2 Gesprächs-Karussell.</b> Paare, Sie machen mit. Pro Runde eine Frage-Karte, 90 Sekunden, dann Zettel ausfüllen und Ihnen geben. Neue Paare, bis jeder mit jedem geredet hat. Auswertung unten, nur als Zahl. ${lsag('Die meisten unterschätzen, wie gut sie beim anderen ankommen.')}`, `S. ${S('karussell')}`],
+      ['48–83', `<b>2.3 Ansprech-Treppe.</b> Einmal mit „Ja, gern!“, einmal mit „Heute nicht“ vorspielen. Dann zu dritt, drei Runden. ${lsag('Ein Nein ist kein Urteil über dich. Freundlich bleiben und später noch einmal versuchen.')}`, `S. ${S('treppe')}`],
+      ['83–95', `<b>2.4 Boden, Atem, Lächeln.</b> Sie leiten an (4 ein, 6 aus, dreimal), dann den kleinen Schritt wählen.`, `S. ${S('boden')}`],
+      ['95–100', `<b>Kapitel-Check.</b>`, `S. ${S('boden')}`],
+    ])}
+    ${lbox('Gesprächs-Zettel auswerten (2–3 Minuten, still)', 'Legen Sie die zwei Zettel jedes Gesprächs nebeneinander. Vergleichen Sie, was A über B geglaubt hat („mein Partner, glaube ich“), mit dem, was B selbst angekreuzt hat („ich“), und umgekehrt. Zählen Sie: In wie vielen Fällen war die echte Zahl höher als die vermutete? Nennen Sie nur das Ergebnis, zum Beispiel „In 7 von 10 Fällen hat der andere das Gespräch besser gefunden, als ihr dachtet.“ Einzelne Zettel nie vorlesen, danach vernichten.', 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Das Fragen-Experiment nur einmal pro Person. Bei der Treppe zwei Runden.')}${lbox('Darauf achten', 'Die Fragen sind harmlos. Wer nicht antworten möchte, sagt „Weiter“. Bei der Treppe ist ein Nein Teil des Spiels und nie persönlich gemeint. Sehr niedrige Zahlen auf einem Zettel: nach der Stunde allein und vorsichtig nachfragen.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(2)}>Kapitel 2 · Freunde finden <span>Doppelstunde · Heft S. 7–11</span></h2>
-  <p><b>Ziel:</b> Die Schüler unterscheiden offene und geschlossene Fragen und erleben ihre Wirkung, führen viele kurze Gespräche, kennen die fünf Stufen beim Ansprechen und üben, auf ein Nein freundlich zu reagieren.</p>
-  <h3>Material</h3><ul><li>Heft S. 7–11</li><li>Frage-Karten für das Kugellager (Kartenbogen S. 5), eine Uhr; kleine Zettel und eine Box</li><li>Orts- und Antwort-Karten (S. 6), ein Satz pro Dreiergruppe</li><li>Platz für zwei Kreise (Tische an die Wand oder Flur, Pausenhalle)</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 7.`, 'Heft S. 7'],
-    ['3–18', `<b>2.1 Fragen-Experiment.</b> Zu- und offene Fragen kurz erklären, Vorhersage. Dreiergruppen: A fragt, B antwortet, C macht Striche. Zwei Runden je eine Minute, dann Rollen tauschen. Lösung der Kreisaufgabe: offen sind 2, 4 und 6. ${sag('Offene Fragen öffnen ein Gespräch. Mit „Und dann?“ hältst du es am Laufen.')}`, 'Uhr, Heft S. 8'],
-    ['18–53', `<b>2.2 Kugellager.</b> Zwei Kreise bilden (bei ungerader Zahl spielen Sie mit). Sie lesen je eine Frage-Karte, 90 Sekunden, dann rückt der Außenkreis einen Platz weiter. Sechs bis acht Runden. Danach die geheime Frage: Jede Person schreibt zwei Zahlen (ohne Namen) auf einen Zettel, alle Zettel in die Box. Zwei Schüler zählen aus: Bei wie vielen ist Zahl 2 kleiner als Zahl 1? ${sag('Die meisten unterschätzen, wie gut sie beim anderen ankommen.')}`, 'Frage-Karten, Uhr, Zettel, Box, Heft S. 9'],
-    ['53–88', `<b>2.3 Ansprech-Treppe.</b> Sie spielen die Treppe einmal mit einer freiwilligen Person vor, einmal mit „Ja, gern!“ und einmal mit „Heute nicht“. Dann Dreiergruppen, drei Runden, Rollen tauschen. Zum Schluss: Wie hat sich das Nein angefühlt? Was hat geholfen? ${sag('Ein Nein ist kein Urteil über dich. Freundlich bleiben und später noch einmal versuchen.')}`, 'Orts- und Antwort-Karten, Heft S. 10'],
-    ['88–96', `<b>2.4 Boden, Atem, Lächeln.</b> Sie leiten an (4 ein, 6 aus, dreimal). Danach den kleinen Schritt ankreuzen.`, 'Heft S. 11'],
-    ['96–100', `<b>Kapitel-Check.</b>`, 'Heft S. 11'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Im Kugellager sind die Fragen bewusst harmlos. Wer bei einer Frage nicht antworten möchte, sagt „Weiter“ und stellt selbst eine. Die geheime Frage nur anonym auswerten, nie einzelne Zettel vorlesen. Bei der Ansprech-Treppe zieht B die Antwort-Karte verdeckt; ein Nein ist Teil des Spiels und nie persönlich gemeint. Schüler, die wenig Kontakt in der Klasse haben, profitieren vom Kugellager besonders: Achten Sie auf ruhige Paare und gehen Sie herum.</div>
-  <div class="box" ${kap(2)}><b>Wenn die Zeit knapp ist.</b> Das Fragen-Experiment nur einmal pro Gruppe. Im Kugellager vier Runden. Bei der Ansprech-Treppe zwei Runden.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Wer mehr Fragen stellt, vor allem Nachfragen, wird in Gesprächen sympathischer eingeschätzt (Huang, Yeomans, Brooks, Minson und Gino 2017). · Sympathie-Lücke: Nach einem Gespräch unterschätzen Menschen, wie sehr ihr Gegenüber sie mochte (Boothby, Cooney, Sandstrom und Clark 2018). · Freundschaft braucht Zeit: In einer Studie dauerte es etwa 50 Stunden gemeinsamer Zeit bis zu einer lockeren und über 200 Stunden bis zu einer engen Freundschaft (Hall 2019). · Nähe und häufige Begegnung fördern Freundschaft (Festinger, Schachter und Back 1950). · Kugellager (Innen- und Außenkreis): Methode des kooperativen Lernens. · Die fünf Stufen der Ansprech-Treppe gibt es online (KP09-2) als Reihenfolge-Aufgabe.</div>
+  p.push(lseite(3, `${lband(3, `Doppelstunde · 100 Min<br>Heft S. ${S('haende') - 1}–${S('blase')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass Druck Gegendruck erzeugt, prüfen ihre erste Deutung („Erst nachfragen, dann urteilen“), erkennen versteckte Vorwürfe, sagen Ich-Botschaften in drei Teilen und führen ein Klärungsgespräch in fünf Schritten.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['eine Uhr · Platz für den Weg und die Brücke am Boden', 'ein Stift pro Paar (für Kapitel 4 aufheben)'])}${lbox('Drucken', [`${mc('weg')} Ich-Botschafts-Weg · ${mc('bruecke')} Klärungs-Brücke`, `${mc('krisen')} Krisen-Karten`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('haende') - 1}`],
+      ['3–23', `<b>3.1 Hände-Experiment.</b> Vorhersage, dann Paare: sanft drücken, dann offene Hände, tauschen. Vorwurf und Ich-Botschaft gegenüberstellen. Gründe-Rennen: zwei Runden je eine Minute, Sie zählen mit. ${lsag('Der erste Gedanke ist oft der schlimmste. Erst nachfragen, dann urteilen.')}`, `S. ${S('haende')}`],
+      ['23–48', `<b>3.2 Ich-Botschafts-Weg.</b> Sie gehen den Weg einmal vor. Jede Person zweimal. Dann Teile zuordnen und Vorwurf oder Ich-Botschaft (Lösung unten). ${lsag('Was ist passiert? Wie geht es mir? Was wünsche ich mir?')}`, `S. ${S('weg')}`],
+      ['48–88', `<b>3.3 Klärungs-Brücke.</b> Die fünf Boden-Karten legen. Sie spielen einmal mit einer freiwilligen Person vor. Dann zu dritt, drei Runden. ${lsag('Eine Entschuldigung ohne „aber“. Und Verzeihen darf Zeit brauchen.')}`, `S. ${S('bruecke')}`],
+      ['88–96', `<b>3.4 Seifenblase.</b> Langsam vorlesen (Lehrerheft S. 6).`, `S. ${S('blase')}`],
+      ['96–100', `<b>Kapitel-Check.</b>`, `S. ${S('blase')}`],
+    ])}
+    ${lbox('Lösungen', [`<b>Welcher Teil:</b> ${TEILE.map(([, n]) => n).join(', ')}.`, `<b>Vorwurf oder Ich-Botschaft:</b> ${VORWURF_ICH.map(([, x], i) => `${i + 1} ${x === 'V' ? 'Vorwurf' : 'Ich-Botschaft'}`).join(', ')}. Satz 1 und 4 beginnen mit „Ich“, bewerten aber den anderen („egoistisch“, „nie“).`], 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Gründe-Rennen nur eine Runde. Bei der Klärungs-Brücke zwei Runden.')}${lbox('Darauf achten', 'Nur sanft drücken; ohne Berührung halten beide ein Buch. Niemand spielt einen echten Streit nach. Die Entschuldigung wird nie erzwungen: Verzeihen ist freiwillig.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(3)}>Kapitel 3 · Wenn es kriselt <span>Doppelstunde · Heft S. 12–16</span></h2>
-  <p><b>Ziel:</b> Die Schüler erleben, dass Druck Gegendruck erzeugt, prüfen eigene Deutungen („Erst nachfragen, dann urteilen“), formulieren Ich-Botschaften in drei Teilen und führen ein Klärungsgespräch in fünf Schritten.</p>
-  <h3>Material</h3><ul><li>Heft S. 12–16</li><li>Pro Paar ein Stift (für Kapitel 4 aufheben); eine Uhr</li><li>Boden-Karten Ich-Botschafts-Weg (Kartenbogen S. 7–8), ein Satz pro Gruppe; Boden-Karten Klärungs-Brücke (S. 8–10), so viele Sätze wie möglich, sonst Kreide oder Klebeband</li><li>Krisen-Karten (S. 11), ein Satz pro Gruppe</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 12.`, 'Heft S. 12'],
-    ['3–23', `<b>3.1 Hände-Experiment.</b> Vorhersage, dann Paare: A drückt sanft, B reagiert, dann offene Hände, tauschen. Fast alle drücken zurück. Dann Vorwurf und Ich-Botschaft gegenüberstellen. Danach das Gründe-Rennen in Gruppen: eine Minute, Sie zählen die Gründe an der Tafel mit. ${sag('Der erste Gedanke ist oft der schlimmste. Erst nachfragen, dann urteilen.')}`, 'Uhr, Heft S. 13'],
-    ['23–48', `<b>3.2 Ich-Botschafts-Weg.</b> Sie gehen den Weg einmal vor. Gruppen zu viert oder fünft, jede Person zweimal. Lösung der Zuordnung: 2, 1, 3, 2, 1, 3. Einkreisen: „immer“, „nie“, „du bist so …“. ${sag('Was ist passiert? Wie geht es mir? Was wünsche ich mir?')}`, 'Boden-Karten, Krisen-Karten, Heft S. 14'],
-    ['48–88', `<b>3.3 Klärungs-Brücke.</b> Die fünf Schritte auf den Boden legen (oder mit Kreide). Sie spielen einmal mit einer freiwilligen Person vor. Dann Dreiergruppen, drei Runden, Rollen tauschen. Schluss im Kreis: Welcher Schritt war am schwersten? ${sag('Eine Entschuldigung ohne „aber“. Und Verzeihen darf Zeit brauchen.')}`, 'Boden-Karten, Krisen-Karten, Heft S. 15'],
-    ['88–95', `<b>3.4 Die Seifenblase.</b> Sie leiten an; nach jedem Ausatmen malen die Schüler eine Blase aus.`, 'Heft S. 16'],
-    ['95–100', `<b>Kapitel-Check.</b>`, 'Heft S. 16'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Beim Hände-Experiment nur sanft drücken; wer keine Berührung möchte, legt die Hände an die Seiten eines Buchs, das beide halten. Die Krisen-Karten sind erfunden; niemand spielt einen echten Streit aus der Klasse nach. Läuft gerade ein echter Konflikt in der Klasse, klären Sie ihn getrennt und nicht vor allen. Achten Sie darauf, dass die Entschuldigung in der Klärungs-Brücke nicht erzwungen wird: Verzeihen ist freiwillig.</div>
-  <div class="box" ${kap(3)}><b>Wenn die Zeit knapp ist.</b> Das Gründe-Rennen weglassen und nur den Satz an die Tafel schreiben. Bei der Klärungs-Brücke zwei Runden.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> Ich-Botschaften gehen auf Thomas Gordon zurück („Familienkonferenz“, Original 1970). Online (KP09-3) vergleichen die Schüler selbst, wie Du-Satz und Ich-Satz auf sie wirken. · Hände-Experiment: eine verbreitete Übung aus Kommunikations- und Deeskalationstrainings, keine Studie. · Gründe-Rennen: Alternativen finden statt der ersten, oft negativen Deutung, wie in kognitiven Ansätzen. · Die fünf Schritte der Klärungs-Brücke entsprechen dem Klärungsgespräch online; für Konflikte mit Schlichtung siehe Heft #06 Ärger. · Seifenblase: lange Ausatmung zur Beruhigung.</div>
+  p.push(lseite(4, `${lband(4, `Doppelstunde · 100 Min<br>Heft S. ${S('hand') - 1}–${S('blick')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen spüren den Unterschied zwischen Kontrolle und gemeinsamem Handeln, erkennen vier Warnsignale und Grauzonen, unterscheiden gute und schlechte Geheimnisse und üben ein Nein, das freundlich bleibt.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['ein Stift pro Paar · Kreppband für die Linie', 'Name und Raum des SePAS für die Seite „auf einen Blick“'])}${lbox('Drucken', [`${mc('signale')} Warnsignale · ${mc('enden')} Enden der Linie`, `${mc('druck')} Druck- und Reaktions-Karten`])}</div>
+    ${lablauf([
+      ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('hand') - 1}`],
+      ['3–23', `<b>4.1 Folge meiner Hand.</b> Vorhersage, drei Runden je eine Minute, eintragen. ${lsag('Wenn einer immer bestimmt, ist das Kontrolle. Gute Freunde lassen dir Luft.')}`, `S. ${S('hand')}`],
+      ['23–45', `<b>4.2 Warnsignal-Linie.</b> Warnsignale vorstellen. Szenen vorlesen, alle stellen sich auf, Sie auch. Bei Szene 2 und 6 die Wechsel-Frage (unten). Lösung unten.`, `S. ${S('linie')}`],
+      ['45–78', `<b>4.3 Nein sagen, Freund bleiben.</b> Einmal mit „Okay“, einmal mit mehr Druck und Weggehen vorspielen. Dann zu dritt, drei Runden. ${lsag('Ein echter Freund hält dein Nein aus.')}`, `S. ${S('nein')}`],
+      ['78–90', `<b>4.4 Rucksack abstellen.</b> Langsam vorlesen (Lehrerheft S. 7). Geheimnisse: schlecht sind 2, 4 und 6. ${lsag('Schlechte Geheimnisse darfst du erzählen. Das ist Hilfe holen, kein Petzen.')}`, `S. ${S('rucksack')}`],
+      ['90–100', `<b>Kapitel-Check und „auf einen Blick“.</b> SePAS-Raum eintragen. Sagen Sie, wann Sie ansprechbar sind.`, `S. ${S('blick')}`],
+    ])}
+    ${lbox('Warnsignal-Linie: Lösung und Wechsel-Fragen (nur Sie lesen sie vor)', `<ol class="l-liste wechsel">${LINIE.map(([t, n, w]) => `<li>${sigName(n)}${n < 0 ? ' (Grauzone, eher okay)' : ''}${w ? `. <i>Wechsel-Frage: ${esc(w)}</i> → ${n < 0 ? 'jetzt Druck' : ''}` : ''}</li>`).join('')}</ol>`, 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Folge meiner Hand nur Runde 1 und 3. Auf der Linie fünf Szenen.')}${lbox('Darauf achten', 'Bleiben Sie bei den erfundenen Karten. Wer etwas Persönliches andeutet, wird nach der Stunde allein angesprochen. Keine Verschwiegenheit versprechen. Bei Gewalt, Erpressung oder Gefahr: Schutzkonzept (SePAS, Direktion). Ein Warnsignal heißt „hinschauen und reden“, nicht „sofort beenden“.', 'warn')}</div>`));
 
-  <h2 class="kap" ${kap(4)}>Kapitel 4 · Freundschaft oder Druck? <span>Doppelstunde · Heft S. 17–22</span></h2>
-  <p><b>Ziel:</b> Die Schüler spüren den Unterschied zwischen Kontrolle und gemeinsamem Handeln, erkennen die vier Warnsignale (Kontrolle, Ausnutzen, Druck, Schweigen müssen), unterscheiden gute und schlechte Geheimnisse und üben ein Nein, das freundlich bleibt, und den Weg zu Hilfe.</p>
-  <h3>Material</h3><ul><li>Heft S. 17–22</li><li>Pro Paar ein Stift; Platz zum Gehen</li><li>Ein langes Seil oder Klebeband als Linie; Enden der Linie (Kartenbogen S. 14) und die vier Warnsignal-Plakate (S. 12–13) an die Wand</li><li>Druck- und Reaktions-Karten (S. 15), ein Satz pro Dreiergruppe</li><li>Name und Raum des SePAS für die Seite „auf einen Blick“</li></ul>
-  ${zeitplan([
-    ['0–3', `<b>Einstieg.</b> Kapitelseite S. 17.`, 'Heft S. 17'],
-    ['3–23', `<b>4.1 Folge meiner Hand.</b> Vorhersage. Drei Runden je eine Minute, dann eintragen. Gespräch: Wie war es zu folgen, wie zu führen, wie zusammen? ${sag('Wenn einer immer bestimmt, ist das Kontrolle. Gute Freunde lassen dir Luft.')}`, 'Stifte, Heft S. 18'],
-    ['23–43', `<b>4.2 Warnsignal-Linie.</b> Die vier Warnsignale vorstellen. Sie lesen die acht Szenen, alle stellen sich auf die Linie, wer bei 🚩 steht, zeigt auf ein Plakat. Lösung: 1 Kontrolle, 2 tut gut, 3 Ausnutzen, 4 Schweigen müssen, 5 Kontrolle, 6 tut gut, 7 Druck, 8 Druck (auch Kontrolle passt). Danach Geheimnisse einkreisen: schlecht sind „jemand droht dir“, „jemand ist in Gefahr“, „jemand verletzt dich“. ${sag('Schlechte Geheimnisse darfst du erzählen. Das ist Hilfe holen, kein Petzen.')}`, 'Seil, Plakate, Heft S. 19'],
-    ['43–78', `<b>4.3 Nein sagen, Freund bleiben.</b> Die drei Schritte vorspielen: einmal mit „Okay“, einmal mit mehr Druck und Weggehen. Dann Dreiergruppen, drei Runden, Rollen tauschen. Achten Sie auf Haltung und Stimme. ${sag('Ein echter Freund hält dein Nein aus.')}`, 'Druck- und Reaktions-Karten, Heft S. 20'],
-    ['78–88', `<b>4.4 Den Rucksack abstellen.</b> Sie leiten langsam an. Danach ankreuzen.`, 'Schultaschen, Heft S. 21'],
-    ['88–100', `<b>Kapitel-Check und „auf einen Blick“.</b> Die Seite S. 22 gemeinsam lesen, Raum des SePAS eintragen. Sagen Sie, wann Sie ansprechbar sind.`, 'Heft S. 21–22'],
-  ])}
-  <div class="box warn"><b>Darauf achten.</b> Kontrolle, Drohungen und schlechte Geheimnisse können echte Erfahrungen wecken, auch aus der Familie oder aus Beziehungen im Netz. Bleiben Sie bei den erfundenen Karten; wer etwas Persönliches andeutet, wird nach der Stunde allein angesprochen. Versprechen Sie keine Verschwiegenheit, die Sie nicht halten können. Bei Hinweisen auf Gewalt, Erpressung oder Gefahr gilt sofort das Schutzkonzept der Schule (SePAS, Direktion, gegebenenfalls Polizei). Das Ziel ist nicht, Freundschaften schlechtzumachen: Ein Warnsignal heißt „hinschauen und reden“, nicht „sofort beenden“.</div>
-  <div class="box" ${kap(4)}><b>Wenn die Zeit knapp ist.</b> Bei „Folge meiner Hand“ nur Runde 1 und 3. Auf der Linie fünf Szenen. Beim Rollenspiel zwei Runden.</div>
-  <div class="box hinter"><b>Hintergrund für Sie.</b> „Folge meiner Hand“ ist die „Kolumbianische Hypnose“ aus dem Theater der Unterdrückten (Augusto Boal, Games for Actors and Non-Actors, 1992), hier mit einer Runde ohne Führung ergänzt. · Gute und schlechte Geheimnisse: eine Unterscheidung aus Präventionsprogrammen zum Schutz von Kindern. · Gruppendruck und eigenes Urteil: Online (KP09-4) testen die Schüler, ob eine Clique ihr Urteil verändert, angelehnt an die Versuche von Asch (1956); die Klasse kennt das Linien-Experiment aus Heft #05 Grenzen. · Nein sagen: Grundlagen in Heft #05 Grenzen, hier mit dem Zusatz, freundlich zu bleiben. · Hilfe in Luxemburg: Kanner-Jugendtelefon 116 111, BEE SECURE Helpline 8002 1234 (Netz), Notruf 112.</div>
-  <h3>Videos (freiwillig, vorher selbst ansehen)</h3>
-  <div class="vids">${VIDEOS.map(videoBox).join('')}</div>
-  `;
+  p.push(lseite(3, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Die Seifenblase</h1><span class="unter">Kapitel 3 · Übung 3.4 · Heft S. ${S('blase')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
+    <div class="l-text">${SEIFENBLASE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>`));
+  p.push(lseite(4, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Den Rucksack abstellen</h1><span class="unter">Kapitel 4 · Übung 4.4 · Heft S. ${S('rucksack')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
+    <div class="l-text">${RUCKSACK_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
+    <div style="flex:1"></div>
+    ${lbox('Hintergrund', 'Vier Beine: Dimensionen der Friendship Qualities Scale (Bukowski, Hoza, Boivin 1994); Freundschaft im Jugendalter: Hartup 1996. Mitfreuen: active-constructive responding (Gable u. a. 2004). Fragen und Nachfragen machen sympathischer (Huang u. a. 2017). Sympathie-Lücke: Boothby u. a. 2018. Freundschaft braucht Zeit: etwa 50 Stunden bis zu einer lockeren, über 200 bis zu einer engen Freundschaft (Hall 2019). Ich-Botschaften: Thomas Gordon. Hände-Experiment und Tablett: Übungen, keine Studien. Folge meiner Hand: Kolumbianische Hypnose (Augusto Boal). Gute und schlechte Geheimnisse: aus Präventionsprogrammen. Hilfe in Luxemburg: Kanner-Jugendtelefon 116 111, BEE SECURE Helpline 8002 1234, Notruf 112.', 'leise')}`));
+  return p.join('\n');
 }
 
 // ---------------------------------------------------------------- Ausgabe
+heft(); MARKEN = { ...NEU };
+const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-09-Freundschaft-Heft', 'Kompass #09 Freundschaft · Heft', HEFT_CSS + FR_CSS, heft()],
-  ['Kompass-09-Freundschaft-Karten', 'Kompass #09 Freundschaft · Karten', KARTEN_CSS + FR_CSS, karten()],
-  ['Kompass-09-Freundschaft-Lehrer', 'Kompass #09 Freundschaft · Ablauf', LEHRER_CSS, lehrer(), lehrerFuss('Kompass #09 · Freundschaft · für Lehrpersonen')],
-]);
+  ['Kompass-09-Freundschaft-Heft', 'Kompass #09 Freundschaft · Heft', HEFT_CSS + FR_CSS + FS2_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-09-Freundschaft-Lehrerheft', 'Kompass #09 Freundschaft · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
+  ['Kompass-09-Freundschaft-Material', 'Kompass #09 Freundschaft · Material', MATERIAL_CSS + MAT_CSS, material()],
+], { heft: '09-freundschaft' });
