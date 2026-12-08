@@ -19,6 +19,11 @@
 //   ampel      – Dinge rot, gelb oder grün färben (z. B. Auslöser), persönlich
 //   kenntest   – Fassung 6: „Wie gut kennst du dich?“ – vor jeder Challenge (Zeitgefühl, Merken, Zielen, Reaktion) schätzen, dann testen; Punkte fürs richtige Schätzen
 //   spielerkarte – Fassung 6: eigene Spielerkarte (Rolle, 30 Punkte auf 6 Werte, Akku, Superkraft, Kryptonit)
+//   tag        – Fassung 6: Schultag mit fünf Bedürfnis-Balken; der leerste Balken zeigt sich als Gefühl
+//   chat       – Fassung 6: Chat-Detektiv – nachfragen, Bedürfnis finden, hilfreich antworten
+//   spiegel    – Fassung 6: Spiegel-Parcours (links/rechts vertauscht) in mehreren Versuchen → eigene Lernkurve
+//   turnier    – Fassung 6: Werte-Turnier (K.-o.-Duelle) und Alltags-Check, ob Entscheidungen zu den Top-Werten passen
+//   lauf       – Fassung 6: Wenn-dann-Lauf – Hindernisse unter Zeitdruck, ohne und mit vorher gewähltem Plan
 import { esc, blattZeigen, blattAuto, sortieren as sortierenBinden } from './rahmen.js';
 import { ablauf } from './bausteine.js';
 
@@ -831,7 +836,341 @@ async function spielerkarte(R, t, stand) {
   return { ja: true, rolle: rn, werte: t.werte.map(([, n], i) => n + ' ' + werte[i] * 10).join(', '), akku: t.akku[S.akku][1], kraft: t.superkraft[S.kraft][1], krypto: t.kryptonit[S.krypto][1], marke: '🃏 ' + rn };
 }
 
-const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel, kenntest, spielerkarte };
+// ---------------------------------------------------------------- Fassung 6, #01 Kapitel 2–4 (8.12.2026): eigene Spielformen statt Heft-Übungen
+// Klick oder Zeit um: { w, knopf } oder null
+function zeitWahl(R, el, sel, ms) { const w = R.warte(el, sel); w.catch(() => {}); return Promise.race([w, R.pause(ms).then(() => null)]); }
+const komma = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+
+// Ein Tag, fünf Balken: Schultag spielen, jede Entscheidung füllt oder leert Bedürfnis-Balken; der leerste Balken zeigt sich als Gefühl.
+// t.balken [[id, sy, Name]], t.start {id: 0–100}, t.gefuehle {id: [sy, Gefühl]}, t.tipps {id: Satz},
+// t.momente [{ zeit, sy, text, ereignis?: [Text, {id: ±}], optionen: [[Text, {id: ±}, Folge]] }]
+async function tag(R, t) {
+  await R.einmal('kp-tag', { emoji: '🔋', titel: t.t, punkte: ['Du spielst einen Schultag.', 'Fünf Balken zeigen, wie voll deine Bedürfnisse sind.', 'Jede Entscheidung füllt manche Balken und leert andere. Achte auf dein Gefühl.'] });
+  const B = { ...t.start };
+  const name = (id) => t.balken.find((x) => x[0] === id);
+  const leerster = () => t.balken.reduce((m, [id]) => (B[id] < B[m] ? id : m), t.balken[0][0]);
+  const wende = (d) => { for (const k in d) B[k] = Math.max(0, Math.min(100, B[k] + d[k])); };
+  const balken = (alt) => '<div class="kp-tb">' + t.balken.map(([id, sy, n]) => {
+    const v = B[id], d = alt ? v - alt[id] : 0;
+    return '<div class="' + (v < 35 ? 'tief' : '') + '"><span class="sy">' + sy + '</span><b>' + esc(n) + '</b><span class="balken"><i style="width:' + v + '%"></i></span><em class="' + (d > 0 ? 'auf' : d < 0 ? 'ab' : '') + '">' + (d ? (d > 0 ? '+' : '') + d : '') + '</em></div>';
+  }).join('') + '</div>';
+  const gefuehl = () => { const l = leerster(), g = B[l] < 35 ? t.gefuehle[l] : ['🙂', 'ganz okay']; return '<div class="kp-tg"><span>' + g[0] + '</span><small>Du fühlst dich</small><b>' + esc(g[1]) + '</b></div>'; };
+  for (let i = 0; i < t.momente.length; i++) {
+    const m = t.momente[i];
+    const vorEreignis = { ...B };
+    if (m.ereignis) wende(m.ereignis[1]);
+    const opt = misch(m.optionen.map((o, j) => j));
+    const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">' + esc(t.t) + ' · ' + (i + 1) + ' von ' + t.momente.length + '</span><b class="kp-uhr">' + esc(m.zeit) + '</b></div>' +
+      '<div class="kp-tkopf">' + balken(m.ereignis ? vorEreignis : null) + gefuehl() + '</div>' +
+      '<div class="kp-fall"><span class="sy">' + m.sy + '</span><p data-vor>' + esc(m.text) + (m.ereignis ? '<span class="kp-ereignis">' + esc(m.ereignis[0]) + '</span>' : '') + '</p></div>' +
+      '<h3 class="kt-frage">Was machst du?</h3><div class="kp-opt kurz">' + opt.map((j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(m.optionen[j][0]) + '</b></button>').join('') + '</div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies, was passiert. Tipp, was du machst. Schau dann auf die Balken.' });
+    const { w } = await R.warte(el, '.kp-opt .kr-wahl');
+    const [, d, folge] = m.optionen[+w];
+    const vorher = { ...B }; wende(d);
+    el.querySelectorAll('.kp-opt .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); if (b.dataset.w !== w) b.classList.add('kp-aus'); });
+    el.querySelector('.kp-tkopf').innerHTML = balken(vorher) + gefuehl();
+    const l = leerster(), ln = name(l);
+    const warn = B[l] < 35 ? ' <b>' + ln[1] + ' ' + esc(ln[2]) + ' ist fast leer.</b> Darum fühlst du dich ' + esc(t.gefuehle[l][1]) + '.' : '';
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis" data-vor>' + esc(folge) + warn + '</div>';
+    el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">' + (i < t.momente.length - 1 ? 'Weiter im Tag ➜' : 'Tagesbilanz ➜') + '</button>';
+    R.ton(Object.values(d).reduce((a, b) => a + b, 0) >= 0 ? 'pling' : 'klick'); sichtbar(el);
+    await R.warte(el, '[data-w="weiter"]');
+  }
+  const l = leerster(), [, lsy, ln] = name(l);
+  const e2 = R.seite('<div class="kr-hero kr-mitte"><span class="kr-emoji">🌙</span><span class="kr-kicker">Tagesbilanz</span><h2 class="kr-h2" data-vor>Am leersten: ' + lsy + ' ' + esc(ln) + '</h2>' +
+    '<p class="kr-lead" data-vor>Ein leerer Balken zeigt sich als Gefühl, hier: ' + esc(t.gefuehle[l][1]) + '. Wer das Gefühl bemerkt, kann fragen: Was brauche ich gerade?</p></div>' +
+    '<div class="kp-tkopf">' + balken(null) + gefuehl() + '</div>' + (t.fakt ? R.fakt(t.fakt[0], t.fakt[1]) : '') +
+    '<h3 class="kt-frage" data-vor>Und in deinem echten Leben: Welcher Balken ist oft zu leer?</h3><div class="kp-ab drei">' + t.balken.map(([id, sy, n], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><span class="sy">' + sy + '</span><b>' + esc(n) + '</b></button>').join('') + '</div>' +
+    '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Schau dir deine Balken an. Tipp dann, welcher im echten Leben bei dir oft leer ist.' });
+  R.ton('melodie2');
+  const { w } = await R.warte(e2, '.kp-ab .kr-wahl');
+  const echt = t.balken[+w];
+  e2.querySelectorAll('.kp-ab .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
+  e2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis gut" data-vor>' + echt[1] + ' <b>' + esc(echt[2]) + ':</b> ' + esc(t.tipps[echt[0]] || '') + '</div>';
+  e2.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>'; sichtbar(e2);
+  await R.warte(e2, '[data-w="weiter"]');
+  return { ja: true, leer: lsy + ' ' + ln, echt: echt[1] + ' ' + echt[2], marke: 'leer: ' + ln + ' · echt: ' + echt[2] };
+}
+
+// Chat-Detektiv: jemand schreibt, es geht ihm nicht gut. Nachfragen (offene Frage), Bedürfnis finden, hilfreich antworten.
+// t.familien [[id, sy, Name]], t.chats [{ name, sy, start: [..], fragen: [[Text, gut, Antwort(en), Hinweis?]], beduerfnis, auch?, warum, antworten: [[Text, gut, Warum, Reaktion]] }]
+async function chat(R, t) {
+  await R.einmal('kp-chat', { emoji: '💬', titel: 'Chat-Detektiv', punkte: ['Jemand schreibt dir. Es geht der Person nicht gut.', 'Frag so nach, dass sie erzählt.', 'Finde das Bedürfnis dahinter und antworte so, dass es hilft.'] });
+  let punkte = 0;
+  const max = t.chats.length * 3;
+  for (let i = 0; i < t.chats.length; i++) {
+    const c = t.chats[i];
+    const verlauf = c.start.map((x) => ['du', x]);
+    const vhtml = () => '<div class="kp-chat"><div class="kp-chat-kopf"><span>' + c.sy + '</span><b>' + esc(c.name) + '</b></div>' + verlauf.map(([wer, x]) => '<p class="' + wer + '">' + esc(x) + '</p>').join('') + '</div>';
+    const kick = '<span class="kr-kicker">' + esc(t.t) + ' · Chat ' + (i + 1) + ' von ' + t.chats.length + ' · ' + punkte + ' Punkte</span>';
+    const fertigKnopf = (el, text) => { el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">' + text + '</button>'; sichtbar(el); return R.warte(el, '[data-w="weiter"]'); };
+    // 1 · Nachfragen
+    const el = R.seite(kick + vhtml() + '<h3 class="kt-frage">Was schreibst du zurück?</h3><div class="kp-opt kurz">' + misch(c.fragen.map((f, j) => j)).map((j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(c.fragen[j][0]) + '</b></button>').join('') + '</div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Frag so nach, dass ' + esc(c.name) + ' erzählt, was los ist.' });
+    let erste = true;
+    for (;;) {
+      const { w } = await R.warte(el, '.kp-opt .kr-wahl');
+      const [x, gut, antw, hinweis] = c.fragen[+w];
+      verlauf.push(['ich', x]); [].concat(antw).forEach((a) => verlauf.push(['du', a]));
+      el.querySelector('.kp-chat').outerHTML = vhtml();
+      if (gut) {
+        if (erste) punkte++;
+        el.querySelectorAll('.kp-opt .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === w); });
+        el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis gut" data-vor>✓ <b>Gute Frage.</b> ' + (erste ? 'Offene Fragen laden zum Erzählen ein. +1 Punkt' : 'Jetzt erzählt ' + esc(c.name) + '.') + '</div>';
+        R.ton('pling'); break;
+      }
+      const b = el.querySelector('.kp-opt [data-w="' + w + '"]'); b.disabled = true; b.classList.add('kp-aus');
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis schlecht" data-vor>✗ So erfährst du nichts. ' + esc(hinweis || 'Versuch eine andere Frage.') + '</div>';
+      erste = false; R.ton('falsch'); sichtbar(el);
+    }
+    await fertigKnopf(el, 'Weiter ➜');
+    // 2 · Bedürfnis finden
+    const e2 = R.seite(kick + vhtml() + '<h3 class="kt-frage" data-vor>Welches Bedürfnis kommt bei ' + esc(c.name) + ' gerade zu kurz?</h3><div class="kp-ab drei">' +
+      t.familien.map(([id, sy, n]) => '<button type="button" class="kr-wahl" data-w="' + id + '"><span class="sy">' + sy + '</span><b>' + esc(n) + '</b></button>').join('') + '</div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Lies den Chat. Tipp das Bedürfnis, das fehlt.' });
+    const { w: bw } = await R.warte(e2, '.kp-ab .kr-wahl');
+    const ok = bw === c.beduerfnis || bw === c.auch;
+    if (ok) punkte++;
+    e2.querySelectorAll('.kp-ab .kr-wahl').forEach((b) => { b.disabled = true; b.classList.toggle('gewaehlt', b.dataset.w === bw); if (b.dataset.w === c.beduerfnis) b.classList.add('kp-ok'); });
+    e2.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : '') + '" data-vor>' + (ok ? '✓ <b>Richtig erkannt. +1 Punkt</b> ' : '◐ <b>Eher nicht.</b> ') + esc(c.warum) + '</div>';
+    R.ton(ok ? 'pling' : 'klick');
+    await fertigKnopf(e2, 'Antworten ➜');
+    // 3 · Antworten
+    const e3 = R.seite(kick + vhtml() + '<h3 class="kt-frage">Was antwortest du jetzt?</h3><div class="kp-opt kurz">' + misch(c.antworten.map((a, j) => j)).map((j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(c.antworten[j][0]) + '</b></button>').join('') + '</div>' +
+      '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Tipp die Antwort, die ' + esc(c.name) + ' wirklich hilft.' });
+    const { w: aw } = await R.warte(e3, '.kp-opt .kr-wahl');
+    const [ax, agut, warum, reaktion] = c.antworten[+aw];
+    if (agut === true) punkte++;
+    verlauf.push(['ich', ax]); verlauf.push(['du', reaktion]);
+    e3.querySelector('.kp-chat').outerHTML = vhtml();
+    e3.querySelectorAll('.kp-opt .kr-wahl').forEach((b) => { b.disabled = true; const o = c.antworten[+b.dataset.w]; b.classList.add(o[1] === true ? 'kp-ok' : b.dataset.w === aw ? 'kp-falsch' : 'kp-aus'); });
+    e3.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (agut === true ? 'gut' : 'schlecht') + '" data-vor>' + (agut === true ? '✓ <b>Das hilft. +1 Punkt</b> ' : '✗ <b>Das hilft wenig.</b> ') + esc(warum) + '</div>';
+    R.ton(agut === true ? 'pling' : 'falsch');
+    await fertigKnopf(e3, i < t.chats.length - 1 ? 'Nächster Chat ➜' : 'Auswertung ➜');
+  }
+  const gut = punkte >= Math.ceil(max * 0.6);
+  const e4 = R.seite('<div class="kr-hero kr-mitte"><span class="kr-emoji">🕵️</span><span class="kr-kicker">' + esc(t.t) + '</span><div class="kr-gross">' + punkte + ' von ' + max + '</div>' +
+    '<h2 class="kr-h2" data-vor>' + (gut ? 'Gute Detektivarbeit!' : 'Zuhören kann man üben.') + '</h2><p class="kr-lead" data-vor>' + esc(t.danach || '') + '</p></div>' + (t.fakt ? R.fakt(t.fakt[0], t.fakt[1]) : '') + weiter(), { schmal: true, aufgabe: 'Lies deine Auswertung. Dann „Weiter“.' });
+  R.ton('melodie2');
+  await R.warte(e4, '[data-w="weiter"]');
+  return { ja: gut, richtig: punkte, von: max, marke: punkte + '/' + max };
+}
+
+// Spiegel-Parcours: einen Punkt durch einen Weg steuern, links und rechts sind vertauscht. Mehrere Versuche → eigene Lernkurve.
+const SPIEGEL_WEG = [[0.07, 0.5], [0.24, 0.5], [0.24, 0.2], [0.5, 0.2], [0.5, 0.8], [0.76, 0.8], [0.76, 0.45], [0.93, 0.45]];
+async function spiegelRunde(R, { sek, nr, von }) {
+  const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Versuch ' + nr + ' von ' + von + ' · links und rechts sind vertauscht</span><b class="kp-zeit">0,0 s</b></div>' +
+    '<div class="kp-spiegel"><canvas></canvas></div><p class="kr-leise kp-sp-info">Leg den Finger irgendwo auf das Feld und zieh langsam. Du kannst loslassen und neu ansetzen. Pfeiltasten gehen auch. Jede Wandberührung: +2 Sekunden.</p>', { schmal: true, aufgabe: 'Bring den Punkt ins Ziel 🏁. Links und rechts sind vertauscht.' });
+  const cv = el.querySelector('canvas'), box = el.querySelector('.kp-spiegel');
+  const W = Math.max(280, Math.min(640, box.clientWidth || 600)), H = Math.round(W * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const P = SPIEGEL_WEG.map(([x, y]) => [x * W, y * H]), breit = H * 0.16, r = breit * 0.22, ziel = P[P.length - 1];
+  let pos = P[0].slice(), wand = 0, sperre = 0, fertig = false, t0 = 0, tEnde = 0, letzt = null;
+  const weg = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); };
+  const naechster = (p) => {
+    let best = P[0], bd = 1e9;
+    for (let i = 0; i < P.length - 1; i++) {
+      const [ax, ay] = P[i], [bx, by] = P[i + 1], dx = bx - ax, dy = by - ay;
+      const u = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy)));
+      const q = [ax + u * dx, ay + u * dy], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return [best, bd];
+  };
+  const zeichne = () => {
+    g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = breit; weg(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; g.setLineDash([6, 9]); weg(); g.stroke(); g.setLineDash([]);
+    g.fillStyle = 'rgba(61,220,151,.35)'; g.beginPath(); g.arc(P[0][0], P[0][1], breit * 0.42, 0, 7); g.fill();
+    g.font = Math.round(breit * 0.62) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏁', ziel[0], ziel[1]);
+    g.fillStyle = '#ff9f43'; g.shadowColor = '#ff9f43'; g.shadowBlur = 14; g.beginPath(); g.arc(pos[0], pos[1], r, 0, 7); g.fill(); g.shadowBlur = 0;
+  };
+  const bewege = (dx, dy) => {
+    if (fertig) return;
+    if (!t0) t0 = performance.now();
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (r * 0.5)));
+    for (let s = 0; s < n; s++) {
+      const p = [pos[0] - dx / n, pos[1] + dy / n];   // gespiegelt: links ↔ rechts
+      const [q, d] = naechster(p);
+      if (d > breit / 2 - r * 0.4) {
+        if (performance.now() > sperre) { wand++; sperre = performance.now() + 600; R.ton('falsch'); cv.classList.add('rums'); setTimeout(() => cv.classList.remove('rums'), 220); }
+        pos = [q[0] + (p[0] - q[0]) * 0.3, q[1] + (p[1] - q[1]) * 0.3];
+        break;
+      }
+      pos = p;
+    }
+    if (Math.hypot(pos[0] - ziel[0], pos[1] - ziel[1]) < breit * 0.45) { fertig = true; tEnde = performance.now(); }
+  };
+  cv.addEventListener('pointerdown', (e) => { letzt = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } e.preventDefault(); });
+  cv.addEventListener('pointermove', (e) => { if (!letzt) return; const dx = e.clientX - letzt[0], dy = e.clientY - letzt[1]; letzt = [e.clientX, e.clientY]; bewege(dx, dy); e.preventDefault(); });
+  const los = () => { letzt = null; };
+  cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
+  const taste = (e) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); bewege(k[0] * 7, k[1] * 7); };
+  window.addEventListener('keydown', taste);
+  const tStart = performance.now(), zeitEl = el.querySelector('.kp-zeit');
+  try {
+    for (;;) {
+      zeichne();
+      const jetzt = performance.now(), z = t0 ? ((fertig ? tEnde : jetzt) - t0) / 1000 : 0;
+      zeitEl.textContent = komma(z) + ' s' + (wand ? ' · 🧱 ' + wand : '');
+      if (fertig || (jetzt - tStart) / 1000 > sek * schnell()) break;
+      await R.pause(30);
+    }
+  } finally { window.removeEventListener('keydown', taste); }
+  const zeit = fertig ? (tEnde - t0) / 1000 : sek;
+  R.ton(fertig ? 'pling' : 'klick');
+  return { fertig, wand, wert: Math.round((Math.min(sek, zeit) + 2 * wand) * 10) / 10 };
+}
+function kurveSvg(werte, von) {
+  const max = Math.max(10, ...werte), B = 56, Hh = 120;
+  return '<svg class="kp-kurve" viewBox="0 0 ' + (von * B + 20) + ' ' + (Hh + 46) + '" role="img" aria-label="Deine Lernkurve">' +
+    werte.map((w, i) => { const h = Math.max(4, Math.round(w / max * Hh)), x = 14 + i * B; return '<rect x="' + x + '" y="' + (Hh + 8 - h) + '" width="' + (B - 16) + '" height="' + h + '" rx="8" fill="' + (i === werte.length - 1 ? '#ff9f43' : 'rgba(255,255,255,.35)') + '"/><text x="' + (x + (B - 16) / 2) + '" y="' + (Hh + 2 - h) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#f4f6fb">' + komma(w) + '</text>'; }).join('') +
+    Array.from({ length: von }, (_, i) => '<text x="' + (14 + i * B + (B - 16) / 2) + '" y="' + (Hh + 28) + '" text-anchor="middle" font-size="12" fill="#a6afc4">V' + (i + 1) + '</text>').join('') +
+    '<text x="' + ((von * B + 20) / 2) + '" y="' + (Hh + 44) + '" text-anchor="middle" font-size="12" fill="#a6afc4">Sekunden mit Strafzeit · kleiner ist besser</text></svg>';
+}
+async function spiegel(R, t) {
+  await R.einmal('kp-spiegel', { emoji: '🪞', titel: 'Spiegel-Parcours', punkte: ['Du steuerst einen Punkt durch einen Weg.', 'Aber: Ziehst du nach links, geht er nach rechts.', 'Du hast ' + t.versuche + ' Versuche. Schau, was mit deiner Zeit passiert.'] });
+  const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🪞</span><span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Links ist rechts</h2><p class="kr-lead" data-vor>' + esc(t.text) + '</p></div>' +
+    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage. Dann geht es los.' });
+  const vor = t.optionen[+(await R.warte(el, '.kp-ab .kr-wahl')).w];
+  const werte = [];
+  for (let i = 0; i < t.versuche; i++) {
+    const e = R.seite('<span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Versuch ' + (i + 1) + ' von ' + t.versuche + '</h2>' +
+      (werte.length ? kurveSvg(werte, t.versuche) : '<p class="kr-lead" data-vor>Zieh den Finger über das Feld. Der Punkt bewegt sich gespiegelt. Bleib im hellen Weg und bring ihn zur Zielflagge.</p>') +
+      (i === 1 ? '<p class="kr-hinweis" data-vor>Tipp: Langsam ist oft schneller. Jede Wand kostet 2 Sekunden.</p>' : '') + weiter('Los ➜'), { schmal: true, aufgabe: 'Tipp „Los“, wenn du bereit bist.' });
+    await R.warte(e, '[data-w="weiter"]');
+    const r = await spiegelRunde(R, { sek: t.sek, nr: i + 1, von: t.versuche });
+    werte.push(r.wert);
+    R.meldung(r.fertig ? '🏁 Im Ziel! ' + komma(r.wert) + ' s' : '⏱️ Zeit um. Nächster Versuch!', 1500);
+    await R.pause(500 * schnell());
+  }
+  const a = werte[0], z = werte[werte.length - 1];
+  const erg = z <= a - 2 ? 'besser' : z >= a + 2 ? 'schlechter' : 'gleich';
+  const text = { besser: 'Du bist von ' + komma(a) + ' auf ' + komma(z) + ' Sekunden gekommen. Am Anfang fühlte es sich vielleicht unmöglich an. Das war nicht „Ich kann das nicht“, sondern „noch nicht“.',
+    gleich: 'Deine Zeit hat sich kaum verändert. Bei manchen dauert es länger, bis das Gehirn umlernt. Noch ein paar Versuche, und die Kurve geht meist nach unten.',
+    schlechter: 'Diesmal wurde es nicht besser. Das passiert, wenn man schneller werden will und öfter an die Wand stößt. Langsamer und genauer bringt meist mehr.' }[erg];
+  const e2 = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Auswertung</span><h2 class="kr-h2" data-vor>Deine Lernkurve</h2>' + kurveSvg(werte, t.versuche) +
+    '<div class="kr-hinweis ' + (vor[1] === erg ? 'gut' : '') + '" data-vor>Deine Vorhersage: „' + esc(vor[0]) + '“ · ' + (vor[1] === erg ? '✓ Sie stimmt.' : 'Es kam anders.') + '</div>' +
+    '<p class="kr-lead" data-vor>' + esc(text) + '</p>' + (t.wissen ? R.fakt(t.wissen[0], t.wissen[1]) : '') + weiter(), { schmal: true, aufgabe: 'Schau dir deine Kurve an. Dann „Weiter“.' });
+  R.ton('melodie2');
+  await R.warte(e2, '[data-w="weiter"]');
+  return { ja: true, werte, ergebnis: erg, marke: '🪞 ' + komma(a) + ' → ' + komma(z) + ' s' };
+}
+
+// Werte-Turnier: 8 Werte, K.-o.-Duelle bis zum Sieger; danach Alltags-Check: Passen die Entscheidungen zu den Top-Werten?
+// t.werte [[sy, Name, Beschreibung]] (8), t.test [{ sy, text, a: [Text, Wert], b: [Text, Wert] }]
+async function turnier(R, t) {
+  await R.einmal('kp-turnier', { emoji: '🏆', titel: 'Werte-Turnier', punkte: ['Immer zwei Werte treten gegeneinander an.', 'Du tippst den Wert, der dir wichtiger ist.', 'Der Sieger kommt weiter, bis nur einer übrig ist.'] });
+  let feld = misch(t.werte.map((w, i) => i));
+  const rang = {}, RUNDEN = ['Viertelfinale', 'Halbfinale', 'Finale'], PLATZ = [5, 3, 2];
+  const karte = (i) => '<button type="button" class="kr-wahl" data-w="' + i + '"><span class="sy">' + t.werte[i][0] + '</span><b>' + esc(t.werte[i][1]) + '</b><small>' + esc(t.werte[i][2]) + '</small></button>';
+  for (let r = 0; feld.length > 1; r++) {
+    const naechste = [];
+    for (let d = 0; d < feld.length; d += 2) {
+      const a = feld[d], b = feld[d + 1];
+      const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">' + RUNDEN[r] + (feld.length > 2 ? ' · Duell ' + (d / 2 + 1) + ' von ' + feld.length / 2 : '') + '</span><b class="kp-uhr">🏆</b></div>' +
+        '<h2 class="kr-h2" data-vor>Was ist dir wichtiger?</h2><div class="kp-ab kp-duell">' + karte(a) + '<span class="vs">VS</span>' + karte(b) + '</div>', { schmal: true, aufgabe: 'Tipp den Wert, der dir wichtiger ist. Es gibt kein Richtig oder Falsch.' });
+      const sieger = +(await R.warte(el, '.kp-ab .kr-wahl')).w, verlierer = sieger === a ? b : a;
+      el.querySelectorAll('.kp-ab .kr-wahl').forEach((x) => { x.disabled = true; x.classList.add(+x.dataset.w === sieger ? 'gewaehlt' : 'kp-aus'); });
+      rang[verlierer] = PLATZ[r]; naechste.push(sieger);
+      R.ton(r === 2 ? 'melodie2' : 'pling');
+      await R.pause(650 * schnell());
+    }
+    feld = naechste;
+  }
+  rang[feld[0]] = 1;
+  const nach = (p) => Object.keys(rang).filter((k) => rang[k] === p).map(Number);
+  const [s] = nach(1), [z] = nach(2), drei = nach(3);
+  const zeile = (i, p, kl) => '<div class="' + kl + '"><em>' + p + '.</em><span>' + t.werte[i][0] + '</span><b>' + esc(t.werte[i][1]) + '</b></div>';
+  const e2 = R.seite('<div class="kr-hero kr-mitte"><span class="kr-emoji">' + t.werte[s][0] + '</span><span class="kr-kicker">Dein Sieger</span><h2 class="kr-h2" data-vor>' + esc(t.werte[s][1]) + '</h2></div>' +
+    '<div class="kp-podest">' + zeile(s, 1, 'eins') + zeile(z, 2, '') + drei.map((i) => zeile(i, 3, '')).join('') + '</div>' +
+    '<p class="kr-lead" data-vor>Jetzt der Alltags-Check: ' + t.test.length + ' Situationen. Was würdest du wirklich tun?</p>' + weiter('Zum Alltags-Check ➜'), { schmal: true, aufgabe: 'Schau dir dein Ergebnis an. Dann kommt der Alltags-Check.' });
+  await R.warte(e2, '[data-w="weiter"]');
+  const nr = (name) => { const i = t.werte.findIndex((w) => w[1] === name); return i < 0 ? 9 : rang[i]; };
+  const zeilen = []; let passt = 0;
+  for (let i = 0; i < t.test.length; i++) {
+    const f = t.test[i], seiten = misch([f.a, f.b]);
+    const el = R.seite('<span class="kr-kicker">Alltags-Check · ' + (i + 1) + ' von ' + t.test.length + '</span><div class="kp-fall"><span class="sy">' + f.sy + '</span><p data-vor>' + esc(f.text) + '</p></div>' +
+      '<h3 class="kt-frage">Was tust du wirklich?</h3><div class="kp-ab">' + seiten.map((o, j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o[0]) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Sei ehrlich. Niemand sieht deine Antwort.' });
+    const j = +(await R.warte(el, '.kp-ab .kr-wahl')).w, wahl = seiten[j], ander = seiten[1 - j];
+    const ok = nr(wahl[1]) <= nr(ander[1]);
+    if (ok) passt++;
+    zeilen.push([f.sy, wahl[1], ander[1], ok]);
+    el.querySelectorAll('.kp-ab .kr-wahl').forEach((x, k) => { x.disabled = true; x.classList.toggle('gewaehlt', k === j); x.insertAdjacentHTML('beforeend', '<small>' + esc(seiten[k][1]) + '</small>'); });
+    await R.pause(800 * schnell());
+  }
+  const e3 = R.seite('<span class="kr-kicker">Alltags-Check · Auswertung</span><h2 class="kr-h2" data-vor>' + passt + ' von ' + t.test.length + ' Entscheidungen passen zu deinem Turnier</h2>' +
+    '<ul class="kp-fehler">' + zeilen.map(([sy, w, a, ok]) => '<li>' + sy + ' Du hast <b>' + esc(w) + '</b> vor ' + esc(a) + ' gestellt. ' + (ok ? '✓ passt' : '↔ Im Turnier lag ' + esc(a) + ' vorne.') + '</li>').join('') + '</ul>' +
+    '<div class="kr-hinweis" data-vor>' + (passt === t.test.length ? 'Deine Werte und deine Entscheidungen passen gut zusammen.' : 'Was wir wichtig finden und was wir tun, ist nicht immer gleich. Das ist normal. Es lohnt sich aber, hinzuschauen: Was hat dich in diesen Momenten gezogen?') + '</div>' +
+    (t.fakt ? R.fakt(t.fakt[0], t.fakt[1]) : '') + weiter(), { schmal: true, aufgabe: 'Lies deine Auswertung. Dann „Weiter“.' });
+  R.ton('melodie2');
+  await R.warte(e3, '[data-w="weiter"]');
+  return { ja: true, sieger: t.werte[s][1], zweiter: t.werte[z][1], passt, von: t.test.length, marke: '🏆 ' + t.werte[s][1] + ' · ' + passt + '/' + t.test.length };
+}
+
+// Wenn-dann-Lauf: Hindernisse auf dem Weg zum Ziel, wenig Zeit. Lauf 1 ohne Plan (drei Möglichkeiten), Lauf 2 mit vorher gewählten Wenn-dann-Plänen.
+// t.ziel, t.hindernisse [{ id, sy, wenn, gut, schlecht: [..] }], t.ms (Zeit je Hindernis), t.vorhersage, t.optionen [[Text, key]], t.wissen
+async function laufRunde(R, t, { folge, plan, nr }) {
+  const ms = (t.ms || 3200) * schnell();
+  let treffer = 0; const zeiten = [];
+  const e0 = R.seite('<div class="kr-hero"><span class="kr-emoji">' + (plan ? '🗺️' : '🏃') + '</span><span class="kr-kicker">Lauf ' + nr + ' von 2</span><h2 class="kr-h2" data-vor>' + (plan ? 'Mit deinem Wenn-dann-Plan' : 'Ohne Plan') + '</h2>' +
+    '<p class="kr-lead" data-vor>Ziel: ' + esc(t.ziel) + '. ' + folge.length + ' Hindernisse. Für jedes hast du nur ' + komma((t.ms || 3200) / 1000) + ' Sekunden. ' + (plan ? 'Diesmal steht dein Plan schon bereit.' : 'Entscheide schnell, was dich zum Ziel bringt.') + '</p></div>' + weiter('Los ➜'), { schmal: true, aufgabe: 'Tipp „Los“, wenn du bereit bist.' });
+  await R.warte(e0, '[data-w="weiter"]');
+  for (let i = 0; i < folge.length; i++) {
+    const h = folge[i];
+    const opts = plan ? [plan[h.id]] : misch([h.gut].concat(h.schlecht));
+    const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Lauf ' + nr + ' · Hindernis ' + (i + 1) + ' von ' + folge.length + '</span><b class="kp-uhr">✓ ' + treffer + '</b></div>' +
+      '<div class="kp-bahn2"><i style="left:' + Math.round(i / folge.length * 88) + '%">🏃</i><b>🏁</b></div>' +
+      '<div class="kp-fall"><span class="sy">' + h.sy + '</span><p data-vor>' + esc(h.wenn) + '</p></div><div class="kp-uhrbalken"><i style="animation-duration:' + Math.round(ms) + 'ms"></i></div>' +
+      '<div class="kp-opt kurz">' + opts.map((o, j) => '<button type="button" class="kr-wahl' + (plan ? ' kp-planknopf' : '') + '" data-w="' + j + '">' + (plan ? '<small>Mein Plan</small>' : '') + '<b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: plan ? 'Tipp deinen Plan, bevor die Zeit um ist.' : 'Entscheide, bevor die Zeit um ist.' });
+    const t0 = performance.now();
+    const r = await zeitWahl(R, el, '.kp-opt .kr-wahl', ms);
+    const ok = !!r && opts[+r.w] === h.gut;
+    if (r) zeiten.push(performance.now() - t0);
+    if (ok) treffer++;
+    el.querySelectorAll('.kp-opt .kr-wahl').forEach((b) => { b.disabled = true; });
+    R.meldung(ok ? '✓ Weiter!' : r ? '💥 Gestolpert: Das bringt dich vom Ziel weg.' : '⏱️ Zu lange überlegt.', 1000); R.ton(ok ? 'pling' : 'falsch');
+    await R.pause(700 * schnell());
+  }
+  return { treffer, von: folge.length, s: zeiten.length ? zeiten.reduce((a, b) => a + b, 0) / zeiten.length / 1000 / schnell() : (t.ms || 3200) / 1000 };
+}
+async function lauf(R, t) {
+  await R.einmal('kp-lauf', { emoji: '🏃', titel: 'Der Wenn-dann-Lauf', punkte: ['Dein Ziel: ' + esc(t.ziel) + '.', 'Auf dem Weg kommen Hindernisse. Du hast nur wenige Sekunden.', 'Du läufst zweimal: ohne Plan und mit Wenn-dann-Plan.'] });
+  const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🏁</span><span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Ziel: ' + esc(t.ziel) + '</h2><p class="kr-lead" data-vor>Handy, Freunde, Müdigkeit: Auf dem Weg zum Ziel lauert viel. Hilft es, wenn du vorher weißt, was du dann tust?</p></div>' +
+    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage.' });
+  const vor = t.optionen[+(await R.warte(el, '.kp-ab .kr-wahl')).w];
+  const folge = (seed) => misch(t.hindernisse.concat(misch(t.hindernisse, zufall(seed)).slice(0, 2)), zufall(seed + 1));
+  const l1 = await laufRunde(R, t, { folge: folge(11), plan: null, nr: 1 });
+  // Pläne machen
+  const plan = {};
+  const e2 = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Pause</span><h2 class="kr-h2" data-vor>Mach deine Wenn-dann-Pläne</h2><p class="kr-lead" data-vor>Lauf 1: ' + l1.treffer + ' von ' + l1.von + '. Jetzt entscheidest du vorher, was du bei jedem Hindernis tust.</p>' +
+    t.hindernisse.map((h, i) => '<div class="kp-plan"><p><b>Wenn</b> ' + h.sy + ' ' + esc(h.wenn) + ' <b>dann …</b></p><div class="kr-chips kp-sk-gruppe" data-g="' + i + '">' +
+      misch([h.gut].concat(h.schlecht)).map((o) => '<button type="button" class="kr-chip" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div></div>').join('') +
+    '<div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter" disabled>Zu Lauf 2 ➜</button></div>', { schmal: true, aufgabe: 'Wähl für jedes Hindernis, was du dann tust.' });
+  e2.addEventListener('click', (e) => {
+    const b = e.target.closest('.kp-sk-gruppe .kr-chip'); if (!b) return;
+    const g = b.closest('[data-g]'); plan[t.hindernisse[+g.dataset.g].id] = b.dataset.o;
+    g.querySelectorAll('.kr-chip').forEach((c) => c.classList.toggle('an', c === b)); R.ton('klick');
+    e2.querySelector('[data-w="weiter"]').disabled = Object.keys(plan).length < t.hindernisse.length;
+  });
+  await R.warte(e2, '[data-w="weiter"]');
+  const l2 = await laufRunde(R, t, { folge: folge(23), plan, nr: 2 });
+  const schwach = t.hindernisse.filter((h) => plan[h.id] !== h.gut);
+  const erg = l2.treffer > l1.treffer ? 'mit' : l2.treffer < l1.treffer ? 'ohne' : 'gleich';
+  const e3 = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Auswertung</span><h2 class="kr-h2" data-vor>Ohne Plan und mit Plan</h2>' +
+    '<div class="kp-vergleich"><div><small>Lauf 1 · ohne Plan</small><b>' + l1.treffer + '/' + l1.von + '</b><span>Ø ' + komma(l1.s) + ' s</span></div><div class="ist"><small>Lauf 2 · mit Plan</small><b>' + l2.treffer + '/' + l2.von + '</b><span>Ø ' + komma(l2.s) + ' s</span></div></div>' +
+    '<div class="kr-hinweis ' + (vor[1] === erg ? 'gut' : '') + '" data-vor>Deine Vorhersage: „' + esc(vor[0]) + '“ · ' + (vor[1] === erg ? '✓ Sie stimmt.' : 'Es kam anders.') + '</div>' +
+    '<p class="kr-lead" data-vor>Mit Plan musst du im Moment nicht mehr überlegen. Die Entscheidung ist schon gefallen, bevor die Versuchung kommt.</p>' +
+    (schwach.length ? '<div class="kr-hinweis schlecht" data-vor>Achtung: Bei „' + esc(schwach[0].wenn) + '“ war dein Plan „' + esc(plan[schwach[0].id]) + '“. Er bringt dich nicht zum Ziel. Ein Plan hilft nur, wenn er zum Ziel passt.</div>' : '') +
+    (t.wissen ? R.fakt(t.wissen[0], t.wissen[1]) : '') + weiter(), { schmal: true, aufgabe: 'Vergleich die beiden Läufe. Dann „Weiter“.' });
+  R.ton('melodie2');
+  await R.warte(e3, '[data-w="weiter"]');
+  return { ja: true, ohne: l1.treffer + '/' + l1.von, mit: l2.treffer + '/' + l2.von, marke: '🏃 ' + l1.treffer + ' → ' + l2.treffer + ' von ' + l1.von };
+}
+
+const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel, kenntest, spielerkarte, tag, chat, spiegel, turnier, lauf };
 
 // ---------------------------------------------------------------- Kapitel-Spiel
 // def = { code, heft, nr, titel, frage, a1, a2, emoji, teile: [{ id, art, t, sy, x, …, blatt?: (erg) => [[Titel, Wert]] }], check: [3 Sätze], fragen: [Gesprächsfragen] }
