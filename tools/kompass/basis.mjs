@@ -172,7 +172,7 @@ export const HEFT_CSS = `
 .schritte li { counter-increment: s; position: relative; padding-left: 8.5mm; min-height: 6mm; }
 .schritte li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--k); color: #fff; font: 700 8.5pt/5.6mm 'Bricolage'; text-align: center; }
 .sprecher { display: flex; align-items: flex-end; gap: 2mm; flex: none; }
-.blase { background: #fff; border: 0.45mm solid var(--k); border-radius: 4mm; padding: 2mm 3.2mm; font-size: 10.5pt; position: relative; margin-bottom: 10mm; max-width: 70mm; }
+.blase { background: #fff; border: 0.45mm solid var(--k); border-radius: 4mm; padding: 2mm 3.2mm; font-size: 10.5pt; position: relative; margin-bottom: 10mm; max-width: 70mm; min-width: 32mm; }
 .blase::before { content: ""; position: absolute; left: -2.6mm; bottom: 3mm; width: 4mm; height: 4mm; background: #fff; border-left: 0.45mm solid var(--k); border-bottom: 0.45mm solid var(--k); transform: rotate(45deg); }
 .chip { display: inline-flex; align-items: center; gap: 1.5mm; border-radius: 99px; padding: .6mm 3mm; font-weight: 700; font-size: 10pt; }
 .e { font-family: 'Noto Color Emoji'; font-style: normal; }
@@ -605,6 +605,8 @@ export const tr = (D, s) => (D && D[s]) || s;
 export function woerterLaden(heft, sprachen = ['fr', 'en']) {
   const aus = {};
   for (const sp of sprachen) { try { aus[sp] = JSON.parse(readFileSync(join(HIER, 'i18n', `${heft}.${sp}.json`), 'utf8')); } catch { aus[sp] = null; } }
+  // Französisch: geschütztes Leerzeichen vor ? ! : ; » und nach «, damit Satzzeichen nie allein in eine neue Zeile rutschen.
+  if (aus.fr) for (const k of Object.keys(aus.fr)) aus.fr[k] = String(aus.fr[k]).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   return aus;
 }
 

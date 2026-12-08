@@ -16,7 +16,7 @@ node tools/kompass/ich.mjs                                             # baut DE
 - Lehrerheft: **Sie** (FR *vous*), knapp und konkret.
 - Länge: höchstens so lang wie das Deutsche, lieber kürzer. Die Seiten sind voll.
 - Namen bleiben (Malik, Noah, Aylin …). Luxemburger Bezüge bleiben (SePAS, 116 111, BEE SECURE).
-- FR: typografische Leerzeichen vor `? ! : ;` als normales Leerzeichen; Anführungszeichen « … ».
+- FR: Leerzeichen vor `? ! : ;` als normales Leerzeichen schreiben, Anführungszeichen « … ». Der Bau macht daraus automatisch geschützte Leerzeichen.
 - EN: britisches oder neutrales Englisch, Anführungszeichen “ … ”.
 
 ## Feste Begriffe
@@ -48,7 +48,8 @@ node tools/kompass/ich.mjs                                             # baut DE
 | Stärke · Stärken-Ausweis | force · carte de mes forces | strength · strengths ID card |
 | Werte · Werte-Auktion · Werte-Diamant | valeurs · vente aux enchères des valeurs · diamant des valeurs | values · values auction · values diamond |
 | Taler | thalers | thalers |
-| Dilemma-Ecken · Wechsel-Frage | coins du dilemme · question qui fait changer | dilemma corners · switch question |
+| Eher laut · eher leise | plutôt animé · plutôt calme | more outgoing · more quiet |
+| Dilemma-Ecken · Wechsel-Frage | coins du dilemme · question bascule | dilemma corners · switch question |
 | Ziel-Ticket | Ticket objectif | Goal ticket |
 | Wenn … dann … | Si … alors … | If … then … |
 | Lernkarte | carte d’apprentissage | learning card |

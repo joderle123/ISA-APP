@@ -850,7 +850,7 @@ const MAT_CSS = `
 .lk-gross h2 { font-size: 17pt; color: var(--k); display: flex; gap: 2mm; align-items: center; }
 .lk-gross .z { display: flex; align-items: flex-end; gap: 2mm; font-size: 11pt; white-space: nowrap; }
 .lk-gross .z .l { flex: 1; border-bottom: 0.35mm solid var(--linie); height: 8mm; }
-.lk-gross .kr { display: flex; gap: 4mm; font-size: 10.5pt; } .lk-gross .kr span { display: inline-flex; gap: 1.5mm; align-items: center; }
+.lk-gross .kr { display: flex; flex-wrap: wrap; gap: 1.5mm 5mm; font-size: 10.5pt; } .lk-gross .kr b { flex-basis: 100%; } .lk-gross .kr span { display: inline-flex; gap: 1.5mm; align-items: center; white-space: nowrap; }
 .lk-gross .kr i { width: 4.6mm; height: 4.6mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; display: inline-block; }
 .lk-gross .nrn { display: flex; gap: 3mm; align-items: center; font-size: 11pt; } .lk-gross .nrn i { width: 13mm; height: 10mm; border: 0.5mm solid var(--k); border-radius: 2mm; display: inline-block; }
 .lk-gross .leise { font-size: 8.5pt; color: var(--leise); margin-top: auto; }
