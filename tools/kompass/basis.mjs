@@ -134,7 +134,7 @@ export function rahmen({ nr, thema, KAP, peep, fussText = 'Du entscheidest, was 
     <div class="d-figuren">${figuren.map(([k, h]) => peep(k, h)).join('')}</div>
     <div class="d-unten"><div class="d-kapitel">${[1, 2, 3, 4].map((n) => `<span style="background:${KAP[n].z};color:${KAP[n].f}"><b style="background:${KAP[n].f}">${n}</b>${esc(KAP[n].t)}</span>`).join('')}</div><div class="name"><span>Name</span><span class="l"></span><span>Klasse</span><span class="l"></span></div></div>
     ${fuss('Kompass · Lebenskompetenzen')}</section>`;
-  return { kopf, fuss, seite, opener, deckel, zuruecksetzen: () => (SEITE = 0) };
+  return { kopf, fuss, seite, opener, deckel, zuruecksetzen: () => (SEITE = 0), seitenNr: () => SEITE };
 }
 
 // ---------------------------------------------------------------- Heft: Grundstil und Bausteine
@@ -478,35 +478,196 @@ export const zeitplan = (zeilen) => `<table><thead><tr><th>Zeit</th><th>Was pass
 export const sag = (t) => `<span class="sag">„${t}“</span>`;
 export const lehrerFuss = (t) => ({ displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="font:8px sans-serif;color:#5b6474;width:100%;padding:0 14mm;display:flex;justify-content:space-between"><span>${t}</span><span class="pageNumber"></span></div>` });
 
+// ---------------------------------------------------------------- Fassung 6 (8.12.2026): Material je eigene Seite, kleines Lehrerheft
+// Material-Verweis im Heft: kleines Schild „M3“ (Lehrperson findet die Seite im Material-PDF sofort)
+export const mat = (...codes) => `<span class="mpill">${I.karten}${codes.map((c) => `<b>${c}</b>`).join('')}</span>`;
+export const MPILL_CSS = `
+.mpill { display: inline-flex; align-items: center; gap: 1mm; background: #fff; border: 0.35mm solid var(--k); color: var(--k); border-radius: 1.6mm; padding: .2mm 1.6mm .2mm 1.2mm; font: 700 8pt 'Bricolage'; vertical-align: .3mm; margin-left: 1.5mm; white-space: nowrap; }
+.mpill svg { width: 3.4mm; height: 3.4mm; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.mpill b + b::before { content: "·"; margin: 0 .8mm; font-weight: 400; }
+`;
+// Materialseiten: jede Seite trägt Nummer, Name, Übung, Heftseite und wie viel man braucht.
+export const MATERIAL_CSS = KARTEN_CSS + `
+.mseite { width: 210mm; height: 297mm; padding: 9mm 12mm 9mm; break-after: page; display: flex; flex-direction: column; gap: 3mm; overflow: hidden; position: relative; }
+.mkopf { display: grid; grid-template-columns: auto 1fr; gap: .5mm 3mm; align-items: center; flex: none; border-bottom: 0.4mm solid var(--k); padding-bottom: 2mm; }
+.mkopf .m { grid-row: span 2; background: var(--k); color: #fff; font: 700 15pt/1 'Bricolage'; border-radius: 2mm; padding: 2mm 3mm; }
+.mkopf b { font: 700 14pt/1.1 'Bricolage'; color: var(--tinte); }
+.mkopf .info { font-size: 9pt; color: var(--leise); }
+.mseite .raster { flex: 1; }
+.mseite.gross { padding: 9mm 12mm; }
+.mfrei { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+`;
+export const mkopf = (code, titel, info) => `<div class="mkopf"><span class="m">${code}</span><b>${titel}</b><span class="info">${info}</span></div>`;
+export const mseite = (n, code, titel, info, inhalt, kl = '') => `<section class="mseite ${kl}" style="${kv(n)}">${mkopf(code, titel, info)}${inhalt}</section>`;
+export const mraster = (n, code, titel, info, karten, spalten = 3) => mseite(n, code, titel, info, `<div class="raster" style="grid-template-columns:repeat(${spalten},1fr)">${karten.join('')}</div>`);
+
+// Lehrerheft: feste A4-Seiten, eine Seite je Kapitel (Doppelstunde)
+export const LEHRERHEFT_CSS = `
+@page { size: A4; margin: 0; }
+.lseite { width: 210mm; height: 297mm; padding: 10mm 12mm 13mm; break-after: page; position: relative; display: flex; flex-direction: column; gap: 2.6mm; overflow: hidden; font-size: 9.4pt; line-height: 1.34; }
+.l-oben { display: flex; justify-content: space-between; font: 700 7.5pt 'Bricolage'; letter-spacing: .12em; text-transform: uppercase; color: var(--leise); flex: none; }
+.l-fuss { position: absolute; left: 12mm; right: 12mm; bottom: 5.5mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--leise); }
+.l-band { background: var(--k); color: #fff; border-radius: 3.5mm; padding: 3mm 5mm; display: grid; grid-template-columns: auto 1fr auto; gap: 4mm; align-items: center; flex: none; }
+.l-band .nr { font: 700 26pt/1 'Bricolage'; }
+.l-band h1 { font-size: 16pt; } .l-band .unter { font-size: 8.8pt; opacity: .92; }
+.l-band .info { text-align: right; font-size: 8.5pt; line-height: 1.3; }
+.l-deckel { background: var(--navy); color: #fff; border-radius: 4mm; padding: 6mm 7mm; display: grid; gap: 2mm; flex: none; }
+.l-deckel .kicker { font: 700 8.5pt 'Bricolage'; letter-spacing: .14em; text-transform: uppercase; color: #aebde6; }
+.l-deckel h1 { font-size: 22pt; } .l-deckel p { font-size: 10pt; }
+.l-ziel { font-size: 9.8pt; flex: none; } .l-ziel b { color: var(--k); }
+.l-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; flex: none; }
+.l-drei { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; flex: none; }
+.l-box { background: var(--kz); border-radius: 2.5mm; padding: 2.4mm 3.4mm; break-inside: avoid; }
+.l-box h3 { font-size: 9.8pt; color: var(--k); margin: 0 0 1mm; }
+.l-box ul { margin: 0; padding-left: 4.2mm; } .l-box li { margin: .25mm 0; }
+.l-box p + p { margin-top: 1mm; }
+.l-box.warn { background: #fdf0d8; } .l-box.warn h3 { color: #a35f00; }
+.l-box.weiss { background: #fff; border: 0.35mm solid var(--km); }
+.l-box.leise { background: var(--sanft); font-size: 8.6pt; } .l-box.leise h3 { color: var(--leise); }
+table.l-ablauf { width: 100%; border-collapse: collapse; flex: none; }
+.l-ablauf th { text-align: left; font: 700 7.8pt 'Bricolage'; letter-spacing: .06em; text-transform: uppercase; color: var(--k); border-bottom: 0.5mm solid var(--k); padding: 1mm 1.6mm; }
+.l-ablauf td { vertical-align: top; border-bottom: 0.3mm solid var(--linie); padding: 1.4mm 1.6mm; }
+.l-ablauf td.z { width: 13mm; white-space: nowrap; font-weight: 700; color: var(--k); font-variant-numeric: tabular-nums; }
+.l-ablauf td.h { width: 22mm; color: var(--leise); font-size: 8.4pt; }
+.l-ablauf .sag { display: block; font-style: italic; color: var(--k); margin-top: .5mm; }
+.mcode { display: inline-block; background: var(--k); color: #fff; font: 700 7.4pt/1.35 'Bricolage'; border-radius: 1mm; padding: 0 1.2mm; margin-right: .6mm; }
+.l-text { font-size: 10.6pt; line-height: 1.55; } .l-text p { margin: 0 0 1.6mm; }
+.l-text .leise { color: var(--leise); font-size: 9pt; }
+.l-liste { margin: 0; padding-left: 5mm; } .l-liste li { margin: .4mm 0; }
+.l-spalten { columns: 2; column-gap: 6mm; }
+`;
+export function lehrerRahmen({ nr, thema, KAP, kopfText = 'für Lehrpersonen' }) {
+  let SEITE = 0;
+  const lseite = (n, inhalt) => `<section class="lseite" style="${n ? kv(n) : ''}"><div class="l-oben"><span>Kompass #${nr} · ${esc(thema)}</span><span>${kopfText}</span></div>${inhalt}<div class="l-fuss"><span>Kompass #${nr} · ${esc(thema)} · ${kopfText}</span><span>${++SEITE}</span></div></section>`;
+  const lband = (n, info) => `<div class="l-band"><span class="nr">${n}</span><div><h1>${esc(KAP[n].t)}</h1><span class="unter">${esc(KAP[n].u)}</span></div><span class="info">${info}</span></div>`;
+  return { lseite, lband };
+}
+// Ablauf-Tabelle: [[zeit, html, heft], …]
+export const lablauf = (zeilen) => `<table class="l-ablauf"><thead><tr><th>Zeit</th><th>Was passiert</th><th>Heft</th></tr></thead><tbody>${zeilen.map(([z, t, h]) => `<tr><td class="z">${z}</td><td>${t}</td><td class="h">${h}</td></tr>`).join('')}</tbody></table>`;
+export const lsag = (t) => `<span class="sag">„${t}“</span>`;
+export const lbox = (titel, inhalt, kl = '') => `<div class="l-box ${kl}"><h3>${titel}</h3>${Array.isArray(inhalt) ? `<ul>${inhalt.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${inhalt}</p>`}</div>`;
+export const mcode = (c) => `<span class="mcode">${c}</span>`;
+
+// ---------------------------------------------------------------- Sprachen (Fassung 6, 8.12.2026)
+// Übersetzt wird im Browser, nach dem Aufbau auf Deutsch. Eine „Einheit“ ist jedes Element mit eigenem Text (mit Buchstaben).
+// Kinder ohne Buchstaben (Zeichen, Kästchen, Emoji, Zahlen) werden {n}, Kinder mit Text <n>…</n>. Schlüssel = deutscher Text.
+// Wörterbücher: tools/kompass/i18n/<heft>.<sprache>.json  { "deutscher Schlüssel": "Übersetzung", … }
+function uebersetzen({ D, sprache }) {
+  const BUCHST = /\p{L}/u, SKIP = new Set(['STYLE', 'SCRIPT', 'TITLE']);
+  const gesammelt = [], fehlt = [];
+  const hatText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && BUCHST.test(n.textContent));
+  const schluessel = (el) => {
+    let k = 0; const knoten = {};
+    const ser = (e) => {
+      let s = '';
+      for (const n of e.childNodes) {
+        if (n.nodeType === 3) s += n.textContent;
+        else if (n.nodeType === 1) { const id = ++k; knoten[id] = n; s += BUCHST.test(n.textContent) ? '<' + id + '>' + ser(n) + '</' + id + '>' : '{' + id + '}'; }
+      }
+      return s;
+    };
+    return { s: ser(el).replace(/\s+/g, ' ').trim(), knoten };
+  };
+  const bauen = (el, str, knoten) => {
+    const frag = document.createDocumentFragment(), stapel = [frag], re = /<(\d+)>|<\/(\d+)>|\{(\d+)\}/g;
+    let zuletzt = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > zuletzt) stapel[stapel.length - 1].appendChild(document.createTextNode(str.slice(zuletzt, m.index)));
+      if (m[1]) { const c = knoten[m[1]].cloneNode(false); stapel[stapel.length - 1].appendChild(c); stapel.push(c); }
+      else if (m[2]) { if (stapel.length > 1) stapel.pop(); }
+      else stapel[stapel.length - 1].appendChild(knoten[m[3]].cloneNode(true));
+      zuletzt = re.lastIndex;
+    }
+    if (zuletzt < str.length) stapel[stapel.length - 1].appendChild(document.createTextNode(str.slice(zuletzt)));
+    el.replaceChildren(frag);
+  };
+  const seiten = [...document.querySelectorAll('body > section')];
+  const lauf = (el, seite) => {
+    if (SKIP.has(el.tagName.toUpperCase())) return;
+    if (hatText(el)) {
+      const { s, knoten } = schluessel(el);
+      if (!s) return;
+      if (!D) { gesammelt.push([s, seite]); return; }
+      const t = D[s];
+      if (t == null || t === '') { fehlt.push([s, seite]); return; }
+      bauen(el, t, knoten);
+      return;
+    }
+    for (const c of [...el.children]) lauf(c, seite);
+  };
+  if (seiten.length) seiten.forEach((sec, i) => lauf(sec, i + 1)); else lauf(document.body, 0);
+  if (sprache) document.documentElement.lang = sprache;
+  return { gesammelt, fehlt };
+}
+// Einzelne Texte außerhalb der Seite (Fußzeile der Lehrer-PDF, Dateititel)
+export const tr = (D, s) => (D && D[s]) || s;
+// Wörterbücher eines Hefts laden: { fr: {…}, en: {…} } (fehlende Datei = leeres Wörterbuch)
+export function woerterLaden(heft, sprachen = ['fr', 'en']) {
+  const aus = {};
+  for (const sp of sprachen) { try { aus[sp] = JSON.parse(readFileSync(join(HIER, 'i18n', `${heft}.${sp}.json`), 'utf8')); } catch { aus[sp] = null; } }
+  return aus;
+}
+
 // ---------------------------------------------------------------- Ausgabe
 const doku = (titel, css, inhalt) => `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(titel)}</title><style>${BASIS}${css}</style></head><body>${inhalt}</body></html>`;
 
 // teile: [[dateiname, titel, css, inhalt, pdfOptionen], …]
-export async function ausgeben(ziel, teile) {
+// opt (Fassung 6): { heft: '01-ich' } → baut zusätzlich FR/EN, wenn i18n/<heft>.<sp>.json da ist (Dateiname mit -FR/-EN).
+//   KOMPASS_SPRACHEN=de,fr,en wählt die Sprachen; KOMPASS_SAMMELN=<datei.json> schreibt alle deutschen Texte (Schlüssel) und baut nichts.
+//   pdfOptionen darf eine Funktion (T) => {…} sein, damit z. B. die Fußzeile übersetzt wird.
+export async function ausgeben(ziel, teile, opt = {}) {
   const require2 = createRequire(join(HIER, '..', '..', 'package.json'));
   const { chromium } = require2('playwright');
   mkdirSync(ziel, { recursive: true });
   const TMP = join(tmpdir(), 'kompass-' + teile[0][0]);
   mkdirSync(TMP, { recursive: true });
+  const sammeln = opt.heft && process.env.KOMPASS_SAMMELN;
+  const W = opt.heft ? woerterLaden(opt.heft) : {};
+  const wahl = (process.env.KOMPASS_SPRACHEN || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const sprachen = sammeln ? ['de'] : opt.heft ? ['de', 'fr', 'en'].filter((sp) => (wahl.length ? wahl.includes(sp) : true) && (sp === 'de' || W[sp])) : ['de'];
   const browser = await chromium.launch();
-  for (const [name, t, css, inhalt, opt] of teile) {
-    const html = join(TMP, name + '.html');
-    writeFileSync(html, doku(t, css, inhalt));
-    const p = await browser.newPage();
-    await p.goto(pathToFileURL(html).href, { waitUntil: 'load' });
-    await p.evaluate(() => document.fonts.ready);
-    // Überlauf prüfen: Inhalt, der unten aus einer festen Seite herausragt
-    const ueber = await p.evaluate(() => [...document.querySelectorAll('body > section')].map((sec, i) => {
-      const unten = sec.getBoundingClientRect().bottom - (sec.classList.contains('seite') ? (12 / 25.4) * 96 : 0);
-      const kinder = [...sec.querySelectorAll(':scope > *')].filter((c) => !c.classList.contains('fuss') && getComputedStyle(c).position !== 'absolute');
-      const max = Math.max(0, ...kinder.map((c) => c.getBoundingClientRect().bottom));
-      return max > unten + 1 ? `S.${i + 1} +${Math.round(((max - unten) * 25.4) / 96)}mm` : null;
-    }).filter(Boolean));
-    if (ueber.length) console.warn(`! ${name}: zu lang: ${ueber.join(', ')}`);
-    await p.pdf({ path: join(ziel, name + '.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true, ...(opt || {}) });
-    await p.close();
-    console.log('→ ' + join(ziel, name + '.pdf'));
+  const alle = new Map();
+  for (const sp of sprachen) {
+    const D = sp === 'de' ? null : W[sp];
+    const T = (s) => tr(D, s);
+    const fehltAlle = [];
+    for (const [name, t, css, inhalt, o] of teile) {
+      const datei = name + (sp === 'de' ? '' : '-' + sp.toUpperCase());
+      const html = join(TMP, datei + '.html');
+      writeFileSync(html, doku(T(t), css, inhalt));
+      const p = await browser.newPage();
+      await p.goto(pathToFileURL(html).href, { waitUntil: 'load' });
+      await p.evaluate(() => document.fonts.ready);
+      if (sammeln) {
+        const { gesammelt } = await p.evaluate(uebersetzen, { D: null, sprache: '' });
+        for (const [k, seite] of gesammelt) if (!alle.has(k)) alle.set(k, name + ' S.' + seite);
+        await p.close(); continue;
+      }
+      if (D) {
+        const { fehlt } = await p.evaluate(uebersetzen, { D, sprache: sp });
+        fehlt.forEach(([k, seite]) => fehltAlle.push([k, datei + ' S.' + seite]));
+        await p.evaluate(() => document.fonts.ready);
+      }
+      // Überlauf prüfen: Inhalt, der unten aus einer festen Seite herausragt
+      const ueber = await p.evaluate(() => [...document.querySelectorAll('body > section')].map((sec, i) => {
+        const unten = sec.getBoundingClientRect().bottom - (sec.classList.contains('seite') ? (12 / 25.4) * 96 : sec.classList.contains('lseite') ? (9 / 25.4) * 96 : 0);
+        const kinder = [...sec.querySelectorAll(':scope > *')].filter((c) => !c.classList.contains('fuss') && !c.classList.contains('l-fuss') && getComputedStyle(c).position !== 'absolute');
+        const max = Math.max(0, ...kinder.map((c) => c.getBoundingClientRect().bottom));
+        return max > unten + 1 ? `S.${i + 1} +${Math.round(((max - unten) * 25.4) / 96)}mm` : null;
+      }).filter(Boolean));
+      if (ueber.length) console.warn(`! ${datei}: zu lang: ${ueber.join(', ')}`);
+      const po = typeof o === 'function' ? o(T) : o;
+      await p.pdf({ path: join(ziel, datei + '.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true, ...(po || {}) });
+      await p.close();
+      console.log('→ ' + join(ziel, datei + '.pdf'));
+    }
+    if (fehltAlle.length) {
+      const f = join(TMP, '..', `kompass-${opt.heft}-fehlt-${sp}.json`);
+      writeFileSync(f, JSON.stringify(Object.fromEntries(fehltAlle.map(([k, w]) => [k, w])), null, 1));
+      console.warn(`! ${sp.toUpperCase()}: ${new Set(fehltAlle.map((x) => x[0])).size} Texte ohne Übersetzung (bleiben deutsch) → ${f}`);
+    }
   }
   await browser.close();
+  if (sammeln) { writeFileSync(sammeln, JSON.stringify(Object.fromEntries(alle), null, 1)); console.log(`→ ${alle.size} Texte gesammelt: ${sammeln}`); }
   if (!process.env.KOMPASS_HTML) rmSync(TMP, { recursive: true, force: true });
 }

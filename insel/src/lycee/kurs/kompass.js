@@ -17,6 +17,8 @@
 //   achtsam    – geführte Übung mit Atemkreis, danach kurz einordnen
 //   wahl       – ein paar Dinge auswählen, die aufs Blatt kommen (für die Gruppe oder nur für mich)
 //   ampel      – Dinge rot, gelb oder grün färben (z. B. Auslöser), persönlich
+//   kenntest   – Fassung 6: „Wie gut kennst du dich?“ – vor jeder Challenge (Zeitgefühl, Merken, Zielen, Reaktion) schätzen, dann testen; Punkte fürs richtige Schätzen
+//   spielerkarte – Fassung 6: eigene Spielerkarte (Rolle, 30 Punkte auf 6 Werte, Akku, Superkraft, Kryptonit)
 import { esc, blattZeigen, blattAuto, sortieren as sortierenBinden } from './rahmen.js';
 import { ablauf } from './bausteine.js';
 
@@ -717,7 +719,119 @@ async function erklaeren(R, t) {
   return { ja: ok, versuche, marke: ok ? '✓ verstanden' : 'gelesen' };
 }
 
-const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel };
+// ---------------------------------------------------------------- Fassung 6 (8.12.2026): Spiel statt Heft-Wiederholung
+// Merken: t Dinge kurz zeigen, dann unter doppelt so vielen wiederfinden (höchstens so viele antippen, wie gezeigt wurden)
+const DINGE = ['🍎', '🚲', '⚽', '🎸', '📱', '🔑', '🐶', '🌵', '🎧', '🍕', '⏰', '📚', '🧢', '🚗', '🌙', '⭐', '🎁', '🕶️', '🧦', '🏀', '🍦', '🐱', '✏️', '☂️'];
+async function dingeRunde(R, { anzahl = 8, sek = 8, seed = 3 }) {
+  const r = zufall(seed), alle = misch(DINGE, r), gezeigt = alle.slice(0, anzahl), feld = misch(alle.slice(0, anzahl * 2), r);
+  const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Merk dir diese ' + anzahl + ' Dinge</span><b class="kp-zeit">' + sek + '</b></div><div class="kp-dinge">' + gezeigt.map((d) => '<span>' + d + '</span>').join('') + '</div>', { schmal: true, aufgabe: 'Schau genau hin. Gleich sind sie weg.' });
+  const t0 = performance.now();
+  for (;;) { await R.pause(200); const rest = Math.max(0, sek - Math.floor((performance.now() - t0) / 1000 / schnell())); el.querySelector('.kp-zeit').textContent = rest; if (rest <= 0) break; }
+  const e2 = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Welche ' + anzahl + ' waren es?</span><b class="kp-zeit">0/' + anzahl + '</b></div><div class="kp-dinge kp-dingwahl">' + feld.map((d) => '<button type="button" class="kp-ding" data-d="' + d + '">' + d + '</button>').join('') + '</div>' + weiter('Fertig ➜'), { schmal: true, aufgabe: 'Tipp die Dinge an, die du gesehen hast. Höchstens ' + anzahl + '.' });
+  const an = new Set();
+  e2.querySelector('.kp-dingwahl').addEventListener('click', (e) => {
+    const b = e.target.closest('.kp-ding'); if (!b) return;
+    const d = b.dataset.d;
+    if (an.has(d)) an.delete(d); else if (an.size < anzahl) an.add(d); else { R.meldung('Höchstens ' + anzahl + '.'); return; }
+    b.classList.toggle('an', an.has(d)); e2.querySelector('.kp-zeit').textContent = an.size + '/' + anzahl; R.ton('klick');
+  });
+  await R.warte(e2, '[data-w="weiter"]');
+  let treffer = 0;
+  e2.querySelectorAll('.kp-ding').forEach((b) => { const war = gezeigt.includes(b.dataset.d); if (war && an.has(b.dataset.d)) treffer++; b.classList.add(war ? 'war' : 'nicht'); b.disabled = true; });
+  await R.pause(900 * schnell());
+  return treffer;
+}
+
+// Wie gut kennst du dich? t.challenges = [{ id, sy, titel, text, frage, stufen: [beste … schlechteste] }] – erst schätzen, dann testen.
+// Punkte gibt es nicht fürs Können, sondern fürs richtige Einschätzen (Volltreffer 2, knapp 1).
+async function kenntest(R, t, stand) {
+  await R.einmal('kp-kenntest', { emoji: '🎯', titel: 'Wie gut kennst du dich?', punkte: ['Vor jeder Challenge schätzt du, wie gut du sein wirst.', 'Dann spielst du sie.', 'Punkte gibt es nicht fürs Können, sondern fürs richtige Schätzen.'] });
+  const STUFE = {
+    zeit: (w) => { const d = Math.abs(w - 10); return d <= 0.5 ? 0 : d <= 1.5 ? 1 : 2; },
+    merken: (w) => (w >= 7 ? 0 : w >= 5 ? 1 : 2),
+    wurf: (w) => (w >= 4 ? 0 : w >= 2 ? 1 : 2),
+    reaktion: (w) => (w < 320 ? 0 : w <= 420 ? 1 : 2),
+  };
+  const zeile = [];
+  let punkte = 0, unter = 0, ueber = 0;
+  for (let i = 0; i < t.challenges.length; i++) {
+    const c = t.challenges[i];
+    const el = R.seite('<div class="kr-hero"><span class="kr-emoji">' + c.sy + '</span><span class="kr-kicker">Challenge ' + (i + 1) + ' von ' + t.challenges.length + '</span><h2 class="kr-h2" data-vor>' + esc(c.titel) + '</h2><p class="kr-lead" data-vor>' + c.text + '</p></div>' +
+      '<h3 class="kt-frage" data-vor>Schätz zuerst: ' + esc(c.frage) + '</h3><div class="kp-ab drei">' + c.stufen.map((o, j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Schätzung. Dann geht es los.' });
+    const vorher = +(await R.warte(el, '.kr-wahl')).w;
+    let w, text;
+    if (c.id === 'zeit') { w = await zeitRunde(R, { ziel: 10, hinweis: 'Nicht zählen, nur fühlen.' }); text = String(w).replace('.', ',') + ' Sekunden'; }
+    else if (c.id === 'merken') { w = await dingeRunde(R, { anzahl: 8, sek: 8, seed: 3 + i }); text = w + ' von 8'; }
+    else if (c.id === 'wurf') { w = await wurfRunde(R, { weite: 'mittel', punkte: 1, wuerfe: 5 }); text = w + ' von 5 Treffern'; }
+    else { w = await reaktionRunde(R, {}); text = w + ' ms'; }
+    const ist = STUFE[c.id](w), d = Math.abs(ist - vorher);
+    if (ist < vorher) unter++; else if (ist > vorher) ueber++;
+    const p = d === 0 ? 2 : d === 1 ? 1 : 0; punkte += p;
+    const urteil = d === 0 ? '🎯 Volltreffer! Du hast dich genau richtig eingeschätzt.' : ist < vorher ? '📈 Du warst besser, als du gedacht hast.' : '📉 Du hast dich etwas zu gut eingeschätzt.';
+    zeile.push(c.titel + ': geschätzt „' + c.stufen[vorher] + '“, geschafft ' + text);
+    const e2 = R.seite('<span class="kr-kicker">' + esc(c.titel) + ' · Ergebnis</span><div class="kp-kt"><div><small>Geschätzt</small><b>' + esc(c.stufen[vorher]) + '</b></div><span>→</span><div class="ist"><small>Geschafft</small><b>' + esc(text) + '</b><em>' + esc(c.stufen[ist]) + '</em></div></div>' +
+      '<div class="kr-hinweis ' + (d === 0 ? 'gut' : '') + '" data-vor>' + urteil + ' <b>+' + p + ' Punkt' + (p === 1 ? '' : 'e') + '</b></div>' + weiter(i < t.challenges.length - 1 ? 'Nächste Challenge ➜' : 'Auswertung ➜'), { schmal: true, aufgabe: 'Vergleich deine Schätzung mit dem Ergebnis.' });
+    R.ton(d === 0 ? 'melodie2' : 'pling');
+    await R.warte(e2, '[data-w="weiter"]');
+  }
+  const max = t.challenges.length * 2;
+  const typ = unter > ueber ? ['📈', 'Du schätzt dich eher zu streng ein.', 'Du kannst mehr, als du denkst. Trau dir öfter etwas zu.'] : ueber > unter ? ['📉', 'Du schätzt dich eher zu gut ein.', 'Das ist nicht schlimm. Prüfen lohnt sich: Dann weißt du genau, wo du stehst.'] : ['🎯', 'Du kennst dich ziemlich genau.', 'Gut! Und auch dein Bild von dir kann sich ändern, wenn du übst.'];
+  const e3 = R.seite('<div class="kr-hero kr-mitte"><span class="kr-emoji">' + typ[0] + '</span><span class="kr-kicker">' + esc(t.t) + '</span><div class="kr-gross">' + punkte + ' von ' + max + '</div><h2 class="kr-h2" data-vor>' + typ[1] + '</h2><p class="kr-lead" data-vor>' + typ[2] + '</p></div>' +
+    (t.fakt ? R.fakt(t.fakt[0], t.fakt[1]) : '') + weiter(), { schmal: true, aufgabe: 'Lies deine Auswertung. Dann „Weiter“.' });
+  R.ton('melodie2');
+  await R.warte(e3, '[data-w="weiter"]');
+  return { ja: true, punkte, max, typ: typ[1], zeilen: zeile, text: typ[1] + ' ' + zeile.join(' · '), marke: punkte + '/' + max };
+}
+
+// Meine Spielerkarte: Rolle, 30 Punkte auf 6 Werte verteilen (wer irgendwo mehr will, muss woanders abgeben), Akku, Superkraft, Kryptonit
+async function spielerkarte(R, t, stand) {
+  const S = (stand['k_' + t.id] = stand['k_' + t.id] || {});
+  const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · 1 von 3</span><h2 class="kr-h2" data-vor>Welche Rolle spielst du meistens in einer Gruppe?</h2>' +
+    '<div class="kp-ab kp-rollen">' + t.rollen.map(([sy, n, x], i) => '<button type="button" class="kr-wahl" data-w="' + i + '"><span class="sy">' + sy + '</span><b>' + esc(n) + '</b><small>' + esc(x) + '</small></button>').join('') + '</div>', { aufgabe: 'Tipp die Rolle, die am besten zu dir passt.' });
+  S.rolle = +(await R.warte(el, '.kr-wahl')).w;
+  const werte = (S.werte = S.werte && S.werte.length === t.werte.length ? S.werte : t.werte.map(() => 5));
+  const e2 = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · 2 von 3</span><h2 class="kr-h2" data-vor>Verteil deine Punkte</h2><p class="kr-lead" data-vor>Jeder Wert hat 5. Willst du irgendwo mehr, musst du woanders etwas abgeben. Höchstens 10, mindestens 1.</p>' +
+    '<div class="kp-sk-werte">' + t.werte.map(([sy, n], i) => '<div data-i="' + i + '"><span class="sy">' + sy + '</span><b>' + esc(n) + '</b><button type="button" data-d="-1">−</button><span class="balken"><i></i></span><em>5</em><button type="button" data-d="1">+</button></div>').join('') + '</div>' +
+    '<p class="kp-sk-rest" data-vor></p>' + weiter(), { schmal: true, aufgabe: 'Tipp + und −. Die Summe bleibt immer gleich.' });
+  const zeig = () => {
+    e2.querySelectorAll('.kp-sk-werte > div').forEach((d) => { const v = werte[+d.dataset.i]; d.querySelector('em').textContent = v; d.querySelector('.balken i').style.width = v * 10 + '%'; });
+    const frei = 30 - werte.reduce((a, b) => a + b, 0);
+    e2.querySelector('.kp-sk-rest').textContent = frei > 0 ? 'Noch ' + frei + ' Punkt' + (frei === 1 ? '' : 'e') + ' zu verteilen.' : 'Alle 30 Punkte sind verteilt.';
+  };
+  zeig();
+  e2.querySelector('.kp-sk-werte').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    const i = +b.closest('[data-i]').dataset.i, d = +b.dataset.d, frei = 30 - werte.reduce((a, c) => a + c, 0);
+    if (d > 0 && (frei <= 0 || werte[i] >= 10)) { R.meldung(werte[i] >= 10 ? 'Höchstens 10.' : 'Erst woanders etwas abgeben.'); return; }
+    if (d < 0 && werte[i] <= 1) { R.meldung('Mindestens 1.'); return; }
+    werte[i] += d; R.ton('klick'); zeig(); R.sichern();
+  });
+  await R.warte(e2, '[data-w="weiter"]');
+  const gruppe = (key, titel, liste) => '<h3 class="kt-frage">' + esc(titel) + '</h3><div class="kr-chips kp-sk-gruppe" data-g="' + key + '">' + liste.map(([sy, x], i) => '<button type="button" class="kr-chip" data-i="' + i + '">' + sy + ' ' + esc(x) + '</button>').join('') + '</div>';
+  const e3 = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · 3 von 3</span><h2 class="kr-h2" data-vor>Akku, Superkraft und Kryptonit</h2>' +
+    gruppe('akku', 'Wie lädt dein Akku?', t.akku) + gruppe('kraft', 'Deine Superkraft: Wann bist du am besten?', t.superkraft) + gruppe('krypto', 'Dein Kryptonit: Was raubt dir Kraft?', t.kryptonit) +
+    '<div class="kr-knoepfe tk-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter" disabled>Karte zeigen ➜</button></div>', { schmal: true, aufgabe: 'Tipp in jeder Reihe eins an.' });
+  const wahl = {};
+  e3.addEventListener('click', (e) => {
+    const b = e.target.closest('.kp-sk-gruppe .kr-chip'); if (!b) return;
+    const g = b.closest('[data-g]'); wahl[g.dataset.g] = +b.dataset.i;
+    g.querySelectorAll('.kr-chip').forEach((c) => c.classList.toggle('an', c === b)); R.ton('klick');
+    e3.querySelector('[data-w="weiter"]').disabled = Object.keys(wahl).length < 3;
+  });
+  await R.warte(e3, '[data-w="weiter"]');
+  Object.assign(S, wahl);
+  const [rsy, rn] = t.rollen[S.rolle], top = werte.indexOf(Math.max(...werte));
+  const karteHtml = '<div class="kp-sk-karte"><div class="kp-sk-kopf"><span class="wert">' + werte[top] * 10 + '</span><span class="pos">' + esc(t.werte[top][1]) + '</span></div><span class="kp-sk-rsy">' + rsy + '</span><b class="kp-sk-rolle">' + esc(rn) + '</b>' +
+    '<div class="kp-sk-stats">' + t.werte.map(([sy, n], i) => '<span><b>' + werte[i] * 10 + '</b> ' + esc(n) + '</span>').join('') + '</div>' +
+    '<div class="kp-sk-zeilen"><span>' + t.akku[S.akku][0] + ' ' + esc(t.akku[S.akku][1]) + '</span><span>⚡ ' + esc(t.superkraft[S.kraft][1]) + '</span><span>🪨 ' + esc(t.kryptonit[S.krypto][1]) + '</span></div></div>';
+  const e4 = R.seite('<span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Das bist du, als Spielerkarte</h2>' + karteHtml +
+    (t.danach ? '<p class="kr-lead" data-vor>' + t.danach + '</p>' : '') + weiter(), { schmal: true, aufgabe: 'Schau dir deine Karte an. Sie kommt aufs Blatt.' });
+  R.ton('melodie2');
+  await R.warte(e4, '[data-w="weiter"]');
+  return { ja: true, rolle: rn, werte: t.werte.map(([, n], i) => n + ' ' + werte[i] * 10).join(', '), akku: t.akku[S.akku][1], kraft: t.superkraft[S.kraft][1], krypto: t.kryptonit[S.krypto][1], marke: '🃏 ' + rn };
+}
+
+const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel, kenntest, spielerkarte };
 
 // ---------------------------------------------------------------- Kapitel-Spiel
 // def = { code, heft, nr, titel, frage, a1, a2, emoji, teile: [{ id, art, t, sy, x, …, blatt?: (erg) => [[Titel, Wert]] }], check: [3 Sätze], fragen: [Gesprächsfragen] }

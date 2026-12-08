@@ -1954,3 +1954,43 @@
 .kp-erkl-punkte i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
 .kp-erkl-punkte i.f { background: var(--a1); } .kp-erkl-punkte i.j { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .2); }
 @media (max-height: 500px) { .kp-erkl { padding: 14px 16px; } .kp-erkl-sy { font-size: 38px; } .kp-erkl .kr-lead { font-size: 17px; } .kp-erkl-bsp, .kp-erkl-merke { font-size: 16px; padding: 10px 12px; } }
+
+/* ---------------- Fassung 6 (8.12.2026): „Wie gut kennst du dich?“ und „Meine Spielerkarte“ */
+.kp-dinge { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px auto 8px; max-width: 520px; }
+.kp-dinge > span, .kp-ding { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(34px, 7vw, 54px); border-radius: 18px; background: rgba(255, 255, 255, .07); border: 1px solid var(--rand); }
+.kp-dingwahl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kr .kp-dinge .kp-ding { font-size: clamp(30px, 6vw, 50px) !important; }
+.kp-ding { cursor: pointer; transition: transform .12s, background .12s, border-color .12s; }
+.kp-ding:active { transform: scale(.95); }
+.kp-ding.an { background: rgba(255, 255, 255, .2); border-color: var(--a1); box-shadow: 0 0 0 3px var(--a1); }
+.kp-ding.war { border-color: #4ade80; } .kp-ding.war.an { background: rgba(74, 222, 128, .28); }
+.kp-ding.nicht.an { background: rgba(248, 113, 113, .25); border-color: #f87171; }
+.kp-ding.nicht:not(.an) { opacity: .35; }
+.kp-kt { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin: 18px 0; }
+.kp-kt > div { border-radius: 18px; padding: 16px; background: rgba(255, 255, 255, .06); border: 1px solid var(--rand); display: grid; gap: 6px; text-align: center; }
+.kp-kt > div.ist { background: rgba(255, 255, 255, .12); border-color: var(--a1); }
+.kp-kt small { color: var(--leise); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
+.kp-kt b { font-size: 20px; font-weight: 900; } .kp-kt em { font-style: normal; color: var(--leise); font-size: 14px; }
+.kp-kt > span { font-size: 28px; color: var(--leise); }
+.kp-rollen { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.kp-rollen .kr-wahl { min-height: 120px; }
+@media (max-width: 700px) { .kp-rollen { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.kp-sk-werte { display: grid; gap: 10px; margin: 14px 0 6px; }
+.kp-sk-werte > div { display: grid; grid-template-columns: 34px 110px 46px 1fr 34px 46px; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid var(--rand); }
+.kp-sk-werte .sy { font-size: 26px; } .kp-sk-werte b { font-size: 17px; font-weight: 900; }
+.kp-sk-werte button { width: 46px; height: 46px; border-radius: 14px; font-size: 26px; font-weight: 900; color: inherit; background: rgba(255, 255, 255, .1); border: 1px solid var(--rand); }
+.kp-sk-werte .balken { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.kp-sk-werte .balken i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .15s; }
+.kp-sk-werte em { font-style: normal; font-size: 22px; font-weight: 1000; text-align: center; }
+@media (max-width: 560px) { .kp-sk-werte > div { grid-template-columns: 28px 1fr 40px 40px 40px; } .kp-sk-werte .balken { display: none; } .kp-sk-werte button { width: 40px; height: 40px; } }
+.kp-sk-rest { text-align: center; color: var(--leise); font-weight: 800; }
+.kp-sk-gruppe { margin-bottom: 6px; }
+.kp-sk-karte { width: min(330px, 86vw); margin: 18px auto 10px; border-radius: 22px 22px 34px 34px; padding: 18px 20px 20px; display: grid; justify-items: center; gap: 8px; color: #1b1405;
+  background: linear-gradient(155deg, #fff3c4 0%, #f5c84c 38%, #d99a1e 72%, #a86b0c 100%); box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 0 0 3px rgba(255, 255, 255, .45); position: relative; }
+.kp-sk-kopf { position: absolute; left: 18px; top: 14px; display: grid; justify-items: center; line-height: 1; }
+.kp-sk-kopf .wert { font-size: 38px; font-weight: 1000; } .kp-sk-kopf .pos { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+.kp-sk-rsy { font-size: 86px; line-height: 1.1; margin-top: 6px; }
+.kp-sk-rolle { font-size: 24px; font-weight: 1000; text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid rgba(27, 20, 5, .35); padding-bottom: 4px; }
+.kp-sk-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 15px; width: 100%; }
+.kp-sk-stats b { font-size: 18px; font-weight: 1000; display: inline-block; min-width: 30px; }
+.kp-sk-zeilen { display: grid; gap: 3px; font-size: 13.5px; font-weight: 700; text-align: center; border-top: 2px solid rgba(27, 20, 5, .35); padding-top: 6px; width: 100%; }

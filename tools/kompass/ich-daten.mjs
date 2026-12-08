@@ -304,13 +304,22 @@ export const TALENT_IDEEN = [['👅', 'Zunge rollen'], ['🎸', 'ein Instrument'
 
 // Turm-Challenge: Rollen im Team
 export const TURM_ROLLEN = [
-  ['📐', 'Planer', 'denkt zuerst nach und zeichnet eine Idee'],
-  ['🧱', 'Baumeister', 'faltet, rollt und klebt'],
-  ['⏱️', 'Zeitwächter', 'sagt laut, wie viel Zeit noch bleibt'],
-  ['📣', 'Mutmacher', 'feuert an, wenn etwas umfällt'],
-  ['🔍', 'Tester', 'prüft, ob der Turm hält'],
+  ['📐', 'Planer/in', 'zeichnet den Plan und behält ihn im Blick'],
+  ['🧱', 'Baumeister/in', 'rollt, faltet und klebt'],
+  ['⏱️', 'Zeitwächter/in', 'sagt die Zeit an und verteilt das Material'],
+  ['🔍', 'Prüfer/in', 'testet, ob der Turm wackelt, und misst'],
 ];
-export const TURM_STAERKEN = ['Kreativität', 'Teamgeist', 'Ausdauer', 'Führen', 'Humor', 'Geduld', 'Mut', 'Nachdenken', 'Energie', 'Fairness'];
+// Turm-Challenge, Spielbericht: was man beim Bauen getan hat → passende Stärke von S. 20
+export const TURM_BERICHT = [
+  ['Ich hatte eine Idee, die wir benutzt haben.', 'Kreativität'],
+  ['Ich habe weitergemacht, als der Turm umgefallen ist.', 'Ausdauer'],
+  ['Ich bin ruhig geblieben, als es stressig wurde.', 'Selbstkontrolle'],
+  ['Ich habe die anderen gefragt, was sie denken.', 'Teamgeist'],
+  ['Ich habe gesagt, was nicht funktioniert.', 'Ehrlichkeit'],
+  ['Ich habe die Zeit oder den Plan im Blick behalten.', 'Führen'],
+  ['Ich habe erst getestet, dann weitergebaut.', 'Vorsicht'],
+  ['Ich habe eine Idee von jemand anderem ausprobiert.', 'Fairness'],
+];
 
 // Noch-nicht-Sätze: links Stopp-Sätze, rechts Weiter-Sätze (gemischt)
 export const STOPP_SAETZE = ['Ich kann das nicht.', 'Das schaffe ich nie.', 'Die anderen sind viel besser.', 'Ich habe einen Fehler gemacht. Wie peinlich!', 'Das ist zu schwer für mich.', 'Ich gebe auf.'];
@@ -346,27 +355,87 @@ export const AUKTION = [
 ];
 
 // Dilemma-Ecken: vier Ecken A–D, „Was war dir dabei wichtig?“
+// Dilemma-Ecken (Fassung 6): echte Dilemmas, bei jeder Wahl verliert man etwas. Die Wechsel-Frage liest nur die Lehrperson vor.
 export const DILEMMAS = [
-  { t: 'Dein bester Freund hat bei einer Arbeit abgeschrieben. Die Lehrerin fragt die Klasse, ob jemand etwas gesehen hat.', o: ['Ich sage, was ich gesehen habe.', 'Ich sage nichts.', 'Ich rede nach der Stunde mit meinem Freund.', 'eigene Idee'] },
-  { t: 'Deine Clique lacht über ein Video, das jemand heimlich von einer Mitschülerin gemacht hat. Sie wollen es weiterschicken.', o: ['Ich schicke es auch weiter.', 'Ich sage: „Löscht das!“', 'Ich sage nichts, schicke es aber nicht weiter.', 'eigene Idee'] },
-  { t: 'Samstag hat dein Team ein wichtiges Spiel. Zur selben Zeit feiert deine Oma Geburtstag, die ganze Familie kommt.', o: ['Ich gehe zum Spiel.', 'Ich gehe zur Feier.', 'Ich spiele und komme später nach.', 'eigene Idee'] },
-  { t: 'Ein neuer Schüler sitzt in der Pause allein. Wenn du dich zu ihm setzt, lachen deine Freunde vielleicht über dich.', o: ['Ich setze mich zu ihm.', 'Ich bleibe bei meinen Freunden.', 'Ich frage meine Freunde, ob wir ihn holen.', 'eigene Idee'] },
+  { kurz: 'Die Note', w: [['🗣️', 'Ehrlichkeit'], ['🏆', 'Erfolg']], t: 'Die Lehrerin hat sich bei deinem Test verrechnet. Du hast 6 Punkte zu viel bekommen. Mit der richtigen Note hättest du das Modul nicht bestanden.',
+    o: ['Ich sage es der Lehrerin.', 'Ich sage nichts.', 'Ich frage zuerst meine Eltern.', 'eigene Idee'],
+    wechsel: 'Und wenn deine Banknachbarin genau dieselben Antworten hat, aber 6 Punkte weniger bekommen hat?' },
+  { kurz: 'Das Geheimnis', w: [['🔒', 'Treue'], ['🗣️', 'Ehrlichkeit']], t: 'Dein bester Freund zockt jede Nacht bis 3 Uhr. Deshalb kommt er fast jeden Tag zu spät. Er hat gesagt: „Erzähl das keinem.“ Jetzt fragt dich seine Mutter: „Weißt du, was mit ihm los ist?“',
+    o: ['Ich sage ihr die Wahrheit.', 'Ich sage, ich weiß nichts.', 'Ich sage: „Fragen Sie ihn selbst.“', 'eigene Idee'],
+    wechsel: 'Und wenn er deshalb gerade dabei ist, das Schuljahr nicht zu schaffen?' },
+  { kurz: 'Das Turnier', w: [['🤝', 'Freundschaft'], ['🏆', 'Erfolg']], t: 'Beim Schulturnier wählst du dein Team. Dein bester Freund will unbedingt mitspielen, aber er ist schwach. Das Siegerteam bekommt Kinokarten für alle.',
+    o: ['Ich nehme meinen Freund.', 'Ich nehme die Besten.', 'Ich lasse das Los entscheiden.', 'eigene Idee'],
+    wechsel: 'Und wenn dein Freund in letzter Zeit sowieso traurig ist, weil ihn keiner mitspielen lässt?' },
+  { kurz: 'Der Samstag', w: [['🏠', 'Familie'], ['🧗', 'Mein Traum']], t: 'Dein Verein hat dich für die Auswahl-Mannschaft eingeladen. Training ist jeden Samstag. Aber samstags passt du auf deinen kleinen Bruder auf, weil deine Mutter arbeitet.',
+    o: ['Ich gehe zum Training.', 'Ich passe auf meinen Bruder auf.', 'Ich suche jemanden, der aufpasst.', 'eigene Idee'],
+    wechsel: 'Und wenn deine Mutter sagt: „Geh ruhig. Ich nehme mir frei. Aber dann fehlt uns das Geld.“?' },
 ];
 export const DILEMMAS_EXTRA = [
-  'Du findest auf dem Schulhof ein Portemonnaie mit 50 Euro. Niemand sieht dich.',
-  'Deine Freundin fragt, ob dir ihre neue Frisur gefällt. Du findest sie nicht schön.',
-  'Ihr dürft als Klasse wählen: ein Tag im Freizeitpark oder ein Projekt, mit dem ihr Geld für das Tierheim sammelt.',
-  'Deine Eltern wollen, dass du nach der Schule im Laden der Familie hilfst. Du willst lieber zum Training.',
+  ['Deine Freundin singt morgen beim Schulfest. Sie singt dir ihr Lied vor und fragt: „Ehrlich, wie findest du es?“ Es klingt nicht gut.', 'Und wenn sie noch eine Woche zum Üben hätte?'],
+  ['Im Klassenchat wird ein peinliches Foto von einem Mitschüler geteilt. Alle lachen. Er hat dich früher oft geärgert.', 'Und wenn er heute zum ersten Mal nicht in die Schule kommt?'],
+  ['Du findest im Bus ein Portemonnaie mit 50 Euro und dem Ausweis von jemandem, der dich ständig fertigmacht.', 'Und wenn du weißt, dass das Geld für seine Klassenfahrt war?'],
+  ['Deine Eltern wollen, dass du nach der Schule im Laden der Familie hilfst. Du willst lieber zum Training.', 'Und wenn der Laden gerade schlecht läuft?'],
 ];
-export const DILEMMA_WERTE = [['🗣️', 'Ehrlichkeit'], ['🤝', 'Freundschaft'], ['🏠', 'Familie'], ['⚖️', 'Gerechtigkeit'], ['🤲', 'Helfen'], ['🎉', 'Spaß']];
+
 
 // WOOP: Hindernisse und Pläne zum Ankreuzen
 export const ZIEL_IDEEN = [['📚', 'Hausaufgaben vor dem Handy'], ['🏃', 'zweimal die Woche Sport'], ['😴', 'vor 22 Uhr ins Bett'], ['🗣️', 'mich einmal pro Stunde melden'], ['🎸', 'jeden Tag 10 Minuten üben'], ['🤝', 'jemandem helfen']];
 export const HINDERNISSE = [['📱', 'das Handy'], ['🛋️', 'keine Lust'], ['😴', 'zu müde'], ['👫', 'Freunde wollen etwas anderes'], ['⏰', 'ich vergesse es'], ['😬', 'ich traue mich nicht']];
 
 export const KOMPASS_ARME = [
-  [1, 'Das bin ich', 'eine Gruppe aus deinem Molekül (S. 4)'],
-  [2, 'Das gibt mir Kraft', 'deine Kraftquelle (S. 14)'],
-  [3, 'Das kann ich', 'eine Stärke aus deinem Ausweis (S. 21)'],
-  [4, 'Das ist mir wichtig', 'der Wert oben in deinem Diamanten (S. 27)'],
+  [1, 'Das bin ich', 'eine Gruppe aus deinem Molekül', 'molekuel'],
+  [2, 'Das gibt mir Kraft', 'deine Kraftquelle', 'kraft'],
+  [3, 'Das kann ich', 'eine Stärke aus deinem Ausweis', 'ausweis'],
+  [4, 'Das ist mir wichtig', 'der Wert oben in deinem Diamanten', 'diamant'],
+];
+
+// ---------------------------------------------------------------- Fassung 6 (Feedback 8.12.2026)
+// 1.2 Gemeinsamkeiten-Blume (statt Menschen-Bingo: klappt schon zu dritt)
+export const BLUME_FRAGEN = [['🍕', 'Lieblingsessen?'], ['🗣️', 'Wie viele Sprachen?'], ['📦', 'Schon mal umgezogen?'], ['🐾', 'Haustier?'], ['🎧', 'Welche Musik?'], ['🎮', 'Welches Spiel?'],
+  ['🤢', 'Wovor ekelst du dich?'], ['🌍', 'Welches Land willst du sehen?'], ['⏰', 'Früh auf oder ausschlafen?'], ['🦸', 'Welche Superkraft?'], ['🍳', 'Was kannst du kochen?'], ['😱', 'Was macht dir Angst im Film?']];
+// 1.4 Lernkarte (statt Klassenplakat)
+// 2.3 Gefühle-Würfel: sechs Arten, ein Gefühl zu zeigen
+export const WUERFEL = [
+  ['🎭', 'Pantomime', 'Zeig das Gefühl mit Körper und Gesicht. Ohne Wörter.'],
+  ['🗿', 'Statue', 'Erstarre 5 Sekunden lang wie eine Statue.'],
+  ['✏️', 'Zeichnen', 'Mal es an die Tafel: ein Gesicht, eine Szene oder nur Formen.'],
+  ['🔊', 'Geräusch', 'Mach einen Laut: seufzen, summen, schnaufen. Ohne Wörter.'],
+  ['🌦️', 'Wetter', 'Beschreib das Gefühl als Wetter: „Wie ein Gewitter, das gleich losgeht.“'],
+  ['🎬', 'Szene', 'Erzähl, wann man das fühlt. Das Gefühl selbst sagst du nicht.'],
+];
+// 2.3 Eisberg: Verhaltenskarten (was man sieht) und mögliche Bedürfnisse (für die Lehrperson)
+export const VERHALTEN = [
+  ['🚪', 'Noah knallt die Zimmertür zu.', 'Ruhe, Selbst entscheiden, Verstanden werden'],
+  ['🤐', 'Aylin sagt in der Gruppenarbeit kein Wort.', 'Sicherheit, Dazugehören, Respekt'],
+  ['🤡', 'Ben macht im Unterricht dauernd Witze.', 'Anerkennung, Dazugehören, Spaß'],
+  ['📱', 'Mia scrollt bis 1 Uhr nachts am Handy.', 'Ruhe, Dazugehören, Spaß'],
+  ['😑', 'Tiago antwortet seiner Mutter nur mit „Hm“.', 'Ruhe, Selbst entscheiden, Verstanden werden'],
+  ['🏃', 'Luca geht nach einem Fehler einfach vom Training.', 'Etwas schaffen, Anerkennung, Sicherheit'],
+  ['❓', 'Elif fragt fünfmal, ob ihre Arbeit richtig ist.', 'Sicherheit, Anerkennung'],
+  ['🍽️', 'Mateo isst in der Pause nichts und ist danach gereizt.', 'Essen und Schlaf (Körper), Ruhe'],
+  ['💬', 'Lea schickt ihrer Freundin 20 Nachrichten hintereinander.', 'Freundschaft, Sicherheit, Verstanden werden'],
+  ['👟', 'Yusuf zeigt allen seine neuen Schuhe.', 'Anerkennung, Dazugehören'],
+  ['🙅', 'Sara macht beim Sport nie mit.', 'Sicherheit, Respekt, Selbst entscheiden'],
+  ['🎧', 'Inès sitzt in jeder Pause allein mit Kopfhörern.', 'Ruhe, Dazugehören, Sicherheit'],
+];
+export const MEIN_VERHALTEN = [['🚪', 'Tür knallen'], ['🤐', 'still werden'], ['🤡', 'Witze machen'], ['📱', 'am Handy hängen'], ['😤', 'gereizt antworten'], ['🛌', 'mich zurückziehen']];
+// 2.4 Fünf Ecken: Situationen im Heft, je mit der passenden Familie (Lösungshinweis für die Lehrperson)
+export const ECKEN_SITUATIONEN = [
+  ['Du hast seit drei Nächten schlecht geschlafen.', 'Körper'],
+  ['In der Pause setzt sich niemand zu dir.', 'Miteinander'],
+  ['Deine Eltern bestimmen alles für dich.', 'Ich selbst'],
+  ['Du weißt nicht, ob du nächstes Jahr in deiner Klasse bleibst.', 'Sicherheit'],
+  ['Seit Wochen ist jeder Tag gleich.', 'Freude'],
+  ['Niemand merkt, dass du dich angestrengt hast.', 'Ich selbst oder Miteinander'],
+];
+// 3.4 Jonglieren: Was hat geholfen?
+export const JONGLIER_HILFE = [['💡', 'der Tipp'], ['🔁', 'üben, üben, üben'], ['👀', 'jemandem zuschauen'], ['🐢', 'langsam anfangen'], ['💪', 'nicht aufgeben, wenn der Ball fällt']];
+// 4.3 Vom Zielwurf zum Ziel: zuordnen (nah = zu leicht, mittel, weit = zu schwer)
+export const ZIELE_SORTIEREN = [
+  ['Ich gehe morgen in die Schule.', 'nah'],
+  ['Ich werde nächsten Monat Fußballprofi.', 'weit'],
+  ['Ich melde mich diese Woche zweimal in Mathe.', 'mittel'],
+  ['Ich habe ab morgen in jedem Fach die beste Note.', 'weit'],
+  ['Ich schaue heute Abend eine Serie.', 'nah'],
+  ['Ich laufe in zwei Wochen 2 km ohne Pause.', 'mittel'],
 ];

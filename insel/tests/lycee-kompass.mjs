@@ -66,6 +66,10 @@ async function schritt() {
     const zn = s.querySelector('.kp-zehn [data-n="7"]'); if (zn) return klick(zn, 'skala');
     if (s.querySelector('.kp-feed, .kp-ruhe')) return 'warten';
     const zl = s.querySelector('.kp-zaehler:not(:disabled)'); if (zl && !s.querySelector('.kp-eingabe:not([hidden])')) return klick(zl, 'zaehler');
+    const dw = s.querySelector('.kp-dingwahl'); if (dw && !dw.querySelector('.kp-ding.an')) { const b = dw.querySelector('.kp-ding:not(:disabled)'); if (b) return klick(b, 'ding'); }
+    if (s.querySelector('.kp-dinge:not(.kp-dingwahl)')) return 'warten';
+    const skg = [...s.querySelectorAll('.kp-sk-gruppe')].find((g) => !g.querySelector('.kr-chip.an')); if (skg) return klick(skg.querySelector('.kr-chip'), 'karte');
+    const skp = s.querySelector('.kp-sk-werte [data-d="1"]'); if (skp && !window.__skPlus) { window.__skPlus = 1; s.querySelector('.kp-sk-werte [data-d="-1"]').click(); return klick(skp, 'wert'); }
     const chk = [...s.querySelectorAll('.kp-check > div')].find((d) => !d.querySelector('button.an')); if (chk) return klick(chk.querySelector('button'), 'check');
     const gross = s.querySelector('.kp-mol-rahmen.gross'); if (gross && !gross.querySelector('.kp-atom.stern')) { const a = gross.querySelector('.kp-atom'); if (a) { a.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'stern'; } }
     const wt = s.querySelector('[data-w="weiter"]');

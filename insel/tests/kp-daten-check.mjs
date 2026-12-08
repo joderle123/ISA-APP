@@ -4,9 +4,9 @@
 // Aufruf: node tests/kp-daten-check.mjs [KP09 KP10-2 …]   (ohne Argument: alle Kapitel)   · STRENG=0 → Bauplan nur als Hinweis
 import { KOMPASS, KOMPASS_HEFTE } from '../src/lycee/kurs/kompass-daten.js';
 
-const ARTEN = ['erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel'];
+const ARTEN = ['erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel', 'kenntest', 'spielerkarte'];
 const VERSUCHE = ['zahlen', 'reaktion', 'zaehlen', 'zeit', 'puls', 'merken', 'wurf', 'urteil', 'stopp', 'teilen', 'naehe', 'skala'];
-const UEBEN = ['quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'ampel', 'paare', 'test', 'molekuel', 'experiment'];
+const UEBEN = ['quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'ampel', 'paare', 'test', 'molekuel', 'experiment', 'kenntest', 'spielerkarte'];
 const STRENG = process.env.STRENG !== '0';
 const filter = process.argv.slice(2);
 let fehler = 0, hinweise = 0;
@@ -47,7 +47,7 @@ for (const [heft, name, kapitel] of KOMPASS_HEFTE) {
     if (!T.length || T[0].art !== 'erklaeren') B(code, 'erster Teil muss „erklaeren“ sein (Selbstlernen)');
     if (!T.some((t) => t.art === 'achtsam')) B(code, 'keine Achtsamkeitsübung');
     if (!T.some((t) => t.art === 'wahl')) B(code, 'kein „wahl“-Teil (Mein Plan fürs Blatt)');
-    if (!T.some((t) => t.art === 'experiment' || (t.vorhersage && (t.art === 'quiz' || t.art === 'raten')))) B(code, 'kein Experiment und keine Vorhersage');
+    if (!T.some((t) => t.art === 'experiment' || t.art === 'kenntest' || (t.vorhersage && (t.art === 'quiz' || t.art === 'raten')))) B(code, 'kein Experiment und keine Vorhersage');
     if (T.filter((t) => UEBEN.includes(t.art)).length < 2) B(code, 'weniger als 2 Übungsteile');
     for (const t of T) {
       const c = code + '/' + (t.id || '?');
@@ -71,6 +71,8 @@ for (const [heft, name, kapitel] of KOMPASS_HEFTE) {
       if (t.art === 'wahl') { const n = (t.optionen || []).length; if (!(t.min >= 1 && t.max >= t.min && t.max <= n)) F(c, 'wahl: min/max passt nicht zu ' + n + ' Optionen'); if (!t.frage) F(c, 'wahl: frage fehlt'); if (!t.blatt) H(c, 'wahl ohne blatt'); }
       if (t.art === 'ampel') { if ((t.farben || []).length !== 3 || (t.dinge || []).length < 4) F(c, 'ampel: 3 Farben, mindestens 4 Dinge'); }
       if (t.art === 'experiment' && !VERSUCHE.includes(t.versuch)) F(c, 'unbekannter Versuch ' + t.versuch);
+      if (t.art === 'kenntest') { const ok = ['zeit', 'merken', 'wurf', 'reaktion']; if (!(t.challenges || []).length) F(c, 'kenntest ohne challenges'); (t.challenges || []).forEach((k, j) => { if (!ok.includes(k.id)) F(c, 'Challenge ' + (j + 1) + ': unbekannte id ' + k.id); if ((k.stufen || []).length !== 3 || !k.frage || !k.titel) F(c, 'Challenge ' + (j + 1) + ': titel, frage, 3 stufen'); }); }
+      if (t.art === 'spielerkarte') { if ((t.rollen || []).length < 3 || (t.werte || []).length !== 6 || !(t.akku || []).length || !(t.superkraft || []).length || !(t.kryptonit || []).length) F(c, 'spielerkarte: rollen, 6 werte, akku, superkraft, kryptonit'); }
       // Verräter: Ist die richtige Antwort fast immer die längste, rät man ohne zu lesen (Hinweis, kein Fehler)
       { const fragen = t.art === 'raten' ? (t.fragen || []).map((q) => [q.optionen, [q.richtig]]) : t.art === 'faelle' ? (t.faelle || []).filter((f) => !f.offen).map((f) => [f.optionen.map((o) => o[0]), f.optionen.map((o, j) => (o[1] === true ? j : -1)).filter((j) => j >= 0)]) : t.art === 'erklaeren' && t.check ? [[t.check.optionen, [t.check.richtig]]] : [];
         const laengste = fragen.filter(([op, ri]) => { const L = op.map((o) => text(o).length), m = Math.max(...L); return ri.some((j) => L[j] === m) && L.filter((x) => x >= m * 0.8).length === 1; }).length;
