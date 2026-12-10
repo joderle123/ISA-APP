@@ -549,6 +549,7 @@ export function createUI({ root, input, speech }) {
       '<div class="ly-sk-kopf"><div class="ly-sk-ovr"><b>' + o.ovr + '</b><small>Gesamt</small></div><div class="ly-sk-wer"><span class="sy">' + o.rang.sy + '</span><b>' + esc(o.name) + '</b><small>' + esc(o.rang.name) + ' · ' + esc(o.rolle) + '</small></div></div>' +
       '<div class="ly-sk-werte">' + o.werte.map((x) => '<div><span>' + x.sy + '</span><b>' + esc(x.name) + '</b><i><u style="width:' + Math.round(((x.wert - 40) / 59) * 100) + '%"></u></i><strong>' + x.wert + '</strong></div>').join('') + '</div>' +
       '<div class="ly-sk-extra">' + o.extra.map((x) => '<div><b>' + x[0] + ' ' + esc(String(x[1])) + '</b><small>' + esc(x[2]) + '</small></div>').join('') + '</div></div>' +
+      (o.platz ? '<p class="ly-sk-platz">' + (o.platz === 1 ? '🥇 Platz 1 in der Klasse!' : '🏆 Platz ' + o.platz + ' von ' + o.von + ' in der Klasse') + (o.vor ? '<small>Vor dir: ' + esc(o.vor.name) + ' (' + o.vor.ovr + ')</small>' : '') + '</p>' : '') +
       '<p class="ly-sk-tipp">💡 ' + esc(o.tipp) + '</p><div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="ok">Weiter</button></div>');
     beimZu = () => ok();
     k.querySelector('[data-a="ok"]').onclick = () => ebeneZu();

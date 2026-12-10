@@ -2235,3 +2235,5 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 @keyframes lySkHolo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @keyframes lySkBalken { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .ly-sk, .ly-sk-glanz, .ly-sk-werte u { animation: none !important; } }
+.ly-sk-platz { margin: 12px 2px 0; font-weight: 800; font-size: 16px; }
+.ly-sk-platz small { display: block; font-weight: 600; font-size: 13px; opacity: .75; }

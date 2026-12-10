@@ -741,7 +741,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const top = werte.reduce((a, x) => (x[2] > a[2] ? x : a)), tief = dreh.reduce((a, x) => (x[2] < a[2] ? x : a));
     const rolle = top[2] - tief[2] < 6 ? (ovr >= 75 ? 'Allrounder·in' : 'Newcomer·in') : top[4];
     const stufe = ovr >= 88 ? 'holo' : ovr >= 75 ? 'gold' : ovr >= 60 ? 'silber' : 'bronze';
+    // Klassenvergleich mit den (erfundenen) Mitspieler·innen: fester Grundwert je Name, wächst langsam übers Schuljahr
+    const d = new Date(), wochen = Math.max(0, Math.min(40, Math.floor((d - new Date(d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1, 8, 15)) / 6048e5)));
+    const hash = (t) => { let h = 11; for (let i = 0; i < t.length; i++) h = (h * 131 + t.charCodeAt(i)) >>> 0; return h; };
+    const klasse = MITSPIELER_LISTE.slice(0, 9).map((x) => ({ name: x.name, ovr: Math.min(91, Math.round(46 + (hash(x.name + 'karte') % 1000) / 1000 * 22 + wochen * 0.45)) }));
+    const reihe = klasse.concat([{ name: '', ovr, ich: true }]).sort((p, q) => q.ovr - p.ovr || (p.ich ? -1 : q.ich ? 1 : 0));
+    const platz = reihe.findIndex((x) => x.ich) + 1, vor = platz > 1 ? reihe[platz - 2] : null;
     return { name: (S && S.name) || '', rang: sportRang(), werte: werte.map((x) => ({ sy: x[0], name: x[1], wert: x[2] })), ovr, rolle, stufe, tipp: tief[3],
+      platz, von: reihe.length, vor: vor ? { name: vor.name, ovr: vor.ovr } : null,
       extra: [['🏆', sportSiege(), 'Sportsiege'], ['🏅', n('sportChallenges'), 'Challenges'], ['⭐', sterne + '/10', 'Rennsterne'], ['🔥', n('serieMax'), 'Beste Serie']] };
   }
   // ⚽ Sport-Menü (10.12.2026): jedes Sportspiel von überall – hingehen (teleportieren) und direkt starten

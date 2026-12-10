@@ -2048,5 +2048,10 @@
 "Mehr Reflexe? Spiel Tischtennis oder Tischkicker.": "Faster reflexes? Play table tennis or table football.",
 "<div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Meine Spielerkarte</button><button type=\"button\" class=\"ly-btn\" data-a=\"zu\">Zurück</button></div>": "<div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 My player card</button><button type=\"button\" class=\"ly-btn\" data-a=\"zu\">Back</button></div>",
 "</b><small>Gesamt</small></div><div class=\"ly-sk-wer\"><span class=\"sy\">": "</b><small>Overall</small></div><div class=\"ly-sk-wer\"><span class=\"sy\">",
-"</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Weiter</button></div>": "</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Continue</button></div>"
+"</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Weiter</button></div>": "</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Continue</button></div>",
+"<p class=\"ly-sk-platz\">": "<p class=\"ly-sk-platz\">",
+"🥇 Platz 1 in der Klasse!": "🥇 Top of the class!",
+"🏆 Platz ": "🏆 Place ",
+" in der Klasse": " in the class",
+"<small>Vor dir: ": "<small>Ahead of you: "
 }
