@@ -1934,6 +1934,23 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .f5-kn { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; align-items: end; pointer-events: auto; }
 .f5-seite .sb-k { width: 62px; height: 62px; font-size: 12px; }
 .f5-seite .sb-k.gross { width: 80px; height: 80px; font-size: 14px; grid-row: span 2; }
+/* Volleyball 4 gegen 4 */
+.sb.vb .vb-rh { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(12,18,30,.6); color: #fff; font: 800 11px system-ui, sans-serif; letter-spacing: .1em; pointer-events: none; }
+.sb.vb .vb-rh i { display: block; width: 120px; height: 9px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; }
+.sb.vb .vb-rh i[hidden] { display: none; }
+.sb.vb .vb-rh u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4fa3ff, #7CFC9A); transition: width .25s; }
+.sb.vb .vb-rh .t1 u { background: linear-gradient(90deg, #ff6b6b, #ffb347); margin-left: auto; }
+.sb.vb .vb-rh u.voll { background: linear-gradient(90deg, #ffb347, #ff5a00); animation: f5Blink 1s infinite; }
+.sb.vb .f5-kom { top: calc(max(10px, env(safe-area-inset-top)) + 92px); }
+.vb-urteil { position: absolute; transform: translate(-50%, -100%); font: 900 clamp(16px, 2.6vw, 24px) system-ui, sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.7); pointer-events: none; white-space: nowrap; }
+.vb-urteil.neu { animation: lyTtMsg .4s cubic-bezier(.3,1.5,.5,1); }
+.sb.vb .vb-kraft { bottom: auto; transform: none; }
+.sb.vb .vb-kraft .gruen { bottom: 55%; height: 25%; opacity: .55; }
+.sb.vb .vb-kraft .fill.zuviel { background: #ff6b6b; }
+.sb.vb .sb-k.vb-b { background: #b06bff; }
+.sb.vb .sb-k.aus { opacity: .35; }
+.sb.vb.f5-wh .vb-rh, .sb.vb.f5-wh .vb-urteil { display: none; }
+.vb-kn { grid-template-columns: repeat(2, auto); }
 /* Tischkicker (kicker3d.js): Schuss-Knopf, zu zweit je Seite einer */
 .sb.kk .kk-schuss { position: absolute; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 8px); right: max(16px, env(safe-area-inset-right)); }
 .sb.kk.kk-zwei .kk-b { right: auto; left: max(16px, env(safe-area-inset-left)); background: rgba(47,111,208,.9); }

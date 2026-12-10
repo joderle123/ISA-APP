@@ -23,6 +23,7 @@ import { fussSchatten, WOLKEN } from './texturen.js';
 import { createTischtennis } from './tt3d.js';
 import { createFussball } from './ball.js';
 import { createVolleyball } from './volley.js';
+import { createVolley4 } from './volley4.js';
 import { createVerkehr } from './verkehr.js';
 import { createElfmeter } from './elfmeter.js';
 import { createSchneeball } from './schneeball.js';
@@ -1144,6 +1145,39 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Volleyball in der Hall des sports: Ballwechsel mit der besten Freundin / dem besten Freund (dieselben Spielfiguren wie beim Tischtennis)
   async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } return ttFiguren[k]; }
   const volley = createVolleyball({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('baggern') : ton(a)), vib, holeFigur: holeSpielFigur });
+  // Volleyball 4 gegen 4 (10.12.2026): Annahme, Zuspiel, Angriff, Block – allein, zu zweit gegeneinander oder zusammen
+  const volley4 = createVolley4({ scene, camera, steuerung, input, root, audio, holeFigur: holeB5Figur, vib });
+  async function volleySpiel(o = {}) {
+    if (fahrt) absteigen(); ui.hinweis(null);
+    let modus = o.modus;
+    if (!modus) {
+      const w = await ui.waehle(['🏐 4 gegen 4 gegen Rot', '👥 Zu zweit gegeneinander', '👥 Zu zweit zusammen gegen Rot', 'Locker einspielen (Ballwechsel)', 'Doch nicht'], 'Volleyball in der Halle. Wie spielt ihr?', { fest: true }); ui.dialogZu();
+      if (w == null || w === 4) return null;
+      if (w === 3) return volley.spiel(o);
+      modus = ['allein', 'gegeneinander', 'zusammen'][w];
+    }
+    const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5);
+    const team = alle.slice(0, 3).map((x) => ({ id: x.id, name: x.name, koennen: Math.min(1.2, (MITSPIELER[x.id] || {}).staerke || 1) }));
+    const namen = B5_GAESTE.slice().sort(() => Math.random() - 0.5);
+    const gegner = [0, 1, 2, 3].map((i) => ({ id: 'gast' + i, name: namen[i], koennen: [1.05, 1.0, 1.0, 0.95][i] }));
+    const HALLE = (x, z) => x > 34 && x < 58 && z > -30 && z < -6;
+    const platz = statisten.filter((x) => !x.weg && x.f.group.visible && HALLE(x.f.group.position.x, x.f.group.position.z));
+    platz.forEach((x) => { x.f.group.visible = false; });
+    let r = null;
+    try { r = await volley4.spiel({ team, gegner, ichName: modus === 'allein' ? 'Du' : (S.name || 'Du'), modus, bis: o.bis || 15, leicht: !!ui.leicht }); }
+    finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
+    if (!r || !S) return r;
+    const M = S.merke; M.volleySpiele = (M.volleySpiele || 0) + 1;
+    const neu = r.best > (M.volleyRekord || 0); if (neu) M.volleyRekord = r.best;
+    if (r.modus === 'gegeneinander') {
+      if (r.wir || r.die) { M.volleyZuZweit = (M.volleyZuZweit || 0) + 1; ui.toast('<b>🏐 Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : 'Rot gewinnt.') + ' Revanche?</span>'); }
+    } else if (r.wir || r.die) {
+      M.volleyMatches = (M.volleyMatches || 0) + 1; if (r.sieg) M.volleySiege = (M.volleySiege || 0) + 1;
+      ui.toast('<b>🏐 Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – Satz gewonnen!' : '') + '</b><span>Angriffspunkte: ' + (r.angriffPunkte || 0) + ' · Blocks: ' + (r.blocks || 0) + ' · Asse: ' + (r.asse || 0) + ' · Längster Ballwechsel: ' + r.best + (neu ? ' (Rekord!)' : '') + '</span>');
+    }
+    sichern();
+    return r;
+  }
   // Elfmeterschießen auf dem Stade: fünf Schüsse, die beste Freundin / der beste Freund steht im Tor
   // Schneeballschlacht im Hof (freischaltbar mit Jetons, 10.12.2026)
   const schneeball = createSchneeball({ scene, steuerung, input, ui, ton, vib, holeFigur: holeSpielFigur });
@@ -1272,7 +1306,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) { const war = fahrt.art; absteigen(); if (art === war || art === 'aus') return; }
     if (art === 'aus') return;
     const p = steuerung.pos;
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || volley4.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
     if (drinnen(p.x, p.z)) { ui.toast('<b>Drinnen nicht</b><span>Brett und Trottinette gibt’s draußen.</span>'); return; }
     const koerper = spieler.group.children[0];
     helmAuf(true);
@@ -1496,7 +1530,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
-    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volley.spiel(o); }, volleyAktiv: () => volley.aktiv(),
+    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
@@ -1730,7 +1764,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } else rr.setDof(0);
     tt3d.tick(dt);
     if (korbSpiel) korbSpiel.tick(dt);
-    streetball.tick(dt); basket5.tick(dt); darts.tick(dt);
+    streetball.tick(dt); basket5.tick(dt); volley4.tick(dt); darts.tick(dt);
     if (skateTick) skateTick(dt);
     if (fahrt) fahrtTick(dt);
     if (volley.aktiv() && imGespraech) volley.beenden(); else if (laeuft && !ui.ebeneArt()) volley.tick(dt);
@@ -1856,7 +1890,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

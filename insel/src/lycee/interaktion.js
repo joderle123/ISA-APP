@@ -258,6 +258,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         if (volleyAktiv()) return;
         const pa = partner();
         const r = await volley({ partnerId: pa ? pa.id : 'ben', partnerName: pa ? pa.name : 'Ben', rekord: s.merke.volleyRekord || 0 });
+        if (!r || r.match) return;   // Spiel 4 gegen 4: Auswertung schon in spiel.js
         s.merke.volleySpiele = (s.merke.volleySpiele || 0) + 1;
         const neu = r.best > (s.merke.volleyRekord || 0); if (neu) s.merke.volleyRekord = r.best; sichern();
         ui.toast('<b>🏐 ' + r.punkte + ' Punkte</b><span>Längster Ballwechsel: ' + r.best + (neu ? ' – neuer Rekord!' : ' · Rekord ' + (s.merke.volleyRekord || 0)) + '</span>');
