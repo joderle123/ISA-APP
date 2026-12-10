@@ -47,7 +47,15 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
   // zuZweit: letzte Wahl = zwei Menschen an einem Gerät (z. B. iPad zwischen sich legen)
+  // Revanche (10.12.2026): nach Kicker, Tischtennis, Billard, Darts sofort nochmal gegen dieselbe Person – ohne neue Auswahl
+  let revancheGegner = null, letzterGegner = null, letztesErgebnis = null;
+  const merkErgebnis = (fn) => (fn ? async (...a) => { const r = await fn(...a); letztesErgebnis = r; return r; } : fn);
+  tt3d = merkErgebnis(tt3d); kicker = merkErgebnis(kicker); billard = merkErgebnis(billard); darts = merkErgebnis(darts);
   async function gegnerWaehlen(spiel, { zuZweit = false } = {}) {
+    if (revancheGegner) { const g = revancheGegner; revancheGegner = null; letzterGegner = g; return g; }
+    const g = await gegnerWaehlenNeu(spiel, { zuZweit }); letzterGegner = g; return g;
+  }
+  async function gegnerWaehlenNeu(spiel, { zuZweit = false } = {}) {
     const liste = bekannte();
     if (!liste.length && !zuZweit) return null;
     const namen = liste.map((p) => p.name); if (zuZweit) namen.push('👥 Zu zweit an diesem Gerät');
@@ -135,7 +143,22 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   }
 
   const S = () => zustand();
+  const REVANCHE = ['darts', 'tischtennis', 'billard', 'kicker'];
   async function tu(i) {
+    for (;;) {
+      letzterGegner = null; letztesErgebnis = null;
+      await tuEinmal(i);
+      const g = letzterGegner, r = letztesErgebnis;
+      if (!REVANCHE.includes(i.tu) || !g || !r || r.abbruch) return;
+      if (i.tu === 'kicker' && !r.ich && !r.er) return;   // gleich wieder aufgehört
+      if (i.tu === 'tischtennis' && Math.max(r.ich || 0, r.er || 0) < 11) return;   // mittendrin aufgehört
+      if (i.tu === 'darts' && r.ich !== 0 && r.er !== 0) return;
+      const w = await ui.waehle([g.zuZweit ? '🔁 Revanche zu zweit' : '🔁 Revanche gegen ' + g.name, 'Fertig'], 'Noch eine Runde?', { fest: true }); ui.dialogZu();
+      if (w !== 0) return;
+      revancheGegner = g;
+    }
+  }
+  async function tuEinmal(i) {
     const s = S(); s.merke = s.merke || {};
     switch (i.tu) {
       case 'sitzen': steuerung.setzen(i.x, i.z, i.yaw); return;

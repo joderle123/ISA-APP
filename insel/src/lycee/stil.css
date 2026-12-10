@@ -2202,3 +2202,4 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 @media (prefers-reduced-motion: reduce) { .ly-ber-kopf > b, .ly-ber-note i { animation: none; } }
 .rn-sterne { margin: 6px 0 0; font-size: 22px; letter-spacing: 2px; text-align: center; color: #ffd23f; }
 .rn-sterne small { font-size: 13px; letter-spacing: 0; color: inherit; opacity: .9; vertical-align: middle; }
+.ly-sport button em { font-style: normal; font-size: 11px; font-weight: 800; color: #b5651d; background: #fff4e0; border-radius: 8px; padding: 1px 7px; }

@@ -536,7 +536,7 @@ export function createUI({ root, input, speech }) {
     const r = o.rang, pz = r && r.naechster ? Math.round(100 * (r.siege - r.von) / Math.max(1, r.bis - r.von)) : 100;
     const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
     const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + rang + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
-      liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></button>').join('') + '</div>' +
+      liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>').join('') + '</div>' +
       '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
     const fertig = (w) => { ebeneZu(); ok(w); };
     k.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => fertig(liste[+b.dataset.i]); });
