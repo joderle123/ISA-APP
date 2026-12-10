@@ -290,6 +290,18 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (M.sportRang === undefined) { M.sportRang = r.i; return; }   // erster Aufruf: nur merken
     if (r.i > M.sportRang) { M.sportRang = r.i; setTimeout(() => { ton('melodie2'); vib([30, 40, 30, 40, 60]); ui.toast('<b>' + r.sy + ' Neuer Sport-Rang: ' + r.name + '!</b><span>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang bei ' + r.bis : ' · höchster Rang!') + '</span>', 'ly-t-ent'); }, 4600); }
   }
+  // Spielerkarte wächst: kurze Meldung bei höherer Gesamtwertung, großer Jubel bei neuer Kartenfarbe (Bronze → Silber → Gold → Holo)
+  function karteGewachsen() {
+    const M = S && S.merke; if (!M) return; const k = spielerkarteDaten();
+    if (M.karteOvr === undefined) { M.karteOvr = k.ovr; M.karteStufe = k.stufe; return; }   // erster Aufruf: nur merken
+    if (k.ovr <= M.karteOvr) return;
+    const plus = k.ovr - M.karteOvr, neueFarbe = k.stufe !== M.karteStufe; M.karteOvr = k.ovr; M.karteStufe = k.stufe;
+    const FARBE = { bronze: '🥉 Bronze', silber: '🥈 Silber', gold: '🥇 Gold', holo: '💎 Holo' };
+    setTimeout(() => {
+      if (neueFarbe) { ton('melodie2'); ui.toast('<b>🃏 Neue Kartenfarbe: ' + FARBE[k.stufe] + '!</b><span>Deine Spielerkarte steht jetzt auf ' + k.ovr + ' · ⚽ → Meine Spielerkarte</span>', 'ly-t-ent'); }
+      else ui.toastLeise('<b>🃏 Spielerkarte ' + k.ovr + ' (+' + plus + ')</b><span>' + (k.platz === 1 ? '🥇 Platz 1 in der Klasse!' : 'Platz ' + k.platz + ' von ' + k.von + ' in der Klasse') + '</span>');
+    }, 2600);
+  }
   let sportImSichern = false;
   function sportChallenge() {   // { ch, erledigt, rest } – legt beim ersten Aufruf des Tages den Startwert an
     const M = S && S.merke; if (!M) return null;
@@ -302,7 +314,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const M = S.merke; M.sportChOk = true; M.sportChallenges = (M.sportChallenges || 0) + 1;
     setTimeout(() => { ton('melodie2'); vib([20, 40, 20]); ui.toast('<b>🏅 Sport-Challenge geschafft!</b><span>' + c.ch[2] + ' ' + c.ch[3] + ' · schon ' + M.sportChallenges + ' geschafft</span>', 'ly-t-ent'); }, 3200);
   }
-  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); rangPruefen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
+  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); rangPruefen(); karteGewachsen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
 
   // ---------- Winterkleidung (Jugend-Kritik: „Top und kurze Hose im Schnee“) ----------
   // Je Modell und Stil: welche Teile im Winter (Kap. 4–6) aus einem anderen Stil kommen. Der Kopf bleibt – man erkennt alle wieder.
@@ -888,6 +900,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '👕', titel: 'Garderobe', wert: freigeschaltet(S).length + ' von ' + GARDEROBE.length, text: 'Teile freigeschaltet', farbe: '#e85d75' },
       { sy: '🎮', titel: 'Lieblingsspiel', wert: SPIELE[0] ? SPIELE[0][0] : 'noch keins', text: SPIELE[0] ? SPIELE[0][1] + '× gespielt' : 'Pausenraum (Kantine), Hof, Turnhalle', farbe: '#8a6a4a' },
       { sy: sportRang().sy, titel: 'Sport-Rang', wert: sportRang().name, text: sportRang().siege + ' Siege · ' + (M.sportChallenges || 0) + ' Sport-Challenges', farbe: '#ff3d77' },
+      ...(() => { const k = spielerkarteDaten(); return [{ sy: '🃏', titel: 'Spielerkarte', wert: String(k.ovr), text: k.rolle + ' · Platz ' + k.platz + ' von ' + k.von + ' in der Klasse', farbe: '#f5a623' }]; })(),
       { sy: '⭐', titel: 'Versteckte Sterne', wert: ((M.skateCupSterne || []).length + (M.snowCupSterne || []).length) + ' von 10', text: 'Downhill-Cup und Gipfel-Piste', farbe: '#c9a000' },
       { sy: '🔥', titel: 'Serie', wert: (M.serie || 1) + ((M.serie || 1) === 1 ? ' Schultag' : ' Schultage'), text: 'Längste Serie: ' + (M.serieMax || M.serie || 1), farbe: '#ff7a18' },
     ];
