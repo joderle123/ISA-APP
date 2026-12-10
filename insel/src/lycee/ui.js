@@ -1495,7 +1495,7 @@ export function createUI({ root, input, speech }) {
       ['💰', 'Was du mit Jetons machst', 'Jetons gibt es nur fürs Lernen. Damit kaufst du im Shop am Spind (👕) Kappen, Schuhe, Outfits und sogar ein Haustier.',
         ['Mehr Jetons = höheres Level, neue Sachen werden frei', 'Im ⚽-Menü: Schneeballschlacht freischalten', 'Sport bringt keine Jetons, macht aber Spaß']],
       ['⚽', 'Pause: Sport und Spiele', 'Im Hof, auf dem Stade und in der Kantine gibt es Basketball, Fußball, Elfmeter, Skaten, Tischtennis, Kicker, Billard und Darts.',
-        ['⚽ oben: jedes Spiel von überall starten', '🛹: Skateboard oder Trottinette fahren', 'Rekorde stehen in 📒 Mein Jahr']],
+        ['⚽ oben: jedes Spiel von überall starten', '🛹: Skateboard oder Trottinette fahren', '🏅 Jeden Tag eine Sport-Challenge, Sport-Rang von Rookie bis Ikone']],
       ['🎯', 'Dein erstes Ziel', 'Geh zum Brett in der Halle (links). Dort steht, was deine Lehrperson für dich vorbereitet hat.',
         ['📌 Brett: Auftrag, Mein Jahr, Wo ist was?', '⏸ Kurz raus: Pause, Hilfe, diese Erklärung', '📒 Mein Jahr: alles, was du geschafft hast']],
     ];
