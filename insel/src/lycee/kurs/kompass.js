@@ -359,8 +359,8 @@ async function merkenRunde(R, { personen, sek, trick, stoerung }) {
 async function wurfRunde(R, { weite, punkte, wuerfe = 5, satz = '', stoerung }) {
   const breite = { nah: 34, mittel: 16, weit: 6 }[weite] || 16;
   let summe = 0;
-  const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Tipp „Wurf!“, wenn der Punkt im grünen Feld ist · ' + punkte + ' Punkt' + (punkte > 1 ? 'e' : '') + ' je Treffer</span><b class="kp-zeit">0</b></div>' +
-    (satz ? '<p class="kp-satz">Vor jedem Wurf leise zu dir: „' + esc(satz) + '“</p>' : '') +
+  const el = R.seite('<div class="kp-zkopf"><span class="kr-kicker">Tipp „Wurf!“, wenn der Punkt im grünen Feld ist · ' + punkte + (punkte > 1 ? ' Punkte' : ' Punkt') + ' je Treffer</span><b class="kp-zeit">0</b></div>' +
+    (satz ? '<p class="kp-satz">Vor jedem Wurf leise zu dir: <b>' + esc(satz) + '</b></p>' : '') +
     '<div class="kp-wurffeld"><div class="kp-bahn"><i class="ziel" style="left:' + (50 - breite / 2) + '%;width:' + breite + '%"></i><i class="punkt"></i></div><div class="kp-stoer"></div></div><p class="kr-leise kp-wuerfe"></p>' +
     '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt kp-wurf" data-w="wurf">🎯 Wurf!</button></div>', { schmal: true, aufgabe: 'Tipp „Wurf!“, wenn der Punkt im grünen Feld ist. ' + wuerfe + ' Würfe.' });
   const punkt = el.querySelector('.punkt'), info = el.querySelector('.kp-wuerfe');
@@ -775,7 +775,7 @@ async function kenntest(R, t, stand) {
     const urteil = d === 0 ? '🎯 Volltreffer! Du hast dich genau richtig eingeschätzt.' : ist < vorher ? '📈 Du warst besser, als du gedacht hast.' : '📉 Du hast dich etwas zu gut eingeschätzt.';
     zeile.push(c.titel + ': geschätzt „' + c.stufen[vorher] + '“, geschafft ' + text);
     const e2 = R.seite('<span class="kr-kicker">' + esc(c.titel) + ' · Ergebnis</span><div class="kp-kt"><div><small>Geschätzt</small><b>' + esc(c.stufen[vorher]) + '</b></div><span>→</span><div class="ist"><small>Geschafft</small><b>' + esc(text) + '</b><em>' + esc(c.stufen[ist]) + '</em></div></div>' +
-      '<div class="kr-hinweis ' + (d === 0 ? 'gut' : '') + '" data-vor>' + urteil + ' <b>+' + p + ' Punkt' + (p === 1 ? '' : 'e') + '</b></div>' + weiter(i < t.challenges.length - 1 ? 'Nächste Challenge ➜' : 'Auswertung ➜'), { schmal: true, aufgabe: 'Vergleich deine Schätzung mit dem Ergebnis.' });
+      '<div class="kr-hinweis ' + (d === 0 ? 'gut' : '') + '" data-vor>' + urteil + ' <b>+' + p + (p === 1 ? ' Punkt' : ' Punkte') + '</b></div>' + weiter(i < t.challenges.length - 1 ? 'Nächste Challenge ➜' : 'Auswertung ➜'), { schmal: true, aufgabe: 'Vergleich deine Schätzung mit dem Ergebnis.' });
     R.ton(d === 0 ? 'melodie2' : 'pling');
     await R.warte(e2, '[data-w="weiter"]');
   }
@@ -801,7 +801,7 @@ async function spielerkarte(R, t, stand) {
   const zeig = () => {
     e2.querySelectorAll('.kp-sk-werte > div').forEach((d) => { const v = werte[+d.dataset.i]; d.querySelector('em').textContent = v; d.querySelector('.balken i').style.width = v * 10 + '%'; });
     const frei = 30 - werte.reduce((a, b) => a + b, 0);
-    e2.querySelector('.kp-sk-rest').textContent = frei > 0 ? 'Noch ' + frei + ' Punkt' + (frei === 1 ? '' : 'e') + ' zu verteilen.' : 'Alle 30 Punkte sind verteilt.';
+    e2.querySelector('.kp-sk-rest').textContent = frei > 0 ? 'Noch zu verteilen: ' + frei + (frei === 1 ? ' Punkt' : ' Punkte') + '.' : 'Alle 30 Punkte sind verteilt.';
   };
   zeig();
   e2.querySelector('.kp-sk-werte').addEventListener('click', (e) => {
@@ -1031,7 +1031,7 @@ function kurveSvg(werte, von) {
     '<text x="' + ((von * B + 20) / 2) + '" y="' + (Hh + 44) + '" text-anchor="middle" font-size="12" fill="#a6afc4">Sekunden mit Strafzeit · kleiner ist besser</text></svg>';
 }
 async function spiegel(R, t) {
-  await R.einmal('kp-spiegel', { emoji: '🪞', titel: 'Spiegel-Parcours', punkte: ['Du steuerst einen Punkt durch einen Weg.', 'Aber: Ziehst du nach links, geht er nach rechts.', 'Du hast ' + t.versuche + ' Versuche. Schau, was mit deiner Zeit passiert.'] });
+  await R.einmal('kp-spiegel', { emoji: '🪞', titel: 'Spiegel-Parcours', punkte: ['Du steuerst einen Punkt durch einen Weg.', 'Aber: Ziehst du nach links, geht er nach rechts.', t.versuche + ' Versuche. Schau, was mit deiner Zeit passiert.'] });
   const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🪞</span><span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Links ist rechts</h2><p class="kr-lead" data-vor>' + esc(t.text) + '</p></div>' +
     '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage. Dann geht es los.' });
   const vor = t.optionen[+(await R.warte(el, '.kp-ab .kr-wahl')).w];

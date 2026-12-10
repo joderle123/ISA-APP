@@ -46,5 +46,9 @@
  },
  "ui.js": {
   "Profi": "Pro"
+ },
+ "steuerung.js": {
+  "Quarterpipe-Air": "Quarter-pipe air",
+  "Rampen-Air": "Ramp air"
  }
 }
