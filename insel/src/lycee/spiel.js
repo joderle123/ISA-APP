@@ -850,7 +850,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const codes = Object.keys(km), pt = codes.filter((c) => /^TEST-/.test(c)), kp = codes.filter((c) => /^KP/.test(c));
     const besiegt = pt.filter((c) => km[c].spiel && km[c].spiel.belohnt).length;
     const blaetter = Object.keys(S.blaetter || {}).length + Object.values(S.fach || {}).concat(S.mathe ? [S.mathe] : []).reduce((n, f) => n + Object.keys(f.stand || {}).length, 0);
-    const SPIELE = [['Tischkicker', M.kicker], ['Billard', M.billard], ['Tanzfläche', M.tanz], ['Kevin rennt', M.kevin], ['Elfmeter', M.elfmeterSpiele], ['Volleyball', M.volleySpiele]].filter((x) => (x[1] || 0) > 0).sort((a, b) => b[1] - a[1]);
+    const SPIELE = [['Tischkicker', M.kicker], ['Billard', M.billard], ['Tanzfläche', M.tanz], ['Kevin rennt', M.kevin], ['Elfmeter', M.elfmeterSpiele], ['Volleyball', M.volleySpiele], ['Basketball 5 gegen 5', M.basket5], ['Straßenfußball 5 gegen 5', M.fussball5], ['Streetball 3 gegen 3', M.streetball], ['Darts', M.darts], ['Skate-Downhill', M.skateCupLaeufe], ['Snowboard: Gipfel-Piste', M.snowCupLaeufe], ['Schneeballschlacht', M.schneeSpiele]].filter((x) => (x[1] || 0) > 0).sort((a, b) => b[1] - a[1]);
     const karten = [
       { sy: '📚', titel: 'Prüfungs-Training', wert: pt.length ? pt.length + ' Module' : 'noch keins', text: pt.length ? besiegt + '× den Probe-Test geschafft' : 'Saal 1.04 oder 🎟', farbe: '#2f6db0' },
       { sy: '🧭', titel: 'Kompass', wert: kp.length + ' von 36', text: 'Kapitel vertieft (Aula)', farbe: '#7a4fd0' },
@@ -859,6 +859,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '⭐', titel: 'Level', wert: 'Level ' + st.level, text: (S.jetonsGesamt || 0) + ' Jetons verdient – nur durchs Lernen', farbe: '#e0a12e' },
       { sy: '👕', titel: 'Garderobe', wert: freigeschaltet(S).length + ' von ' + GARDEROBE.length, text: 'Teile freigeschaltet', farbe: '#e85d75' },
       { sy: '🎮', titel: 'Lieblingsspiel', wert: SPIELE[0] ? SPIELE[0][0] : 'noch keins', text: SPIELE[0] ? SPIELE[0][1] + '× gespielt' : 'Pausenraum (Kantine), Hof, Turnhalle', farbe: '#8a6a4a' },
+      { sy: sportRang().sy, titel: 'Sport-Rang', wert: sportRang().name, text: sportRang().siege + ' Siege · ' + (M.sportChallenges || 0) + ' Sport-Challenges', farbe: '#ff3d77' },
+      { sy: '⭐', titel: 'Versteckte Sterne', wert: ((M.skateCupSterne || []).length + (M.snowCupSterne || []).length) + ' von 10', text: 'Downhill-Cup und Gipfel-Piste', farbe: '#c9a000' },
+      { sy: '🔥', titel: 'Serie', wert: (M.serie || 1) + ((M.serie || 1) === 1 ? ' Schultag' : ' Schultage'), text: 'Längste Serie: ' + (M.serieMax || M.serie || 1), farbe: '#ff7a18' },
     ];
     const hat = new Set(S.pass || []);
     await ui.meinJahr({ titel: 'Mein Jahr in der Annexe', unter: '📒 ' + (S.name || '') + ' · ' + heute(), karten, pass: ABZEICHEN.map((a) => ({ ...a, hat: hat.has(a.id) })) });
