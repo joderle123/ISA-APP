@@ -2165,3 +2165,11 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-sport-ch.ok { background: linear-gradient(100deg, #1fa463, #2bb3a3); box-shadow: 0 6px 18px rgba(31, 164, 99, .25); }
 .ly-sport button.ch { position: relative; border-color: #ff3d77; box-shadow: 0 0 0 2px #ff3d77 inset, 0 4px 14px rgba(255, 61, 119, .25); }
 .ly-sport button.ch::after { content: '🏅'; position: absolute; top: 6px; right: 8px; font-size: 18px; }
+/* Sport-Rang im Sport-Menü */
+.ly-sport-rang { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; padding: 8px 14px; border-radius: 14px; background: #fff; border: 2px solid #e3d6c2; }
+.ly-sport-rang .sy { font-size: 28px; line-height: 1; }
+.ly-sport-rang div { flex: 1; min-width: 0; }
+.ly-sport-rang b { display: block; font-size: 16px; }
+.ly-sport-rang i { display: block; height: 8px; margin: 4px 0 3px; border-radius: 6px; background: #efe6d8; overflow: hidden; }
+.ly-sport-rang i u { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ffb703, #ff3d77); text-decoration: none; }
+.ly-sport-rang small { font-size: 12px; opacity: .75; }

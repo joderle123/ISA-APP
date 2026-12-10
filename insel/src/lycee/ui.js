@@ -517,7 +517,9 @@ export function createUI({ root, input, speech }) {
   ui.sportMenu = (liste, o = {}) => new Promise((ok) => {
     const c = o.challenge;   // Sport-Challenge des Tages: { sy, text, erledigt, rest, anzahl }
     const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';
-    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
+    const r = o.rang, pz = r && r.naechster ? Math.round(100 * (r.siege - r.von) / Math.max(1, r.bis - r.von)) : 100;
+    const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
+    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + rang + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
       liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></button>').join('') + '</div>' +
       '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
     const fertig = (w) => { ebeneZu(); ok(w); };

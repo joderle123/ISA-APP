@@ -279,6 +279,17 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ];
   const sportTag = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const sportCh = () => { const t = 'sport' + sportTag(); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return SPORT_CH[h % SPORT_CH.length]; };
+  // Sport-Rang: alle Siege zusammen (gegen Spielfiguren; zu zweit zählt nicht) – Aufstieg mit Meldung
+  const SIEG_KEYS = ['kickerSiege', 'ttSiege', 'billardSiege', 'dartsSiege', 'basket5Siege', 'fussball5Siege', 'volleySiege', 'streetballSiege', 'horseSiege', 'skateCupSiege', 'snowCupSiege'];
+  const RAENGE = [[0, '🌱', 'Rookie'], [3, '⭐', 'Talent'], [8, '💪', 'Stammspieler·in'], [15, '🔥', 'Profi'], [25, '🌟', 'Star'], [40, '👑', 'Legende'], [60, '💎', 'Ikone']];
+  const sportSiege = () => { const M = (S && S.merke) || {}; return SIEG_KEYS.reduce((a, k) => a + (M[k] || 0), 0); };
+  const sportRang = () => { const n = sportSiege(); let i = 0; while (i + 1 < RAENGE.length && n >= RAENGE[i + 1][0]) i++; const r = RAENGE[i], nx = RAENGE[i + 1];
+    return { i, sy: r[1], name: r[2], siege: n, naechster: nx ? nx[2] : null, nsy: nx ? nx[1] : '', bis: nx ? nx[0] : n, von: r[0] }; };
+  function rangPruefen() {
+    const M = S && S.merke; if (!M) return; const r = sportRang();
+    if (M.sportRang === undefined) { M.sportRang = r.i; return; }   // erster Aufruf: nur merken
+    if (r.i > M.sportRang) { M.sportRang = r.i; setTimeout(() => { ton('melodie2'); vib([30, 40, 30, 40, 60]); ui.toast('<b>' + r.sy + ' Neuer Sport-Rang: ' + r.name + '!</b><span>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang bei ' + r.bis : ' · höchster Rang!') + '</span>', 'ly-t-ent'); }, 4600); }
+  }
   let sportImSichern = false;
   function sportChallenge() {   // { ch, erledigt, rest } – legt beim ersten Aufruf des Tages den Startwert an
     const M = S && S.merke; if (!M) return null;
@@ -291,7 +302,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const M = S.merke; M.sportChOk = true; M.sportChallenges = (M.sportChallenges || 0) + 1;
     setTimeout(() => { ton('melodie2'); vib([20, 40, 20]); ui.toast('<b>🏅 Sport-Challenge geschafft!</b><span>' + c.ch[2] + ' ' + c.ch[3] + ' · schon ' + M.sportChallenges + ' geschafft</span>', 'ly-t-ent'); }, 3200);
   }
-  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
+  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); rangPruefen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
 
   // ---------- Winterkleidung (Jugend-Kritik: „Top und kurze Hose im Schnee“) ----------
   // Je Modell und Stil: welche Teile im Winter (Kap. 4–6) aus einem anderen Stil kommen. Der Kopf bleibt – man erkennt alle wieder.
@@ -725,7 +736,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
-    const w = await ui.sportMenu(liste, { challenge: chInfo });
+    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang() });
     if (!w || !S) return;
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
     if (w.spezial === 'snow') { await snowSpiel(); return; }

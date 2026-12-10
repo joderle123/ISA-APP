@@ -60,5 +60,14 @@
   "Galaxie": "Galaxy",
   "Tarnmuster": "Camo",
   "Regenbogen": "Rainbow"
+ },
+ "spiel.js": {
+  "Rookie": "Rookie",
+  "Talent": "Talent",
+  "Stammspieler·in": "Regular",
+  "Profi": "Pro",
+  "Star": "Star",
+  "Legende": "Legend",
+  "Ikone": "Icon"
  }
 }

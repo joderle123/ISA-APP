@@ -50,7 +50,14 @@
   "Rampen-Air": "Air sur rampe"
  },
  "spiel.js": {
-  "Du": "Toi"
+  "Du": "Toi",
+  "Rookie": "Recrue",
+  "Talent": "Talent",
+  "Stammspieler·in": "Titulaire",
+  "Profi": "Pro",
+  "Star": "Star",
+  "Legende": "Légende",
+  "Ikone": "Icône"
  },
  "rennen.js": {
   "Du": "Toi",

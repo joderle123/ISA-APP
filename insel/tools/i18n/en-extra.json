@@ -1981,5 +1981,11 @@
 "Geschafft!": "Done!",
 " insgesamt": " in total",
 "</span><div><b>Sport-Challenge heute</b><span>": "</span><div><b>Today's sport challenge</b><span>",
-" insgesamt</small>": " in total</small>"
+" insgesamt</small>": " in total</small>",
+" Neuer Sport-Rang: ": " New sport rank: ",
+" Siege": " wins",
+" · nächster Rang bei ": " · next rank at ",
+" · höchster Rang!": " · top rank!",
+" · nächster Rang: ": " · next rank: ",
+"!</b><span>": "!</b><span>"
 }
