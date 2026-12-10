@@ -994,20 +994,56 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-tt-msg { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: clamp(20px, 4vw, 34px); font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
 .ly-tt-msg.neu { animation: lyTtMsg .45s cubic-bezier(.3,1.5,.5,1); }
 @keyframes lyTtMsg { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
-.ly-tt-tipp { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 140px); padding: 7px 14px; border-radius: 12px; background: rgba(11,15,26,.6); color: #fff; font-size: 13px; text-align: center; }
+.ly-tt-tipp { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 600px); padding: 7px 14px; border-radius: 12px; background: rgba(11,15,26,.6); color: #fff; font-size: 13px; line-height: 1.45; text-align: center; pointer-events: none; }
+.ly-tt-tipp span { display: block; }
+.ly-tt-tipp .regel { opacity: .75; font-size: 12px; margin-top: 2px; }
+.ly-tt-tipp kbd { margin-right: .2em; }
 .ly-tt-tipp .touch { display: none; }
-@media (pointer: coarse) { .ly-tt-tipp .touch { display: inline; } .ly-tt-tipp .pc { display: none; } }
-/* Tischtennis mit Hilfe (Dez. 2026): Tipp „Hilfe“ statt Profi-Steuerung, Zeit-Ring, Knopf Hilfe/Profi */
-.ly-tt:not(.profi) .ly-tt-tipp .pc, .ly-tt:not(.profi) .ly-tt-tipp .touch { display: none; }
-.ly-tt.profi .ly-tt-tipp .hilfe { display: none; }
+@media (pointer: coarse) { .ly-tt-tipp .touch { display: block; } .ly-tt-tipp .pc { display: none; } }
+@media (max-width: 820px) { .ly-tt-tipp { display: none; } }
+/* Neufassung Dez. 2026: Zielfeld, Knöpfe Topspin/Schnitt, Zeit-Ring je Seite, zu zweit am selben Gerät */
 .ly-tt-hilfe { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); border: 0; border-radius: 12px; padding: 9px 14px; min-height: 44px; background: rgba(20,24,36,.72); color: #fff; font: 700 14px system-ui, sans-serif; }
 .ly-tt.profi .ly-tt-hilfe { background: #c0392b; }
-.ly-tt-ring { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; border: 4px solid rgba(255,255,255,.85); box-shadow: 0 2px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.ly-tt-ring i { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #ffd166; transform: scale(var(--s, 2)); }
-.ly-tt-ring b { color: #fff; font: 900 22px system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ly-tt-weg { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; border: 0; border-radius: 12px; padding: 9px 14px; background: rgba(255,255,255,.9); font: inherit; font-weight: 700; cursor: pointer; }
+.ly-tt-seite { position: absolute; inset: 0; pointer-events: none; }
+.ly-tt-feld { --u: .5; --w: .7; position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: 156px; height: 108px; border-radius: 8px; background: rgba(23,84,150,.62); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 3px 12px rgba(0,0,0,.3); pointer-events: auto; touch-action: none; cursor: crosshair; }
+.ly-tt-feld::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed rgba(255,255,255,.55); }
+.ly-tt-feld.quer::after { left: 0; right: 0; top: 50%; bottom: auto; border-left: 0; border-top: 1px dashed rgba(255,255,255,.55); }
+.ly-tt-feld u { position: absolute; left: -4px; right: -4px; bottom: -6px; height: 7px; border-radius: 3px; background: repeating-linear-gradient(90deg, #f4f4f0 0 3px, #9aa3b5 3px 6px); }
+.ly-tt-feld i { position: absolute; left: calc(var(--u) * 100%); bottom: calc(var(--w) * 100%); width: 22px; height: 22px; margin: 0 0 -11px -11px; border-radius: 50%; border: 3px solid #ffd166; background: rgba(255,209,102,.3); box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+.ly-tt-feld em { position: absolute; left: 6px; top: 3px; font: 800 11px system-ui, sans-serif; font-style: normal; color: rgba(255,255,255,.85); text-transform: uppercase; letter-spacing: .05em; pointer-events: none; }
+.ly-tt-feld.dran { border-color: #ffd166; }
+.ly-tt-knoepfe { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; pointer-events: auto; }
+.ly-tt-k { width: 112px; height: 76px; border: 0; border-radius: 16px; color: #fff; font: 900 17px system-ui, sans-serif; box-shadow: 0 4px 0 rgba(0,0,0,.28), 0 6px 16px rgba(0,0,0,.25); touch-action: none; cursor: pointer; }
+.ly-tt-k small { display: block; margin-top: 3px; font: 700 11px system-ui, sans-serif; opacity: .75; }
+@media (pointer: coarse) { .ly-tt-k small { display: none; } }
+.ly-tt-k.top { background: linear-gradient(#f08a3e, #d4651d); }
+.ly-tt-k.schnitt { background: linear-gradient(#3f93e8, #2368b8); }
+.ly-tt-k.an { animation: lyTtKnopf .25s ease-out; }
+@keyframes lyTtKnopf { from { transform: translateY(3px) scale(.93); filter: brightness(1.35); } to { transform: none; filter: none; } }
+.ly-tt-ring { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; border: 4px solid rgba(255,255,255,.85); box-shadow: 0 2px 10px rgba(0,0,0,.35); pointer-events: none; }
+.ly-tt-ring i { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #ffb347; transform: scale(var(--s, 2)); }
+.ly-tt-ring.schnitt i { border-color: #6ec6ff; }
+.ly-tt-ring.smash i { border-color: #ff5a5a; }
+.ly-tt-ring.hoch i { border-color: #fff; }
+.ly-tt-ring b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 7px; white-space: nowrap; color: #fff; font: 800 13px system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .ly-tt-ring.jetzt { border-color: #7CFC9A; background: rgba(124,252,154,.25); }
 .ly-tt-ring.jetzt i { border-color: #7CFC9A; }
-.ly-tt-weg { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); border: 0; border-radius: 12px; padding: 9px 14px; background: rgba(255,255,255,.9); font: inherit; font-weight: 700; cursor: pointer; }
+/* zu zweit: Blau links, Rot rechts – je Zielfeld über zwei Knöpfen */
+.ly-tt.zwei .ly-tt-tafel b { opacity: 1; }
+.ly-tt.zwei .ly-tt-feld { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 88px); width: 150px; height: 100px; }
+.ly-tt.zwei .s0 .ly-tt-feld u { left: -6px; right: auto; top: -4px; bottom: -4px; width: 7px; height: auto; background: repeating-linear-gradient(0deg, #f4f4f0 0 3px, #9aa3b5 3px 6px); }
+.ly-tt.zwei .s1 .ly-tt-feld u { right: -6px; left: auto; top: -4px; bottom: -4px; width: 7px; height: auto; background: repeating-linear-gradient(0deg, #f4f4f0 0 3px, #9aa3b5 3px 6px); }
+.ly-tt.zwei .s0 .ly-tt-feld i { border-color: #5ab0ff; background: rgba(90,176,255,.3); }
+.ly-tt.zwei .s1 .ly-tt-feld i { border-color: #ff6b6b; background: rgba(255,107,107,.3); }
+.ly-tt.zwei .s0 .ly-tt-feld.dran { border-color: #5ab0ff; }
+.ly-tt.zwei .s1 .ly-tt-feld.dran { border-color: #ff6b6b; }
+.ly-tt.zwei .s0 .ly-tt-knoepfe { right: auto; left: max(14px, env(safe-area-inset-left)); }
+.ly-tt.zwei .s1 .ly-tt-feld { left: auto; right: max(14px, env(safe-area-inset-right)); }
+.ly-tt.zwei .ly-tt-k { width: 70px; height: 70px; font-size: 13px; }
+.ly-tt.zwei .s0 .ly-tt-ring { left: 196px; margin-left: 0; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 120px); }
+.ly-tt.zwei .s1 .ly-tt-ring { left: auto; right: 196px; margin-left: 0; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 120px); }
+.ly-tt.zwei .ly-tt-tipp { max-width: calc(100% - 420px); }
 @media (prefers-reduced-motion: reduce) { .ly-tt-msg.neu { animation: none; } }
 
 /* ---------- Skaten 2: Tricks, Kombo, Gleichgewicht ---------- */

@@ -1474,7 +1474,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       const T = welt.orte.tischtennis, platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - T.x, x.f.group.position.z - T.z) < 3.6);
       platz.forEach((x) => { x.f.group.visible = false; });
       const g = pa || { id: 'ben', name: 'Ben' };
-      try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht }); }
+      try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht, zuZweit: !!g.zuZweit }); }
       finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); } } : null;
   // Kicker und Billard im Pausenraum: Leute am Tisch machen Platz; Gegnerin oder Gegner aus MITSPIELER (Standard: Dario)
   async function amTisch(art, pa, fn) {

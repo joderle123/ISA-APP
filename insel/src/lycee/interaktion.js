@@ -219,15 +219,19 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         return;
       }
       case 'tischtennis': {
-        const pa = partner();   // spielt mit dir: am liebsten dein bester Freund / deine beste Freundin
-        if (tt3d) {   // echtes Spiel an der Platte: bis 11
+        if (tt3d) {   // echtes Spiel an der Platte: bis 11 – gegen eine Spielfigur oder zu zweit am selben Gerät
+          const pa = await gegnerWaehlen('Tischtennis', { zuZweit: true }); if (!pa) return;
           const r = await tt3d(pa); if (!r) return;
+          if (r.zuZweit) {
+            if (r.ich || r.er) { s.merke.ttZuZweit = (s.merke.ttZuZweit || 0) + 1; sichern(); ui.toast('<b>🏓 Tischtennis zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Längster Ballwechsel: ' + r.laengster + '</span>'); }
+            return;
+          }
           s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, r.laengster); s.merke.ttSiege = (s.merke.ttSiege || 0) + (r.sieg ? 1 : 0);
           sichern();
           ui.toast('<b>' + (r.sieg ? 'Gewonnen ' : r.ich + r.er ? 'Spiel ' : 'Aufgehört ') + r.ich + ':' + r.er + '</b><span>Längster Ballwechsel: ' + r.laengster + (r.laengster && r.laengster >= s.merke.ttRekord ? ' – dein Rekord!' : ' · Rekord: ' + s.merke.ttRekord) + '</span>');
           return;
         }
-        const b = await ui.tischtennis({ gegner: pa ? pa.name : '' }); s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, b);
+        const pa = partner(); const b = await ui.tischtennis({ gegner: pa ? pa.name : '' }); s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, b);
         sichern();
         ui.toast('<b>' + b + ' Ballwechsel</b><span>' + (b && b >= s.merke.ttRekord ? 'Dein bester bisher!' : 'Dein Rekord: ' + s.merke.ttRekord + '.') + '</span>');
         return;
