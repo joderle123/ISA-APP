@@ -537,10 +537,21 @@ export function createUI({ root, input, speech }) {
     const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
     const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + rang + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
       liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>').join('') + '</div>' +
-      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
+      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
     const fertig = (w) => { ebeneZu(); ok(w); };
+    k.querySelector('[data-a="karte"]').onclick = () => fertig({ karte: true });
     k.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => fertig(liste[+b.dataset.i]); });
     k.querySelector('[data-a="zu"]').onclick = () => fertig(null);
+  });
+  // 🃏 Spielerkarte: Gesamtwertung, Rolle, sechs Werte mit Balken, Kennzahlen, Tipp zum schwächsten Wert
+  ui.spielerkarte = (o) => new Promise((ok) => {
+    const k = ebeneAuf('spielerkarte', '<div class="ly-sk ' + o.stufe + '"><div class="ly-sk-glanz"></div>' +
+      '<div class="ly-sk-kopf"><div class="ly-sk-ovr"><b>' + o.ovr + '</b><small>Gesamt</small></div><div class="ly-sk-wer"><span class="sy">' + o.rang.sy + '</span><b>' + esc(o.name) + '</b><small>' + esc(o.rang.name) + ' · ' + esc(o.rolle) + '</small></div></div>' +
+      '<div class="ly-sk-werte">' + o.werte.map((x) => '<div><span>' + x.sy + '</span><b>' + esc(x.name) + '</b><i><u style="width:' + Math.round(((x.wert - 40) / 59) * 100) + '%"></u></i><strong>' + x.wert + '</strong></div>').join('') + '</div>' +
+      '<div class="ly-sk-extra">' + o.extra.map((x) => '<div><b>' + x[0] + ' ' + esc(String(x[1])) + '</b><small>' + esc(x[2]) + '</small></div>').join('') + '</div></div>' +
+      '<p class="ly-sk-tipp">💡 ' + esc(o.tipp) + '</p><div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="ok">Weiter</button></div>');
+    beimZu = () => ok();
+    k.querySelector('[data-a="ok"]').onclick = () => ebeneZu();
   });
   knoepfe.querySelector('[data-k="garderobe"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onGarderobe && ui.onGarderobe(); };
   ui.garderobeNeu = (n) => { const b = knoepfe.querySelector('[data-k="garderobe"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };

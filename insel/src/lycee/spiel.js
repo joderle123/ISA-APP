@@ -724,6 +724,26 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const [ist, soll] = best.f, gross = soll > 10;
     ui.toastLeise('<b>' + best.d.sy + ' ' + best.d.name + ' · ' + (gross ? Math.round((ist / soll) * 100) + ' %' : ist + '/' + soll) + '</b><span>' + best.d.hinweis + '</span><i class="ly-t-balken"><i style="width:' + Math.round((ist / soll) * 100) + '%"></i></i>', 'ly-t-fort');
   }
+  // 🃏 Spielerkarte (10.12.2026): sechs Werte (40–99) aus den eigenen Sport-Ergebnissen, Gesamtwertung, Rolle und Tipp
+  function spielerkarteDaten() {
+    const M = (S && S.merke) || {}, n = (k) => +M[k] || 0;
+    const w = (x, sk) => Math.round(40 + 59 * (1 - Math.exp(-Math.max(0, x) / sk)));
+    const sterne = (M.skateCupSterne || []).length + (M.snowCupSterne || []).length;
+    const werte = [
+      ['🎯', 'Schuss', w(n('tore') + n('korbLaufRekord') / 10 + n('elfmeterRekord') * 2 + n('streetballPunkte') / 5, 25), 'Mehr Schuss? Spiel Straßenfußball, Elfmeter oder Freiwürfe.', 'Torjäger·in'],
+      ['⚡', 'Tempo', w(n('skateCupSiege') * 3 + n('snowCupSiege') * 3 + n('rennFlows') + sterne * 2, 20), 'Mehr Tempo? Fahr den Skate-Downhill oder die Gipfel-Piste.', 'Speedster'],
+      ['🌀', 'Technik', w(n('fussballTricks') / 2 + n('skateRekord') / 2000 + n('tanzRekord') / 500, 15), 'Mehr Technik? Tricks am Ball, in der Skate-Ecke oder auf der Tanzfläche.', 'Trickser·in'],
+      ['🤝', 'Teamplay', w(n('basket5Siege') + n('fussball5Siege') + n('volleySiege') + n('streetballSiege'), 8), 'Mehr Teamplay? Gewinn Basketball, Volleyball oder Straßenfußball.', 'Teamplayer'],
+      ['🎱', 'Präzision', w(n('dartsSiege') * 2 + n('billardSiege') * 2 + n('schneeRekord'), 15), 'Mehr Präzision? Spiel Darts, Billard oder eine Schneeballschlacht.', 'Präzisions-Ass'],
+      ['🏓', 'Reflexe', w(n('ttSiege') * 2 + n('kickerSiege') * 2, 10), 'Mehr Reflexe? Spiel Tischtennis oder Tischkicker.', 'Blitz']];
+    const ovr = Math.round(werte.reduce((a, x) => a + x[2], 0) / werte.length);
+    const dreh = werte.slice(new Date().getDate() % 6).concat(werte.slice(0, new Date().getDate() % 6));   // bei Gleichstand wechselt der Tipp täglich
+    const top = werte.reduce((a, x) => (x[2] > a[2] ? x : a)), tief = dreh.reduce((a, x) => (x[2] < a[2] ? x : a));
+    const rolle = top[2] - tief[2] < 6 ? (ovr >= 75 ? 'Allrounder·in' : 'Newcomer·in') : top[4];
+    const stufe = ovr >= 88 ? 'holo' : ovr >= 75 ? 'gold' : ovr >= 60 ? 'silber' : 'bronze';
+    return { name: (S && S.name) || '', rang: sportRang(), werte: werte.map((x) => ({ sy: x[0], name: x[1], wert: x[2] })), ovr, rolle, stufe, tipp: tief[3],
+      extra: [['🏆', sportSiege(), 'Sportsiege'], ['🏅', n('sportChallenges'), 'Challenges'], ['⭐', sterne + '/10', 'Rennsterne'], ['🔥', n('serieMax'), 'Beste Serie']] };
+  }
   // ⚽ Sport-Menü (10.12.2026): jedes Sportspiel von überall – hingehen (teleportieren) und direkt starten
   ui.onSport = async () => {
     const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['basket5', '🏀', 'Basketball 5 gegen 5', 'Hall des sports'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
@@ -743,6 +763,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
     const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang() });
     if (!w || !S) return;
+    if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
     if (w.spezial === 'snow') { await snowSpiel(); return; }
     if (w.spezial === 'schnee') {

@@ -2037,5 +2037,16 @@
 " Schultag": " school day",
 "<p class=\"ly-leer\">Tipp ein Spiel an. Du gehst direkt hin.</p><div class=\"ly-sport\">": "<p class=\"ly-leer\">Tap a game. You go straight there.</p><div class=\"ly-sport\">",
 "🏅 Jeden Tag eine Sport-Challenge, Sport-Rang von Rookie bis Ikone": "🏅 A sport challenge every day, sport rank from Rookie to Icon",
-"⭐ Auf den Rennstrecken sind Sterne versteckt": "⭐ Stars are hidden on the race tracks"
+"⭐ Auf den Rennstrecken sind Sterne versteckt": "⭐ Stars are hidden on the race tracks",
+"🃏 Meine Spielerkarte": "🃏 My player card",
+"Gesamt": "Overall",
+"Mehr Schuss? Spiel Straßenfußball, Elfmeter oder Freiwürfe.": "More shooting? Play street football, penalties or free throws.",
+"Mehr Tempo? Fahr den Skate-Downhill oder die Gipfel-Piste.": "More speed? Ride the skate downhill or the summit run.",
+"Mehr Technik? Tricks am Ball, in der Skate-Ecke oder auf der Tanzfläche.": "More skill? Tricks on the ball, in the skate corner or on the dance floor.",
+"Mehr Teamplay? Gewinn Basketball, Volleyball oder Straßenfußball.": "More teamwork? Win at basketball, volleyball or street football.",
+"Mehr Präzision? Spiel Darts, Billard oder eine Schneeballschlacht.": "More precision? Play darts, pool or a snowball fight.",
+"Mehr Reflexe? Spiel Tischtennis oder Tischkicker.": "Faster reflexes? Play table tennis or table football.",
+"<div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Meine Spielerkarte</button><button type=\"button\" class=\"ly-btn\" data-a=\"zu\">Zurück</button></div>": "<div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 My player card</button><button type=\"button\" class=\"ly-btn\" data-a=\"zu\">Back</button></div>",
+"</b><small>Gesamt</small></div><div class=\"ly-sk-wer\"><span class=\"sy\">": "</b><small>Overall</small></div><div class=\"ly-sk-wer\"><span class=\"sy\">",
+"</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Weiter</button></div>": "</p><div class=\"ly-t-knoepfe\"><button type=\"button\" class=\"ly-btn\" data-a=\"ok\">Continue</button></div>"
 }

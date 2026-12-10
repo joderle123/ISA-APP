@@ -2203,3 +2203,35 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .rn-sterne { margin: 6px 0 0; font-size: 22px; letter-spacing: 2px; text-align: center; color: #ffd23f; }
 .rn-sterne small { font-size: 13px; letter-spacing: 0; color: inherit; opacity: .9; vertical-align: middle; }
 .ly-sport button em { font-style: normal; font-size: 11px; font-weight: 800; color: #b5651d; background: #fff4e0; border-radius: 8px; padding: 1px 7px; }
+/* 🃏 Spielerkarte */
+.ly-k-spielerkarte { width: min(400px, 94vw); }
+.ly-btn-karte { background: linear-gradient(135deg, #ffb703, #ff3d77) !important; color: #fff !important; border-color: transparent !important; }
+.ly-sk { position: relative; overflow: hidden; border-radius: 22px; padding: 16px 16px 12px; color: #2b1d0e; background: linear-gradient(150deg, #e9b98a, #b7763f 55%, #8a5228); box-shadow: 0 8px 24px rgba(0, 0, 0, .25), inset 0 0 0 3px rgba(255, 255, 255, .35); animation: lySkRein .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+.ly-sk.silber { background: linear-gradient(150deg, #f4f6fa, #b9c2cf 55%, #7d8796); }
+.ly-sk.gold { background: linear-gradient(150deg, #fff1b8, #f5c542 50%, #c88a12); }
+.ly-sk.holo { color: #fff; background: linear-gradient(135deg, #3a1c71, #d76d77 40%, #ffaf7b 60%, #2bc0e4); background-size: 220% 220%; animation: lySkRein .7s cubic-bezier(.2, 1.3, .4, 1) both, lySkHolo 6s ease-in-out infinite alternate; }
+.ly-sk-glanz { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%); transform: translateX(-60%); animation: lySkGlanz 3.2s 0.6s ease-in-out infinite; pointer-events: none; }
+.ly-sk-kopf { position: relative; display: flex; align-items: center; gap: 14px; }
+.ly-sk-ovr { text-align: center; min-width: 74px; }
+.ly-sk-ovr b { display: block; font-size: 52px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ly-sk-ovr small { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.ly-sk-wer .sy { font-size: 26px; }
+.ly-sk-wer b { display: block; font-size: 22px; font-weight: 900; overflow-wrap: anywhere; }
+.ly-sk-wer small { display: block; font-size: 13px; font-weight: 700; opacity: .85; }
+.ly-sk-werte { position: relative; display: grid; gap: 6px; margin: 14px 0 10px; }
+.ly-sk-werte div { display: grid; grid-template-columns: 26px 1fr 1.3fr 34px; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px; background: rgba(255, 255, 255, .38); }
+.ly-sk.holo .ly-sk-werte div, .ly-sk.holo .ly-sk-extra div { background: rgba(0, 0, 0, .22); }
+.ly-sk-werte b { font-size: 14px; }
+.ly-sk-werte i { height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .15); overflow: hidden; }
+.ly-sk-werte u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ff7a18, #ff3d77); animation: lySkBalken 1s .3s ease-out both; transform-origin: left; }
+.ly-sk-werte strong { font-size: 18px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.ly-sk-extra { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ly-sk-extra div { padding: 6px 2px; border-radius: 10px; background: rgba(255, 255, 255, .38); text-align: center; }
+.ly-sk-extra b { display: block; font-size: 14px; white-space: nowrap; }
+.ly-sk-extra small { font-size: 10px; font-weight: 700; opacity: .8; }
+.ly-sk-tipp { margin: 12px 2px 0; font-weight: 600; }
+@keyframes lySkRein { from { transform: rotateY(80deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lySkGlanz { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@keyframes lySkHolo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes lySkBalken { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .ly-sk, .ly-sk-glanz, .ly-sk-werte u { animation: none !important; } }
