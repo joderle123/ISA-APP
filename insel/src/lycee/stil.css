@@ -2116,3 +2116,22 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.rn .sb-tipp { max-width: calc(100% - 520px); }
 @media (max-width: 760px) { .sb.rn .sb-tipp { display: none; } .rn-punkte { top: calc(max(10px, env(safe-area-inset-top)) + 76px); } }
 @media (pointer: coarse) { .sb.rn .sb-tipp { display: none; } }
+/* Rennen: Effekte (Speedlines, FLOW, Zeitlupe) */
+.sb.rn .rn-speed { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: repeating-conic-gradient(from 0deg at 50% 52%, rgba(255,255,255,0) 0deg 5deg, rgba(255,255,255,.26) 5deg 5.5deg, rgba(255,255,255,0) 5.5deg 11deg, rgba(255,255,255,.14) 11deg 11.4deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 52%, transparent 16%, rgba(0,0,0,.35) 24%, #000 34%); mask-image: radial-gradient(circle at 50% 52%, transparent 16%, rgba(0,0,0,.35) 24%, #000 34%);
+  animation: rnSpeed .14s steps(2) infinite; }
+@keyframes rnSpeed { 0% { transform: rotate(0deg); } 100% { transform: rotate(2.2deg); } }
+.sb.rn.rn-flow .rn-speed { background: repeating-conic-gradient(from 0deg at 50% 52%, rgba(255,90,120,0) 0deg 5deg, rgba(255,120,80,.32) 5deg 5.6deg, rgba(255,220,90,0) 5.6deg 11deg, rgba(120,200,255,.3) 11deg 11.5deg); }
+.sb.rn .rn-flowtag { position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 72px); transform: translateX(-50%) scale(.6); opacity: 0; pointer-events: none; font: 900 26px system-ui, sans-serif; letter-spacing: .08em; color: #fff;
+  text-shadow: 0 0 10px #ff5d8f, 0 0 22px #ffb703, 0 2px 4px rgba(0,0,0,.6); transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.sb.rn.rn-flow .rn-flowtag { opacity: 1; transform: translateX(-50%) scale(1); animation: rnFlowPuls .5s ease-in-out infinite alternate; }
+@keyframes rnFlowPuls { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(70deg) brightness(1.15); } }
+.sb.rn.rn-flow .rn-boost { box-shadow: 0 0 18px #ffb703, 0 0 30px #ff5d8f; }
+.sb.rn.rn-flow .rn-boost i { background: linear-gradient(#ff4d6d, #ffa94d, #ffe066, #69db7c, #4dabf7, #b197fc); animation: rnFlowPuls .4s linear infinite alternate; }
+.sb.rn::before, .sb.rn::after { content: ''; position: absolute; left: 0; right: 0; height: 0; background: #000; pointer-events: none; transition: height .25s ease; z-index: 0; }
+.sb.rn::before { top: 0; } .sb.rn::after { bottom: 0; }
+.sb.rn.rn-zeitlupe::before, .sb.rn.rn-zeitlupe::after { height: 6.5vh; }
+.sb.rn .rn-trick.neu { animation: rnTrickPop .45s cubic-bezier(.3,1.7,.5,1); }
+@keyframes rnTrickPop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+.sb.rn { overflow: hidden; }

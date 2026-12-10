@@ -1158,10 +1158,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function rennenSpiel(art, modus) {
     if (fahrt) absteigen(); ui.hinweis(null);
     if (!modus) {
-      const w = await ui.waehle([art === 'snow' ? '🏂 Rennen gegen drei' : '🛹 Downhill-Rennen gegen drei', art === 'snow' ? '🏂 Trick-Lauf (Punkte, Medaillen)' : '🛹 Trick-Lauf (Punkte, Medaillen)', 'Doch nicht'], art === 'snow' ? 'Gipfel-Piste: Rennen oder Tricks?' : 'Downhill-Cup: Rennen oder Tricks?', { fest: true }); ui.dialogZu();
-      if (w == null || w === 2) return null;
-      modus = w === 0 ? 'rennen' : 'trick';
+      const w = await ui.waehle([art === 'snow' ? '🏂 Rennen gegen drei' : '🛹 Downhill-Rennen gegen drei', art === 'snow' ? '🏂 Trick-Lauf (Punkte, Medaillen)' : '🛹 Trick-Lauf (Punkte, Medaillen)', '👥 Zu zweit: Trick-Duell', '👥 Zu zweit: Zeit-Duell', 'Doch nicht'], art === 'snow' ? 'Gipfel-Piste: Rennen oder Tricks?' : 'Downhill-Cup: Rennen oder Tricks?', { fest: true }); ui.dialogZu();
+      if (w == null || w === 4) return null;
+      modus = ['rennen', 'trick', 'duellTrick', 'duellZeit'][w];
     }
+    if (modus === 'duellTrick' || modus === 'duellZeit') return rennenDuell(art, modus === 'duellZeit');
     const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5);
     const gegner = alle.slice(0, 3).map((x) => ({ id: x.id, name: x.name, koennen: Math.min(1.12, Math.max(0.92, (MITSPIELER[x.id] || {}).staerke || 1)) }));
     let r = null;
@@ -1185,12 +1186,38 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     sichern();
     return r;
   }
+  // Zu zweit am selben iPad: Blau fährt, dann Rot – mehr Trickpunkte (oder schnellere Zeit) gewinnt
+  async function rennenDuell(art, aufZeit) {
+    const N = ['Blau', 'Rot'], FB = ['#4f8fe0', '#e05555'], erg = [null, null];
+    const name = art === 'snow' ? 'Gipfel-Piste' : 'Downhill-Cup', sy = art === 'snow' ? '🏂' : '🛹';
+    for (;;) {
+      for (let k = 0; k < 2; k++) {
+        if (k === 1) {
+          const v = erg[0];
+          const w = await ui.waehle(['▶ Rot fährt los', 'Abbrechen'], 'Gib das iPad an Rot weiter. ' + (aufZeit ? 'Blau braucht ' + v.zeit.toFixed(1) + ' s – schneller sein!' : 'Blau hat ' + v.punkte + ' Trickpunkte – schlag das!'), { fest: true }); ui.dialogZu();
+          if (w !== 0) return null;
+        }
+        const titel = N[k] + ' ist dran · ' + (aufZeit ? 'Zeit-Duell' : 'Trick-Duell');
+        let r = null;
+        try { r = await rennen.spiel({ art, modus: 'trick', ichName: N[k], titel, brettFarbe: FB[k] }); } catch (e) { console.error(e); }
+        if (!r || r.abbruch || !S) return r;
+        erg[k] = r;
+      }
+      const [a, b] = erg, wert = (x) => aufZeit ? x.zeit.toFixed(1) + ' s' : x.punkte + ' P';
+      const sieger = aufZeit ? (a.zeit < b.zeit ? 0 : b.zeit < a.zeit ? 1 : -1) : (a.punkte > b.punkte ? 0 : b.punkte > a.punkte ? 1 : -1);
+      const text = sy + ' ' + name + ' · Blau ' + wert(a) + ' – Rot ' + wert(b) + '. ' + (sieger < 0 ? 'Unentschieden!' : N[sieger] + ' gewinnt!');
+      ui.toast('<b>' + (sieger < 0 ? '🤝 Unentschieden' : '🏆 ' + N[sieger] + ' gewinnt') + '</b><span>Blau ' + wert(a) + ' · Rot ' + wert(b) + '</span>', 'ly-t-ent');
+      const M = S.merke, kk = art === 'snow' ? 'snowCup' : 'skateCup'; M[kk + 'Duelle'] = (M[kk + 'Duelle'] || 0) + 1; sichern();
+      const w = await ui.waehle(['🔁 Revanche', 'Fertig'], text, { fest: true }); ui.dialogZu();
+      if (w !== 0) return { duell: true, sieger, blau: a, rot: b };
+    }
+  }
   async function skateWahl() {
     if (fahrt) absteigen(); ui.hinweis(null);
-    const w = await ui.waehle(['🛹 Downhill-Rennen gegen drei', '🛹 Downhill-Trick-Lauf (Punkte, Medaillen)', 'Frei in der Skate-Ecke (90 Sekunden)', 'Doch nicht'], 'Skaten: Wettkampf oder frei?', { fest: true }); ui.dialogZu();
-    if (w == null || w === 3) return null;
-    if (w === 2) return skaten();
-    await rennenSpiel('skate', w === 0 ? 'rennen' : 'trick'); return null;
+    const w = await ui.waehle(['🛹 Downhill-Rennen gegen drei', '🛹 Downhill-Trick-Lauf (Punkte, Medaillen)', '👥 Zu zweit: Trick-Duell', '👥 Zu zweit: Zeit-Duell', 'Frei in der Skate-Ecke (90 Sekunden)', 'Doch nicht'], 'Skaten: Wettkampf oder frei?', { fest: true }); ui.dialogZu();
+    if (w == null || w === 5) return null;
+    if (w === 4) return skaten();
+    await rennenSpiel('skate', ['rennen', 'trick', 'duellTrick', 'duellZeit'][w]); return null;
   }
   async function snowSpiel() {
     if (!S) return null;

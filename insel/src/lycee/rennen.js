@@ -6,15 +6,16 @@
 // In der Luft: Drehen (K) = +180°, Flip (J), Grab halten (L). Vor der Landung fertig sein, sonst Sturz. Tricks füllen den Boost (Shift).
 // Auf Geländer springen = Grind (mit Lenken die Balance halten). Rennen gegen drei aus der Klasse oder Trick-Lauf allein (Medaillen).
 import * as THREE from 'three';
+import { createRennBeat, createPartikel } from './rennfx.js';
 
 const DS = 1;   // Abstand der Streckenpunkte (m)
 const ARTEN = {
   skate: { name: 'Downhill-Cup', laenge: 680, breite: 8, gefaelle: 0.072, mu: 0.012, c: 0.0034, vMin: 2.5, vStart: 7, boostA: 3.2, vMax: 17.5, vyMax: 6.2, lat: 4.6, carve: 0.45, drift: 0.55, sprungV: 3.6,
     vDesign: 12, bankMax: 0.08, rMin: 38, rMax: 70, kicker: { len: 3.6, h: 0.95, span: 3.4 }, spinW: 2.1, flipT: 0.42, flipName: 'Kickflip', grindName: '50-50-Grind', railH: 0.5,
-    grabs: ['Indy-Grab', 'Melon', 'Stalefish', 'Nosegrab'], medaillen: [2500, 6000, 10000], seed: 3317, nebel: '#d8d2c8' },
+    grabs: ['Indy-Grab', 'Melon', 'Stalefish', 'Nosegrab'], medaillen: [3000, 7000, 12000], seed: 3317, nebel: '#d8d2c8' },
   snow: { name: 'Gipfel-Piste', laenge: 1180, breite: 13, gefaelle: 0.135, mu: 0.028, c: 0.0024, vMin: 3, vStart: 7, boostA: 4.2, vMax: 31, vyMax: 9.5, lat: 6.2, carve: 0.6, drift: 0.5, sprungV: 4.0,
     vDesign: 20, bankMax: 0.32, rMin: 55, rMax: 110, kicker: { len: 6.5, h: 1.9, span: 5.2 }, spinW: 2.5, flipT: 0.62, flipName: 'Rodeo-Flip', grindName: 'Boardslide', railH: 0.55,
-    grabs: ['Method', 'Indy', 'Mute', 'Tail-Grab'], medaillen: [6000, 16000, 30000], seed: 7741, nebel: '#dfeaf5' },
+    grabs: ['Method', 'Indy', 'Mute', 'Tail-Grab'], medaillen: [8000, 20000, 38000], seed: 7741, nebel: '#dfeaf5' },
 };
 const zufall = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -92,6 +93,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
     audio.register('rn_trick', (ctx, bus) => { const t = ctx.currentTime; h.tone('triangle', 880, t, 0.002, 0.08, 0.06, bus); h.tone('triangle', 1320, t + 0.07, 0.002, 0.12, 0.05, bus); });
     audio.register('rn_sturz', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.25, 'lowpass', 400, 1, 0.18, bus); });
     audio.register('rn_boost', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.4, 'bandpass', 900, 0.7, 0.1, bus); });
+    audio.register('rn_flow', (ctx, bus) => { const t = ctx.currentTime; [523, 659, 784, 1047].forEach((f, i) => h.tone('square', f, t + i * 0.07, 0.003, 0.16, 0.06, bus)); h.burst(t, 0.5, 'bandpass', 1500, 0.8, 0.08, bus); });
     audio.register('rn_grind', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.12, 'highpass', 2600, 1, 0.05, bus); });
   }
   const ton = (n) => { try { audio && audio.play(n); } catch (e) { /* kein Ton */ } };
@@ -242,7 +244,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Spiel ----------
-  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false } = {}) {
+  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '' } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
@@ -254,7 +256,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       // Fahrer
       const R = [];
       const neuFahrer = (fig, name, k, ich, i) => {
-        const wurzel = new THREE.Group(), pivot = new THREE.Group(), b = brett(art, FARBEN[i % 4]);
+        const wurzel = new THREE.Group(), pivot = new THREE.Group(), b = brett(art, ich && brettFarbe ? brettFarbe : FARBEN[i % 4]);
         pivot.position.y = 0.9; wurzel.add(pivot); b.position.y = -0.9; pivot.add(b);
         if (fig) { pivot.add(fig.group); fig.group.position.set(0, -0.9 + (art === 'skate' ? 0.12 : 0.06), 0); fig.group.rotation.set(0, -Math.PI / 2, 0); fig.group.visible = true; if (fig.spiele) fig.spiele('Idle'); }
         scene.add(wurzel);
@@ -265,6 +267,41 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       R.push(neuFahrer(steuerung.figur, ichName, 1, true, 0));
       if (!allein) for (let i = 0; i < 3; i++) { const m = gegner[i] || { id: null, name: ['Kim', 'Noah', 'Lea'][i] }; let f = null; try { f = holeFigur ? await holeFigur(m) : null; } catch (e) { f = null; } R.push(neuFahrer(f, m.name, (m.koennen || 1) * (leicht ? 0.88 : 1), false, i + 1)); }
       const ich = R[0];
+      // ---------- Effekte: Partikel, Beat, Zeitlupe, FLOW ----------
+      const fx = createPartikel(scene, 700);
+      const beat = createRennBeat(audio, art === 'snow' ? { bpm: 132, grundtoene: [45, 41, 48, 43] } : { bpm: 124, grundtoene: [40, 36, 43, 38] });
+      const mb = audio && audio.buses && audio.buses.music, mb0 = mb ? mb.gain.value : 0;
+      if (mb) mb.gain.setTargetAtTime(mb0 * 0.1, audio.context.currentTime, 0.3);
+      beat.setStufe(0); beat.start();
+      const leinwand = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      let zeitF = 1, zeitT = 0, flowT = 0;
+      const vMaxVon = (x) => A.vMax + (x.ich && flowT > 0 ? 2.5 : 0);
+      function zeitlupe(sek) { zeitT = Math.max(zeitT, sek); hud.classList.add('rn-zeitlupe'); }
+      const _p = new THREE.Vector3(), _r = new THREE.Vector3(), _f = new THREE.Vector3();
+      function basisVon(x, ds = 0) { weltPunkt(T, x.s + ds, x.d, x.y + 0.06, _p); weltPunkt(T, x.s + ds, x.d + 1, x.y + 0.06, _r).sub(_p); weltPunkt(T, x.s + ds + 1, x.d, x.y + 0.06, _f).sub(_p); }
+      function wolke(x, n, farbe, staerke = 1) {
+        basisVon(x);
+        for (let i = 0; i < n; i++) { const w = Math.random() * Math.PI * 2, v = (1.5 + Math.random() * 2.5) * staerke; fx.emit(_p.x, _p.y, _p.z, Math.cos(w) * v + _f.x * x.v * 0.3, 0.6 + Math.random() * 1.8 * staerke, Math.sin(w) * v + _f.z * x.v * 0.3, farbe, 0.5 + Math.random() * 0.4, art === 'snow' ? 0.28 : 0.3, art === 'snow' ? 4 : -0.3, 1.6); }
+      }
+      const REGENBOGEN = ['#ff4d6d', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc'];
+      function partikel(x, dt) {
+        if (Math.abs(x.s - ich.s) > 70 || x.ziel && x.v < 1) return;
+        const n = (rate) => { const k = rate * dt; return Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); };
+        if (x.grind) {
+          basisVon(x); const k = n(90);
+          for (let i = 0; i < k; i++) fx.emit(_p.x + _r.x * (x.grind.d - x.d), _p.y - 0.02, _p.z + _r.z * (x.grind.d - x.d), (Math.random() - 0.5) * 3 - _f.x * x.v * 0.2, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 3 - _f.z * x.v * 0.2, Math.random() < 0.5 ? '#ffd27a' : '#ff9a3c', 0.3 + Math.random() * 0.25, 0.07, 9.81);
+        } else if (!x.luft && x.sturzT <= 0 && x.v > 5) {
+          const carve = Math.abs(x.lenk), rate = art === 'snow' ? 25 + carve * 110 + x.v * 1.5 : (carve > 0.6 ? 18 : 0) + (x.tuck ? 6 : 0);
+          const k = n(rate);
+          if (k) { basisVon(x, -0.55); const seite = x.lenk > 0 ? -1 : 1;
+            for (let i = 0; i < k; i++) { const v = (art === 'snow' ? 1.5 + carve * 3.5 : 0.8) * (0.6 + Math.random() * 0.8); fx.emit(_p.x, _p.y, _p.z, _r.x * seite * v - _f.x * x.v * 0.15 + (Math.random() - 0.5), (art === 'snow' ? 1 + carve * 2.2 : 0.4) * Math.random() + 0.3, _r.z * seite * v - _f.z * x.v * 0.15 + (Math.random() - 0.5), art === 'snow' ? (Math.random() < 0.3 ? '#dfeeff' : '#ffffff') : '#a9a39a', art === 'snow' ? 0.6 : 0.4, art === 'snow' ? 0.2 + carve * 0.16 : 0.18, art === 'snow' ? 6 : 1, 1.6); }
+          }
+        }
+        if (x.ich && (x.boostT > 0 || flowT > 0)) {
+          const k = n(flowT > 0 ? 160 : 90); if (k) basisVon(x, -0.7);
+          for (let i = 0; i < k; i++) { const fa = flowT > 0 ? REGENBOGEN[Math.floor((uhr * 12 + i) % 6)] : (Math.random() < 0.5 ? '#c084fc' : '#7dd3fc'); fx.emit(_p.x + (Math.random() - 0.5) * 0.35, _p.y + 0.15 + Math.random() * 0.9, _p.z + (Math.random() - 0.5) * 0.35, -_f.x * 1.5, 0.1, -_f.z * 1.5, fa, 0.32, 0.09, 0, 0.4); }
+        }
+      }
       // ---------- Anzeige ----------
       const hud = document.createElement('div'); hud.className = 'sb rn';
       hud.innerHTML = '<div class="rn-oben"><div class="rn-platz"' + (allein ? ' hidden' : '') + '><b data-t="platz">1</b><small>/' + R.length + '</small></div><div class="rn-zeit" data-t="zeit">0:00.0</div><div class="rn-tempo"><b data-t="kmh">0</b> km/h</div></div>' +
@@ -272,6 +309,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         '<div class="rn-punkte"><b data-t="punkte">0</b><small>Trickpunkte</small><em data-t="combo"></em></div>' +
         '<div class="rn-boost"><i data-t="boost"></i><b>BOOST</b></div>' +
         '<div class="rn-bal" data-t="bal" hidden><i data-t="balz"></i></div>' +
+        '<div class="rn-speed" data-t="speed"></div><div class="rn-flowtag" data-t="flow">🔥 FLOW</div>' +
         '<div class="sb-msg" data-t="msg"></div><div class="rn-trick" data-t="trick"></div><div class="rn-count" data-t="count"></div>' +
         '<div class="rn-joy"><div class="f5-joy hud-interactive" data-joy="0"><span></span></div></div>' +
         '<div class="rn-kn"><button type="button" class="sb-k hud-interactive rn-b" data-a="boost">Boost</button><button type="button" class="sb-k hud-interactive" data-a="grab">Grab</button><button type="button" class="sb-k hud-interactive" data-a="flip">Flip</button><button type="button" class="sb-k hud-interactive" data-a="dreh">Drehen</button><button type="button" class="sb-k gross hud-interactive" data-a="sprung">Sprung</button></div>' +
@@ -325,31 +363,35 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (x.luft || x.sturzT > 0) return;
         let vy = A.sprungV * (0.72 + 0.45 * ladung);
         const k = T.kickers.find((q) => x.s >= q.s0 && x.s <= q.s0 + q.len && x.d >= q.d0 && x.d <= q.d1);
-        if (k && x.s > k.s0 + k.len * 0.72) { vy *= 1.22; if (x.ich) { msg('Perfekter Absprung!', '#7CFC9A', 1.0); vib(10); } }
+        if (k && x.s > k.s0 + k.len * 0.72) { vy *= 1.22; if (x.ich) { msg('Perfekter Absprung!', '#7CFC9A', 1.0); vib(10); if (k.h >= 1.5 || k.finale) zeitlupe(k.finale ? 1.1 : 0.7); } }
         x.vy = Math.max(x.vy, 0) + vy; x.y += 0.03; abheben(x);
       }
       function abheben(x) { x.luft = true; x.airT = 0; x.vy = Math.min(x.vy, A.vyMax); x.tr = { spin: 0, spinZiel: 0, flip: 0, flipZiel: 0, grabT: 0, grabName: A.grabs[Math.floor(Math.random() * A.grabs.length)], richtung: 1 }; x.ki.getan = false; }
       function drehen(x, richtung) { if (!x.luft || !x.tr) return; const r = richtung > 0.2 ? 1 : richtung < -0.2 ? -1 : (x.tr.spinZiel ? Math.sign(x.tr.spinZiel) : -1); if (x.tr.spinZiel && Math.sign(x.tr.spinZiel) !== r) return; x.tr.spinZiel += Math.PI * r; if (x.ich) ton('rn_piep'); }
       function flippen(x) { if (!x.luft || !x.tr) return; x.tr.flipZiel += Math.PI * 2; }
-      function boosten(x) { if (x.boost < 0.34 || x.boostT > 0) { if (x.ich && x.boost < 0.34) msg('Boost leer – Tricks füllen ihn', '#ffb0bb', 1.0); return; } x.boost -= 0.34; x.boostT = 2.3; if (x.ich) { ton('rn_boost'); vib(12); } }
+      function boosten(x) { if (x.ich && flowT > 0) { x.boostT = Math.max(x.boostT, 2.3); return; } if (x.boost < 0.34 || x.boostT > 0) { if (x.ich && x.boost < 0.34) msg('Boost leer – Tricks füllen ihn', '#ffb0bb', 1.0); return; } x.boost -= 0.34; x.boostT = 2.3; if (x.ich) { ton('rn_boost'); vib(12); } }
       function sturz(x, grund) {
         if (x.sturzT > 0) return;
         x.sturzT = 1.3; x.v *= 0.45; x.vd *= 0.3; x.tr = null; x.combo = 0; x.comboT = 0; x.grind = null;
         if (x.fig && x.fig.spiele) x.fig.spiele('HitRecieve', { einmal: true });
-        if (x.ich) { ton('rn_sturz'); vib([30, 40, 30]); msg('💥 ' + grund, '#ff8a8a', 1.4); $('combo').textContent = ''; }
+        wolke(x, 26, art === 'snow' ? '#ffffff' : '#b8b0a3', 1.3);
+        if (x.ich) { ton('rn_sturz'); vib([30, 40, 30]); msg('💥 ' + grund, '#ff8a8a', 1.4); $('combo').textContent = ''; schuettel = 0.6; if (flowT > 0) { flowT = 0.01; } }
       }
       function wertung(x, teile, basis, perfekt) {
         const arten = teile.length;
         let p = basis * (1 + 0.5 * Math.max(0, arten - 1)) * (perfekt ? 1.2 : 1);
+        const comboVor = x.comboT > 0 ? x.combo : 0;
         x.combo = x.comboT > 0 ? Math.min(3, x.combo + 1) : 1; x.comboT = 4;
-        p = Math.round(p * x.combo / 10) * 10;
+        p = Math.round(p * x.combo * (x.ich && flowT > 0 ? 2 : 1) / 10) * 10;
         x.punkte += p; x.boost = Math.min(1, x.boost + Math.min(0.4, p / 1800));
-        if (perfekt && x.v < A.vMax) x.v += 1.2;
+        if (perfekt && x.v < vMaxVon(x)) x.v += 1.2;
+        if (x.ich && x.combo >= 3 && comboVor < 3 && flowT <= 0) { flowT = 8; hud.classList.add('rn-flow'); beat.setFlow(true); ton('rn_flow'); vib([20, 30, 20, 30, 40]); setTimeout(() => msg('🔥 FLOW! Boost ohne Ende, Punkte ×2', '#ffb703', 2), 500); }
         if (x.ich) { trickZeigen(teile.join(' + ') + '  +' + p + (x.combo > 1 ? ' ×' + x.combo : ''), perfekt ? '#7CFC9A' : '#ffd166'); if (perfekt) msg('Sauber gelandet!', '#7CFC9A', 0.9); ton('rn_trick'); vib(perfekt ? 16 : 8); $('combo').textContent = x.combo > 1 ? 'Kombo ×' + x.combo : ''; }
       }
       function landen(x) {
         const t = x.tr; x.luft = false;
-        if (x.ich) ton('rn_land');
+        if (x.ich) { ton('rn_land'); schuettel = Math.max(schuettel, Math.min(0.45, x.airT * 0.2)); }
+        if (x.airT > 0.45) wolke(x, Math.min(22, Math.round(x.airT * 10)), art === 'snow' ? '#ffffff' : '#c9c2b6', Math.min(1.4, 0.5 + x.airT * 0.4));
         if (!t) return;
         const spinRest = Math.abs(t.spinZiel - t.spin), flipRest = Math.abs(t.flipZiel - t.flip);
         x.tr = null;
@@ -373,7 +415,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         const g0 = boden(T, x.s, x.d), amBoden = !x.luft && !x.grind;
         const sl = (boden(T, x.s + 1, x.d) - boden(T, x.s - 1, x.d)) / 2;
         let a = -9.81 * (x.grind ? sl * 0.8 : Math.max(-0.5, Math.min(0.5, (mitte(T, x.s + 1, _m).y - mitte(T, x.s - 1, _m).y) / 2))) - (amBoden ? A.mu * 9.81 : 0) - A.c * (x.tuck && amBoden ? 0.68 : 1) * x.v * x.v;
-        if (x.boostT > 0) a += A.boostA * klemm((A.vMax - x.v) / 2.5, 0, 1);
+        if (x.boostT > 0) a += A.boostA * klemm((vMaxVon(x) - x.v) / 2.5, 0, 1);
         if (amBoden) a -= Math.abs(x.lenk) * A.carve;
         if (x.grind) a -= 0.6;
         if (x.sturzT > 0) a -= 2.0;
@@ -490,16 +532,16 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (zustand === 'ende' || x.ziel) { const w = Math.PI + Math.sin(uhr * 0.35) * 0.9, r = 5.5; camP.set(x.wurzel.position.x + (Math.sin(_m.psi + w)) * r, x.wurzel.position.y + 2.4, x.wurzel.position.z + Math.cos(_m.psi + w) * r); _cz.copy(x.wurzel.position); _cz.y += 1; }
         if (sofort) { camera.position.copy(camP); camZ.copy(_cz); }
         else { camera.position.lerp(camP, Math.min(1, dt * 5)); camZ.lerp(_cz, Math.min(1, dt * 7)); }
-        if (schuettel > 0) { schuettel -= dt; camera.position.y += (Math.random() - 0.5) * schuettel * 0.25; }
+        if (schuettel > 0) { schuettel -= dt; camera.position.y += (Math.random() - 0.5) * schuettel * 0.35; camera.position.x += (Math.random() - 0.5) * schuettel * 0.25; camera.position.z += (Math.random() - 0.5) * schuettel * 0.25; }
         camera.lookAt(camZ);
-        const ziel = (camera.userData.baseFov || fov0) + Math.min(20, x.v * (art === 'snow' ? 0.55 : 0.8)) + (x.boostT > 0 ? 6 : 0);
+        const ziel = (camera.userData.baseFov || fov0) + Math.min(20, x.v * (art === 'snow' ? 0.55 : 0.8)) + (x.boostT > 0 ? 6 : 0) + (flowT > 0 ? 4 : 0) - (zeitT > 0 ? 12 : 0);
         camera.fov += (ziel - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
         void fx; void fz;
       }
       // ---------- Ablauf ----------
-      let zustand = 'intro', uhr = 0, zeit = 0, count = 3.99, introT = 2.2, endeT = 0, ergebnis = null;
+      let zustand = 'intro', uhr = 0, zeit = 0, count = 3.99, introT = titel ? 3 : 2.2, endeT = 0, ergebnis = null;
       kamera(0, true);
-      msg(A.name + (allein ? ' · Trick-Lauf' : ' · Rennen gegen ' + (R.length - 1)), '#fff', 2.2);
+      msg(titel || (A.name + (allein ? ' · Trick-Lauf' : ' · Rennen gegen ' + (R.length - 1))), '#fff', titel ? 3 : 2.2);
       const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
       function platzierung() { return [...R].sort((a, b) => (a.ziel && b.ziel ? a.ziel.zeit - b.ziel.zeit : a.ziel ? -1 : b.ziel ? 1 : b.s - a.s)); }
       function zielEinlauf(x) {
@@ -519,7 +561,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         const medaille = (p) => { const m = A.medaillen; return p >= m[2] ? '🥇 Gold' : p >= m[1] ? '🥈 Silber' : p >= m[0] ? '🥉 Bronze' : ''; };
         const zeile = (x) => '<tr' + (x.ich ? ' class="ich"' : '') + '><td>' + x.ziel.platz + '.</td><td>' + x.name + '</td><td>' + fmt(x.ziel.zeit) + '</td><td>' + x.punkte + '</td></tr>';
         const el = $('ende'); el.hidden = false;
-        el.innerHTML = '<h2>' + (allein ? (medaille(ich.punkte) || 'Trick-Lauf') : ich.ziel.platz === 1 ? '🏆 Sieg!' : 'Platz ' + ich.ziel.platz) + '</h2>' +
+        el.innerHTML = '<h2>' + (allein ? (medaille(ich.punkte) || (titel ? ich.name : 'Trick-Lauf')) : ich.ziel.platz === 1 ? '🏆 Sieg!' : 'Platz ' + ich.ziel.platz) + '</h2>' +
           '<div class="b5-tabs"><table><caption>' + A.name + '</caption><tr><th>Platz</th><th>Name</th><th>Zeit</th><th>Trickpunkte</th></tr>' + liste.map(zeile).join('') + '</table></div>' +
           '<p class="b5-mvp">' + (allein ? 'Bronze ' + A.medaillen[0] + ' · Silber ' + A.medaillen[1] + ' · Gold ' + A.medaillen[2] : 'Tricks füllen den Boost – wer mehr springt, fährt schneller.') + '</p>' +
           '<button type="button" class="b5-ok hud-interactive" data-k="fertig">Weiter</button>';
@@ -531,6 +573,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         lauf = null;
         document.removeEventListener('keydown', runter, true); document.removeEventListener('keyup', hoch, true);
         hud.remove(); root.classList.remove('sb-modus');
+        beat.stop(); fx.weg(); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
         for (const x of R) {
           if (x.fig) { if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
           scene.remove(x.wurzel);
@@ -542,15 +585,18 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (steuerung.figur && steuerung.figur.spiele) steuerung.figur.spiele('Idle');
         fertig(ergebnis || { art, modus, abbruch: true });
       }
-      function tick(dt) {
-        dt = Math.min(dt, 0.05); uhr += dt;
+      function tick(dtEcht) {
+        dtEcht = Math.min(dtEcht, 0.05);
+        if (zeitT > 0) { zeitT -= dtEcht; zeitF += (0.35 - zeitF) * Math.min(1, dtEcht * 14); if (zeitT <= 0) hud.classList.remove('rn-zeitlupe'); } else zeitF += (1 - zeitF) * Math.min(1, dtEcht * 5);
+        const dt = dtEcht * zeitF; uhr += dt;
+        if (flowT > 0) { flowT -= dtEcht; ich.boost = 1; if (zustand === 'rennen' && !ich.ziel) ich.boostT = Math.max(ich.boostT, 0.15); if (flowT <= 0) { hud.classList.remove('rn-flow'); beat.setFlow(false); } }
         if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
         if (trickT > 0) { trickT -= dt; if (trickT <= 0) $('trick').textContent = ''; }
         if (zustand === 'intro') { introT -= dt; if (introT <= 0) zustand = 'count'; }
         else if (zustand === 'count') {
           const alt = Math.ceil(count); count -= dt; const neu = Math.ceil(count);
           if (neu !== alt) { $('count').textContent = neu > 0 ? String(neu) : 'LOS!'; $('count').classList.remove('neu'); void $('count').offsetWidth; $('count').classList.add('neu'); ton(neu > 0 ? 'rn_piep' : 'rn_los'); }
-          if (count <= 0) { zustand = 'rennen'; for (const x of R) x.v = A.vStart + (x.ich ? 0.4 : Math.random() * 0.4); setTimeout(() => { if ($('count')) $('count').textContent = ''; }, 700); }
+          if (count <= 0) { zustand = 'rennen'; beat.setStufe(1); for (const x of R) x.v = A.vStart + (x.ich ? 0.4 : Math.random() * 0.4); setTimeout(() => { if ($('count')) $('count').textContent = ''; }, 700); }
         } else if (zustand === 'rennen') zeit += dt;
         // Eingabe des Spielers
         const tx = (ein.tasten.KeyD || ein.tasten.ArrowRight ? 1 : 0) - (ein.tasten.KeyA || ein.tasten.ArrowLeft ? 1 : 0), ty = (ein.tasten.KeyW || ein.tasten.ArrowUp ? 1 : 0) - (ein.tasten.KeyS || ein.tasten.ArrowDown ? 1 : 0);
@@ -565,20 +611,24 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
             if (x.bandeT > 0) x.bandeT -= dt;
             const n = Math.ceil(dt / 0.01), hh = dt / n; for (let i = 0; i < n; i++) schritt(x, hh);
             trickTick(x, dt);
+            partikel(x, dt);
             if (!x.ziel && x.s >= T.ziel) zielEinlauf(x);
           }
           // Rempeln
           for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (Math.abs(a.s - b.s) < 0.9 && Math.abs(a.d - b.d) < 0.55 && !a.luft && !b.luft) { const sg = a.d > b.d ? 1 : -1; a.vd += sg * 1.4; b.vd -= sg * 1.4; } }
         }
         for (const x of R) zeichne(x, dt);
+        fx.update(dt, camera, leinwand ? leinwand.height : 800);
+        if (zustand === 'rennen' && ich.s > T.ziel * 0.72) beat.setStufe(2);
         if (endeT > 0) { endeT -= dt; if (endeT <= 0 && zustand !== 'ende') zeigeEnde(); }
-        kamera(dt);
+        kamera(dtEcht);
         // Anzeige
         if (zustand !== 'ende') {
           const pl = platzierung(); $('platz').textContent = pl.indexOf(ich) + 1;
           $('zeit').textContent = fmt(zeit); $('kmh').textContent = Math.round(ich.v * 3.6); $('punkte').textContent = ich.punkte;
           $('boost').style.height = Math.round(ich.boost * 100) + '%'; hud.classList.toggle('rn-voll', ich.boost >= 0.34); hud.classList.toggle('rn-boostan', ich.boostT > 0);
           R.forEach((x, i) => { punkte[i].style.left = (klemm(x.s / T.ziel, 0, 1) * 100).toFixed(1) + '%'; });
+          const sp = ich.boostT > 0 || flowT > 0 ? 1 : klemm((ich.v - A.vMax * 0.72) / (A.vMax * 0.3), 0, 1) * 0.55; $('speed').style.opacity = sp.toFixed(2);
           const bal = $('bal'); if (ich.grind) { bal.hidden = false; $('balz').style.left = (50 + ich.bal * 45).toFixed(0) + '%'; } else if (!bal.hidden) bal.hidden = true;
         }
       }

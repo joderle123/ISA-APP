@@ -20,23 +20,27 @@
  },
  "tt3d.js": {
   "Profi": "Pro",
-  "Gut": "Bien"
+  "Gut": "Bien",
+  "Du": "Toi"
  },
  "streetball.js": {
   "Block": "Contre",
   "Wurf": "Tir",
   "Pass": "Passe",
   "Gut": "Bien",
-  "Gewonnen! ": "Gagné ! "
+  "Gewonnen! ": "Gagné ! ",
+  "Du": "Toi"
  },
  "fussball5.js": {
   "Schuss": "Tir",
   "Pass": "Passe",
   "Steil": "Profondeur",
-  "Trick": "Geste"
+  "Trick": "Geste",
+  "Du": "Toi"
  },
  "darts.js": {
-  "Rand": "Bord"
+  "Rand": "Bord",
+  "Du": "Toi"
  },
  "ui.js": {
   "Profi": "Pro"
@@ -44,5 +48,20 @@
  "steuerung.js": {
   "Quarterpipe-Air": "Air en quarter-pipe",
   "Rampen-Air": "Air sur rampe"
+ },
+ "spiel.js": {
+  "Du": "Toi"
+ },
+ "rennen.js": {
+  "Du": "Toi"
+ },
+ "volley4.js": {
+  "Du": "Toi"
+ },
+ "kicker3d.js": {
+  "Du": "Toi"
+ },
+ "basket5.js": {
+  "Du": "Toi"
  }
 }
