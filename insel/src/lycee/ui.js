@@ -1448,6 +1448,40 @@ export function createUI({ root, input, speech }) {
       '<p class="ly-leer">➤ Du · ★ Dein Ziel · Taste M oder Esc schließt die Karte.</p><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button>');
     k.querySelector('[data-a="w"]').onclick = ebeneZu;
   };
+  // Erklärung am Anfang (Auftrag 8.12.2026): Lektionen, Kompass, Jetons und was man damit macht – sechs Karten, überspringbar.
+  // Kommt beim ersten Start und jederzeit über ⏸ „So funktioniert das Spiel“.
+  ui.einfuehrung = () => new Promise((ok) => {
+    const touch = (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+    const K = [
+      ['👋', 'Willkommen in der Annexe', 'Das ist deine Schule als Spiel. Du läufst frei herum, lernst in deinem Tempo und hast Pause, wann du willst.',
+        touch ? ['Linke Hälfte: Finger ziehen = laufen', 'Rechte Hälfte: wischen = umschauen', 'Großer Knopf unten rechts = Dinge benutzen'] : ['W A S D oder Pfeile = laufen', 'Maus ziehen = umschauen', 'E = Dinge benutzen']],
+      ['📚', 'Lernen bringt Jetons', 'In Saal 1.04 und 1.06 lernst du am eigenen Platz und übst an der Tafel für den Modultest (Deutsch, Mathe, Français).',
+        ['Lektion fertig = Jetons', 'Prüfungs-Training: Lernen → Üben → Wie im Test', 'Deine Lehrperson sieht, was du geschafft hast']],
+      ['🧭', 'Kompass in der Aula', 'Vor der Bühne spielst du die Kompass-Kapitel: über dich, Gefühle, Freunde, Stress und mehr. Kurze Spiele statt langer Texte.',
+        ['Code von der Tafel eintippen (🎟) oder in der Aula wählen', 'Am Ende: Kapitel-Check und dein Blatt', 'Auch Kompass bringt Jetons']],
+      ['💰', 'Was du mit Jetons machst', 'Jetons gibt es nur fürs Lernen. Damit kaufst du im Shop am Spind (👕) Kappen, Schuhe, Outfits und sogar ein Haustier.',
+        ['Mehr Jetons = höheres Level, neue Sachen werden frei', 'Im ⚽-Menü: Schneeballschlacht freischalten', 'Sport bringt keine Jetons, macht aber Spaß']],
+      ['⚽', 'Pause: Sport und Spiele', 'Im Hof, auf dem Stade und in der Kantine gibt es Basketball, Fußball, Elfmeter, Skaten, Tischtennis, Kicker, Billard und Darts.',
+        ['⚽ oben: jedes Spiel von überall starten', '🛹: Skateboard oder Trottinette fahren', 'Rekorde stehen in 📒 Mein Jahr']],
+      ['🎯', 'Dein erstes Ziel', 'Geh zum Brett in der Halle (links). Dort steht, was deine Lehrperson für dich vorbereitet hat.',
+        ['📌 Brett: Auftrag, Mein Jahr, Wo ist was?', '⏸ Kurz raus: Pause, Hilfe, diese Erklärung', '📒 Mein Jahr: alles, was du geschafft hast']],
+    ];
+    let i = 0, zu = false;
+    const fertig = () => { if (zu) return; zu = true; document.removeEventListener('keydown', taste, true); ebeneZu(); ok(); };
+    const zeig = () => {
+      const [sy, titel, text, punkte] = K[i];
+      const k = ebeneAuf('einf', '<div class="ly-einf"><div class="ly-einf-punkte">' + K.map((_, j) => '<i class="' + (j === i ? 'an' : j < i ? 'war' : '') + '"></i>').join('') + '</div>' +
+        '<div class="ly-einf-sy">' + sy + '</div><h2>' + esc(titel) + '</h2><p>' + esc(text) + '</p><ul>' + punkte.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        '<div class="ly-t-knoepfe">' + (i > 0 ? '<button type="button" class="ly-btn" data-e="zur">Zurück</button>' : '<button type="button" class="ly-btn" data-e="weg">Überspringen</button>') +
+        '<button type="button" class="ly-btn ly-primaer" data-e="vor">' + (i < K.length - 1 ? 'Weiter' : 'Los geht’s') + '</button></div></div>');
+      k.querySelector('[data-e="vor"]').onclick = () => { if (i < K.length - 1) { i++; zeig(); } else fertig(); };
+      const z = k.querySelector('[data-e="zur"]'); if (z) z.onclick = () => { i--; zeig(); };
+      const w = k.querySelector('[data-e="weg"]'); if (w) w.onclick = fertig;
+    };
+    const taste = (e) => { if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (i < K.length - 1) { i++; zeig(); } else fertig(); } else if (e.code === 'ArrowLeft' && i > 0) { e.preventDefault(); e.stopPropagation(); i--; zeig(); } else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); fertig(); } };
+    document.addEventListener('keydown', taste, true);
+    zeig();
+  });
   ui.kurzRaus = () => new Promise((ok) => {
     // Drei Dinge suchen = der Anfang von 5-4-3-2-1 (Heft #00: 5 sehen, 4 spüren, 3 hören, 2 riechen). Nach den drei Dingen darf man aufhören.
     const SINNE = ['Such drei Dinge, die du siehst. Etwas Buntes. Etwas Graues. Ein Schild.', 'Noch zwei mehr. Dann sind es fünf.', 'Spür 4 Dinge: Füße am Boden, Stuhl, Ärmel, deine Hände.', 'Hör hin. 3 Geräusche, ganz egal welche.', 'Riech 2 Dinge. Oder such 2 Farben, die dir gefallen.', 'Ein Atemzug. Ganz langsam aus.'];
@@ -1461,6 +1495,7 @@ export function createUI({ root, input, speech }) {
         (ui.bodyscanFrei && ui.bodyscanFrei() ? '<button type="button" data-w="scan"><kbd>🧍</kbd><span>Bodyscan: Füße bis Kopf</span></button>' : '') +
         '<button type="button" data-w="zu"><kbd>3</kbd><span>Zurück ins Spiel</span></button>' +
         '<button type="button" data-w="ziel"><kbd>📍</kbd><span>Was soll ich gerade tun?</span></button>' +
+        '<button type="button" data-w="einf"><kbd>❔</kbd><span>So funktioniert das Spiel</span></button>' +
         (ui.onKarte ? '<button type="button" data-w="karte"><kbd>🗺️</kbd><span>Karte</span></button>' : '') +
         (ui.onGarderobe ? '<button type="button" data-w="garderobe"><kbd>👕</kbd><span>Garderobe: Belohnungen anziehen (G)</span></button>' : '') +
         (ui.onMeinJahr ? '<button type="button" data-w="jahr"><kbd>📒</kbd><span>Mein Jahr: Rückblick</span></button>' : '') +
@@ -1495,6 +1530,7 @@ export function createUI({ root, input, speech }) {
     const wahl = async (w) => {
       if (w === 'atem') { await ui.atem(); if (!zu) start(); }
       else if (w === 'scan') scan(0);
+      else if (w === 'einf') { await ui.einfuehrung(); if (!zu) start(); }
       else if (w === 'karte') { ende(); ui.onKarte && ui.onKarte(); }
       else if (w === 'garderobe') { ende(); ui.onGarderobe && ui.onGarderobe(); }
       else if (w === 'jahr') { ende(); ui.onMeinJahr && ui.onMeinJahr(); }

@@ -25,6 +25,7 @@ import { createFussball } from './ball.js';
 import { createVolleyball } from './volley.js';
 import { createVerkehr } from './verkehr.js';
 import { createElfmeter } from './elfmeter.js';
+import { createSchneeball } from './schneeball.js';
 import klingelWav from './toene/fahrradklingel.wav';
 import schussOgg from './toene/ballschuss.ogg';   // Kenney Impact Sounds (CC0)
 import baggerOgg from './toene/baggern.ogg';
@@ -684,8 +685,23 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
       ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum']];
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
+    const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
+    liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
     const w = await ui.sportMenu(liste);
     if (!w || !S) return;
+    if (w.spezial === 'schnee') {
+      if (!S.merke.schneeFrei) {
+        if ((S.jetons || 0) < PREIS_SCHNEE) { ui.toast('<b>🔒 Schneeballschlacht</b><span>Kostet ' + PREIS_SCHNEE + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen.</span>'); return; }
+        const j = await ui.waehle(['Freischalten für ' + PREIS_SCHNEE + ' Jetons', 'Noch nicht'], 'Schneeballschlacht im Hof freischalten? Danach kannst du sie immer spielen.', { fest: true }); ui.dialogZu();
+        if (j !== 0) return;
+        S.jetons -= PREIS_SCHNEE; S.merke.schneeFrei = true; sichern(); ton('melodie2'); ui.toast('<b>❄️ Freigeschaltet!</b><span>Die Schneeballschlacht gehört jetzt dir.</span>', 'ly-t-ent');
+      }
+      if (fahrt) absteigen(); ui.hinweis(null);
+      const r = await schneeball.spiel({});
+      if (r) { const M = S.merke; M.schneeSpiele = (M.schneeSpiele || 0) + 1; const alt = M.schneeRekord || 0; M.schneeRekord = Math.max(alt, r.treffer); sichern();
+        ui.toast('<b>❄️ ' + r.treffer + ' Treffer</b><span>' + r.getroffen + '× erwischt · ' + (r.treffer > alt ? 'Neuer Rekord!' : 'Rekord: ' + M.schneeRekord) + '</span>', r.treffer > alt ? 'ly-t-ent' : ''); }
+      return;
+    }
     if (fahrt) absteigen();
     steuerung.teleport(w.e.x, w.e.z, w.e.yaw !== undefined ? w.e.yaw : steuerung.yaw || 0); steuerung.kamera(0.016, true); weitsichtAlle();
     ui.hinweis(null);
@@ -1086,6 +1102,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } return ttFiguren[k]; }
   const volley = createVolleyball({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('baggern') : ton(a)), vib, holeFigur: holeSpielFigur });
   // Elfmeterschießen auf dem Stade: fünf Schüsse, die beste Freundin / der beste Freund steht im Tor
+  // Schneeballschlacht im Hof (freischaltbar mit Jetons, 10.12.2026)
+  const schneeball = createSchneeball({ scene, steuerung, input, ui, ton, vib, holeFigur: holeSpielFigur });
   const elfmeter = createElfmeter({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, holeFigur: holeSpielFigur,
     versteckeBall: (weg) => { const b = scene.getObjectByName('fussball'); if (b) b.visible = !weg; }, onSchuss: () => geste('Elfmeter', 1100), onTor: () => geste('Jubeln', 2700) });
   // Bildschirm wach halten (Handy/Tablet), solange die Seite sichtbar ist – sonst geht beim Lesen das Licht aus
@@ -1211,7 +1229,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) { const war = fahrt.art; absteigen(); if (art === war || art === 'aus') return; }
     if (art === 'aus') return;
     const p = steuerung.pos;
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || fussball5.aktiv() || darts.aktiv()) return;
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
     if (drinnen(p.x, p.z)) { ui.toast('<b>Drinnen nicht</b><span>Brett und Trottinette gibt’s draußen.</span>'); return; }
     const koerper = spieler.group.children[0];
     helmAuf(true);
@@ -1664,6 +1682,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) fahrtTick(dt);
     if (volley.aktiv() && imGespraech) volley.beenden(); else if (laeuft && !ui.ebeneArt()) volley.tick(dt);
     if (elfmeter.aktiv() && imGespraech) elfmeter.beenden(); else if (laeuft && !ui.ebeneArt()) elfmeter.tick(dt);
+    if (schneeball.aktiv() && imGespraech) schneeball.beenden(); else if (laeuft && !ui.ebeneArt()) schneeball.tick(dt);
     if (laeuft && !ui.ebeneArt()) kicker3d.tick(dt);
     if (laeuft && !ui.ebeneArt() && !kicker3d.aktiv()) { const p = steuerung.pos; kicker3d.demoTick(dt, Math.hypot(p.x - KICKER_TISCH.x, p.z - KICKER_TISCH.z) < 9 && statisten.some((x) => x.d.kickerSeite && x.f.group.visible)); }
     if (laeuft && !ui.ebeneArt()) billard.tick(dt);
@@ -1746,7 +1765,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
     if (!iaNah && frei) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
-    const imMinispiel = volley.aktiv() || elfmeter.aktiv() || kicker3d.aktiv() || billard.aktiv() || kickerAn;
+    const imMinispiel = volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || kickerAn;
     ui.hinweis(imMinispiel ? null : iaNah ? iaNah.text : null);
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
     ui.update();
@@ -1769,7 +1788,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const h = welt.orte.halle; steuerung.teleport(h.x, h.z, h.yaw); steuerung.kamera(0.016, true); weitsichtAlle();
     steuerung.frei = true; input.setEnabled(true);
     raumAlt = undefined; auftragZeigen('halle');
-    if (neu) setTimeout(() => ui.toast('<b>Willkommen in der Annexe, ' + esc(S.name || '') + '</b><span>Saal 1.04: lernen · Aula: Kompass · Kantine und Hof: Pause. Jetons gibt es fürs Lernen.</span>'), 1200);
+    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt()) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();
   }
 
@@ -1784,7 +1803,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, verkehr, elfmeter, streetball, streetballSpiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, verkehr, elfmeter, schneeball, streetball, streetballSpiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

@@ -1912,3 +1912,12 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-wurf-knopf small { font-size: 12px; font-weight: 800; opacity: .9; }
 .ly-wurf-knopf:active { transform: translateY(3px); box-shadow: 0 3px 0 #9b3417; }
 .ly-wurf-frei .ly-wurf-meter { right: calc(max(18px, 3vw) + 124px); }
+/* Erklärung am Anfang (10.12.2026) */
+.ly-karte.ly-k-einf { width: min(560px, 94vw); max-width: 560px; }
+.ly-einf { display: grid; gap: 10px; text-align: center; }
+.ly-einf-punkte { display: flex; gap: 6px; justify-content: center; } .ly-einf-punkte i { width: 26px; height: 6px; border-radius: 99px; background: #e3d6c2; } .ly-einf-punkte i.war { background: #bfa98a; } .ly-einf-punkte i.an { background: var(--blau); }
+.ly-einf-sy { font-size: 64px; line-height: 1; margin-top: 6px; }
+.ly-einf h2 { margin: 0; } .ly-einf p { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink2); line-height: 1.4; }
+.ly-einf ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.ly-einf li { background: #fff; border: 2px solid #eadfcd; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 15px; }
+.ly-einf .ly-t-knoepfe { justify-content: space-between; }
