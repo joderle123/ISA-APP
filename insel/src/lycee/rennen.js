@@ -32,6 +32,7 @@ export const DESIGNS = [
   { id: 'regenbogen', name: 'Regenbogen' },
   { id: 'zebra', name: 'Zebra' },
   { id: 'lava', name: 'Lava' },
+  { id: 'sterne', name: 'Sternenstaub' },
 ];
 const _musterCache = {};
 function musterTextur(id) {
@@ -47,6 +48,8 @@ function musterTextur(id) {
   else if (id === 'regenbogen') { ['#ff4d6d', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc'].forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 256 / 6, 64, 256 / 6 + 1); }); }
   else if (id === 'zebra') { c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, 64, 256); c.fillStyle = '#151515'; for (let y = -20; y < 270; y += 26) { c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(32, y + 10 + rnd() * 10, 64, y + 4); c.lineTo(64, y + 13); c.quadraticCurveTo(32, y + 20, 0, y + 11); c.fill(); } }
   else if (id === 'lava') { verlauf(['#2a0a0a', '#7a1a0a', '#2a0a0a']); c.strokeStyle = '#ff6a00'; c.lineWidth = 3; c.shadowColor = '#ffb000'; c.shadowBlur = 10; for (let i = 0; i < 7; i++) { c.beginPath(); let x = rnd() * 64, y = rnd() * 256; c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 30; y += (rnd() - 0.3) * 40; c.lineTo(x, y); } c.stroke(); } c.shadowBlur = 0; }
+  else if (id === 'sterne') { verlauf(['#0b1a3a', '#1d2f6b', '#0b1a3a']); const stern = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < 10; i++) { const w = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(w) * q, y + Math.sin(w) * q); } c.closePath(); c.fill(); };
+    c.shadowColor = '#ffd23f'; c.shadowBlur = 6; for (let i = 0; i < 9; i++) stern(10 + rnd() * 44, 14 + i * 27 + rnd() * 8, 5 + rnd() * 5, i % 3 ? '#ffd23f' : '#fff3b0'); c.shadowBlur = 0; for (let i = 0; i < 50; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd() * 0.6) + ')'; c.fillRect(rnd() * 64, rnd() * 256, 1, 1); } }
   else return null;
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; _musterCache[id] = t; return t;
 }
@@ -181,6 +184,32 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
   }
+  // ---------- Versteckte Sterne (5 pro Strecke): über Schanzen (nur mit großem Sprung), auf einem Geländer, am Rand ----------
+  function sternPlaetze(T) {
+    const A = T.A, W = A.breite / 2, snow = A === ARTEN.snow, out = [];
+    const ks = T.kickers.filter((k) => !k.finale), fin = T.kickers.find((k) => k.finale);
+    // über Schanzen: am Scheitel eines guten Sprungs (Tempo 85 % vom Höchsttempo, Absprung 80 % vom stärksten) – nur mit sauberem, geladenem Sprung erreichbar
+    const scheitel = (k, fv, fy) => { const d = (k.d0 + k.d1) / 2, v = A.vMax * fv, vy = A.vyMax * fy, t = vy / 9.81, s = k.s0 + k.len + v * t; return { s, d, y: boden(T, k.s0 + k.len - 0.05, d) + vy * vy / (2 * 9.81) }; };
+    for (const k of [ks[1], ks[Math.min(ks.length - 1, 4)]]) if (k) out.push({ ...scheitel(k, 0.85, 0.8), art: 'luft' });
+    if (T.rails[0]) { const r = T.rails[0], sm = (r.s0 + r.s1) / 2; out.push({ s: sm, d: r.d, y: boden(T, sm, r.d) + r.hy + 0.55, art: 'rail' }); }
+    let sr = T.L * 0.47; for (let i = 0; i < 40 && (T.hind.some((o) => Math.abs(o.s - sr) < 6) || T.kickers.some((k) => sr > k.s0 - 4 && sr < k.s0 + k.len + 8) || T.rails.some((r) => sr > r.s0 - 4 && sr < r.s1 + 4)); i++) sr += 5;
+    const dr = (W - 1.3) * (T.rails[0] && T.rails[0].d > 0 ? -1 : 1); out.push({ s: sr, d: dr, y: boden(T, sr, dr) + 0.9, art: 'rand' });
+    if (fin) out.push({ ...scheitel(fin, 0.9, 0.85), art: 'finale' });
+    return out.slice(0, 5);
+  }
+  let _sternGeo = null;
+  function sternGeo() {
+    if (_sternGeo) return _sternGeo;
+    const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const w = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.2 : 0.46; if (i) sh.lineTo(Math.cos(w) * r, Math.sin(w) * r); else sh.moveTo(Math.cos(w) * r, Math.sin(w) * r); }
+    _sternGeo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false }); _sternGeo.translate(0, 0, -0.06); return _sternGeo;
+  }
+  const _sternMat = { neu: null, alt: null, glanz: null };
+  function sternGlanz() {   // weicher Schein um neue Sterne – damit man sie von weitem sieht
+    if (_sternMat.glanz) return _sternMat.glanz;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,230,120,0.9)'); g.addColorStop(0.35, 'rgba(255,210,63,0.45)'); g.addColorStop(1, 'rgba(255,210,63,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    _sternMat.glanz = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); return _sternMat.glanz;
+  }
   function bauWelt(art) {
     if (strecken[art]) return strecken[art];
     const T = bauStrecke(art), A = T.A, W = A.breite / 2, G = new THREE.Group(); G.name = 'rennstrecke-' + art; G.visible = false; scene.add(G);
@@ -283,7 +312,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Spiel ----------
-  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null, tipps = false } = {}) {
+  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null, tipps = false, sterneSchon = [] } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
@@ -316,6 +345,24 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), gm); kopf.position.y = 1.38; geistObj.add(kopf);
         const bb = new THREE.Mesh(new THREE.BoxGeometry(art === 'snow' ? 0.29 : 0.21, 0.03, art === 'snow' ? 1.36 : 0.7), gm); bb.position.y = 0.08; geistObj.add(bb);
         scene.add(geistObj);
+      }
+      // Sterne: schon gefundene sind blass (zählen nicht neu), neue leuchten golden
+      if (!_sternMat.neu) { _sternMat.neu = new THREE.MeshBasicMaterial({ color: '#ffd23f' }); _sternMat.alt = new THREE.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.28, depthWrite: false }); }
+      const sterne = titel ? [] : sternPlaetze(T).map((p, i) => { const m = new THREE.Mesh(sternGeo(), sterneSchon.includes(i) ? _sternMat.alt : _sternMat.neu); weltPunkt(T, p.s, p.d, p.y, m.position); m.scale.setScalar(art === 'snow' ? 1.5 : 1.1); if (!sterneSchon.includes(i)) { const gl = new THREE.Sprite(sternGlanz()); gl.scale.setScalar(2.2); m.add(gl); } scene.add(m); return { ...p, i, m, y0: m.position.y, weg: false, schon: sterneSchon.includes(i) }; });
+      const sterneNeu = [];
+      function sterneTick(dt) {
+        for (const st of sterne) {
+          if (st.weg) continue;
+          st.m.rotation.y += dt * 2.6; st.m.position.y = st.y0 + Math.sin(uhr * 3 + st.i) * 0.12;
+          if (zustand !== 'rennen' || ich.ziel) continue;
+          const dy = st.y - ich.y;   // Stern darf bis 2 m über den Füßen sein (Körper), oder bis 1,7 m darunter
+          if (Math.abs(st.s - ich.s) < 2.5 && Math.abs(st.d - ich.d) < 1.7 && dy > -1.7 && dy < 2.0) {
+            st.weg = true; scene.remove(st.m);
+            for (let i = 0; i < 26; i++) { const w = Math.random() * Math.PI * 2, v = 2 + Math.random() * 3; fx.emit(st.m.position.x, st.m.position.y, st.m.position.z, Math.cos(w) * v, Math.random() * 3, Math.sin(w) * v, i % 2 ? '#ffd23f' : '#ffffff', 0.7, 0.22, 2, 0.5); }
+            if (!st.schon) { sterneNeu.push(st.i); const n = sterneSchon.length + sterneNeu.length; msg('⭐ Stern ' + n + '/' + sterne.length + '!', '#ffd23f', 1.6); ton('rn_flow'); vib([15, 30, 15]); ich.punkte += 500; $('punkte').textContent = Math.round(ich.punkte); }
+            else { msg('⭐ +250', '#fff3b0', 0.8); ich.punkte += 250; $('punkte').textContent = Math.round(ich.punkte); }
+          }
+        }
       }
       const _gp = new THREE.Vector3();
       // Tipps in den ersten Fahrten: genau dann, wenn sie gebraucht werden
@@ -652,17 +699,18 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         el.innerHTML = '<h2>' + (allein ? (medaille(ich.punkte) || (titel ? ich.name : 'Trick-Lauf')) : ich.ziel.platz === 1 ? '🏆 Sieg!' : 'Platz ' + ich.ziel.platz) + '</h2>' +
           '<div class="b5-tabs"><table><caption>' + A.name + '</caption><tr><th>Platz</th><th>Name</th><th>Zeit</th><th>Trickpunkte</th></tr>' + liste.map(zeile).join('') + '</table></div>' +
           rangliste() +
+          (sterne.length ? '<p class="rn-sterne">' + sterne.map((q) => (q.schon || sterneNeu.includes(q.i) ? '⭐' : '☆')).join('') + ' <small>' + (sterneSchon.length + sterneNeu.length) + '/' + sterne.length + ' Sterne' + (sterneNeu.length ? ' · ' + sterneNeu.length + ' neu!' : '') + '</small></p>' : '') +
           '<p class="b5-mvp">' + (allein ? 'Bronze ' + A.medaillen[0] + ' · Silber ' + A.medaillen[1] + ' · Gold ' + A.medaillen[2] : 'Tricks füllen den Boost – wer mehr springt, fährt schneller.') + '</p>' +
           '<button type="button" class="b5-ok hud-interactive" data-k="fertig">Weiter</button>';
         el.querySelector('[data-k="fertig"]').onclick = () => beenden();
-        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length, st: ich.st, spur: allein && ich.fertigEcht ? spur.concat([[Math.round(T.ziel * 10) / 10, Math.round(ich.d * 100) / 100, Math.round(ich.y * 100) / 100]]) : null };
+        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length, st: ich.st, sterne: sterneNeu, spur: allein && ich.fertigEcht ? spur.concat([[Math.round(T.ziel * 10) / 10, Math.round(ich.d * 100) / 100, Math.round(ich.y * 100) / 100]]) : null };
       }
       function beenden() {
         if (!lauf) return;
         lauf = null;
         document.removeEventListener('keydown', runter, true); document.removeEventListener('keyup', hoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        beat.stop(); fx.weg(); if (geistObj) { scene.remove(geistObj); freigeben(geistObj); } if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
+        beat.stop(); fx.weg(); if (geistObj) { scene.remove(geistObj); freigeben(geistObj); } for (const st of sterne) scene.remove(st.m); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
         for (const x of R) {
           if (x.fig) { if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
           scene.remove(x.wurzel); freigeben(x.wurzel);   // Brett-Geometrien/Materialien gehören nur zu diesem Lauf
@@ -672,7 +720,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         camera.fov = camera.userData.baseFov || fov0; camera.far = far0; camera.updateProjectionMatrix();
         steuerung.fremd = false; steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0);
         if (steuerung.figur && steuerung.figur.spiele) steuerung.figur.spiele('Idle');
-        fertig(ergebnis || { art, modus, abbruch: true });
+        fertig(ergebnis || { art, modus, abbruch: true, sterne: sterneNeu });
       }
       function tick(dtEcht) {
         dtEcht = Math.min(dtEcht, 0.05);
@@ -707,7 +755,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (Math.abs(a.s - b.s) < 0.9 && Math.abs(a.d - b.d) < 0.55 && !a.luft && !b.luft) { const sg = a.d > b.d ? 1 : -1; a.vd += sg * 1.4; b.vd -= sg * 1.4; } }
         }
         for (const x of R) zeichne(x, dt);
-        geistTick(); tippTick();
+        geistTick(); tippTick(); sterneTick(dtEcht);
         fx.update(dt, camera, leinwand ? leinwand.height : 800);
         if (zustand === 'rennen' && ich.s > T.ziel * 0.72) beat.setStufe(2);
         if (endeT > 0) { endeT -= dt; if (endeT <= 0 && zustand !== 'ende') zeigeEnde(); }
@@ -722,7 +770,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           const bal = $('bal'); if (ich.grind) { bal.hidden = false; $('balz').style.left = (50 + ich.bal * 45).toFixed(0) + '%'; } else if (!bal.hidden) bal.hidden = true;
         }
       }
-      lauf = { tick, R, T, ich, beenden, get zustand() { return zustand; }, springen: () => springen(ich), boden: (s, d) => boden(T, s, d), knopf, ein, zeigeEnde };
+      lauf = { tick, R, T, ich, beenden, sterne, get zustand() { return zustand; }, springen: () => springen(ich), boden: (s, d) => boden(T, s, d), knopf, ein, zeigeEnde };
     });
   }
   return { spiel, tick: (dt) => { if (lauf) lauf.tick(dt); }, aktiv: () => !!lauf, get lauf() { return lauf; }, ARTEN, bauStrecke, DESIGNS, designVorschau };

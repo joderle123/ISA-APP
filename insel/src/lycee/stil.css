@@ -2200,3 +2200,5 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-k-bericht .ly-t-knoepfe { padding: 10px 16px 16px; }
 @keyframes lyBerPop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ly-ber-kopf > b, .ly-ber-note i { animation: none; } }
+.rn-sterne { margin: 6px 0 0; font-size: 22px; letter-spacing: 2px; text-align: center; color: #ffd23f; }
+.rn-sterne small { font-size: 13px; letter-spacing: 0; color: inherit; opacity: .9; vertical-align: middle; }
