@@ -1216,7 +1216,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const kk = art === 'snow' ? 'snowCup' : 'skateCup', MM = rennM();
     const leicht = !!ui.leicht || (modus === 'rennen' && (MM[kk + 'Rennen'] || 0) - (MM[kk + 'Siege'] || 0) >= 3);
     const vorher = rennen.DESIGNS.filter((d) => designFrei(d.id)).map((d) => d.id);
-    try { r = await rennen.spiel({ art, modus, gegner, ichName: 'Du', leicht, design: designFrei(MM.rennDesign || 'klassik') ? (MM.rennDesign || 'klassik') : 'klassik', rivalen: rivalen(art), geist: modus === 'trick' ? MM[kk + 'Geist'] || null : null }); } catch (e) { console.error(e); }
+    try { r = await rennen.spiel({ art, modus, gegner, ichName: 'Du', leicht, design: designFrei(MM.rennDesign || 'klassik') ? (MM.rennDesign || 'klassik') : 'klassik', rivalen: rivalen(art), geist: modus === 'trick' ? MM[kk + 'Geist'] || null : null, tipps: ((MM.skateCupLaeufe || 0) + (MM.snowCupLaeufe || 0)) < 3 }); } catch (e) { console.error(e); }
     if (!r || r.abbruch || !S) return r;
     const M = S.merke, k = kk;
     M[k + 'Laeufe'] = (M[k + 'Laeufe'] || 0) + 1;

@@ -129,6 +129,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
     audio.register('rn_sturz', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.25, 'lowpass', 400, 1, 0.18, bus); });
     audio.register('rn_boost', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.4, 'bandpass', 900, 0.7, 0.1, bus); });
     audio.register('rn_flow', (ctx, bus) => { const t = ctx.currentTime; [523, 659, 784, 1047].forEach((f, i) => h.tone('square', f, t + i * 0.07, 0.003, 0.16, 0.06, bus)); h.burst(t, 0.5, 'bandpass', 1500, 0.8, 0.08, bus); });
+    audio.register('rn_jubel', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 1.6, 'bandpass', 1100, 0.45, 0.07, bus); h.burst(t + 0.05, 1.2, 'bandpass', 2300, 0.6, 0.04, bus); });
     audio.register('rn_grind', (ctx, bus) => { const t = ctx.currentTime; h.burst(t, 0.12, 'highpass', 2600, 1, 0.05, bus); });
   }
   const ton = (n) => { try { audio && audio.play(n); } catch (e) { /* kein Ton */ } };
@@ -280,7 +281,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Spiel ----------
-  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null } = {}) {
+  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null, tipps = false } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
@@ -315,6 +316,19 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         scene.add(geistObj);
       }
       const _gp = new THREE.Vector3();
+      // Tipps in den ersten Fahrten: genau dann, wenn sie gebraucht werden
+      const tippGezeigt = {};
+      function tipp(id, text) { if (!tipps || tippGezeigt[id] || msgT > 0.3) return; tippGezeigt[id] = true; msg('💡 ' + text, '#ffe08a', 3.2); }
+      function tippTick() {
+        if (!tipps || zustand !== 'rennen' || ich.ziel) return;
+        if (zeit > 1.5 && zeit < 6) tipp('lenk', 'Links lenken – nach unten ziehen = Hocke (schneller)');
+        const k = T.kickers.find((q) => q.s0 > ich.s && q.s0 < ich.s + 22);
+        if (k && !ich.luft && !ich.ladend) tipp('sprung', 'Schanze! Sprung gedrückt halten und an der Kante loslassen');
+        if (ich.luft && ich.airT > 0.15 && ich.tr && !ich.tr.spinZiel) tipp('dreh', 'In der Luft: Drehen tippen (mehrmals = mehr Drehung), Grab halten');
+        if (ich.boost >= 0.34 && !ich.luft && ich.boostT <= 0) tipp('boost', 'Boost ist voll – tipp auf Boost!');
+        const rl = T.rails.find((q) => q.s0 > ich.s && q.s0 < ich.s + 25);
+        if (rl && tippGezeigt.sprung) tipp('rail', 'Geländer: drauf springen und mit Lenken die Balance halten');
+      }
       function geistTick() {
         if (!geistObj) return;
         const f = zeit / SPUR_DT, i = Math.floor(f), u = f - i, a = geist[Math.min(i, geist.length - 1)], b = geist[Math.min(i + 1, geist.length - 1)];
@@ -447,7 +461,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (perfekt && x.v < vMaxVon(x)) x.v += 1.2;
         if (x.ich && x.combo >= 3 && comboVor < 3 && flowT <= 0) { flowT = 8; x.st.flows++; hud.classList.add('rn-flow'); beat.setFlow(true); ton('rn_flow'); vib([20, 30, 20, 30, 40]); setTimeout(() => msg('🔥 FLOW! Boost ohne Ende, Punkte ×2', '#ffb703', 2), 500); }
         if (x.ich) { const q = p / (art === 'snow' ? 3 : 1), wow = q >= 6000 ? ['LEGENDÄR!', '#ff5d8f'] : q >= 3000 ? ['WAHNSINN!', '#ffb703'] : q >= 1500 ? ['Krass!', '#7dd3fc'] : q >= 600 ? ['Stark!', '#7CFC9A'] : null;
-          if (wow) { const e = $('wow'); e.textContent = wow[0]; e.style.color = wow[1]; e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); if (q >= 3000) { hud.classList.remove('rn-blitz'); void hud.offsetWidth; hud.classList.add('rn-blitz'); schuettel = Math.max(schuettel, 0.3); } } }
+          if (wow) { const e = $('wow'); e.textContent = wow[0]; e.style.color = wow[1]; e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); if (q >= 3000) { ton('rn_jubel'); hud.classList.remove('rn-blitz'); void hud.offsetWidth; hud.classList.add('rn-blitz'); schuettel = Math.max(schuettel, 0.3); } } }
         if (x.ich) { trickZeigen(teile.join(' + ') + '  +' + p + (x.combo > 1 ? ' ×' + x.combo : ''), perfekt ? '#7CFC9A' : '#ffd166'); if (perfekt) msg('Sauber gelandet!', '#7CFC9A', 0.9); ton('rn_trick'); vib(perfekt ? 16 : 8); $('combo').textContent = x.combo > 1 ? 'Kombo ×' + x.combo : ''; }
       }
       function landen(x) {
@@ -611,7 +625,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         x.ziel = { zeit, platz: R.filter((y) => y.ziel).length + 1 }; x.fertigEcht = true;
         if (x.fig && x.fig.spiele) x.fig.spiele(x.ziel.platz === 1 ? 'Jubeln' : 'Idle', { einmal: x.ziel.platz === 1 });
         if (x.ich) {
-          ton('melodie2'); vib(30);
+          ton('melodie2'); ton('rn_jubel'); vib(30);
           msg(allein ? 'Ziel! ' + ich.punkte + ' Punkte' : x.ziel.platz === 1 ? '🏆 Platz 1!' : 'Ziel – Platz ' + x.ziel.platz, '#ffd166', 3);
           endeT = 3.2;
         }
@@ -691,7 +705,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (Math.abs(a.s - b.s) < 0.9 && Math.abs(a.d - b.d) < 0.55 && !a.luft && !b.luft) { const sg = a.d > b.d ? 1 : -1; a.vd += sg * 1.4; b.vd -= sg * 1.4; } }
         }
         for (const x of R) zeichne(x, dt);
-        geistTick();
+        geistTick(); tippTick();
         fx.update(dt, camera, leinwand ? leinwand.height : 800);
         if (zustand === 'rennen' && ich.s > T.ziel * 0.72) beat.setStufe(2);
         if (endeT > 0) { endeT -= dt; if (endeT <= 0 && zustand !== 'ende') zeigeEnde(); }
