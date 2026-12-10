@@ -70,10 +70,13 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
   // Wurflinie am Boden
   const linie = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.04), new THREE.MeshBasicMaterial({ color: '#ffd166' })); linie.rotation.x = -Math.PI / 2; linie.position.set(DARTS.x, 0.012, DARTS.linieZ); scene.add(linie);
   // Pfeile (bis zu sechs stecken)
+  // Pfeile teilen sich Geometrie und Material (vorher: pro Wurf neu – auf dem iPad wuchs der Speicher mit jedem Spiel)
+  const PF = { schaft: new THREE.CylinderGeometry(0.004, 0.004, 0.11, 8), fl: new THREE.ConeGeometry(0.014, 0.04, 4), metall: new THREE.MeshLambertMaterial({ color: '#c8c8c8' }), farben: {} };
   const pfeil = (farbe) => {
     const g = new THREE.Group();
-    const schaft = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.11, 8), new THREE.MeshLambertMaterial({ color: '#c8c8c8' })); schaft.rotation.x = Math.PI / 2; g.add(schaft);
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 4), new THREE.MeshLambertMaterial({ color: farbe })); fl.rotation.x = -Math.PI / 2; fl.position.z = 0.07; g.add(fl);
+    const schaft = new THREE.Mesh(PF.schaft, PF.metall); schaft.rotation.x = Math.PI / 2; g.add(schaft);
+    const fm = PF.farben[farbe] || (PF.farben[farbe] = new THREE.MeshLambertMaterial({ color: farbe }));
+    const fl = new THREE.Mesh(PF.fl, fm); fl.rotation.x = -Math.PI / 2; fl.position.z = 0.07; g.add(fl);
     return g;
   };
   const kreuz = new THREE.Mesh(new THREE.RingGeometry(0.008, 0.013, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false }));

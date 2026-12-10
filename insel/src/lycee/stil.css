@@ -2173,3 +2173,30 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-sport-rang i { display: block; height: 8px; margin: 4px 0 3px; border-radius: 6px; background: #efe6d8; overflow: hidden; }
 .ly-sport-rang i u { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ffb703, #ff3d77); text-decoration: none; }
 .ly-sport-rang small { font-size: 12px; opacity: .75; }
+/* Spielbericht nach Mannschaftsspielen */
+.ly-k-bericht { width: min(460px, 94vw); padding: 0 !important; }
+.ly-ber-kopf { padding: 16px 18px 14px; color: #fff; text-align: center; background: linear-gradient(135deg, #3a4a66, #1f2a3d); }
+.ly-ber-kopf.sieg { background: linear-gradient(135deg, #ff7a18, #ff3d77 60%, #a83dff); }
+.ly-ber-kopf.remis { background: linear-gradient(135deg, #4d7cc7, #2bb3a3); }
+.ly-ber-kopf small { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.ly-ber-kopf > b { display: block; font-size: 30px; font-weight: 900; letter-spacing: .06em; margin: 2px 0 6px; animation: lyBerPop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ly-ber-stand { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ly-ber-stand span { font-weight: 700; opacity: .9; flex: 1; }
+.ly-ber-stand span:first-child { text-align: right; }
+.ly-ber-stand span:last-child { text-align: left; }
+.ly-ber-stand strong { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ly-ber-note { display: flex; align-items: center; gap: 14px; margin: 14px 16px 6px; padding: 10px 14px; border-radius: 14px; background: #f6efe4; }
+.ly-ber-note i { font-style: normal; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 24px; font-weight: 900; color: #fff; background: #8a94a6; flex: none; animation: lyBerPop .6s .15s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ly-ber-note.ok i { background: #4d7cc7; }
+.ly-ber-note.gut i { background: #1fa463; }
+.ly-ber-note.top i { background: linear-gradient(135deg, #ffb703, #ff3d77); box-shadow: 0 0 0 4px rgba(255, 183, 3, .3); }
+.ly-ber-note b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.ly-ber-note span { display: block; font-size: 18px; font-weight: 800; }
+.ly-ber-note small { display: block; font-size: 13px; font-weight: 700; color: #b5651d; }
+.ly-ber-werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 8px 16px 4px; }
+.ly-ber-werte div { padding: 8px 6px; border-radius: 12px; background: #fff; border: 2px solid #efe6d8; text-align: center; }
+.ly-ber-werte b { display: block; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ly-ber-werte small { font-size: 12px; opacity: .75; }
+.ly-k-bericht .ly-t-knoepfe { padding: 10px 16px 16px; }
+@keyframes lyBerPop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ly-ber-kopf > b, .ly-ber-note i { animation: none; } }

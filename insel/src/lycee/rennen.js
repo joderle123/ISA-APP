@@ -265,6 +265,8 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Bretter ----------
+  // Speicher freigeben (iPad): Geometrien und Materialien eines Objekts – Texturen bleiben (Muster sind zwischengespeichert)
+  function freigeben(o) { o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((q) => q.dispose()); }); }
   function brett(art, farbe, design = '') {
     const g = new THREE.Group(), tex = design ? musterTextur(design) : null;
     const mat = (c) => c === farbe && tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: design === 'neon' || design === 'lava' ? '#ffffff' : '#000000', emissiveMap: design === 'neon' || design === 'lava' ? tex : null, emissiveIntensity: 0.6 }) : new THREE.MeshLambertMaterial({ color: c });
@@ -660,10 +662,10 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         lauf = null;
         document.removeEventListener('keydown', runter, true); document.removeEventListener('keyup', hoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        beat.stop(); fx.weg(); if (geistObj) scene.remove(geistObj); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
+        beat.stop(); fx.weg(); if (geistObj) { scene.remove(geistObj); freigeben(geistObj); } if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
         for (const x of R) {
           if (x.fig) { if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
-          scene.remove(x.wurzel);
+          scene.remove(x.wurzel); freigeben(x.wurzel);   // Brett-Geometrien/Materialien gehören nur zu diesem Lauf
         }
         G.visible = false;
         if (scene.fog && nebel0) { scene.fog.near = nebel0.near; scene.fog.far = nebel0.far; }

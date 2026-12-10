@@ -514,6 +514,22 @@ export function createUI({ root, input, speech }) {
   // Zähler für neue Nachrichten am Handy-Knopf
   knoepfe.querySelector('[data-k="sport"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onSport && ui.onSport(); else if (ebene.dataset.art === 'sport') ebeneZu(); };
   // Sport-Menü (10.12.2026): jedes Sportspiel von überall starten. liste: [{ sy, t, x, start }] → Promise mit dem gewählten Eintrag oder null
+  // Spielbericht nach Mannschaftsspielen (10.12.2026): großes Ergebnis, Spielnote 1–10 wie in Sportspielen, Werte, „Spieler·in des Spiels“
+  ui.spielbericht = (o) => new Promise((ok) => {
+    const note = Math.max(1, Math.min(10, o.note || 6));
+    let n1 = note.toFixed(1); if (document.documentElement.lang !== 'en') n1 = n1.replace('.', ',');
+    const stufe = note >= 8.5 ? 'top' : note >= 7 ? 'gut' : note >= 5.5 ? 'ok' : 'schwach';
+    const satz = { top: 'Weltklasse!', gut: 'Starke Leistung', ok: 'Solide', schwach: 'Da geht noch mehr' }[stufe];
+    const art = o.sieg ? 'sieg' : o.remis ? 'remis' : 'nl';
+    const k = ebeneAuf('bericht', '<div class="ly-ber-kopf ' + art + '"><small>' + esc(o.titel) + '</small><b>' + (o.sieg ? 'SIEG' : o.remis ? 'UNENTSCHIEDEN' : 'NIEDERLAGE') + '</b>' +
+      '<div class="ly-ber-stand"><span>' + esc(o.links) + '</span><strong>' + o.a + ' : ' + o.b + '</strong><span>' + esc(o.rechts) + '</span></div></div>' +
+      '<div class="ly-ber-note ' + stufe + '"><i>' + n1 + '</i><div><b>Deine Spielnote</b><span>' + (o.mvp ? '⭐ Spieler·in des Spiels' : satz) + '</span>' + (o.rekord ? '<small>🏆 ' + esc(o.rekord) + '</small>' : '') + '</div></div>' +
+      '<div class="ly-ber-werte">' + (o.werte || []).map(([t, w]) => '<div><b>' + esc(String(w)) + '</b><small>' + esc(t) + '</small></div>').join('') + '</div>' +
+      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="ok">Weiter</button></div>');
+    if (o.sieg) { ui.konfetti(70); if (ui.onErfolg) setTimeout(() => { try { ui.onErfolg(); } catch (e) { /* egal */ } }, 350); }
+    const fertig = () => { ebeneZu(); ok(); };
+    k.querySelector('[data-a="ok"]').onclick = fertig;
+  });
   ui.sportMenu = (liste, o = {}) => new Promise((ok) => {
     const c = o.challenge;   // Sport-Challenge des Tages: { sy, text, erledigt, rest, anzahl }
     const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';

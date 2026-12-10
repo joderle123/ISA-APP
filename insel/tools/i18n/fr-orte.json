@@ -43,7 +43,10 @@
   "Du": "Toi"
  },
  "ui.js": {
-  "Profi": "Pro"
+  "Profi": "Pro",
+  "SIEG": "VICTOIRE",
+  "NIEDERLAGE": "DÉFAITE",
+  "UNENTSCHIEDEN": "MATCH NUL"
  },
  "steuerung.js": {
   "Quarterpipe-Air": "Air en quarter-pipe",
@@ -57,7 +60,19 @@
   "Profi": "Pro",
   "Star": "Star",
   "Legende": "Légende",
-  "Ikone": "Icône"
+  "Ikone": "Icône",
+  "Rebounds": "Rebonds",
+  "Vorlagen": "Passes déc.",
+  "Blocks": "Contres",
+  "Schüsse": "Tirs",
+  "Punkte": "Points",
+  "Treffer": "Réussis",
+  "Ballgewinne": "Interceptions",
+  "Tore": "Buts",
+  "Angriffspunkte": "Points d’attaque",
+  "Asse": "Aces",
+  "Gäste": "Visiteurs",
+  "Volleyball": "Volley-ball"
  },
  "rennen.js": {
   "Du": "Toi",

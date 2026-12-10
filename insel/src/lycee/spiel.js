@@ -1133,6 +1133,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht, zuZweit: !!g.zuZweit });
   }
   // Basketball 5 gegen 5 in der Hall des sports (10.12.2026): dein Team in Blau (vier aus den Mitspielenden), Gäste in Rot
+  // Spielnote 1–10 für den Spielbericht: Grundwert + eigene Werte + Sieg + Abstand (gedeckelt)
+  const spielNote = (plus, sieg, abstand) => Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (sieg ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, abstand)))) * 10) / 10;
+  const bericht = (o) => { const note = spielNote(o.plus, o.sieg, o.abstand); ui.spielbericht({ ...o, note, mvp: note >= 8 }); };
   const b5Figuren = {};
   async function holeB5Figur(t, team, i) {
     const k = 'b5-' + team + '-' + (team === 0 ? t.id : i);
@@ -1169,8 +1172,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!r || !S) return r;
     if (!r.abbruch) {
       const M = S.merke; M.basket5 = (M.basket5 || 0) + 1; if (r.sieg) M.basket5Siege = (M.basket5Siege || 0) + 1;
-      M.basket5Punkte = Math.max(M.basket5Punkte || 0, r.pkt || 0); sichern();
-      ui.toast('<b>🏀 Annexe ' + r.wir + ':' + r.die + ' Gäste' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.pkt + ' · Rebounds: ' + r.reb + ' · Vorlagen: ' + r.ass + ' · Würfe: ' + r.treffer + '/' + r.wuerfe + '</span>', r.sieg ? 'ly-t-ent' : '');
+      const altP = M.basket5Punkte || 0; M.basket5Punkte = Math.max(altP, r.pkt || 0); sichern();
+      if (!o.auto) bericht({ titel: 'Basketball 5 gegen 5', sieg: r.sieg, remis: r.wir === r.die, links: 'Annexe', rechts: 'Gäste', a: r.wir, b: r.die,
+        plus: (r.pkt || 0) * 0.09 + (r.reb || 0) * 0.12 + (r.ass || 0) * 0.18 + (r.wuerfe ? ((r.treffer || 0) / r.wuerfe - 0.45) * 2 : 0), abstand: (r.wir - r.die) * 0.05,
+        rekord: (r.pkt || 0) > altP && altP > 0 ? 'Neuer Punkte-Rekord!' : '', werte: [['Punkte', r.pkt || 0], ['Rebounds', r.reb || 0], ['Vorlagen', r.ass || 0], ['Treffer', (r.treffer || 0) + '/' + (r.wuerfe || 0)]] });
+      else ui.toast('<b>🏀 Annexe ' + r.wir + ':' + r.die + ' Gäste' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.pkt + ' · Rebounds: ' + r.reb + ' · Vorlagen: ' + r.ass + ' · Würfe: ' + r.treffer + '/' + r.wuerfe + '</span>', r.sieg ? 'ly-t-ent' : '');
     }
     return r;
   }
@@ -1186,7 +1192,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
     if (!r) return;
     const M = S.merke; M.streetball = (M.streetball || 0) + 1; if (r.sieg) M.streetballSiege = (M.streetballSiege || 0) + 1;
-    M.streetballPunkte = Math.max(M.streetballPunkte || 0, r.punkte || 0); sichern();
+    const altP = M.streetballPunkte || 0; M.streetballPunkte = Math.max(altP, r.punkte || 0); sichern();
+    if (r.wir || r.die) { bericht({ titel: 'Streetball 3 gegen 3', sieg: r.sieg, remis: r.wir === r.die, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die,
+      plus: (r.punkte || 0) * 0.12 + (r.assists || 0) * 0.2 + (r.steals || 0) * 0.25 + (r.gruen || 0) * 0.15, abstand: (r.wir - r.die) * 0.1,
+      rekord: (r.punkte || 0) > altP && altP > 0 ? 'Neuer Punkte-Rekord!' : '', werte: [['Punkte', r.punkte || 0], ['Vorlagen', r.assists || 0], ['Ballgewinne', r.steals || 0]].concat(r.gruen ? [['Grüne Würfe', r.gruen]] : []) }); return; }
     ui.toast('<b>🏀 Streetball ' + r.wir + ':' + r.die + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.punkte + ' · Vorlagen: ' + r.assists + ' · Ballgewinne: ' + r.steals + (r.gruen ? ' · grüne Würfe: ' + r.gruen : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
   }
   const tt3d = createTischtennis({ scene, camera, steuerung, root, audio, rr, vib,
@@ -1356,7 +1365,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       if (r.wir || r.die) { M.volleyZuZweit = (M.volleyZuZweit || 0) + 1; ui.toast('<b>🏐 Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : 'Rot gewinnt.') + ' Revanche?</span>', 'ly-t-ent'); }
     } else if (r.wir || r.die) {
       M.volleyMatches = (M.volleyMatches || 0) + 1; if (r.sieg) M.volleySiege = (M.volleySiege || 0) + 1;
-      ui.toast('<b>🏐 Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – Satz gewonnen!' : '') + '</b><span>Angriffspunkte: ' + (r.angriffPunkte || 0) + ' · Blocks: ' + (r.blocks || 0) + ' · Asse: ' + (r.asse || 0) + ' · Längster Ballwechsel: ' + r.best + (neu ? ' (Rekord!)' : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
+      bericht({ titel: 'Volleyball', sieg: r.sieg, remis: false, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die,
+        plus: (r.angriffPunkte || 0) * 0.35 + (r.blocks || 0) * 0.45 + (r.asse || 0) * 0.45 + (r.perfekt || 0) * 0.015, abstand: (r.wir - r.die) * 0.1,
+        rekord: neu ? 'Längster Ballwechsel: ' + r.best : '', werte: [['Angriffspunkte', r.angriffPunkte || 0], ['Blocks', r.blocks || 0], ['Asse', r.asse || 0], ['Längster Ballwechsel', r.best || 0]] });
     }
     sichern();
     return r;
@@ -1633,6 +1644,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       return;
     }
     const M = S.merke; M.fussball5 = (M.fussball5 || 0) + 1; M.fussballTricks = (M.fussballTricks || 0) + (r.tricks || 0); if (r.sieg) M.fussball5Siege = (M.fussball5Siege || 0) + 1; M.tore = (M.tore || 0) + (r.tore || 0); sichern();
+    if (r.wir || r.die || r.tore) { bericht({ titel: 'Straßenfußball 5 gegen 5', sieg: r.sieg, remis: r.wir === r.die, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die,
+      plus: (r.tore || 0) * 0.9 + (r.vorlagen || 0) * 0.6 + (r.schuesse || 0) * 0.08 + (r.tricks || 0) * 0.08, abstand: (r.wir - r.die) * 0.3,
+      werte: [['Tore', r.tore || 0], ['Vorlagen', r.vorlagen || 0], ['Schüsse', r.schuesse || 0], ['Tricks am Ball', r.tricks || 0]] }); return; }
     ui.toast('<b>⚽ Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – gewonnen!' : r.unentschieden ? ' – unentschieden' : '') + '</b><span>Deine Tore: ' + r.tore + ' · Vorlagen: ' + r.vorlagen + ' · Schüsse: ' + r.schuesse + (r.tricks ? ' · Tricks: ' + r.tricks : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
   }
   const fussball = createFussball({ scene, steuerung, input, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, onSchuss: () => geste('Elfmeter', 900),
@@ -2059,6 +2073,16 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const h = welt.orte.halle; steuerung.teleport(h.x, h.z, h.yaw); steuerung.kamera(0.016, true); weitsichtAlle();
     steuerung.frei = true; input.setEnabled(true);
     raumAlt = undefined; auftragZeigen('halle');
+    // Serie (10.12.2026): Schultage in Folge – Samstag/Sonntag zählen zum Freitag, unterbrechen also nichts. Nur eine freundliche Meldung, keine Strafe.
+    try {
+      const M = S.merke, schultag = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; };
+      const heute = schultag(new Date()), vor = new Date(heute); vor.setDate(vor.getDate() - 1); const vorher = schultag(vor);
+      const k = heute.toDateString();
+      if (M.serieTag !== k) {
+        M.serie = M.serieTag === vorher.toDateString() ? (M.serie || 1) + 1 : 1; M.serieTag = k; M.serieMax = Math.max(M.serieMax || 0, M.serie); sichern();
+        if (M.serie >= 2) setTimeout(() => ui.toastLeise('<b>🔥 ' + M.serie + ' Schultage in Folge</b><span>' + (M.serie === M.serieMax && M.serie >= 3 ? 'Deine längste Serie bisher!' : 'Schön, dass du wieder da bist.') + '</span>', 'ly-t-ent'), 6000);
+      }
+    } catch (e) { /* egal */ }
     setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ } }, neu ? 60000 : 9000);
     if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt()) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();

@@ -45,7 +45,10 @@
   "Rand": "Outside"
  },
  "ui.js": {
-  "Profi": "Pro"
+  "Profi": "Pro",
+  "SIEG": "WIN",
+  "NIEDERLAGE": "DEFEAT",
+  "UNENTSCHIEDEN": "DRAW"
  },
  "steuerung.js": {
   "Quarterpipe-Air": "Quarter-pipe air",
@@ -68,6 +71,18 @@
   "Profi": "Pro",
   "Star": "Star",
   "Legende": "Legend",
-  "Ikone": "Icon"
+  "Ikone": "Icon",
+  "Rebounds": "Rebounds",
+  "Vorlagen": "Assists",
+  "Blocks": "Blocks",
+  "Schüsse": "Shots",
+  "Punkte": "Points",
+  "Treffer": "Made",
+  "Ballgewinne": "Steals",
+  "Tore": "Goals",
+  "Angriffspunkte": "Attack points",
+  "Asse": "Aces",
+  "Gäste": "Guests",
+  "Volleyball": "Volleyball"
  }
 }
