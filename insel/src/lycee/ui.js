@@ -17,7 +17,7 @@ export function createUI({ root, input, speech }) {
   const hinweis = el('button', 'ly-hinweis'); hinweis.type = 'button'; hinweis.hidden = true; hud.appendChild(hinweis);
   const toastBox = el('div', 'ly-toasts'); hud.appendChild(toastBox);
   const bingo = el('div', 'ly-bingo hud-interactive'); bingo.hidden = true; hud.appendChild(bingo);
-  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button><button type="button" data-k="vollbild" title="Vollbild" aria-label="Vollbild" hidden><span>⤢</span></button>'); hud.appendChild(knoepfe);
+  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="sport" title="Sport: jedes Spiel von überall starten" aria-label="Sport"><span>⚽</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button><button type="button" data-k="vollbild" title="Vollbild" aria-label="Vollbild" hidden><span>⤢</span></button>'); hud.appendChild(knoepfe);
   const mutEl = el('div', 'ly-mut'); mutEl.hidden = true; hud.appendChild(mutEl);   // Anspannung während einer Mutprobe
   const anzEl = el('div', 'ly-anz'); anzEl.hidden = true; hud.appendChild(anzEl);
   const pultEl = el('div', 'ly-pult'); pultEl.hidden = true; hud.appendChild(pultEl);   // Steuerpult: welches Gefühl sitzt am Steuer (0–10)
@@ -499,6 +499,16 @@ export function createUI({ root, input, speech }) {
   akt.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (weiterFn) weiterFn(); else if (ui.onAktion) ui.onAktion(); });
   knoepfe.querySelector('[data-k="mission"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onMission && ui.onMission(); else if (ebene.dataset.art === 'km') ebeneZu(); };
   // Zähler für neue Nachrichten am Handy-Knopf
+  knoepfe.querySelector('[data-k="sport"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onSport && ui.onSport(); else if (ebene.dataset.art === 'sport') ebeneZu(); };
+  // Sport-Menü (10.12.2026): jedes Sportspiel von überall starten. liste: [{ sy, t, x, start }] → Promise mit dem gewählten Eintrag oder null
+  ui.sportMenu = (liste) => new Promise((ok) => {
+    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2><p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
+      liste.map((x, i) => '<button type="button" data-i="' + i + '"><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></button>').join('') + '</div>' +
+      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
+    const fertig = (w) => { ebeneZu(); ok(w); };
+    k.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => fertig(liste[+b.dataset.i]); });
+    k.querySelector('[data-a="zu"]').onclick = () => fertig(null);
+  });
   knoepfe.querySelector('[data-k="garderobe"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onGarderobe && ui.onGarderobe(); };
   ui.garderobeNeu = (n) => { const b = knoepfe.querySelector('[data-k="garderobe"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };
   ui.handyNeu = (n) => { const b = knoepfe.querySelector('[data-k="handy"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };

@@ -362,7 +362,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
             const imFlow = ball.letzter && flow[ball.letzter.team] > 0;
             const c = Math.max(0, Math.min(0.9, (tw.team === 1 ? 0.62 : 0.66) - (tempo - 14) * 0.025 - weit * 0.22)) * (imFlow ? 0.5 : 1);
             if (weit < 2.2 && Math.random() < c) {
-              ball.schuss = false;
+              ball.schuss = false; if (weit > 0.6) tw.dive = { s: Math.sign(ball.p.x - tw.p.x) * (tw.team === 0 ? 1 : 1), t: 0 };
               if (tempo < 17 && weit < 0.9) { ball.besitzer = tw; ball.letzter = tw; msg(tw.team === 0 ? 'Gehalten! 🧤' : 'Der Torwart hält', tw.team === 0 ? '#7CFC9A' : '#ffd166', 1.2); }
               else { ball.v.z *= -0.35; ball.v.x = (Math.random() - 0.5) * 6; ball.v.y = 2; ball.letzter = tw; msg(tw.team === 0 ? 'Abgewehrt!' : 'Pariert!', '#ffd166', 1); }
               if (tw.team === 1 && ball.letzter && ball.letzter === tw) statistik.paraden += 0;
@@ -394,7 +394,12 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         if (x.sperre > 0) x.sperre -= dt; if (x.stun > 0) x.stun -= dt; if (x.trickCd > 0) x.trickCd -= dt; if (x.jongl > 0) x.jongl -= dt;
         let dreh = 0; if (x.drehT > 0) { x.drehT -= dt; dreh = Math.PI * 2 * (1 - Math.max(0, x.drehT) / 0.5); }
         const f = x.fig; if (!f) return;
-        f.group.position.set(x.p.x, 0, x.p.z); f.group.rotation.set(0, x.yaw + dreh, 0);
+        // 10.12.2026: lebendiger – beim Laufen nach vorn lehnen, in Kurven in die Kurve; Torwart hechtet sichtbar
+        if (f.group.rotation.order !== 'YXZ') f.group.rotation.order = 'YXZ';
+        const kurve = Math.max(-0.14, Math.min(0.14, -d * tempo * 0.05));
+        let px = x.p.x, py = 0, roll = kurve, lehn = Math.min(0.13, tempo * 0.022);
+        if (x.dive) { x.dive.t += dt; const u = Math.min(1, x.dive.t / 0.32); px += x.dive.s * Math.min(1.1, x.dive.t * 5); py = Math.sin(u * Math.PI) * 0.45; roll = -x.dive.s * u * 1.25; lehn = 0; if (x.dive.t > 0.95) x.dive = null; }
+        f.group.position.set(px, py, x.p.z); f.group.rotation.set(lehn, x.yaw + dreh, roll);
         if (x.kickT > 0) { x.kickT -= dt; }
         else {
           const anim = tempo > 3 ? 'Run' : tempo > 0.35 ? 'Walk' : 'Idle';

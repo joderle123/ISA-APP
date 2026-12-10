@@ -1886,3 +1886,29 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-ebene[data-art="kurs"] > .ly-karte { max-height: none; }
 .kr-buehne { touch-action: pan-x pan-y; }
 .ly-knoepfe [data-k="vollbild"] span { font-size: 20px; font-weight: 900; }
+
+/* Elfmeter (10.12.2026): Kraftbalken mit grüner Zone wie bei FIFA */
+.ly-elf { position: absolute; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(420px, 78vw); z-index: 12; display: grid; gap: 4px; justify-items: center; pointer-events: none; font-family: var(--font); }
+.ly-elf-wort { font-size: 13px; font-weight: 900; color: #fff; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.ly-elf-bar { position: relative; width: 100%; height: 20px; border-radius: 99px; background: rgba(20, 26, 40, .72); border: 2px solid rgba(255, 255, 255, .75); overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+.ly-elf-bar .zone { position: absolute; top: 0; bottom: 0; background: rgba(61, 220, 151, .55); border-left: 2px solid #3ddc97; border-right: 2px solid #3ddc97; }
+.ly-elf-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #ffd23f, #ffb020); }
+.ly-elf.gruen .ly-elf-bar .fill { background: linear-gradient(90deg, #ffd23f, #3ddc97); }
+.ly-elf.rot .ly-elf-bar .fill { background: linear-gradient(90deg, #ffd23f, #ff5d73); }
+.ly-elf-tipp { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); text-align: center; }
+/* Sport-Menü (10.12.2026) */
+.ly-karte.ly-k-sport { width: min(720px, 94vw); max-width: 720px; }
+.ly-sport { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.ly-sport button { display: grid; justify-items: center; gap: 4px; padding: 14px 8px 12px; border-radius: 18px; border: 2px solid #e3d6c2; background: #fff; font: inherit; cursor: pointer; text-align: center; }
+.ly-sport button:active { transform: scale(.97); }
+.ly-sport .sy { font-size: 34px; line-height: 1; } .ly-sport b { font-size: 16px; font-weight: 900; color: var(--blau); } .ly-sport small { font-size: 12.5px; color: var(--leise); font-weight: 700; }
+/* Basketball frei laufen (10.12.2026): Spielfläche bleibt bedienbar (Joystick), nur die Knöpfe fangen Finger */
+.ly-wurf.ly-wurf-frei { pointer-events: none; cursor: auto; touch-action: auto; }
+.ly-wurf-frei .ly-wurf-weg, .ly-wurf-frei .ly-wurf-knopf { pointer-events: auto; }
+.ly-wurf-frei .ly-wurf-tipp { bottom: max(16px, env(safe-area-inset-bottom)); font-size: 13px; width: min(60vw, 460px); }
+.ly-korbfrei .ly-hinweis, .ly-korbfrei .ly-auftrag { visibility: hidden !important; }
+.ly-wurf-frei .ly-wurf-weg { left: auto; right: max(18px, 3vw); transform: none; }
+.ly-wurf-knopf { position: absolute; right: max(18px, 3vw); bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px)); width: 104px; height: 104px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #ff9a52, #e0522f); color: #fff; font: 900 22px/1.05 var(--font); box-shadow: 0 6px 0 #9b3417, 0 10px 24px rgba(0,0,0,.3); touch-action: none; user-select: none; -webkit-user-select: none; display: grid; place-content: center; }
+.ly-wurf-knopf small { font-size: 12px; font-weight: 800; opacity: .9; }
+.ly-wurf-knopf:active { transform: translateY(3px); box-shadow: 0 3px 0 #9b3417; }
+.ly-wurf-frei .ly-wurf-meter { right: calc(max(18px, 3vw) + 124px); }

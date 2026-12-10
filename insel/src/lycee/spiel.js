@@ -678,6 +678,20 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const [ist, soll] = best.f, gross = soll > 10;
     ui.toastLeise('<b>' + best.d.sy + ' ' + best.d.name + ' · ' + (gross ? Math.round((ist / soll) * 100) + ' %' : ist + '/' + soll) + '</b><span>' + best.d.hinweis + '</span><i class="ly-t-balken"><i style="width:' + Math.round((ist / soll) * 100) + '%"></i></i>', 'ly-t-fort');
   }
+  // ⚽ Sport-Menü (10.12.2026): jedes Sportspiel von überall – hingehen (teleportieren) und direkt starten
+  ui.onSport = async () => {
+    const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
+      ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
+      ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum']];
+    const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
+    const w = await ui.sportMenu(liste);
+    if (!w || !S) return;
+    if (fahrt) absteigen();
+    steuerung.teleport(w.e.x, w.e.z, w.e.yaw !== undefined ? w.e.yaw : steuerung.yaw || 0); steuerung.kamera(0.016, true); weitsichtAlle();
+    ui.hinweis(null);
+    await new Promise((r) => setTimeout(r, 250));
+    await ia.tu(w.e);
+  };
   ui.onGarderobe = async () => {
     if (!S || !laeuft || imGespraech || ui.ebeneArt() || foto) return;
     const G = gd(), hab = new Set(freigeschaltet(S));
@@ -1078,8 +1092,15 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let wach = null;
   const wachHalten = () => { try { if (document.visibilityState === 'visible' && navigator.wakeLock && !wach) navigator.wakeLock.request('screen').then((w) => { wach = w; w.addEventListener('release', () => { wach = null; }); }).catch(() => {}); } catch (e) { /* nicht unterstützt */ } };
   document.addEventListener('visibilitychange', wachHalten); document.addEventListener('pointerdown', wachHalten, { once: true });
+  // Skate-Ecke (10.12.2026): Rampe und Half-Pipe sind befahrbar. Zonen vor den Kanten, Richtung = hinein.
+  steuerung.kicker = [
+    { x0: -44.0, x1: -39.0, z0: 8.75, z1: 10.3, dx: 0, dz: -1, wende: true },     // Half-Pipe (Süden): hoch und zurück
+    { x0: -34.4, x1: -32.82, z0: 11.3, z1: 13.5, dx: 1, dz: 0, hoch: 0.86 },      // Rampe von Westen
+    { x0: -30.38, x1: -28.9, z0: 11.3, z1: 13.5, dx: -1, dz: 0, hoch: 0.86 },     // Rampe von Osten
+  ];
   function skateboard() {
-    const b = new THREE.Group(), mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+    const aussen = new THREE.Group(), b = new THREE.Group(); b.position.y = 0.028; aussen.add(b);   // Räder stehen auf dem Boden, nicht darin
+    const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
     const df = (S && S.deck) || '#d9693f';
     const deck = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.022, 0.23), mat(df)); deck.position.y = 0.085; b.add(deck);
     const grip = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.004, 0.215), mat('#2b2b33')); grip.position.y = 0.098; b.add(grip);
@@ -1090,7 +1111,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       for (const q of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.035, 12), mat('#f4f1ea')); r.rotation.x = Math.PI / 2; r.position.set(s * 0.21, 0.03, q * 0.115); b.add(r); }
     }
     // Länge längs x der Gruppe: nach der 90°-Drehung der Gruppe zeigt das Brett in Fahrtrichtung
-    return b;
+    return aussen;
   }
   // Skate-Hilfe (Standard an; „Profi“ wird gemerkt): Tricks mit einem Knopf, weniger Stürze (steuerung.js)
   const skateHilfe = () => { try { return localStorage.getItem('lycee.skate.profi') !== '1'; } catch (e) { return true; } };
@@ -1107,7 +1128,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       // Brett längs der Fahrtrichtung, Figur steht seitlich darauf (Gruppe ist um 90° gedreht, steuerung.js) und oben auf dem Brett
       const koerper = spieler && spieler.group.children[0], hoch = koerper ? koerper.position.y : 0;
       if (spieler) { m = skateboard(); spieler.group.add(m); }
-      if (koerper) koerper.position.y = hoch + 0.1;
+      if (koerper) koerper.position.y = hoch + 0.128;
       let punkte = 0, rest = 90, fertig = false, draussen = 0, aussen = 0, combo = 0, letzteLandung = -9, uhr = 0, stuerze = 0;
       const rekord = (S.merke && S.merke.skateRekord) || 0;
       const ZIELE = [[10, 'Bronze'], [25, 'Silber'], [45, 'Gold']];
@@ -1126,7 +1147,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (medaille) { S.merke.skateMedaille = Math.max(S.merke.skateMedaille || 0, ZIELE.indexOf(medaille) + 1); }
         ui.skate(null); input.release('jump'); ok(punkte);
       };
-      steuerung.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-45.3, -28.3, 3.5, 18.7], mesh: m, hilfe: skateHilfe(),
+      steuerung.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-45.3, -28.3, 3.5, 18.7], mesh: m, hilfe: skateHilfe(), vmax: 6.8, antrieb: 1.8, lenk: 2.8, crash: 5.6,
+        onKicker: (qp) => { ton('klack'); ui.skate({ trick: qp ? '🛹 Hoch die Pipe!' : '🚀 Air!' }); },
         // Kombo: Tricks kurz nacheinander (innerhalb 1,6 s) zählen mehr – ×2, ×3 …
         onTrick: (name, p) => { combo = uhr - letzteLandung < 1.6 ? Math.min(5, combo + 1) : 1; letzteLandung = uhr; const g = p * combo; punkte += g; ton('pling'); vib(p >= 3 ? 18 : 8);
           ui.skate({ punkte, combo, ziel: zielText(), trick: name + ' +' + g + (combo > 1 ? ' (×' + combo + ')' : '') }); },
@@ -1196,11 +1218,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const m = art === 'trotti' ? trottinette() : skateboard();
     spieler.group.add(m);
     fahrt = { art, m, koerper, hoch: koerper.position.y, rotY: koerper.rotation.y, uhr: 0, warn: -9, max: 0, style: 0, brett: null };
-    koerper.position.y = fahrt.hoch + (art === 'trotti' ? 0.13 : 0.1);
+    koerper.position.y = fahrt.hoch + (art === 'trotti' ? 0.13 : 0.128);
     if (art === 'trotti') koerper.rotation.y = fahrt.rotY - Math.PI / 2;   // nach vorn schauen, Hände am Lenker
     const trotti = art === 'trotti';
     steuerung.brett = fahrt.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-1e4, 1e4, -1e4, 1e4], mesh: trotti ? null : m,
-      vmax: trotti ? 9.5 : 7.4, antrieb: trotti ? 1.5 : 1.05, lenk: trotti ? 2.7 : 2.25, crash: trotti ? 7.2 : 6.0, hilfe: !trotti && skateHilfe(),
+      vmax: trotti ? 9.5 : 7.4, antrieb: trotti ? 1.5 : 1.6, lenk: trotti ? 2.7 : 2.7, crash: trotti ? 7.2 : 6.0, hilfe: !trotti && skateHilfe(),
       onTrick: (name, pt) => { if (trotti || !fahrt) return; fahrt.style += pt; geraeusch('landung'); ton('pling'); vib(pt >= 3 ? 18 : 8); ui.skate({ punkte: fahrt.style, trick: name + ' +' + pt }); },
       onSturz: (grund) => { ton('klack'); vib([30, 40, 30]); ui.skate({ trick: '💥 ' + grund + (trotti ? '' : ' – wieder drauf!') }); },
       onGrind: (dt, bal) => { ui.skate({ bal }); },
@@ -1401,8 +1423,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     try { return await fn({ gegner: g.name, gegnerId: g.id, figur: null, leicht: !!ui.leicht || (M[art] || 0) - (M[art + 'Siege'] || 0) >= 3 }); }
     finally { kickerAn = false; weg.forEach((x) => { x.f.group.visible = true; x.h.x = x.p.x; x.h.z = x.p.z; }); input.release('jump'); input.setEnabled(true); }
   }
+  // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
-    freiwurf: async (o) => ui.freiwurf(o), skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volley.spiel(o); }, volleyAktiv: () => volley.aktiv(),
+    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volley.spiel(o); }, volleyAktiv: () => volley.aktiv(),
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
@@ -1761,7 +1784,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, verkehr, elfmeter, streetball, streetballSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, verkehr, elfmeter, streetball, streetballSpiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

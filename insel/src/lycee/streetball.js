@@ -380,7 +380,8 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         if (tempo > 0.3) { const ziel = Math.atan2(x.v.x, x.v.z); let d = ziel - x.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); x.yaw += d * Math.min(1, dt * 10); }
         else if (ball.p) { const ziel = x.team === angriff ? Math.atan2(KORB.x - x.p.x, KORB.z - x.p.z) : Math.atan2(ball.p.x - x.p.x, ball.p.z - x.p.z); let d = ziel - x.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); x.yaw += d * Math.min(1, dt * 6); }
         const f = x.fig; if (!f) return;
-        f.group.position.set(x.p.x, x.y, x.p.z); f.group.rotation.set(0, x.yaw, 0);
+        f.group.position.set(x.p.x, x.y, x.p.z); if (f.group.rotation.order !== 'YXZ') f.group.rotation.order = 'YXZ';
+        f.group.rotation.set(x.y > 0.05 ? -0.06 : Math.min(0.12, tempo * 0.02), x.yaw, 0);   // 10.12.2026: beim Laufen nach vorn lehnen, im Sprung aufrecht
         const anim = x.y > 0.05 ? 'Idle' : tempo > 3 ? 'Run' : tempo > 0.35 ? 'Walk' : 'Idle';
         if (anim !== x.anim) { f.spiele(anim, anim === 'Run' ? { tempo: Math.min(1.25, tempo / 4.6) } : {}); x.anim = anim; }
         if (!x.ich && f.update) f.update(dt);

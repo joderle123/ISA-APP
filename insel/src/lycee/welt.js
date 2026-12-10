@@ -680,7 +680,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   for (const [x, z] of [[-44, 38], [-30, 38], [30, 38], [44, 38]]) P('platz/hedge-large', x, z, 0, { h: 1.2, fest: true });
   for (const x of [-60, -36, -12, 12, 36, 60]) P('strasse/Streetlight_Single', x, 40.8, Math.PI, { h: 5.5 });
   // ---- Skate-Ecke (Westen des Hofs): Betonfläche, Half-Pipe, Rampe, Rail, Box, Graffiti-Wand ----
-  box(-45.6, -28, 0.06, 0.1, 3.2, 19, C.beton, { art: 'innen' });
+  box(-45.6, -28, 0.004, 0.024, 3.2, 19, C.beton, { art: 'innen' });   // 10.12.2026: flach, sonst versinkt das Brett
   P('skate/half-pipe-low', -41.5, 6.2, 0, { s: 5.2, fest: true, einfarbig: '#bdb7ad' });
   P('skate/ramp', -31.6, 12.4, Math.PI / 2, { h: 0.8, fest: true, einfarbig: '#bdb7ad' }); P('skate/rail-low', -36, 9.6, 0, { h: 0.5, fest: true }); P('skate/obstacle-box', -36.4, 15.8, 0, { h: 0.5, fest: true, einfarbig: '#a9a39a' });
   P('skate/bench', -44.6, 13, Math.PI / 2, { h: 0.55, fest: true });

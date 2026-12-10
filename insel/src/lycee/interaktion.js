@@ -190,6 +190,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'korb': {
         const modus = await new Promise((fertig) => {
           const k = ui.ebeneAuf('spiel', '<h2>🏀 Korb am Hof</h2><p class="ly-leer">Was spielst du?</p><div class="ly-d-optionen ly-bb-wahl">' +
+            '<button type="button" data-m="laufen"><b>Frei laufen und werfen</b><small>60 Sekunden · dribbeln, von überall werfen, Dreier zählen 3 · Rekord: ' + (s.merke.korbLaufRekord || 0) + ' Punkte</small></button>' +
             '<button type="button" data-m="frei"><b>Freiwürfe</b><small>5 Würfe · Rekord: ' + (s.merke.korbRekord || 0) + ' von 5</small></button>' +
             '<button type="button" data-m="dreier"><b>Dreier</b><small>weiter weg, grüner Streifen schmaler · Rekord: ' + (s.merke.dreierRekord || 0) + ' von 5</small></button>' +
             '<button type="button" data-m="horse"><b>H-O-R-S-E gegen Ben</b><small>Wer trifft, wenn der andere verfehlt, gibt einen Buchstaben · ' + (s.merke.horseSiege || 0) + ' Siege</small></button></div>' +
@@ -201,6 +202,8 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         });
         if (!modus) return;
         const t = await freiwurf({ modus, gegner: 'Ben' });
+        if (modus === 'laufen') { const r = t || {}; const alt = s.merke.korbLaufRekord || 0; s.merke.korbLaufRekord = Math.max(alt, r.punkte || 0); s.merke.korbTreffer = (s.merke.korbTreffer || 0) + (r.treffer || 0); sichern();
+          ui.toast('<b>🏀 ' + (r.punkte || 0) + ' Punkte in 60 Sekunden</b><span>' + (r.treffer || 0) + ' von ' + (r.wuerfe || 0) + ' getroffen · ' + ((r.punkte || 0) > alt ? 'Neuer Rekord!' : 'Rekord: ' + s.merke.korbLaufRekord) + '</span>', (r.punkte || 0) > alt ? 'ly-t-ent' : ''); return; }
         if (modus === 'horse') { const r = ui.letzteRunde || {}; if (r.sieg) s.merke.horseSiege = (s.merke.horseSiege || 0) + 1; sichern();
           ui.toast('<b>' + (r.sieg ? 'Du gewinnst H-O-R-S-E!' : 'Ben gewinnt H-O-R-S-E') + '</b><span>' + (r.sieg ? 'Ben will eine Revanche.' : 'Nochmal? Übung macht den Wurf.') + '</span>', 'ly-t-herz'); return; }
         const key = modus === 'dreier' ? 'dreierRekord' : 'korbRekord';

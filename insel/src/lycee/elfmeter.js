@@ -1,13 +1,33 @@
-// Elfmeterschießen auf dem Stade Annexe (Wochenplan Tag 2: Freizeit mit sozialer Seite). Fünf Schüsse gegen eine Torhüterin
-// oder einen Torhüter aus der Klasse. Links/rechts = zielen (gelber Punkt am Tor), Leertaste halten = Kraft, loslassen = Schuss.
-// Wer zu fest schießt, schießt drüber. Die Torhüterin / der Torhüter springt in eine Ecke – manchmal in die richtige.
+// Elfmeterschießen auf dem Stade Annexe. Fünf Schüsse gegen eine Torhüterin oder einen Torhüter aus der Klasse.
+// Neu (Auftrag 10.12.2026, „wie FIFA“): Zielen mit Joystick/Pfeiltasten in Seite UND Höhe, Schuss halten = Kraftbalken mit
+// grüner Zone (Timing). Loslassen in der grünen Zone = genau; zu früh = schwach und ungenau, zu spät = drüber oder daneben.
+// Die Torhüterin / der Torhüter liest dich: merkt sich deine Lieblingsecke, hechtet sichtbar und hält, was sie erreicht.
+// Nur die Ecken oben (Winkel) und harte, genaue Schüsse knapp am Pfosten sind kaum zu halten.
 import * as THREE from 'three';
 
 export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vib = () => {}, holeFigur = async () => null, versteckeBall = () => {}, onSchuss = () => {}, onTor = () => {} }) {
   const XM = -86, TORZ = 10, PUNKT = -1, R = 0.11, BODEN = 0.05, PH = 3.66, LATTE = 2.44;
+  const GRUEN = [0.58, 0.8];   // grüne Zone im Kraftbalken
   const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 12), new THREE.MeshLambertMaterial({ color: '#f4f4f0' })); ball.visible = false; ball.name = 'elfmeterball'; scene.add(ball);
-  const ziel = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+  const ziel = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 24), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
   ziel.visible = false; scene.add(ziel);
+  // Kraftbalken (eigene Anzeige, unten in der Mitte)
+  let leiste = null;
+  const balken = (an) => {
+    if (!leiste && typeof document !== 'undefined') {
+      leiste = document.createElement('div'); leiste.className = 'ly-elf'; leiste.hidden = true;
+      leiste.innerHTML = '<span class="ly-elf-wort">Kraft</span><div class="ly-elf-bar"><i class="zone" style="left:' + GRUEN[0] / 1.2 * 100 + '%;width:' + (GRUEN[1] - GRUEN[0]) / 1.2 * 100 + '%"></i><i class="fill"></i></div><span class="ly-elf-tipp"></span>';
+      (document.getElementById('ly-root') || document.body).appendChild(leiste);
+    }
+    if (leiste) leiste.hidden = !an;
+  };
+  const balkenWert = (k, urteil) => {
+    if (!leiste) return;
+    leiste.querySelector('.fill').style.width = Math.min(100, k / 1.2 * 100) + '%';
+    leiste.classList.toggle('gruen', k >= GRUEN[0] && k <= GRUEN[1]);
+    leiste.classList.toggle('rot', k > GRUEN[1]);
+    if (urteil) leiste.querySelector('.ly-elf-tipp').textContent = urteil;
+  };
   let lauf = null;
   function spiel({ keeperId = 'ben', keeperName = 'Ben', rekord = 0 } = {}) {
     return new Promise(async (ok) => {
@@ -15,60 +35,110 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
       if (k) { scene.add(k.group); k.group.position.set(XM, 0, TORZ - 0.4); k.group.rotation.set(0, Math.PI, 0); k.spiele('Idle'); }
       versteckeBall(true);
       steuerung.teleport(XM, PUNKT - 1.4, 0); steuerung.frei = false;
-      const L = lauf = { k, keeperName, schuss: 0, tore: 0, zx: XM, kraft: 0, phase: 'zielen', t: 0, v: new THREE.Vector3(), p: new THREE.Vector3(), sprung: 0, rekord };
-      const neu = () => { L.p.set(XM, BODEN + R, PUNKT); L.v.set(0, 0, 0); L.zx = XM + (Math.random() - 0.5) * 2; L.kraft = 0; L.phase = 'zielen'; L.t = 0; L.sprung = 0; if (L.k) { L.k.group.position.set(XM, 0, TORZ - 0.4); L.k.group.rotation.set(0, Math.PI, 0); L.k.spiele('Idle'); } ball.position.copy(L.p); ball.visible = true; ziel.visible = true; };
+      const L = lauf = { k, keeperName, schuss: 0, tore: 0, zx: XM, zy: 0.8, kraft: 0, phase: 'zielen', t: 0, v: new THREE.Vector3(), p: new THREE.Vector3(), sprung: 0, hoch: 0, rekord, ecken: [], gedrueckt: false };
+      const neu = () => {
+        L.p.set(XM, BODEN + R, PUNKT); L.v.set(0, 0, 0); L.zx = XM + (Math.random() - 0.5) * 1.2; L.zy = 0.7; L.kraft = 0; L.phase = 'zielen'; L.t = 0; L.sprung = 0; L.hoch = 0; L.gedrueckt = false;
+        if (L.k) { L.k.group.position.set(XM, 0, TORZ - 0.4); L.k.group.rotation.set(0, Math.PI, 0); L.k.spiele('Idle'); }
+        ball.position.copy(L.p); ball.visible = true; ziel.visible = true; balken(true); balkenWert(0, 'Zielen, dann Schuss halten und im grünen Feld loslassen');
+      };
       L.ende = () => {
-        if (!lauf) return; lauf = null; ball.visible = false; ziel.visible = false; if (k) scene.remove(k.group);
+        if (!lauf) return; lauf = null; ball.visible = false; ziel.visible = false; balken(false); if (k) scene.remove(k.group);
         versteckeBall(false); steuerung.frei = true; ui.skate(null); input.release('jump'); ok({ tore: L.tore });
       };
       L.neu = neu; neu();
-      ui.skate({ kopf: '⚽ Elfmeter gegen ' + keeperName, punkte: 0, ohneTricks: true, minispiel: 'Kraft (halten)', einheit: ['Tor', 'Tore'], weg: L.ende, ziel: '← → zielen · Leertaste halten = Kraft, loslassen = Schuss' + (rekord ? ' · Rekord ' + rekord + '/5' : ''), trick: 'Schuss 1 von 5' });
+      ui.skate({ kopf: '⚽ Elfmeter gegen ' + keeperName, punkte: 0, ohneTricks: true, minispiel: 'Schuss (halten)', einheit: ['Tor', 'Tore'], weg: L.ende,
+        ziel: 'Joystick/Pfeile: zielen, auch hoch und tief · Schuss halten, im grünen Feld loslassen' + (rekord ? ' · Rekord ' + rekord + '/5' : ''), trick: 'Schuss 1 von 5' });
     });
+  }
+  // Wohin springt die Torhüterin? Sie merkt sich deine Ecken: je öfter du eine Seite nimmst, desto eher wartet sie dort.
+  function torwartLiest(L, seite) {
+    const n = L.ecken.length, anz = (s) => L.ecken.filter((e) => e === s).length;
+    const p = n ? { '-1': 0.15 + 0.6 * anz(-1) / n, 0: 0.1 + 0.4 * anz(0) / n, 1: 0.15 + 0.6 * anz(1) / n } : { '-1': 0.4, 0: 0.2, 1: 0.4 };
+    p[String(seite)] += 0.12;   // sie sieht ein bisschen am Anlauf, wohin es geht
+    let r = Math.random() * (p['-1'] + p['0'] + p['1']);
+    if ((r -= p['-1']) < 0) return -1;
+    if ((r -= p['0']) < 0) return 0;
+    return 1;
+  }
+  function schiessen(L) {
+    const k = L.kraft;
+    // Timing: grün = genau; zu früh = schwach und streut; zu spät = hoch und streut stark
+    let fehler = 0, urteil = 'Perfekt getroffen!';
+    if (k < GRUEN[0]) { fehler = (GRUEN[0] - k) * 1.6; urteil = 'Zu früh losgelassen'; }
+    else if (k > GRUEN[1]) { fehler = (k - GRUEN[1]) * 3.2; urteil = k >= 1.2 ? 'Viel zu lange gehalten' : 'Zu spät losgelassen'; }
+    balkenWert(k, urteil);
+    const zx = L.zx + (Math.random() - 0.5) * 2 * fehler * 1.6;
+    const zy = L.zy + (k > GRUEN[1] ? fehler * 1.6 : (Math.random() - 0.5) * fehler);
+    const tempo = THREE.MathUtils.clamp(k, 0.35, 1.05);
+    L.hart = k >= GRUEN[0] && k <= GRUEN[1] && tempo > 0.7;
+    const dz = TORZ - L.p.z, T = 0.78 - tempo * 0.38;
+    L.v.set((zx - L.p.x) / T, (zy - L.p.y + 0.5 * 9.8 * T * T) / T, dz / T);
+    L.phase = 'flug'; L.t = 0; L.angesprungen = false; ton('klack'); vib(20); ziel.visible = false; onSchuss();
+    const seite = Math.abs(L.zx - XM) < 0.9 ? 0 : Math.sign(L.zx - XM);
+    L.sprung = torwartLiest(L, seite);
+    L.ecken.push(seite);
+    L.hoch = L.zy > 1.4 && Math.random() < 0.6 ? 1 : 0;
+    if (tempo < 0.5 && Math.random() < 0.7) L.sprung = seite;   // zu schwache Schüsse sieht sie kommen
   }
   function tick(dt) {
     const L = lauf; if (!L) return;
     dt = Math.min(dt, 0.05); L.t += dt;
     const I = input.state;
     if (L.phase === 'zielen') {
-      L.zx = THREE.MathUtils.clamp(L.zx - (I.move.x || 0) * dt * 3.2, XM - PH + 0.3, XM + PH - 0.3);   // links/rechts aus Sicht der Spielfigur
-      if (I.jumpHeld) { L.kraft = Math.min(1.25, L.kraft + dt * 0.9); ziel.scale.setScalar(1 + L.kraft * 0.6); }
-      else if (L.kraft > 0.05) {   // loslassen = Schuss
-        const zielY = 0.25 + L.kraft * 1.7 + (Math.random() - 0.5) * 0.3;   // zu fest = über die Latte
-        const dz = TORZ - L.p.z, T = 0.62 - Math.min(0.25, L.kraft * 0.2);
-        L.v.set((L.zx - L.p.x) / T, (zielY - L.p.y + 0.5 * 9.8 * T * T) / T, dz / T); L.phase = 'flug'; L.t = 0; ton('klack'); vib(20); ziel.visible = false; onSchuss();
-        // Torhüter:in entscheidet sich: 40 % richtige Seite, sonst falsch oder Mitte
-        const r = Math.random(), seite = Math.sign(L.zx - XM) || 1;
-        L.sprung = r < 0.35 ? seite : r < 0.7 ? -seite : 0;
+      if (!L.gedrueckt) {   // zielen, solange man noch keine Kraft aufbaut
+        L.zx = THREE.MathUtils.clamp(L.zx - (I.move.x || 0) * dt * 2.6, XM - PH + 0.25, XM + PH - 0.25);   // links/rechts aus Sicht der Spielfigur
+        L.zy = THREE.MathUtils.clamp(L.zy + (I.move.y || 0) * dt * 1.6, 0.2, LATTE - 0.2);
       }
-      ziel.position.set(L.zx, 0.25 + Math.max(0, L.kraft) * 1.7, TORZ + 0.02); ziel.rotation.y = Math.PI;
+      if (I.jumpHeld) { L.gedrueckt = true; L.kraft = Math.min(1.2, L.kraft + dt * 1.25); balkenWert(L.kraft); if (L.kraft >= 1.2) schiessen(L); }
+      else if (L.gedrueckt && L.kraft > 0.05) schiessen(L);
+      ziel.position.set(L.zx, L.zy, TORZ + 0.02); ziel.rotation.y = Math.PI; ziel.scale.setScalar(1 + Math.sin(L.t * 6) * 0.08);
       return;
     }
     if (L.phase === 'flug') {
-      L.v.y -= 9.8 * dt; L.p.addScaledVector(L.v, dt); ball.position.copy(L.p); ball.rotation.x += dt * 12;
-      if (L.k) { const q = L.k.group.position; q.x = THREE.MathUtils.clamp(q.x + L.sprung * dt * 5.5, XM - PH + 0.4, XM + PH - 0.4); if (L.sprung) L.k.spiele('Run'); }
+      L.v.y -= 9.8 * dt; L.p.addScaledVector(L.v, dt); ball.position.copy(L.p); ball.rotation.x += dt * 14;
+      // Hechtsprung: kurz reagieren, dann seitlich fliegen, kippen und dabei hochkommen
+      if (L.k) {
+        const g = L.k.group, tr = Math.max(0, L.t - 0.14), f = Math.min(1, tr / 0.42);
+        if (L.sprung) {
+          g.position.x = XM + L.sprung * Math.min(2.55, tr * 6.2);
+          g.position.y = Math.sin(f * Math.PI) * (0.35 + L.hoch * 0.45);
+          g.rotation.z = -L.sprung * f * 1.25;
+          if (tr > 0 && !L.angesprungen) { L.angesprungen = true; L.k.spiele('Run'); }
+        } else if (L.hoch) g.position.y = Math.sin(f * Math.PI) * 0.55;
+      }
       if (L.p.z >= TORZ - 0.35) {
-        const kx = L.k ? L.k.group.position.x : XM;
-        const gehalten = Math.abs(kx - L.p.x) < 0.85 && L.p.y < 1.9;
-        const drin = !gehalten && Math.abs(L.p.x - XM) < PH - R && L.p.y < LATTE - R;
+        const kx = L.k ? L.k.group.position.x : XM, bx = L.p.x, by = L.p.y, abMitte = Math.abs(bx - XM);
+        const winkel = abMitte > PH - 0.75 && by > 1.55;          // oben in der Ecke: unhaltbar
+        const reichweiteX = L.sprung ? 0.95 : 0.75, reichweiteY = (L.sprung ? 1.65 : 1.95) + L.hoch * 0.4;
+        const gehalten = !winkel && Math.abs(kx - bx) < reichweiteX && by < reichweiteY && !(L.hart && abMitte > PH - 0.6);
+        const drin = !gehalten && abMitte < PH - R && by < LATTE - R && by > 0;
+        const pfosten = !drin && !gehalten && Math.abs(abMitte - PH) < 0.2 && by < LATTE;
         L.schuss++;
-        if (drin) { L.tore++; ton('melodie2'); vib([20, 30, 20]); onTor(); }
-        else ton('klack');
-        const text = drin ? '⚽ TOR!' : gehalten ? '🧤 Gehalten! ' + L.keeperName + ' jubelt.' : L.p.y >= LATTE - R ? '⬆️ Drüber! Weniger Kraft.' : '↔️ Daneben!';
+        if (drin) { L.tore++; ton('melodie2'); vib([20, 30, 20]); onTor(); } else ton('klack');
+        const text = drin ? (winkel ? '🎯 Traumtor in den Winkel!' : '⚽ TOR!') : gehalten ? '🧤 Gehalten! ' + L.keeperName + ' hat dich gelesen.' : pfosten ? '🥅 Pfosten!' : by >= LATTE - R ? '⬆️ Drüber! Früher loslassen.' : '↔️ Daneben!';
         ui.skate({ punkte: L.tore, trick: text + ' · ' + L.tore + '/' + L.schuss });
         if (L.k) L.k.spiele(gehalten ? 'Jubeln' : 'Idle', { einmal: true });
-        L.phase = 'pause'; L.t = 0; if (drin) { L.v.multiplyScalar(0.1); }
+        L.phase = 'pause'; L.t = 0;
+        if (gehalten) L.v.set(-L.v.x * 0.2, 1.5, -3);   // Ball prallt zurück
+        else if (drin) L.v.multiplyScalar(0.1);
+        else if (pfosten) L.v.set(-L.v.x * 0.5, L.v.y * 0.3, -L.v.z * 0.35);
       }
       return;
     }
     if (L.phase === 'pause') {
-      if (L.p.y > BODEN + R) { L.v.y -= 9.8 * dt; L.p.addScaledVector(L.v, dt); L.p.y = Math.max(BODEN + R, L.p.y); ball.position.copy(L.p); }
-      if (L.t > 1.6) {
-        if (L.schuss >= 5) { const t = L.tore; ui.skate({ trick: t >= 4 ? '🏆 ' + t + ' von 5 – stark!' : t >= 2 ? t + ' von 5 – gut gespielt.' : t + ' von 5 – nächstes Mal!' }); L.phase = 'aus'; L.t = 0; }
+      if (L.p.y > BODEN + R + 0.001 || L.v.lengthSq() > 0.04) {
+        L.v.y -= 9.8 * dt; L.p.addScaledVector(L.v, dt);
+        if (L.p.y < BODEN + R) { L.p.y = BODEN + R; L.v.y = Math.abs(L.v.y) * 0.4; L.v.x *= 0.8; L.v.z *= 0.8; }
+        ball.position.copy(L.p);
+      }
+      if (L.k) { const g = L.k.group; g.position.y = Math.max(0, g.position.y - dt * 1.5); g.rotation.z *= Math.max(0, 1 - dt * 2); }
+      if (L.t > 1.8) {
+        if (L.schuss >= 5) { const t = L.tore; balken(false); ui.skate({ trick: t >= 4 ? '🏆 ' + t + ' von 5 – stark!' : t >= 2 ? t + ' von 5 – gut gespielt.' : t + ' von 5 – nächstes Mal!' }); L.phase = 'aus'; L.t = 0; }
         else { L.neu(); ui.skate({ trick: 'Schuss ' + (L.schuss + 1) + ' von 5' }); }
       }
       return;
     }
-    if (L.phase === 'aus' && L.t > 2.2) L.ende();
+    if (L.phase === 'aus' && L.t > 2.4) L.ende();
   }
   return { spiel, tick, aktiv: () => !!lauf, beenden: () => { if (lauf) lauf.ende(); } };
 }

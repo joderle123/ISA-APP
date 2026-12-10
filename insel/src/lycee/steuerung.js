@@ -99,8 +99,11 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     if (amBoden && s.tempo > 2.2 && s.kicker) for (const k of s.kicker) {
       if (pos.x < k.x0 || pos.x > k.x1 || pos.z < k.z0 || pos.z > k.z1) continue;
       if (Math.sin(s.yaw) * k.dx + Math.cos(s.yaw) * k.dz < 0.55) continue;
-      b.vy = 2.0 + s.tempo * 0.5; b.y = 0.02; b.ueber = new Set(); b.start = s.tempo; b.pop = 0.3; b.luftDreh = 0;
-      if (b.onKicker) b.onKicker(); break;
+      // 10.12.2026: Rampe = über die Kante abheben; Quarterpipe (wende) = hochfahren und mit Blick zurück wieder runter
+      if (k.wende) { b.vy = 2.6 + s.tempo * 0.62; b.y = 0.05; s.yaw += Math.PI; c.yaw += Math.PI; s.tempo *= 0.85; }
+      else { b.vy = 1.4 + s.tempo * 0.55; b.y = (k.hoch || 0) + 0.05; }
+      b.ueber = new Set(); b.start = s.tempo; b.pop = 0.3; b.luftDreh = 0; b.air = { y0: b.y, max: b.y, art: k.wende ? 'Quarterpipe-Air' : 'Rampen-Air' };
+      if (b.onKicker) b.onKicker(k.wende); break;
     }
     // ---------- Pop: halten = aufladen, loslassen = springen ----------
     if ((st.jump || st.jumpHeld) && s.frei) {   // halten = aufladen (jump allein gilt nur im ersten Bild)
@@ -149,6 +152,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     } else if (b.y > 0 || b.vy > 0) {
       const vor = b.y;
       b.vy -= 11 * dt; b.y = Math.max(0, b.y + b.vy * dt);
+      if (b.air && b.y > b.air.max) b.air.max = b.y;
       for (const k of nahe(x, z)) {
         if (k.y1 > 0.2 && k.y1 <= vor + 0.05 && x > k.x0 - 0.1 && x < k.x1 + 0.1 && z > k.z0 - 0.1 && z < k.z1 + 0.1) b.ueber.add(k);
         // auf einer Kante landen (0,25–0,8 m hoch, schmal genug): Grind
@@ -180,6 +184,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
         let name = '', p = 0;
         if (tr) { name = tr.name; p = tr.p; }
         if (b.ueber.size) { name = (name ? name + ' über ' : 'Über ') + (b.ueber.size > 1 ? 'zwei Hindernisse' : 'das Hindernis'); p += 2 * b.ueber.size; }
+        if (b.air) { const hm = Math.max(0, b.air.max); name = (name ? name + ' · ' : '') + b.air.art + ' ' + hm.toFixed(1).replace('.', ',') + ' m'; p += 2 + Math.round(hm * 2); b.air = null; }
         if (!name && b.start > 1.5 && (b.pop || 0) > 0.12) { name = 'Ollie'; p = 1; }
         else if (!name && b.start > 1.5) { name = 'Hüpfer'; p = 0; }
         if (sauber && p) { name += ' · sauber gelandet'; p += 1; }
