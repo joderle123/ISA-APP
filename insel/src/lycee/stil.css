@@ -2135,3 +2135,8 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.rn .rn-trick.neu { animation: rnTrickPop .45s cubic-bezier(.3,1.7,.5,1); }
 @keyframes rnTrickPop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
 .sb.rn { overflow: hidden; }
+.sb.rn .rn-rang { margin-top: 6px; }
+.sb.rn .rn-rang table { font-size: 12px; }
+.sb.rn .rn-rang caption { font-size: 12px; opacity: .9; }
+@media (max-height: 620px) { .sb.rn .rn-rang { display: none; } }
+.sb.rn .rn-rang table { min-width: 240px; }

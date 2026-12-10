@@ -50,5 +50,15 @@
  "steuerung.js": {
   "Quarterpipe-Air": "Quarter-pipe air",
   "Rampen-Air": "Ramp air"
+ },
+ "rennen.js": {
+  "Neon": "Neon",
+  "Zebra": "Zebra",
+  "Lava": "Lava",
+  "Klassik": "Classic",
+  "Flammen": "Flames",
+  "Galaxie": "Galaxy",
+  "Tarnmuster": "Camo",
+  "Regenbogen": "Rainbow"
  }
 }

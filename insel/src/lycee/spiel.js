@@ -1155,23 +1155,72 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Abfahrts-Wettkampf (Dez. 2026): Skate-Downhill und – freischaltbar – Snowboard auf der Gipfel-Piste (rennen.js)
   const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, holeFigur: (m) => holeSpielFigur(m.id) });
   const PREIS_SNOW = 60;
+  // Brett-Designs: was man tun muss, um sie freizuschalten (Medaillen, Siege, FLOW, Tages-Challenges) – nie mit Jetons
+  const rennM = () => (S && S.merke) || {};
+  const DESIGN_REGEL = {
+    klassik: ['', () => true],
+    flammen: ['Bronze im Trick-Lauf', (M) => Math.max(M.skateCupMedaille || 0, M.snowCupMedaille || 0) >= 1],
+    galaxie: ['Silber im Trick-Lauf', (M) => Math.max(M.skateCupMedaille || 0, M.snowCupMedaille || 0) >= 2],
+    gold: ['Gold im Trick-Lauf', (M) => Math.max(M.skateCupMedaille || 0, M.snowCupMedaille || 0) >= 3],
+    neon: ['3 Rennen gewonnen', (M) => (M.skateCupSiege || 0) + (M.snowCupSiege || 0) >= 3],
+    tarn: ['10 Läufe gefahren', (M) => (M.skateCupLaeufe || 0) + (M.snowCupLaeufe || 0) >= 10],
+    regenbogen: ['5-mal FLOW erreicht', (M) => (M.rennFlows || 0) >= 5],
+    zebra: ['3 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) >= 3],
+    lava: ['7 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) >= 7],
+  };
+  const designFrei = (id) => { const R = DESIGN_REGEL[id]; try { return !!R && R[1](rennM()); } catch (e) { return false; } };
+  const designName = (id) => (rennen.DESIGNS.find((d) => d.id === id) || rennen.DESIGNS[0]).name;
+  async function designWahl() {
+    for (;;) {
+      const M = rennM(), akt = M.rennDesign || 'klassik', L = rennen.DESIGNS;
+      const w = await ui.waehle(L.map((d) => (designFrei(d.id) ? (d.id === akt ? '✅ ' : '🎨 ') + d.name : '🔒 ' + d.name + ' – ' + DESIGN_REGEL[d.id][0])).concat(['Zurück']), 'Dein Brett-Design (gilt für Skate und Snowboard)', { fest: true }); ui.dialogZu();
+      if (w == null || w >= L.length) return;
+      const d = L[w];
+      if (!designFrei(d.id)) { ui.toast('<b>🔒 ' + d.name + '</b><span>' + DESIGN_REGEL[d.id][0] + '</span>'); continue; }
+      M.rennDesign = d.id; sichern(); ui.toastLeise('<b>🎨 ' + d.name + '</b><span>Dein neues Brett.</span>'); return;
+    }
+  }
+  // Tages-Challenge: jeden Tag eine andere Aufgabe (gleich für alle), Belohnung: Serie und Designs
+  const CHALLENGES = [
+    ['Lande einen 720er oder mehr', (r) => r.st.maxSpin >= 720],
+    ['Erreiche den FLOW-Modus', (r) => r.st.flows >= 1],
+    ['Grinde 2 Geländer in einem Lauf', (r) => r.st.grinds >= 2],
+    ['Gewinne ein Rennen', (r) => r.modus === 'rennen' && r.platz === 1],
+    ['Fahre einen ganzen Lauf ohne Sturz', (r) => r.st.stuerze === 0],
+    ['Schaffe 3 Flips in einem Lauf', (r) => r.st.flips >= 3],
+    ['Lande 5 Tricks sauber', (r) => r.st.perfekt >= 5],
+    ['Hol eine Medaille im Trick-Lauf', (r) => r.medaille >= 1],
+  ];
+  const tagSchluessel = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const heuteChallenge = () => { const t = tagSchluessel(); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return CHALLENGES[h % CHALLENGES.length]; };
+  // Erfundene Bestwerte der Mitspielenden für die Klassen-Bestenliste (fest je Name, also lernbar)
+  function rivalen(art) {
+    const hash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 131 + t.charCodeAt(i)) >>> 0; return h; };
+    return MITSPIELER_LISTE.slice(0, 9).map((x) => { const h = hash(x.name + art), u = (h % 1000) / 1000, v = ((h >>> 10) % 1000) / 1000;
+      return art === 'snow' ? { name: x.name, zeit: 44.2 + u * 9, punkte: Math.round((7000 + v * 34000) / 10) * 10 } : { name: x.name, zeit: 49.6 + u * 12, punkte: Math.round((2500 + v * 10500) / 10) * 10 }; });
+  }
   async function rennenSpiel(art, modus) {
     if (fahrt) absteigen(); ui.hinweis(null);
-    if (!modus) {
-      const w = await ui.waehle([art === 'snow' ? '🏂 Rennen gegen drei' : '🛹 Downhill-Rennen gegen drei', art === 'snow' ? '🏂 Trick-Lauf (Punkte, Medaillen)' : '🛹 Trick-Lauf (Punkte, Medaillen)', '👥 Zu zweit: Trick-Duell', '👥 Zu zweit: Zeit-Duell', 'Doch nicht'], art === 'snow' ? 'Gipfel-Piste: Rennen oder Tricks?' : 'Downhill-Cup: Rennen oder Tricks?', { fest: true }); ui.dialogZu();
-      if (w == null || w === 4) return null;
+    while (!modus) {
+      const M = rennM(), ch = heuteChallenge(), erledigt = M.rennChallengeTag === tagSchluessel();
+      const w = await ui.waehle([art === 'snow' ? '🏂 Rennen gegen drei' : '🛹 Downhill-Rennen gegen drei', art === 'snow' ? '🏂 Trick-Lauf (Punkte, Medaillen)' : '🛹 Trick-Lauf (Punkte, Medaillen)', '👥 Zu zweit: Trick-Duell', '👥 Zu zweit: Zeit-Duell', '🎨 Brett: ' + designName(M.rennDesign || 'klassik'), 'Doch nicht'],
+        (art === 'snow' ? 'Gipfel-Piste: Rennen oder Tricks?' : 'Downhill-Cup: Rennen oder Tricks?') + ' · Tages-Challenge: ' + ch[0] + (erledigt ? ' ✅' : ''), { fest: true }); ui.dialogZu();
+      if (w == null || w === 5) return null;
+      if (w === 4) { await designWahl(); continue; }
       modus = ['rennen', 'trick', 'duellTrick', 'duellZeit'][w];
     }
     if (modus === 'duellTrick' || modus === 'duellZeit') return rennenDuell(art, modus === 'duellZeit');
     const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5);
     const gegner = alle.slice(0, 3).map((x) => ({ id: x.id, name: x.name, koennen: Math.min(1.12, Math.max(0.92, (MITSPIELER[x.id] || {}).staerke || 1)) }));
     let r = null;
-    const kk = art === 'snow' ? 'snowCup' : 'skateCup', MM = (S && S.merke) || {};
+    const kk = art === 'snow' ? 'snowCup' : 'skateCup', MM = rennM();
     const leicht = !!ui.leicht || (modus === 'rennen' && (MM[kk + 'Rennen'] || 0) - (MM[kk + 'Siege'] || 0) >= 3);
-    try { r = await rennen.spiel({ art, modus, gegner, ichName: 'Du', leicht }); } catch (e) { console.error(e); }
+    const vorher = rennen.DESIGNS.filter((d) => designFrei(d.id)).map((d) => d.id);
+    try { r = await rennen.spiel({ art, modus, gegner, ichName: 'Du', leicht, design: designFrei(MM.rennDesign || 'klassik') ? (MM.rennDesign || 'klassik') : 'klassik', rivalen: rivalen(art) }); } catch (e) { console.error(e); }
     if (!r || r.abbruch || !S) return r;
-    const M = S.merke, k = art === 'snow' ? 'snowCup' : 'skateCup';
+    const M = S.merke, k = kk;
     M[k + 'Laeufe'] = (M[k + 'Laeufe'] || 0) + 1;
+    if (r.st) M.rennFlows = (M.rennFlows || 0) + (r.st.flows || 0);
     const altTrick = M[k + 'Tricks'] || 0; if (r.punkte > altTrick) M[k + 'Tricks'] = r.punkte;
     const sy = art === 'snow' ? '🏂' : '🛹';
     if (modus === 'rennen') {
@@ -1183,6 +1232,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       M[k + 'Medaille'] = Math.max(M[k + 'Medaille'] || 0, r.medaille || 0);
       ui.toast('<b>' + sy + ' ' + r.punkte + ' Trickpunkte</b><span>' + ['Keine Medaille – noch mal!', 'Bronze!', 'Silber!', 'Gold!'][r.medaille || 0] + (r.punkte > altTrick ? ' Neuer Rekord!' : ' Rekord: ' + M[k + 'Tricks']) + '</span>', r.medaille >= 2 ? 'ly-t-ent' : '');
     }
+    // Tages-Challenge
+    const ch = heuteChallenge(), tag = tagSchluessel();
+    if (M.rennChallengeTag !== tag && r.st) { let ok = false; try { ok = ch[1](r); } catch (e) { ok = false; }
+      if (ok) { M.rennChallengeTag = tag; M.rennChallenges = (M.rennChallenges || 0) + 1; setTimeout(() => { ton('melodie2'); ui.toast('<b>🎯 Tages-Challenge geschafft!</b><span>' + ch[0] + ' · schon ' + M.rennChallenges + ' geschafft</span>', 'ly-t-ent'); }, 2600); } }
+    // neue Designs?
+    const neuFrei = rennen.DESIGNS.filter((d) => designFrei(d.id) && !vorher.includes(d.id));
+    if (neuFrei.length) setTimeout(() => { vib([20, 40, 20]); ui.toast('<b>🎨 Neues Brett-Design: ' + neuFrei.map((d) => d.name).join(', ') + '</b><span>Im Menü unter „Brett“ auswählen.</span>', 'ly-t-ent'); }, 5200);
     sichern();
     return r;
   }
@@ -1214,10 +1270,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   async function skateWahl() {
     if (fahrt) absteigen(); ui.hinweis(null);
-    const w = await ui.waehle(['🛹 Downhill-Rennen gegen drei', '🛹 Downhill-Trick-Lauf (Punkte, Medaillen)', '👥 Zu zweit: Trick-Duell', '👥 Zu zweit: Zeit-Duell', 'Frei in der Skate-Ecke (90 Sekunden)', 'Doch nicht'], 'Skaten: Wettkampf oder frei?', { fest: true }); ui.dialogZu();
-    if (w == null || w === 5) return null;
-    if (w === 4) return skaten();
-    await rennenSpiel('skate', ['rennen', 'trick', 'duellTrick', 'duellZeit'][w]); return null;
+    const w = await ui.waehle(['🛹 Downhill-Cup: Rennen, Tricks, Duell', 'Frei in der Skate-Ecke (90 Sekunden)', 'Doch nicht'], 'Skaten: Wettkampf oder frei?', { fest: true }); ui.dialogZu();
+    if (w == null || w === 2) return null;
+    if (w === 1) return skaten();
+    await rennenSpiel('skate'); return null;
   }
   async function snowSpiel() {
     if (!S) return null;

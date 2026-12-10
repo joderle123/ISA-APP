@@ -53,7 +53,15 @@
   "Du": "Toi"
  },
  "rennen.js": {
-  "Du": "Toi"
+  "Du": "Toi",
+  "Neon": "Néon",
+  "Zebra": "Zèbre",
+  "Lava": "Lave",
+  "Klassik": "Classique",
+  "Flammen": "Flammes",
+  "Galaxie": "Galaxie",
+  "Tarnmuster": "Camouflage",
+  "Regenbogen": "Arc-en-ciel"
  },
  "volley4.js": {
   "Du": "Toi"

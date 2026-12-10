@@ -21,6 +21,41 @@ const zufall = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let 
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const glatt = (x) => { x = klemm(x, 0, 1); return x * x * (3 - 2 * x); };
 const FARBEN = ['#ffd166', '#ff6b6b', '#5fa0d0', '#7CFC9A'];
+// Brett-Designs (freischaltbar, Bedingungen in spiel.js). Jedes Muster wird auf eine kleine Leinwand gemalt.
+export const DESIGNS = [
+  { id: 'klassik', name: 'Klassik' },
+  { id: 'flammen', name: 'Flammen' },
+  { id: 'galaxie', name: 'Galaxie' },
+  { id: 'gold', name: 'Goldrausch' },
+  { id: 'neon', name: 'Neon' },
+  { id: 'tarn', name: 'Tarnmuster' },
+  { id: 'regenbogen', name: 'Regenbogen' },
+  { id: 'zebra', name: 'Zebra' },
+  { id: 'lava', name: 'Lava' },
+];
+const _musterCache = {};
+function musterTextur(id) {
+  if (_musterCache[id]) return _musterCache[id];
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const c = cv.getContext('2d');
+  const rnd = zufall(id.length * 977 + id.charCodeAt(0));
+  const verlauf = (farben) => { const g = c.createLinearGradient(0, 0, 0, 256); farben.forEach((f, i) => g.addColorStop(i / (farben.length - 1), f)); c.fillStyle = g; c.fillRect(0, 0, 64, 256); };
+  if (id === 'flammen') { c.fillStyle = '#1b1b24'; c.fillRect(0, 0, 64, 256); for (let i = 0; i < 9; i++) { const x = i * 8 - 4, h = 90 + rnd() * 110; const g = c.createLinearGradient(0, 256, 0, 256 - h); g.addColorStop(0, '#ffe066'); g.addColorStop(0.45, '#ff8c42'); g.addColorStop(1, 'rgba(230,57,70,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x, 256); c.quadraticCurveTo(x + 2, 256 - h * 0.6, x + 6, 256 - h); c.quadraticCurveTo(x + 12, 256 - h * 0.5, x + 14, 256); c.fill(); } }
+  else if (id === 'galaxie') { verlauf(['#120b2e', '#3a1c71', '#0b2a5c']); for (let i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.4 + rnd() * 0.6) + ')'; const r = rnd() < 0.1 ? 1.8 : 0.8; c.beginPath(); c.arc(rnd() * 64, rnd() * 256, r, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,120,220,.25)'; c.beginPath(); c.ellipse(32, 120, 26, 60, 0.4, 0, 7); c.fill(); }
+  else if (id === 'gold') { verlauf(['#fff1a8', '#f5c542', '#b8860b', '#f5c542', '#fff1a8']); c.strokeStyle = 'rgba(120,80,0,.5)'; c.lineWidth = 2; for (let y = 20; y < 256; y += 40) { c.beginPath(); c.moveTo(6, y); c.lineTo(58, y + 14); c.stroke(); } }
+  else if (id === 'neon') { c.fillStyle = '#0d0d18'; c.fillRect(0, 0, 64, 256); c.lineWidth = 4; ['#39ff14', '#ff2bd6', '#00e5ff'].forEach((f, i) => { c.strokeStyle = f; c.shadowColor = f; c.shadowBlur = 8; c.beginPath(); for (let y = 0; y <= 256; y += 8) c.lineTo(32 + Math.sin(y / 18 + i * 2) * 20, y); c.stroke(); }); c.shadowBlur = 0; }
+  else if (id === 'tarn') { c.fillStyle = '#5b6b3a'; c.fillRect(0, 0, 64, 256); ['#3e4a26', '#8a8a5c', '#2b2f1d'].forEach((f) => { c.fillStyle = f; for (let i = 0; i < 14; i++) { c.beginPath(); c.ellipse(rnd() * 64, rnd() * 256, 6 + rnd() * 10, 10 + rnd() * 18, rnd() * 3, 0, 7); c.fill(); } }); }
+  else if (id === 'regenbogen') { ['#ff4d6d', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc'].forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 256 / 6, 64, 256 / 6 + 1); }); }
+  else if (id === 'zebra') { c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, 64, 256); c.fillStyle = '#151515'; for (let y = -20; y < 270; y += 26) { c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(32, y + 10 + rnd() * 10, 64, y + 4); c.lineTo(64, y + 13); c.quadraticCurveTo(32, y + 20, 0, y + 11); c.fill(); } }
+  else if (id === 'lava') { verlauf(['#2a0a0a', '#7a1a0a', '#2a0a0a']); c.strokeStyle = '#ff6a00'; c.lineWidth = 3; c.shadowColor = '#ffb000'; c.shadowBlur = 10; for (let i = 0; i < 7; i++) { c.beginPath(); let x = rnd() * 64, y = rnd() * 256; c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 30; y += (rnd() - 0.3) * 40; c.lineTo(x, y); } c.stroke(); } c.shadowBlur = 0; }
+  else return null;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; _musterCache[id] = t; return t;
+}
+export function designVorschau(id, b = 48, h = 140) {   // kleines Bild fürs Auswahlmenü (Data-URL)
+  const t = musterTextur(id); if (!t) return '';
+  const cv = document.createElement('canvas'); cv.width = b; cv.height = h; const c = cv.getContext('2d');
+  c.beginPath(); c.moveTo(b / 2, 0); c.arc(b / 2, b / 2, b / 2, Math.PI, 0); c.lineTo(b, h - b / 2); c.arc(b / 2, h - b / 2, b / 2, 0, Math.PI); c.closePath(); c.clip(); c.drawImage(t.image, 0, 0, b, h);
+  return cv.toDataURL();
+}
 
 // ---------- Strecke ----------
 function bauStrecke(art) {
@@ -229,8 +264,9 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Bretter ----------
-  function brett(art, farbe) {
-    const g = new THREE.Group(), mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+  function brett(art, farbe, design = '') {
+    const g = new THREE.Group(), tex = design ? musterTextur(design) : null;
+    const mat = (c) => c === farbe && tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: design === 'neon' || design === 'lava' ? '#ffffff' : '#000000', emissiveMap: design === 'neon' || design === 'lava' ? tex : null, emissiveIntensity: 0.6 }) : new THREE.MeshLambertMaterial({ color: c });
     if (art === 'skate') {
       const deck = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.025, 0.66), mat(farbe)); deck.position.y = 0.1; g.add(deck);
       for (const z of [-0.33, 0.33]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.025, 14, 1, false, 0, Math.PI), mat(farbe)); e.position.set(0, 0.1, z); e.rotation.y = z > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(e); }
@@ -244,7 +280,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Spiel ----------
-  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '' } = {}) {
+  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [] } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
@@ -256,13 +292,13 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       // Fahrer
       const R = [];
       const neuFahrer = (fig, name, k, ich, i) => {
-        const wurzel = new THREE.Group(), pivot = new THREE.Group(), b = brett(art, ich && brettFarbe ? brettFarbe : FARBEN[i % 4]);
+        const wurzel = new THREE.Group(), pivot = new THREE.Group(), b = brett(art, ich && brettFarbe ? brettFarbe : FARBEN[i % 4], ich && !brettFarbe ? design : '');
         pivot.position.y = 0.9; wurzel.add(pivot); b.position.y = -0.9; pivot.add(b);
         if (fig) { pivot.add(fig.group); fig.group.position.set(0, -0.9 + (art === 'skate' ? 0.12 : 0.06), 0); fig.group.rotation.set(0, -Math.PI / 2, 0); fig.group.visible = true; if (fig.spiele) fig.spiele('Idle'); }
         scene.add(wurzel);
         const d0 = allein ? 0 : (i - 1.5) * (A.breite / 5);
         return { name, k, ich, i, fig, wurzel, pivot, brett: b, s: T.start - (i % 2) * 1.2, d: d0, y: boden(T, T.start, d0), vy: 0, v: 0, vd: 0, lenk: 0, tuck: false, luft: false, airT: 0, laden: 0, ladend: false,
-          tr: null, combo: 0, comboT: 0, punkte: 0, boost: 0, boostT: 0, sturzT: 0, grind: null, bal: 0, ziel: null, bandeT: 0, ki: { lane: d0, getan: false, sprungS: -1 }, schief: 0, lean: 0 };
+          tr: null, combo: 0, comboT: 0, punkte: 0, boost: 0, boostT: 0, sturzT: 0, grind: null, bal: 0, ziel: null, bandeT: 0, ki: { lane: d0, getan: false, sprungS: -1 }, st: { maxSpin: 0, flips: 0, grinds: 0, flows: 0, stuerze: 0, perfekt: 0 }, schief: 0, lean: 0 };
       };
       R.push(neuFahrer(steuerung.figur, ichName, 1, true, 0));
       if (!allein) for (let i = 0; i < 3; i++) { const m = gegner[i] || { id: null, name: ['Kim', 'Noah', 'Lea'][i] }; let f = null; try { f = holeFigur ? await holeFigur(m) : null; } catch (e) { f = null; } R.push(neuFahrer(f, m.name, (m.koennen || 1) * (leicht ? 0.88 : 1), false, i + 1)); }
@@ -372,7 +408,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       function boosten(x) { if (x.ich && flowT > 0) { x.boostT = Math.max(x.boostT, 2.3); return; } if (x.boost < 0.34 || x.boostT > 0) { if (x.ich && x.boost < 0.34) msg('Boost leer – Tricks füllen ihn', '#ffb0bb', 1.0); return; } x.boost -= 0.34; x.boostT = 2.3; if (x.ich) { ton('rn_boost'); vib(12); } }
       function sturz(x, grund) {
         if (x.sturzT > 0) return;
-        x.sturzT = 1.3; x.v *= 0.45; x.vd *= 0.3; x.tr = null; x.combo = 0; x.comboT = 0; x.grind = null;
+        x.sturzT = 1.3; x.st.stuerze++; x.v *= 0.45; x.vd *= 0.3; x.tr = null; x.combo = 0; x.comboT = 0; x.grind = null;
         if (x.fig && x.fig.spiele) x.fig.spiele('HitRecieve', { einmal: true });
         wolke(x, 26, art === 'snow' ? '#ffffff' : '#b8b0a3', 1.3);
         if (x.ich) { ton('rn_sturz'); vib([30, 40, 30]); msg('💥 ' + grund, '#ff8a8a', 1.4); $('combo').textContent = ''; schuettel = 0.6; if (flowT > 0) { flowT = 0.01; } }
@@ -384,8 +420,9 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         x.combo = x.comboT > 0 ? Math.min(3, x.combo + 1) : 1; x.comboT = 4;
         p = Math.round(p * x.combo * (x.ich && flowT > 0 ? 2 : 1) / 10) * 10;
         x.punkte += p; x.boost = Math.min(1, x.boost + Math.min(0.4, p / 1800));
+        if (perfekt) x.st.perfekt++;
         if (perfekt && x.v < vMaxVon(x)) x.v += 1.2;
-        if (x.ich && x.combo >= 3 && comboVor < 3 && flowT <= 0) { flowT = 8; hud.classList.add('rn-flow'); beat.setFlow(true); ton('rn_flow'); vib([20, 30, 20, 30, 40]); setTimeout(() => msg('🔥 FLOW! Boost ohne Ende, Punkte ×2', '#ffb703', 2), 500); }
+        if (x.ich && x.combo >= 3 && comboVor < 3 && flowT <= 0) { flowT = 8; x.st.flows++; hud.classList.add('rn-flow'); beat.setFlow(true); ton('rn_flow'); vib([20, 30, 20, 30, 40]); setTimeout(() => msg('🔥 FLOW! Boost ohne Ende, Punkte ×2', '#ffb703', 2), 500); }
         if (x.ich) { trickZeigen(teile.join(' + ') + '  +' + p + (x.combo > 1 ? ' ×' + x.combo : ''), perfekt ? '#7CFC9A' : '#ffd166'); if (perfekt) msg('Sauber gelandet!', '#7CFC9A', 0.9); ton('rn_trick'); vib(perfekt ? 16 : 8); $('combo').textContent = x.combo > 1 ? 'Kombo ×' + x.combo : ''; }
       }
       function landen(x) {
@@ -401,11 +438,12 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (flips) { teile.push((flips === 2 ? 'Doppel-' : flips > 2 ? flips + 'fach-' : '') + A.flipName); basis += flips * 220 * (flips > 1 ? 1.3 : 1); }
         if (n180) { teile.push(String(n180 * 180)); basis += [0, 100, 250, 450, 700, 1000, 1400, 1800][Math.min(7, n180)]; }
         if (t.grabT > 0.15) { teile.push(t.grabName); basis += 60 + t.grabT * 140; }
+        x.st.maxSpin = Math.max(x.st.maxSpin, n180 * 180); x.st.flips += flips;
         if (!teile.length) { if (x.airT > 0.8 && x.ich) { x.punkte += Math.round(x.airT * 30); } return; }
         basis += x.airT * 40;
         wertung(x, teile, basis, spinRest < 0.14 && flipRest < 0.2);
       }
-      function grindEnde(x) { const g = x.grindLauf; x.grindLauf = null; if (!g || g.t < 0.3) return; wertung(x, [A.grindName], 120 + g.t * 170, false); }
+      function grindEnde(x) { const g = x.grindLauf; x.grindLauf = null; if (!g || g.t < 0.3) return; x.st.grinds++; wertung(x, [A.grindName], 120 + g.t * 170, false); }
 
       // ---------- Physik eines Fahrers ----------
       const _a = new THREE.Vector3();
@@ -553,6 +591,15 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           endeT = 3.2;
         }
       }
+      // Klassen-Bestenliste (erfundene Bestwerte der Mitspielenden + dein Lauf)
+      function rangliste() {
+        if (!rivalen.length || titel) return '';
+        const zeile = rivalen.map((q) => ({ name: q.name, wert: allein ? q.punkte : q.zeit, ich: false }));
+        zeile.push({ name: ich.name, wert: allein ? ich.punkte : ich.ziel.zeit, ich: true });
+        zeile.sort((a, b) => (allein ? b.wert - a.wert : a.wert - b.wert));
+        const rang = zeile.findIndex((q) => q.ich) + 1, zeigen = zeile.slice(0, 5); if (rang > 5) zeigen.push(zeile[rang - 1]);
+        return '<div class="b5-tabs rn-rang"><table><caption>🏅 Bestenliste der Klasse · ' + A.name + '</caption>' + zeigen.map((q) => '<tr' + (q.ich ? ' class="ich"' : '') + '><td>' + (zeile.indexOf(q) + 1) + '.</td><td>' + q.name + '</td><td>' + (allein ? q.wert : fmt(q.wert)) + '</td></tr>').join('') + '</table></div>';
+      }
       function zeigeEnde() {
         zustand = 'ende';
         // wer noch fährt: Zeit hochrechnen
@@ -563,10 +610,11 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         const el = $('ende'); el.hidden = false;
         el.innerHTML = '<h2>' + (allein ? (medaille(ich.punkte) || (titel ? ich.name : 'Trick-Lauf')) : ich.ziel.platz === 1 ? '🏆 Sieg!' : 'Platz ' + ich.ziel.platz) + '</h2>' +
           '<div class="b5-tabs"><table><caption>' + A.name + '</caption><tr><th>Platz</th><th>Name</th><th>Zeit</th><th>Trickpunkte</th></tr>' + liste.map(zeile).join('') + '</table></div>' +
+          rangliste() +
           '<p class="b5-mvp">' + (allein ? 'Bronze ' + A.medaillen[0] + ' · Silber ' + A.medaillen[1] + ' · Gold ' + A.medaillen[2] : 'Tricks füllen den Boost – wer mehr springt, fährt schneller.') + '</p>' +
           '<button type="button" class="b5-ok hud-interactive" data-k="fertig">Weiter</button>';
         el.querySelector('[data-k="fertig"]').onclick = () => beenden();
-        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length };
+        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length, st: ich.st };
       }
       function beenden() {
         if (!lauf) return;
@@ -635,5 +683,5 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       lauf = { tick, R, T, ich, beenden, get zustand() { return zustand; }, springen: () => springen(ich), boden: (s, d) => boden(T, s, d), knopf, ein, zeigeEnde };
     });
   }
-  return { spiel, tick: (dt) => { if (lauf) lauf.tick(dt); }, aktiv: () => !!lauf, get lauf() { return lauf; }, ARTEN, bauStrecke };
+  return { spiel, tick: (dt) => { if (lauf) lauf.tick(dt); }, aktiv: () => !!lauf, get lauf() { return lauf; }, ARTEN, bauStrecke, DESIGNS, designVorschau };
 }
