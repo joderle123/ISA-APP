@@ -1626,5 +1626,20 @@
 "🏀 Basketball 5 gegen 5": "🏀 Basket 5 contre 5",
 "<div class=\"sb-mitte b5-uhr\"><small data-t=\"viertel\">Viertel 1</small><i data-t=\"spieluhr\">": "<div class=\"sb-mitte b5-uhr\"><small data-t=\"viertel\">Quart-temps 1</small><i data-t=\"spieluhr\">",
 "Viertel ": "Quart-temps ",
-" vorbei": " terminé"
+" vorbei": " terminé",
+"Blau": "Bleu",
+"<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-b\" data-k=\"b\">Schuss</button>": "<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-b\" data-k=\"b\">Tir</button>",
+"<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-r\" data-k=\"r\">Schuss</button>": "<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-r\" data-k=\"r\">Tir</button>",
+"Blau: <kbd>W</kbd><kbd>S</kbd> schieben · <kbd>Leertaste</kbd> halten = zielen, loslassen = Schuss · Rot: <kbd>↑</kbd><kbd>↓</kbd> · <kbd>Enter</kbd>": "Bleu : <kbd>W</kbd><kbd>S</kbd> déplacer · <kbd>Espace</kbd> maintenir = viser, relâcher = tir · Rouge : <kbd>↑</kbd><kbd>↓</kbd> · <kbd>Entrée</kbd>",
+"<kbd>↑</kbd><kbd>↓</kbd> Stange schieben · <kbd>Leertaste</kbd> halten = ausholen und mit <kbd>↑</kbd><kbd>↓</kbd> zielen, loslassen = Schuss": "<kbd>↑</kbd><kbd>↓</kbd> déplacer la barre · <kbd>Espace</kbd> maintenir = armer et viser avec <kbd>↑</kbd><kbd>↓</kbd>, relâcher = tir",
+"Jede Seite: hoch/runter ziehen = Stange · Schuss halten = zielen, loslassen = Schuss": "Chaque côté : glisser vers le haut/bas = barre · maintenir Tir = viser, relâcher = tir",
+"Hoch/runter ziehen = Stange · Schuss halten und ziehen = zielen, loslassen = Schuss · kurz tippen = schneller Schuss": "Glisser vers le haut/bas = barre · maintenir Tir et glisser = viser, relâcher = tir · toucher brièvement = tir rapide",
+"⚽ TOR für ": "⚽ BUT pour ",
+"Knapp verloren ": "Perdu de peu ",
+"👥 Zu zweit an diesem Gerät": "👥 À deux sur cet appareil",
+"<b>⚽ Kicker zu zweit · Blau ": "<b>⚽ Baby-foot à deux · Bleu ",
+" Rot</b><span>": " Rouge</b><span>",
+"Blau gewinnt.": "Bleu gagne.",
+"Rot gewinnt.": "Rouge gagne.",
+" Revanche?</span>": " Revanche ?</span>"
 }

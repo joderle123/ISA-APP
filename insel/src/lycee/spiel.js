@@ -1429,7 +1429,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let kickerAn = false;   // Tischkicker-Overlay offen: keine Zufallsbegegnungen
   // Spielt man gegen Kim, kommt Kim an den Tisch (sonst steht dort die gewählte Freundin / der gewählte Freund)
   // ---------- Tischkicker in 3D im Pausenraum (kicker3d.js) ----------
-  const kicker3d = createKicker3d({ scene, camera, steuerung, ui, rr, ton: (a) => (a === 'klack' ? geraeusch('pfosten') : ton(a)), vib, canvas: rr.renderer.domElement, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
+  const kicker3d = createKicker3d({ scene, camera, steuerung, ui, root, rr, ton: (a) => (a === 'klack' ? geraeusch('pfosten') : ton(a)), vib, canvas: rr.renderer.domElement, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
   // ---------- Billard im Pausenraum (billard.js) ----------
   const billard = createBillard({ scene, camera, steuerung, ui, rr, ton, vib, canvas: rr.renderer.domElement, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
   // ---------- Rekord-Tafel im Pausenraum (Westwand der Kantine): eigene Rekorde neben dem Schulrekord ----------
@@ -1481,7 +1481,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) absteigen(); ui.hinweis(null); input.setEnabled(false); kickerAn = true;
     const weg = statisten.filter((x) => x.d[art + 'Seite']); weg.forEach((x) => { x.f.group.visible = false; x.h.x = 1e5; });
     const g = pa || { id: 'dario', name: 'Dario' }, M = S.merke;
-    try { return await fn({ gegner: g.name, gegnerId: g.id, figur: null, leicht: !!ui.leicht || (M[art] || 0) - (M[art + 'Siege'] || 0) >= 3 }); }
+    try { return await fn({ gegner: g.name, gegnerId: g.id, zuZweit: !!g.zuZweit, figur: null, leicht: !!ui.leicht || (M[art] || 0) - (M[art + 'Siege'] || 0) >= 3 }); }
     finally { kickerAn = false; weg.forEach((x) => { x.f.group.visible = true; x.h.x = x.p.x; x.h.z = x.p.z; }); input.release('jump'); input.setEnabled(true); }
   }
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“

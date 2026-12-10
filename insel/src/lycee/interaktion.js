@@ -46,11 +46,14 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
-  async function gegnerWaehlen(spiel) {
+  // zuZweit: letzte Wahl = zwei Menschen an einem Gerät (z. B. iPad zwischen sich legen)
+  async function gegnerWaehlen(spiel, { zuZweit = false } = {}) {
     const liste = bekannte();
-    if (!liste.length) return null;
-    const i = await ui.waehle(liste.map((p) => p.name), spiel + ': Gegen wen spielst du?', { fest: true });
+    if (!liste.length && !zuZweit) return null;
+    const namen = liste.map((p) => p.name); if (zuZweit) namen.push('👥 Zu zweit an diesem Gerät');
+    const i = await ui.waehle(namen, spiel + ': Gegen wen spielst du?', { fest: true });
     ui.dialogZu();
+    if (zuZweit && i === liste.length) return { id: null, name: 'Rot', zuZweit: true };
     return liste[i] || null;
   }
   function besiegt(s, schluessel, wer, preis) {
@@ -283,8 +286,12 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         return;
       }
       case 'kicker': {   // Pausenraum: kurzes Duell – Spaß, kein Druck; das Ergebnis ist mal so, mal so
-        const pa = kicker ? await gegnerWaehlen('Tischkicker') : null;
+        const pa = kicker ? await gegnerWaehlen('Tischkicker', { zuZweit: true }) : null;
         const r = kicker ? await kicker(pa) : { ich: 3 + Math.floor(Math.random() * 4), er: 3 + Math.floor(Math.random() * 4) };
+        if (pa && pa.zuZweit) {   // zu zweit: kein Sieg über eine Spielfigur, nur das Ergebnis
+          if (r && (r.ich || r.er)) { s.merke.kickerZuZweit = (s.merke.kickerZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Kicker zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>'); }
+          return;
+        }
         if (r && r.ich > r.er) besiegt(s, 'kickerBesiegt', pa ? pa.id : 'dario', 'Kicker-Champion');
         if (!r || (!r.ich && !r.er)) return;   // gleich wieder aufgehört
         const { ich, er } = r;

@@ -1876,6 +1876,12 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.f5 .f5-stil.flow u { background: linear-gradient(90deg, #ffb347, #ff6b3d); }
 .sb.f5.flow .sb-tafel { box-shadow: 0 0 0 3px #ffb347, 0 0 22px rgba(255, 140, 60, 0.7); }
 .sb.f5 .sb-k.f5-trick { background: #b06bff; }
+/* Tischkicker (kicker3d.js): Schuss-Knopf, zu zweit je Seite einer */
+.sb.kk .kk-schuss { position: absolute; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 8px); right: max(16px, env(safe-area-inset-right)); }
+.sb.kk.kk-zwei .kk-b { right: auto; left: max(16px, env(safe-area-inset-left)); background: rgba(47,111,208,.9); }
+.sb.kk.kk-zwei .kk-r { background: rgba(224,56,79,.9); }
+.sb.kk .sb-tipp { transition: opacity .6s; }
+@media (pointer: fine) { .sb.kk .kk-schuss { opacity: .55; } }
 /* Basketball 5 gegen 5 in der Hall des sports (basket5.js) */
 .sb.b5 .b5-uhr { min-width: 92px; }
 .sb.b5 .b5-uhr i { font-size: 20px; color: #fff; }

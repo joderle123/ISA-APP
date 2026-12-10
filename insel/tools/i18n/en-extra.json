@@ -1622,5 +1622,20 @@
 "🏀 Basketball 5 gegen 5": "🏀 Basketball 5 on 5",
 "<div class=\"sb-mitte b5-uhr\"><small data-t=\"viertel\">Viertel 1</small><i data-t=\"spieluhr\">": "<div class=\"sb-mitte b5-uhr\"><small data-t=\"viertel\">Quarter 1</small><i data-t=\"spieluhr\">",
 "Viertel ": "Quarter ",
-" vorbei": " over"
+" vorbei": " over",
+"Blau": "Blue",
+"<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-b\" data-k=\"b\">Schuss</button>": "<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-b\" data-k=\"b\">Shoot</button>",
+"<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-r\" data-k=\"r\">Schuss</button>": "<button type=\"button\" class=\"sb-k gross hud-interactive kk-schuss kk-r\" data-k=\"r\">Shoot</button>",
+"Blau: <kbd>W</kbd><kbd>S</kbd> schieben · <kbd>Leertaste</kbd> halten = zielen, loslassen = Schuss · Rot: <kbd>↑</kbd><kbd>↓</kbd> · <kbd>Enter</kbd>": "Blue: <kbd>W</kbd><kbd>S</kbd> slide · <kbd>Space</kbd> hold = aim, release = shoot · Red: <kbd>↑</kbd><kbd>↓</kbd> · <kbd>Enter</kbd>",
+"<kbd>↑</kbd><kbd>↓</kbd> Stange schieben · <kbd>Leertaste</kbd> halten = ausholen und mit <kbd>↑</kbd><kbd>↓</kbd> zielen, loslassen = Schuss": "<kbd>↑</kbd><kbd>↓</kbd> slide the rod · <kbd>Space</kbd> hold = wind up and aim with <kbd>↑</kbd><kbd>↓</kbd>, release = shoot",
+"Jede Seite: hoch/runter ziehen = Stange · Schuss halten = zielen, loslassen = Schuss": "Each side: drag up/down = rod · hold Shoot = aim, release = shoot",
+"Hoch/runter ziehen = Stange · Schuss halten und ziehen = zielen, loslassen = Schuss · kurz tippen = schneller Schuss": "Drag up/down = rod · hold Shoot and drag = aim, release = shoot · quick tap = snap shot",
+"⚽ TOR für ": "⚽ GOAL for ",
+"Knapp verloren ": "Narrow loss ",
+"👥 Zu zweit an diesem Gerät": "👥 Two players on this device",
+"<b>⚽ Kicker zu zweit · Blau ": "<b>⚽ Table football for two · Blue ",
+" Rot</b><span>": " Red</b><span>",
+"Blau gewinnt.": "Blue wins.",
+"Rot gewinnt.": "Red wins.",
+" Revanche?</span>": " Rematch?</span>"
 }
