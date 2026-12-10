@@ -375,6 +375,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     torLicht[seite > 0 ? 1 : 0].material.opacity = 1;
     const fuerMich = seite > 0 || Lx.zuZweit;
     ton(fuerMich ? 'melodie2' : 'klack'); vib(fuerMich ? [20, 30, 20] : 30);
+    if (fuerMich && ui && ui.konfetti) ui.konfetti(28);
     Lx.msg(Lx.zuZweit ? '⚽ TOR für ' + (seite > 0 ? Lx.nameB : Lx.nameR) + '!' : seite > 0 ? '⚽ TOR!' : 'Tor für ' + Lx.gegner, seite > 0 ? '#9fd0ff' : '#ffb0bb');
     if (Lx.gf && Lx.gf.spiele) Lx.gf.spiele(seite > 0 ? 'Idle' : 'Jubeln', { einmal: true });
     if (Lx.ich >= Lx.bis || Lx.er >= Lx.bis) {

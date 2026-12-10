@@ -261,7 +261,37 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Speichern sichtbar machen (AAA: „gespeichert“-Zeichen), aber gedrosselt – höchstens alle 20 s ein kleines Häkchen
   let gespeichertZeig = 0, fehlerGezeigt = false;
   speicherFehler = () => { if (fehlerGezeigt) return; fehlerGezeigt = true; ui.toast('<b>⚠️ Speichern klappt gerade nicht</b><span>Der Speicher im Browser ist voll oder gesperrt (privates Fenster?). Tipp: ⚙ Einstellungen → Sicherungscode kopieren.</span>', 'ly-t-kalt'); };
-  const sichern = () => { if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
+  // Sport-Challenge des Tages (10.12.2026): eine Aufgabe aus allen Sportspielen. Geschafft = der Zähler ist seit dem ersten Speichern des Tages gestiegen.
+  // Belohnung: Konfetti, Zähler, Brett-Designs (zusammen mit den Renn-Challenges) – keine Jetons, die gibt es nur fürs Lernen.
+  const SPORT_CH = [
+    ['kickerSiege', 1, '⚽', 'Gewinne ein Spiel am Tischkicker', 'kicker'],
+    ['ttSiege', 1, '🏓', 'Gewinne ein Tischtennis-Spiel', 'tischtennis'],
+    ['billardSiege', 1, '🎱', 'Gewinne eine Partie Billard', 'billard'],
+    ['dartsSiege', 1, '🎯', 'Gewinne beim Darts', 'darts'],
+    ['basket5Siege', 1, '🏀', 'Gewinne ein Spiel 5 gegen 5 in der Halle', 'basket5'],
+    ['fussball5Siege', 1, '⚽', 'Gewinne ein Fußballspiel 5 gegen 5', 'fussball5'],
+    ['volleySiege', 1, '🏐', 'Gewinne einen Volleyball-Satz', 'volley'],
+    ['streetballSiege', 1, '🏀', 'Gewinne ein Streetball-Spiel', 'streetball'],
+    ['tore', 2, '⚽', 'Schieß 2 Tore', 'fussball5'],
+    ['fussballTricks', 3, '⚽', 'Zeig 3 Tricks beim Fußball', 'fussball5'],
+    ['skateCupSiege', 1, '🛹', 'Gewinne ein Downhill-Rennen', 'downhill'],
+    ['rennFlows', 1, '🌈', 'Erreiche FLOW im Downhill-Cup', 'downhill'],
+  ];
+  const sportTag = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const sportCh = () => { const t = 'sport' + sportTag(); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return SPORT_CH[h % SPORT_CH.length]; };
+  let sportImSichern = false;
+  function sportChallenge() {   // { ch, erledigt, rest } – legt beim ersten Aufruf des Tages den Startwert an
+    const M = S && S.merke; if (!M) return null;
+    const t = sportTag(), ch = sportCh();
+    if (M.sportChTag !== t) { M.sportChTag = t; M.sportChBasis = M[ch[0]] || 0; M.sportChOk = false; }
+    return { ch, erledigt: !!M.sportChOk, rest: Math.max(0, ch[1] - ((M[ch[0]] || 0) - (M.sportChBasis || 0))) };
+  }
+  function sportChPruefen() {
+    const c = sportChallenge(); if (!c || c.erledigt || c.rest > 0) return;
+    const M = S.merke; M.sportChOk = true; M.sportChallenges = (M.sportChallenges || 0) + 1;
+    setTimeout(() => { ton('melodie2'); vib([20, 40, 20]); ui.toast('<b>🏅 Sport-Challenge geschafft!</b><span>' + c.ch[2] + ' ' + c.ch[3] + ' · schon ' + M.sportChallenges + ' geschafft</span>', 'ly-t-ent'); }, 3200);
+  }
+  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
 
   // ---------- Winterkleidung (Jugend-Kritik: „Top und kurze Hose im Schnee“) ----------
   // Je Modell und Stil: welche Teile im Winter (Kap. 4–6) aus einem anderen Stil kommen. Der Kopf bleibt – man erkennt alle wieder.
@@ -543,6 +573,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     sichern();
   }
   const emoteFrei = () => { if (!S) return []; const hab = new Set(freigeschaltet(S)); return EMOTES.filter((d) => hab.has(d.id)); };
+  ui.onErfolg = () => { if (!steuerung.emoteBis || performance.now() > steuerung.emoteBis) emoteSpielen('jubeln'); };   // Erfolg: die eigene Figur jubelt kurz mit
   function emoteSpielen(art, { vorschau = false } = {}) {
     if (!spieler || !EMOTE_SY[art]) return false;
     if (!vorschau && (!laeuft || imGespraech || ui.ebeneArt() || steuerung.sitzt || steuerung.brett || foto || !steuerung.frei || steuerung.kameraAus)) return false;
@@ -692,7 +723,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
-    const w = await ui.sportMenu(liste);
+    let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
+    if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
+    const w = await ui.sportMenu(liste, { challenge: chInfo });
     if (!w || !S) return;
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
     if (w.spezial === 'snow') { await snowSpiel(); return; }
@@ -1126,7 +1159,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!r.abbruch) {
       const M = S.merke; M.basket5 = (M.basket5 || 0) + 1; if (r.sieg) M.basket5Siege = (M.basket5Siege || 0) + 1;
       M.basket5Punkte = Math.max(M.basket5Punkte || 0, r.pkt || 0); sichern();
-      ui.toast('<b>🏀 Annexe ' + r.wir + ':' + r.die + ' Gäste' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.pkt + ' · Rebounds: ' + r.reb + ' · Vorlagen: ' + r.ass + ' · Würfe: ' + r.treffer + '/' + r.wuerfe + '</span>');
+      ui.toast('<b>🏀 Annexe ' + r.wir + ':' + r.die + ' Gäste' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.pkt + ' · Rebounds: ' + r.reb + ' · Vorlagen: ' + r.ass + ' · Würfe: ' + r.treffer + '/' + r.wuerfe + '</span>', r.sieg ? 'ly-t-ent' : '');
     }
     return r;
   }
@@ -1143,7 +1176,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!r) return;
     const M = S.merke; M.streetball = (M.streetball || 0) + 1; if (r.sieg) M.streetballSiege = (M.streetballSiege || 0) + 1;
     M.streetballPunkte = Math.max(M.streetballPunkte || 0, r.punkte || 0); sichern();
-    ui.toast('<b>🏀 Streetball ' + r.wir + ':' + r.die + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.punkte + ' · Vorlagen: ' + r.assists + ' · Ballgewinne: ' + r.steals + (r.gruen ? ' · grüne Würfe: ' + r.gruen : '') + '</span>');
+    ui.toast('<b>🏀 Streetball ' + r.wir + ':' + r.die + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.punkte + ' · Vorlagen: ' + r.assists + ' · Ballgewinne: ' + r.steals + (r.gruen ? ' · grüne Würfe: ' + r.gruen : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
   }
   const tt3d = createTischtennis({ scene, camera, steuerung, root, audio, rr, vib,
     holeGegner: async (id) => holeSpielFigur(id) });
@@ -1165,8 +1198,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     neon: ['3 Rennen gewonnen', (M) => (M.skateCupSiege || 0) + (M.snowCupSiege || 0) >= 3],
     tarn: ['10 Läufe gefahren', (M) => (M.skateCupLaeufe || 0) + (M.snowCupLaeufe || 0) >= 10],
     regenbogen: ['5-mal FLOW erreicht', (M) => (M.rennFlows || 0) >= 5],
-    zebra: ['3 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) >= 3],
-    lava: ['7 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) >= 7],
+    zebra: ['3 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) + (M.sportChallenges || 0) >= 3],
+    lava: ['7 Tages-Challenges geschafft', (M) => (M.rennChallenges || 0) + (M.sportChallenges || 0) >= 7],
   };
   const designFrei = (id) => { const R = DESIGN_REGEL[id]; try { return !!R && R[1](rennM()); } catch (e) { return false; } };
   const designName = (id) => (rennen.DESIGNS.find((d) => d.id === id) || rennen.DESIGNS[0]).name;
@@ -1309,10 +1342,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const M = S.merke; M.volleySpiele = (M.volleySpiele || 0) + 1;
     const neu = r.best > (M.volleyRekord || 0); if (neu) M.volleyRekord = r.best;
     if (r.modus === 'gegeneinander') {
-      if (r.wir || r.die) { M.volleyZuZweit = (M.volleyZuZweit || 0) + 1; ui.toast('<b>🏐 Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : 'Rot gewinnt.') + ' Revanche?</span>'); }
+      if (r.wir || r.die) { M.volleyZuZweit = (M.volleyZuZweit || 0) + 1; ui.toast('<b>🏐 Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : 'Rot gewinnt.') + ' Revanche?</span>', 'ly-t-ent'); }
     } else if (r.wir || r.die) {
       M.volleyMatches = (M.volleyMatches || 0) + 1; if (r.sieg) M.volleySiege = (M.volleySiege || 0) + 1;
-      ui.toast('<b>🏐 Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – Satz gewonnen!' : '') + '</b><span>Angriffspunkte: ' + (r.angriffPunkte || 0) + ' · Blocks: ' + (r.blocks || 0) + ' · Asse: ' + (r.asse || 0) + ' · Längster Ballwechsel: ' + r.best + (neu ? ' (Rekord!)' : '') + '</span>');
+      ui.toast('<b>🏐 Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – Satz gewonnen!' : '') + '</b><span>Angriffspunkte: ' + (r.angriffPunkte || 0) + ' · Blocks: ' + (r.blocks || 0) + ' · Asse: ' + (r.asse || 0) + ' · Längster Ballwechsel: ' + r.best + (neu ? ' (Rekord!)' : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
     }
     sichern();
     return r;
@@ -1585,11 +1618,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
     if (!r) return;
     if (r.modus === 'gegeneinander') {   // zu zweit gegeneinander: nur das Ergebnis
-      if (r.wir || r.die) { S.merke.fussball5ZuZweit = (S.merke.fussball5ZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : r.die > r.wir ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>'); }
+      if (r.wir || r.die) { S.merke.fussball5ZuZweit = (S.merke.fussball5ZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : r.die > r.wir ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>', r.wir !== r.die ? 'ly-t-ent' : ''); }
       return;
     }
     const M = S.merke; M.fussball5 = (M.fussball5 || 0) + 1; M.fussballTricks = (M.fussballTricks || 0) + (r.tricks || 0); if (r.sieg) M.fussball5Siege = (M.fussball5Siege || 0) + 1; M.tore = (M.tore || 0) + (r.tore || 0); sichern();
-    ui.toast('<b>⚽ Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – gewonnen!' : r.unentschieden ? ' – unentschieden' : '') + '</b><span>Deine Tore: ' + r.tore + ' · Vorlagen: ' + r.vorlagen + ' · Schüsse: ' + r.schuesse + (r.tricks ? ' · Tricks: ' + r.tricks : '') + '</span>');
+    ui.toast('<b>⚽ Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – gewonnen!' : r.unentschieden ? ' – unentschieden' : '') + '</b><span>Deine Tore: ' + r.tore + ' · Vorlagen: ' + r.vorlagen + ' · Schüsse: ' + r.schuesse + (r.tricks ? ' · Tricks: ' + r.tricks : '') + '</span>', r.sieg ? 'ly-t-ent' : '');
   }
   const fussball = createFussball({ scene, steuerung, input, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, onSchuss: () => geste('Elfmeter', 900),
     onTor: () => { S.merke.tore = (S.merke.tore || 0) + 1; sichern(); ton('melodie2'); vib([20, 30, 20]); geste('Jubeln', 2700);
@@ -1623,6 +1656,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!S || !S.merke) return;
     const neu = pokale.aktualisiere(S);
     if (!pokaleBereit) { pokaleBereit = true; return; }   // beim ersten Mal nur aufbauen, keine Meldungen für Altes
+    if (neu.length) ui.konfetti(70);
     for (const p of neu) ui.toastLeise('<b>🏆 Neuer Pokal: ' + p.name + '</b><span>Er steht jetzt im Pausenraum (Kantine) im Regal.</span>', 'ly-t-ent');
   }
   const rekordTafel = (() => {
@@ -2014,6 +2048,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const h = welt.orte.halle; steuerung.teleport(h.x, h.z, h.yaw); steuerung.kamera(0.016, true); weitsichtAlle();
     steuerung.frei = true; input.setEnabled(true);
     raumAlt = undefined; auftragZeigen('halle');
+    setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ } }, neu ? 60000 : 9000);
     if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt()) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();
   }

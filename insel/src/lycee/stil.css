@@ -2150,3 +2150,18 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.rn.rn-blitz::before { animation: rnBlitz .35s ease-out; }
 @keyframes rnBlitz { 0% { height: 100%; background: rgba(255,255,255,.55); } 100% { height: 0; background: rgba(255,255,255,0); } }
 .sb.rn .rn-bahn u.geist { background: rgba(159,216,255,.7) !important; border: 2px dashed #fff; }
+/* Konfetti bei Erfolgen */
+.ly-konfetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+.ly-konfetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation-name: lyKonfetti; animation-timing-function: cubic-bezier(.25,.6,.45,1); animation-fill-mode: forwards; }
+@keyframes lyKonfetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 105vh) rotate(var(--rot)); } }
+/* Sport-Challenge des Tages im Sport-Menü */
+.ly-sport-ch { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(100deg, #ff7a18, #ff3d77 55%, #a83dff); color: #fff; box-shadow: 0 6px 18px rgba(255, 61, 119, .28); }
+.ly-sport-ch .sy { font-size: 28px; line-height: 1; }
+.ly-sport-ch div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ly-sport-ch b { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.ly-sport-ch span { font-weight: 700; font-size: 16px; }
+.ly-sport-ch i { font-style: normal; font-weight: 800; text-align: right; white-space: nowrap; }
+.ly-sport-ch i small { display: block; font-weight: 600; font-size: 11px; opacity: .85; }
+.ly-sport-ch.ok { background: linear-gradient(100deg, #1fa463, #2bb3a3); box-shadow: 0 6px 18px rgba(31, 164, 99, .25); }
+.ly-sport button.ch { position: relative; border-color: #ff3d77; box-shadow: 0 0 0 2px #ff3d77 inset, 0 4px 14px rgba(255, 61, 119, .25); }
+.ly-sport button.ch::after { content: '🏅'; position: absolute; top: 6px; right: 8px; font-size: 18px; }

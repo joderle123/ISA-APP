@@ -147,9 +147,9 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         if (!darts) return;
         const pa = await gegnerWaehlen('Darts', { zuZweit: true }); if (!pa) return;
         const r = await darts(pa); if (!r) return;
-        if (r.zuZweit) { if (r.ich === 0 || r.er === 0) { s.merke.dartsZuZweit = (s.merke.dartsZuZweit || 0) + 1; sichern(); ui.toast('<b>🎯 Darts zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Rest: Blau ' + r.ich + ' · Rot ' + r.er + '</span>'); } return; }
+        if (r.zuZweit) { if (r.ich === 0 || r.er === 0) { s.merke.dartsZuZweit = (s.merke.dartsZuZweit || 0) + 1; sichern(); ui.toast('<b>🎯 Darts zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Rest: Blau ' + r.ich + ' · Rot ' + r.er + '</span>', 'ly-t-ent'); } return; }
         s.merke.darts = (s.merke.darts || 0) + 1; if (r.sieg) { s.merke.dartsSiege = (s.merke.dartsSiege || 0) + 1; besiegt(s, 'dartsBesiegt', pa.id, 'Darts-Profi'); } sichern();
-        ui.toast('<b>🎯 Darts' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Rest: du ' + r.ich + ' · ' + pa.name + ' ' + r.er + '</span>'); return; }
+        ui.toast('<b>🎯 Darts' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Rest: du ' + r.ich + ' · ' + pa.name + ' ' + r.er + '</span>', r.sieg ? 'ly-t-ent' : ''); return; }
       case 'arbeiten': steuerung.setzen(i.sitz.x, i.sitz.z, i.sitz.yaw); await blattWahl(); return;
       case 'kabel': {
         const k = s.merke.kabel = (s.merke.kabel || []); if (!k.includes(i.kabel)) k.push(i.kabel); sichern(); ton('pling'); onKabel && onKabel(i.kabel);
@@ -224,12 +224,12 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
           const pa = await gegnerWaehlen('Tischtennis', { zuZweit: true }); if (!pa) return;
           const r = await tt3d(pa); if (!r) return;
           if (r.zuZweit) {
-            if (r.ich || r.er) { s.merke.ttZuZweit = (s.merke.ttZuZweit || 0) + 1; sichern(); ui.toast('<b>🏓 Tischtennis zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Längster Ballwechsel: ' + r.laengster + '</span>'); }
+            if (r.ich || r.er) { s.merke.ttZuZweit = (s.merke.ttZuZweit || 0) + 1; sichern(); ui.toast('<b>🏓 Tischtennis zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Längster Ballwechsel: ' + r.laengster + '</span>', r.ich !== r.er ? 'ly-t-ent' : ''); }
             return;
           }
           s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, r.laengster); s.merke.ttSiege = (s.merke.ttSiege || 0) + (r.sieg ? 1 : 0);
           sichern();
-          ui.toast('<b>' + (r.sieg ? 'Gewonnen ' : r.ich + r.er ? 'Spiel ' : 'Aufgehört ') + r.ich + ':' + r.er + '</b><span>Längster Ballwechsel: ' + r.laengster + (r.laengster && r.laengster >= s.merke.ttRekord ? ' – dein Rekord!' : ' · Rekord: ' + s.merke.ttRekord) + '</span>');
+          ui.toast('<b>' + (r.sieg ? 'Gewonnen ' : r.ich + r.er ? 'Spiel ' : 'Aufgehört ') + r.ich + ':' + r.er + '</b><span>Längster Ballwechsel: ' + r.laengster + (r.laengster && r.laengster >= s.merke.ttRekord ? ' – dein Rekord!' : ' · Rekord: ' + s.merke.ttRekord) + '</span>', r.sieg ? 'ly-t-ent' : '');
           return;
         }
         const pa = partner(); const b = await ui.tischtennis({ gegner: pa ? pa.name : '' }); s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, b);
@@ -286,7 +286,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       }
       case 'billard': {   // Pausenraum: Billard gegen eine Mitspielerin / einen Mitspieler
         const pa = await gegnerWaehlen('Billard', { zuZweit: true }); const r = await billard(pa); if (!r || r.abbruch) return;
-        if (r.zuZweit) { s.merke.billardZuZweit = (s.merke.billardZuZweit || 0) + 1; sichern(); ui.toast('<b>🎱 Billard zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Revanche?</span>'); return; }
+        if (r.zuZweit) { s.merke.billardZuZweit = (s.merke.billardZuZweit || 0) + 1; sichern(); ui.toast('<b>🎱 Billard zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Revanche?</span>', 'ly-t-ent'); return; }
         if (r.gewonnen) besiegt(s, 'billardBesiegt', pa ? pa.id : 'dario', 'Billard-Profi');
         s.merke.billard = (s.merke.billard || 0) + 1; if (r.gewonnen) s.merke.billardSiege = (s.merke.billardSiege || 0) + 1; sichern();
         ui.toast('<b>🎱 ' + (r.gewonnen ? 'Gewonnen!' : 'Verloren – knapp.') + '</b><span>' + (r.gewonnen ? '„Revanche. In der nächsten Pause.“' : '„Gut gespielt. Nochmal?“') + '</span>', r.gewonnen ? 'ly-t-ent' : undefined);
@@ -296,7 +296,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const pa = kicker ? await gegnerWaehlen('Tischkicker', { zuZweit: true }) : null;
         const r = kicker ? await kicker(pa) : { ich: 3 + Math.floor(Math.random() * 4), er: 3 + Math.floor(Math.random() * 4) };
         if (pa && pa.zuZweit) {   // zu zweit: kein Sieg über eine Spielfigur, nur das Ergebnis
-          if (r && (r.ich || r.er)) { s.merke.kickerZuZweit = (s.merke.kickerZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Kicker zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>'); }
+          if (r && (r.ich || r.er)) { s.merke.kickerZuZweit = (s.merke.kickerZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Kicker zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>', r.ich !== r.er ? 'ly-t-ent' : ''); }
           return;
         }
         if (r && r.ich > r.er) besiegt(s, 'kickerBesiegt', pa ? pa.id : 'dario', 'Kicker-Champion');
@@ -304,7 +304,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const { ich, er } = r;
         s.merke.kicker = (s.merke.kicker || 0) + 1; if (ich > er) s.merke.kickerSiege = (s.merke.kickerSiege || 0) + 1; ton('klack'); sichern();
         const SPRUCH = ich > er ? ['„Revanche! Morgen!“', '„Der Kicker klemmt links. Ehrlich!“'] : ich < er ? ['„Gut gespielt. Echt.“', '„Nächstes Mal tauschen wir die Seiten.“'] : ['„Unentschieden. Das Beste.“'];
-        ui.toast('<b>⚽ Kicker ' + ich + ':' + er + '</b><span>' + SPRUCH[Math.floor(Math.random() * SPRUCH.length)] + '</span>');
+        ui.toast('<b>⚽ Kicker ' + ich + ':' + er + '</b><span>' + SPRUCH[Math.floor(Math.random() * SPRUCH.length)] + '</span>', ich > er ? 'ly-t-ent' : '');
         return;
       }
       case 'jukebox': {   // Musik im Pausenraum wechseln (eigene synthetische Stücke)

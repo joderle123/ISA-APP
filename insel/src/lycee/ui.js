@@ -307,8 +307,21 @@ export function createUI({ root, input, speech }) {
       if (!leiseQ.length) { clearInterval(leiseT); leiseT = null; }
     }, 400);
   };
+  // Konfetti bei Erfolgen (gelbe Meldungen, nicht die leisen) – höchstens alle 3 s, nie bei „weniger Bewegung“
+  let konfettiBis = 0;
+  const wenigBewegung = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  ui.konfetti = (n = 46) => {
+    const jetzt = performance.now(); if (wenigBewegung || jetzt < konfettiBis) return; konfettiBis = jetzt + 3000;
+    const box = document.createElement('div'); box.className = 'ly-konfetti'; box.setAttribute('aria-hidden', 'true');
+    const F = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffa94d'];
+    for (let i = 0; i < n; i++) { const k = document.createElement('i'); k.style.left = (Math.random() * 100).toFixed(1) + '%'; k.style.background = F[i % F.length];
+      k.style.setProperty('--dx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px'); k.style.setProperty('--rot', ((Math.random() - 0.5) * 1440).toFixed(0) + 'deg');
+      k.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's'; k.style.animationDuration = (1.6 + Math.random() * 1.1).toFixed(2) + 's'; if (i % 3 === 0) k.style.borderRadius = '50%'; box.appendChild(k); }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
+  };
   ui.toast = (t, art = '') => {
     const x = el('div', 'ly-toast ' + art, t); toastBox.appendChild(x);
+    if (/\bly-t-ent\b/.test(art) && !/ly-t-leise/.test(art)) { ui.konfetti(); if (ui.onErfolg) setTimeout(() => { try { ui.onErfolg(); } catch (e) { /* egal */ } }, 350); }
     const ms = Math.min(9000, 2600 + x.textContent.length * 45);   // Länge bestimmt die Zeit; Antippen hält fest
     let tw = setTimeout(() => x.classList.add('weg'), ms), tr = setTimeout(() => x.remove(), ms + 600);
     x.addEventListener('click', () => { clearTimeout(tw); clearTimeout(tr); x.classList.toggle('fest'); if (!x.classList.contains('fest')) { x.classList.add('weg'); setTimeout(() => x.remove(), 600); } });
@@ -501,9 +514,11 @@ export function createUI({ root, input, speech }) {
   // Zähler für neue Nachrichten am Handy-Knopf
   knoepfe.querySelector('[data-k="sport"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onSport && ui.onSport(); else if (ebene.dataset.art === 'sport') ebeneZu(); };
   // Sport-Menü (10.12.2026): jedes Sportspiel von überall starten. liste: [{ sy, t, x, start }] → Promise mit dem gewählten Eintrag oder null
-  ui.sportMenu = (liste) => new Promise((ok) => {
-    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2><p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
-      liste.map((x, i) => '<button type="button" data-i="' + i + '"><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></button>').join('') + '</div>' +
+  ui.sportMenu = (liste, o = {}) => new Promise((ok) => {
+    const c = o.challenge;   // Sport-Challenge des Tages: { sy, text, erledigt, rest, anzahl }
+    const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';
+    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
+      liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></button>').join('') + '</div>' +
       '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
     const fertig = (w) => { ebeneZu(); ok(w); };
     k.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => fertig(liste[+b.dataset.i]); });

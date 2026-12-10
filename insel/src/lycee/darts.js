@@ -155,7 +155,12 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         msg(w.punkte === 0 ? w.text : w.text + '  +' + w.punkte, w.punkte >= 50 ? '#7CFC9A' : w.punkte >= 40 ? '#cfe8ff' : '#fff', 1.0);
         if (rest[dran] === 0) { ende = true; msg(zuZweit ? '🏆 ' + N[dran] + ' gewinnt! Genau 0.' : dran === 0 ? 'Gewonnen! 🎯 Genau 0.' : gegnerName + ' gewinnt', '#f2b134', 3); if (dran === 1 && gegner) gegner.spiele('Jubeln', { einmal: true }); nach(3.2, beenden); tafel(); return; }
         wurf++;
-        if (wurf >= 3) wechsel(1.2); else tafel();
+        if (wurf >= 3) {   // große Runde feiern: 100+ und das Maximum 180
+          const summe = runden[dran].reduce((x, y) => x + y.punkte, 0);
+          if (summe === 180) { msg('🔥 180! MAXIMUM!', '#ff6b6b', 2.2); ton('melodie2'); vib([30, 40, 30, 40, 60]); wechsel(2.2); }
+          else if (summe >= 100) { msg('💯 ' + summe + ' in einer Runde!', '#7CFC9A', 1.7); ton('melodie2'); vib([20, 30, 20]); wechsel(1.7); }
+          else wechsel(1.2);
+        } else tafel();
       };
       const wechsel = (sek) => {
         pause = sek; tafel();

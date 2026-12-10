@@ -428,6 +428,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     const ichGewinne = sieger === 'ich';
     Sx.ergebnis = Sx.zwei ? { zuZweit: true, sieger: nm(sieger), blau: ichGewinne, gewonnen: false } : { gewonnen: ichGewinne };
     const text = Sx.zwei ? '🏆 ' + nm(sieger) + ' gewinnt!' : ichGewinne ? '🏆 Gewonnen! Die 8 ist drin.' : nm(sieger) + ' gewinnt';
+    if ((ichGewinne || Sx.zwei) && ui && ui.konfetti) ui.konfetti(60);
     Sx.msg((grund ? grund + ' – ' : '') + text, Sx.zwei ? Sx.farbe(sieger) : ichGewinne ? '#ffd166' : '#ffb0bb', 3.4);
     ton(ichGewinne || Sx.zwei ? 'melodie2' : 'klack'); vib(ichGewinne ? 30 : 10);
     if (Sx.gf && Sx.gf.spiele) Sx.gf.spiele(ichGewinne ? 'Idle' : 'Jubeln', { einmal: true });

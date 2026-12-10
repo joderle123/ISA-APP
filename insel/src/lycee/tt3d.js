@@ -303,7 +303,9 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         S.forEach((X) => { X.fenster = null; X.druckZ = null; X.anflug = null; X.druecke = 0; });
         S[k].p++; dbg.gruende[grund] = (dbg.gruende[grund] || 0) + 1; dbg.ballwechsel.push(ballwechsel);
         laengster = Math.max(laengster, ballwechsel);
-        msg(grund + (zuZweit ? ' – Punkt für ' + S[k].name : k === 0 ? ' – Punkt für dich' : ' – Punkt für ' + S[1].name), zuZweit ? FARBE[k] : k === 0 ? '#7CFC9A' : '#ffd166', 1.5);
+        const pa = S[0].p, pc = S[1].p, mball = Math.max(pa, pc) >= 10 && Math.abs(pa - pc) === 1 && !((pa >= 11 || pc >= 11) && Math.abs(pa - pc) >= 2);
+        msg((ballwechsel >= 8 ? '🔥 ' + ballwechsel + ' Schläge! ' : '') + grund + (zuZweit ? ' – Punkt für ' + S[k].name : k === 0 ? ' – Punkt für dich' : ' – Punkt für ' + S[1].name) + (mball ? ' · Matchball!' : pa === pc && pa >= 10 ? ' · Verlängerung!' : ''), zuZweit ? FARBE[k] : k === 0 ? '#7CFC9A' : '#ffd166', mball ? 2 : 1.5);
+        if (ballwechsel >= 8 && vib) vib([15, 25, 15]);
         ballwechsel = 0;
         const a = S[0].p, c = S[1].p;
         if ((a + c) % 2 === 0 || (a >= 10 && c >= 10)) aufschlaeger = 1 - aufschlaeger;
