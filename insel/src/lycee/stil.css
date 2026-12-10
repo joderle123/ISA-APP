@@ -2143,3 +2143,10 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 /* Basketball: HEISS-Serie */
 .sb.b5.b5-heiss .b5-tafel, .sb.b5.b5-heiss [data-t="tafel"] { box-shadow: 0 0 16px #ff8c42, 0 0 34px rgba(255,93,42,.6); }
 .sb.b5.b5-heiss::after { content: '🔥 HEISS'; position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 64px); transform: translateX(-50%); font: 900 20px system-ui, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 10px #ff5d2a, 0 0 20px #ffb703; animation: rnFlowPuls .5s ease-in-out infinite alternate; pointer-events: none; }
+/* Rennen: Bewertung großer Tricks, Blitz, Geist-Punkt */
+.sb.rn .rn-wow { position: absolute; top: 25%; left: 0; right: 0; text-align: center; font: 900 clamp(26px, 6vw, 52px) system-ui, sans-serif; letter-spacing: .04em; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 18px currentColor; opacity: 0; pointer-events: none; }
+.sb.rn .rn-wow.neu { animation: rnWow 1.3s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes rnWow { 0% { opacity: 0; transform: scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: scale(1.25) rotate(3deg); } 30% { transform: scale(1) rotate(-2deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1) translateY(-14px); } }
+.sb.rn.rn-blitz::before { animation: rnBlitz .35s ease-out; }
+@keyframes rnBlitz { 0% { height: 100%; background: rgba(255,255,255,.55); } 100% { height: 0; background: rgba(255,255,255,0); } }
+.sb.rn .rn-bahn u.geist { background: rgba(159,216,255,.7) !important; border: 2px dashed #fff; }

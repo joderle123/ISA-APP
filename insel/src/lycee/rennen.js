@@ -280,7 +280,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   }
 
   // ---------- Spiel ----------
-  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [] } = {}) {
+  function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
@@ -303,6 +303,28 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       R.push(neuFahrer(steuerung.figur, ichName, 1, true, 0));
       if (!allein) for (let i = 0; i < 3; i++) { const m = gegner[i] || { id: null, name: ['Kim', 'Noah', 'Lea'][i] }; let f = null; try { f = holeFigur ? await holeFigur(m) : null; } catch (e) { f = null; } R.push(neuFahrer(f, m.name, (m.koennen || 1) * (leicht ? 0.88 : 1), false, i + 1)); }
       const ich = R[0];
+      // ---------- Geist: dein bester Trick-Lauf fährt durchsichtig mit ----------
+      const spur = [], SPUR_DT = 0.2; let spurT = 0;
+      let geistObj = null;
+      if (allein && !titel && Array.isArray(geist) && geist.length > 10) {
+        const gm = new THREE.MeshBasicMaterial({ color: '#5fd0ff', transparent: true, opacity: 0.55, depthWrite: false });
+        geistObj = new THREE.Group();
+        const k = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 10), gm); k.position.y = 0.75; geistObj.add(k);
+        const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), gm); kopf.position.y = 1.38; geistObj.add(kopf);
+        const bb = new THREE.Mesh(new THREE.BoxGeometry(art === 'snow' ? 0.29 : 0.21, 0.03, art === 'snow' ? 1.36 : 0.7), gm); bb.position.y = 0.08; geistObj.add(bb);
+        scene.add(geistObj);
+      }
+      const _gp = new THREE.Vector3();
+      function geistTick() {
+        if (!geistObj) return;
+        const f = zeit / SPUR_DT, i = Math.floor(f), u = f - i, a = geist[Math.min(i, geist.length - 1)], b = geist[Math.min(i + 1, geist.length - 1)];
+        const gs = a[0] + (b[0] - a[0]) * u, gd = a[1] + (b[1] - a[1]) * u, gy = a[2] + (b[2] - a[2]) * u;
+        weltPunkt(T, gs, gd, gy, geistObj.position); mitte(T, gs, _m); geistObj.rotation.set(0, _m.psi, 0);
+        geistObj.visible = zustand === 'rennen' && Math.abs(gs - ich.s) > 0.8;
+        if (geistPunkt) geistPunkt.style.left = (klemm(gs / T.ziel, 0, 1) * 100).toFixed(1) + '%';
+        void _gp;
+      }
+      let geistPunkt = null;
       // ---------- Effekte: Partikel, Beat, Zeitlupe, FLOW ----------
       const fx = createPartikel(scene, 700);
       const beat = createRennBeat(audio, art === 'snow' ? { bpm: 132, grundtoene: [45, 41, 48, 43] } : { bpm: 124, grundtoene: [40, 36, 43, 38] });
@@ -346,7 +368,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         '<div class="rn-boost"><i data-t="boost"></i><b>BOOST</b></div>' +
         '<div class="rn-bal" data-t="bal" hidden><i data-t="balz"></i></div>' +
         '<div class="rn-speed" data-t="speed"></div><div class="rn-flowtag" data-t="flow">🔥 FLOW</div>' +
-        '<div class="sb-msg" data-t="msg"></div><div class="rn-trick" data-t="trick"></div><div class="rn-count" data-t="count"></div>' +
+        '<div class="sb-msg" data-t="msg"></div><div class="rn-trick" data-t="trick"></div><div class="rn-wow" data-t="wow"></div><div class="rn-count" data-t="count"></div>' +
         '<div class="rn-joy"><div class="f5-joy hud-interactive" data-joy="0"><span></span></div></div>' +
         '<div class="rn-kn"><button type="button" class="sb-k hud-interactive rn-b" data-a="boost">Boost</button><button type="button" class="sb-k hud-interactive" data-a="grab">Grab</button><button type="button" class="sb-k hud-interactive" data-a="flip">Flip</button><button type="button" class="sb-k hud-interactive" data-a="dreh">Drehen</button><button type="button" class="sb-k gross hud-interactive" data-a="sprung">Sprung</button></div>' +
         '<div class="sb-tipp"><span class="pc"><kbd>A</kbd><kbd>D</kbd> lenken · <kbd>S</kbd> Hocke · <kbd>Leertaste</kbd> halten, loslassen = Sprung · Luft: <kbd>K</kbd> Drehen · <kbd>J</kbd> Flip · <kbd>L</kbd> Grab · <kbd>Shift</kbd> Boost</span><span class="touch">Links lenken (nach unten = Hocke) · Sprung halten und loslassen · in der Luft Drehen, Flip, Grab</span></div>' +
@@ -355,6 +377,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       root.appendChild(hud); root.classList.add('sb-modus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
       const punkte = R.map((x) => { const e = document.createElement('u'); e.style.background = FARBEN[x.i % 4]; if (x.ich) e.className = 'ich'; $('bahn').appendChild(e); return e; });
+      if (geistObj) { geistPunkt = document.createElement('u'); geistPunkt.className = 'geist'; $('bahn').appendChild(geistPunkt); }
       let msgT = 0, trickT = 0;
       const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const trickZeigen = (t, farbe = '#ffd166') => { const m = $('trick'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); trickT = 2.2; };
@@ -423,6 +446,8 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (perfekt) x.st.perfekt++;
         if (perfekt && x.v < vMaxVon(x)) x.v += 1.2;
         if (x.ich && x.combo >= 3 && comboVor < 3 && flowT <= 0) { flowT = 8; x.st.flows++; hud.classList.add('rn-flow'); beat.setFlow(true); ton('rn_flow'); vib([20, 30, 20, 30, 40]); setTimeout(() => msg('🔥 FLOW! Boost ohne Ende, Punkte ×2', '#ffb703', 2), 500); }
+        if (x.ich) { const q = p / (art === 'snow' ? 3 : 1), wow = q >= 6000 ? ['LEGENDÄR!', '#ff5d8f'] : q >= 3000 ? ['WAHNSINN!', '#ffb703'] : q >= 1500 ? ['Krass!', '#7dd3fc'] : q >= 600 ? ['Stark!', '#7CFC9A'] : null;
+          if (wow) { const e = $('wow'); e.textContent = wow[0]; e.style.color = wow[1]; e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); if (q >= 3000) { hud.classList.remove('rn-blitz'); void hud.offsetWidth; hud.classList.add('rn-blitz'); schuettel = Math.max(schuettel, 0.3); } } }
         if (x.ich) { trickZeigen(teile.join(' + ') + '  +' + p + (x.combo > 1 ? ' ×' + x.combo : ''), perfekt ? '#7CFC9A' : '#ffd166'); if (perfekt) msg('Sauber gelandet!', '#7CFC9A', 0.9); ton('rn_trick'); vib(perfekt ? 16 : 8); $('combo').textContent = x.combo > 1 ? 'Kombo ×' + x.combo : ''; }
       }
       function landen(x) {
@@ -583,7 +608,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
       function platzierung() { return [...R].sort((a, b) => (a.ziel && b.ziel ? a.ziel.zeit - b.ziel.zeit : a.ziel ? -1 : b.ziel ? 1 : b.s - a.s)); }
       function zielEinlauf(x) {
-        x.ziel = { zeit, platz: R.filter((y) => y.ziel).length + 1 };
+        x.ziel = { zeit, platz: R.filter((y) => y.ziel).length + 1 }; x.fertigEcht = true;
         if (x.fig && x.fig.spiele) x.fig.spiele(x.ziel.platz === 1 ? 'Jubeln' : 'Idle', { einmal: x.ziel.platz === 1 });
         if (x.ich) {
           ton('melodie2'); vib(30);
@@ -614,14 +639,14 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           '<p class="b5-mvp">' + (allein ? 'Bronze ' + A.medaillen[0] + ' · Silber ' + A.medaillen[1] + ' · Gold ' + A.medaillen[2] : 'Tricks füllen den Boost – wer mehr springt, fährt schneller.') + '</p>' +
           '<button type="button" class="b5-ok hud-interactive" data-k="fertig">Weiter</button>';
         el.querySelector('[data-k="fertig"]').onclick = () => beenden();
-        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length, st: ich.st };
+        ergebnis = { art, modus, platz: ich.ziel.platz, zeit: ich.ziel.zeit, punkte: ich.punkte, medaille: allein ? (ich.punkte >= A.medaillen[2] ? 3 : ich.punkte >= A.medaillen[1] ? 2 : ich.punkte >= A.medaillen[0] ? 1 : 0) : 0, von: R.length, st: ich.st, spur: allein && ich.fertigEcht ? spur.concat([[Math.round(T.ziel * 10) / 10, Math.round(ich.d * 100) / 100, Math.round(ich.y * 100) / 100]]) : null };
       }
       function beenden() {
         if (!lauf) return;
         lauf = null;
         document.removeEventListener('keydown', runter, true); document.removeEventListener('keyup', hoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        beat.stop(); fx.weg(); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
+        beat.stop(); fx.weg(); if (geistObj) scene.remove(geistObj); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
         for (const x of R) {
           if (x.fig) { if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
           scene.remove(x.wurzel);
@@ -645,7 +670,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           const alt = Math.ceil(count); count -= dt; const neu = Math.ceil(count);
           if (neu !== alt) { $('count').textContent = neu > 0 ? String(neu) : 'LOS!'; $('count').classList.remove('neu'); void $('count').offsetWidth; $('count').classList.add('neu'); ton(neu > 0 ? 'rn_piep' : 'rn_los'); }
           if (count <= 0) { zustand = 'rennen'; beat.setStufe(1); for (const x of R) x.v = A.vStart + (x.ich ? 0.4 : Math.random() * 0.4); setTimeout(() => { if ($('count')) $('count').textContent = ''; }, 700); }
-        } else if (zustand === 'rennen') zeit += dt;
+        } else if (zustand === 'rennen') { zeit += dt; spurT += dt; if (spurT >= SPUR_DT && !ich.ziel) { spurT -= SPUR_DT; spur.push([Math.round(ich.s * 10) / 10, Math.round(ich.d * 100) / 100, Math.round(ich.y * 100) / 100]); } }
         // Eingabe des Spielers
         const tx = (ein.tasten.KeyD || ein.tasten.ArrowRight ? 1 : 0) - (ein.tasten.KeyA || ein.tasten.ArrowLeft ? 1 : 0), ty = (ein.tasten.KeyW || ein.tasten.ArrowUp ? 1 : 0) - (ein.tasten.KeyS || ein.tasten.ArrowDown ? 1 : 0);
         ich.lenk = klemm(ein.joy ? ein.x * 1.15 : tx, -1, 1); ich.tuck = (ein.joy ? ein.y < -0.45 : ty < 0) && zustand === 'rennen';
@@ -666,6 +691,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
           for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (Math.abs(a.s - b.s) < 0.9 && Math.abs(a.d - b.d) < 0.55 && !a.luft && !b.luft) { const sg = a.d > b.d ? 1 : -1; a.vd += sg * 1.4; b.vd -= sg * 1.4; } }
         }
         for (const x of R) zeichne(x, dt);
+        geistTick();
         fx.update(dt, camera, leinwand ? leinwand.height : 800);
         if (zustand === 'rennen' && ich.s > T.ziel * 0.72) beat.setStufe(2);
         if (endeT > 0) { endeT -= dt; if (endeT <= 0 && zustand !== 'ende') zeigeEnde(); }
