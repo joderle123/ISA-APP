@@ -1081,7 +1081,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function dartsSpiel(pa) {
     if (fahrt) absteigen(); ui.hinweis(null);
     const g = pa || { id: 'dario', name: 'Dario' };
-    return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht });
+    return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht, zuZweit: !!g.zuZweit });
   }
   // Basketball 5 gegen 5 in der Hall des sports (10.12.2026): dein Team in Blau (vier aus den Mitspielenden), Gäste in Rot
   const b5Figuren = {};
@@ -1475,7 +1475,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // ---------- Tischkicker in 3D im Pausenraum (kicker3d.js) ----------
   const kicker3d = createKicker3d({ scene, camera, steuerung, ui, root, rr, ton: (a) => (a === 'klack' ? geraeusch('pfosten') : ton(a)), vib, canvas: rr.renderer.domElement, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
   // ---------- Billard im Pausenraum (billard.js) ----------
-  const billard = createBillard({ scene, camera, steuerung, ui, rr, ton, vib, canvas: rr.renderer.domElement, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
+  const billard = createBillard({ scene, camera, steuerung, ui, rr, ton, vib, canvas: rr.renderer.domElement, root, holeFigur: async (id) => (id ? holeSpielFigur(id) : null) });
   // ---------- Rekord-Tafel im Pausenraum (Westwand der Kantine): eigene Rekorde neben dem Schulrekord ----------
   // Pokal-Regal an der Westwand des Pausenraums (pokale.js): neue Pokale = Meldung, sonst nur Anzeige
   const pokale = createPokale({ scene, x: POKAL_REGAL.x, z0: POKAL_REGAL.z0, z1: POKAL_REGAL.z1 });

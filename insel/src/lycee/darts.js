@@ -2,6 +2,8 @@
 // Echte Scheibe an der Wand, man steht an der Linie. Zielen: WASD/Joystick oder mit dem Finger ziehen, das Fadenkreuz
 // zittert leicht (wie die Hand). E / Leertaste oder „Werfen“ = Pfeil fliegt. Spiel „301“: von 301 auf genau 0,
 // je Runde drei Pfeile, unter 0 = überworfen (Runde zählt nicht). Gegen eine Mitspielerin oder einen Mitspieler.
+// Dez. 2026: zu zweit am selben Gerät (Blau/Rot) · „Werfen“ halten = Hand wird ruhig (nicht zu lange, sonst zittert sie), loslassen = Wurf
+// · Weg-Anzeige: mit welchen Pfeilen man genau auf 0 kommt.
 import * as THREE from 'three';
 
 export const DARTS = { x: 9.6, z: -13.93, y: 1.73, linieZ: -11.56 };   // Scheibe an der Nordwand der Kantine (Pausenraum), Wurflinie 2,37 m davor
@@ -19,6 +21,17 @@ export function dartWert(u, v) {
   if (r >= RAD.doppelI) return { punkte: feld * 2, text: 'Doppel ' + feld };
   if (r >= RAD.tripleI && r <= RAD.tripleA) return { punkte: feld * 3, text: 'Triple ' + feld };
   return { punkte: feld, text: String(feld) };
+}
+// Weg auf genau 0 mit höchstens n Pfeilen (einfaches Aus: jedes Feld zählt)
+const WERTE = (() => { const w = []; for (let f = 20; f >= 1; f--) w.push({ p: 3 * f, t: 'T' + f }); w.push({ p: 50, t: 'Bull' }, { p: 25, t: '25' }); for (let f = 20; f >= 1; f--) w.push({ p: 2 * f, t: 'D' + f }); for (let f = 20; f >= 1; f--) w.push({ p: f, t: String(f) }); return w; })();
+const LETZTER = [...WERTE.filter((x) => /^\d+$/.test(x.t)), ...WERTE.filter((x) => x.t[0] === 'D'), ...WERTE.filter((x) => x.t[0] === 'T'), WERTE.find((x) => x.t === '25'), WERTE.find((x) => x.t === 'Bull')];
+export function wegZuNull(rest, n) {
+  const eins = (r) => LETZTER.find((x) => x.p === r);
+  if (rest <= 0) return null;
+  if (n >= 1) { const a = eins(rest); if (a) return [a.t]; }
+  if (n >= 2) for (const a of WERTE) { if (a.p >= rest) continue; const b = eins(rest - a.p); if (b) return [a.t, b.t]; }
+  if (n >= 3) for (const a of WERTE) for (const b of WERTE) { if (a.p + b.p >= rest) continue; const c = eins(rest - a.p - b.p); if (c) return [a.t, b.t, c.t]; }
+  return null;
 }
 // Mitte eines Feldes (für die Gegner-KI)
 function feldMitte(feld, art) {
@@ -67,12 +80,13 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
   kreuz.renderOrder = 20;
 
   let lauf = null;
-  function spiel({ gegnerId = 'dario', gegnerName = 'Dario', staerke = 1, leicht = false } = {}) {
+  function spiel({ gegnerId = 'dario', gegnerName = 'Dario', staerke = 1, leicht = false, zuZweit = false } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw;
       steuerung.teleport(DARTS.x - 0.5, DARTS.linieZ + 0.3, Math.PI); steuerung.frei = false; steuerung.kameraAus = true;
-      const gegner = holeFigur ? await holeFigur(gegnerId) : null;
+      const N = zuZweit ? ['Blau', 'Rot'] : ['Du', gegnerName], mensch = (k) => k === 0 || zuZweit, FARBE = zuZweit ? ['#4f8fe0', '#e05555'] : ['#ffd166', '#5fa0d0'];
+      const gegner = holeFigur && !zuZweit ? await holeFigur(gegnerId) : null;
       if (gegner) { scene.add(gegner.group); gegner.group.position.set(DARTS.x + 1.3, 0, DARTS.linieZ + 0.9); gegner.group.rotation.set(0, Math.PI * 0.85, 0); gegner.spiele('Idle'); }
       scene.add(kreuz);
       const steckt = [];
@@ -82,30 +96,40 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       const runden = [[], []];
       // ---------- Anzeige ----------
       const hud = document.createElement('div'); hud.className = 'sb dt';
-      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b>Du</b><span data-t="ich">301</span></div><div class="sb-mitte"><i data-t="wurf">🎯</i><small>301</small></div><div class="sb-t die"><span data-t="er">301</span><b data-t="name"></b></div></div>' +
-        '<div class="sb-msg" data-t="msg"></div><div class="dt-runde" data-t="runde"></div>' +
-        '<div class="sb-tipp"><span class="pc"><kbd>WASD</kbd> zielen · <kbd>E</kbd> werfen · Ziel: genau 0</span><span class="touch">Ziehen = zielen · „Werfen“ · Ziel: genau 0</span></div>' +
+      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b data-t="name0"></b><span data-t="ich">301</span></div><div class="sb-mitte"><i data-t="wurf">🎯</i><small>301</small></div><div class="sb-t die"><span data-t="er">301</span><b data-t="name"></b></div></div>' +
+        '<div class="sb-msg" data-t="msg"></div><div class="dt-runde" data-t="runde"></div><div class="dt-weg" data-t="weg"></div>' +
+        '<div class="sb-tipp"><span class="pc"><kbd>WASD</kbd> zielen · <kbd>E</kbd> halten = ruhige Hand, loslassen = Wurf · Ziel: genau 0</span><span class="touch">Ziehen = zielen · „Werfen“ halten = ruhige Hand, loslassen = Wurf · Ziel: genau 0</span></div>' +
         '<div class="sb-knoepfe"><button type="button" class="sb-k gross hud-interactive" data-k="wurf">Werfen</button></div><button type="button" class="sb-weg hud-interactive" data-k="weg">Aufhören</button>';
       root.appendChild(hud); root.classList.add('sb-modus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
-      $('name').textContent = gegnerName;
+      $('name0').textContent = N[0]; $('name').textContent = N[1];
       const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
-      const tafel = () => { $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = (dran === 0 ? 'Du' : gegnerName) + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · '); };
+      const tafel = () => { $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = N[dran] + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · ');
+        const weg = mensch(dran) && !ende && rest[dran] <= 180 ? wegZuNull(rest[dran], 3 - wurf) : null; $('weg').textContent = weg ? 'Weg: ' + weg.join(' · ') : '';
+        hud.querySelector('.sb-t.wir').classList.toggle('dt-dran', dran === 0); hud.querySelector('.sb-t.die').classList.toggle('dt-dran', dran === 1); };
       // ---------- Eingabe ----------
       let zieh = null;
+      let halt = -1;   // Sekunden, die „Werfen“ gehalten wird (−1 = nicht gehalten)
+      const ruhe = () => (halt < 0 ? 1 : halt < 0.5 ? 1 - 0.65 * halt / 0.5 : halt < 1.8 ? 0.35 : Math.min(2.2, 0.35 + (halt - 1.8) * 0.9));
+      const halten = () => { if (ende || flug || pause > 0 || !mensch(dran)) return; if (halt < 0) halt = 0; };
       const werfen = () => {
-        if (ende || flug || pause > 0 || dran !== 0) return;
-        const zit = leicht ? 0.6 : 1, sigma = 0.011 * zit;
+        const r = ruhe(); halt = -1;
+        if (ende || flug || pause > 0 || !mensch(dran)) return;
+        const zit = leicht ? 0.6 : 1, sigma = 0.011 * zit * (0.55 + 0.45 * r);
         const n = () => (Math.random() + Math.random() + Math.random() - 1.5) * sigma * 1.4;
         wurfStart({ u: ziel.u + wackel.u + n(), v: ziel.v + wackel.v + n() });
       };
       const tasten = (e) => {
         if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); beenden(); return; }
-        if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) werfen(); return; }
+        if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) halten(); return; }
         if (['Tab', 'KeyG', 'KeyM', 'KeyP', 'KeyC', 'KeyR', 'KeyT', 'KeyX', 'KeyH', 'KeyQ'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); }
       };
-      document.addEventListener('keydown', tasten, true);
-      hud.querySelector('[data-k="wurf"]').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); werfen(); });
+      const los = (e) => { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); if (halt >= 0) werfen(); } };
+      document.addEventListener('keydown', tasten, true); document.addEventListener('keyup', los, true);
+      const wk = hud.querySelector('[data-k="wurf"]');
+      wk.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); halten(); });
+      wk.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); if (halt >= 0) werfen(); });
+      wk.addEventListener('pointercancel', () => { halt = -1; });
       hud.querySelector('[data-k="weg"]').onclick = () => beenden();
       // Finger: irgendwo ziehen = zielen (feiner als der Joystick)
       const zone = document.createElement('div'); zone.className = 'dt-zone'; hud.appendChild(zone);
@@ -115,7 +139,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       // ---------- Wurf ----------
       const aufScheibe = (u, v, out = new THREE.Vector3()) => out.set(DARTS.x + u, DARTS.y + v, DARTS.z + 0.04);
       const wurfStart = (treffer) => {
-        const p = pfeil(dran === 0 ? '#ffd166' : '#5fa0d0'); scene.add(p); steckt.push(p);
+        const p = pfeil(FARBE[dran]); scene.add(p); steckt.push(p);
         const start = dran === 0 ? new THREE.Vector3(DARTS.x - 0.1, 1.55, DARTS.linieZ + 0.15) : new THREE.Vector3(DARTS.x + 0.4, 1.55, DARTS.linieZ + 0.15);
         flug = { p, start, ende: aufScheibe(treffer.u, treffer.v), t: 0, T: 0.42, treffer };
         ton('dart_wurf');
@@ -129,13 +153,13 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         if (neuRest < 0) { msg('Überworfen! Runde zählt nicht', '#ffd166', 1.6); rest[dran] = rundeStart; wechsel(1.6); return; }
         rest[dran] = neuRest;
         msg(w.punkte === 0 ? w.text : w.text + '  +' + w.punkte, w.punkte >= 50 ? '#7CFC9A' : w.punkte >= 40 ? '#cfe8ff' : '#fff', 1.0);
-        if (rest[dran] === 0) { ende = true; msg(dran === 0 ? 'Gewonnen! 🎯 Genau 0.' : gegnerName + ' gewinnt', '#f2b134', 3); if (dran === 1 && gegner) gegner.spiele('Jubeln', { einmal: true }); nach(3.2, beenden); tafel(); return; }
+        if (rest[dran] === 0) { ende = true; msg(zuZweit ? '🏆 ' + N[dran] + ' gewinnt! Genau 0.' : dran === 0 ? 'Gewonnen! 🎯 Genau 0.' : gegnerName + ' gewinnt', '#f2b134', 3); if (dran === 1 && gegner) gegner.spiele('Jubeln', { einmal: true }); nach(3.2, beenden); tafel(); return; }
         wurf++;
         if (wurf >= 3) wechsel(1.2); else tafel();
       };
       const wechsel = (sek) => {
         pause = sek; tafel();
-        nach(sek, () => { for (const p of steckt.splice(0)) scene.remove(p); dran = 1 - dran; wurf = 0; rundeStart = rest[dran]; runden[dran] = []; kiPlan = null; tafel(); if (dran === 0) msg('Du bist dran', '#fff', 0.9); });
+        nach(sek, () => { for (const p of steckt.splice(0)) scene.remove(p); dran = 1 - dran; wurf = 0; rundeStart = rest[dran]; runden[dran] = []; kiPlan = null; tafel(); if (zuZweit) msg(N[dran] + ' ist dran', FARBE[dran], 1.0); else if (dran === 0) msg('Du bist dran', '#fff', 0.9); });
       };
       // ---------- Gegner ----------
       const kiZiel = () => {
@@ -151,17 +175,19 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       const beenden = () => {
         if (!lauf) return;
         lauf = null; ende = true;
-        document.removeEventListener('keydown', tasten, true);
+        document.removeEventListener('keydown', tasten, true); document.removeEventListener('keyup', los, true);
         hud.remove(); root.classList.remove('sb-modus');
         for (const p of steckt.splice(0)) scene.remove(p); scene.remove(kreuz);
         if (gegner) scene.remove(gegner.group);
+        camera.fov = camera.userData.baseFov || fov0; camera.updateProjectionMatrix();
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0);
-        fertig({ sieg: rest[0] === 0, ich: rest[0], er: rest[1] });
+        fertig({ sieg: !zuZweit && rest[0] === 0, ich: rest[0], er: rest[1], zuZweit, blau: rest[0] === 0 });
       };
       // ---------- Jedes Bild ----------
       const wackel = { u: 0, v: 0 };
-      camera.position.set(DARTS.x + 0.05, 1.6, DARTS.linieZ + 0.45);
-      tafel(); msg('301 – auf genau 0. Du fängst an.', '#fff', 1.8);
+      camera.position.set(DARTS.x + 0.05, 1.62, DARTS.linieZ + 0.45);
+      const fov0 = camera.fov; camera.fov = camera.aspect < 1 ? 34 : 24; camera.updateProjectionMatrix();   // herangezoomt: die Scheibe füllt die Mitte
+      tafel(); msg(zuZweit ? '301 – auf genau 0. Blau fängt an.' : '301 – auf genau 0. Du fängst an.', '#fff', 1.8);
       lauf = {
         stand: () => ({ ich: rest[0], er: rest[1], dran, wurf, flug: !!flug }),
         werfen, ziel, tick: (dt) => {
@@ -171,13 +197,15 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
           if (pause > 0) pause -= dt;
           // Zielen
           const st = input.state;
-          if (dran === 0 && !zieh) { ziel.u = Math.max(-0.24, Math.min(0.24, ziel.u + st.move.x * dt * 0.16)); ziel.v = Math.max(-0.24, Math.min(0.24, ziel.v + st.move.y * dt * 0.16)); }
-          const zit = (leicht ? 0.55 : 1) * 0.006;
+          if (halt >= 0) halt += dt;
+          if (mensch(dran) && !zieh) { ziel.u = Math.max(-0.24, Math.min(0.24, ziel.u + st.move.x * dt * 0.16)); ziel.v = Math.max(-0.24, Math.min(0.24, ziel.v + st.move.y * dt * 0.16)); }
+          const zit = (leicht ? 0.55 : 1) * 0.006 * (mensch(dran) ? ruhe() : 1);
           wackel.u = Math.sin(zeit * 1.7) * zit + Math.sin(zeit * 4.3) * zit * 0.4; wackel.v = Math.cos(zeit * 1.3) * zit + Math.sin(zeit * 3.7) * zit * 0.4;
-          kreuz.visible = dran === 0 && !flug && !ende;
+          kreuz.visible = mensch(dran) && !flug && !ende;
+          kreuz.material.color.set(halt < 0 ? '#ffffff' : ruhe() <= 0.4 ? '#7CFC9A' : ruhe() > 1.05 ? '#ff6b6b' : '#ffd166');
           aufScheibe(ziel.u + wackel.u, ziel.v + wackel.v, kreuz.position); kreuz.position.z += 0.01;
           // Gegner wirft
-          if (dran === 1 && !flug && pause <= 0 && !ende) {
+          if (dran === 1 && !zuZweit && !flug && pause <= 0 && !ende) {
             if (!kiPlan) kiPlan = { t: 0.9 + Math.random() * 0.5, z: kiZiel() };
             kiPlan.t -= dt;
             if (kiPlan.t <= 0) { const sigma = 0.026 / Math.max(0.6, staerke) * (leicht ? 1.4 : 1); const n = () => (Math.random() + Math.random() + Math.random() - 1.5) * sigma * 1.4; wurfStart({ u: kiPlan.z.u + n(), v: kiPlan.z.v + n() }); kiPlan = null; }
@@ -189,7 +217,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
             if (u >= 1) { flug.p.position.copy(flug.ende); flug.p.position.z += 0.06; const t = flug.treffer; flug = null; gelandet(t); }
           }
           // Kamera: hinter der Linie, leicht zum Ziel geneigt
-          camera.lookAt(DARTS.x + ziel.u * 0.3, DARTS.y + ziel.v * 0.3 - 0.05, DARTS.z);
+          camera.lookAt(DARTS.x + ziel.u * 0.35, DARTS.y + ziel.v * 0.35 - 0.02, DARTS.z);
         },
       };
     });

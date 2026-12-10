@@ -145,8 +145,9 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'fussball5': if (fussball5) await fussball5(); return;
       case 'darts': {   // Pausenraum: 301 gegen eine Mitspielerin / einen Mitspieler
         if (!darts) return;
-        const pa = await gegnerWaehlen('Darts'); if (!pa) return;
+        const pa = await gegnerWaehlen('Darts', { zuZweit: true }); if (!pa) return;
         const r = await darts(pa); if (!r) return;
+        if (r.zuZweit) { if (r.ich === 0 || r.er === 0) { s.merke.dartsZuZweit = (s.merke.dartsZuZweit || 0) + 1; sichern(); ui.toast('<b>🎯 Darts zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Rest: Blau ' + r.ich + ' · Rot ' + r.er + '</span>'); } return; }
         s.merke.darts = (s.merke.darts || 0) + 1; if (r.sieg) { s.merke.dartsSiege = (s.merke.dartsSiege || 0) + 1; besiegt(s, 'dartsBesiegt', pa.id, 'Darts-Profi'); } sichern();
         ui.toast('<b>🎯 Darts' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Rest: du ' + r.ich + ' · ' + pa.name + ' ' + r.er + '</span>'); return; }
       case 'arbeiten': steuerung.setzen(i.sitz.x, i.sitz.z, i.sitz.yaw); await blattWahl(); return;
@@ -284,7 +285,8 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         return;
       }
       case 'billard': {   // Pausenraum: Billard gegen eine Mitspielerin / einen Mitspieler
-        const pa = await gegnerWaehlen('Billard'); const r = await billard(pa); if (!r || r.abbruch) return;
+        const pa = await gegnerWaehlen('Billard', { zuZweit: true }); const r = await billard(pa); if (!r || r.abbruch) return;
+        if (r.zuZweit) { s.merke.billardZuZweit = (s.merke.billardZuZweit || 0) + 1; sichern(); ui.toast('<b>🎱 Billard zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Revanche?</span>'); return; }
         if (r.gewonnen) besiegt(s, 'billardBesiegt', pa ? pa.id : 'dario', 'Billard-Profi');
         s.merke.billard = (s.merke.billard || 0) + 1; if (r.gewonnen) s.merke.billardSiege = (s.merke.billardSiege || 0) + 1; sichern();
         ui.toast('<b>🎱 ' + (r.gewonnen ? 'Gewonnen!' : 'Verloren – knapp.') + '</b><span>' + (r.gewonnen ? '„Revanche. In der nächsten Pause.“' : '„Gut gespielt. Nochmal?“') + '</span>', r.gewonnen ? 'ly-t-ent' : undefined);

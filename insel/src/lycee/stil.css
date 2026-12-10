@@ -2043,3 +2043,35 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-einf ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; }
 .ly-einf li { background: #fff; border: 2px solid #eadfcd; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 15px; }
 .ly-einf .ly-t-knoepfe { justify-content: space-between; }
+/* Billard (Dez. 2026): Anzeige mit Kugeln je Seite, Feinrad, Kraft-Queue, Effet-Kugel */
+.sb.bl .sb-t { min-width: 130px; transition: box-shadow .2s; }
+.sb.bl .sb-t.dran { box-shadow: inset 0 -4px 0 #ffd166; }
+.sb.bl .sb-t.die { justify-content: flex-end; }
+.sb.bl .bl-ku { display: flex; gap: 3px; align-items: center; min-width: 0; font-size: 12px; }
+.sb.bl .bl-ku em { font-style: normal; font-size: 12px; font-weight: 700; opacity: .75; }
+.sb.bl .bl-k { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--f); box-shadow: inset -2px -2px 3px rgba(0,0,0,.35); }
+.sb.bl .bl-k.h { background: linear-gradient(#f7f4ea 28%, var(--f) 28%, var(--f) 72%, #f7f4ea 72%); }
+.sb.bl .bl-k.weg { opacity: .18; }
+.sb.bl .bl-k.acht { background: #151515; box-shadow: 0 0 0 2px #ffd166; margin-left: 3px; }
+.sb.bl .sb-mitte i { font-size: 16px; }
+.sb.bl .sb-msg { top: 24%; }
+.bl-kraft { position: absolute; right: max(14px, env(safe-area-inset-right)); top: 50%; transform: translateY(-46%); width: 60px; height: min(50vh, 340px); border-radius: 30px; background: rgba(20,24,36,.72); border: 2px solid rgba(255,255,255,.85); pointer-events: auto; touch-action: none; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.bl-kraft i { position: absolute; left: 0; right: 0; top: 0; height: 0; background: linear-gradient(#5cc98a, #ffd166 55%, #e85d5d); opacity: .85; }
+.bl-kraft u { position: absolute; left: 50%; top: 10px; height: 62%; width: 10px; margin-left: -5px; border-radius: 5px; background: linear-gradient(#3a6fd0 0, #3a6fd0 8px, #f4efe6 8px, #f4efe6 13px, #d9b47a 13px, #d9b47a 72%, #2b1a12 72%); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.bl-kraft b { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: #fff; font: 800 12px system-ui, sans-serif; }
+.bl-fein { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); width: 46px; height: min(42vh, 280px); border-radius: 23px; border: 2px solid rgba(255,255,255,.85); background: repeating-linear-gradient(#2f3442 0, #2f3442 7px, #6a7182 7px, #6a7182 10px); background-position: 0 var(--p, 0px); pointer-events: auto; touch-action: none; box-shadow: inset 0 10px 12px rgba(0,0,0,.5), inset 0 -10px 12px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.3); }
+.bl-fein b, .bl-spin b { position: absolute; left: 50%; transform: translateX(-50%); top: -20px; color: #fff; font: 800 11px system-ui, sans-serif; letter-spacing: .06em; text-shadow: 0 1px 4px rgba(0,0,0,.7); white-space: nowrap; }
+.bl-spin { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff, #ece8dc 58%, #b9b4a6); border: 3px solid rgba(255,255,255,.9); pointer-events: auto; touch-action: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.bl-spin::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(0,0,0,.25); }
+.bl-spin i { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #e23b3b; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.5); left: calc(50% - 8px + var(--x, 0) * 34px); top: calc(50% - 8px + var(--y, 0) * 34px); z-index: 1; }
+.sb.bl .bl-sicht { top: calc(max(12px, env(safe-area-inset-top)) + 54px); }
+.sb.bl .bl-ok { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 76px); bottom: max(18px, env(safe-area-inset-bottom)); font-size: 15px; background: rgba(60,170,100,.92); }
+.sb.bl .bl-ok[hidden] { display: none; }
+.sb.bl .sb-tipp { max-width: calc(100% - 260px); }
+.sb.bl.bl-warte .bl-kraft, .sb.bl.bl-warte .bl-fein, .sb.bl.bl-warte .bl-spin { opacity: .35; }
+@media (max-width: 700px) { .sb.bl .sb-t { min-width: 0; } .sb.bl .bl-k { width: 9px; height: 9px; } .sb.bl .sb-tipp { display: none; } }
+/* Darts (Dez. 2026): wer dran ist, Weg auf 0 */
+.sb.dt .sb-t.dt-dran { box-shadow: inset 0 -4px 0 #ffd166; }
+.dt-weg { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 84px); left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: 10px; background: rgba(20,24,36,.6); color: #7CFC9A; font: 800 13px system-ui, sans-serif; white-space: nowrap; }
+.dt-weg:empty { display: none; }
+.sb.dt .sb-msg { top: 15%; }
