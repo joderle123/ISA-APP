@@ -5,6 +5,9 @@
 const m = (S) => S.merke || {};
 import { pokaleVon } from './pokale.js';
 const pokale = (S) => pokaleVon(S).length;
+// Sport-Rang (wie im Sport-Menü, spiel.js): alle Siege gegen Spielfiguren zusammen
+const SIEG_KEYS = ['kickerSiege', 'ttSiege', 'billardSiege', 'dartsSiege', 'basket5Siege', 'fussball5Siege', 'volleySiege', 'streetballSiege', 'horseSiege', 'skateCupSiege', 'snowCupSiege'];
+const sportSiege = (S) => SIEG_KEYS.reduce((a, k) => a + (m(S)[k] || 0), 0);
 // Lern-Ziele (Umbau 3.12.2026: Jetons und Teile gibt es fürs Lernen – Trainings, Kompass, Lektionen, Arbeitsblätter)
 const kmF = (S) => (m(S).km && m(S).km.fertig) || {};
 const ptBesiegt = (S) => Object.entries(kmF(S)).filter(([c, e]) => /^TEST-/.test(c) && e && e.spiel && e.spiel.belohnt).length;
@@ -78,6 +81,9 @@ export const GARDEROBE = [
   { id: 'sp_sterne', art: 'spur', wert: 'sterne', sy: '⭐', name: 'Spur „Sterne“', hinweis: 'Kompass: 4 Kapitel vertiefen', test: (S) => kpZahl(S) >= 4 },
   { id: 'sp_schnee', art: 'spur', wert: 'schnee', sy: '❄️', name: 'Spur „Schneeflocken“', hinweis: 'Prüfungs-Training: 6 Probe-Tests geschafft', test: (S) => ptBesiegt(S) >= 6 },
   { id: 'sp_regenbogen', art: 'spur', wert: 'regenbogen', sy: '🌈', name: 'Spur „Regenbogen“', hinweis: '10× lernen (Arbeitsblatt oder Lektion)', test: (S) => (m(S).lernen || 0) >= 10 },
+  { id: 'sp_flammen', art: 'spur', wert: 'flammen', sy: '🔥', name: 'Spur „Flammen“', hinweis: 'Sport-Rang „Profi“: 15 Siege', test: (S) => sportSiege(S) >= 15 },
+  { id: 'sp_blitze', art: 'spur', wert: 'blitze', sy: '⚡', name: 'Spur „Blitze“', hinweis: 'Sport-Rang „Star“: 25 Siege', test: (S) => sportSiege(S) >= 25 },
+  { id: 'sp_diamant', art: 'spur', wert: 'diamant', sy: '💎', name: 'Spur „Diamanten“', hinweis: 'Sport-Rang „Ikone“: 60 Siege', test: (S) => sportSiege(S) >= 60 },
   // Rücken (ruecken.js): Rucksäcke und mehr, am Rücken der Figur
   { id: 'r_schul', art: 'ruecken', wert: 'rucksack', farbe: '#2fb8a8', sy: '🎒', name: 'Rucksack „Annexe“', hinweis: 'Geschenk zum Schulstart', test: () => true },
   { id: 'r_teddy', art: 'ruecken', wert: 'teddy', farbe: '#e85d75', sy: '🧸', name: 'Teddy im Rucksack', hinweis: 'Kompass: 20 Kapitel vertiefen', test: (S) => kpZahl(S) >= 20 },

@@ -12,6 +12,9 @@ const FARBEN = {
   konfetti: ['#ff5d73', '#ffd166', '#3ddc97', '#5ec8ff', '#b197fc', '#ff9f1c'],
   noten: ['#ffffff', '#ffd166', '#b197fc'],
   blasen: ['#dff3ff', '#bfe6ff', '#ffffff'],
+  flammen: ['#ff4d00', '#ff9f1c', '#ffe066'],   // Sport-Rang: Profi
+  blitze: ['#7df9ff', '#b197fc', '#ffffff'],     // Sport-Rang: Star
+  diamant: ['#b9f2ff', '#7fdbff', '#ffffff'],    // Sport-Rang: Ikone
 };
 export const SPUR_ARTEN = Object.keys(FARBEN);
 
@@ -23,6 +26,9 @@ function form(art) {
   else if (art === 'sterne') stern(5, 24, 10);
   else if (art === 'herzen') { g.beginPath(); g.moveTo(0, 20); g.bezierCurveTo(-30, 0, -18, -26, 0, -10); g.bezierCurveTo(18, -26, 30, 0, 0, 20); g.fill(); }
   else if (art === 'schnee') { g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24); g.moveTo(0, -14); g.lineTo(-7, -20); g.moveTo(0, -14); g.lineTo(7, -20); g.stroke(); g.restore(); } }
+  else if (art === 'flammen') { g.beginPath(); g.moveTo(0, -27); g.bezierCurveTo(12, -8, 20, 8, 0, 25); g.bezierCurveTo(-20, 8, -12, -8, 0, -27); g.fill(); }
+  else if (art === 'blitze') { g.beginPath(); [[8, -27], [-11, 3], [0, 3], [-7, 27], [13, -5], [2, -5], [11, -27]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); }
+  else if (art === 'diamant') { g.beginPath(); g.moveTo(0, -25); g.lineTo(19, -7); g.lineTo(0, 25); g.lineTo(-19, -7); g.closePath(); g.fill(); g.globalAlpha = 0.45; g.strokeStyle = '#7fb8d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(-19, -7); g.lineTo(19, -7); g.moveTo(-7, -7); g.lineTo(0, 25); g.lineTo(7, -7); g.stroke(); g.globalAlpha = 1; }
   else if (art === 'konfetti') { g.rotate(0.5); g.fillRect(-16, -9, 32, 18); }
   else if (art === 'noten') { g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 0, 2); }
   else if (art === 'blasen') { g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(-8, -8, 5, 0, Math.PI * 2); g.fill(); }
