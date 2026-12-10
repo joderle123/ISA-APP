@@ -1912,6 +1912,28 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.f5 .f5-stil.flow u { background: linear-gradient(90deg, #ffb347, #ff6b3d); }
 .sb.f5.flow .sb-tafel { box-shadow: 0 0 0 3px #ffb347, 0 0 22px rgba(255, 140, 60, 0.7); }
 .sb.f5 .sb-k.f5-trick { background: #b06bff; }
+/* Fußball Neufassung (10.12.2026): Kraftbalken am Spieler, Kommentar, Wiederholung, zu zweit mit eigenen Joysticks */
+.sb.f5 .f5-kraft { bottom: auto; transform: none; }
+.sb.f5 .f5-kraft .gruen { bottom: 50%; height: 30%; opacity: .5; }
+.sb.f5 .f5-kraft .fill.zuviel { background: #ff6b6b; }
+.sb.f5 .f5-kom { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 92px); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 10px; background: rgba(12,18,30,.62); color: #fff; font: 700 13px system-ui, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.sb.f5 .f5-kom.an { opacity: 1; }
+.sb.f5 .f5-replay { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 4px); left: max(12px, env(safe-area-inset-left)); display: flex; gap: 10px; align-items: center; }
+.sb.f5 .f5-replay[hidden] { display: none; }
+.f5-replay b { padding: 6px 12px; border-radius: 8px; background: #c0392b; color: #fff; font: 900 14px system-ui, sans-serif; letter-spacing: .12em; animation: f5Blink 1s infinite; }
+.f5-replay button { border: 0; border-radius: 10px; padding: 8px 14px; min-height: 40px; background: rgba(255,255,255,.92); color: #1b1b22; font: 800 14px system-ui, sans-serif; }
+@keyframes f5Blink { 50% { opacity: .55; } }
+.sb.f5.f5-wh .sb-knoepfe, .sb.f5.f5-wh .f5-seite, .sb.f5.f5-wh .sb-tipp, .sb.f5.f5-wh .f5-stil, .sb.f5.f5-wh .f5-kraft { display: none; }
+.sb.f5-zwei .sb-tipp { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 122px); max-width: calc(100% - 40px); }
+@media (pointer: coarse) { .sb.f5-zwei .sb-tipp { display: none; } }
+.f5-seite { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+.f5-seite.s0 { left: max(14px, env(safe-area-inset-left)); }
+.f5-seite.s1 { right: max(14px, env(safe-area-inset-right)); flex-direction: row-reverse; }
+.f5-joy { position: relative; width: 150px; height: 150px; border-radius: 50%; border: 3px solid var(--f, #fff); background: rgba(20,24,36,.35); pointer-events: auto; touch-action: none; }
+.f5-joy span { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--f, #fff); opacity: .9; box-shadow: 0 3px 10px rgba(0,0,0,.35); pointer-events: none; }
+.f5-kn { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; align-items: end; pointer-events: auto; }
+.f5-seite .sb-k { width: 62px; height: 62px; font-size: 12px; }
+.f5-seite .sb-k.gross { width: 80px; height: 80px; font-size: 14px; grid-row: span 2; }
 /* Tischkicker (kicker3d.js): Schuss-Knopf, zu zweit je Seite einer */
 .sb.kk .kk-schuss { position: absolute; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 8px); right: max(16px, env(safe-area-inset-right)); }
 .sb.kk.kk-zwei .kk-b { right: auto; left: max(16px, env(safe-area-inset-left)); background: rgba(47,111,208,.9); }

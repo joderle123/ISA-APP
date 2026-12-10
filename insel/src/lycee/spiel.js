@@ -1396,15 +1396,25 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     return trikotFiguren[k];
   }
   const fussball5 = createFussball5({ scene, camera, steuerung, input, root, audio, holeTrikot, vib, versteckeBall: (weg) => { const b = scene.getObjectByName('fussball'); if (b) b.visible = !weg; } });
-  async function fussball5Spiel() {
+  async function fussball5Spiel(o = {}) {
     if (fahrt) absteigen(); ui.hinweis(null);
+    let modus = o.modus;
+    if (!modus) {   // allein oder zu zweit am selben Gerät (gegeneinander oder zusammen gegen Rot)
+      const w = await ui.waehle(['Allein gegen Rot', '👥 Zu zweit gegeneinander', '👥 Zu zweit zusammen gegen Rot', 'Doch nicht'], 'Straßenfußball 5 gegen 5. Wie spielt ihr?', { fest: true }); ui.dialogZu();
+      if (w == null || w === 3) return;
+      modus = ['allein', 'gegeneinander', 'zusammen'][w];
+    }
     const STADE = (x, z) => x > -106 && x < -66 && z > -36 && z < 20;
     const platz = statisten.filter((x) => !x.weg && x.f.group.visible && STADE(x.f.group.position.x, x.f.group.position.z));
     platz.forEach((x) => { x.f.group.visible = false; });
     let r = null;
-    try { r = await fussball5.spiel({ staerke: 1, leicht: !!ui.leicht, ichName: 'Du' }); }
+    try { r = await fussball5.spiel({ staerke: 1, leicht: !!ui.leicht, ichName: modus === 'allein' ? 'Du' : (S.name || 'Du'), modus, spielzeit: o.spielzeit || 240 }); }
     finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
     if (!r) return;
+    if (r.modus === 'gegeneinander') {   // zu zweit gegeneinander: nur das Ergebnis
+      if (r.wir || r.die) { S.merke.fussball5ZuZweit = (S.merke.fussball5ZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : r.die > r.wir ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>'); }
+      return;
+    }
     const M = S.merke; M.fussball5 = (M.fussball5 || 0) + 1; M.fussballTricks = (M.fussballTricks || 0) + (r.tricks || 0); if (r.sieg) M.fussball5Siege = (M.fussball5Siege || 0) + 1; M.tore = (M.tore || 0) + (r.tore || 0); sichern();
     ui.toast('<b>⚽ Blau ' + r.wir + ':' + r.die + ' Rot' + (r.sieg ? ' – gewonnen!' : r.unentschieden ? ' – unentschieden' : '') + '</b><span>Deine Tore: ' + r.tore + ' · Vorlagen: ' + r.vorlagen + ' · Schüsse: ' + r.schuesse + (r.tricks ? ' · Tricks: ' + r.tricks : '') + '</span>');
   }
