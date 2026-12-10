@@ -779,6 +779,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       for (const x of liste) { const id = (x.e && x.e.tu) || x.spezial; const n = SIEGE[id] ? M[SIEGE[id]] || 0 : 0; const r = REK[id] ? REK[id]() : ''; x.rek = n ? '🏆 ' + n : r ? '⭐ ' + r : ''; }
     }
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
+    try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft) for (const x of liste) if (x.e && x.e.tu === rv.tu) x.x = '🔥 ' + rv.name; } catch (e) { /* egal */ }
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
     const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang() });
     if (!w || !S) return;
@@ -2137,7 +2138,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (M.serie >= 2) setTimeout(() => ui.toastLeise('<b>🔥 ' + M.serie + ' Schultage in Folge</b><span>' + (M.serie === M.serieMax && M.serie >= 3 ? 'Deine längste Serie bisher!' : 'Schön, dass du wieder da bist.') + '</span>', 'ly-t-ent'), 6000);
       }
     } catch (e) { /* egal */ }
-    setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ } }, neu ? 60000 : 9000);
+    setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ }
+      setTimeout(() => { try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft && S && S.merke.rivaleGezeigt !== rv.id + rv.tu + new Date().getDate()) { S.merke.rivaleGezeigt = rv.id + rv.tu + new Date().getDate(); sichern(); ui.toastLeise('<b>🔥 ' + rv.name + ' fordert dich heraus!</b><span>' + rv.sy + ' ' + rv.spiel + ' · ' + rv.ort + '</span>'); } } catch (e) { /* egal */ } }, 9000); }, neu ? 60000 : 9000);
     if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt()) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();
   }

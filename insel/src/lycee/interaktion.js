@@ -55,10 +55,20 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
     if (revancheGegner) { const g = revancheGegner; revancheGegner = null; letzterGegner = g; return g; }
     const g = await gegnerWaehlenNeu(spiel, { zuZweit }); letzterGegner = g; return g;
   }
+  // 🔥 Rivale des Tages: jeden Tag fordert eine bekannte (erfundene) Person in einem Spiel heraus – Sieg gibt Jubel, keine Jetons
+  const RIVAL_SPIELE = [['tischtennis', 'Tischtennis', '🏓', 'Hof'], ['kicker', 'Tischkicker', '⚽', 'Pausenraum'], ['darts', 'Darts', '🎯', 'Pausenraum'], ['billard', 'Billard', '🎱', 'Pausenraum']];
+  const rivalTag = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function rivaleHeute() {
+    const l = bekannte(); if (!l.length) return null;
+    const d = new Date(), n = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), p = l[(n * 7) % l.length], sp = RIVAL_SPIELE[(n * 3) % RIVAL_SPIELE.length];
+    return { id: p.id, name: p.name, tu: sp[0], spiel: sp[1], sy: sp[2], ort: sp[3], geschafft: (S().merke || {}).rivaleTag === rivalTag() };
+  }
+  let aktuellesTu = null;
   async function gegnerWaehlenNeu(spiel, { zuZweit = false } = {}) {
     const liste = bekannte();
     if (!liste.length && !zuZweit) return null;
-    const namen = liste.map((p) => p.name); if (zuZweit) namen.push('👥 Zu zweit an diesem Gerät');
+    let riv = null; try { riv = rivaleHeute(); } catch (e) { riv = null; }
+    const namen = liste.map((p) => (riv && !riv.geschafft && riv.tu === aktuellesTu && p.id === riv.id ? '🔥 ' + p.name + ' · fordert dich heraus' : p.name)); if (zuZweit) namen.push('👥 Zu zweit an diesem Gerät');
     const i = await ui.waehle(namen, spiel + ': Gegen wen spielst du?', { fest: true });
     ui.dialogZu();
     if (zuZweit && i === liste.length) return { id: null, name: 'Rot', zuZweit: true };
@@ -149,6 +159,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       letzterGegner = null; letztesErgebnis = null;
       await tuEinmal(i);
       const g = letzterGegner, r = letztesErgebnis;
+      try { rivaleGeschlagen(i.tu, g, r); } catch (e) { /* egal */ }
       if (!REVANCHE.includes(i.tu) || !g || !r || r.abbruch) return;
       if (i.tu === 'kicker' && !r.ich && !r.er) return;   // gleich wieder aufgehört
       if (i.tu === 'tischtennis' && Math.max(r.ich || 0, r.er || 0) < 11) return;   // mittendrin aufgehört
@@ -158,8 +169,18 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       revancheGegner = g;
     }
   }
+  function rivaleGeschlagen(tu, g, r) {
+    if (!g || !r || g.zuZweit || r.abbruch) return;
+    const riv = rivaleHeute(); if (!riv || riv.geschafft || riv.tu !== tu || riv.id !== g.id) return;
+    const sieg = tu === 'billard' ? r.gewonnen : tu === 'kicker' ? (r.ich || 0) > (r.er || 0) : r.sieg;
+    if (!sieg) return;
+    const M = S().merke; M.rivaleTag = rivalTag(); M.rivalenSiege = (M.rivalenSiege || 0) + 1; sichern();
+    ton('melodie2'); if (ui.konfetti) ui.konfetti(80);
+    ui.toast('<b>🔥 Herausforderung geschafft!</b><span>' + riv.sy + ' ' + riv.name + ' geschlagen · Rivalen-Siege: ' + M.rivalenSiege + '</span>', 'ly-t-ent');
+  }
   async function tuEinmal(i) {
     const s = S(); s.merke = s.merke || {};
+    aktuellesTu = i.tu;
     switch (i.tu) {
       case 'sitzen': steuerung.setzen(i.x, i.z, i.yaw); return;
       case 'lernen': if (lernen) await lernen(i.art); return;
@@ -339,5 +360,5 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'computer': ui.toast('<b>Anmelden</b><span>Passwort vergessen. Das Passwort für „Passwort vergessen“ auch.</span>'); return;
     }
   }
-  return { liste, naechste, tu };
+  return { liste, naechste, tu, rivaleHeute };
 }

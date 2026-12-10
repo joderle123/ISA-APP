@@ -2059,5 +2059,9 @@
 " · ⚽ → Meine Spielerkarte</span>": " · ⚽ → My player card</span>",
 "<b>🃏 Spielerkarte ": "<b>🃏 Player card ",
 "💎 Holo": "💎 Holo",
-" · Platz ": " · Place "
+" · Platz ": " · Place ",
+" · fordert dich heraus": " · challenges you",
+"<b>🔥 Herausforderung geschafft!</b><span>": "<b>🔥 Challenge beaten!</b><span>",
+" geschlagen · Rivalen-Siege: ": " beaten · Rival wins: ",
+" fordert dich heraus!</b><span>": " challenges you!</b><span>"
 }

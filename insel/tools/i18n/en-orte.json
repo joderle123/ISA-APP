@@ -105,5 +105,13 @@
   "Rennsterne": "Stars",
   "Beste Serie": "Best streak",
   "Spielerkarte": "Player card"
+ },
+ "interaktion.js": {
+  "Tischtennis": "Table tennis",
+  "Tischkicker": "Table football",
+  "Billard": "Pool",
+  "Hof": "Yard",
+  "Pausenraum": "Break room",
+  "Darts": "Darts"
  }
 }

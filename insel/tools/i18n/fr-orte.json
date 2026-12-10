@@ -114,5 +114,13 @@
  },
  "basket5.js": {
   "Du": "Toi"
+ },
+ "interaktion.js": {
+  "Tischtennis": "Ping-pong",
+  "Tischkicker": "Baby-foot",
+  "Billard": "Billard",
+  "Hof": "Cour",
+  "Pausenraum": "Salle de pause",
+  "Darts": "Fléchettes"
  }
 }
