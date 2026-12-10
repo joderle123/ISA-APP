@@ -17,6 +17,7 @@
 // Tasten zu zweit: Blau WASD · E Schuss · Q Pass · R Steil · T Trick · Shift links Sprint —
 // Rot Pfeile · Enter Schuss · Shift rechts Pass · / Steil · . Trick · Strg rechts Sprint.
 import * as THREE from 'three';
+import { createPartikel } from './rennfx.js';
 
 const G = 9.81, R = 0.11;
 const XM = -86, X0 = -98, X1 = -74;               // Käfig: Banden bei x −98 und −74 (campus.js)
@@ -337,7 +338,11 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         msg(modus === 'gegeneinander' ? 'Anstoß ' + TEAMNAME[anstossTeam] : anstossTeam === 0 ? 'Anstoß – ihr habt den Ball' : 'Anstoß Rot', '#fff', 1.2); ton('f5_pfiff');
       };
       let weiterNachTor = null;
+      const fx = createPartikel(scene, 300), leinwand = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      let schuettel = 0;
+      const KONF = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffffff'];
       const torGefallen = (teamNr) => {
+        { const p = ball.p; for (let i = 0; i < 90; i++) { const w = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; fx.emit(p.x, Math.max(0.4, p.y) + 0.3, p.z, Math.cos(w) * v, 3 + Math.random() * 4, Math.sin(w) * v, KONF[i % 6], 1.3 + Math.random() * 0.8, 0.08, 3.2); } schuettel = 0.55; }
         stand[teamNr]++; tafel(); ton('f5_jubel'); vib(30);
         const schuetze = ball.letzter && ball.letzter.team === teamNr ? ball.letzter : null;
         const vorlage = ball.vorletzter && ball.vorletzter.team === teamNr && ball.vorletzter !== schuetze ? ball.vorletzter : null;
@@ -370,7 +375,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         if (rec.length < 30) return false;
         const t1 = rec[rec.length - 1].t;
         rp = { t: Math.max(rec[0].t, t1 - REPLAY - 1.1), t1, i: 0, team: teamNr, frames: rec.slice(), anim: S.map(() => '') };
-        zustand = 'replay'; $('replay').hidden = false; hud.classList.add('f5-wh');
+        fx.leeren(); zustand = 'replay'; $('replay').hidden = false; hud.classList.add('f5-wh');
         for (const c of C) { steuerPfeile[c.k].visible = false; passPfeile[c.k].visible = false; zielRinge[c.k].visible = false; deckRinge[c.k].visible = false; }
         return true;
       };
@@ -717,7 +722,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         lauf = null; ende = true;
         document.removeEventListener('keydown', tasten, true); document.removeEventListener('keyup', tastenHoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        scene.remove(ballMesh, ballSchatten, ...steuerPfeile, ...passPfeile, ...zielRinge, ...deckRinge); versteckeBall(false);
+        scene.remove(ballMesh, ballSchatten, ...steuerPfeile, ...passPfeile, ...zielRinge, ...deckRinge); versteckeBall(false); fx.weg();
         for (const x of S) { scene.remove(x.marke); if (!x.eigen && x.fig) scene.remove(x.fig.group); }
         steuerung.fremd = false; steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0);
         fertig({ wir: stand[0], die: stand[1], sieg: stand[0] > stand[1], unentschieden: stand[0] === stand[1], modus, zuZweit: zwei, ...statistik });
@@ -801,6 +806,8 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           $('uhr').textContent = m + ':' + (s < 10 ? '0' : '') + s; $('uhr').classList.toggle('knapp', uhr < 30);
           knoepfe();
           kamera(dt);
+          fx.update(dt, camera, leinwand ? leinwand.height : 800);
+          if (schuettel > 0) { schuettel -= dt; camera.position.x += (Math.random() - 0.5) * schuettel * 0.3; camera.position.y += (Math.random() - 0.5) * schuettel * 0.3; }
         },
       };
     });

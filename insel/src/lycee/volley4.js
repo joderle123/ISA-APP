@@ -25,6 +25,7 @@
 // Tasten allein: WASD laufen/zielen · E oder Leertaste = Spielen (Baggern, Pritschen, Springen, Block, Aufschlag halten) ·
 // Q = Legen / sicherer Aufschlag. Zu zweit: Blau WASD · E · Q — Rot Pfeile · Enter · Shift rechts.
 import * as THREE from 'three';
+import { createPartikel } from './rennfx.js';
 
 const G = 9.81, R = 0.105, BODEN = 0.1, NX = 46, MZ = -18, HL = 9, HB = 4.5;
 const NETZ_Y = BODEN + 2.24, NETZ_B = 5.2, DECKE = 7.0;
@@ -593,6 +594,10 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
       // ---------- Punkte, Aufschlag, Ende ----------
       const spaeter = []; const nach = (sek, f) => spaeter.push({ t: sek, f });
       let weiterNachPunkt = null;
+      const fx = createPartikel(scene, 300), leinwand = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      let schuettel = 0;
+      const KONF = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffffff'];
+      const konfetti = (p, n) => { for (let i = 0; i < n; i++) { const w = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3; fx.emit(p.x, Math.max(0.3, p.y) + 0.2, p.z, Math.cos(w) * v, 2.5 + Math.random() * 3.5, Math.sin(w) * v, KONF[i % 6], 1.1 + Math.random() * 0.7, 0.07, 3.2); } };
       const punkt = (sieger, grund) => {
         if (zustand !== 'spiel' && zustand !== 'wurf') return;
         zustand = 'punkt';
@@ -622,6 +627,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         }
         const farbe = farbeTeam(modus === 'gegeneinander' ? sieger : sieger === 0 ? 0 : 1);
         msg(text + '  ' + stand[0] + ':' + stand[1], farbe, 2.0); kom(text);
+        if (highlight && (sieger === 0 || modus === 'gegeneinander')) { konfetti(ball.p, 70); schuettel = 0.45; }
         ton(sieger === 0 || modus === 'gegeneinander' ? 'v4_jubel' : 'v4_pfiff'); vib(sieger === 0 ? 20 : 8);
         for (const x of team(sieger)) if (x.fig && !x.eigen && Math.random() < 0.8) { x.fig.spiele('Jubeln', { einmal: true }); x.anim = 'jubel'; x.animT = 1.6; }
         rally = 0; rallyNetz = 0;
@@ -701,7 +707,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         if (rec.length < 30) return false;
         const t1 = rec[rec.length - 1].t;
         rp = { t: Math.max(rec[0].t, t1 - REPLAY - 0.4), t1, i: 0, team: t, frames: rec.slice() };
-        zustand = 'replay'; $('replay').hidden = false; hud.classList.add('f5-wh');
+        fx.leeren(); zustand = 'replay'; $('replay').hidden = false; hud.classList.add('f5-wh');
         for (const m of alleMarken) m.visible = false;
         return true;
       };
@@ -976,7 +982,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         lauf = null; ende = true;
         document.removeEventListener('keydown', tasten, true); document.removeEventListener('keyup', tastenHoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        scene.remove(feld, ballMesh, ballSchatten, ...schweif, ...alleMarken);
+        scene.remove(feld, ballMesh, ballSchatten, ...schweif, ...alleMarken); fx.weg();
         for (const o of versteckt) o.visible = true;
         for (const x of S) { scene.remove(x.marke); if (!x.eigen && x.fig) scene.remove(x.fig.group); if (x.fig && x.fig.hand) for (const s of ['R', 'L']) if (x.fig.hand[s]) x.fig.hand[s].w = 0; if (x.fig) x.fig.group.rotation.set(0, x.fig.group.rotation.y, 0); }
         if (camera.fov !== fov0) { camera.fov = fov0; camera.updateProjectionMatrix(); }
@@ -1090,6 +1096,8 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
           }
           knoepfe();
           kamera(dt);
+          fx.update(dt, camera, leinwand ? leinwand.height : 800);
+          if (schuettel > 0) { schuettel -= dt; camera.position.x += (Math.random() - 0.5) * schuettel * 0.25; camera.position.y += (Math.random() - 0.5) * schuettel * 0.25; }
         },
       };
     });

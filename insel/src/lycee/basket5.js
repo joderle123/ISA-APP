@@ -15,6 +15,7 @@
 // Tasten: WASD laufen · Leertaste/E halten = Wurf (am Korb tippen = Korbleger/Dunk) · Q Pass · R Move · F Block stellen ·
 // Shift Sprint. Abwehr: Leertaste Block/Hände hoch · Q Klauen · R Wechseln.
 import * as THREE from 'three';
+import { createPartikel } from './rennfx.js';
 import { WURF_ZEIT, WURF_MITTE, deckung, deckungName, wurfFenster, timing, timingName, trefferChance, wurfWert, kiNote } from './wurfmodell.js';
 
 const G = 9.81, BODEN = 0.1, BALL_R = 0.12, RING_Y = 3.05, MZ = -18;
@@ -128,6 +129,11 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         '<div class="b5-ende" data-t="ende" hidden></div>';
       root.appendChild(hud); root.classList.add('sb-modus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]'), K = (n) => hud.querySelector('[data-k="' + n + '"]');
+      // Effekte: Partikel (Konfetti, Feuerball), Zeitlupe beim eigenen Dunk, HEISS nach drei eigenen Körben in Folge
+      const fx = createPartikel(scene, 500), leinwand = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      let zeitF = 1, zeitT = 0, heissT = 0, serie = 0, schuettel = 0;
+      const KONFETTI = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffffff'];
+      const konfetti = (k, n = 60) => { for (let i = 0; i < n; i++) { const w = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 3.5; fx.emit(k.x, RING_Y + 0.05, k.z, Math.cos(w) * v, 2 + Math.random() * 4, Math.sin(w) * v, KONFETTI[i % 6], 1.2 + Math.random() * 0.8, 0.07, 3.5); } };
       const msg = (t, farbe = '#fff', sek = 1.5) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const info = (t, sek = 2.2) => { const m = $('info'); m.textContent = t; m.classList.add('an'); infoT = sek; };
       const tafel = () => { $('wir').textContent = stand[0]; $('die').textContent = stand[1]; };
@@ -259,6 +265,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         const tempo = o.tempo != null ? o.tempo : Math.hypot(x.v.x, x.v.z);
         let c = o.korbleger ? Math.min(0.95, (o.dunk ? 0.95 : 0.86) * (1 - 0.6 * dc) * (0.85 + 0.15 * x.ausdauer) * (0.9 + 0.1 * x.k)) : trefferChance({ d, dreier: drei, deck: dc, note, ausdauer: x.ausdauer, koennen: x.k, tempo });
         if (x.team === 1 && leicht) c *= 0.82;
+        if (x.team === 0 && heissT > 0 && !o.korbleger) c = Math.min(0.97, c * 1.18 + 0.05);
         const rein = Math.random() < c;
         // Foul beim Wurf? (nah dran und bedrängt)
         const v = naechsterGegner(x);
@@ -281,6 +288,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         ball.zustand = 'flug'; ball.halter = null; ball.letzter = x;
         ball.flug = { art: 'wurf', von: x, start, ziel, t: 0, T, vel, rein, ergebnis: art, punkte: drei ? 3 : 2, korbleger: !!o.korbleger, dunk: !!o.dunk, geblockt: false, foul: foul ? v.y : null,
           assist: letzterPass && letzterPass.team === x.team && letzterPass !== x && zeit - passZeit < 4 ? letzterPass : null };
+        if (o.dunk && x.team === 0) { zeitT = 0.75; schuettel = 0.5; }
         uhr = 24; x.st.wuerfe++; zaehl(o.dunk ? 'dunk' : o.korbleger ? 'korbleger' : drei ? 'dreier' : d > 4.6 ? 'mitteLang' : 'mitteKurz'); { const ty = o.dunk ? 'dunk' : o.korbleger ? 'korbleger' : drei ? 'dreier' : 'mittel'; dbg['deck:' + ty] = (dbg['deck:' + ty] || 0) + dc; dbg['c:' + ty] = (dbg['c:' + ty] || 0) + c; dbg['note:' + note] = (dbg['note:' + note] || 0) + 1; if (drei) dbg.dSum = (dbg.dSum || 0) + d; } if (rein) zaehl('rein:' + (o.dunk ? 'dunk' : o.korbleger ? 'korbleger' : drei ? 'dreier' : 'mittel')); if (foul) zaehl('wurfFoul'); if (drei) x.st.dreierVersuch = (x.st.dreierVersuch || 0) + 1;
         // Verteidiger springen mit (Contest)
         for (const g of gegnerVon(x)) if (g !== ctrl && dist(g.p, x.p) < 2.0 && Math.random() < 0.75) { g.haende = true; springen(g, 0.6); if (dist(g.p, x.p) < 1.3 && Math.random() < (leicht && g.team === 1 ? 0.25 : 0.5)) nach(0.1 + Math.random() * 0.12, () => blockVersuch(g)); }
@@ -391,7 +399,9 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         if (f.assist) f.assist.st.ass++;
         const wer = f.von === ctrl ? 'Du' : f.von.name;
         msg((f.dunk ? 'DUNK! ' : punkte === 3 ? 'DREIER! ' : '') + '+' + punkte + ' · ' + wer + (f.assist ? ' (Vorlage ' + f.assist.name + ')' : ''), t === 0 ? '#7CFC9A' : '#ffb4a2', 1.6);
-        if (t === 0) { ton('b5_jubel'); if (f.von.fig && !f.von.ich) f.von.fig.spiele('Jubeln', { einmal: true }); }
+        if (t === 0) { ton('b5_jubel'); if (f.von.fig && !f.von.ich) f.von.fig.spiele('Jubeln', { einmal: true }); konfetti(zielKorb(0), f.dunk || punkte === 3 ? 90 : 45); if (f.dunk) schuettel = 0.7;
+          serie++; if (serie >= 3 && heissT <= 0) { heissT = 40; hud.classList.add('b5-heiss'); nach(0.9, () => { msg('🔥 HEISS! Dein Team trifft fast alles', '#ffb703', 2.2); vib([20, 30, 20, 30, 40]); }); } }
+        else { serie = 0; if (heissT > 0) { heissT = 0; hud.classList.remove('b5-heiss'); nach(0.9, () => msg('Abgekühlt – der Gegner hat getroffen', '#cfe8ff', 1.4)); } }
       };
       const freiwurfStart = (x, n) => {
         zustand = 'freiwurf'; angriff = x.team;
@@ -765,7 +775,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         lauf = null; ende = true;
         document.removeEventListener('keydown', tasten, true); document.removeEventListener('keyup', tastenHoch, true);
         hud.remove(); root.classList.remove('sb-modus');
-        scene.remove(ballMesh, ballSchatten, steuerMarke, passPfeil, blockMarke);
+        scene.remove(ballMesh, ballSchatten, steuerMarke, passPfeil, blockMarke); fx.weg();
         for (const o of versteckt) o.visible = true;
         for (const x of S) { scene.remove(x.marke); if (x.fig && x.fig.hand) for (const s of ['R', 'L']) if (x.fig.hand[s]) x.fig.hand[s].w = 0; if (!x.ich && x.fig) scene.remove(x.fig.group); if (x.fig) x.fig.group.rotation.set(0, x.fig.group.rotation.y, 0); }
         if (ich.fig) ich.fig.group.position.y = 0;
@@ -779,8 +789,13 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
       lauf = {
         stand: () => ({ wir: stand[0], die: stand[1], angriff, zustand, viertel: vNr, spieluhr: Math.ceil(spieluhr), uhr: Math.ceil(uhr), ballBei: ball.halter ? (ball.halter === ctrl ? 'ctrl:' + ball.halter.name : ball.halter.name) : ball.zustand, ctrl: ctrl.name }),
         ich, S, ball, dbg, get ctrl() { return ctrl; }, freiwurf: (n) => freiwurfStart(ctrl, n), deckung: () => deck(ctrl), meterStand: () => (wurfHalt ? (zeit - wurfHalt.t0) / WURF_ZEIT : -1), info: () => $('info').textContent + ' | ' + $('msg').textContent, passen: (an) => passen(ctrl, an), werfen: (note) => werfen(ctrl, note), beenden, spielEnde, KOERBE,
-        tick: (dt) => {
-          dt = Math.min(dt, 0.05); zeit += dt;
+        tick: (dtEcht) => {
+          dtEcht = Math.min(dtEcht, 0.05);
+          if (zeitT > 0) { zeitT -= dtEcht; zeitF += (0.3 - zeitF) * Math.min(1, dtEcht * 14); } else zeitF += (1 - zeitF) * Math.min(1, dtEcht * 4);
+          let dt = dtEcht * zeitF; zeit += dt;
+          if (heissT > 0 && zustand === 'spiel') { heissT -= dt; if (heissT <= 0) { hud.classList.remove('b5-heiss'); serie = 0; } }
+          if (heissT > 0 && (ball.halter ? ball.halter.team === 0 : ball.flug && ball.flug.von && ball.flug.von.team === 0)) for (let i = 0; i < 2; i++) fx.emit(ball.p.x + (Math.random() - 0.5) * 0.15, ball.p.y + 0.05, ball.p.z + (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.4, 0.8 + Math.random(), (Math.random() - 0.5) * 0.4, Math.random() < 0.5 ? '#ffb703' : '#ff5d2a', 0.35, 0.14, -1, 0.6);
+          fx.update(dtEcht, camera, leinwand ? leinwand.height : 800);
           for (let i = spaeter.length - 1; i >= 0; i--) { const w = spaeter[i]; w.t -= dt; if (w.t <= 0) { spaeter.splice(i, 1); w.f(); if (!lauf) return; } }
           if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
           if (infoT > 0) { infoT -= dt; if (infoT <= 0) $('info').classList.remove('an'); }
@@ -837,7 +852,8 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
           $('wer').textContent = (ctrl === ich ? 'Du' : ctrl.name) + ' #' + ctrl.nr;
           $('kraft').style.width = Math.round(ctrl.ausdauer * 100) + '%'; $('kraft').classList.toggle('leer', ctrl.ausdauer < 0.3);
           knoepfe();
-          kamera(dt);
+          kamera(dtEcht);
+          if (schuettel > 0) { schuettel -= dtEcht; camera.position.x += (Math.random() - 0.5) * schuettel * 0.3; camera.position.y += (Math.random() - 0.5) * schuettel * 0.3; }
           // Test/Zuschauen: die gesteuerte Person spielt selbst (auto)
           if (auto && spiel && ball.halter === ctrl && ctrl.team === 0) { /* läuft über die KI oben */ }
         },

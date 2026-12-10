@@ -79,5 +79,6 @@ export function createPartikel(scene, anzahl = 600) {
     geo.attributes.position.needsUpdate = true; geo.attributes.a.needsUpdate = true; geo.attributes.sz.needsUpdate = true; geo.attributes.col.needsUpdate = true;
   }
   function weg() { scene.remove(pts); geo.dispose(); mat.dispose(); }
-  return { emit, update, weg };
+  function leeren() { leben.fill(0); a.fill(0); geo.attributes.a.needsUpdate = true; }
+  return { emit, update, weg, leeren };
 }

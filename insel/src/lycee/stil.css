@@ -2140,3 +2140,6 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.rn .rn-rang caption { font-size: 12px; opacity: .9; }
 @media (max-height: 620px) { .sb.rn .rn-rang { display: none; } }
 .sb.rn .rn-rang table { min-width: 240px; }
+/* Basketball: HEISS-Serie */
+.sb.b5.b5-heiss .b5-tafel, .sb.b5.b5-heiss [data-t="tafel"] { box-shadow: 0 0 16px #ff8c42, 0 0 34px rgba(255,93,42,.6); }
+.sb.b5.b5-heiss::after { content: '🔥 HEISS'; position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 64px); transform: translateX(-50%); font: 900 20px system-ui, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 10px #ff5d2a, 0 0 20px #ffb703; animation: rnFlowPuls .5s ease-in-out infinite alternate; pointer-events: none; }
