@@ -273,6 +273,15 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
           }
           s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, r.laengster); s.merke.ttSiege = (s.merke.ttSiege || 0) + (r.sieg ? 1 : 0);
           sichern();
+          if (ui.spielbericht && r.st && Math.max(r.ich, r.er) >= 11) {   // fertiges Spiel: Spielbericht mit Note
+            const st = r.st, quote = st.schlaege ? st.perfekt / st.schlaege : 0;
+            const plus = (quote - 0.4) * 2.5 + st.smash * 0.08 + Math.min(20, r.laengster) * 0.03, abstand = (r.ich - r.er) * 0.12;
+            const note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (r.sieg ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, abstand)))) * 10) / 10;
+            await ui.spielbericht({ titel: 'Tischtennis', sieg: r.sieg, links: 'Du', rechts: pa.name, a: r.ich, b: r.er, note, mvp: note >= 8,
+              rekord: r.laengster >= 5 && r.laengster >= s.merke.ttRekord ? 'Rekord-Ballwechsel: ' + r.laengster + ' Schläge' : '',
+              werte: [['Perfekte Schläge', st.perfekt], ['Schmetterbälle', st.smash], ['Schnittbälle', st.schnitt], ['Längster Ballwechsel', r.laengster]] });
+            return;
+          }
           ui.toast('<b>' + (r.sieg ? 'Gewonnen ' : r.ich + r.er ? 'Spiel ' : 'Aufgehört ') + r.ich + ':' + r.er + '</b><span>Längster Ballwechsel: ' + r.laengster + (r.laengster && r.laengster >= s.merke.ttRekord ? ' – dein Rekord!' : ' · Rekord: ' + s.merke.ttRekord) + '</span>', r.sieg ? 'ly-t-ent' : '');
           return;
         }

@@ -399,7 +399,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         if (steuerung.figur) { steuerung.figur.hand.R.w = 0; steuerung.figur.lehnen(0); }
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); rr.setDof(0);
         laengster = Math.max(laengster, ballwechsel);
-        fertig({ ich: S[0].p, er: S[1].p, sieg: !zuZweit && S[0].p > S[1].p && S[0].p >= 11, laengster, zuZweit });
+        fertig({ ich: S[0].p, er: S[1].p, sieg: !zuZweit && S[0].p > S[1].p && S[0].p >= 11, laengster, zuZweit, st: { schlaege: dbg.schlaege[0], perfekt: dbg.perfekt[0], smash: dbg.smash[0], schnitt: dbg.schnitt[0] } });
       };
       tafel();
       msg(zuZweit ? 'Blau schlägt auf: Ziel wählen, dann Topspin oder Schnitt' : 'Dein Aufschlag: Ziel wählen, dann Topspin oder Schnitt', '#fff', 2.6);
