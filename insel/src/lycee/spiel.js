@@ -61,6 +61,7 @@ import { createStreetball } from './streetball.js';
 import { createBasket5 } from './basket5.js';
 import { createFussball5 } from './fussball5.js';
 import { createDarts } from './darts.js';
+import { createRennen } from './rennen.js';
 import { baerAnhaenger } from './anhaenger.js';
 import { MITSPIELER, MITSPIELER_LISTE } from './mitspieler.js';
 import { JETON, alleDinge } from './belohnungen.js';
@@ -689,8 +690,12 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
+    liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
+    liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     const w = await ui.sportMenu(liste);
     if (!w || !S) return;
+    if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
+    if (w.spezial === 'snow') { await snowSpiel(); return; }
     if (w.spezial === 'schnee') {
       if (!S.merke.schneeFrei) {
         if ((S.jetons || 0) < PREIS_SCHNEE) { ui.toast('<b>🔒 Schneeballschlacht</b><span>Kostet ' + PREIS_SCHNEE + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen.</span>'); return; }
@@ -1147,6 +1152,56 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const volley = createVolleyball({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('baggern') : ton(a)), vib, holeFigur: holeSpielFigur });
   // Volleyball 4 gegen 4 (10.12.2026): Annahme, Zuspiel, Angriff, Block – allein, zu zweit gegeneinander oder zusammen
   const volley4 = createVolley4({ scene, camera, steuerung, input, root, audio, holeFigur: holeB5Figur, vib });
+  // Abfahrts-Wettkampf (Dez. 2026): Skate-Downhill und – freischaltbar – Snowboard auf der Gipfel-Piste (rennen.js)
+  const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, holeFigur: (m) => holeSpielFigur(m.id) });
+  const PREIS_SNOW = 60;
+  async function rennenSpiel(art, modus) {
+    if (fahrt) absteigen(); ui.hinweis(null);
+    if (!modus) {
+      const w = await ui.waehle([art === 'snow' ? '🏂 Rennen gegen drei' : '🛹 Downhill-Rennen gegen drei', art === 'snow' ? '🏂 Trick-Lauf (Punkte, Medaillen)' : '🛹 Trick-Lauf (Punkte, Medaillen)', 'Doch nicht'], art === 'snow' ? 'Gipfel-Piste: Rennen oder Tricks?' : 'Downhill-Cup: Rennen oder Tricks?', { fest: true }); ui.dialogZu();
+      if (w == null || w === 2) return null;
+      modus = w === 0 ? 'rennen' : 'trick';
+    }
+    const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5);
+    const gegner = alle.slice(0, 3).map((x) => ({ id: x.id, name: x.name, koennen: Math.min(1.12, Math.max(0.92, (MITSPIELER[x.id] || {}).staerke || 1)) }));
+    let r = null;
+    const kk = art === 'snow' ? 'snowCup' : 'skateCup', MM = (S && S.merke) || {};
+    const leicht = !!ui.leicht || (modus === 'rennen' && (MM[kk + 'Rennen'] || 0) - (MM[kk + 'Siege'] || 0) >= 3);
+    try { r = await rennen.spiel({ art, modus, gegner, ichName: 'Du', leicht }); } catch (e) { console.error(e); }
+    if (!r || r.abbruch || !S) return r;
+    const M = S.merke, k = art === 'snow' ? 'snowCup' : 'skateCup';
+    M[k + 'Laeufe'] = (M[k + 'Laeufe'] || 0) + 1;
+    const altTrick = M[k + 'Tricks'] || 0; if (r.punkte > altTrick) M[k + 'Tricks'] = r.punkte;
+    const sy = art === 'snow' ? '🏂' : '🛹';
+    if (modus === 'rennen') {
+      M[k + 'Rennen'] = (M[k + 'Rennen'] || 0) + 1;
+      if (r.platz === 1) M[k + 'Siege'] = (M[k + 'Siege'] || 0) + 1;
+      const alt = M[k + 'Bestzeit'] || 0, neu = !alt || r.zeit < alt; if (neu) M[k + 'Bestzeit'] = Math.round(r.zeit * 10) / 10;
+      ui.toast('<b>' + sy + ' Platz ' + r.platz + ' von ' + r.von + '</b><span>Zeit ' + r.zeit.toFixed(1) + ' s' + (neu ? ' – Bestzeit!' : ' · Bestzeit ' + M[k + 'Bestzeit'] + ' s') + ' · ' + r.punkte + ' Trickpunkte</span>', r.platz === 1 ? 'ly-t-ent' : '');
+    } else {
+      M[k + 'Medaille'] = Math.max(M[k + 'Medaille'] || 0, r.medaille || 0);
+      ui.toast('<b>' + sy + ' ' + r.punkte + ' Trickpunkte</b><span>' + ['Keine Medaille – noch mal!', 'Bronze!', 'Silber!', 'Gold!'][r.medaille || 0] + (r.punkte > altTrick ? ' Neuer Rekord!' : ' Rekord: ' + M[k + 'Tricks']) + '</span>', r.medaille >= 2 ? 'ly-t-ent' : '');
+    }
+    sichern();
+    return r;
+  }
+  async function skateWahl() {
+    if (fahrt) absteigen(); ui.hinweis(null);
+    const w = await ui.waehle(['🛹 Downhill-Rennen gegen drei', '🛹 Downhill-Trick-Lauf (Punkte, Medaillen)', 'Frei in der Skate-Ecke (90 Sekunden)', 'Doch nicht'], 'Skaten: Wettkampf oder frei?', { fest: true }); ui.dialogZu();
+    if (w == null || w === 3) return null;
+    if (w === 2) return skaten();
+    await rennenSpiel('skate', w === 0 ? 'rennen' : 'trick'); return null;
+  }
+  async function snowSpiel() {
+    if (!S) return null;
+    if (!S.merke.snowFrei) {
+      if ((S.jetons || 0) < PREIS_SNOW) { ui.toast('<b>🔒 Snowboard: Gipfel-Piste</b><span>Kostet ' + PREIS_SNOW + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen.</span>'); return null; }
+      const j = await ui.waehle(['Freischalten für ' + PREIS_SNOW + ' Jetons', 'Noch nicht'], 'Die Gipfel-Piste freischalten? Schanzen, Steilkurven, Big Air – danach gehört sie dir.', { fest: true }); ui.dialogZu();
+      if (j !== 0) return null;
+      S.jetons -= PREIS_SNOW; S.merke.snowFrei = true; sichern(); ton('melodie2'); ui.toast('<b>🏂 Freigeschaltet!</b><span>Die Gipfel-Piste gehört jetzt dir.</span>', 'ly-t-ent');
+    }
+    return rennenSpiel('snow');
+  }
   async function volleySpiel(o = {}) {
     if (fahrt) absteigen(); ui.hinweis(null);
     let modus = o.modus;
@@ -1306,7 +1361,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) { const war = fahrt.art; absteigen(); if (art === war || art === 'aus') return; }
     if (art === 'aus') return;
     const p = steuerung.pos;
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || volley4.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || volley4.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv() || rennen.aktiv()) return;
     if (drinnen(p.x, p.z)) { ui.toast('<b>Drinnen nicht</b><span>Brett und Trottinette gibt’s draußen.</span>'); return; }
     const koerper = spieler.group.children[0];
     helmAuf(true);
@@ -1530,7 +1585,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
-    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
+    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
@@ -1764,7 +1819,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } else rr.setDof(0);
     tt3d.tick(dt);
     if (korbSpiel) korbSpiel.tick(dt);
-    streetball.tick(dt); basket5.tick(dt); volley4.tick(dt); darts.tick(dt);
+    streetball.tick(dt); basket5.tick(dt); volley4.tick(dt); darts.tick(dt); rennen.tick(dt);
     if (skateTick) skateTick(dt);
     if (fahrt) fahrtTick(dt);
     if (volley.aktiv() && imGespraech) volley.beenden(); else if (laeuft && !ui.ebeneArt()) volley.tick(dt);
@@ -1852,7 +1907,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
     if (!iaNah && frei) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
-    const imMinispiel = volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || kickerAn;
+    const imMinispiel = volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || rennen.aktiv() || kickerAn;
     ui.hinweis(imMinispiel ? null : iaNah ? iaNah.text : null);
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
     ui.update();
@@ -1890,7 +1945,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

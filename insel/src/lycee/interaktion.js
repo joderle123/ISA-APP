@@ -215,7 +215,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const key = modus === 'dreier' ? 'dreierRekord' : 'korbRekord';
         s.merke[key] = Math.max(s.merke[key] || 0, t); sichern(); ui.toast('<b>' + t + ' von 5' + (modus === 'dreier' ? ' Dreier' : '') + '</b><span>Dein Rekord: ' + s.merke[key] + ' von 5.</span>'); return; }
       case 'skate': {
-        const p = await skate(); s.merke.skateRekord = Math.max(s.merke.skateRekord || 0, p); sichern();
+        const p = await skate(); if (p == null) return; s.merke.skateRekord = Math.max(s.merke.skateRekord || 0, p); sichern();
         ui.toast('<b>' + p + (p === 1 ? ' Punkt' : ' Punkte') + '</b><span>' + (p && p >= s.merke.skateRekord ? 'Neuer Rekord!' : 'Dein Rekord: ' + s.merke.skateRekord + ' Punkte.') + '</span>');
         return;
       }
