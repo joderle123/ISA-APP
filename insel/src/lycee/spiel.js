@@ -57,6 +57,7 @@ import { FR_LEKTIONEN } from './story/fachstunden.js';
 if (!(LEKTIONEN.francais || []).length) LEKTIONEN.francais = FR_LEKTIONEN;   // Französisch fürs Spiel (handgeschrieben, story/fachstunden.js)
 import { createKorbSpiel } from './korb3d.js';
 import { createStreetball } from './streetball.js';
+import { createBasket5 } from './basket5.js';
 import { createFussball5 } from './fussball5.js';
 import { createDarts } from './darts.js';
 import { baerAnhaenger } from './anhaenger.js';
@@ -681,7 +682,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // ⚽ Sport-Menü (10.12.2026): jedes Sportspiel von überall – hingehen (teleportieren) und direkt starten
   ui.onSport = async () => {
-    const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
+    const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['basket5', '🏀', 'Basketball 5 gegen 5', 'Hall des sports'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
       ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum']];
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
@@ -1081,6 +1082,48 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const g = pa || { id: 'dario', name: 'Dario' };
     return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht });
   }
+  // Basketball 5 gegen 5 in der Hall des sports (10.12.2026): dein Team in Blau (vier aus den Mitspielenden), Gäste in Rot
+  const b5Figuren = {};
+  async function holeB5Figur(t, team, i) {
+    const k = 'b5-' + team + '-' + (team === 0 ? t.id : i);
+    if (!b5Figuren[k]) {
+      const d = team === 0 && MITSPIELER[t.id] ? MITSPIELER[t.id] : TRIKOT_LEUTE[(i * 3 + 1) % TRIKOT_LEUTE.length];
+      b5Figuren[k] = await ladePerson(veil, { ...d, kopf: undefined, oben: team === 0 ? '#1f5fae' : '#c0392b', unten: team === 0 ? '#1b2a44' : '#f4f4f0', schuhe: team === 0 ? '#ffffff' : '#2b2b2b' });
+      b5Figuren[k].group.add(fussSchatten());
+    }
+    return b5Figuren[k];
+  }
+  const basket5 = createBasket5({ scene, camera, steuerung, input, root, audio, holeFigur: holeB5Figur, netz: (i) => korbSpiel.wackeln(i), vib });
+  const B5_GAESTE = ['Luca', 'Sara', 'Tom', 'Nina', 'Elias', 'Lena', 'Noah', 'Emma', 'Paul', 'Lara'];
+  async function basket5Spiel(o = {}) {
+    if (fahrt) absteigen(); ui.hinweis(null);
+    let laenge = o.viertel, staerke = o.staerke;
+    if (!laenge) {
+      const w = await ui.waehle(['Kurz: 4 × 1:30', 'Normal: 4 × 2:30', 'Lang: 4 × 4:00', 'Doch nicht'], 'Basketball 5 gegen 5 in der Halle. Wie lange?', { fest: true }); ui.dialogZu();
+      if (w == null || w === 3) return null;
+      laenge = [90, 150, 240][w];
+      const g = await ui.waehle(['Locker', 'Normal', 'Stark'], 'Wie stark sind die Gäste?', { fest: true }); ui.dialogZu();
+      if (g == null) return null;
+      staerke = [0.85, 1, 1.18][g];
+    }
+    const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5);
+    const team = alle.slice(0, 4).map((x) => ({ id: x.id, name: x.name, koennen: Math.min(1.25, (MITSPIELER[x.id] || {}).staerke || 1) }));
+    const namen = B5_GAESTE.slice().sort(() => Math.random() - 0.5);
+    const gegner = [0, 1, 2, 3, 4].map((i) => ({ id: 'gast' + i, name: namen[i], koennen: [1.1, 1.0, 1.05, 0.95, 1.0][i] }));
+    const HALLE = (x, z) => x > 34 && x < 58 && z > -30 && z < -6;
+    const platz = statisten.filter((x) => !x.weg && x.f.group.visible && HALLE(x.f.group.position.x, x.f.group.position.z));
+    platz.forEach((x) => { x.f.group.visible = false; });
+    let r = null;
+    try { r = await basket5.spiel({ team, gegner, ichName: 'Du', viertel: laenge, staerke: staerke || 1, leicht: !!ui.leicht, auto: !!o.auto }); }
+    finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
+    if (!r || !S) return r;
+    if (!r.abbruch) {
+      const M = S.merke; M.basket5 = (M.basket5 || 0) + 1; if (r.sieg) M.basket5Siege = (M.basket5Siege || 0) + 1;
+      M.basket5Punkte = Math.max(M.basket5Punkte || 0, r.pkt || 0); sichern();
+      ui.toast('<b>🏀 Annexe ' + r.wir + ':' + r.die + ' Gäste' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Deine Punkte: ' + r.pkt + ' · Rebounds: ' + r.reb + ' · Vorlagen: ' + r.ass + ' · Würfe: ' + r.treffer + '/' + r.wuerfe + '</span>');
+    }
+    return r;
+  }
   async function streetballSpiel() {
     if (fahrt) absteigen(); ui.hinweis(null);
     const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5), mit = (x) => ({ id: x.id, name: x.name, staerke: (MITSPIELER[x.id] || {}).staerke || 1 });
@@ -1229,7 +1272,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) { const war = fahrt.art; absteigen(); if (art === war || art === 'aus') return; }
     if (art === 'aus') return;
     const p = steuerung.pos;
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv()) return;
     if (drinnen(p.x, p.z)) { ui.toast('<b>Drinnen nicht</b><span>Brett und Trottinette gibt’s draußen.</span>'); return; }
     const koerper = spieler.group.children[0];
     helmAuf(true);
@@ -1445,7 +1488,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skaten(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volley.spiel(o); }, volleyAktiv: () => volley.aktiv(),
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
-    lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
+    lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null); input.setEnabled(false); kickerAn = true;
       steuerung.teleport(TANZ.x, TANZ.z, Math.PI / 2); steuerung.frei = false;
@@ -1677,7 +1720,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } else rr.setDof(0);
     tt3d.tick(dt);
     if (korbSpiel) korbSpiel.tick(dt);
-    streetball.tick(dt); darts.tick(dt);
+    streetball.tick(dt); basket5.tick(dt); darts.tick(dt);
     if (skateTick) skateTick(dt);
     if (fahrt) fahrtTick(dt);
     if (volley.aktiv() && imGespraech) volley.beenden(); else if (laeuft && !ui.ebeneArt()) volley.tick(dt);
@@ -1803,7 +1846,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, verkehr, elfmeter, schneeball, streetball, streetballSpiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

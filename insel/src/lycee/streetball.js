@@ -7,6 +7,7 @@
 // Hat ein Mitspieler den Ball: Q = „Hier!“ (Ball fordern). Verteidigung: E = klauen, Leertaste = springen/blocken.
 // Ohne Tasten: Joystick links (wie im Spiel), Knöpfe rechts. Shift oder Knopf „Sprint“ = schneller.
 import * as THREE from 'three';
+import { WURF_ZEIT, WURF_MITTE, deckung, deckungName, wurfFenster, timing, timingName, trefferChance, kiNote } from './wurfmodell.js';
 
 const G = 9.81;
 const RING = new THREE.Vector3(29, 3.05, 8.65);          // Ring am Hof-Korb (korb3d.js, KOERBE[0])
@@ -16,7 +17,6 @@ const DREIER = 6.0;                                       // Abstand der Zweier-
 const CHECK = { x: 29, z: 16.4 };                         // hier beginnt jeder Angriff
 const SPOTS = [[24.3, 13.2], [33.7, 13.2], [23.4, 9.4], [34.6, 9.4], [29, 15.6], [26.4, 11.0], [31.6, 11.0]];
 const BALL_R = 0.12, ZIEL = 11, WURFUHR = 12;
-const GRUEN = [0.8, 0.9];                                 // grünes Feld der Wurfanzeige
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const korbAbstand = (p) => Math.hypot(p.x - KORB.x, p.z - KORB.z);
@@ -118,7 +118,13 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         if (angriff === 1) { springen(ich, 0.62); blockVersuch(); return; }
         if (ball.halter !== ich) { springen(ich, 0.5); return; }
         if (korbAbstand(ich.p) < 2.1) { korbleger(ich); return; }
-        if (!wurfHalt) { wurfHalt = { t0: zeit }; $('meter').hidden = false; }
+        if (!wurfHalt) {
+          // grünes Feld = echtes Wurffenster (wurfmodell.js): kleiner, wenn bedrängt oder aus dem Lauf
+          const d = korbAbstand(ich.p), dc = deckung(ich, gegnerVon(ich), KORB), t = Math.hypot(ich.v.x, ich.v.z);
+          const f = wurfFenster({ d, dreier: d > DREIER, deck: dc, tempo: t, ausdauer: 1, koennen: 1, leicht });
+          wurfHalt = { t0: zeit, w: f.w, deck: dc, tempo: t }; $('meter').hidden = false;
+          const g = $('meter').querySelector('.gruen'); g.style.bottom = ((WURF_MITTE - f.w) * 100) + '%'; g.style.height = (f.w * 200) + '%';
+        }
       };
       const wurfHoch = () => { if (wurfHalt) loslassen(); };
       const passDruck = () => {
@@ -170,26 +176,19 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
           const ax = ziel.x - start.x, az = ziel.z - start.z, l2 = ax * ax + az * az || 1, u = ((d.p.x - start.x) * ax + (d.p.z - start.z) * az) / l2;
           if (u < 0.18 || u > 0.85) continue;
           const qx = start.x + ax * u, qz = start.z + az * u, dd = Math.hypot(d.p.x - qx, d.p.z - qz);
-          if (dd < 0.75 && Math.random() < (0.32 * d.staerke) * (1 - dd / 0.75 * 0.5)) { abfang = { d, u }; break; }
+          if (dd < 0.65 && d.stun <= 0 && Math.random() < (0.06 * d.staerke) * (1 - dd / 0.65 * 0.5)) { abfang = { d, u }; break; }
         }
         ball.zustand = 'flug'; ball.halter = null; ball.letzter = von;
         ball.flug = { art: 'pass', von, an, start, ziel, t: 0, T: abfang ? T * abfang.u : T, hoehe: 0.35, abfang };
         letzterPassVon = von; ton('sb_pass');
       };
-      const wurfChance = (x, gut) => {
-        const d = korbAbstand(x.p), zwei = d > DREIER;
-        let c = d < 2.2 ? 0.72 : d < 4 ? 0.55 : !zwei ? 0.48 : Math.max(0.12, 0.38 - (d - 7.2) * 0.06);
-        // Bedrängt werfen kostet – ein perfekter (grüner) Wurf fällt aber fast immer, wie in 2K
-        const n = naechsterGegner(x).d, eng = gut === 'gruen' ? (n < 0.9 ? 0.82 : n < 1.6 ? 0.93 : 1) : n < 0.9 ? 0.5 : n < 1.6 ? 0.78 : 1;
-        if (gut === 'gruen') c = Math.max(c, zwei ? 0.9 : 0.95);
-        else if (gut === 'gut') c *= 1.0;
-        else if (gut === 'knapp') c *= 0.55;
-        else if (gut === 'daneben') c *= 0.2;
-        return Math.min(0.97, c * eng);
+      const wurfChance = (x, gut, o = {}) => {
+        const d0 = korbAbstand(x.p);
+        return trefferChance({ d: d0, dreier: d0 > DREIER, deck: o.deck != null ? o.deck : deckung(x, gegnerVon(x), KORB), note: gut === 'gruen' ? 'perfekt' : gut, ausdauer: 1, koennen: x.ich ? 1 : x.staerke, tempo: o.tempo != null ? o.tempo : Math.hypot(x.v.x, x.v.z) });
       };
-      const werfen = (x, gut, korbleger = false) => {
+      const werfen = (x, gut, korbleger = false, o = {}) => {
         if (ball.halter !== x) return;
-        const zwei = korbAbstand(x.p) > DREIER, c = korbleger ? Math.min(0.92, 0.8 * (frei(x) < 0.8 ? 0.7 : 1) * (x.ich ? 1 : 0.85 + x.staerke * 0.1)) : wurfChance(x, gut);
+        const zwei = korbAbstand(x.p) > DREIER, c = korbleger ? Math.min(0.92, 0.8 * (frei(x) < 0.8 ? 0.7 : 1) * (x.ich ? 1 : 0.85 + x.staerke * 0.1)) : wurfChance(x, gut, o);
         const rein = Math.random() < c;
         const start = new THREE.Vector3(x.p.x, 2.15 + x.y, x.p.z);
         let ziel = RING.clone();
@@ -201,15 +200,15 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         // Verteidiger springen mit
         for (const g of gegnerVon(x)) if (!g.ich && dist(g.p, x.p) < 2.0 && Math.random() < 0.7) springen(g, 0.6);
         if (x.ich) {
-          const t = { gruen: ['Perfekt! 🟢', '#7CFC9A'], gut: ['Gut', '#cfe8ff'], knapp: [gut === 'knapp' ? 'Etwas daneben' : '', '#ffd166'], daneben: ['Zu früh oder zu spät', '#ffb4a2'] }[gut];
-          if (t && t[0] && !korbleger) msg(t[0], t[1], 0.9);
+          const t = { gruen: ['Perfekt! 🟢', '#7CFC9A'], gut: ['Gut', '#cfe8ff'], knapp: [o.frueh ? 'Zu früh' : 'Zu spät', '#ffd166'], daneben: [o.frueh ? 'Viel zu früh' : 'Viel zu spät', '#ffb4a2'] }[gut];
+          if (t && t[0] && !korbleger) msg(t[0] + (o.deck != null ? ' · ' + deckungName(o.deck) : ''), t[1], 1.1);
           if (gut === 'gruen') statistik.gruen++;
         }
       };
       const loslassen = () => {
-        const m = Math.min(1.2, (zeit - wurfHalt.t0) / 0.95); wurfHalt = null; $('meter').hidden = true;
-        const gut = m >= GRUEN[0] && m <= GRUEN[1] ? 'gruen' : Math.abs(m - 0.85) < 0.12 ? 'gut' : Math.abs(m - 0.85) < 0.25 ? 'knapp' : 'daneben';
-        werfen(ich, gut);
+        const m = Math.min(1.25, (zeit - wurfHalt.t0) / WURF_ZEIT), w = wurfHalt; wurfHalt = null; $('meter').hidden = true;
+        const t = timing(m, w.w), gut = t.note === 'perfekt' ? 'gruen' : t.note;
+        werfen(ich, gut, false, { deck: w.deck, tempo: w.tempo, frueh: t.frueh });
       };
       const korbleger = (x) => { springen(x, 0.7); werfen(x, 'gut', true); if (x.ich) msg(korbAbstand(x.p) < 1.2 && x.staerke > 0.9 ? 'Korbleger!' : 'Korbleger', '#cfe8ff', 0.7); };
       const blockVersuch = () => {
@@ -260,8 +259,9 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
           // Mitspieler auf meiner Seite: gibt den Ball, wenn ich rufe und frei bin
           if (x.team === 0 && ich.ruf > 0 && frei(ich) > 1.4 && x.halt > 0.25) { passen(x, ich); return; }
           if (d < 2.0 && n > 0.8) { korbleger(x); return; }
-          if (uhr < 1.6) { werfen(x, Math.random() < 0.35 * x.staerke ? 'gruen' : 'gut'); return; }
-          if (x.halt > 0.6 && n > 1.9 && d > 3 && d < 7.6 && Math.random() < dt * 1.6) { werfen(x, Math.random() < 0.3 * x.staerke ? 'gruen' : Math.random() < 0.6 ? 'gut' : 'knapp'); return; }
+          const kn = () => { const n0 = kiNote(x.staerke, deckung(x, gegnerVon(x), KORB)); return n0 === 'perfekt' ? 'gruen' : n0; };
+          if (uhr < 1.6) { werfen(x, kn()); return; }
+          if (x.halt > 0.6 && n > 1.9 && d > 3 && d < 7.6 && Math.random() < dt * 1.6) { werfen(x, kn()); return; }
           const m = mitspieler(x), offen = m.filter((y) => frei(y) > 1.6).sort((a, b) => korbAbstand(a.p) - korbAbstand(b.p));
           if (x.halt > 1.0 && offen.length && Math.random() < dt * 2.2) { passen(x, x.team === 0 && offen.includes(ich) && Math.random() < 0.6 ? ich : offen[0]); return; }
           // Zum Korb ziehen, am Verteidiger vorbei
@@ -455,8 +455,8 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
           steuerung.pos.x = ich.p.x; steuerung.pos.z = ich.p.z;   // Welt (Weitsicht, Räume) folgt dir
           // Wurfanzeige
           if (wurfHalt) {
-            const m = (zeit - wurfHalt.t0) / 0.95;
-            $('fill').style.height = Math.min(100, m * 100) + '%'; $('fill').classList.toggle('ok', m >= GRUEN[0] && m <= GRUEN[1]);
+            const m = (zeit - wurfHalt.t0) / WURF_ZEIT;
+            $('fill').style.height = Math.min(100, m * 100) + '%'; $('fill').classList.toggle('ok', Math.abs(m - WURF_MITTE) <= wurfHalt.w);
             if (m > 0.35 && ich.y === 0 && ich.vy === 0) springen(ich, 0.55);
             if (m > 1.25) loslassen();
           }

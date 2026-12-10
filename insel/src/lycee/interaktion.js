@@ -42,7 +42,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null }) {
+export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -108,7 +108,8 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   dazu(63.0, -43.7, 1.1, 'Dem 3D-Drucker zuschauen', 'drucker', { prio: 1 });   // Informatik
   dazu(61.5, -39.5, 0.9, 'Roboter einschalten', 'roboter', { prio: 1 });
   if (skate) dazu(-29.6, 5.2, 1.5, 'Skateboard fahren', 'skate', { prio: 1 });
-  if (volley) dazu(43.6, -18, 1.4, 'Volleyball spielen', 'volley', { prio: 1 });   // Hall des sports, am Netz
+  if (volley) dazu(43.6, -18, 1.4, 'Volleyball spielen', 'volley', { prio: 1 });
+  if (basket5) dazu(38.8, -18, 1.8, '🏀 Basketball 5 gegen 5', 'basket5', { prio: 2 });   // Hall des sports, westlicher Korb   // Hall des sports, am Netz
   if (elfmeter) dazu(-86, -2.6, 1.4, 'Elfmeterschießen (5 Schüsse)', 'elfmeter', { prio: 1 });
   if (tt) dazu(tt.x - 1.3, tt.z, 1.2, 'Tischtennis spielen', 'tischtennis', { prio: 1 });
   // Easter Eggs: Herrn Mesenbergs verlorene Ladekabel (5 Stück), Kritzeleien im WC, die Ente im Brunnen
@@ -137,6 +138,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'sitzen': steuerung.setzen(i.x, i.z, i.yaw); return;
       case 'lernen': if (lernen) await lernen(i.art); return;
       case 'streetball': if (streetball) await streetball(); return;
+      case 'basket5': if (basket5) await basket5(); return;
       case 'fussball5': if (fussball5) await fussball5(); return;
       case 'darts': {   // Pausenraum: 301 gegen eine Mitspielerin / einen Mitspieler
         if (!darts) return;

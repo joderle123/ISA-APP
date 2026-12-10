@@ -1876,6 +1876,47 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .sb.f5 .f5-stil.flow u { background: linear-gradient(90deg, #ffb347, #ff6b3d); }
 .sb.f5.flow .sb-tafel { box-shadow: 0 0 0 3px #ffb347, 0 0 22px rgba(255, 140, 60, 0.7); }
 .sb.f5 .sb-k.f5-trick { background: #b06bff; }
+/* Basketball 5 gegen 5 in der Hall des sports (basket5.js) */
+.sb.b5 .b5-uhr { min-width: 92px; }
+.sb.b5 .b5-uhr i { font-size: 20px; color: #fff; }
+.sb.b5 .b5-uhr em { font-style: normal; font: 900 13px system-ui, sans-serif; color: #ffd166; background: rgba(255,255,255,.08); border-radius: 6px; padding: 0 6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sb.b5 .b5-uhr em.knapp { color: #ff6b6b; }
+.b5-wer { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 66px); left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: rgba(12,18,30,.62); color: #ffd166; font: 800 13px system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
+.b5-info { position: absolute; top: calc(30% + 48px); left: 0; right: 0; text-align: center; color: #fff; font: 700 15px system-ui, sans-serif; text-shadow: 0 1px 4px rgba(0,0,0,.7); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.b5-info.an { opacity: 1; }
+.sb-meter.b5-meter { height: 150px; width: 18px; }
+.sb-meter.b5-meter .gruen { bottom: 74%; height: 20%; opacity: .7; }
+.sb-meter.b5-meter .perfekt { position: absolute; left: 0; right: 0; background: #2fe07a; box-shadow: 0 0 6px #2fe07a; }
+.sb-meter.b5-meter .fill { z-index: 1; opacity: .9; }
+.b5-kraft { position: absolute; left: max(16px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 8px); width: 120px; height: 9px; border-radius: 6px; background: rgba(20,24,36,.7); border: 1px solid rgba(255,255,255,.5); overflow: hidden; pointer-events: none; }
+.b5-kraft b { position: absolute; left: 0; top: 11px; color: #fff; font: 700 11px system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.b5-kraft { overflow: visible; }
+.b5-kraft i { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, #4fa3ff, #7CFC9A); transition: width .2s; }
+.b5-kraft i.leer { background: #ff6b6b; }
+.sb-knoepfe.b5-knoepfe { grid-template-columns: auto auto auto; gap: 10px; }
+.b5-knoepfe [data-k="wurf"] { grid-column: 3; grid-row: 1 / span 2; }
+.b5-knoepfe [data-k="move"] { grid-column: 2; grid-row: 1; }
+.b5-knoepfe [data-k="pass"] { grid-column: 2; grid-row: 2; }
+.b5-knoepfe [data-k="sprint"] { grid-column: 1; grid-row: 1; }
+.b5-knoepfe [data-k="screen"] { grid-column: 1; grid-row: 2; }
+.b5-knoepfe .sb-k { width: 66px; height: 66px; font-size: 13px; }
+.b5-knoepfe .sb-k.gross { width: 92px; height: 92px; font-size: 16px; }
+.b5-knoepfe .b5-move { background: rgba(122,70,200,.85); }
+.b5-knoepfe .b5-screen { background: rgba(60,60,80,.85); }
+.b5-knoepfe .b5-sprint { background: rgba(40,140,110,.85); }
+.b5-knoepfe [hidden] { display: block; visibility: hidden; }
+.b5-ende { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px 16px; background: rgba(10,14,24,.86); color: #fff; font: 14px system-ui, sans-serif; overflow: auto; pointer-events: auto; }
+.b5-ende[hidden] { display: none; }
+.b5-ende h2 { margin: 0; font-size: clamp(24px, 5vw, 38px); }
+.b5-ende .b5-mvp { margin: 0; color: #ffd166; text-align: center; }
+.b5-tabs { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 100%; }
+.b5-tabs table { border-collapse: collapse; background: rgba(255,255,255,.06); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.b5-tabs caption { font-weight: 800; padding: 4px; }
+.b5-tabs th, .b5-tabs td { padding: 4px 8px; text-align: right; }
+.b5-tabs th:first-child, .b5-tabs td:first-child { text-align: left; }
+.b5-tabs th { font-size: 12px; opacity: .75; }
+.b5-tabs tr.ich td { color: #7CFC9A; font-weight: 800; }
+.b5-ok { margin-top: 6px; border: 0; border-radius: 12px; padding: 12px 28px; min-height: 48px; background: #2fb8a8; color: #fff; font: 800 16px system-ui, sans-serif; }
 
 
 /* iPad (8.12.2026): Fenster lassen sich wieder wischen. touch-action: none auf #ly-root galt in Safari auch für alle Fenster

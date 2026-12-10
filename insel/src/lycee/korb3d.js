@@ -4,6 +4,7 @@
 // Ring und Brett ab, das Netz schwingt. Modi: Freiwürfe, Dreier (drei Positionen), H-O-R-S-E gegen Ben.
 // Kein Zufall bei perfektem Timing und gerader Richtung: grün + gerade = Swish.
 import * as THREE from 'three';
+import { wurfFenster, wurfArt } from './wurfmodell.js';
 
 const G = 9.81, BALL_R = 0.12, RING_R = 0.23, ROHR = 0.018, RING_Y = 3.05;
 // Die beiden Körbe am Hof (welt.js: korb(B, 29, 8.6, 1, 'z') und korb(B, 29, 29.4, -1, 'z'))
@@ -260,7 +261,8 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
         if (zustand !== 'hand' || halten || rest <= 0) return;
         const p = steuerung.pos; ki = korbBei(p); lauf.korb = KOERBE[ki]; lauf.ki = ki;
         const R = lauf.korb.ring, d = Math.hypot(R.x - p.x, R.z - p.z);
-        const hw = Math.max(0.022, Math.min(0.075, 0.075 - (d - 3) * 0.0065)), g = [0.92 - hw, Math.min(0.985, 0.92 + hw)];
+        // Fenster aus dem gemeinsamen Wurfmodell (wurfmodell.js): weiter weg und aus dem Lauf = schmaler
+        const hw = Math.min(0.065, wurfFenster({ d, dreier: d > 6.75, tempo: steuerung.tempo || 0 }).w), g = [0.92 - hw, Math.min(0.985, 0.92 + hw)];
         const gm = $('gruen'); gm.style.bottom = (g[0] * 100) + '%'; gm.style.height = ((g[1] - g[0]) * 100) + '%';
         halten = { t0: performance.now(), d, g, tempo: steuerung.tempo };
         steuerung.frei = false; const yaw = Math.atan2(R.x - p.x, R.z - p.z); steuerung.yaw = yaw; if (steuerung.figur) steuerung.figur.group.rotation.y = yaw;
@@ -270,7 +272,9 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
         if (!halten) return;
         const now = performance.now(), u = (now - halten.t0) / 900, m = meterWert(now), H = halten; halten = null;
         const gr = u <= 1 && m >= H.g[0] && m <= H.g[1];
-        const fehlerZeit = gr ? 0 : u > 1 ? Math.min(0.3, 0.06 + (u - 1) * 0.5) : -Math.min(0.3, (H.g[0] - m) * 0.55 + 0.02);
+        // auch ein grüner Wurf ist kein sicherer Korb: weiter weg rutscht er öfter vom Ring (Dreier etwa jeder vierte)
+        const wackel = gr && Math.random() > wurfArt(H.d, H.d > 6.75).quote * (H.tempo > 3.5 ? 0.85 : 1);
+        const fehlerZeit = gr ? (wackel ? (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.03) : 0) : u > 1 ? Math.min(0.3, 0.06 + (u - 1) * 0.5) : -Math.min(0.3, (H.g[0] - m) * 0.55 + 0.02);
         const streu = gr ? 0 : (Math.random() - 0.5) * 0.06 * Math.min(2, H.d / 4), lauf2 = H.tempo > 1.2 ? 0.035 : 0;
         const p = steuerung.pos, { fx, fz } = vorn();
         const P = new THREE.Vector3(p.x + fx * 0.3, 2.3, p.z + fz * 0.3), Z = lauf.korb.ring.clone(); Z.y += 0.02;

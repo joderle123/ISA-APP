@@ -607,10 +607,10 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
       const baelle = [];
       for (let i = 0; i < 10; i++) baelle.push([51.38 + (i % 5) * 0.26, 0.3 + Math.floor(i / 5) * 0.23, J0 + 0.55 + (i % 2) * 0.28, i % 3 ? 'orange' : 'weiss']);
       baelle.push([47.5, 0.22, -21.4, 'orange'], [39.2, 0.22, -11.2, 'weiss'], [52.8, 0.22, -14.6, 'gelb']);
-      for (const [x, y, z, f] of baelle) { const m = new THREE.Mesh(ballGeo, BALL[f]); m.position.set(x, y, z); m.castShadow = true; gruppe.add(m); }
+      for (const [x, y, z, f] of baelle) { const m = new THREE.Mesh(ballGeo, BALL[f]); m.position.set(x, y, z); m.castShadow = true; if (z > -28 && z < -8) m.name = 'hallenkram'; gruppe.add(m); }
     }
     { const hut = new THREE.ConeGeometry(0.11, 0.24, 14), hm = new THREE.MeshLambertMaterial({ color: '#f07a2a' }), fuss = new THREE.CylinderGeometry(0.15, 0.15, 0.02, 14);
-      for (const [x, z] of [[40, -22], [40, -14], [52, -22], [52, -14], [41.2, -18], [50.8, -18]]) { const m = new THREE.Mesh(hut, hm); m.position.set(x, 0.22, z); m.castShadow = true; gruppe.add(m); const f = new THREE.Mesh(fuss, hm); f.position.set(x, 0.11, z); gruppe.add(f); } }
+      for (const [x, z] of [[40, -22], [40, -14], [52, -22], [52, -14], [41.2, -18], [50.8, -18]]) { const m = new THREE.Mesh(hut, hm); m.position.set(x, 0.22, z); m.castShadow = true; m.name = 'hallenkram'; gruppe.add(m); const f = new THREE.Mesh(fuss, hm); f.position.set(x, 0.11, z); f.name = 'hallenkram'; gruppe.add(f); } }
 
     // --- Türen: Umkleiden und Geräteraum, Anzeigetafel, Uhr, Banner
     const TUER = new THREE.Color('#2f6db0');
