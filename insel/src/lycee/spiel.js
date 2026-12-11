@@ -596,6 +596,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     sichern();
   }
   const emoteFrei = () => { if (!S) return []; const hab = new Set(freigeschaltet(S)); return EMOTES.filter((d) => hab.has(d.id)); };
+  // Spielberichte zählen: Bestnote, Spieler·in des Spiels (für Mein Jahr)
+  ui.onBericht = (note, o) => {
+    const M = S && S.merke; if (!M) return null;
+    const alt = M.besteNote || 0; M.berichte = (M.berichte || 0) + 1; if (o.mvp) M.mvps = (M.mvps || 0) + 1;
+    const best = M.berichte > 1 && note > alt; if (note > alt) M.besteNote = note; sichern();
+    return { best };
+  };
   ui.onErfolg = () => { if (!steuerung.emoteBis || performance.now() > steuerung.emoteBis) emoteSpielen('jubeln'); };   // Erfolg: die eigene Figur jubelt kurz mit
   function emoteSpielen(art, { vorschau = false } = {}) {
     if (!spieler || !EMOTE_SY[art]) return false;
@@ -901,6 +908,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '👕', titel: 'Garderobe', wert: freigeschaltet(S).length + ' von ' + GARDEROBE.length, text: 'Teile freigeschaltet', farbe: '#e85d75' },
       { sy: '🎮', titel: 'Lieblingsspiel', wert: SPIELE[0] ? SPIELE[0][0] : 'noch keins', text: SPIELE[0] ? SPIELE[0][1] + '× gespielt' : 'Pausenraum (Kantine), Hof, Turnhalle', farbe: '#8a6a4a' },
       { sy: sportRang().sy, titel: 'Sport-Rang', wert: sportRang().name, text: sportRang().siege + ' Siege · ' + (M.sportChallenges || 0) + ' Sport-Challenges', farbe: '#ff3d77' },
+      ...(M.berichte ? [{ sy: '📋', titel: 'Beste Spielnote', wert: (Math.round((M.besteNote || 0) * 10) / 10).toFixed(1).replace('.', document.documentElement.lang === 'en' ? '.' : ','), text: M.berichte + ' Spielberichte · ' + (M.mvps || 0) + '× Spieler·in des Spiels', farbe: '#1fa463' }] : []),
       ...(() => { const k = spielerkarteDaten(); return [{ sy: '🃏', titel: 'Spielerkarte', wert: String(k.ovr), text: k.rolle + ' · Platz ' + k.platz + ' von ' + k.von + ' in der Klasse', farbe: '#f5a623' }]; })(),
       { sy: '⭐', titel: 'Versteckte Sterne', wert: ((M.skateCupSterne || []).length + (M.snowCupSterne || []).length) + ' von 10', text: 'Downhill-Cup und Gipfel-Piste', farbe: '#c9a000' },
       { sy: '🔥', titel: 'Serie', wert: (M.serie || 1) + ((M.serie || 1) === 1 ? ' Schultag' : ' Schultage'), text: 'Längste Serie: ' + (M.serieMax || M.serie || 1), farbe: '#ff7a18' },

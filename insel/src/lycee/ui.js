@@ -521,9 +521,10 @@ export function createUI({ root, input, speech }) {
     const stufe = note >= 8.5 ? 'top' : note >= 7 ? 'gut' : note >= 5.5 ? 'ok' : 'schwach';
     const satz = { top: 'Weltklasse!', gut: 'Starke Leistung', ok: 'Solide', schwach: 'Da geht noch mehr' }[stufe];
     const art = o.sieg ? 'sieg' : o.remis ? 'remis' : 'nl';
+    let neu = null; try { neu = ui.onBericht ? ui.onBericht(note, o) : null; } catch (e) { neu = null; }
     const k = ebeneAuf('bericht', '<div class="ly-ber-kopf ' + art + '"><small>' + esc(o.titel) + '</small><b>' + (o.sieg ? 'SIEG' : o.remis ? 'UNENTSCHIEDEN' : 'NIEDERLAGE') + '</b>' +
       '<div class="ly-ber-stand"><span>' + esc(o.links) + '</span><strong>' + o.a + ' : ' + o.b + '</strong><span>' + esc(o.rechts) + '</span></div></div>' +
-      '<div class="ly-ber-note ' + stufe + '"><i>' + n1 + '</i><div><b>Deine Spielnote</b><span>' + (o.mvp ? '⭐ Spieler·in des Spiels' : satz) + '</span>' + (o.rekord ? '<small>🏆 ' + esc(o.rekord) + '</small>' : '') + '</div></div>' +
+      '<div class="ly-ber-note ' + stufe + '"><i>' + n1 + '</i><div><b>Deine Spielnote</b><span>' + (o.mvp ? '⭐ Spieler·in des Spiels' : satz) + '</span>' + (o.rekord ? '<small>🏆 ' + esc(o.rekord) + '</small>' : '') + (neu && neu.best ? '<small>🏅 Neue Bestnote!</small>' : '') + '</div></div>' +
       '<div class="ly-ber-werte">' + (o.werte || []).map(([t, w]) => '<div><b>' + esc(String(w)) + '</b><small>' + esc(t) + '</small></div>').join('') + '</div>' +
       '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="ok">Weiter</button></div>');
     if (o.sieg) { ui.konfetti(70); if (ui.onErfolg) setTimeout(() => { try { ui.onErfolg(); } catch (e) { /* egal */ } }, 350); }
