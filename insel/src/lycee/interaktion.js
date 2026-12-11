@@ -193,6 +193,14 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const r = await darts(pa); if (!r) return;
         if (r.zuZweit) { if (r.ich === 0 || r.er === 0) { s.merke.dartsZuZweit = (s.merke.dartsZuZweit || 0) + 1; sichern(); ui.toast('<b>🎯 Darts zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Rest: Blau ' + r.ich + ' · Rot ' + r.er + '</span>', 'ly-t-ent'); } return; }
         s.merke.darts = (s.merke.darts || 0) + 1; if (r.sieg) { s.merke.dartsSiege = (s.merke.dartsSiege || 0) + 1; besiegt(s, 'dartsBesiegt', pa.id, 'Darts-Profi'); } sichern();
+        if (ui.spielbericht && r.st && (r.ich === 0 || r.er === 0)) {   // fertiges Spiel: Spielbericht mit Note
+          const st = r.st, alt = s.merke.dartsSchnitt || 0; if (st.schnitt > alt) s.merke.dartsSchnitt = st.schnitt; sichern();
+          const plus = (st.schnitt - 35) * 0.045 + st.triple * 0.12 + st.bull * 0.25 + (st.beste >= 100 ? 0.4 : 0), note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (r.sieg ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (r.er - r.ich) / 150)))) * 10) / 10;
+          await ui.spielbericht({ titel: 'Darts 301', sieg: r.sieg, links: 'Du', rechts: pa.name, a: r.ich, b: r.er, note, mvp: note >= 8,
+            rekord: st.beste === 180 ? '🔥 180 – MAXIMUM!' : alt && st.schnitt > alt ? 'Neuer Bestschnitt: ' + st.schnitt : '',
+            werte: [['Schnitt pro Runde', st.schnitt], ['Beste Runde', st.beste], ['Triples', st.triple], ['Bulls', st.bull]] });
+          return;
+        }
         ui.toast('<b>🎯 Darts' + (r.sieg ? ' – gewonnen!' : '') + '</b><span>Rest: du ' + r.ich + ' · ' + pa.name + ' ' + r.er + '</span>', r.sieg ? 'ly-t-ent' : ''); return; }
       case 'arbeiten': steuerung.setzen(i.sitz.x, i.sitz.z, i.sitz.yaw); await blattWahl(); return;
       case 'kabel': {

@@ -13,13 +13,13 @@ const RAD = { bull: 0.00635, bull25: 0.0159, tripleI: 0.099, tripleA: 0.107, dop
 // Wertung eines Treffers (u = rechts, v = oben, in Metern ab Scheibenmitte)
 export function dartWert(u, v) {
   const r = Math.hypot(u, v);
-  if (r <= RAD.bull) return { punkte: 50, text: 'Bull 50' };
+  if (r <= RAD.bull) return { punkte: 50, text: 'Bull 50', art: 'bull' };
   if (r <= RAD.bull25) return { punkte: 25, text: '25' };
   if (r > RAD.doppelA) return { punkte: 0, text: r > RAD.rand ? 'Daneben' : 'Rand' };
   let w = Math.atan2(u, v) * 180 / Math.PI; if (w < 0) w += 360;   // 0° = oben, im Uhrzeigersinn
   const feld = ORDNUNG[Math.floor(((w + 9) % 360) / 18)];
   if (r >= RAD.doppelI) return { punkte: feld * 2, text: 'Doppel ' + feld };
-  if (r >= RAD.tripleI && r <= RAD.tripleA) return { punkte: feld * 3, text: 'Triple ' + feld };
+  if (r >= RAD.tripleI && r <= RAD.tripleA) return { punkte: feld * 3, text: 'Triple ' + feld, art: 't' };
   return { punkte: feld, text: String(feld) };
 }
 // Weg auf genau 0 mit höchstens n Pfeilen (einfaches Aus: jedes Feld zählt)
@@ -149,9 +149,11 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         if (dran === 0 && steuerung.figur) steuerung.figur.spiele('Punch_Right', { einmal: true });
         else if (gegner) gegner.spiele('Punch_Right', { einmal: true });
       };
+      const st = { pfeile: 0, triple: 0, bull: 0, beste: 0 };   // Werte für den Spielbericht (nur Blau/du)
       const gelandet = (treffer) => {
         const w = dartWert(treffer.u, treffer.v); ton('dart_treffer'); vib(8);
         runden[dran].push(w);
+        if (dran === 0) { st.pfeile++; if (w.art === 't') st.triple++; if (w.art === 'bull') st.bull++; }
         const neuRest = rest[dran] - w.punkte;
         if (neuRest < 0) { msg('Überworfen! Runde zählt nicht', '#ffd166', 1.6); rest[dran] = rundeStart; wechsel(1.6); return; }
         rest[dran] = neuRest;
@@ -160,6 +162,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         wurf++;
         if (wurf >= 3) {   // große Runde feiern: 100+ und das Maximum 180
           const summe = runden[dran].reduce((x, y) => x + y.punkte, 0);
+          if (dran === 0) st.beste = Math.max(st.beste, summe);
           if (summe === 180) { msg('🔥 180! MAXIMUM!', '#ff6b6b', 2.2); ton('melodie2'); vib([30, 40, 30, 40, 60]); wechsel(2.2); }
           else if (summe >= 100) { msg('💯 ' + summe + ' in einer Runde!', '#7CFC9A', 1.7); ton('melodie2'); vib([20, 30, 20]); wechsel(1.7); }
           else wechsel(1.2);
@@ -189,7 +192,8 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         if (gegner) scene.remove(gegner.group);
         camera.fov = camera.userData.baseFov || fov0; camera.updateProjectionMatrix();
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0);
-        fertig({ sieg: !zuZweit && rest[0] === 0, ich: rest[0], er: rest[1], zuZweit, blau: rest[0] === 0 });
+        if (dran === 0 && rest[0] === 0) st.beste = Math.max(st.beste, runden[0].reduce((x, y) => x + y.punkte, 0));
+        fertig({ sieg: !zuZweit && rest[0] === 0, ich: rest[0], er: rest[1], zuZweit, blau: rest[0] === 0, st: { ...st, schnitt: st.pfeile ? Math.round(((301 - rest[0]) / st.pfeile) * 3) : 0 } });
       };
       // ---------- Jedes Bild ----------
       const wackel = { u: 0, v: 0 };
