@@ -92,7 +92,10 @@
   "Challenges": "Défis",
   "Rennsterne": "Étoiles",
   "Beste Serie": "Meilleure série",
-  "Spielerkarte": "Carte de joueur"
+  "Spielerkarte": "Carte de joueur",
+  "Viertelfinale": "Quart de finale",
+  "Halbfinale": "Demi-finale",
+  "Finale": "Finale"
  },
  "rennen.js": {
   "Du": "Toi",

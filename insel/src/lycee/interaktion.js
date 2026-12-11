@@ -178,6 +178,20 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
     ton('melodie2'); if (ui.konfetti) ui.konfetti(80);
     ui.toast('<b>🔥 Herausforderung geschafft!</b><span>' + riv.sy + ' ' + riv.name + ' geschlagen · Rivalen-Siege: ' + M.rivalenSiege + '</span>', 'ly-t-ent');
   }
+  // 🏆 Pausen-Turnier: ein Spiel gegen eine feste Person, ohne Revanche-Frage. true = gewonnen, false = verloren, null = nicht zu Ende
+  const SIEG_IN = (tu, r) => {
+    if (!r || r.abbruch || r.zuZweit) return null;
+    if (tu === 'billard') return !!r.gewonnen;
+    if (tu === 'kicker') return Math.max(r.ich || 0, r.er || 0) >= 5 ? (r.ich || 0) > (r.er || 0) : null;
+    if (tu === 'darts') return r.ich === 0 ? true : r.er === 0 ? false : null;
+    if (tu === 'tischtennis') return Math.max(r.ich || 0, r.er || 0) >= 11 ? !!r.sieg : null;
+    return null;
+  };
+  async function spielGegen(i, g) {
+    revancheGegner = g; letzterGegner = null; letztesErgebnis = null;
+    try { await tuEinmal(i); } finally { revancheGegner = null; }
+    return SIEG_IN(i.tu, letztesErgebnis);
+  }
   async function tuEinmal(i) {
     const s = S(); s.merke = s.merke || {};
     aktuellesTu = i.tu;
@@ -393,5 +407,5 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'computer': ui.toast('<b>Anmelden</b><span>Passwort vergessen. Das Passwort für „Passwort vergessen“ auch.</span>'); return;
     }
   }
-  return { liste, naechste, tu, rivaleHeute };
+  return { liste, naechste, tu, rivaleHeute, spielGegen };
 }

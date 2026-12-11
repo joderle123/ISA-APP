@@ -280,7 +280,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const sportTag = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const sportCh = () => { const t = 'sport' + sportTag(); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return SPORT_CH[h % SPORT_CH.length]; };
   // Sport-Rang: alle Siege zusammen (gegen Spielfiguren; zu zweit zählt nicht) – Aufstieg mit Meldung
-  const SIEG_KEYS = ['kickerSiege', 'ttSiege', 'billardSiege', 'dartsSiege', 'basket5Siege', 'fussball5Siege', 'volleySiege', 'streetballSiege', 'horseSiege', 'skateCupSiege', 'snowCupSiege'];
+  const SIEG_KEYS = ['turnierSiege', 'kickerSiege', 'ttSiege', 'billardSiege', 'dartsSiege', 'basket5Siege', 'fussball5Siege', 'volleySiege', 'streetballSiege', 'horseSiege', 'skateCupSiege', 'snowCupSiege'];
   const RAENGE = [[0, '🌱', 'Rookie'], [3, '⭐', 'Talent'], [8, '💪', 'Stammspieler·in'], [15, '🔥', 'Profi'], [25, '🌟', 'Star'], [40, '👑', 'Legende'], [60, '💎', 'Ikone']];
   const sportSiege = () => { const M = (S && S.merke) || {}; return SIEG_KEYS.reduce((a, k) => a + (M[k] || 0), 0); };
   const sportRang = () => { const n = sportSiege(); let i = 0; while (i + 1 < RAENGE.length && n >= RAENGE[i + 1][0]) i++; const r = RAENGE[i], nx = RAENGE[i + 1];
@@ -743,6 +743,34 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const [ist, soll] = best.f, gross = soll > 10;
     ui.toastLeise('<b>' + best.d.sy + ' ' + best.d.name + ' · ' + (gross ? Math.round((ist / soll) * 100) + ' %' : ist + '/' + soll) + '</b><span>' + best.d.hinweis + '</span><i class="ly-t-balken"><i style="width:' + Math.round((ist / soll) * 100) + '%"></i></i>', 'ly-t-fort');
   }
+  // 🏆 Pausen-Turnier (11.12.2026): drei Runden gegen (erfundene) Mitspieler·innen, die immer stärker werden. Kein Jeton, nur Ruhm.
+  async function turnier() {
+    const SP = [['tischtennis', '🏓 Tischtennis'], ['kicker', '⚽ Tischkicker'], ['darts', '🎯 Darts'], ['billard', '🎱 Billard']].filter(([tu]) => ia.liste.find((e) => e.tu === tu));
+    if (!SP.length) return;
+    const j = await ui.waehle(SP.map((x) => x[1]).concat(['Zurück']), '🏆 Pausen-Turnier: Welches Spiel?', { fest: true }); ui.dialogZu();
+    if (j === null || j === undefined || j >= SP.length) return;
+    const [tu, name] = SP[j], e = ia.liste.find((x) => x.tu === tu), M = S.merke;
+    const pool = MITSPIELER_LISTE.slice(); for (let i = pool.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [pool[i], pool[k]] = [pool[k], pool[i]]; }
+    const st = (x) => (MITSPIELER[x.id] || {}).staerke || 1, gegner = pool.slice(0, 3).sort((a, b) => st(a) - st(b));
+    const RUNDEN = ['Viertelfinale', 'Halbfinale', 'Finale'];
+    if (fahrt) absteigen();
+    steuerung.teleport(e.x, e.z, e.yaw !== undefined ? e.yaw : steuerung.yaw || 0); steuerung.kamera(0.016, true); weitsichtAlle(); ui.hinweis(null);
+    M.turniere = (M.turniere || 0) + 1; sichern();
+    for (let r = 0; r < RUNDEN.length; r++) {
+      const g = gegner[r];
+      const a = await ui.waehle(['▶ Los geht’s', 'Turnier abbrechen'], '🏆 ' + RUNDEN[r] + ' · ' + name + ' gegen ' + g.name, { fest: true }); ui.dialogZu();
+      if (a !== 0) return;
+      await new Promise((ok) => setTimeout(ok, 250));
+      const sieg = await ia.spielGegen(e, { id: g.id, name: g.name });
+      if (!S) return;
+      if (sieg === null) { ui.toast('<b>🏆 Turnier abgebrochen</b><span>Das Spiel wurde nicht zu Ende gespielt.</span>'); return; }
+      if (!sieg) { ton('klack'); ui.toast('<b>🏆 Ausgeschieden im ' + RUNDEN[r] + '</b><span>' + g.name + ' war heute stärker. Nächstes Mal!</span>'); return; }
+      if (r < RUNDEN.length - 1) { ton('melodie2'); ui.toast('<b>✅ ' + RUNDEN[r] + ' gewonnen!</b><span>Weiter ins ' + RUNDEN[r + 1] + '</span>', 'ly-t-ent'); }
+    }
+    M.turnierSiege = (M.turnierSiege || 0) + 1; sichern();
+    ton('melodie2'); vib([30, 40, 30, 40, 80]); ui.konfetti(120); emoteSpielen('jubeln');
+    ui.toast('<b>🏆 TURNIERSIEG! ' + name + '</b><span>Drei Siege, drei Runden – du hast den Pokal! Turniersiege: ' + M.turnierSiege + '</span>', 'ly-t-ent');
+  }
   // 🃏 Spielerkarte (10.12.2026): sechs Werte (40–99) aus den eigenen Sport-Ergebnissen, Gesamtwertung, Rolle und Tipp
   function spielerkarteDaten() {
     const M = (S && S.merke) || {}, n = (k) => +M[k] || 0;
@@ -779,6 +807,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
+    liste.push({ sy: '🏆', t: 'Pausen-Turnier', x: (S.merke.turnierSiege ? '🏆 ' + S.merke.turnierSiege + ' · ' : '') + 'Viertelfinale bis Finale', spezial: 'turnier' });
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
@@ -792,6 +821,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!w || !S) return;
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
+    if (w.spezial === 'turnier') { await turnier(); return; }
     if (w.spezial === 'snow') { await snowSpiel(); return; }
     if (w.spezial === 'schnee') {
       if (!S.merke.schneeFrei) {

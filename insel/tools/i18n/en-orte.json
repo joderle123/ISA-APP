@@ -104,7 +104,10 @@
   "Challenges": "Challenges",
   "Rennsterne": "Stars",
   "Beste Serie": "Best streak",
-  "Spielerkarte": "Player card"
+  "Spielerkarte": "Player card",
+  "Viertelfinale": "Quarter-final",
+  "Halbfinale": "Semi-final",
+  "Finale": "Final"
  },
  "interaktion.js": {
   "Tischtennis": "Table tennis",
