@@ -769,6 +769,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     M.turnierSiege = (M.turnierSiege || 0) + 1; sichern();
     ton('melodie2'); vib([30, 40, 30, 40, 80]); ui.konfetti(120); emoteSpielen('jubeln');
+    setTimeout(() => { try { garderobePruefen(5); } catch (e) { /* egal */ } }, 3800);   // 👑 Spur „Kronen“ gleich zeigen
     ui.toast('<b>🏆 TURNIERSIEG! ' + name + '</b><span>Drei Siege, drei Runden – du hast den Pokal! Turniersiege: ' + M.turnierSiege + '</span>', 'ly-t-ent');
   }
   // 🃏 Spielerkarte (10.12.2026): sechs Werte (40–99) aus den eigenen Sport-Ergebnissen, Gesamtwertung, Rolle und Tipp

@@ -15,6 +15,7 @@ const FARBEN = {
   flammen: ['#ff4d00', '#ff9f1c', '#ffe066'],   // Sport-Rang: Profi
   blitze: ['#7df9ff', '#b197fc', '#ffffff'],     // Sport-Rang: Star
   diamant: ['#b9f2ff', '#7fdbff', '#ffffff'],    // Sport-Rang: Ikone
+  kronen: ['#ffd23f', '#f5a623', '#fff3c4'],     // Pausen-Turnier gewonnen
 };
 export const SPUR_ARTEN = Object.keys(FARBEN);
 
@@ -29,6 +30,7 @@ function form(art) {
   else if (art === 'flammen') { g.beginPath(); g.moveTo(0, -27); g.bezierCurveTo(12, -8, 20, 8, 0, 25); g.bezierCurveTo(-20, 8, -12, -8, 0, -27); g.fill(); }
   else if (art === 'blitze') { g.beginPath(); [[8, -27], [-11, 3], [0, 3], [-7, 27], [13, -5], [2, -5], [11, -27]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); }
   else if (art === 'diamant') { g.beginPath(); g.moveTo(0, -25); g.lineTo(19, -7); g.lineTo(0, 25); g.lineTo(-19, -7); g.closePath(); g.fill(); g.globalAlpha = 0.45; g.strokeStyle = '#7fb8d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(-19, -7); g.lineTo(19, -7); g.moveTo(-7, -7); g.lineTo(0, 25); g.lineTo(7, -7); g.stroke(); g.globalAlpha = 1; }
+  else if (art === 'kronen') { g.beginPath(); g.moveTo(-22, 16); g.lineTo(-24, -14); g.lineTo(-11, -2); g.lineTo(0, -22); g.lineTo(11, -2); g.lineTo(24, -14); g.lineTo(22, 16); g.closePath(); g.fill(); }
   else if (art === 'konfetti') { g.rotate(0.5); g.fillRect(-16, -9, 32, 18); }
   else if (art === 'noten') { g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 0, 2); }
   else if (art === 'blasen') { g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(-8, -8, 5, 0, Math.PI * 2); g.fill(); }
