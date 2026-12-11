@@ -399,7 +399,14 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
       const sw = sorte(eigenDrin[0].n); Sx.sorte[wer] = sw; Sx.sorte[gegen] = sw === 'volle' ? 'halbe' : 'volle';
       if (!Sx.demo) Sx.msg((wer === 'ich' && ichSicht ? 'Du spielst ' : nm(wer) + ' spielt ') + (sw === 'volle' ? 'die Vollen (1–7)' : 'die Halben (9–15)'), Sx.farbe(wer), 2.4);
     }
-    if (Sx.stats) Sx.stats[wer] = (Sx.stats[wer] || 0) + eigenDrin.filter((k) => !Sx.sorte[wer] || sorte(k.n) === Sx.sorte[wer]).length;
+    const legal = eigenDrin.filter((k) => !Sx.sorte[wer] || sorte(k.n) === Sx.sorte[wer]).length;
+    if (Sx.stats) Sx.stats[wer] = (Sx.stats[wer] || 0) + legal;
+    if (!Sx.demo) {   // Werte für den Spielbericht
+      const B = Sx.bst || (Sx.bst = { ich: { stoesse: 0, kugeln: 0, fouls: 0, serie: 0, lauf: 0 }, er: { stoesse: 0, kugeln: 0, fouls: 0, serie: 0, lauf: 0 } }), b = B[wer];
+      b.stoesse++; if (foul) b.fouls++; if (!foul) b.kugeln += legal;
+      b.lauf = !foul && legal ? b.lauf + legal : 0; b.serie = Math.max(b.serie, b.lauf);
+      if (wer === 'ich' && !Sx.zwei && b.lauf >= 3) Sx.msg('🔥 ' + b.lauf + ' Kugeln am Stück!', '#ffd166', 1.6);
+    }
     const weiter = !foul && (Sx.anstoss ? eigenDrin.length > 0 : eigenDrin.some((k) => !Sx.sorte[wer] || sorte(k.n) === Sx.sorte[wer]));
     Sx.anstoss = false;
     if (!weiter) Sx.dran = gegen;
@@ -426,7 +433,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     Sx.phase = 'aus'; Sx.aus = 3.4;
     if (Sx.demo) { Sx.aus = 2.8; return; }
     const ichGewinne = sieger === 'ich';
-    Sx.ergebnis = Sx.zwei ? { zuZweit: true, sieger: nm(sieger), blau: ichGewinne, gewonnen: false } : { gewonnen: ichGewinne };
+    Sx.ergebnis = Sx.zwei ? { zuZweit: true, sieger: nm(sieger), blau: ichGewinne, gewonnen: false } : { gewonnen: ichGewinne, st: Sx.bst || null };
     const text = Sx.zwei ? '🏆 ' + nm(sieger) + ' gewinnt!' : ichGewinne ? '🏆 Gewonnen! Die 8 ist drin.' : nm(sieger) + ' gewinnt';
     if ((ichGewinne || Sx.zwei) && ui && ui.konfetti) ui.konfetti(60);
     Sx.msg((grund ? grund + ' – ' : '') + text, Sx.zwei ? Sx.farbe(sieger) : ichGewinne ? '#ffd166' : '#ffb0bb', 3.4);

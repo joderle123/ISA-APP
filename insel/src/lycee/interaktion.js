@@ -350,6 +350,14 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         if (r.zuZweit) { s.merke.billardZuZweit = (s.merke.billardZuZweit || 0) + 1; sichern(); ui.toast('<b>🎱 Billard zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Revanche?</span>', 'ly-t-ent'); return; }
         if (r.gewonnen) besiegt(s, 'billardBesiegt', pa ? pa.id : 'dario', 'Billard-Profi');
         s.merke.billard = (s.merke.billard || 0) + 1; if (r.gewonnen) s.merke.billardSiege = (s.merke.billardSiege || 0) + 1; sichern();
+        if (ui.spielbericht && r.st) {   // Spielbericht mit Note
+          const ich = r.st.ich, er = r.st.er, quote = ich.stoesse ? ich.kugeln / ich.stoesse : 0;
+          const plus = (quote - 0.35) * 3 + ich.serie * 0.15 - ich.fouls * 0.25, note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (r.gewonnen ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (ich.kugeln - er.kugeln) * 0.1)))) * 10) / 10;
+          await ui.spielbericht({ titel: 'Billard', sieg: r.gewonnen, links: 'Du', rechts: pa ? pa.name : 'Dario', a: ich.kugeln + (r.gewonnen ? 1 : 0), b: er.kugeln + (r.gewonnen ? 0 : 1), note, mvp: note >= 8,
+            rekord: ich.serie >= 4 ? ich.serie + ' Kugeln am Stück' : '',
+            werte: [['Kugeln versenkt', ich.kugeln], ['Stöße', ich.stoesse], ['Beste Serie', ich.serie], ['Fouls', ich.fouls]] });
+          return;
+        }
         ui.toast('<b>🎱 ' + (r.gewonnen ? 'Gewonnen!' : 'Verloren – knapp.') + '</b><span>' + (r.gewonnen ? '„Revanche. In der nächsten Pause.“' : '„Gut gespielt. Nochmal?“') + '</span>', r.gewonnen ? 'ly-t-ent' : undefined);
         return;
       }
