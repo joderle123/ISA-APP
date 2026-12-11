@@ -126,7 +126,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
   // o.zuZweit: zwei Menschen an einem Gerät (Blau links, Rot rechts)
   function spiel({ gegner = 'Kim', leicht = false, gegnerId = null, figur = null, zuZweit = false, bis = 5 } = {}) {
     return new Promise(async (ok) => {
-      const L0 = { ich: 0, er: 0, pause: 1.0, t: 0, leicht, gegner, zuZweit, bis, ende: null, aus: 0, tasten: {}, team: { b: neuesTeam(true), r: neuesTeam(zuZweit) }, zeiger: {} };
+      const L0 = { st: { schuesse: 0, hammer: 0, serie: 0, maxSerie: 0, torwart: 0 }, ich: 0, er: 0, pause: 1.0, t: 0, leicht, gegner, zuZweit, bis, ende: null, aus: 0, tasten: {}, team: { b: neuesTeam(true), r: neuesTeam(zuZweit) }, zeiger: {} };
       lauf = L0; demoLauf = null;
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw || 0;
       steuerung.teleport(KX, KZ - B / 2 - 0.75, 0); steuerung.frei = false; steuerung.kameraAus = true;
@@ -197,7 +197,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); if (rr && rr.setDof) rr.setDof(0);
         torLicht.forEach((l) => { l.material.opacity = 0; }); for (const f of ['b', 'r']) zeigePfeil(f, false);
         for (const st of stangen) { st.leiste.material.opacity = 0; st.gr.material.emissive && st.gr.material.emissive.set('#000'); st.pos = 0; }
-        ok({ ich: L0.ich, er: L0.er, zuZweit });
+        ok({ ich: L0.ich, er: L0.er, zuZweit, st: { schuesse: L0.st.schuesse, hammer: L0.st.hammer, serie: L0.st.maxSerie, torwart: L0.st.torwart } });
       };
     });
   }
@@ -229,6 +229,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     b.u = st.u + v * (R + FR + 0.004); b.v = THREE.MathUtils.clamp(b.v, fv - FR, fv + FR);
     st.kick = null; st.schwung = Math.max(st.schwung, 0.18);
     if (!Lx.demo) { ton('klack'); vib(kraft > 0.8 ? 14 : 8); }
+    if (!Lx.demo && Lx.st) { Lx.letzter = st; if (f === 'b') { Lx.st.schuesse++; if (kraft > 0.8) Lx.st.hammer++; } }
   }
   // KI-Ziel: eine Lücke zwischen den gegnerischen Figuren suchen
   function kiZiel(Lx, f) {
@@ -371,12 +372,18 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     for (const f of ['b', 'r']) Lx.team[f].halten = null;
     if (Lx.demo) { torLicht[seite > 0 ? 1 : 0].material.opacity = 0.7; einwurf(Lx, seite > 0 ? -1 : 1); return; }
     if (seite > 0) Lx.ich++; else Lx.er++;
+    let extra = '';
+    if (Lx.st) {
+      if (seite > 0) { Lx.st.serie++; Lx.st.maxSerie = Math.max(Lx.st.maxSerie, Lx.st.serie); } else Lx.st.serie = 0;
+      const lz = Lx.letzter; if (seite > 0 && lz && lz.f === 'b' && figurVs(lz).length === 1) { Lx.st.torwart++; extra = ' 🧤 Torwart-Tor!'; }
+      else if (seite > 0 && !Lx.zuZweit && Lx.st.serie >= 3) extra = ' 🔥 ' + Lx.st.serie + ' in Folge!';
+    }
     zaehlwerk(Lx.ich, Lx.er); Lx.tafel();
     torLicht[seite > 0 ? 1 : 0].material.opacity = 1;
     const fuerMich = seite > 0 || Lx.zuZweit;
     ton(fuerMich ? 'melodie2' : 'klack'); vib(fuerMich ? [20, 30, 20] : 30);
     if (fuerMich && ui && ui.konfetti) ui.konfetti(28);
-    Lx.msg(Lx.zuZweit ? '⚽ TOR für ' + (seite > 0 ? Lx.nameB : Lx.nameR) + '!' : seite > 0 ? '⚽ TOR!' : 'Tor für ' + Lx.gegner, seite > 0 ? '#9fd0ff' : '#ffb0bb');
+    Lx.msg(Lx.zuZweit ? '⚽ TOR für ' + (seite > 0 ? Lx.nameB : Lx.nameR) + '!' : seite > 0 ? '⚽ TOR!' + extra : 'Tor für ' + Lx.gegner, seite > 0 ? '#9fd0ff' : '#ffb0bb');
     if (Lx.gf && Lx.gf.spiele) Lx.gf.spiele(seite > 0 ? 'Idle' : 'Jubeln', { einmal: true });
     if (Lx.ich >= Lx.bis || Lx.er >= Lx.bis) {
       Lx.msg(Lx.zuZweit ? '🏆 ' + (Lx.ich > Lx.er ? Lx.nameB : Lx.nameR) + ' gewinnt ' + Math.max(Lx.ich, Lx.er) + ' : ' + Math.min(Lx.ich, Lx.er) : (Lx.ich > Lx.er ? '🏆 Gewonnen! ' : 'Knapp verloren ') + Lx.ich + ' : ' + Lx.er, '#ffd166');

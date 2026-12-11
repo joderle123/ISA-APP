@@ -356,6 +356,14 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         if (!r || (!r.ich && !r.er)) return;   // gleich wieder aufgehört
         const { ich, er } = r;
         s.merke.kicker = (s.merke.kicker || 0) + 1; if (ich > er) s.merke.kickerSiege = (s.merke.kickerSiege || 0) + 1; ton('klack'); sichern();
+        if (ui.spielbericht && r.st && Math.max(ich, er) >= 5) {   // fertiges Spiel: Spielbericht mit Note
+          const st = r.st, plus = ich * 0.22 + st.hammer * 0.05 + st.torwart * 0.4 + Math.max(0, st.serie - 1) * 0.12 - Math.max(0, st.schuesse - ich * 3) * 0.02 - 0.9;
+          const note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (ich > er ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (ich - er) * 0.15)))) * 10) / 10;
+          await ui.spielbericht({ titel: 'Tischkicker', sieg: ich > er, remis: ich === er, links: 'Du', rechts: pa ? pa.name : 'Dario', a: ich, b: er, note, mvp: note >= 8,
+            rekord: st.torwart ? '🧤 Torwart-Tor!' : st.serie >= 3 ? st.serie + ' Tore in Folge' : '',
+            werte: [['Tore', ich], ['Schüsse', st.schuesse], ['Hammerschüsse', st.hammer], ['Beste Serie', st.serie]] });
+          return;
+        }
         const SPRUCH = ich > er ? ['„Revanche! Morgen!“', '„Der Kicker klemmt links. Ehrlich!“'] : ich < er ? ['„Gut gespielt. Echt.“', '„Nächstes Mal tauschen wir die Seiten.“'] : ['„Unentschieden. Das Beste.“'];
         ui.toast('<b>⚽ Kicker ' + ich + ':' + er + '</b><span>' + SPRUCH[Math.floor(Math.random() * SPRUCH.length)] + '</span>', ich > er ? 'ly-t-ent' : '');
         return;
