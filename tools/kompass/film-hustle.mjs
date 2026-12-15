@@ -37,7 +37,7 @@ const CSS = `
 .szene .n { width: 9mm; height: 9mm; border-radius: 50%; background: var(--k); color: #fff; display: grid; place-items: center; font: 700 12pt 'Bricolage', sans-serif; }
 .szene b { color: var(--k); }
 .szene .zeilen { margin-top: 1mm; }
-.regler { display: grid; grid-template-columns: 28mm 1fr 28mm; align-items: center; gap: 3mm; margin: 1mm 0 1mm; font-weight: 700; }
+.regler { display: grid; grid-template-columns: 32mm 1fr 32mm; align-items: center; gap: 3mm; margin: 1mm 0 1mm; font-weight: 700; }
 .regler span:last-child { text-align: right; }
 .regler .bahn { height: 7mm; border-radius: 3.5mm; background: linear-gradient(90deg, var(--kz), var(--km)); position: relative; }
 .regler .bahn i { position: absolute; top: 50%; width: 0.4mm; height: 4mm; background: var(--k); transform: translateY(-50%); opacity: .45; }
@@ -54,7 +54,7 @@ const CSS = `
 .zeile2 { display: flex; align-items: flex-end; gap: 2mm; font-weight: 700; }
 .zeile2 .l { flex: 1; border-bottom: 0.3mm solid var(--linie); height: 8mm; }
 .zitat { font-style: italic; border-left: 1.2mm solid var(--k); padding: 1mm 0 1mm 3.4mm; }
-.k-kette { display: grid; grid-template-columns: 1fr 5mm 1fr 5mm 1fr 5mm 1fr; align-items: stretch; }
+.k-kette { flex: none; display: grid; grid-template-columns: 1fr 5mm 1fr 5mm 1fr 5mm 1fr; align-items: stretch; }
 .k-kette .pfeil { display: grid; place-items: center; color: var(--k); font: 700 14pt 'Bricolage', sans-serif; }
 .k-glied { border: 0.4mm solid var(--km); border-radius: 3mm; padding: 2.2mm 2.6mm; display: grid; grid-template-rows: auto auto 1fr; gap: 1mm; background: #fff; }
 .k-glied .t { font: 700 10.5pt 'Bricolage', sans-serif; color: var(--k); }
@@ -63,7 +63,7 @@ const CSS = `
 .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; }
 .chips span { display: inline-flex; align-items: center; gap: 1.4mm; border: 0.35mm solid var(--km); border-radius: 99px; padding: 0.9mm 2.6mm; font-size: 10pt; background: #fff; }
 .chips i { width: 3.4mm; height: 3.4mm; border: 0.35mm solid var(--k); border-radius: 0.8mm; flex: none; }
-.eis { border-radius: 4mm; overflow: hidden; border: 0.4mm solid var(--km); }
+.eis { flex: none; border-radius: 4mm; overflow: hidden; border: 0.4mm solid var(--km); }
 .eis .oben { background: var(--kz); padding: 3mm 4mm; display: grid; grid-template-columns: 26mm 1fr; gap: 3mm; align-items: center; }
 .eis .spitze { width: 26mm; height: 15mm; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #fff; border-bottom: 0.4mm solid var(--k); }
 .eis .unten { background: #1f3b5c; color: #fff; padding: 3mm 4mm 3.6mm; display: grid; gap: 2mm; }
@@ -78,7 +78,7 @@ const CSS = `
 .mehr .klein { font-size: 10pt; color: #dfe4ee; }
 `;
 
-const kette = (t, f, n = 3) => `<div class="k-glied"><span class="t">${t}</span><span class="f">${f}</span>${zeilen(n, 6.4)}</div>`;
+const kette = (t, f, n = 2) => `<div class="k-glied"><span class="t">${t}</span><span class="f">${f}</span>${zeilen(n, 6.4)}</div>`;
 const chips = (l) => `<div class="chips">${l.map((x) => `<span><i></i>${esc(x)}</span>`).join('')}</div>`;
 
 function blatt() {
@@ -101,10 +101,9 @@ function blatt() {
     ${teil(2, 'Unter jedem Knopf liegt etwas, das dir wichtig ist. Wie bei einem Eisberg: Die Wut sieht man, den Grund darunter nicht.')}
     <div class="eis">
       <div class="oben"><div class="spitze"></div><div><b>Über Wasser, das sehen die anderen:</b> Ich gehe hoch, werde laut oder schlage zurück.</div></div>
-      <div class="unten"><b>Unter Wasser, das ist mir eigentlich wichtig:</b>${chips(UNTER)}
+      <div class="unten"><b>Unter Wasser, das ist mir eigentlich wichtig (achte im Film darauf, was bei Bo darunter liegt):</b>${chips(UNTER)}
         <div class="zeile2" style="color:#fff">Bei mir ist es vor allem:<span class="l"></span></div></div>
     </div>
-    ${teil(3, 'Und jetzt der Film: Achte darauf, wo Bos Knopf ist und was darunter liegt.')}
   `));
   // Seite 2: während des Films
   s.push(seite(3, `
@@ -139,4 +138,4 @@ function blatt() {
 
 await ausgeben(ZIEL, [
   ['Kompass-Extra-Film-Hustle', 'Kompass Extra · Film: Hustle', HEFT_CSS + CSS, blatt()],
-]);
+], { heft: 'extra-film-hustle' });
