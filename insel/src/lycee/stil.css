@@ -35,7 +35,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-a-ziel { margin-top: 4px; font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
 .ly-a-punkt { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(233, 185, 73, .3); vertical-align: 1px; }
 .ly-a-dist { margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: rgba(45, 61, 92, .08); font-size: 12.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
-.ly-uhr { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 384px); top: max(16px, env(safe-area-inset-top)); padding: 8px 13px; border-radius: 99px; background: var(--karte); box-shadow: var(--schatten); font-weight: 900; font-size: 16px; color: var(--blau); font-variant-numeric: tabular-nums; pointer-events: none; }
+.ly-uhr { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 434px); top: max(16px, env(safe-area-inset-top)); padding: 8px 13px; border-radius: 99px; background: var(--karte); box-shadow: var(--schatten); font-weight: 900; font-size: 16px; color: var(--blau); font-variant-numeric: tabular-nums; pointer-events: none; }
 .ly-knoepfe { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 8px; }
 .ly-knoepfe button[data-k="handy"], .ly-knoepfe button[data-k="garderobe"] { position: relative; }
 .ly-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e85d75; color: #fff; font: 700 12px/20px system-ui, sans-serif; font-style: normal; box-shadow: 0 0 0 2px #fff; }
@@ -145,7 +145,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-akt { display: none; position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); width: 76px; height: 76px; border: 0; border-radius: 50%; background: var(--karte); box-shadow: var(--schatten); font: 900 26px var(--font); color: var(--blau); }
 .ly-touch .ly-akt { display: block; }
 .ly-touch .ly-hinweis { bottom: 124px; }
-@media (max-width: 900px) { .ly-uhr { right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); font-size: 14px; padding: 6px 11px; } }
+@media (max-width: 960px) { .ly-uhr { right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); font-size: 14px; padding: 6px 11px; } }
 @media (max-width: 640px) {
   .ly-auftrag { max-width: calc(100vw - 150px); padding: 10px 12px; }
   .ly-a-titel { font-size: 16px; } .ly-a-ziel { font-size: 14px; }
@@ -299,7 +299,8 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-right: .
 .ly-ab-tipp { flex-basis: 100%; margin: -4px 0 4px 32px; color: #8a6a1a; font-size: 14px; }
 
 /* Skate-Session (Minispiel in der Skate-Ecke) */
-.ly-minispiel .ly-auftrag { display: none; }
+.ly-minispiel .ly-auftrag, .ly-minispiel .ly-uhr { display: none; }
+@media (min-width: 641px) { .ly-minispiel .ly-knoepfe button:not([data-k="raus"]):not([data-k="vollbild"]) { display: none; } }
 .ly-skate { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); min-width: 210px; padding: 8px 18px 9px; border-radius: 16px; background: var(--karte); box-shadow: var(--schatten); text-align: center; pointer-events: none; }
 .ly-skate-kopf { font-weight: 800; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #d9693f; }
 .ly-skate-werte { display: flex; gap: 16px; justify-content: center; align-items: baseline; font-size: 15px; color: var(--ink2); }
@@ -2238,3 +2239,8 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-sk-platz { margin: 12px 2px 0; font-weight: 800; font-size: 16px; }
 .ly-sk-platz small { display: block; font-weight: 600; font-size: 13px; opacity: .75; }
 @media (max-width: 480px) { .ly-ber-werte { grid-template-columns: 1fr 1fr; } }
+
+/* Schlussphase im Basketball: die Spieluhr pulsiert rot */
+.sb.b5.b5-schluss [data-t="spieluhr"] { color: #ff6b6b; animation: b5-puls 1s ease-in-out infinite; display: inline-block; }
+@keyframes b5-puls { 50% { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .sb.b5.b5-schluss [data-t="spieluhr"] { animation: none; } }

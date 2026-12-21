@@ -26,6 +26,7 @@ import { createVolleyball } from './volley.js';
 import { createVolley4 } from './volley4.js';
 import { createVerkehr } from './verkehr.js';
 import { createElfmeter } from './elfmeter.js';
+import { createBallrunde, BALLRUNDE } from './ballrunde.js';
 import { createSchneeball } from './schneeball.js';
 import klingelWav from './toene/fahrradklingel.wav';
 import schussOgg from './toene/ballschuss.ogg';   // Kenney Impact Sounds (CC0)
@@ -337,10 +338,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   };
 
   // ---------- Statisten: andere Schülerinnen und Schüler, die über Hof und Gang laufen (nur Kulisse) ----------
-  const statisten = [];
+  const statisten = []; let ballLeute = [];
   // weg: läuft eine Runde · steht: [x, z, yaw, haltung] mit haltung 'redet' | 'sitzt' | 'handy' · skate: [x0, x1, z]
   const STATISTEN = [
-    { modell: 'menschen', stil: 'Casual', haut: '#e8bf9a', haar: '#5a3a24', oben: '#7b8794', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.7, weg: [[-24, 22], [-10, 28], [16, 24], [8, 12], [-20, 8]], tempo: 1.25 },
+    { modell: 'menschen', stil: 'Casual', haut: '#e8bf9a', haar: '#5a3a24', oben: '#7b8794', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.7, weg: [[-24, 22], [-10, 28], [16, 24], [8, 13.5], [-3, 6.4], [-20, 5.6]], tempo: 1.25 },
     { modell: 'frauen', stil: 'Casual', haut: '#c68e64', haar: '#1b1410', oben: '#e9c46a', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.63, weg: [[12, 32.4], [40, 32], [43, 8], [14, 10]], tempo: 1.15 },
     { modell: 'menschen', stil: 'Beach', haut: '#9b6a45', haar: '#1b1410', oben: '#e85d75', unten: '#4a4f5c', schuhe: '#f2f2f2', hoehe: 1.74, kopf: 'cap', kopfFarbe: '#2b2b33', weg: [[-27, -15.0], [23.5, -15.0]], tempo: 1.2 },
     { modell: 'frauen', stil: 'Adventurer', haut: '#e0b48c', haar: '#2b1d14', oben: '#3fa66b', unten: '#2d3748', schuhe: '#6b4e3a', hoehe: 1.6, weg: [[23, -15.3], [-25, -15.3]], tempo: 1.1 },
@@ -370,10 +371,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'menschen', stil: 'Worker', haut: '#d8a982', haar: '#3a2a1c', oben: '#5f8fc8', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.75, steht: [15.6, 10.6, -2.4, 'handy'] },
     { modell: 'frauen', stil: 'Formal', haut: '#c68e64', haar: '#2b1d14', oben: '#3fa66b', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.6, steht: [6, 23.6, 0, 'sitzt'] },
     { modell: 'menschen', stil: 'Beach', haut: '#f1c7a2', haar: '#d9b36a', oben: '#e9c46a', unten: '#4f88c8', schuhe: '#ffffff', hoehe: 1.7, steht: [6, 24.6, 0, 'handy'] },
-    // Mehr Leben auf dem Hof (Details 17.11.): Dreiergruppe am Brunnen, zwei an der Tischtennisplatte, eine auf dem Kübelrand, ein Rundgang
-    { modell: 'frauen', stil: 'Casual', haut: '#8d5a3b', haar: '#1b1410', oben: '#2fb8a8', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.61, steht: [-14.0, 21.2, 0.52, 'redet'] },
-    { modell: 'menschen', stil: 'Casual2', haut: '#f1c7a2', haar: '#6b4e3a', oben: '#e85d75', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.73, steht: [-12.9, 21.9, -1.57, 'handy'] },
-    { modell: 'frauen', stil: 'Adventurer', haut: '#e0b48c', haar: '#c9a15a', oben: '#4f88c8', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.64, steht: [-13.9, 22.6, 2.74, 'redet'] },
+    // Mehr Leben auf dem Hof (Details 17.11.): Dreiergruppe hält den Ball hoch (ballrunde.js), zwei an der Tischtennisplatte, eine auf dem Kübelrand, ein Rundgang
+    { modell: 'frauen', stil: 'Casual', haut: '#8d5a3b', haar: '#1b1410', oben: '#2fb8a8', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.61, steht: [-10.5, 10.4, 1.57, 'ball'], ballrunde: true },
+    { modell: 'menschen', stil: 'Casual2', haut: '#f1c7a2', haar: '#6b4e3a', oben: '#e85d75', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.73, steht: [-8.6, 12.4, 3.14, 'ball'], ballrunde: true },
+    { modell: 'frauen', stil: 'Adventurer', haut: '#e0b48c', haar: '#c9a15a', oben: '#4f88c8', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.64, steht: [-6.6, 10.4, -1.57, 'ball'], ballrunde: true },
     { modell: 'menschen', stil: 'Beach', haut: '#c68e64', haar: '#1b1410', oben: '#ffd166', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.69, steht: [-20, 29.9, 0, 'redet'] },
     { modell: 'menschen', stil: 'Casual', haut: '#e8bf9a', haar: '#2b1d14', oben: '#3fa66b', unten: '#4a4f5c', schuhe: '#f2f2f2', hoehe: 1.75, kopf: 'cap', kopfFarbe: '#d9523c', steht: [-20, 34.1, Math.PI, 'redet'] },
     { modell: 'frauen', stil: 'Formal', haut: '#f3d2b5', haar: '#5a3a24', oben: '#9b7bc8', unten: '#2b2b33', schuhe: '#2b2b2b', hoehe: 1.6, steht: [5.6, 18.62, 0, 'sitzt'] },
@@ -410,6 +411,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       const halt = d.steht && d.steht[3];
       if (halt === 'sitzt') { const sp = sitzSuche(f.group.position.x, f.group.position.z); if (sp) { f.group.position.set(sp.x, 0, sp.z); f.group.rotation.y = sp.rot; d.steht = [sp.x, sp.z, sp.rot, 'sitzt']; } f.sitzen(true, sp ? sp.h || 0.47 : 0.47); f.spiele(Math.random() < 0.6 ? 'SitzenReden' : 'Idle'); }
       else if (halt === 'redet') f.spiele('Interact', { tempo: 0.35 });
+      else if (halt === 'ball') f.spiele('Idle');
       else if (halt === 'handy') { f.spiele('Idle_Neutral'); if (f.pose) f.pose('handy', 1e6); }
       else if (d.skate) {
         f.spiele('Idle');
@@ -491,6 +493,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   function statistenBewegen(dt) {
     for (const x of statisten) {
       if (x.weg) continue;
+      if (x.d.ballrunde) { if (imBild(x.f, x.f.group.position)) { x.f.blick(ballrunde && ballrunde.ball); x.f.update(dt); } continue; }
       if (imBild(x.f, x.f.group.position)) {
         const sp = steuerung.pos, gp = x.f.group.position, dd = Math.hypot(sp.x - gp.x, sp.z - gp.z);
         x.blickV = x.blickV || new THREE.Vector3();
@@ -527,7 +530,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // ---------- Andere Schülerinnen und Schüler: keine Gespräche – wer angesprochen wird, winkt zurück ----------
-  function statistNah(p) { let best = null, bd = 1.7; for (const x of statisten) { if (x.weg) continue; const d = Math.hypot(x.f.group.position.x - p.x, x.f.group.position.z - p.z); if (d < bd) { bd = d; best = x; } } return best; }
+  function statistNah(p) { let best = null, bd = 1.7; for (const x of statisten) { if (x.weg || x.d.ballrunde) continue; const d = Math.hypot(x.f.group.position.x - p.x, x.f.group.position.z - p.z); if (d < bd) { bd = d; best = x; } } return best; }
   function gruss(x) {
     S.merke.gegruesst = (S.merke.gegruesst || 0) + 1; sichern();
     if (!(x.d.steht && x.d.steht[3] === 'sitzt')) zurueckWinken(x);
@@ -803,7 +806,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onSport = async () => {
     const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['basket5', '🏀', 'Basketball 5 gegen 5', 'Hall des sports'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
-      ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum']];
+      ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum'], ['ballrunde', '⚽', 'Ballrunde', 'Hof · kurz und schnell']];
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
@@ -812,7 +815,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
-      const REK = { korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
+      const REK = { korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
       for (const x of liste) { const id = (x.e && x.e.tu) || x.spezial; const n = SIEGE[id] ? M[SIEGE[id]] || 0 : 0; const r = REK[id] ? REK[id]() : ''; x.rek = n ? '🏆 ' + n : r ? '⭐ ' + r : ''; }
     }
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
@@ -1469,6 +1472,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Elfmeterschießen auf dem Stade: fünf Schüsse, die beste Freundin / der beste Freund steht im Tor
   // Schneeballschlacht im Hof (freischaltbar mit Jetons, 10.12.2026)
   const schneeball = createSchneeball({ scene, steuerung, input, ui, ton, vib, holeFigur: holeSpielFigur });
+  const ballrunde = createBallrunde({ scene, camera, steuerung, input, ui, vib, ton: (a) => (a === 'kick' ? geraeusch('ballschuss') : ton(a)), leute: () => (ballLeute.length === 3 ? ballLeute : (ballLeute = statisten.filter((x) => x.d.ballrunde))),
+    tritt: () => geste('Kick_Right', 420), jubel: () => geste('Jubeln', 2200) });
   const elfmeter = createElfmeter({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, holeFigur: holeSpielFigur,
     versteckeBall: (weg) => { const b = scene.getObjectByName('fussball'); if (b) b.visible = !weg; }, onSchuss: () => geste('Elfmeter', 1100), onTor: () => geste('Jubeln', 2700) });
   // Bildschirm wach halten (Handy/Tablet), solange die Seite sichtbar ist – sonst geht beim Lesen das Licht aus
@@ -1822,7 +1827,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
-    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
+    freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
@@ -1864,7 +1869,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     if (i.tu === 'statist') { gruss(i.st); sperreBis = performance.now() + 1200; return; }
     // Minispiele in der Welt (eigene Steuerung): nicht als Ablauf sperren – sonst enden sie sofort
-    if (['skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
+    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
     imGespraech = true; input.setEnabled(false); steuerung.frei = false; ui.hinweis(null); vib(12);
     try { await ia.tu(i); } finally { imGespraech = false; input.setEnabled(true); steuerung.frei = true; sperreBis = performance.now() + 350; }
   }
@@ -2062,6 +2067,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (volley.aktiv() && imGespraech) volley.beenden(); else if (laeuft && !ui.ebeneArt()) volley.tick(dt);
     if (elfmeter.aktiv() && imGespraech) elfmeter.beenden(); else if (laeuft && !ui.ebeneArt()) elfmeter.tick(dt);
     if (schneeball.aktiv() && imGespraech) schneeball.beenden(); else if (laeuft && !ui.ebeneArt()) schneeball.tick(dt);
+    if (ballrunde.aktiv() && imGespraech) ballrunde.beenden(); else if (laeuft && !ui.ebeneArt()) ballrunde.tick(dt, Math.hypot(steuerung.pos.x - BALLRUNDE.x, steuerung.pos.z - BALLRUNDE.z) < 45);
     if (laeuft && !ui.ebeneArt()) kicker3d.tick(dt);
     if (laeuft && !ui.ebeneArt() && !kicker3d.aktiv()) { const p = steuerung.pos; kicker3d.demoTick(dt, Math.hypot(p.x - KICKER_TISCH.x, p.z - KICKER_TISCH.z) < 9 && statisten.some((x) => x.d.kickerSeite && x.f.group.visible)); }
     if (laeuft && !ui.ebeneArt()) billard.tick(dt);
@@ -2144,7 +2150,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
     if (!iaNah && frei) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
-    const imMinispiel = volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || rennen.aktiv() || kickerAn;
+    const imMinispiel = ballrunde.aktiv() || volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || rennen.aktiv() || kickerAn;
     ui.hinweis(imMinispiel ? null : iaNah ? iaNah.text : null);
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
     ui.update();
@@ -2194,7 +2200,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

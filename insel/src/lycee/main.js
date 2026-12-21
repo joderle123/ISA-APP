@@ -6,8 +6,8 @@ const $ = (id) => document.getElementById(id);
 async function boot() {
   const bar = $('ly-boot-bar'), status = $('ly-boot-status'), bootEl = $('ly-boot');
   // Tipps beim Laden (AAA: Ladezeit nutzen) – wechseln alle 4 Sekunden
-  const TIPPS = ['Tipp: E (oder der runde Knopf) = reden und weiter.', 'Tipp: ☰ → „Kurz raus“, wenn es dir zu viel wird.', 'Tipp: M zeigt die Karte.',
-    'Tipp: In den Einstellungen kannst du Texte vorlesen lassen.', 'Gerd die Taube trägt einen Partyhut. Niemand weiß, warum.', 'Tipp: Es gibt kein Richtig oder Falsch. Nur Folgen.'];
+  const TIPPS = ['Tipp: ⚽ oben rechts bringt dich direkt zu jedem Sportspiel.', 'Tipp: ☰ → „Kurz raus“, wenn es dir zu viel wird.', 'Tipp: M zeigt die Karte.',
+    'Tipp: In den Einstellungen kannst du Texte vorlesen lassen.', 'Gerd die Taube trägt einen Partyhut. Niemand weiß, warum.', 'Tipp: Im Hof halten drei Leute einen Ball hoch. Stell dich dazu!', 'Tipp: Jetons gibt es fürs Lernen. Damit schaltest du neue Sachen frei.', 'Tipp: Beim Basketball zählt auch der Wurf, der bei der Sirene noch fliegt.'];
   const tippEl = document.createElement('p'); tippEl.className = 'ly-boot-tipp'; tippEl.style.cssText = 'margin:14px auto 0;max-width:30em;opacity:.75;font-size:14px;text-align:center';
   if (bootEl) bootEl.appendChild(tippEl);
   let tn = Math.floor(Math.random() * TIPPS.length); const tippZeig = () => { tippEl.textContent = TIPPS[tn++ % TIPPS.length]; };

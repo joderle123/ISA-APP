@@ -51,11 +51,20 @@ export function rasen(wdh = [1, 1]) {
   return textur(c, wdh);
 }
 
+// Weicher runder Fleck, über die Ränder der Kachel hinweg wiederholt (keine Nähte, keine harten Kanten)
+function weich(g, N, x, y, rr, rgb, a) {
+  for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) {
+    const X = x + dx, Y = y + dy; if (X + rr < 0 || X - rr > N || Y + rr < 0 || Y - rr > N) continue;
+    const v = g.createRadialGradient(X, Y, 0, X, Y, rr); v.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); v.addColorStop(0.55, 'rgba(' + rgb + ',' + a * 0.5 + ')'); v.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = v; g.fillRect(X - rr, Y - rr, rr * 2, rr * 2);
+  }
+}
+
 // Schneedecke (Dezember, K4–K6): Weiß mit bläulichen Mulden, Glitzer und ein paar Halmen, die herausschauen. Eine Kachel = 6 × 6 m.
 export function schneeDecke(wdh = [1, 1]) {
   const N = 512, c = leinwand(N), g = c.getContext('2d'), r = zufall(19);
   g.fillStyle = '#eef2f6'; g.fillRect(0, 0, N, N);
-  for (let i = 0; i < 180; i++) { g.fillStyle = r() < 0.6 ? 'rgba(196,210,228,0.28)' : 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(r() * N, r() * N, 10 + r() * 46, 6 + r() * 22, r() * Math.PI, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 46; i++) weich(g, N, r() * N, r() * N, 40 + r() * 90, r() < 0.55 ? '186,203,226' : '255,255,255', 0.34);   // weiche Mulden und Kuppen, nahtlos
   g.lineWidth = 1.1;
   for (let i = 0; i < 260; i++) {
     const x = r() * N, y = r() * N, l = 2 + r() * 4, a = -Math.PI / 2 + (r() - 0.5) * 0.8;
@@ -71,7 +80,9 @@ export function verschneit(map) {
   const src = map.image, c = leinwand(src.width), g = c.getContext('2d'), r = zufall(23), N = src.width;
   g.drawImage(src, 0, 0, N, N);
   g.fillStyle = 'rgba(236,241,247,0.62)'; g.fillRect(0, 0, N, N);
-  for (let i = 0; i < 140; i++) { g.fillStyle = r() < 0.6 ? 'rgba(250,252,255,0.55)' : 'rgba(205,216,230,0.25)'; g.beginPath(); g.ellipse(r() * N, r() * N, 8 + r() * 40, 5 + r() * 18, r() * Math.PI, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 34; i++) weich(g, N, r() * N, r() * N, 90 + r() * 170, '250,252,255', 0.62);     // hier liegt mehr Schnee
+  for (let i = 0; i < 10; i++) weich(g, N, r() * N, r() * N, 60 + r() * 110, '196,210,228', 0.3);       // bläuliche Mulden
+  for (let i = 0; i < 1600; i++) { g.fillStyle = r() < 0.6 ? 'rgba(255,255,255,0.75)' : 'rgba(170,190,215,0.3)'; g.fillRect(r() * N, r() * N, 1.6, 1.6); }
   const t = textur(c, [1, 1]); t.repeat.copy(map.repeat); return t;
 }
 

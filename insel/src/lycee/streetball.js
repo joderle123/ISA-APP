@@ -84,7 +84,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
       const mitspieler = (x) => S.filter((y) => y.team === x.team && y !== x), gegnerVon = (x) => S.filter((y) => y.team !== x.team);
 
       // ---------- Spielstand ----------
-      const stand = [0, 0];
+      const stand = [0, 0], matchball = [false, false];
       let angriff = 0, zustand = 'check', pause = 1.6, uhr = WURFUHR, zeit = 0, msgT = 0, ende = false, sprint = false;
       const ball = { zustand: 'gehalten', halter: null, letzter: null, p: new THREE.Vector3(), v: new THREE.Vector3(), flug: null, dribT: 0 };
       const statistik = { punkte: 0, assists: 0, steals: 0, bloecke: 0, dreier: 0, gruen: 0 };
@@ -248,6 +248,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         msg((f.punkte === 2 ? 'Von draußen! +2 · ' : '+1 · ') + wer + (f.assist ? ' (Pass: ' + (f.assist.ich ? 'du' : f.assist.name) + ')' : ''), t === 0 ? '#7CFC9A' : '#ffb4a2', 1.6);
         if (f.von.fig && f.von.ich === false && t === 0) f.von.fig.spiele('Jubeln', { einmal: true });
         if (stand[t] >= ZIEL) { ende = true; zustand = 'ende'; nach(0.9, () => { msg(t === 0 ? 'Gewonnen! ' + stand[0] + ':' + stand[1] + ' 🏀' : 'Verloren ' + stand[0] + ':' + stand[1] + ' – nächstes Mal', '#f2b134', 3); }); nach(3.8, beenden); return; }
+        if (stand[t] === ZIEL - 1 && !matchball[t]) { matchball[t] = true; nach(1.35, () => { if (!ende) msg(stand[1 - t] === ZIEL - 1 ? '🔥 ' + (ZIEL - 1) + ' beide – nächster Korb gewinnt!' : t === 0 ? '🔥 Matchball für euch!' : '🔥 Matchball für die anderen – verteidigen!', '#ffb703', 1.8); }); }
         zustand = 'tot'; nach(1.3, () => { if (!ende) aufstellen(1 - t); });
       };
 

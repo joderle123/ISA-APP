@@ -56,9 +56,10 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
   for (const [x, z, rot] of [[-29.0, -16, Math.PI / 2], [29.0, -16, -Math.PI / 2]]) { const s = schild('🏃 Sortie de secours', 1.2, 0.28, { bg: '#2e9d57', schrift: 'bold 70px system-ui' }); s.position.set(x, 2.75, z); s.rotation.y = rot; schilders(s); }
   function schilders(s) { schilder.push(s); }
   // Weihnachten in der Halle: Baum mit Geschenken, Kranz über dem Eingang; Halloween: Kürbisse am Eingang
-  D('kk/christmas_tree_decorated', 5.0, -7.6, { h: 2.9, saison: 'weihnacht', rot: 0.4 });
+  const BX = 4.6, BZ = -12.6;   // im Blick, wenn man das Spiel startet
+  D('kk/christmas_tree_decorated', BX, BZ, { h: 2.9, saison: 'weihnacht', rot: 0.4 });
   for (const [m, dx, dz] of [['kk/present_A_red', -0.7, 0.5], ['kk/present_B_blue', 0.6, 0.6], ['kk/present_C_green', 0.1, 0.85], ['kk/present_D_yellow', -0.5, -0.6], ['kk/present_E_white', 0.7, -0.4]])
-    D(m, 5.0 + dx, -7.6 + dz, { h: 0.28 + rnd() * 0.12, saison: 'weihnacht' });
+    D(m, BX + dx, BZ + dz, { h: 0.28 + rnd() * 0.12, saison: 'weihnacht' });
   D('kk/wreath', 0, -1.92, { s: 0.75, y: 2.75, rot: 0, saison: 'weihnacht' });
   D('kk/mistletoe_A', 0, -3.2, { s: 0.35, y: 2.7, rot: 0, saison: 'weihnacht' });
   for (const [m, x, s2] of [['kk/pumpkin_orange_jackolantern', -3.0, 0.5], ['kk/pumpkin_orange', -3.5, 0.42], ['kk/pumpkin_yellow_small', 3.0, 0.3], ['kk/pumpkin_orange_jackolantern', 3.4, 0.46]])

@@ -25,7 +25,7 @@ const F = {
   bodenHalle: '#d8cbb5', bodenHalle2: '#cbbca3', bodenGang: '#c9d3d1', bodenGang2: '#bcc8c6', bodenSaal: '#c89f74',
   bodenKantine: '#e3d6c1', bodenKantine2: '#d6c6ad', bodenSport: '#d9a96b', linieSport: '#ffffff',
   pflaster: '#cfc7b8', pflaster2: '#c6bdac', pflaster3: '#d6cfc1', asphalt: '#5b5f6a', bordstein: '#d7d3cb', streifen: '#f2f2f2',
-  rasen: '#8fc35a', rasen2: '#7bb04c', erde: '#8a6a4a', korbFeld: '#d8693f', korbLinie: '#ffffff',
+  rasen: '#8fc35a', rasen2: '#7bb04c', erde: '#8a6a4a', korbFeld: '#d8693f', korbLinie: '#d9dee2',
   tafel: '#2f4f45', tafelRahmen: '#8a6a4a', spind: ['#4f88c8', '#3f78b8', '#5fa0d0', '#2fb8a8'], spindGriff: '#dfe4ea',
   pinnwand: '#b88a5a', zettel: ['#fff3a8', '#ffd1dc', '#cdeaff', '#d8f5c8', '#ffffff'], theke: '#8f6a4e', thekeOben: '#e8e1d4',
   licht: '#fff8e6', deckeHell: '#d9d4ca', buch: ['#c0392b', '#2f6db0', '#e9b949', '#3fa66b', '#6b4e8a', '#d9693f', '#f2efe6', '#2b3a55'], blauDunkel: '#2b3a55', stuhl: ['#4f88c8', '#2fb8a8', '#e9b949', '#e85d75', '#3fa66b'], tischPlatte: '#efe6d6',
@@ -760,13 +760,15 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // Gemalte Oberflächen: Verbundpflaster auf Hof und Wegen, Rasen, Asphalt (texturen.js)
   const tP = pflaster(), tR = rasen(), tA = asphalt();
   const rasenM = flaeche(tR, -110, 110, -120, 80, 0.003, 6, { wolken: true }); gruppe.add(rasenM);
-  let schneeT = null; const rasenT = rasenM.material.map;
+  let schneeT = null, pflasterT = null; const rasenT = rasenM.material.map;
   const winterBoden = (an) => {   // Dezember: Rasen unter Schnee (Jugend-Kritik: „Schneeballschlacht auf grünem Gras“)
     if (an && !schneeT) { schneeT = schneeDecke(); schneeT.repeat.copy(rasenT.repeat); }
     const t = an ? schneeT : rasenT; if (rasenM.material.map !== t) { rasenM.material.map = t; rasenM.material.needsUpdate = true; }
     for (const m of pflM) {   // Hof und Wege: leicht verschneit
       m.userData.sommer = m.userData.sommer || m.material.map;
-      if (an && !m.userData.winter) m.userData.winter = verschneit(m.userData.sommer);
+      if (an && !m.userData.winter) {   // ein Bild für alle Flächen (spart Speicher), nur die Kachelung ist eigen
+        pflasterT = pflasterT || verschneit(tP); const w = pflasterT.clone(); w.repeat.copy(m.userData.sommer.repeat); w.needsUpdate = true; m.userData.winter = w;
+      }
       const tt = an ? m.userData.winter : m.userData.sommer; if (m.material.map !== tt) { m.material.map = tt; m.material.needsUpdate = true; }
     }
   };
@@ -783,7 +785,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     fl[k] = fl[k] || fliesenTex('#' + b.c1.getHexString(), '#' + b.c2.getHexString());
     bl.push({ tex: fl[k], x0, x1, z0, z1, y: 0.1015, kachel: b.s * 2 });
   }
-  for (const m of boedenMerge(bl)) gruppe.add(m);   // Böden je Textur und Zelle ein Netz (vorher eins je Raum)
+  for (const m of boedenMerge(bl)) { gruppe.add(m); if (m.material.map && m.material.map.image === tP.image && !pflM.some((q) => q.material === m.material)) pflM.push(m); }   // Böden je Textur und Zelle ein Netz (vorher eins je Raum)
 
   Object.assign(orte, ORTE_CAMPUS, ORTE_CAMPUS2);
   // Bänke (Modelle): zwei Plätze je Bank, Blick weg von der Lehne

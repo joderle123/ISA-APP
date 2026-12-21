@@ -731,7 +731,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       // ---------- Jedes Bild ----------
       tafel(); stilAnzeige(); aufstellen(0);
       nach(1.5, () => msg(zwei ? 'Zu zweit: jede Seite hat Joystick und Knöpfe · zuerst 5 Tore gewinnt' : 'Käfig: Bande nutzen · Schuss halten, grün = genau · zuerst 5 Tore gewinnt', '#fff', 2.8));
-      let deckT = 0;
+      let deckT = 0, letzte = false;
       lauf = {
         stand: () => ({ wir: stand[0], die: stand[1], zustand, uhr: Math.ceil(uhr), ichEigen: C[0].ich === eigen, ballBei: ball.besitzer ? (ball.besitzer === C[0].ich ? 'ich' : (ball.besitzer.team === 0 ? 'blau' : 'rot') + (ball.besitzer.rolle === 'tw' ? '-tw' : '')) : 'frei' }),
         S, ball, C, st, get ich() { return C[0].ich; }, beenden, aktion, replayEnde, abpfiff,
@@ -747,6 +747,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           for (const t of [0, 1]) if (flow[t] > 0) { flow[t] -= dt; if (flow[t] <= 0) { flow[t] = 0; if (t === 0) msg('Flow vorbei', '#cfe8ff', 0.8); } if (t === 0) stilAnzeige(); }
           if (zustand === 'spiel') {
             uhr -= dt;
+            if (uhr <= 30 && !letzte && !ende) { letzte = true; msg(stand[0] === stand[1] ? '⏱ Noch 30 Sekunden – wer trifft?' : stand[0] < stand[1] ? '⏱ Noch 30 Sekunden – alle nach vorn!' : '⏱ Noch 30 Sekunden – Führung halten!', '#ffd166', 2.2); vib([15, 60, 15]); }
             const bt = ball.besitzer ? ball.besitzer.team : ball.letzter ? ball.letzter.team : -1; if (bt >= 0) st[bt].besitz += dt;
             if (uhr <= 0 && !ende) { ende = true; zustand = 'abpfiff'; ton('f5_pfiff'); msg('Abpfiff ' + stand[0] + ':' + stand[1], '#f2b134', 2.5); nach(2.2, abpfiff); }
           }

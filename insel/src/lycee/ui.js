@@ -1431,7 +1431,7 @@ export function createUI({ root, input, speech }) {
     if (z.ohneTricks !== undefined) { const t = skateKn.querySelector('.ly-skate-tricks'); if (t) t.hidden = !!z.ohneTricks; }
     if (z.minispiel !== undefined) {   // Minispiel statt Fahrt: kein „Sprung“, und „Absteigen“ heißt „Aufhören“
       const sp = skateKn.querySelector('[data-s="sprung"]'), wg = skateKn.querySelector('[data-s="weg"]');
-      if (sp) { sp.hidden = z.minispiel === true; if (typeof z.minispiel === 'string') { const b = sp.querySelector('b') || sp.firstChild; if (b) b.textContent = z.minispiel; } } if (wg && z.minispiel) { const b = wg.querySelector('b') || wg; if (!wg.dataset.alt) wg.dataset.alt = wg.innerHTML; wg.innerHTML = 'Aufhören'; } else if (wg && wg.dataset.alt) { wg.innerHTML = wg.dataset.alt; delete wg.dataset.alt; }
+      if (sp) { sp.hidden = z.minispiel === true; if (typeof z.minispiel === 'string') { const b = sp.querySelector('b') || sp.firstChild; if (b) b.textContent = z.minispiel; const kb = sp.querySelector('kbd'); if (kb && !/halten/.test(z.minispiel)) kb.textContent = 'Leertaste'; } } if (wg && z.minispiel) { const b = wg.querySelector('b') || wg; if (!wg.dataset.alt) wg.dataset.alt = wg.innerHTML; wg.innerHTML = 'Aufhören'; } else if (wg && wg.dataset.alt) { wg.innerHTML = wg.dataset.alt; delete wg.dataset.alt; }
     }
     if (z.tacho != null) skateEl.querySelector('[data-s="zeit"]').textContent = z.tacho + ' km/h';
     if (z.rest != null) skateEl.querySelector('[data-s="zeit"]').textContent = '⏱ ' + Math.max(0, Math.ceil(z.rest)) + ' s';
@@ -1524,7 +1524,8 @@ export function createUI({ root, input, speech }) {
       const z = k.querySelector('[data-e="zur"]'); if (z) z.onclick = () => { i--; zeig(); };
       const w = k.querySelector('[data-e="weg"]'); if (w) w.onclick = fertig;
     };
-    const taste = (e) => { if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (i < K.length - 1) { i++; zeig(); } else fertig(); } else if (e.code === 'ArrowLeft' && i > 0) { e.preventDefault(); e.stopPropagation(); i--; zeig(); } else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); fertig(); } };
+    const taste = (e) => { if (ebene.hidden || ebene.dataset.art !== 'einf') { if (!zu) { zu = true; document.removeEventListener('keydown', taste, true); ok(); } return; }   // von außen geschlossen: Tasten freigeben
+      if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (i < K.length - 1) { i++; zeig(); } else fertig(); } else if (e.code === 'ArrowLeft' && i > 0) { e.preventDefault(); e.stopPropagation(); i--; zeig(); } else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); fertig(); } };
     document.addEventListener('keydown', taste, true);
     zeig();
   });
