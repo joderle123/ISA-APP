@@ -1,7 +1,7 @@
 // Kompass #06 „Ärger“ – Vertiefungen im Spiel (Teil-Arten siehe kompass.js). Alle Personen erfunden.
 // Jedes Kapitel wirkt auch ohne die Stunde in der Klasse: Es beginnt mit „Verstehen“ (erklaeren) und endet mit „Mein Plan“ (wahl).
-// Die fünf Konflikt-Tiere mit kurzer Beschreibung: Sie werden in „Verstehen“ nicht einzeln erklärt, darum steht die Bedeutung dabei.
-const TIERE = ['🦈 Hai: will gewinnen', '🐢 Schildkröte: geht dem Streit aus dem Weg', '🧸 Teddybär: gibt immer nach', '🦊 Fuchs: jeder gibt etwas nach', '🦉 Eule: sucht eine Lösung für beide'];
+// Fünf Arten, mit Streit umzugehen (nach Thomas und Kilmann), mit kurzer Beschreibung.
+const ARTEN = ['✊ standhalten: Ich will es so', '🚶 weggehen: heute nicht streiten', '🕊️ nachgeben: Du darfst', '⚖️ Kompromiss: jeder gibt etwas nach', '🔍 gemeinsam lösen: Was brauchen wir?'];
 
 export default {
   // ---------------------------------------------------------------- Kapitel 1 · Wut verstehen
@@ -137,7 +137,7 @@ export default {
             beispiel: 'Inès und Mateo wollen beide den Laptop. Sie schreien sich an, bis Mateo ihn sich schnappt. Inès ist sauer, und morgen geht der Streit weiter.', merke: 'Eine Lösung für beide hält länger als ein Sieg.' },
           { sy: '🍊', titel: 'Hinter jedem Wunsch steckt ein Grund', text: '„Ich will die Orange!“ sagt nur, was jemand will. „Ich brauche die Schale für einen Kuchen“ ist der Grund dahinter. Wer nach dem Grund fragt, findet oft eine Lösung, bei der beide bekommen, was sie brauchen.',
             beispiel: 'Zwei wollen die letzte Orange. Sie fragen sich: Wofür? Lina braucht den Saft, Ben nur die Schale. Beide bekommen alles, was sie brauchen.', merke: 'Die Zauberfrage: „Wofür brauchst du das?“' },
-          { sy: '🦉', titel: 'Was kannst du tun?', text: 'Mach es wie die kluge Eule: 1. Ruhig werden und den anderen ausreden lassen. 2. Nach seinem Grund fragen und deinen Grund sagen. 3. Zusammen eine Lösung suchen, mit der beide leben können.',
+          { sy: '🔍', titel: 'Was kannst du tun?', text: 'So findet ihr eine Lösung für beide: 1. Ruhig werden und den anderen ausreden lassen. 2. Nach seinem Grund fragen und deinen Grund sagen. 3. Zusammen eine Lösung suchen, mit der beide leben können.',
             beispiel: 'Ben und Noah wollen beide im Bus am Fenster sitzen. Ben fragt: „Wofür brauchst du den Platz?“ Noah sagt: „Sonst wird mir schlecht.“ Ben ist der Platz nicht so wichtig. Er setzt sich daneben.', merke: 'Merkwort: Ruhig werden, nach dem Grund fragen, Lösung für beide.' },
           { sy: '🙋', titel: 'Wann holst du dir Hilfe?', text: 'Manchmal klappt es allein nicht, zum Beispiel wenn ihr euch beleidigt oder nicht mehr zuhört. Dann holt eine dritte Person dazu: Streitschlichter, Lehrerin, Lehrer oder SePAS. Sie halten zu keinem, sondern helfen beiden beim Reden.',
             beispiel: 'Aylin und Noah streiten seit Tagen im Chat. Sie gehen zusammen zur Streitschlichtung in der Schule.', merke: 'Hilfe holen ist kein Petzen.' },
@@ -156,15 +156,15 @@ export default {
         deutung: (w) => 'Mit dem Ziel „gewinnen“: ' + w[0] + ' Punkte, mit dem Ziel „wir beide“: ' + w[1] + ' Punkte. Kim fängt immer fair an und macht dann deinen letzten Zug nach.',
         wissen: ['In einem berühmten Turnier spielten Computerprogramme dieses Spiel gegeneinander. Am besten schnitt die einfachste Strategie ab: freundlich anfangen und dann tun, was der andere zuletzt getan hat. Wer nur gewinnen will, holt auf Dauer oft weniger. Das gilt auch beim Streiten.', 'Axelrod, 1984'],
         blatt: (e) => [['Experiment teilen oder nehmen', 'gewinnen ' + e.werte[0] + ' · wir beide ' + e.werte[1] + ' Punkte']] },
-      { id: 'tiere', art: 'raten', t: 'Welches Konflikt-Tier?', sy: '🦉', x: 'Fünf Streit-Szenen', frage: 'Welches Konflikt-Tier ist das?',
+      { id: 'tiere', art: 'raten', t: 'Fünf Wege im Streit', sy: '🔀', x: 'Fünf Streit-Szenen', frage: 'Was macht die Person?',
         fragen: [
-          { sy: '📺', t: 'Beim Streit um die Fernbedienung ruft Jan: „Ich will gewinnen, egal wie!“ und reißt sie an sich.', optionen: TIERE, richtig: 0, x: 'Der Hai will gewinnen, egal was es den anderen kostet.' },
-          { sy: '🙊', t: 'Mira geht jedem Streit aus dem Weg und sagt: „Mir egal.“ Dabei ist es ihr gar nicht egal.', optionen: TIERE, richtig: 1, x: 'Die Schildkröte zieht sich zurück. Der Streit bleibt dann oft ungelöst.' },
-          { sy: '🤗', t: 'Luca gibt immer sofort nach. Hauptsache, alle sind wieder lieb.', optionen: TIERE, richtig: 2, x: 'Der Teddybär gibt nach, damit Frieden ist. Seine eigenen Wünsche gehen dabei verloren.' },
-          { sy: '💻', t: 'Eda schlägt vor: „Jeder bekommt die Hälfte der Zeit am Laptop.“', optionen: TIERE, richtig: 3, x: 'Der Fuchs findet einen Kompromiss: Jeder gibt ein bisschen nach.' },
-          { sy: '🤔', t: 'Sam fragt: „Wofür brauchst du ihn genau? Vielleicht finden wir etwas, das für uns beide passt.“', optionen: TIERE, richtig: 4, x: 'Die Eule fragt nach dem Grund hinter dem Wunsch und findet eine Lösung für beide.' },
+          { sy: '🔑', t: 'Jan soll dem Klassenkameraden sein Passwort geben. Er sagt: „Nein. Das bekommt niemand.“ Er bleibt dabei.', optionen: ARTEN, richtig: 0, x: 'Jan hält stand. Das passt, wenn es um etwas Wichtiges oder um deine Sicherheit geht. Bei Kleinigkeiten kostet es oft mehr, als es bringt.' },
+          { sy: '🚏', t: 'An der Haltestelle provoziert ein Fremder Mira. Sie antwortet nicht und stellt sich zu anderen Leuten.', optionen: ARTEN, richtig: 1, x: 'Mira geht weg. Bei Fremden oder bei großer Wut ist das klug. Mit einem Freund bleibt der Streit so aber ungelöst.' },
+          { sy: '🍕', t: 'Luca wollte Nudeln, seine Schwester Pizza. Sie hat morgen Geburtstag. Er sagt: „Heute darfst du.“', optionen: ARTEN, richtig: 2, x: 'Luca gibt nach, weil es der Schwester wichtiger ist als ihm. Schwierig wird es erst, wenn immer derselbe nachgibt.' },
+          { sy: '💻', t: 'Eda und ihr Bruder wollen an den Laptop. Sie einigen sich: Jeder bekommt eine halbe Stunde.', optionen: ARTEN, richtig: 3, x: 'Ein Kompromiss: Beide geben etwas nach. Das geht schnell und ist gerecht. Ganz zufrieden ist oft niemand.' },
+          { sy: '🎧', t: 'Sam will Ruhe, sein Bruder Musik. Sam fragt: „Wofür brauchst du sie jetzt?“ Am Ende nimmt der Bruder Kopfhörer.', optionen: ARTEN, richtig: 4, x: 'Sam fragt nach dem Grund, und beide bekommen, was sie brauchen. Das dauert länger und lohnt sich, wenn euch die Person wichtig ist.' },
         ],
-        danach: 'Jedes Tier hat seinen Platz. Am meisten bringt oft die Eule: Sie fragt nach dem Grund und sucht eine Lösung für beide.' },
+        danach: 'Kein Weg ist immer richtig. Frag dich: Wie wichtig ist mir die Sache? Und wie wichtig ist mir die Person?' },
       { id: 'grund', art: 'faelle', t: 'Der Grund hinter dem Wunsch', sy: '🔑', x: 'Drei Streitfälle', frage: 'Welche Lösung passt für beide?',
         faelle: [
           { sy: '🎵', text: '„Mach die Musik aus!“ – „Nein, ich will Musik!“ Lina muss für einen Test lernen. Max will beim Aufräumen Musik hören.', optionen: [['Max hört mit Kopfhörern weiter.', true, 'Die Zauberfrage „Wofür brauchst du das?“ zeigt: Lina braucht Ruhe, Max braucht Musik. Mit Kopfhörern bekommen beide, was sie brauchen.'], ['Die Musik bleibt aus, bis Lina fertig ist.', 'teils', 'Lina ist zufrieden. Max muss lange warten.'], ['Wer lauter schreit, bekommt seinen Willen.', false, 'So gewinnt einer, und der Streit kommt wieder.']] },
@@ -179,17 +179,17 @@ export default {
         schritte: ['Denk an einen kleinen Streit, den du vor Kurzem hattest.', 'Atme ruhig. Stell dir vor, du setzt dich auf den Platz der anderen Person.', 'Schau mit ihren Augen auf den Streit. Was hat sie gesehen?', 'Was hat sie vielleicht gefühlt? Was hat sie gebraucht?', 'Jetzt setz dich in Gedanken wieder auf deinen eigenen Platz.', 'Atme aus. Vielleicht siehst du den Streit jetzt ein bisschen anders.'],
         frage: 'Siehst du den Streit jetzt anders?', antworten: ['ja', 'ein bisschen', 'nein'],
         blatt: (e) => [['Den Streit von der anderen Seite gesehen', e.danach]] },
-      { id: 'tier', art: 'wahl', t: 'Mein Konflikt-Tier', sy: '🐾', x: 'Für dein Blatt', frage: 'Welches Konflikt-Tier bist du meistens?', text: 'Sei ehrlich. Jedes Tier hat Stärken.', min: 1, max: 1,
-        optionen: [['🦈', 'Hai: Ich will gewinnen.'], ['🐢', 'Schildkröte: Ich ziehe mich zurück.'], ['🧸', 'Teddybär: Ich gebe nach.'], ['🦊', 'Fuchs: Jeder gibt etwas nach.'], ['🦉', 'Eule: Wir suchen eine Lösung für beide.']],
-        blatt: (e) => (e.privat ? [] : [['Mein Konflikt-Tier', e.an]]) },
+      { id: 'tier', art: 'wahl', t: 'Mein Weg im Streit', sy: '🔀', x: 'Für dein Blatt', frage: 'Was tust du bei Streit meistens?', text: 'Jeder Weg hat Stärken. Wähl den, der bei dir am häufigsten ist.', min: 1, max: 1,
+        optionen: [['✊', 'Ich halte stand.'], ['🚶', 'Ich gehe weg.'], ['🕊️', 'Ich gebe nach.'], ['⚖️', 'Ich suche einen Kompromiss.'], ['🔍', 'Ich frage nach dem Grund.']],
+        blatt: (e) => (e.privat ? [] : [['Mein Weg im Streit', e.an]]) },
       { id: 'plan', art: 'wahl', t: 'Mein Plan', sy: '📝', x: 'Für dein Blatt', frage: 'Was probierst du beim nächsten Streit aus?', text: 'Wähl eins oder zwei.', min: 1, max: 2,
         optionen: [['🔑', 'fragen: „Wofür brauchst du das?“'], ['👂', 'den anderen ausreden lassen'], ['💬', 'sagen, was ich brauche, ohne zu beleidigen'], ['💡', 'zwei Lösungen vorschlagen, nicht nur eine'], ['🔄', 'mir die andere Seite vorstellen'], ['🙋', 'eine dritte Person zum Schlichten holen']],
         blatt: (e) => (e.privat ? [] : [['Mein Plan für den nächsten Streit', e.an]]) },
     ],
-    check: ['Ich kann bei Streit fragen: „Wofür brauchst du das?“', 'Ich weiß, wie eine Streitschlichtung abläuft.', 'Ich weiß, welches Konflikt-Tier ich meistens bin.'],
-    fragen: ['Wann ist es gut, ein Fuchs zu sein, und wann eine Eule?', 'Welcher Streit in der Klasse ließe sich mit einer Eulen-Lösung klären?'],
+    check: ['Ich kann bei Streit fragen: „Wofür brauchst du das?“', 'Ich weiß, wie eine Streitschlichtung abläuft.', 'Ich weiß, was ich bei Streit meistens tue.'],
+    fragen: ['Wann ist es klug nachzugeben, und wann nicht?', 'Welcher Streit an der Schule ließe sich lösen, wenn beide nach dem Grund fragen?'],
     belohnung: ['Rucksack „Orange“', { art: 'ruecken', sy: '🍊', wert: 'rucksack', farbe: '#ff9f43' }],
-    kurz: 'Verstehen, wie Streit gut endet, das Experiment Teilen oder nehmen, fünf Konflikt-Tiere, der Grund hinter dem Wunsch, die Schlichtung, die andere Seite und dein Plan. Am Ende: dein Blatt.',
+    kurz: 'Verstehen, wie Streit gut endet, das Experiment Teilen oder nehmen, fünf Wege im Streit, der Grund hinter dem Wunsch, die Schlichtung, die andere Seite und dein Plan. Am Ende: dein Blatt.',
     skill: 'Streit lösen',
   },
 

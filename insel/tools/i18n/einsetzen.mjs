@@ -21,7 +21,7 @@ export function guillemets(s, nurZeichen = false) {
   let x = s.replace(/„/g, '«');
   if (nurZeichen) x = x.replace(/“/g, '»');
   else x = x.replace(/(^|[\s(>\[\/–—-])“(?=[\wÀ-ÿ<¿¡$…]|$)/g, '$1«').replace(/[“”]/g, '»');
-  return x.replace(/«[ \u00a0\u202f]*/g, '«' + NB).replace(/[ \u00a0\u202f]*»/g, NB + '»');
+  return x.replace(/«[ \u00a0\u202f]*/g, '«' + NB).replace(/[ \u00a0\u202f]*»/g, NB + '»').replace(/ ([?!])(?=[\s<»)]|$)/g, NB + '$1');   // ? und ! nie allein am Zeilenanfang
 }
 // Englische Anführungszeichen: deutsches „ → “; ein “ direkt hinter einem Wort (schließend) → ”.
 export const englisch = (s) => s.replace(/„/g, '“').replace(/^“(?=[\s.,!?;:)<…–-])/, '”').replace(/([^\s(\[>„“])“(?=[\s.,!?;:)<…–-]|$)/g, '$1”');

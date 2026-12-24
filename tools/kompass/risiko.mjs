@@ -12,6 +12,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): g = #05 Grenzen, n = #07 Netz, d = #03 Druck, a = #08 Akku, h = #04 Gedanken, f = #02 Gefühle
@@ -686,7 +687,7 @@ const AMP = { g: 'grün', y: 'gelb', r: 'rot' };
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #14 · Lehrerheft · Fassung 6</span><h1>Risiko · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #14 · Lehrerheft · Fassung 7</span><h1>Risiko · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Mutprobe oder Risiko?</b>Risiko-Linie mit „kommt drauf an“ · Wurf-Experiment allein und mit Zuschauern · Risiko-Waage mit Wechsel-Fragen · Füße am Boden, Satz bereit</div>
@@ -760,6 +761,7 @@ function lehrerheft() {
     ])}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Übung 4.1 mit zwei Durchgängen. Im Parcours drei Stationen (2, 3, Notruf).')}${lbox('Darauf achten', 'Drängler sagen nur die Sätze der Karte, ohne Anfassen; Rollen wechseln. Wer soziale Angst hat, darf Partner oder Beobachter sein. Am Papier-Handy wird nicht echt gewählt. Die 112 ist kostenlos und darf im Notfall immer gewählt werden.', 'warn')}</div>
     <div style="flex:1"></div>
+    ${IPAD_BOX}
     ${lbox('Quellen', 'Zuschauer und Risiko: Gardner und Steinberg 2005. Wurfspiel: Atkinson und Litwin 1960. Konsum 15-Jähriger: WHO/Europe, HBSC 2021/22, „A focus on adolescent substance use“ (2024). Soziale Normen: Perkins und Berkowitz 1986. Verpackung: Robinson und andere 2007. Nikotinabhängigkeit: DiFranza und andere 2000. Lootboxen: Zendle und Cairns 2018; Fast-Gewinne: Clark und andere 2009. Tricks selbst bauen: Roozenbeek und van der Linden 2019. Partner: Asch 1956. Wenn-dann-Pläne: Gollwitzer und Sheeran 2006. Prävention: Botvin und Griffin 2004; Faggiano und andere 2008. In Luxemburg: Notruf 112, Polizei 113.', 'leise')}`));
   return p.join('\n');
 }

@@ -6,8 +6,9 @@
 // Vier Kapitel à Doppelstunde: 1 Wer ist hier? · 2 Wie wollen wir sein? · 3 Wer hilft mir? · 4 Wir als Klasse
 //   node tools/kompass/neu.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-neu.json');
@@ -38,6 +39,7 @@ const MATERIAL = [
   ['figuren', 'Figurenkarten „Blind zeichnen“', '4.1', 'stationen', 4, 'ein Satz für Station A · ausschneiden'],
   ['rat', 'Rollenkarten Klassenrat', '4.3', 'rat', 4, 'ein Satz pro Gruppe · ausschneiden'],
   ['falt', 'Faltheft „Willkommen bei uns“', '4.4', 'willkommen', 4, 'ein Blatt pro Gruppe · falten wie unten gezeigt'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -370,6 +372,7 @@ function heft() {
       <span class="z"></span><span class="pf">➜</span><span class="z"></span>
     </div>
     ${wissen('Wenn man ein Problem einmal umdreht, fallen einem oft schneller Ideen ein. Fachleute nennen das die <b>Kopfstand-Methode</b>.')}
+    ${fall('Eure neue Regel heißt: „Wir sagen immer die Wahrheit.“ Eine Mitschülerin hat eine neue Frisur und fragt dich vor allen: „Wie findest du sie?“ Du findest sie nicht schön.', 'Gilt die Regel jetzt auch?', ['ja', 'nein', 'ja, aber anders'])}
   `));
 
   s.push(seite(2, `${merk('vertrag')}
@@ -531,6 +534,7 @@ function heft() {
     <div style="flex:1"></div>
     ${check(['Ich habe im Team gut mitgearbeitet.', 'Ich weiß, wie ein Klassenrat funktioniert.', 'Ich könnte einer neuen Person helfen.'])}
   `));
+  s.push(zwickSeite('00', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -623,6 +627,7 @@ function material() {
   const oben = [FALT_SEITEN[3], FALT_SEITEN[2], FALT_SEITEN[1], FALT_SEITEN[0]].map((x) => zs(x).replace('<div>', '<div class="oben">'));
   const unten = [zs(FALT_SEITEN[4]), zs(FALT_SEITEN[5]), `<div><span class="zt"><span class="e">✍️</span>Von:</span>${'<span class="zl"></span>'.repeat(5)}<span class="zs">Frag uns einfach!</span></div>`, `<div class="titel"><span class="zt"><span class="e">👋</span></span><b>Willkommen bei uns!</b><span class="zs">Tipps von der Klasse für dich</span></div>`];
   b.push(mseite(...k('falt'), `<div class="falt-anl"><span><b>1</b> An allen gestrichelten Linien falten, wieder öffnen.</span><span><b>2</b> Linke Hälfte auf die rechte falten. Von der Faltkante aus die dicke Linie einschneiden.</span><span><b>3</b> Öffnen, obere Hälfte nach hinten falten, die Enden zusammenschieben: Die Mitte öffnet sich.</span><span><b>4</b> Zu einem Heft falten. Die Titelseite liegt vorn.</span></div><div class="zine">${oben.join('')}${unten.join('')}</div>`));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -639,7 +644,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #00 · Lehrerheft · Fassung 6</span><h1>Neu hier · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #00 · Lehrerheft · Fassung 7</span><h1>Neu hier · vier Doppelstunden</h1>
       <p>Das erste Heft des Jahres: Die Gruppe lernt sich kennen, gibt sich Regeln, findet sich in der Schule zurecht und wird ein Team. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Wer ist hier?</b>Kennen-Experiment vorher und nachher · Name und Bewegung · Ball-Runde auf Rekord · Stummes Zahlenspiel · Wahr oder erfunden? · Schilder raten · 5-4-3-2-1</div>
@@ -718,6 +723,7 @@ function lehrerheft() {
     <div class="l-text">${SINNE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Namen-Spiele, stummes Zahlenspiel, Helium-Stab und Team-Stationen: Kooperationsspiele aus der Spiel- und Erlebnispädagogik; Namen mit Bewegung verbinden hilft beim Merken. Wahr oder erfunden: Kennenlernspiel „Two truths and a lie“. 5-4-3-2-1: Übung zur Sinneswahrnehmung aus Achtsamkeits- und Stresstrainings. Kopfstand-Methode: Kreativitätstechnik. Klassenvertrag: selbst erarbeitete Regeln werden eher eingehalten (Klassenführung). Blind zeichnen: Ein- und Zwei-Wege-Kommunikation (Leavitt, Mueller 1951). Mein Netz: Netzwerkkarte (Pantuček). Klassenrat: nach Freinet; Blum und Blum.', 'leise')}`));
+  p.push(zwickLehrer('00', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -725,7 +731,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-00-Neu-hier-Heft', 'Kompass #00 Neu hier · Heft', HEFT_CSS + NEU_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-00-Neu-hier-Heft', 'Kompass #00 Neu hier · Heft', HEFT_CSS + NEU_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-00-Neu-hier-Lehrerheft', 'Kompass #00 Neu hier · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-00-Neu-hier-Material', 'Kompass #00 Neu hier · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '00-neu' });

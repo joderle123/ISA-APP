@@ -478,7 +478,7 @@
  "Ich weiß, wie ein Klassenrat funktioniert.": "Je sais comment fonctionne un conseil de classe.",
  "Ich könnte einer neuen Person helfen.": "Je pourrais aider une personne nouvelle.",
  "Lehrerheft": "Cahier de l’enseignant",
- "Kompass · Heft #00 · Lehrerheft · Fassung 6": "Boussole · Cahier #00 · Cahier de l’enseignant · version 6",
+ "Kompass · Heft #00 · Lehrerheft · Fassung 7": "Boussole · Cahier #00 · Cahier de l’enseignant · version 7",
  "Neu hier · vier Doppelstunden": "Nouveau ici · quatre doubles leçons",
  "Das erste Heft des Jahres: Die Gruppe lernt sich kennen, gibt sich Regeln, findet sich in der Schule zurecht und wird ein Team. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "Le premier cahier de l’année : le groupe fait connaissance, se donne des règles, s’oriente dans l’école et devient une équipe. Quatre chapitres de 100 minutes, conçus pour 3 à 5 jeunes (jusqu’à 12). Tout ce que vous imprimez est dans le cahier Matériel : chaque modèle sur sa page, avec un numéro (M1, M2…). Le même numéro figure dans le cahier de l’élève à l’exercice.",
  "<1>1 · Wer ist hier?</1>Kennen-Experiment vorher und nachher · Name und Bewegung · Ball-Runde auf Rekord · Stummes Zahlenspiel · Wahr oder erfunden? · Schilder raten · 5-4-3-2-1": "<1>1 · Qui est là ?</1>Expérience « Se connaître » avant et après · prénom et mouvement · tour du ballon contre le record · jeu des nombres muet · Vrai ou inventé ? · deviner les chevalets · 5-4-3-2-1",
@@ -743,5 +743,11 @@
  "Tipps von der Klasse für dich": "Conseils de la classe pour toi",
  "Kompass #00 Neu hier · Heft": "Boussole #00 Nouveau ici · Cahier",
  "Kompass #00 Neu hier · Lehrerheft": "Boussole #00 Nouveau ici · Cahier de l’enseignant",
- "Kompass #00 Neu hier · Material": "Boussole #00 Nouveau ici · Matériel"
+ "Kompass #00 Neu hier · Material": "Boussole #00 Nouveau ici · Matériel",
+ "Eure neue Regel heißt: „Wir sagen immer die Wahrheit.“ Eine Mitschülerin hat eine neue Frisur und fragt dich vor allen: „Wie findest du sie?“ Du findest sie nicht schön.": "Votre nouvelle règle : « Nous disons toujours la vérité. » Une camarade a une nouvelle coupe de cheveux et te demande devant tout le monde : « Tu la trouves comment ? » Tu ne la trouves pas belle.",
+ "Gilt die Regel jetzt auch?": "La règle vaut-elle encore ?",
+ "{1} ja": "{1} oui",
+ "{1} nein": "{1} non",
+ "{1} ja, aber anders": "{1} oui, mais autrement",
+ "Weil": "Parce que"
 }

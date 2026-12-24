@@ -486,7 +486,7 @@
  "Ich weiß, wie ein starkes Passwort aussieht.": "Je sais à quoi ressemble un mot de passe solide.",
  "Ich erkenne komische Nachrichten und weiß, was ich dann tue.": "Je reconnais les messages bizarres et je sais quoi faire.",
  "Lehrerheft": "Cahier de l’enseignant",
- "Kompass · Heft #07 · Lehrerheft · Fassung 6": "Boussole · Cahier #07 · Cahier de l’enseignant · Version 6",
+ "Kompass · Heft #07 · Lehrerheft · Fassung 7": "Boussole · Cahier #07 · Cahier de l’enseignant · Version 7",
  "Netz · vier Doppelstunden": "Réseau · quatre doubles leçons",
  "Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "Quatre chapitres de 100 minutes. Conçu pour des groupes de 3 à 5 jeunes, possible jusqu’à 12. Tout ce que vous imprimez est dans le cahier de matériel : chaque modèle sur sa propre page avec un numéro (M1, M2 …). Le même numéro figure dans le cahier de l’élève à l’exercice.",
  "<1>1 · Ich im Netz</1>Handy-Linie · Mein Netz-Tag · Pling-Experiment in drei Runden · Meine Lern-Ecke · Die Welle reiten": "<1>1 · Moi en ligne</1>Ligne du portable · Ma journée en ligne · Expérience des pings en trois manches · Mon coin de travail · Surfer sur la vague",
@@ -709,5 +709,18 @@
  "Hilfe holen und melden": "Chercher de l’aide et signaler",
  "Kompass #07 Netz · Heft": "Boussole #07 Réseau · Cahier",
  "Kompass #07 Netz · Lehrerheft": "Boussole #07 Réseau · Cahier de l’enseignant",
- "Kompass #07 Netz · Material": "Boussole #07 Réseau · Matériel"
+ "Kompass #07 Netz · Material": "Boussole #07 Réseau · Matériel",
+ "Weil": "Parce que",
+ "{1} Such dir jemanden, der an einer ganz anderen Stelle stand als du. Frag: „Warum?“": "{1} Trouve quelqu’un qui était à un tout autre endroit que toi. Demande : « Pourquoi ? »",
+ "Bei Satz Nummer": "Pour la phrase numéro",
+ "Der Grund der anderen Person:": "La raison de l’autre personne :",
+ "{1} Schau deinen Tag an. Eine Stunde behältst du, eine tauschst du.": "{1} Regarde ta journée. Tu gardes une heure, tu en échanges une.",
+ "Diese Stunde war gut, weil": "Cette heure était bien, parce que",
+ "Diese Stunde tausche ich gegen": "J’échange cette heure contre",
+ "Deine Freundin schreibt oft abends, wenn es ihr schlecht geht. Heute lernst du für einen wichtigen Test.": "Ton amie t’écrit souvent le soir, quand elle va mal. Ce soir, tu révises pour un test important.",
+ "Schaltest du „Nicht stören“ ein?": "Est-ce que tu actives « Ne pas déranger » ?",
+ "{1} ja, aber sie weiß Bescheid": "{1} oui, mais je la préviens",
+ "{1} Welche Schlagzeile hat dich am meisten getäuscht?": "{1} Quel titre t’a le plus trompé ?",
+ "Nummer": "Numéro",
+ "Sie klang so, weil": "Il semblait vrai ou faux, parce que"
 }

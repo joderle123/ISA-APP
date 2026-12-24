@@ -7,8 +7,9 @@
 // Vier Kapitel à Doppelstunde: 1 Meine Grenzen spüren · 2 Nein sagen · 3 Gruppendruck · 4 Die Grenzen der anderen
 //   node tools/kompass/grenzen.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-grenzen.json');
@@ -35,6 +36,7 @@ const MATERIAL = [
   ['szenen', 'Szenen „Der Verbündete“', '3.4', 'verbuendet', 3, 'ein Satz pro Gruppe · ausschneiden'],
   ['spass', 'Schilder „Spaß“, „Kommt drauf an“, „Kein Spaß mehr“', '4.3', 'spass', 4, 'an drei Stellen im Raum aufhängen'],
   ['hilfe', 'Hilfe-Karten', '4.4', 'hilfe', 4, 'eine Karte pro Person · ausschneiden'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -244,6 +246,8 @@ function heft() {
     ${teil('!', 'Wo spürst du ein „Gelb“ oder „Rot“ im Körper? Kreuz an.')}
     ${tickliste(KOERPER, 3)}
     ${wissen('Ein komisches Gefühl ist ein Warnsignal, auch wenn du nicht erklären kannst, warum. Du musst es nicht begründen. Gelb heißt: vorsichtig sein. Rot heißt: Stopp sagen, weggehen, Hilfe holen.')}
+    ${teil('?', 'Dieselbe Umarmung, andere Person: Wie ist es bei dir? Kreuz an.')}
+    ${matrix(['🟢', '🟡', '🔴'], ['beste Freundin, bester Freund', 'jemand aus der Klasse', 'ein Bekannter deiner Eltern'])}
   `));
 
   s.push(seite(1, `${merk('blase')}
@@ -289,6 +293,7 @@ function heft() {
     ${teil('!', 'So sieht ein starkes Nein aus. Kreuz an, was du schon kannst.')}
     ${tickliste(STARKES_NEIN, 3)}
     ${wissen('Du schuldest niemandem eine lange Erklärung. Ein Grund kann helfen, ist aber nicht nötig. Und wenn jemand nach deinem Nein weiterdrängt, ist er derjenige, der eine Grenze überschreitet, nicht du.')}
+    ${fall('Deine beste Freundin will deine Hausaufgaben abschreiben. Sie hatte zu Hause eine schlimme Woche.', 'Hilfst du ihr so, oder sagst du Nein?', ['Ja, dieses Mal.', 'Nein, aber ich helfe anders.', 'Nein.'])}
     <div class="zwei" style="align-items:end;flex:1">
       ${sprecher(peep('k2-druck', 46), 'Komm schon, nur ganz kurz!', 22)}
       ${sprecher(peep('k2-nein', 46), 'Nein. Ich mache das nicht.', 22)}
@@ -353,6 +358,10 @@ function heft() {
     <p class="lead">Manchmal ist es leichter, eine Situation zu verlassen, als zu diskutieren. Dafür hilft ein Plan, den du schon vorher hast. Kreuz an, was zu dir passt.</p>
     ${tickliste(AUSSTIEG, 2)}
     <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('schloss')} Mein geheimes Codewort</p><p>Mach mit deiner Familie ein Codewort aus. Wenn du es per Nachricht schickst, wissen sie: Ruf mich sofort an und hol mich ab, ohne Fragen. Schreib es nur auf, wenn du willst.</p><div class="satz"><span class="e">🔐</span><span class="l"></span></div></div>
+    ${teil('?', 'Mein Plan in drei Zeilen')}
+    ${satzzeile('Mein erster Satz:')}
+    ${satzzeile('So komme ich nach Hause:')}
+    ${satzzeile('Diese Person rufe ich an:')}
     <div class="zwei" style="align-items:end;flex:1">
       ${sprecher(peep('k3-gruppe', 46), 'Bleib doch noch, alle bleiben!', 22)}
       ${sprecher(peep('k3-mutig', 46), 'Sorry, ich werde gleich abgeholt. Bis morgen!', 22)}
@@ -423,6 +432,7 @@ function heft() {
     <div style="flex:1"></div>
     ${check(['Ich frage, bevor ich jemandem nahekomme.', 'Ich weiß, dass nur ein klares Ja ein Ja ist.', 'Ich weiß, wann ich Hilfe holen muss.'])}
   `));
+  s.push(zwickSeite('05', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -479,6 +489,7 @@ function material() {
   // M10 Hilfe-Karten (8)
   const hk = `<div><h2>🙋 Meine Hilfe-Karte</h2><span class="z"><span>Diese Person frage ich:</span><span class="l"></span></span><span class="z"><span>Und diese:</span><span class="l"></span></span><span class="z"><span>SePAS an meiner Schule:</span><span class="l"></span></span><span class="nr"><span>Kinder- und Jugendtelefon</span><b>116 111</b></span><span class="nr"><span>Notruf</span><b>112</b></span></div>`;
   b.push(mseite(...k('hilfe'), `<div class="tk-raster">${hk.repeat(8)}</div>`));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -497,7 +508,7 @@ const loes = (liste, namen) => liste.map(([, l, h], i) => `${i + 1} <i>${namen[l
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #05 · Lehrerheft · Fassung 6</span><h1>Grenzen · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #05 · Lehrerheft · Fassung 7</span><h1>Grenzen · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Die Jugendlichen spüren und benennen eigene Grenzen, üben ein klares Nein mit Körper und Stimme, erleben sozialen Einfluss im Experiment und lernen, die Grenzen anderer zu erfragen und zu achten. Alles, was Sie drucken, steht im Material-Heft (M1, M2 …).</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Meine Grenzen spüren</b>Stopp-Experiment zu dritt · Distanzzonen · Wer darf was? · Bauchgefühl-Ampel · Meine Blase und mein Stopp-Plan</div>
@@ -571,6 +582,7 @@ function lehrerheft() {
     <div class="l-text">${BLASE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Distanzzonen: Proxemik (Hall). Wer darf was und Bauchgefühl: Präventionsprogramme gegen Übergriffe („Mein Körper gehört mir“). Nein-Sagen und Werkzeuge: Selbstbehauptungs- und Life-Skills-Training (Botvin), „kaputte Schallplatte“ aus dem Selbstsicherheitstraining. Punkte-Experiment: Normbildung in Gruppen (Sherif), Ankereffekt (Tversky, Kahneman). Asch (1951): Ein einziger Verbündeter senkt die Konformität stark. Einverständnis: „Nur Ja heißt Ja“. Spaß und Grenzverletzung: Abgrenzung von Neckerei und Mobbing über die Reaktion der betroffenen Person. Hilfe holen: Bystander-Ansatz.', 'leise')}`));
+  p.push(zwickLehrer('05', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -578,7 +590,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-05-Grenzen-Heft', 'Kompass #05 Grenzen · Heft', HEFT_CSS + GRENZ_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-05-Grenzen-Heft', 'Kompass #05 Grenzen · Heft', HEFT_CSS + GRENZ_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-05-Grenzen-Lehrerheft', 'Kompass #05 Grenzen · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-05-Grenzen-Material', 'Kompass #05 Grenzen · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '05-grenzen' });

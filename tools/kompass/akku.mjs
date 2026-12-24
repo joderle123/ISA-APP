@@ -7,8 +7,9 @@
 //   node tools/kompass/akku.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 // Stil, Bausteine und Ausgabe: basis.mjs. Figuren: peeps-akku.json (Open Peeps, CC0).
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, satzchips, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, satzchips, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-akku.json');
@@ -35,6 +36,7 @@ const MATERIAL = [
   ['witze', 'Witz-Karten für Station B', '4.1', 'tankstelle', 4, 'ein Satz · ausschneiden'],
   ['danke', 'Danke-Karten', '4.2', 'danke', 4, 'eine Karte pro Person · ausschneiden'],
   ['situationen', 'Situations-Karten Werkzeug-Raten', '4.4', 'jahr', 4, 'ein Satz pro Gruppe · ausschneiden'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -224,6 +226,9 @@ function heft() {
       <div style="background:#eceafc">${sprecher(peep('k1-wach', 36), 'Und morgens komme ich nicht aus dem Bett!', 18)}</div>
     </div>
     ${wissen('Jugendliche brauchen <b>8 bis 10 Stunden</b> Schlaf. In der Pubertät stellt sich die innere Uhr um: Das Schlafhormon Melatonin kommt abends später. Darum wird man später müde. Das ist normal. Umso wichtiger ist es, abends nicht noch wach gehalten zu werden, zum Beispiel vom Handy.')}
+    ${teil('?', 'Was hält dich abends wach? Kreuz an.')}
+    ${tickliste([['📱', 'Nachrichten'], ['🎮', 'Spiele oder Videos'], ['💭', 'Gedanken und Sorgen'], ['🥤', 'Cola oder Energydrink'], ['🔊', 'Lärm zu Hause'], ['😌', 'nichts, ich schlafe gut']], 3)}
+    ${fall('Um 22 Uhr spielt deine ganze Gruppe online. Du musst um 6 Uhr aufstehen. Ohne dich fehlt eine Person im Team.', 'Spielst du mit?', ['ja', 'nein', 'eine Runde'])}
   `));
 
   // 1.2 Fassung 6: kein Klassen-Durchschnitt, sondern eigenes Protokoll über vier Stunden
@@ -325,6 +330,8 @@ function heft() {
     ${ankreuzen('Die Rosine hat geschmeckt:', ['intensiver als sonst', 'wie immer', 'komisch'])}
     ${ankreuzen('Am meisten überrascht hat mich:', ['das Aussehen', 'das Geräusch', 'der Geruch', 'der Geschmack']).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
     ${wissen('Wer langsam und aufmerksam isst, schmeckt mehr und merkt früher, wann er satt ist. Probier es bei der nächsten Mahlzeit: die ersten drei Bissen ohne Handy und ganz bewusst.')}
+    ${teil('?', 'Was machst du oft nebenbei, ohne es zu merken? Kreuz an.')}
+    ${tickliste([['🍟', 'essen'], ['🎧', 'Musik hören'], ['💬', 'jemandem zuhören'], ['🚶', 'zur Schule gehen'], ['📺', 'eine Serie schauen'], ['📚', 'lernen']], 3)}
     <div style="flex:1"></div>
     ${check(['Ich weiß, was Bewegung mit meiner Laune macht.', 'Ich weiß, wie viel Zucker in Getränken steckt.', 'Ich kann bewusst und langsam essen.'])}
   `));
@@ -449,6 +456,7 @@ function heft() {
       ${[1, 2, 3].map(() => `<div class="zeile2"><span>Werkzeug Nr.</span><i></i><span>hilft mir, wenn</span><span class="l"></span></div>`).join('')}</div>
     ${check(['Ich kenne meine fünf Ladestationen.', 'Ich habe einen Akku-Plan für die nächsten zwei Wochen.', 'Ich weiß, welches Werkzeug mir wann hilft.'])}
   `));
+  s.push(zwickSeite('08', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -503,6 +511,7 @@ function material() {
   b.push(mseite(...k('danke'), `<div class="dk">${dk.repeat(4)}</div>`));
   // M9 Situations-Karten
   b.push(mraster(...k('situationen'), SITUATIONEN.map(([w]) => karte('Situation', '#b23157', '#fbe3ea', 'Welches Werkzeug?', { e: '🧰', w }, 'text'))));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -518,7 +527,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #08 · Lehrerheft · Fassung 6</span><h1>Akku · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #08 · Lehrerheft · Fassung 7</span><h1>Akku · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung. Heft #08 schließt Jahr 1 ab.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Schlaf</b>Schlaf-Linie · Lineal-Test mit Protokoll über vier Stunden · Sortier-Rennen Räuber oder Helfer? · Schwere-Reise</div>
@@ -596,6 +605,7 @@ function lehrerheft() {
     <div class="l-text">${ROSINE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Schlafbedarf 13–18 Jahre: 8 bis 10 Stunden (Paruthi u. a. 2016). Innere Uhr in der Pubertät: Carskadon. Schlafmangel und Reaktion: 17 bis 19 Stunden wach wirken wie 0,5 Promille (Williamson, Feyer 2000). Lineal-Test: t = √(2s/g). Koffein: Halbwertszeit etwa 5 bis 6 Stunden. Schwere-Reise: Autogenes Training (Schultz). Bewegung: 60 Minuten täglich (WHO 2020). Zucker: freie Zucker unter 10 %, besser unter 5 % der Energie (WHO 2015). Rosine: MBSR (Kabat-Zinn). Handy-Pausen: Kang, Kurtzberg 2019. Erholung: Attention Restoration Theory (Kaplan 1995). Langeweile und Kreativität: Mann, Cadman 2014. Gute Gefühle bauen Reserven: Fredrickson. Dankbarkeit: Seligman u. a. 2005; Empfänger freuen sich mehr als gedacht (Kumar, Epley 2018). Wenn-dann-Pläne: Gollwitzer.', 'leise')}`));
+  p.push(zwickLehrer('08', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -603,7 +613,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-08-Akku-Heft', 'Kompass #08 Akku · Heft', HEFT_CSS + AKKU_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-08-Akku-Heft', 'Kompass #08 Akku · Heft', HEFT_CSS + AKKU_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-08-Akku-Lehrerheft', 'Kompass #08 Akku · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-08-Akku-Material', 'Kompass #08 Akku · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '08-akku' });

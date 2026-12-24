@@ -1718,7 +1718,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladeFigur: async (d) => { const f = await ladePerson(veil, { ...d }); f.group.add(fussSchatten()); return f; }, ichDaten: () => ({ ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}), ...garderobeLook() }), figurenDaten: FIGUREN,
     sicht: () => weitsichtAlle(), saison: (a) => saisonAuf(a), licht: (w) => { if (w) { if (!trLicht) trLicht = abend.art; abend.setze(w, true); } else if (trLicht) { abend.setze(trLicht, true); trLicht = null; } } });
   const kmApi = {
-    training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }) },
+    training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }), hatWeg: (h) => laeuft && !kmApi.titelModus && training.hatWeg(h), weg: (h, f) => training.weg(h, f), fall: (h) => training.fall(h) },
     jetons: (n, warum) => jetons(n, warum),   // nur fürs echte Üben (Trainings, Kompass)
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
     belohnung: (info, o = {}) => {   // o: { jetons, item: false = Teil noch nicht (erst mit allen Sternen / bestandenem Probe-Test), titel, text }

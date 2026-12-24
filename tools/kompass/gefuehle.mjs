@@ -6,8 +6,9 @@
 // Vier Kapitel à Doppelstunde: 1 Was fühle ich? · 2 Wo spüre ich es? · 3 Was mache ich damit? · 4 Wie geht es den anderen?
 //   node tools/kompass/gefuehle.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-gefuehle.json');
@@ -33,6 +34,7 @@ const MATERIAL = [
   ['situationen', 'Situationskarten „In anderen Schuhen“', '4.1', 'schuhe', 4, 'ein Satz · ausschneiden'],
   ['erzaehl', 'Erzählkarten', '4.2', 'zuhoeren', 4, 'ein Satz pro Gruppe · ausschneiden'],
   ['wetter', 'Wetterkarten', '4.4', 'wetter', 4, 'ein Satz pro Person · ausschneiden'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -307,6 +309,9 @@ function heft() {
       <div class="box"><p><b>Morgen ist dein erster Tag im Praktikum.</b></p>${skala(4, '', 'Angst')}</div>
     </div>
     ${wissen('Ein Gefühl wird nicht sofort riesig. Es steigt wie auf einer Leiter. Wer merkt, auf welcher Stufe er gerade steht, kann früher etwas tun, bevor es ganz oben ist.')}
+    ${teil('?', 'Meine Leiter: Woran merkt man es bei dir?')}
+    ${satzzeile('Wenn ich nur genervt bin:')}
+    ${satzzeile('Wenn ich außer mir bin:')}
   `));
 
   s.push(seite(1, `
@@ -394,6 +399,8 @@ function heft() {
     <div class="parcours">${STATIONEN.map((x) => `<div class="st"><div class="k"><span class="n">${x.n}</span><span class="e">${x.e}</span><h3>${x.t}</h3></div><p>${x.r}</p><div class="gs"><span>😀</span><span>😐</span><span>🙁</span></div></div>`).join('')}</div>
     ${teil('!', 'Meine zwei besten Werkzeuge:')}
     <div class="zwei"><div class="satz"><b style="color:var(--k)">1</b><span class="l"></span></div><div class="satz"><b style="color:var(--k)">2</b><span class="l"></span></div></div>
+    ${teil('?', 'Nicht jedes Werkzeug passt überall. Welche Nummer nimmst du wo?')}
+    <div class="zwei">${feld('📚 mitten im Unterricht: Nr.', '', 14)}${feld('🚌 im vollen Bus: Nr.', '', 14)}${feld('🌙 nachts im Bett: Nr.', '', 14)}${feld('⚽ nach einem verlorenen Spiel: Nr.', '', 14)}</div>
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 50mm">
       ${wissen('Es gibt Werkzeuge für den Körper (atmen, bewegen, Kälte) und Werkzeuge für den Kopf (zählen, kritzeln). Bei starker Wut hilft vielen zuerst der Körper, danach der Kopf. Heute warst du ruhig. Im Ernstfall klappt ein Werkzeug nur, wenn du es vorher oft geübt hast.')}
       ${peep('k3-atmen', 48)}
@@ -439,6 +446,8 @@ function heft() {
     ${aktion('karten', 'So geht es', ['Eure Lehrerin oder euer Lehrer liest eine Situationskarte vor.', 'Jeder steigt in ein Paar Schuhe und spricht. Seid ihr mehr als drei, helfen die anderen: Welches Gefühl könnte noch passen?', 'Nächste Karte: Jeder geht ein Paar Schuhe weiter.'])}
     ${ideen('Gefühlswörter:', [['😞', 'enttäuscht'], ['😢', 'traurig'], ['😳', 'beschämt'], ['😠', 'wütend'], ['🌧️', 'einsam'], ['💚', 'eifersüchtig'], ['😟', 'unsicher'], ['🙈', 'übersehen']])}
     ${ankreuzen('Am schwersten war für mich:', ['Schuhe 1', 'Schuhe 2', 'Schuhe 3'])}
+    ${teil('?', 'Raten oder fragen? Was würdest du die Person selbst fragen?')}
+    ${satzzeile('Meine Frage:')}
   `));
 
   s.push(seite(4, `${merk('zuhoeren')}
@@ -467,6 +476,7 @@ function heft() {
     <div class="ankreuzen">${feld('Mein Partner hat', 'von 2 richtig geraten.', 12)}</div>
     ${wissen('Es gibt nicht die eine richtige Antwort. Was der einen Person guttut, nervt die andere. Manche wollen reden, manche Ablenkung, manche Ruhe. Darum hilft oft eine einfache Frage: <b>„Was brauchst du gerade?“</b>')}
     <div class="satz"><b style="color:var(--k)">Wenn es mir schlecht geht, brauche ich am meisten:</b><span class="l"></span></div>
+    ${fall('Dein Freund sitzt allein da und sagt: „Lass mich in Ruhe.“ Er sieht sehr traurig aus.', 'Was machst du?', ['Ich gehe.', 'Ich bleibe still da.', 'Ich schreibe ihm später.'])}
   `));
 
   s.push(seite(4, `${merk('wetter')}
@@ -481,6 +491,7 @@ function heft() {
     <div style="flex:1"></div>
     ${check(['Ich kann mich in andere hineinversetzen.', 'Ich weiß, wie gutes Zuhören geht.', 'Ich frage nach, was jemand braucht.'])}
   `));
+  s.push(zwickSeite('02', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -529,6 +540,7 @@ function material() {
   // M9 Wetterkarten (zwei Sätze pro Seite)
   const we = WETTER.map(([e, w, s2]) => karte('Wetter', '#1f5f86', '#e3f1f8', 'Übung 4.4', { e, w, s: s2 }));
   b.push(mraster(...k('wetter'), [...we, ...we]));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -546,7 +558,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #02 · Lehrerheft · Fassung 6</span><h1>Gefühle · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #02 · Lehrerheft · Fassung 7</span><h1>Gefühle · vier Doppelstunden</h1>
       <p>Die Jugendlichen lernen Gefühle zu erkennen und genau zu benennen, spüren sie im Körper, probieren Werkzeuge für starke Gefühle aus und üben, sich in andere hineinzuversetzen. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was fühle ich?</b>Gesichter-Detektive · Tabu als Gruppe gegen die Uhr · Gefühls-Leiter · Gefühlsrad mit stiller Minute</div>
@@ -627,6 +639,7 @@ function lehrerheft() {
     <div class="l-text">${KOERPERREISE.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Gesichter: Grundgefühle (Ekman); Kontext spielt beim Erkennen mit (Barrett). Gefühlswortschatz und Benennen: emotionale Granularität (Barrett), Affekt-Benennung (Lieberman). Gefühlsrad nach Willcox. Körperlandkarte: Nummenmaa u. a. 2014. Langes Ausatmen aktiviert den beruhigenden Teil des Nervensystems. Zitrone: Vorstellung löst Speichelfluss aus (klassische Demonstration). Statuen: Standbilder (Boal). Körperreise: Body-Scan (Kabat-Zinn). Werkzeuge: Skills aus der DBT für Jugendliche, Progressive Muskelentspannung (Jacobson); jetzt oder später: Prozessmodell der Emotionsregulation (Gross). Zuhören: aktives Zuhören (Rogers, Gordon). Was tut gut: Validierung statt Kleinreden.', 'leise')}`));
+  p.push(zwickLehrer('02', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -634,7 +647,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-02-Gefuehle-Heft', 'Kompass #02 Gefühle · Heft', HEFT_CSS + GEF_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-02-Gefuehle-Heft', 'Kompass #02 Gefühle · Heft', HEFT_CSS + GEF_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-02-Gefuehle-Lehrerheft', 'Kompass #02 Gefühle · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-02-Gefuehle-Material', 'Kompass #02 Gefühle · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '02-gefuehle' });

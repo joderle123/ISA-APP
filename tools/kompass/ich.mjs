@@ -7,8 +7,9 @@
 //   node tools/kompass/ich.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 // Stil, Bausteine und Ausgabe: basis.mjs. Figuren: peeps-ich.json (Open Peeps, CC0), erzeugt mit peeps-export.tsx.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, I, ic, meta, zeilen, frage, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, kasten, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, I, ic, meta, zeilen, frage, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, kasten, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode, kompassRose } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 import { GEFUEHLE, BEDUERFNISSE, FAMILIEN, DIES_DAS, KLASSE_HILFT_GRUPPEN, ENERGIE_BILDER, ENERGIERAEUBER, TRICKS, GEF_LEISTE, BED_LEISTE, SITUATIONEN_23, IDEEN_GRUPPEN, MARKER, WIND_SAETZE, WOHLFUEHLORT,
   STAERKEN, WERTE, TALENT_IDEEN, TURM_ROLLEN, TURM_BERICHT, STOPP_SAETZE, WEITER_SAETZE, ERFOLGSREISE, AUKTION, DILEMMAS, DILEMMAS_EXTRA, ZIEL_IDEEN, HINDERNISSE, KOMPASS_ARME,
   BLUME_FRAGEN, WUERFEL, VERHALTEN, MEIN_VERHALTEN, ECKEN_SITUATIONEN, JONGLIER_HILFE, ZIELE_SORTIEREN } from './ich-daten.mjs';
@@ -555,6 +556,7 @@ function heft() {
     <p>An der Tafel ordnet ihr eure Top 5 diesen fünf Familien zu.</p>
     <div class="familien">${fams.map((f) => `<div class="fam" style="background:${f.zart}"><span class="e">${f.e}</span><h4 style="color:${f.farbe}">${esc(f.t)}</h4><span>${esc(f.bsp)}</span></div>`).join('')}</div>
     ${wissen('Ob in Luxemburg, Brasilien oder Japan: Alle Menschen haben dieselben Grundbedürfnisse. Verschieden ist, <b>wie</b> wir sie erfüllen. Die eine findet Ruhe beim Lesen, der andere beim Zocken.')}
+    ${fall('Freitagabend. Du bist todmüde und willst nur schlafen. Deine Freunde schreiben: „Alle kommen, nur du fehlst!“', 'Zwei Bedürfnisse, ein Abend. Welches geht vor?', ['Körper: schlafen', 'Miteinander: hingehen', 'etwas dazwischen'])}
   `));
 
   s.push(seite(2, `
@@ -975,7 +977,7 @@ function lehrerheft() {
   const p = [];
   // Seite 1: Überblick, Druckliste, Regeln
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #01 · Lehrerheft · Fassung 6</span><h1>Ich · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #01 · Lehrerheft · Fassung 7</span><h1>Ich · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Wer bin ich?</b>Dies oder das? · Identitätsmolekül · Großer Wind · Gemeinsamkeiten-Blume · eher laut, eher leise? · Wohlfühlort · Experiment Ruhe oder Lärm · Lernkarte</div>
@@ -1064,6 +1066,7 @@ function lehrerheft() {
   p.push(lseite(3, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Ein Moment, in dem ich etwas geschafft habe</h1><span class="unter">Kapitel 3 · Übung 3.2 · Heft S. ${S('ausweis')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${ERFOLGSREISE.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
+    ${IPAD_BOX}
     ${lbox('Hintergrund', 'Dies oder das: Johari-Fenster (Luft, Ingham). Identitätsmolekül: Anti-Bias-Ansatz (Derman-Sparks). Eher laut, eher leise: Extraversion im Big-Five-Modell, als Tendenz. Ruhe oder Lärm: Hintergrundsprache stört Lesen und Merken (Klatte, Bergström, Lachmann 2013). Fünf Familien: Selbstbestimmungstheorie (Deci, Ryan) mit Körper, Sicherheit, Freude. Eisberg und Gefühl → Bedürfnis: Gewaltfreie Kommunikation (Rosenberg). Stärken: VIA-Klassifikation (Peterson, Seligman 2004). Turm: Marshmallow Challenge (Skillman, Wujec). „Noch nicht“: Growth Mindset (Dweck); Schlaf festigt Gelerntes. Werte-Auktion: Werteklärung (Raths, Harmin, Simon). Dilemmas: Kohlberg, Lind. Zielwurf: Leistungsmotivation (McClelland, Atkinson). Ziel-Ticket: WOOP (Oettingen), Wenn-dann-Pläne (Gollwitzer).', 'leise')}`));
   return p.join('\n');
 }

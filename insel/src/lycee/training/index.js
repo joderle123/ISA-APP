@@ -8,10 +8,11 @@ import { ARCADE } from './arcade.js';
 import { KOPF } from './kopf.js';
 import { MENSCHEN } from './menschen.js';
 import { klassenQuiz } from './klasse.js';
+import { WEGE, deinWeg, fallFuerAlle } from './weg.js';
 
 const STUFEN = 5;
 // Wörter der Kopfzeile (mit Leerzeichen, damit die Übersetzung sie von gleichen Wörtern im Spiel unterscheidet)
-const WORT = { Runde: 'Runde ', Punkte: 'Punkte ', Versuch: 'Versuch ', Weg: 'Weg ', Aufgabe: 'Aufgabe ', Offen: 'Offen ', Person: 'Person ', Zeit: 'Zeit ', Wurf: 'Wurf ', Ballon: 'Ballon ', Sicher: 'Sicher ', Du: 'Du ', Gegner: 'Gegner ', Gefunden: 'Gefunden ', Anstoßen: 'Anstoßen ', Bild: 'Bild ', Frage: 'Frage ', Einschlafen: 'Einschlafen ', Schlaf: 'Schlaf ', Beitrag: 'Beitrag ', Sterne: 'Sterne ', Notiert: 'Notiert ', 'Wichtig offen': 'Wichtig offen ' };
+const WORT = { Runde: 'Runde ', Punkte: 'Punkte ', Versuch: 'Versuch ', Weg: 'Weg ', Aufgabe: 'Aufgabe ', Offen: 'Offen ', Person: 'Person ', Zeit: 'Zeit ', Wurf: 'Wurf ', Ballon: 'Ballon ', Sicher: 'Sicher ', Du: 'Du ', Gegner: 'Gegner ', Gefunden: 'Gefunden ', Anstoßen: 'Anstoßen ', Bild: 'Bild ', Frage: 'Frage ', Einschlafen: 'Einschlafen ', Schlaf: 'Schlaf ', Beitrag: 'Beitrag ', Sterne: 'Sterne ', Werkzeuge: 'Werkzeuge ', Notiert: 'Notiert ', 'Wichtig offen': 'Wichtig offen ' };
 const REIHE = ['namen', 'wette', 'koerper', 'woche', 'ziehen', 'abstand', 'kuehl', 'echt', 'abend', 'blind', 'hofblick', 'nochmal', 'imblick', 'zweiter', 'pumpe', 'wurf'];
 
 export function createTraining(K) {
@@ -106,7 +107,12 @@ export function createTraining(K) {
   const KAPITEL = ['namen abstand hofblick blind', 'wette abend wurf woche', 'koerper kuehl ziehen hofblick', 'woche kuehl ziehen wette', 'ziehen ziehen zweiter nochmal', 'abstand abstand pumpe koerper', 'kuehl kuehl blind nochmal', 'imblick echt blind echt', 'abend abend imblick woche', 'hofblick namen blind pumpe', 'hofblick abstand hofblick hofblick', 'wette wurf nochmal echt', 'imblick woche nochmal imblick', 'namen zweiter koerper blind', 'pumpe pumpe pumpe abstand', 'wette wurf zweiter namen'].map((z) => z.split(' '));
   return {
     SPIELE, tafel, klasse: async () => { if (A) return; auf(false); const X = A; X.titel.textContent = 'Klassen-Quiz'; try { await klassenQuiz(werkzeug(X, SPIELE[0], 1)); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } },
-     frei, stand, aktiv: () => !!A, aktiv3d: () => !!(A && A.d3), tick() {},
+    hatWeg: (h) => !!WEGE[h],
+    // Dein Weg durch ein Heft: Ergebnis ist die Nummer des Kapitels, das starten soll, oder 0
+    async weg(h, fertig) { if (A || !WEGE[h]) return 0; auf(false); const X = A; X.titel.textContent = 'Dein Weg'; X.el.style.setProperty('--f', '#e0507a'); const M = K.zustand().merke = K.zustand().merke || {}; M.weg = M.weg || {}; const s = (M.weg[h] = M.weg[h] || {}); let r = 0;
+      try { r = await deinWeg(werkzeug(X, SPIELE[0], 1), h, { stand: s, sichern: K.sichern, fertig }); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } return r; },
+    async fall(h) { if (A || !WEGE[h]) return; auf(false); const X = A; X.titel.textContent = 'Ein Fall für alle'; X.el.style.setProperty('--f', '#e0507a'); try { await fallFuerAlle(werkzeug(X, SPIELE[0], 1), h); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } },
+    frei, stand, aktiv: () => !!A, aktiv3d: () => !!(A && A.d3), tick() {},
     test: () => A,
     fuer: (code) => { const c = String(code), id = (KAPITEL[Number(c.slice(2, 4))] || [])[Number(c.slice(5)) - 1], s = SPIELE.find((x) => x.id === id); return s ? { id: s.id, titel: s.titel, sy: s.sy, x: s.ziel } : null; },
     async spielen(id, { fenster = false, stufe = 0 } = {}) {   // aus einem Kapitel: nächste Stufe, danach zurück ins Kapitel

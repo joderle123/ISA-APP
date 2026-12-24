@@ -1,4 +1,8 @@
-// KOMPASS #06 „Ärger“ – Fassung 6 (8.12.2026, nach dem Feedback zu #01): Schülerheft, kleines Lehrerheft und Material (jede Vorlage auf eigener Seite, M1 …), je DE/FR/EN.
+// KOMPASS #06 „Ärger“ – Fassung 7 (24.12.2026, noch näher an #01 „Ich“ und mit dem iPad verbunden):
+//   Joggen gegen Wut ist jetzt ein Mythos (Kjærvik, Bushman 2024), Zeichenfeld „Zeichne deine Wut“, Orangen-Experiment ohne Lösung auf derselben Seite
+//   und mit Runde 2 (neuer Streit, Zufriedenheit vorher-nachher), Streit-Dilemmas mit Wechsel-Frage statt Konflikt-Tiere, „Reicht das?“ statt Buffet,
+//   Extra-Seite „Ein Fall für alle“ (Brücke zwischen den persönlichen Wegen am iPad), eigene Lehrerseite zum iPad.
+// Fassung 6 (8.12.2026, nach dem Feedback zu #01): Schülerheft, kleines Lehrerheft und Material (jede Vorlage auf eigener Seite, M1 …), je DE/FR/EN.
 //   Neu in Fassung 6: Wut-Eisberg baut auf dem Eisberg aus #01 auf (Wut → Gefühl darunter → Bedürfnis), Eisberg-Matte und Karten als Material,
 //   „Die Wut-Minute“ (Ärger im Kopf wiederholen gegen Glas und Atmen, vorher-nachher gemessen) statt Glas nur anschauen,
 //   Gefühl okay, Tat zählt mit „kommt drauf an“ und zwei Prüffragen, eigenes Frühwarnsignal und Raus-Plan,
@@ -8,7 +12,7 @@
 // Vier Kapitel à Doppelstunde: 1 Wut verstehen · 2 Stopp, bevor es knallt · 3 Streit lösen · 4 Wieder gut machen
 //   node tools/kompass/aerger.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
@@ -32,14 +36,15 @@ const MATERIAL = [
   ['beduerfnisse', 'Bedürfniskarten', '1.2', 'eisberg', 1, 'ein Satz pro Gruppe · ausschneiden'],
   ['tasten', 'Tasten- und Auslöser-Karten', '2.2', 'fern', 2, 'ein Satz pro Gruppe · ausschneiden'],
   ['mythos', 'Schilder „Mythos“ und „Fakt“', '2.3', 'mythos', 2, 'an zwei Seiten des Raums hängen'],
-  ['orange', 'Rollenkarten Orange', '3.1', 'orange', 3, 'eine Hälfte pro Person · nicht zeigen'],
+  ['orange', 'Rollenkarten Verhandeln, Runde 1 und 2', '3.1', 'orange', 3, 'ein Blatt pro Runde · eine Hälfte pro Person · nicht zeigen'],
   ['ichtreppe', 'Ich-Satz-Treppe', '3.2', 'ich', 3, 'vier Blätter · auf den Boden legen'],
   ['vorwurf', 'Vorwurf-Karten', '3.2', 'ich', 3, 'ein Satz pro Gruppe · ausschneiden'],
   ['schlicht', 'Fall- und Rollenkarten Streitschlichtung', '3.3', 'schlicht', 3, 'ein Satz pro Gruppe · ausschneiden'],
-  ['tiere', 'Tier-Schilder', '3.4', 'tiere', 3, 'in fünf Ecken des Raums hängen'],
+  ['ecken', 'Schilder Dilemma-Ecken A–D', '3.4', 'dilemma', 3, 'in vier Ecken des Raums hängen'],
   ['treppe', 'Konflikt-Treppe zum Auslegen', '4.1', 'treppe', 4, 'fünf Stufen · auf den Boden legen'],
   ['treppenkarten', 'Treppen-Karten', '4.1', 'treppe', 4, 'ein Satz pro Gruppe · ausschneiden'],
   ['plan', 'Wut-Plan-Karten', '4.4', 'plan', 4, 'eine Karte pro Person · ausschneiden'],
+  ['werkzeuge', 'Werkzeug-Karten', 'Extra', 'fall', 4, 'ein Satz pro Gruppe · ausschneiden'],
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -51,15 +56,16 @@ const UNTER = [['🩹', 'verletzt'], ['😨', 'Angst'], ['😳', 'Scham'], ['�
 const BRAUCHE = [['🤝', 'Respekt'], ['⚖️', 'Gerechtigkeit'], ['🤫', 'Ruhe'], ['🛡️', 'Sicherheit'], ['👫', 'dazugehören'], ['👀', 'gesehen werden'], ['🧭', 'selbst bestimmen'], ['🛏️', 'Essen und Schlaf'], ['💬', 'Ehrlichkeit']];
 const EISBERG_FAELLE = ['Nach einem Test knallt jemand die Tür.', 'Jemand schreit seinen kleinen Bruder an, weil der sein Handy genommen hat.', 'Beim Fußball tritt jemand nach einem Foul gegen den Ball, weit weg.', 'Jemand beleidigt im Chat seine beste Freundin, weil sie mit anderen ins Kino geht.', 'Jemand wirft sein Heft auf den Boden, als die Lehrerin ihn vor allen kritisiert.', 'Jemand ist den ganzen Tag gereizt und weiß nicht warum. Er hat kaum geschlafen.'];
 const AUFWIRBELN = [['🔁', 'immer wieder daran denken'], ['📱', 'sofort im Chat zurückschreiben'], ['🗣️', 'anderen erzählen und mich reinsteigern'], ['😈', 'Rache planen']];
-const SINKEN = [['🚪', 'kurz Abstand'], ['🌬️', 'langsam ausatmen'], ['🏃', 'Bewegung'], ['💬', 'ruhig mit jemandem reden'], ['🎧', 'Musik'], ['🛏️', 'eine Nacht schlafen']];
+const SINKEN = [['🚪', 'kurz Abstand'], ['🌬️', 'langsam ausatmen'], ['📝', 'aufschreiben, nicht abschicken'], ['💬', 'ruhig mit jemandem reden'], ['🎧', 'Musik'], ['🛏️', 'eine Nacht schlafen']];
 const OKAY = [['laut sagen: „Das ärgert mich!“', 'O'], ['jemanden schlagen', 'N'], ['die Tür knallen', 'D'], ['eine Wut-Nachricht schreiben und nicht abschicken', 'O'], ['sofort im Chat zurückschreiben', 'D'],
   ['jemanden eine Woche lang ignorieren', 'D'], ['Sachen kaputt machen', 'N'], ['rausgehen und eine Runde laufen', 'O'], ['jemandem drohen', 'N'], ['bei einem Freund über die Person schimpfen', 'D']];
 const SIGNALE = [['🔴', 'rotes Gesicht'], ['✊', 'Fäuste'], ['😬', 'Zähne zusammenbeißen'], ['📢', 'laute Stimme'], ['👀', 'starrer Blick'], ['🫁', 'schnelles Atmen'], ['🦶', 'stampfen'], ['🙆', 'Schultern hoch']];
 const FERNBEDIENUNG = [['⏸️', 'Pause', 'Stopp! Erst mal nichts sagen, nichts tun.'], ['🔉', 'Leiser', 'Drei lange Atemzüge, langsam ausatmen.'], ['🔄', 'Umschalten', 'Anders denken: „Was ist wirklich passiert?“'], ['🚪', 'Raus', 'Kurz weggehen: „Ich brauche eine Minute.“']];
 const AUSLOESER = ['Jemand rempelt dich an und lacht.', 'Deine Schwester hat dein Ladekabel genommen.', 'Im Spiel wirst du unfair gefoult.', 'Jemand macht einen Witz über deine Mutter.', 'Die Lehrerin schimpft dich, obwohl der andere angefangen hat.', 'Du verlierst online zum fünften Mal hintereinander.'];
-const MYTHEN = [['Wer seine Wut an einem Kissen auslässt, wird ruhiger.', 'M'], ['Laufen oder Sport baut Wut-Energie ab.', 'F'], ['Hunger macht schneller gereizt.', 'F'], ['Wer seine Wut zeigt, ist stark.', 'M'], ['Wenig Schlaf macht reizbar.', 'F'], ['Wut geht von selbst runter, wenn man ihr keine neue Nahrung gibt.', 'F'], ['Wütend sein ist schlecht.', 'M'], ['Wer seine Wut immer runterschluckt, wird ruhiger.', 'M']];
+const MYTHEN = [['Wer seine Wut an einem Kissen auslässt, wird ruhiger.', 'M'], ['Eine Runde joggen ist das beste Mittel gegen Wut.', 'M'], ['Hunger macht schneller gereizt.', 'F'], ['Langsam ausatmen beruhigt den Körper.', 'F'], ['Wenig Schlaf macht reizbar.', 'F'], ['Wut geht von selbst runter, wenn man ihr keine neue Nahrung gibt.', 'F'], ['Wütend sein ist schlecht.', 'M'], ['Wer seine Wut immer runterschluckt, wird ruhiger.', 'M']];
 
 const ORANGE_ROLLEN = [['🧃', 'Rolle A', 'Du brauchst die Orange unbedingt. Du willst frischen Orangensaft machen, für deine kranke Oma. Dafür brauchst du das Fruchtfleisch. Verrate deinen Grund nur, wenn du direkt gefragt wirst.'], ['🎂', 'Rolle B', 'Du brauchst die Orange unbedingt. Du backst einen Orangenkuchen für ein Fest. Dafür brauchst du die Schale. Verrate deinen Grund nur, wenn du direkt gefragt wirst.']];
+const RAUM_ROLLEN = [['🎹', 'Rolle A', 'Du brauchst den Musikraum heute in der Pause unbedingt. Du willst am Klavier ein Lied für das Schulfest üben. Verrate deinen Grund nur, wenn du direkt gefragt wirst.'], ['📸', 'Rolle B', 'Du brauchst den Musikraum heute in der Pause unbedingt. Du willst vor der bunten Wand ein Foto für dein Referat machen. Verrate deinen Grund nur, wenn du direkt gefragt wirst.']];
 const ORANGE_ERGEBNIS = [['🔪', 'halb und halb geteilt'], ['🏆', 'einer hat alles bekommen'], ['🤝', 'beide haben bekommen, was sie brauchen'], ['❌', 'keine Einigung']];
 const WOFUER = [
   ['🪟', '„Fenster auf!“ – „Nein, zu!“', 'Dem einen ist heiß. Dem anderen zieht es in den Nacken.', 'Fenster auf, und ihr tauscht die Plätze.'],
@@ -72,10 +78,13 @@ const SCHLICHT = [['📏', 'Regeln klären', 'Ausreden lassen, nicht beleidigen,
 const STREIT_FAELLE = ['Zwei wollen in der Pause denselben Tischtennisschläger.', 'Einer hat ein Foto vom anderen ohne Fragen in die Gruppe geschickt.', 'Bei der Gruppenarbeit macht einer nichts, die anderen alles.', 'Zwei Freundinnen streiten, weil die eine ein Geheimnis weitererzählt hat.', 'Im Bus sitzt jemand jeden Tag auf dem Platz, den der andere „seinen“ nennt.', 'Einer hat den Ball des anderen auf das Dach geschossen.'];
 const SCHLICHT_SAETZE = ['„Seid ihr einverstanden: ausreden lassen, nicht beleidigen, ehrlich sein?“', '„Erzähl, was passiert ist.“ – „Habe ich richtig verstanden, dass …?“', '„Wie hast du dich gefühlt? Was brauchst du?“', '„Was könntet ihr tun, damit es für beide passt?“', '„Mit welcher Lösung seid ihr beide einverstanden?“'];
 const SCHLICHTER_TAT = [['📏', 'die Regeln geklärt'], ['🔁', 'beide wiederholt'], ['💬', 'nach Gefühlen gefragt'], ['💡', 'Ideen sammeln lassen'], ['🤝', 'eine Abmachung gefunden'], ['⚖️', 'nicht Partei ergriffen']];
-const TIERE = [['🦈', 'Hai', 'Ich will gewinnen.'], ['🐢', 'Schildkröte', 'Ich ziehe mich zurück.'], ['🧸', 'Teddybär', 'Ich gebe nach.'], ['🦊', 'Fuchs', 'Jeder gibt ein bisschen nach.'], ['🦉', 'Eule', 'Wir suchen eine Lösung für beide.']];
-const TIER_SIT = [['Ein Fremder pöbelt dich im Bus an.', 'Schildkröte', 'weggehen ist hier klug'], ['Ihr streitet, ob der Ball im Aus war. Die Pause ist gleich vorbei.', 'Fuchs', 'schnell einigen, zum Beispiel mit einer Münze'],
-  ['In der Gruppenarbeit will einer alles allein bestimmen.', 'Eule', 'eine Lösung für alle suchen'], ['Jemand will unbedingt dein Passwort.', 'Hai', 'hart bleiben, nicht nachgeben'],
-  ['Deine kleine Schwester will heute die Serie aussuchen. Dir ist es fast egal.', 'Teddybär', 'nachgeben kostet dich wenig']];
+// 3.4 Fassung 7: Streit-Dilemmas (bei jeder Wahl verliert man etwas), Wechsel-Fragen nur im Lehrerheft
+const DILEMMAS = [
+  { kurz: 'Das Foto', w: [['🛡️', 'mein Bild'], ['🤝', 'Freundschaft']], t: 'Deine Freundin hat ein Foto von euch gepostet. Sie freut sich über 80 Likes. Du findest dich darauf schrecklich.', o: ['Ich verlange, dass sie es löscht.', 'Ich sage nichts.', 'Ich poste ein Foto, auf dem sie schlecht aussieht.', 'eigene Idee'], wechsel: 'Und wenn du letzten Monat selbst ein Foto von ihr gepostet hast, ohne zu fragen?' },
+  { kurz: 'Die Gruppenarbeit', w: [['⚖️', 'Gerechtigkeit'], ['🏆', 'eine gute Note']], t: 'Ihr seid zu dritt. Tiago hat nichts gemacht. Morgen ist Abgabe, und alle bekommen dieselbe Note.', o: ['Ich mache seinen Teil auch noch.', 'Ich sage es der Lehrerin.', 'Wir geben ohne seinen Teil ab.', 'eigene Idee'], wechsel: 'Und wenn du erfährst, dass es bei Tiago zu Hause seit Wochen großen Streit gibt?' },
+  { kurz: 'Zwischen zwei Freunden', w: [['🔒', 'Treue'], ['🗣️', 'Ehrlichkeit']], t: 'Zwei deiner Freunde streiten. Beide wollen, dass du zu ihnen hältst. Du weißt: Dein ältester Freund lügt.', o: ['Ich sage, was ich weiß.', 'Ich halte zu meinem ältesten Freund.', 'Ich halte mich heraus.', 'eigene Idee'], wechsel: 'Und wenn der andere wegen der Lüge aus eurer Gruppe fliegt?' },
+];
+const DILEMMAS_EXTRA = [['Im Bus sitzt seit einer Woche ein neuer Schüler auf deinem Platz neben deiner besten Freundin. Die beiden verstehen sich gut.', 'Und wenn er im Bus sonst niemanden kennt?'], ['Dein bester Freund macht vor allen einen Witz über dich. Alle lachen. Du lachst mit, aber innen bist du wütend.', 'Und wenn du gestern über ihn genauso gelacht hast?'], ['Deine Mutter hat dein Zimmer aufgeräumt und dabei etwas Wichtiges weggeworfen.', 'Und wenn du ihr seit Wochen versprochen hast aufzuräumen?']];
 
 const TREPPE = [['1', 'Wir sind nicht einer Meinung', 'zuhören, nachfragen'], ['2', 'Wir werden laut und hören nicht mehr zu', 'Pause, dann Ich-Botschaft'], ['3', 'Wir beleidigen uns', 'einen Schlichter holen'], ['4', 'Wir drohen und ziehen andere hinein', 'eine erwachsene Person holen'], ['5', 'Es wird gewalttätig', 'sofort Hilfe holen']];
 const TREPPEN_FARBEN = ['#0e8a73', '#8cb93d', '#e0a400', '#e07b0b', '#d4446c'];
@@ -86,7 +95,18 @@ const ENTSCHULDIGUNGEN = [['„Sorry, aber du hast angefangen.“', 'F', 'schieb
   ['„Ich habe dein Handy runtergeworfen. Es tut mir leid. Ich helfe dir, es reparieren zu lassen.“', 'E', ''], ['„Okay, ich sag ja schon sorry. Zufrieden?“', 'F', 'genervt, ohne Bedauern'],
   ['„Es tut mir leid. Ich kaufe dir ein neues, aber sag es nicht meinen Eltern.“', 'H', 'mit Bedingung'], ['„Ich hätte das nicht tun sollen. Was kann ich tun, damit es wieder gut wird?“', 'E', 'fragt nach dem Wiedergutmachen']];
 const ENT_TEILE = [['👆', 'Sagen, was ich getan habe', '„Ich habe dich vor allen ausgelacht.“'], ['💛', 'Es tut mir leid, weil …', '„… das gemein war und dich verletzt hat.“'], ['🔧', 'So mache ich es wieder gut', '„Ich sage den anderen, dass es nicht stimmte.“'], ['🔁', 'Nächstes Mal …', '„… lache ich nicht mehr über dich.“']];
-const BUFFET = [['🔧', 'etwas reparieren oder ersetzen'], ['🤝', 'bei etwas helfen'], ['🗣️', 'vor anderen richtigstellen'], ['🎁', 'eine kleine Geste, z. B. ein Snack'], ['⏳', 'Zeit lassen, wenn der andere noch sauer ist'], ['🔁', 'es beim nächsten Mal anders machen']];
+// 4.3 Fassung 7: Wie viel ist wieder gut? Vier Fälle ohne eindeutige Zahl, Wechsel-Fragen nur im Lehrerheft
+const REICHT = [
+  { t: 'Ben hat Kais Kopfhörer verloren. Er kauft ihm neue und legt sie auf den Tisch. Gesagt hat er nichts.', wechsel: 'Und wenn Ben dafür zwei Monate gespart hat?' },
+  { t: 'Mia hat ein Gerücht über Elif erzählt. Sie entschuldigt sich bei Elif, allein im Flur. Die anderen glauben das Gerücht weiter.', wechsel: 'Und wenn Elif sagt: „Bitte rede nicht mehr darüber“?' },
+  { t: 'Noah hat Luca geschubst. Er entschuldigt sich vor der ganzen Klasse, weil die Lehrerin es verlangt hat.', wechsel: 'Und wenn Noah am nächsten Tag von selbst noch einmal zu Luca geht?' },
+  { t: 'Lea hat ihr Versprechen gebrochen. Seit drei Wochen sagt sie jeden Tag „Sorry“. Aylin ist immer noch sauer.', wechsel: 'Und wenn es schon das dritte Versprechen war?' },
+];
+const GUTMACHEN = [['🗣️', 'sagen, was ich getan habe'], ['🔧', 'etwas ersetzen oder reparieren'], ['📣', 'es vor den anderen richtigstellen'], ['⏳', 'der Person Zeit lassen'], ['🔁', 'es ab jetzt anders machen'], ['🙋', 'jemanden um Hilfe bitten']];
+
+// Extra: Ein Fall für alle (derselbe Fall wie im Spiel, Taste „Ein Fall für alle“)
+const WERKZEUGE = [[1, '🧊', 'Eisberg-Frage', 'Was ist passiert? Welches Gefühl steckt darunter? Was hat gefehlt?'], [2, '⏸️', 'Stopp-Taste', 'Erstes Warnsignal bemerken. Nichts sagen, nichts schreiben. Dreimal lang ausatmen.'], [3, '💬', 'Ich-Botschaft', 'Das ist passiert. So geht es mir damit. Das wünsche ich mir.'], [4, '🔧', 'Echte Entschuldigung', 'Das habe ich getan. Es tut mir leid. So mache ich es wieder gut.']];
+const FALL = { t: ['In der Klassengruppe steht ein Bild von Noah. Er fällt beim Sport hin. Zwölf Leute lachen.', 'Noah schreibt eine Beleidigung an Mia. Sie hat das Bild geschickt.', 'Mia zeigt die Nachricht der Lehrerin.'], f: ['Was steckt bei Noah unter der Wut? Und was hat Mia sich gedacht?', 'Wer hätte wann auf Stopp drücken können?', 'Was sagt Noah zu Mia, ohne sie anzugreifen?', 'Wer muss hier etwas gutmachen? Wie?'], wechsel: 'Und wenn Noah letzte Woche selbst so ein Bild geschickt hat?' };
 
 const MINUTE_TEXT = ['Setz dich bequem hin. Schau, wie wütend du gerade bist. Wahrscheinlich nicht sehr. Kreis die Zahl auf der ersten Linie ein …',
   'Jetzt denk an einen kleinen Ärger. Etwas, das dich vor Kurzem genervt hat. Nichts Schlimmes. Du musst es niemandem sagen …',
@@ -103,9 +123,9 @@ const ATEM_TEXT = ['Setz dich aufrecht hin. Die Füße stehen auf dem Boden. Die
 
 // ---------------------------------------------------------------- Stil nur für dieses Heft
 const AERGER_CSS = `
-.pult { background: #2b3550; border-radius: 6mm; padding: 4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 2mm; flex: none; }
+.pult { background: #2b3550; border-radius: 6mm; padding: 4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4.5mm 2mm; flex: none; }
 .pult > div { display: grid; justify-items: center; gap: 1mm; text-align: center; }
-.pult .knopf { width: 17mm; height: 17mm; border-radius: 50%; background: #fff; border: 1.2mm solid #9aa2b1; box-shadow: 0 1mm 0 #11182b; display: grid; place-items: center; font-family: 'Noto Color Emoji'; font-size: 15pt; }
+.pult .knopf { width: 21mm; height: 21mm; border-radius: 50%; background: #fff; border: 1.2mm solid #9aa2b1; box-shadow: 0 1mm 0 #11182b; display: grid; place-items: center; font-family: 'Noto Color Emoji'; font-size: 15pt; }
 .pult span:last-child { color: #fff; font-size: 9pt; font-weight: 700; }
 .legende3 { display: flex; gap: 5mm; flex: none; font-size: 10.5pt; font-weight: 700; }
 .legende3 span { display: inline-flex; gap: 1.5mm; align-items: center; } .legende3 i { width: 5mm; height: 5mm; border-radius: 50%; display: inline-block; }
@@ -168,13 +188,22 @@ table.drei-sp td.c { width: 22mm; text-align: center; } table.drei-sp td.c i { d
 .schlicht { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
 .schlicht > div { border-radius: 3.5mm; padding: 2.5mm 2.2mm; min-height: 40mm; display: grid; gap: .8mm; align-content: start; background: var(--kz); }
 .schlicht .n { font: 700 18pt/1 'Bricolage'; color: var(--k); } .schlicht .e { font-family: 'Noto Color Emoji'; font-size: 16pt; } .schlicht b { font: 700 10.5pt 'Bricolage'; color: var(--k); } .schlicht span:last-child { font-size: 9.2pt; }
-.tiere { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
-.tiere > div { border-radius: 3.5mm; padding: 2.2mm 1.5mm; display: grid; justify-items: center; text-align: center; gap: .5mm; background: var(--kz); }
-.tiere .e { font-family: 'Noto Color Emoji'; font-size: 22pt; } .tiere b { font: 700 11pt 'Bricolage'; color: var(--k); } .tiere span:last-child { font-size: 8.8pt; }
-table.tiertab { width: 100%; border-collapse: collapse; flex: none; }
-table.tiertab th { font-size: 14pt; font-family: 'Noto Color Emoji'; padding: 0 1mm 1mm; text-align: center; font-weight: 400; }
-table.tiertab td { border-top: 0.3mm solid var(--linie); padding: 1.8mm 1.5mm; font-size: 10.3pt; }
-table.tiertab td.c { width: 13mm; text-align: center; } table.tiertab td.c i { display: inline-block; width: 5.5mm; height: 5.5mm; border: 0.45mm solid var(--k); border-radius: 50%; }
+.dilemmas { display: grid; gap: 2.5mm; flex: none; }
+.dil { border: 0.4mm solid var(--km); border-radius: 3.5mm; padding: 2.4mm 3.5mm; display: grid; gap: 1.5mm; }
+.dil-t { font-weight: 700; font-size: 10.5pt; display: flex; gap: 2.5mm; align-items: flex-start; } .dil-t .kurz { color: var(--k); }
+.dil-t .n { background: var(--k); color: #fff; width: 6mm; height: 6mm; border-radius: 50%; display: grid; place-items: center; font: 700 9pt 'Bricolage'; flex: none; }
+.dil-o { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; font-size: 9.8pt; } .dil-o span { display: flex; align-items: center; gap: 1.5mm; }
+.dil-o i { width: 4.5mm; height: 4.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; flex: none; } .dil-o b { color: var(--k); font-family: 'Bricolage'; }
+.dil-u { display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 2mm; font-size: 9pt; } .dil-u .lab { font-weight: 700; color: var(--k); } .dil-u .oder { color: var(--leise); } .dil-u .sp { flex: 1; }
+.dil-u .wchip { border: 0.35mm solid var(--km); border-radius: 99px; padding: .2mm 2.2mm .2mm 1.2mm; display: inline-flex; gap: 1mm; align-items: center; font-weight: 700; } .dil-u .wchip .e { font-family: 'Noto Color Emoji'; font-size: 10pt; }
+.dil-u .wf { display: inline-flex; gap: 1.6mm; white-space: nowrap; margin-left: auto; } .dil-u .kr { display: inline-flex; gap: 1.2mm; align-items: center; } .dil-u i { width: 4.2mm; height: 4.2mm; border: 0.45mm solid var(--k); border-radius: 1.1mm; display: inline-block; }
+.reicht { display: grid; gap: 2.6mm; flex: none; }
+.reicht > div { border: 0.4mm solid var(--km); border-radius: 3.5mm; padding: 2.6mm 3.5mm; display: grid; gap: 2mm; }
+.reicht p { font-size: 11pt; font-weight: 700; } .reicht .satz { font-size: 10pt; }
+.fall { background: var(--kz); border-radius: 5mm; padding: 4mm 5mm; display: grid; gap: 1.4mm; flex: none; } .fall h3 { font-size: 15pt; color: var(--k); } .fall p { font-size: 12.5pt; }
+.werk4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; flex: 1; }
+.werk4 > div { border: 0.6mm solid var(--k); border-radius: 4mm; padding: 3mm 4mm; display: flex; flex-direction: column; gap: 1.2mm; } .werk4 .wt { font: 700 12.5pt 'Bricolage'; color: var(--k); } .werk4 small { font-size: 8.8pt; color: var(--leise); } .werk4 b.fr { font-size: 11pt; }
+.werk4 .l { flex: 1; min-height: 8mm; border-bottom: 0.3mm solid var(--linie); }
 .treppe5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; align-items: end; flex: none; }
 .treppe5 > div { border-radius: 3mm 3mm 0 0; padding: 2.2mm 2mm; color: #fff; display: grid; gap: .8mm; align-content: start; }
 .treppe5 .n { font: 700 16pt/1 'Bricolage'; } .treppe5 b { font-size: 9.4pt; } .treppe5 small { font-size: 8.4pt; border-top: 0.3mm solid rgba(255,255,255,.6); padding-top: .8mm; }
@@ -275,9 +304,9 @@ function heft() {
         <div class="satz"><span>„Ich bin</span><span class="l"></span><span>,</span></div>
         <div class="satz"><span>weil mir</span><span class="l"></span><span>fehlt.“</span></div>
         <p class="klein">Zum Beispiel: „Ich bin enttäuscht, weil mir Ehrlichkeit fehlt.“</p></div>
-      ${peep('k1-ruhig', 52)}
+      ${peep('k1-ruhig', 44)}
     </div>
-    <div style="flex:1"></div>
+    ${zeichnen('<b>3 Zeichne deine Wut.</b> Wenn sie ein Wetter, ein Tier oder ein Gerät wäre: Wie sähe sie aus? Wie groß ist sie? Wo sitzt sie im Körper?', 'min-height:58mm')}
     ${wissen('Wut ist oft ein Schutz: Sie fühlt sich stärker an als Scham, Angst oder Traurigkeit. Darum zeigt man lieber Wut. Wer das Gefühl darunter benennen kann, wird ruhiger, das haben Forscher gemessen. Schon das Wort im Kopf hilft.')}
   `));
 
@@ -353,8 +382,12 @@ function heft() {
       ${MYTHEN.map(([t], i) => `<tr><td class="n">${i + 1}</td><td>${esc(t)}</td><td class="c" style="color:#5a4fcf"><i></i></td><td class="c" style="color:#0e8a73"><i></i></td></tr>`).join('')}
     </tbody></table>
     <div class="ankreuzen">${feld('Ich stand', 'von 8 Malen richtig.', 12)}</div>
-    ${wissen('Viele glauben, man müsse Wut „rauslassen“, zum Beispiel an einem Kissen. Forscher haben aber gezeigt: Wer auf etwas einschlägt, bleibt eher wütend. Besser hilft Bewegung ohne Schlagen, wie Laufen, und alles, was den Körper beruhigt.')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${peep('k2-kopf', 54)}</div>
+    ${wissen('Viele glauben, man müsse Wut „rauslassen“, zum Beispiel an einem Kissen. Forscher haben aber gezeigt: Wer auf etwas einschlägt, bleibt eher wütend. Auch Joggen senkt die Wut meistens nicht, denn das Herz schlägt dabei weiter schnell. Am besten hilft, was den Körper <b>beruhigt</b>: langsam ausatmen, Muskeln lockern, kurz Abstand.')}
+    ${teil('!', 'Zurück zu dir: Was hast du bisher gemacht, wenn du wütend warst? Kreuz an. Dann schau: Macht es den Körper ruhiger oder schneller?')}
+    <div class="zwei" style="grid-template-columns:1fr 44mm;align-items:center">
+      <table class="drei-sp"><thead><tr><th></th><th></th><th style="color:#0e8a73">🫧 ruhiger</th><th style="color:#d4446c">🌪️ schneller</th></tr></thead><tbody>${['Tür knallen', 'laut Musik hören', 'im Zimmer sitzen und grübeln', 'zocken', 'mit jemandem ruhig reden', 'Tier streicheln'].map((t) => `<tr><td class="c" style="width:9mm;color:var(--k)"><i></i></td><td>${t}</td><td class="c" style="color:#0e8a73"><i></i></td><td class="c" style="color:#d4446c"><i></i></td></tr>`).join('')}</tbody></table>
+      ${peep('k2-kopf', 54)}
+    </div>
   `));
 
   s.push(seite(2, `${merk('atem')}
@@ -368,32 +401,52 @@ function heft() {
       ${skala('<b>vorher</b>')}${skala('<b>nachher</b>')}</div>
     ${teil('!', 'Wo könntest du den kühlen Atem brauchen? Kreuz zwei an.')}
     ${tickliste([['🏫', 'in der Klasse'], ['⚽', 'beim Sport'], ['🏠', 'zu Hause'], ['📱', 'bevor ich zurückschreibe'], ['🚌', 'im Bus'], ['🛏️', 'vor dem Einschlafen']], 3)}
+    ${teil('!', 'Üben, wenn du ruhig bist. Dann klappt es auch, wenn du wütend bist. Kreuz jeden Tag an, an dem du es probiert hast.')}
+    <div class="zehn">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t) => `<span style="background:#fff;border:0.5mm solid var(--k);color:var(--k);width:13mm;height:13mm">${t}</span>`).join('')}</div>
     <div style="flex:1"></div>
     ${check(['Ich erkenne mein erstes Warnsignal.', 'Ich kenne meine Fernbedienung gegen Wut.', 'Ich weiß, was gegen Wut wirklich hilft.'])}
   `));
 
   // ---------------- Kapitel 3
-  s.push(opener(3, 'Streit gehört zum Leben. Entscheidend ist, wie er endet: mit einem Gewinner und einem Verlierer, oder mit einer Lösung für beide. In diesem Kapitel streitet ihr um eine Orange, macht aus Vorwürfen Ich-Botschaften, übt die Streitschlichtung in fünf Schritten und findet heraus, welches Konflikt-Tier wann passt.', [
-    ['3.1', 'Das Orangen-Experiment', meta(['uhr', '20 Min'], ['paar', 'zu zweit'])],
+  s.push(opener(3, 'Streit gehört zum Leben. Entscheidend ist, wie er endet: mit einem Gewinner und einem Verlierer, oder mit einer Lösung für beide. In diesem Kapitel streitet ihr um eine Orange, macht aus Vorwürfen Ich-Botschaften, übt die Streitschlichtung in fünf Schritten und entscheidet in echten Zwickmühlen: nachgeben oder standhalten?', [
+    ['3.1', 'Das Orangen-Experiment', meta(['uhr', '25 Min'], ['paar', 'zu zweit'])],
     ['3.2', 'Ich-Botschaft statt Vorwurf', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
-    ['3.3', 'Streitschlichtung in fünf Schritten', meta(['uhr', '30 Min'], ['gruppe', 'zu dritt'])],
-    ['3.4', 'Welches Konflikt-Tier passt?', meta(['uhr', '15 Min'], ['raum', 'Raum'])],
+    ['3.3', 'Streitschlichtung in fünf Schritten', meta(['uhr', '25 Min'], ['gruppe', 'zu dritt'])],
+    ['3.4', 'Dilemma-Ecken: nachgeben oder standhalten?', meta(['uhr', '18 Min'], ['raum', 'Raum'])],
   ], 'Wie finden wir eine Lösung, mit der beide leben können?', 'k3-kopf'));
 
+  // Fassung 7: Die Lösung steht erst auf der nächsten Seite. Runde 2 zeigt, ob die Frage „Wofür?“ hilft.
   s.push(seite(3, `${merk('orange')}
-    ${ueb('3.1', 'Das Orangen-Experiment', meta(['uhr', '20 Min'], ['paar', 'zu zweit']))}
-    <p class="lead">Es gibt nur noch <b>eine</b> Orange, und ihr beide braucht sie unbedingt. Jeder bekommt eine geheime Rollenkarte. Ihr habt drei Minuten, um euch zu einigen. Zu dritt schaut eine Person zu und notiert: Hat jemand gefragt, wofür? ${mat(M.orange)}</p>
-    ${vorhersage('Wie geht es bei euch aus?', ['halb und halb', 'einer bekommt alles', 'beide bekommen, was sie brauchen'])}
+    ${ueb('3.1', 'Das Orangen-Experiment', meta(['uhr', '25 Min'], ['paar', 'zu zweit']))}
+    <p class="lead">Es gibt nur noch <b>eine</b> Orange, und ihr beide braucht sie unbedingt. Jeder bekommt eine geheime Rollenkarte. Ihr habt drei Minuten, um euch zu einigen. Zu dritt schaut eine Person zu und schreibt mit, welche Fragen gestellt werden. ${mat(M.orange)}</p>
+    ${vorhersage('Wie geht es bei euch aus?', ['halb und halb', 'einer bekommt alles', 'keine Einigung', 'anders'])}
     <div class="rollen2">
-      <div style="background:#fdf0d8">${peep('k3-a', 36)}<div><b style="color:#a35f00;font:700 14pt Bricolage">Person A</b><p class="klein">liest heimlich Rollenkarte A</p></div></div>
-      <div style="background:#eceafc">${peep('k3-b', 36)}<div><b style="color:#3d33a8;font:700 14pt Bricolage">Person B</b><p class="klein">liest heimlich Rollenkarte B</p></div></div>
+      <div style="background:#fdf0d8">${peep('k3-a', 50)}<div><b style="color:#a35f00;font:700 16pt Bricolage">Person A</b><p>liest heimlich Rollenkarte A</p></div></div>
+      <div style="background:#eceafc">${peep('k3-b', 50)}<div><b style="color:#3d33a8;font:700 16pt Bricolage">Person B</b><p>liest heimlich Rollenkarte B</p></div></div>
     </div>
-    ${teil('!', 'Wie habt ihr euch geeinigt? Kreuz an.')}
+    ${teil('!', 'Runde 1 ist vorbei. Wie habt ihr euch geeinigt? Kreuz an.')}
     ${tickliste(ORANGE_ERGEBNIS, 2)}
-    ${ankreuzen('Hat jemand gefragt, wofür der andere die Orange braucht?', ['ja', 'nein'])}
-    ${wissen('A braucht das Fruchtfleisch für Saft, B nur die Schale für einen Kuchen. Wer fragt „Wofür brauchst du sie?“, findet eine Lösung, bei der <b>beide alles</b> bekommen. Viele teilen einfach halb und halb, ohne zu fragen.')}
-    ${teil('!', 'Die Zauberfrage: „Wofür brauchst du das?“ Lies den Grund. Erfinde eine Lösung, bei der beide bekommen, was sie brauchen.')}
-    <div class="wofuer">${WOFUER.map(([e, f, g, l]) => `<div><span><b>${e} ${esc(f)}</b><span class="klein">${esc(g)}</span></span><span class="l">${l ? esc(l) : ''}</span></div>`).join('')}</div>
+    <div class="minute"><div class="kopf"><span>Wie zufrieden bin ich mit dem Ergebnis?</span><span>0 = gar nicht · 10 = sehr</span></div>${skala('<b>ich</b>')}${skala('<b>die andere Person</b>')}</div>
+    ${teil('?', 'Welche Fragen habt ihr einander gestellt? Schreibt die wichtigste auf.')}
+    <div class="satz"><span class="l" style="height:11mm"></span></div>
+    <div style="flex:1"></div>
+    ${regel('Zeigt euch jetzt eure Rollenkarten. Was fällt euch auf? Blättert erst danach um.')}
+  `));
+
+  s.push(seite(3, `${merk('orange2')}
+    ${teil('✓', 'Das steckt dahinter')}
+    ${wissen('A braucht nur das Fruchtfleisch, B nur die Schale. Mit <b>einer</b> Frage bekommen beide alles: „Wofür brauchst du sie?“ Viele teilen halb und halb, und beide haben zu wenig.')}
+    ${teil('!', 'Runde 2: ein neuer Streit, neue Rollenkarten. Ihr habt wieder drei Minuten.')}
+    ${vorhersage('Diesmal sind wir …', ['zufriedener', 'gleich zufrieden', 'weniger zufrieden'])}
+    <div class="minute"><div class="kopf"><span>Wie zufrieden bin ich mit Runde 2?</span><span>0 = gar nicht · 10 = sehr</span></div>${skala('<b>ich</b>')}${skala('<b>die andere Person</b>')}</div>
+    <div class="ankreuzen">${feld('Unsere zwei Zahlen zusammen: Runde 1', '', 14)}${feld('Runde 2', '', 14)}</div>
+    ${teil('!', 'Und im Alltag? Lies, was beide wirklich wollen. Erfinde eine Lösung, bei der beide bekommen, was sie brauchen.')}
+    <div class="wofuer">${WOFUER.map(([e, f, g, l]) => `<div style="padding:2mm 0"><span><b>${e} ${esc(f)}</b><span class="klein">${esc(g)}</span></span><span class="l" style="min-height:11mm">${l ? esc(l) : ''}</span></div>`).join('')}</div>
+    <div class="plan"><h3>🔎 Mein letzter Streit</h3>
+      <div class="satz"><span>Ich wollte</span><span class="l"></span></div>
+      <div class="satz"><span>Wofür? Eigentlich ging es mir um</span><span class="l"></span></div>
+      <div class="satz"><span>Der anderen Person ging es vielleicht um</span><span class="l"></span></div>
+      <p class="klein">${ic('schloss')} Nur für dich.</p></div>
   `));
 
   s.push(seite(3, `${merk('ich')}
@@ -412,7 +465,7 @@ function heft() {
   `));
 
   s.push(seite(3, `${merk('schlicht')}
-    ${ueb('3.3', 'Streitschlichtung in fünf Schritten', meta(['uhr', '30 Min'], ['gruppe', 'zu dritt']))}
+    ${ueb('3.3', 'Streitschlichtung in fünf Schritten', meta(['uhr', '25 Min'], ['gruppe', 'zu dritt']))}
     <p class="lead">Ihr seid zu dritt: zwei Streitende und ein Schlichter. Der Schlichter ist neutral: Er hilft beiden, er entscheidet nicht. Bei vier oder fünf beobachten die anderen. ${mat(M.schlicht)}</p>
     <div class="schlicht">${SCHLICHT.map(([e, t, b], i) => `<div><span class="n">${i + 1}</span><span class="e">${e}</span><b>${t}</b><span>${esc(b)}</span></div>`).join('')}</div>
     <div class="zwei" style="align-items:end;grid-template-columns:1fr 1.1fr">
@@ -425,16 +478,13 @@ function heft() {
     ${wissen('Bei Schritt 3 helfen die Ich-Botschaften von Seite ' + S('ich') + '. So hört der andere zu, statt sich zu verteidigen.')}
   `));
 
-  s.push(seite(3, `${merk('tiere')}
-    ${ueb('3.4', 'Welches Konflikt-Tier passt?', meta(['uhr', '15 Min'], ['raum', 'Raum']))}
-    <p class="lead">Menschen streiten verschieden. In fünf Ecken hängt je ein Tier. Eine Person liest eine Situation vor, und jeder geht zu dem Tier, das <b>hier</b> am besten passt. Es gibt nicht immer nur eine Antwort. ${mat(M.tiere)}</p>
-    <div class="tiere">${TIERE.map(([e, t, b]) => `<div><span class="e">${e}</span><b>${t}</b><span>${b}</span></div>`).join('')}</div>
-    <table class="tiertab"><thead><tr><th></th>${TIERE.map(([e]) => `<th>${e}</th>`).join('')}</tr></thead><tbody>
-      ${TIER_SIT.map(([t]) => `<tr><td>${esc(t)}</td>${TIERE.map(() => '<td class="c"><i></i></td>').join('')}</tr>`).join('')}
-    </tbody></table>
-    ${ankreuzen('Mein häufigstes Tier:', TIERE.map(([, t]) => t)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
-    ${ankreuzen('Öfter sein will ich:', TIERE.map(([, t]) => t)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
-    ${wissen('Jedes Tier hat seinen Platz. Weggehen ist bei einem Fremden klug, hart bleiben bei deinem Passwort. Schwierig wird es, wenn man immer dasselbe Tier ist, egal was passiert.')}
+  s.push(seite(3, `${merk('dilemma')}
+    ${ueb('3.4', 'Dilemma-Ecken: nachgeben oder standhalten?', meta(['uhr', '18 Min'], ['raum', 'Raum'], ['gruppe', 'Gruppe']))}
+    ${aktion('raum', `So geht es ${mat(M.ecken)}`, ['Lest eine Situation. In jeder Ecke hängt ein Buchstabe: A, B, C oder D (eigene Idee).', 'Erst still entscheiden. Dann geht jeder in seine Ecke und sagt einen Satz: Warum stehe ich hier?', 'Eure Lehrerin oder euer Lehrer stellt eine <b>Wechsel-Frage</b>. Wer jetzt anders denkt, wechselt die Ecke.'])}
+    <div class="dilemmas">${DILEMMAS.map((d, i) => `<div class="dil"><div class="dil-t"><span class="n">${i + 1}</span><span><b class="kurz">${esc(d.kurz)}.</b> ${esc(d.t)}</span></div>
+      <div class="dil-o">${d.o.map((o, j2) => `<span><i></i><b>${'ABCD'[j2]}</b> ${esc(o)}</span>`).join('')}</div>
+      <div class="dil-u"><span class="lab">Mir war wichtiger:</span>${d.w.map(([e, w]) => `<span class="wchip"><span class="e">${e}</span>${esc(w)}</span>`).join('<span class="oder">oder</span>')}<span class="sp"></span><span class="wf"><span class="lab">Wechsel-Frage:</span><span class="kr"><i></i> Ich bleibe.</span><span class="kr"><i></i> Ich wechsle.</span></span></div></div>`).join('')}</div>
+    ${ankreuzen('Bei Streit mache ich meistens das:', ['standhalten', 'nachgeben', 'weggehen', 'verhandeln'])}
     <div style="flex:1"></div>
     ${check(['Ich frage nach dem Grund hinter einer Forderung.', 'Ich kann aus einem Vorwurf eine Ich-Botschaft machen.', 'Ich kenne die fünf Schritte der Streitschlichtung.'])}
   `));
@@ -443,7 +493,7 @@ function heft() {
   s.push(opener(4, 'Nach einem Streit ist nicht automatisch alles wieder gut. Ein echtes „Es tut mir leid“ und etwas wiedergutmachen helfen, dass man sich wieder vertraut. In diesem Kapitel steigst du die Konflikt-Treppe hinauf und wieder hinunter, lernst echte, halbe und falsche Entschuldigungen zu unterscheiden und machst zum Schluss deinen Wut-Plan.', [
     ['4.1', 'Die Konflikt-Treppe', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['4.2', 'Echt, halb oder falsch entschuldigt?', meta(['uhr', '25 Min'], ['paar', 'zu zweit'])],
-    ['4.3', 'Das Wiedergutmachungs-Buffet', meta(['uhr', '15 Min'], ['allein', 'allein'])],
+    ['4.3', 'Reicht das?', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'])],
     ['4.4', 'Mein Wut-Plan', meta(['uhr', '25 Min'], ['allein', 'allein'])],
   ], 'Wie wird es nach einem Streit wieder gut?', 'k4-kopf'));
 
@@ -469,16 +519,13 @@ function heft() {
     <div class="zwei" style="align-items:end">${sprecher(peep('k4-sorry', 38), 'Es tut mir leid, dass ich dich ausgelacht habe.', 18)}${sprecher(peep('k4-ok', 38), 'Danke. Gib mir noch ein bisschen Zeit.', 18)}</div>
   `));
 
-  s.push(seite(4, `${merk('buffet')}
-    ${ueb('4.3', 'Das Wiedergutmachungs-Buffet', meta(['uhr', '15 Min'], ['allein', 'allein']))}
-    <p class="lead">Manchmal reicht ein Satz nicht. Dann kann man etwas tun. Such dir aus dem Buffet aus, was zu diesen beiden Situationen passt. Es dürfen mehrere sein.</p>
-    <div class="zwei">
-      <div class="box"><b style="color:var(--k)">📱 Du hast aus Versehen das Handy deines Freundes fallen lassen. Das Glas hat einen Sprung.</b>${tickliste(BUFFET, 1)}</div>
-      <div class="box"><b style="color:var(--k)">💬 Du hast im Chat über eine Mitschülerin gelästert, und sie hat es gelesen.</b>${tickliste(BUFFET, 1)}</div>
-    </div>
-    ${ankreuzen('Was war bei der zweiten Situation schwerer?', ['etwas sagen', 'etwas tun', 'beides'])}
-    ${wissen('Wiedergutmachen heißt nicht, sich zu bestrafen. Es heißt, Verantwortung zu übernehmen. Und wer sich entschuldigt hat, darf hoffen, dass der andere irgendwann verzeiht. Erzwingen kann man es nicht.')}
-    <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${peep('u-chloe', 56)}</div>
+  s.push(seite(4, `${merk('reicht')}
+    ${ueb('4.3', 'Reicht das?', meta(['uhr', '15 Min'], ['allein', 'allein'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Etwas wiedergutmachen kann man auf viele Arten. Aber wann ist es wirklich wieder gut? Kreis zuerst allein eine Zahl ein. Dann vergleicht ihr: Wer hat die höchste, wer die niedrigste? Warum?</p>
+    <div class="reicht">${REICHT.map((x) => `<div><p>${esc(x.t)}</p>${skala('Wie viel ist wieder gut?')}<div class="satz"><span>Es fehlt noch:</span><span class="l"></span></div></div>`).join('')}</div>
+    <p class="klein">0 = nichts ist gut · 10 = alles ist wieder gut. Es gibt keine richtige Zahl.</p>
+    <div class="plan"><h3>${ic('schloss')} Und bei mir?</h3><p>Gibt es etwas, das du noch gutmachen willst? Denk still daran. Was wäre dein erster Schritt? Kreuz an.</p>${tickliste(GUTMACHEN, 2)}</div>
+    ${wissen('Wiedergutmachen ist keine Strafe. Es heißt: Ich kümmere mich um das, was ich angerichtet habe. Ob und wann die andere Person verzeiht, entscheidet sie selbst.')}
   `));
 
   s.push(seite(4, `${merk('plan')}
@@ -496,6 +543,15 @@ function heft() {
     ${regel('Dein Plan ist nur für dich. Wenn ein Ärger zu schwer ist, um ihn allein zu tragen, sprich mit jemandem darüber: Lehrerin, Lehrer, SePAS, Familie.')}
     <div style="flex:1"></div>
     ${check(['Ich erkenne, auf welcher Stufe ein Streit steht.', 'Ich kann mich echt entschuldigen.', 'Ich habe einen Wut-Plan, der zu mir passt.'])}
+  `));
+
+  s.push(seite(4, `${merk('fall')}
+    ${ueb('Extra', 'Ein Fall für alle', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Jeder von euch hat ein Werkzeug, das er schon gut kann. Diesen Fall löst ihr nur zusammen. Teilt die vier Fragen auf. Danach stellt jeder seine Antwort vor. ${mat(M.werkzeuge)}</p>
+    <div class="fall"><h3>📱 Das Bild in der Gruppe</h3>${FALL.t.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    <div class="werk4">${WERKZEUGE.map(([n, e, t, x], i) => `<div style="${kv(n)}"><span class="wt">${e} ${t}</span><small>${esc(x)}</small><b class="fr">${esc(FALL.f[i])}</b><span class="l"></span><span class="l"></span><span class="l"></span></div>`).join('')}</div>
+    <div class="dil"><div class="dil-u"><span class="lab">Nach der Wechsel-Frage:</span><span class="kr"><i></i> Unsere Lösung bleibt.</span><span class="kr"><i></i> Wir ändern sie.</span></div></div>
+    ${ankreuzen('Am weitesten gebracht hat uns:', WERKZEUGE.map(([, e, t]) => e + ' ' + t))}
   `));
   return s.join('\n');
 }
@@ -538,7 +594,7 @@ function material() {
   // M6 Mythos / Fakt
   b.push(mseite(...k('mythos'), `<div class="schild2"><div style="background:#eceafc"><span class="e">🧚</span><h1 style="color:#3d33a8">Mythos</h1><p>Das erzählt man sich. Es stimmt aber nicht.</p></div><div style="background:#dcf2ec"><span class="e">📏</span><h1 style="color:#0b6b59">Fakt</h1><p>Das stimmt. Forscher haben es geprüft.</p></div></div>`));
   // M7 Orange
-  b.push(mseite(...k('orange'), `<div class="orange2">${ORANGE_ROLLEN.map(([e, t, b2]) => `<div><span class="e">${e} 🍊</span><b>${t}</b><p>${esc(b2)}</p></div>`).join('')}</div>`));
+  [[ORANGE_ROLLEN, '🍊'], [RAUM_ROLLEN, '🎵']].forEach(([L, z], i) => b.push(mseite(MI.orange.kap, MI.orange.code, `${MI.orange.titel} · Blatt ${i + 1}/2`, minfo('orange'), `<div class="orange2">${L.map(([e, t, b2]) => `<div><span class="e">${e} ${z}</span><b>${t}</b><p>${esc(b2)}</p></div>`).join('')}</div>`)));
   // M8 Ich-Satz-Treppe (zwei Stufen pro Seite)
   const stufe = ([e, t, bsp, h], i) => `<div style="background:${['#e3f1f8', '#dcf2ec', '#fdf0d8', '#fbe3ea'][i]}"><span class="sn" style="background:${['#2f7fbf', '#0e8a73', '#e08a0b', '#d4446c'][i]}">${i + 1}</span><span class="e" style="font-size:40pt">${e}</span><h1 style="font-size:32pt">${t}</h1><p>${esc(bsp)}</p></div>`;
   b.push(mseite(MI.ichtreppe.kap, MI.ichtreppe.code, MI.ichtreppe.titel + ' 1/2', minfo('ichtreppe'), `<div class="schild2">${stufe(ICH_TREPPE[0], 0)}${stufe(ICH_TREPPE[1], 1)}</div>`));
@@ -547,9 +603,9 @@ function material() {
   b.push(mraster(...k('vorwurf'), [...VORWUERFE.map((w) => karte('Vorwurf', ro[0], ro[1], 'übersetzen', { e: '👉', w }, 'text')), ...VORWUERFE.map((w) => karte('Vorwurf', ro[0], ro[1], 'übersetzen', { e: '👉', w }, 'text'))]));
   // M10 Streitschlichtung
   b.push(mraster(...k('schlicht'), [...STREIT_FAELLE.map((w) => karte('Streit', or[0], or[1], 'Übung 3.3', { e: '⚡', w }, 'text')), ...[['🙋', 'Streitende Person A'], ['🙋', 'Streitende Person B'], ['⚖️', 'Schlichter'], ['👀', 'Beobachter']].map(([e, w]) => karte('Rolle', or[0], or[1], 'Übung 3.3', { e, w })), leerkarte('Streit', or[0], or[1], 'eigener Fall'), leerkarte('Streit', or[0], or[1], 'eigener Fall')]));
-  // M11 Tier-Schilder (zwei pro Seite)
-  const tier = ([e, t, b2]) => `<div style="background:#fdf0d8"><span class="e">${e}</span><h1 style="color:#a35f00">${t}</h1><p>${b2}</p></div>`;
-  [[0, 2], [2, 4], [4, 5]].forEach(([a, z], i) => b.push(mseite(MI.tiere.kap, MI.tiere.code, `${MI.tiere.titel} ${i + 1}/3`, minfo('tiere'), `<div class="schild2">${TIERE.slice(a, z).map(tier).join('')}${z - a === 1 ? '<div></div>' : ''}</div>`)));
+  // M11 Dilemma-Ecken A–D (zwei pro Seite)
+  const ecke = (x) => `<div style="background:#fdf0d8"><h1 style="font-size:150pt;line-height:1;color:#a35f00">${x}</h1><p>${x === 'D' ? 'Ich habe eine andere Idee.' : 'Ecke ' + x}</p></div>`;
+  [['A', 'B'], ['C', 'D']].forEach((l, i) => b.push(mseite(MI.ecken.kap, MI.ecken.code, `${MI.ecken.titel} ${i + 1}/2`, minfo('ecken'), `<div class="schild2">${l.map(ecke).join('')}</div>`)));
   // M12 Konflikt-Treppe (Stufen 1–5, zwei pro Seite)
   const kstufe = ([n, t, w], i) => `<div style="background:#fff"><span class="sn" style="background:${TREPPEN_FARBEN[i]}">${n}</span><h1 style="font-size:30pt;color:${TREPPEN_FARBEN[i]}">${t}</h1><p>↓ ${w}</p></div>`;
   [[0, 2], [2, 4], [4, 5]].forEach(([a, z], i) => b.push(mseite(MI.treppe.kap, MI.treppe.code, `${MI.treppe.titel} ${i + 1}/3`, minfo('treppe'), `<div class="schild2">${TREPPE.slice(a, z).map((x, j) => kstufe(x, a + j)).join('')}${z - a === 1 ? '<div></div>' : ''}</div>`)));
@@ -558,6 +614,8 @@ function material() {
   // M14 Wut-Plan-Karten (6 pro Seite)
   const pk = `<div><h2>🧭 Mein Wut-Plan</h2>${['Mein rotester Knopf:', 'Darunter steckt oft:', 'Mein erstes Warnsignal:', 'Dann drücke ich:', 'Meine Ich-Botschaft:', 'Hilfe hole ich bei:'].map((t) => `<span class="z"><span>${t}</span><span class="l"></span></span>`).join('')}<span class="leise">Kompass #06 · Ärger</span></div>`;
   b.push(mseite(...k('plan'), `<div class="tk-raster">${pk.repeat(6)}</div>`));
+  // M15 Werkzeug-Karten für „Ein Fall für alle“
+  b.push(mseite(...k('werkzeuge'), `<div class="orange2" style="grid-template-columns:1fr 1fr">${WERKZEUGE.map(([n, e, t, x]) => `<div style="${kv(n)};border-color:var(--k)"><span class="e">${e}</span><b style="font-size:21pt;color:var(--k)">${t}</b><p style="font-size:14pt">${esc(x)}</p></div>`).join('')}</div>`));
   return b.join('\n');
 }
 
@@ -575,24 +633,24 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #06 · Lehrerheft · Fassung 6</span><h1>Ärger · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #06 · Lehrerheft · Fassung 7</span><h1>Ärger · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Die Jugendlichen erkennen ihre Auslöser und was unter ihrer Wut steckt, messen, was Ärger größer oder kleiner macht, üben, früh zu bremsen, lösen Konflikte mit Ich-Botschaften und Schlichtung und lernen, sich echt zu entschuldigen. Der Wut-Eisberg baut auf dem Eisberg aus Heft #01 auf. Alles, was Sie drucken, steht im Material-Heft (M1, M2 …).</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Wut verstehen</b>Schaltpult · Wut-Eisberg mit Matte und Karten · Mein Wut-Eisberg · Die Wut-Minute mit Glas · Gefühl okay, Tat zählt</div>
       <div style="${kv(2)}"><b>2 · Stopp, bevor es knallt</b>Wut in Zeitlupe und erstes Warnsignal · Fernbedienung und Raus-Plan · Mythos oder Fakt? · Der kühle Atem</div>
-      <div style="${kv(3)}"><b>3 · Streit lösen</b>Orangen-Experiment und Zauberfrage · Ich-Botschaft statt Vorwurf · Streitschlichtung in fünf Schritten · Welches Konflikt-Tier passt?</div>
-      <div style="${kv(4)}"><b>4 · Wieder gut machen</b>Konflikt-Treppe hinauf und hinunter · Echt, halb oder falsch entschuldigt? · Wiedergutmachungs-Buffet · Mein Wut-Plan</div>
+      <div style="${kv(3)}"><b>3 · Streit lösen</b>Orangen-Experiment in zwei Runden · Ich-Botschaft statt Vorwurf · Streitschlichtung in fünf Schritten · Dilemma-Ecken mit Wechsel-Frage</div>
+      <div style="${kv(4)}"><b>4 · Wieder gut machen</b>Konflikt-Treppe hinauf und hinunter · Echt, halb oder falsch entschuldigt? · Reicht das? · Mein Wut-Plan · Extra: Ein Fall für alle</div>
     </div>
     <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 4 bis 5)</h3>
       <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
     <div class="l-zwei">
       ${lbox('Damit sich alle trauen', ['Manche Jugendliche erleben Wut und Gewalt zu Hause. Niemand muss eigene Streits erzählen; gearbeitet wird mit Karten.', 'Eigener Eisberg, Wut-Minute und Wut-Plan bleiben im Heft.', 'Wer von Gewalt berichtet oder sehr starke Wut zeigt: nach der Stunde allein ansprechen, den SePAS einbeziehen.'], 'warn')}
-      ${lbox('Kleine Gruppe (3 Personen)', ['Zeitlupe, Fernbedienung und Schlichtung sind für drei gebaut.', 'Eisberg, Mythos oder Fakt, Konflikt-Tiere und Treppe: Sie spielen mit.', 'Orange: ein Paar verhandelt, die dritte Person beobachtet; oder Sie verhandeln mit.'])}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Zeitlupe, Fernbedienung und Schlichtung sind für drei gebaut.', 'Eisberg, Mythos oder Fakt, Dilemma-Ecken und Treppe: Sie spielen mit.', 'Orange: ein Paar verhandelt, die dritte Person beobachtet; oder Sie verhandeln mit.'])}
     </div>`));
 
   p.push(lseite(1, `${lband(1, `Doppelstunde · 100 Min<br>Heft S. 2–${S('okay')}`)}
     <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen kennen ihre Auslöser, verstehen Wut als Spitze eines Eisbergs aus Gefühlen und Bedürfnissen, messen an sich selbst, dass Grübeln Ärger verstärkt und Abstand ihn senkt, und trennen Gefühl und Verhalten.</p>
-    <div class="l-zwei">${lbox('Vorbereiten', ['Rote, gelbe und grüne Stifte', 'Wut-Glas: Glas mit Deckel, Wasser, ein Löffel Glitzer, ein Schuss Spülmittel; vorher testen, wie lange es braucht', 'Uhr mit Sekunden; Text „Die Wut-Minute“ (Lehrerheft S. 6)'])}${lbox('Drucken', [`${mc('matte')} Eisberg-Matte A3 pro Gruppe`, `${mc('faelle')} Wut-Fälle · ${mc('gefuehle')} Gefühle · ${mc('beduerfnisse')} Bedürfnisse`])}</div>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Rote, gelbe und grüne Stifte', 'Wut-Glas: Glas mit Deckel, Wasser, ein Löffel Glitzer, ein Schuss Spülmittel; vorher testen, wie lange es braucht', 'Uhr mit Sekunden; Text „Die Wut-Minute“ (Lehrerheft S. 7)'])}${lbox('Drucken', [`${mc('matte')} Eisberg-Matte A3 pro Gruppe`, `${mc('faelle')} Wut-Fälle · ${mc('gefuehle')} Gefühle · ${mc('beduerfnisse')} Bedürfnisse`])}</div>
     ${lablauf([
       ['0–3', `<b>Einstieg.</b> Kapitelseite vorlesen.`, 'S. 2'],
       ['3–15', `<b>1.1 Schaltpult.</b> Allein ausmalen, wer will, vergleicht. ${lsag('Wer deine Knöpfe kennt, kann dich steuern. Wer sie selbst kennt, lässt sich nicht so leicht steuern.')}`, `S. ${S('pult')}`],
@@ -606,51 +664,70 @@ function lehrerheft() {
 
   p.push(lseite(2, `${lband(2, `Doppelstunde · 100 Min<br>Heft S. ${S('zeitlupe') - 1}–${S('atem')}`)}
     <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erkennen körperliche Frühwarnzeichen und ihr eigenes erstes Signal, üben vier Bremsstrategien, machen einen Raus-Plan, prüfen verbreitete Annahmen über Wut und lernen eine kühlende Atemübung.</p>
-    <div class="l-zwei">${lbox('Vorbereiten', ['Absprache: Wohin darf jemand kurz gehen, wenn er „Raus“ drückt? Wie sagt er Bescheid?', 'Zwei Raumseiten für Mythos und Fakt', 'Text „Der kühle Atem“ (Lehrerheft S. 7)'])}${lbox('Drucken', [`${mc('tasten')} Tasten- und Auslöser-Karten`, `${mc('mythos')} Schilder Mythos und Fakt`])}</div>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Absprache: Wohin darf jemand kurz gehen, wenn er „Raus“ drückt? Wie sagt er Bescheid?', 'Zwei Raumseiten für Mythos und Fakt', 'Text „Der kühle Atem“ (Lehrerheft S. 8)'])}${lbox('Drucken', [`${mc('tasten')} Tasten- und Auslöser-Karten`, `${mc('mythos')} Schilder Mythos und Fakt`])}</div>
     ${lablauf([
       ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('zeitlupe') - 1}`],
       ['3–23', `<b>2.1 Wut in Zeitlupe.</b> Sie zeigen es einmal vor. Dann zu dritt, jeder einmal. Ankreuzen, Stopp-Zahl, erstes Warnsignal.`, `S. ${S('zeitlupe')}`],
       ['23–53', `<b>2.2 Fernbedienung.</b> Vier Tasten mit kleinen Beispielen erklären. Zu dritt mit den Karten (15 Min). Dann eigene Taste und Raus-Plan mit der vereinbarten Regel. ${lsag('Raus ist keine Feigheit. Raus ist klug.')}`, `S. ${S('fern')}`],
-      ['53–73', `<b>2.3 Mythos oder Fakt?</b> Reihum vorlesen, Seiten wählen, auflösen (Mythos 1, 4, 7, 8; Fakt 2, 3, 5, 6), ankreuzen.`, `S. ${S('mythos')}`],
+      ['53–73', `<b>2.3 Mythos oder Fakt?</b> Reihum vorlesen, Seiten wählen, auflösen (Mythos 1, 2, 7, 8; Fakt 3, 4, 5, 6), ankreuzen.`, `S. ${S('mythos')}`],
       ['73–90', `<b>2.4 Der kühle Atem.</b> Vorher einschätzen, Text langsam vorlesen, nachher einschätzen. Zwei Orte ankreuzen.`, `S. ${S('atem')}`],
       ['90–100', `<b>Kapitel-Check.</b>`, `S. ${S('atem')}`],
     ])}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Mythos oder Fakt mit fünf Sätzen. Den kühlen Atem als Einstieg der nächsten Stunde nutzen.')}${lbox('Darauf achten', 'Bei der Zeitlupe kein Körperkontakt, Abstand halten. Auslöser-Karte 4 (Witz über die Mutter) kann heftig wirken: vorher sagen, dass man sie zurücklegen darf.', 'warn')}</div>`));
 
-  p.push(lseite(3, `${lband(3, `Doppelstunde · 100 Min<br>Heft S. ${S('orange') - 1}–${S('tiere')}`)}
-    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass Fragen nach dem Grund bessere Lösungen bringt, formulieren aus Vorwürfen Ich-Botschaften (Gefühl und Bedürfnis aus dem Eisberg), üben eine Streitschlichtung und überlegen, welcher Konfliktstil wann passt.</p>
-    <div class="l-zwei">${lbox('Vorbereiten', ['Platz für die Ich-Satz-Treppe auf dem Boden', 'Fünf Ecken für die Tier-Schilder'])}${lbox('Drucken', [`${mc('orange')} Rollenkarten Orange · ${mc('ichtreppe')} Ich-Satz-Treppe · ${mc('vorwurf')} Vorwürfe`, `${mc('schlicht')} Fall- und Rollenkarten · ${mc('tiere')} Tier-Schilder`])}</div>
+  p.push(lseite(3, `${lband(3, `Doppelstunde · 100 Min<br>Heft S. ${S('orange') - 1}–${S('dilemma')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass Fragen nach dem Grund bessere Lösungen bringt, formulieren aus Vorwürfen Ich-Botschaften (Gefühl und Bedürfnis aus dem Eisberg), üben eine Streitschlichtung und wägen ab, wann Nachgeben, Standhalten oder Weggehen passt.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Platz für die Ich-Satz-Treppe auf dem Boden', 'Vier Ecken für die Schilder A–D'])}${lbox('Drucken', [`${mc('orange')} Rollenkarten Orange · ${mc('ichtreppe')} Ich-Satz-Treppe · ${mc('vorwurf')} Vorwürfe`, `${mc('schlicht')} Fall- und Rollenkarten · ${mc('ecken')} Schilder A–D`])}</div>
     ${lablauf([
       ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('orange') - 1}`],
-      ['3–23', `<b>3.1 Orangen-Experiment.</b> Rollen verdeckt, drei Minuten verhandeln. Erst fragen, wie es ausging, dann auflösen. Danach Zauberfrage-Fälle mit eigenen Lösungen. ${lsag('Wer nach dem Warum fragt, findet oft eine Lösung für beide.')}`, `S. ${S('orange')}`],
-      ['23–48', `<b>3.2 Ich-Botschaft.</b> Treppe auslegen, Sie gehen sie mit dem Kabel-Beispiel vor. Wirkungs-Test zu zweit oder mit Ihnen. Dann Vorwurf-Karten gemeinsam übersetzen, zwei ins Heft.`, `S. ${S('ich')}`],
-      ['48–80', `<b>3.3 Streitschlichtung.</b> Sie spielen die fünf Schritte einmal mit zwei Jugendlichen vor. Dann zu dritt, drei Runden, jeder einmal Schlichter.`, `S. ${S('schlicht')}`],
-      ['80–93', `<b>3.4 Konflikt-Tiere.</b> Reihum vorlesen, alle gehen in eine Ecke. Kurz: Warum passt dieses Tier hier?`, `S. ${S('tiere')}`],
-      ['93–100', `<b>Kapitel-Check.</b>`, `S. ${S('tiere')}`],
+      ['3–28', `<b>3.1 Orangen-Experiment.</b> Runde 1 mit verdeckten Rollen, drei Minuten. Zufriedenheit einkreisen, Karten zeigen, erst dann umblättern. Runde 2 mit dem Musikraum. ${lsag('Was habt ihr in Runde 2 anders gemacht?')}`, `S. ${S('orange')}–${S('orange2')}`],
+      ['28–50', `<b>3.2 Ich-Botschaft.</b> Treppe auslegen, Sie gehen sie mit dem Kabel-Beispiel vor. Wirkungs-Test zu zweit oder mit Ihnen. Dann Vorwurf-Karten gemeinsam übersetzen, zwei ins Heft.`, `S. ${S('ich')}`],
+      ['50–75', `<b>3.3 Streitschlichtung.</b> Sie spielen die fünf Schritte einmal mit zwei Jugendlichen vor. Dann zu dritt, jeder einmal Schlichter.`, `S. ${S('schlicht')}`],
+      ['75–93', `<b>3.4 Dilemma-Ecken.</b> Zwei bis drei Dilemmas. Wenn jede Ecke einen Satz gesagt hat, lesen Sie die Wechsel-Frage vor (unten). ${lsag('Was verlierst du bei deiner Wahl?')}`, `S. ${S('dilemma')}`],
+      ['93–100', `<b>Kapitel-Check.</b>`, `S. ${S('dilemma')}`],
     ])}
-    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Schlichtung mit zwei Runden. Die Zauberfrage zu Hause.')}${lbox('Darauf achten', 'Für die Schlichtung Fälle von den Karten nehmen, keine echten Streits aus der Gruppe. Echte Konflikte gehören zu Ihnen oder zu ausgebildeten Streitschlichtern.', 'warn')}</div>
-    ${lbox('Lösungshinweise', `<p class="l-loes"><b>Zauberfrage:</b> Fernseher: erst zocken, dann Fußball · Laptop: erst kurz drucken, dann Musik. <b>Konflikt-Tiere:</b> ${TIER_SIT.map(([, t, w], i) => `${i + 1} <i>${t}</i> (${esc(w)})`).join(' · ')}. Andere Tiere sind möglich, wenn sie gut begründet werden.</p>`, 'leise')}`));
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Schlichtung mit zwei Runden, zwei Dilemmas. Den Alltag auf der zweiten Orangen-Seite zu Hause.')}${lbox('Darauf achten', 'Für die Schlichtung Fälle von den Karten nehmen, keine echten Streits aus der Gruppe. Echte Konflikte gehören zu Ihnen oder zu ausgebildeten Streitschlichtern.', 'warn')}</div>
+    ${lbox('Wechsel-Fragen (nur Sie lesen sie vor)', `<ol class="l-liste wechsel">${DILEMMAS.map((d) => `<li><b>${esc(d.kurz)}:</b> <i>${esc(d.wechsel)}</i></li>`).join('')}</ol><p><b>Weitere Dilemmas:</b> ${DILEMMAS_EXTRA.map(([t, w]) => `${esc(t)} <i>${esc(w)}</i>`).join(' · ')}</p>`, 'weiss')}
+    ${lbox('Lösungshinweise', `<p class="l-loes"><b>Runde 2:</b> A braucht nur das Klavier, B nur die Wand: Beide können gleichzeitig in den Raum. <b>Alltag:</b> Fernseher: erst zocken, dann Fußball · Laptop: erst kurz drucken, dann Musik. Andere Lösungen zählen, wenn beide bekommen, was sie brauchen.</p>`, 'leise')}`));
 
-  p.push(lseite(4, `${lband(4, `Doppelstunde · 100 Min<br>Heft S. ${S('treppe') - 1}–${S('plan')}`)}
-    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erkennen Eskalationsstufen und Wege nach unten, unterscheiden echte, halbe und falsche Entschuldigungen, kennen Formen der Wiedergutmachung und fassen das Heft in einem persönlichen Wut-Plan zusammen.</p>
+  p.push(lseite(4, `${lband(4, `Doppelstunde · 100 Min<br>Heft S. ${S('treppe') - 1}–${S('fall')}`)}
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erkennen Eskalationsstufen und Wege nach unten, unterscheiden echte, halbe und falsche Entschuldigungen, schätzen ein, wann etwas wiedergutgemacht ist, und fassen das Heft in einem persönlichen Wut-Plan zusammen.</p>
     <div class="l-zwei">${lbox('Vorbereiten', ['Platz für die Treppe auf dem Boden', 'Namen der SePAS-Ansprechperson'])}${lbox('Drucken', [`${mc('treppe')} Konflikt-Treppe · ${mc('treppenkarten')} Treppen-Karten`, `${mc('plan')} Wut-Plan-Karten: eine pro Person`])}</div>
     ${lablauf([
       ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('treppe') - 1}`],
       ['3–28', `<b>4.1 Konflikt-Treppe.</b> Treppe auslegen. Reihum Karte ziehen, auf die Stufe stellen, die anderen stimmen zu oder nicht. Dann „wieder runter“: Wer einen Weg nennt, steigt eine Stufe ab.`, `S. ${S('treppe')}`],
       ['28–53', `<b>4.2 Entschuldigungen.</b> Vier Teile lesen, Paare kreuzen an, Auflösung (unten). Dann üben, der Partner zählt die Teile.`, `S. ${S('sorry')}`],
-      ['53–68', `<b>4.3 Wiedergutmachungs-Buffet.</b> Allein ankreuzen, zwei erzählen ihre Wahl.`, `S. ${S('buffet')}`],
+      ['53–68', `<b>4.3 Reicht das?</b> Erst allein eine Zahl, dann die höchste und die niedrigste begründen lassen. Danach die Wechsel-Frage (unten). „Und bei mir?“ bleibt still.`, `S. ${S('reicht')}`],
       ['68–93', `<b>4.4 Mein Wut-Plan.</b> Zurückblättern, Plan still ausfüllen, dann auf die Karte übertragen. ${lsag('Der Plan muss nicht perfekt sein. Er soll dir in der nächsten wütenden Minute einfallen.')}`, `S. ${S('plan')}`],
       ['93–100', `<b>Kapitel-Check.</b>`, `S. ${S('plan')}`],
     ])}
     ${lbox('Lösungen', `<p class="l-loes"><b>Treppen-Karten:</b> ${TREPPE_KARTEN.map(([, n], i) => `${i + 1} Stufe ${n}`).join(' · ')} (eine Stufe daneben ist oft auch vertretbar).</p><p class="l-loes"><b>Entschuldigungen:</b> ${ENTSCHULDIGUNGEN.map(([, l, h], i) => `${i + 1} <i>${{ E: 'echt', H: 'halb', F: 'falsch' }[l]}</i>${h ? ` (${esc(h)})` : ''}`).join(' · ')}</p>`, 'leise')}
-    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Das Buffet weglassen. Der Wut-Plan bleibt als Abschluss.')}${lbox('Darauf achten', 'Auf der Treppe nur Karten, keine echten Streits. Wer bei Stufe 4 oder 5 auffällig reagiert: nach der Stunde allein ansprechen.', 'warn')}</div>`));
+    ${lbox('Wechsel-Fragen zu „Reicht das?“', `<ol class="l-liste wechsel">${REICHT.map((x, i) => `<li><b>${['Kopfhörer', 'Gerücht', 'Schubsen', 'Versprechen'][i]}:</b> <i>${esc(x.wechsel)}</i></li>`).join('')}</ol>`, 'weiss')}
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Bei „Reicht das?“ nur zwei Fälle. Der Wut-Plan bleibt als Abschluss.')}${lbox('Darauf achten', 'Auf der Treppe nur Karten, keine echten Streits. Wer bei Stufe 4 oder 5 auffällig reagiert: nach der Stunde allein ansprechen.', 'warn')}</div>`));
+
+  // iPad: persönlicher Weg und die Brücke zurück in die Klasse
+  p.push(lseite(3, `<div class="l-band"><span class="nr">📱</span><div><h1>Am iPad: jeder auf seinem Weg</h1><span class="unter">Annexe Junglinster · Kompass · #06 Ärger</span></div><span class="info">etwa 20 Min<br>am Ende jeder Doppelstunde</span></div>
+    <p class="l-ziel"><b>Idee.</b> In der Klasse machen alle dasselbe Kapitel. Am iPad beginnt jeder dort, wo er es gerade am meisten braucht. „Dein Weg“ schlägt die Reihenfolge der vier Kapitel vor. „Ein Fall für alle“ bringt die Wege wieder zusammen.</p>
+    ${lablauf([
+      ['1. Stunde', `<b>Dein Weg.</b> Acht kurze Situationen und vier Fragen zu den letzten zwei Wochen (5 Min). Das Spiel schlägt ein erstes Kapitel vor. Wer ein anderes will, tippt es an. ${lsag('Tippt an, was ihr wahrscheinlich tut, nicht was gut klingt.')}`, 'iPad'],
+      ['Jede Stunde', `<b>Ein Kapitel.</b> Etwa 15 Minuten. Am Ende gibt es eine Werkzeug-Karte. Die Zahl aus dem ersten Spiel kommt in den Streifen „Jetzt am iPad“ im Kapitel-Check.`, 'Kapitel-Check'],
+      ['Nächste Stunde', `<b>Zwei Minuten Rückblick.</b> Wer will, hält seine Werkzeug-Karte hoch. ${lsag('In welcher Situation hättest du sie diese Woche gebraucht?')}`, 'iPad'],
+      ['Zum Schluss', `<b>Ein Fall für alle.</b> An der Tafel oder auf der Heftseite. Jede Gruppe braucht alle vier Werkzeuge. Fehlt eines, geben Sie die Karte (${mc('werkzeuge')}) aus oder übernehmen die Rolle selbst.`, `S. ${S('fall')}`],
+    ])}
+    <div class="l-zwei">
+      ${lbox('Was der Check kann und was nicht', ['Er ist ein Hinweis, keine Diagnose. Zwölf Antworten sagen nichts über einen Menschen.', 'Die einzelnen Antworten werden nicht gespeichert. Auf dem Gerät bleibt nur die Reihenfolge.', 'Kennen Sie jemanden besser als der Check: Schlagen Sie ein anderes Kapitel vor.'], 'warn')}
+      ${lbox('Damit niemand bloßgestellt wird', ['Kapitel haben keine Rangfolge. Nennen Sie sie „Wege“, nicht „Stufen“.', 'Gezeigt wird das Werkzeug, nie die Antwort oder der Grund.', 'Beim Fall für alle reden Sie über Noah und Mia, nicht über die Klasse.'])}
+    </div>
+    ${lbox('Wechsel-Frage zum Heft-Fall „Das Bild in der Gruppe“', `<i>${esc(FALL.wechsel)}</i> Eine Minute still, dann sagt jede Gruppe: Bleibt die Lösung, oder ändert sie sich? Drei weitere Fälle stehen im Spiel.`, 'weiss')}
+    ${lbox('20 Minuten Platz schaffen', ['<b>Kapitel 1:</b> Eisberg mit zwei Fällen, „Gefühl okay, Tat zählt“ nur mit den Sätzen 3, 5, 6 und 10.', '<b>Kapitel 2:</b> Mythos oder Fakt mit fünf Sätzen, Fernbedienung mit einer Runde pro Person.', '<b>Kapitel 3:</b> Schlichtung mit einer Runde, zwei Dilemmas.', '<b>Kapitel 4:</b> Treppe mit vier Karten, „Reicht das?“ mit zwei Fällen.'])}
+    ${lbox('Ohne iPad', 'Die Doppelstunden funktionieren auch allein. Lassen Sie den Streifen im Kapitel-Check frei und verteilen Sie für den Fall die Werkzeug-Karten.', 'leise')}`));
 
   p.push(lseite(1, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Die Wut-Minute</h1><span class="unter">Kapitel 1 · Übung 1.3 · Heft S. ${S('minute')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${MINUTE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>`));
   p.push(lseite(2, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Der kühle Atem</h1><span class="unter">Kapitel 2 · Übung 2.4 · Heft S. ${S('atem')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${ATEM_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
-    ${lbox('Hintergrund', 'Auslöser: Wut-Management nach Novaco. Wut-Eisberg: Wut als sekundäres Gefühl über Verletzung, Angst oder Scham; Gefühl und Bedürfnis wie im Eisberg aus #01 (Gewaltfreie Kommunikation, Rosenberg); Gefühle benennen senkt die Erregung (Lieberman u. a. 2007). Wut-Minute: Grübeln verstärkt Ärger, Ablenkung senkt ihn (Rusting, Nolen-Hoeksema 1998; Bushman 2002). Kissen-Mythos: „Dampf ablassen“ verstärkt Wut (Bushman 2002). Ich-Botschaften: Gordon; Rosenberg. Orange: interessenbasiertes Verhandeln (Fisher, Ury). Schlichtung: Peer-Mediation. Konflikt-Tiere: Konfliktstile nach Thomas und Kilmann. Treppe: Eskalationsstufen nach Glasl. Entschuldigung und Wiedergutmachung: restaurative Praxis.', 'leise')}`));
+    ${lbox('Hintergrund', 'Auslöser: Wut-Management nach Novaco. Wut-Eisberg: Wut als sekundäres Gefühl über Verletzung, Angst oder Scham; Gefühl und Bedürfnis wie im Eisberg aus #01 (Gewaltfreie Kommunikation, Rosenberg); Gefühle benennen senkt die Erregung (Lieberman u. a. 2007). Wut-Minute: Grübeln verstärkt Ärger, Ablenkung senkt ihn (Rusting, Nolen-Hoeksema 1998; Bushman 2002). Kissen-Mythos: „Dampf ablassen“ verstärkt Wut (Bushman 2002); beruhigende Übungen senken Wut, Joggen und andere aufputschende im Schnitt nicht (Kjærvik, Bushman 2024, 154 Studien). Ich-Botschaften: Gordon; Rosenberg. Orange: interessenbasiertes Verhandeln (Fisher, Ury). Schlichtung: Peer-Mediation. Dilemma-Ecken: Konfliktstile nach Thomas und Kilmann, Dilemma-Diskussion nach Kohlberg und Lind. Treppe: Eskalationsstufen nach Glasl. Entschuldigung und Wiedergutmachung: restaurative Praxis.', 'leise')}`));
   return p.join('\n');
 }
 

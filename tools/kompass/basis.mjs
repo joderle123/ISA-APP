@@ -91,13 +91,20 @@ export const kasten = (t, breit = 16) => `<span class="zahlkasten"><span>${t}</s
 // Zahlenfeld mit Text davor und Einheit dahinter: „Höhe [   ] cm“
 export const feld = (vor, nach = '', breite = 16) => `<span class="zahlkasten"><span>${vor}</span><i style="width:${breite}mm"></i>${nach ? `<span>${nach}</span>` : ''}</span>`;
 export const regel = (t) => `<div class="regel">${ic('schloss')} <span>${t}</span></div>`;
-export const check = (saetze) => `<div class="check"><h3>${ic('stern')} Kapitel-Check</h3><p class="check-lead">Kreis ein, was für dich stimmt.</p>
-  <div class="check-raster"><span></span><span class="cf">stimmt</span><span class="cf">ein bisschen</span><span class="cf">nicht</span>${saetze.map((s) => `<span class="cs">${s}</span><span class="cg">😀</span><span class="cg">😐</span><span class="cg">🙁</span>`).join('')}</div></div>`;
+// Streifen „Jetzt am iPad“ (24.12.2026): Jedes Kapitel endet im Spiel. Nummer und Kapitel zählt rahmen() mit.
+let IPAD = null;
+const ipadStreifen = () => { if (!IPAD) return ''; IPAD.k++; return `<div class="ipad"><span class="e">📱</span><span><b>Jetzt am iPad:</b> Kompass <b class="nr">#${IPAD.nr} · ${IPAD.k}</b></span><span class="z">Das zeigt mein Spiel:<i></i></span><span class="ist">☆☆☆</span></div>`; };
+export const check = (saetze) => `<div class="check"><div class="check-kopf"><h3>${ic('stern')} Kapitel-Check</h3><p class="check-lead">Kreis ein, was für dich stimmt.</p></div>
+  <div class="check-raster"><span></span><span class="cf">stimmt</span><span class="cf">ein bisschen</span><span class="cf">nicht</span>${saetze.map((s) => `<span class="cs">${s}</span><span class="cg">😀</span><span class="cg">😐</span><span class="cg">🙁</span>`).join('')}</div>${ipadStreifen()}</div>`;
 // Ankreuzliste mit Emoji: [[emoji, text], …]
 export const tickliste = (l, spalten = 3) => `<div class="tricks" style="grid-template-columns:repeat(${spalten},1fr)">${l.map(([e, t]) => `<span><i></i><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>`;
 // Aufstellung auf einer Linie: Aussagen mit 5 Kreisen
 export const skala = (aussagen, links = 'stimmt gar nicht', rechts = 'stimmt genau') => `<div class="skala">${aussagen.map((a) => `<div class="aussage">${esc(a)}</div><div class="reihe"><i></i><i></i><i></i><i></i><i></i></div>`).join('')}<div class="ende-lab"><span>${links}</span><span>${rechts}</span></div></div>`;
 // Chips-Raster (Satz-Ideen, Beispiele)
+// Fassung 7: eine offene Situation (ohne richtige Lösung) und eine Tabelle zum Ankreuzen, beide nach dem Vorbild von #01
+export const fall = (lage, f, optionen, satz = 'Weil') => `<div class="fall"><span class="kein">Es gibt kein Richtig oder Falsch.</span><p class="lage">${lage}</p><p class="fr">${f}</p><div class="opt">${optionen.map((o) => `<span><i></i> ${o}</span>`).join('')}</div>${satz ? `<div class="satz"><b>${satz}</b><span class="l"></span></div>` : ''}</div>`;
+export const matrix = (spalten, reihen, breit = 18) => `<table class="matrix"><thead><tr><th></th>${spalten.map((s) => `<th style="width:${breit}mm">${s}</th>`).join('')}</tr></thead><tbody>${reihen.map((r) => `<tr><td>${r}</td>${spalten.map(() => '<td class="c"><i></i></td>').join('')}</tr>`).join('')}</tbody></table>`;
+export const satzzeile = (t) => `<div class="satz"><b style="color:var(--k)">${t}</b><span class="l"></span></div>`;
 export const satzchips = (l, vor = '') => `<div class="wind">${l.map((x) => `<span>${vor}${esc(x)}</span>`).join('')}</div>`;
 export const ideen = (lab, l) => `<div class="ideen"><span class="lab">${lab}</span>${l.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>`;
 export const vorhersage = (f, opt) => `<div class="vorhersage"><b>Deine Vorhersage:</b> ${f}${opt.map((o) => `<span><i></i> ${o}</span>`).join('')}</div>`;
@@ -118,7 +125,7 @@ export function kompassRose() {
 
 // ---------------------------------------------------------------- Rahmen eines Hefts: Kopf, Fuß, Seite, Kapitelanfang, Umschlag
 export function rahmen({ nr, thema, KAP, peep, fussText = 'Du entscheidest, was du anderen zeigst.' }) {
-  let SEITE = 0;
+  let SEITE = 0; IPAD = { nr, k: 0 };
   const kopf = (n) => `<div class="kopf"><span class="kopf-k"><b>${n}</b>${esc(KAP[n].t)}</span><span>Kompass #${nr} · ${esc(thema)}</span></div>`;
   const fuss = (txt = fussText) => `<div class="fuss"><span>${txt}</span><span class="nr">${++SEITE}</span></div>`;
   const seite = (n, inhalt) => `<section class="seite" style="${kv(n)}">${kopf(n)}${inhalt}${fuss()}</section>`;
@@ -134,11 +141,17 @@ export function rahmen({ nr, thema, KAP, peep, fussText = 'Du entscheidest, was 
     <div class="d-figuren">${figuren.map(([k, h]) => peep(k, h)).join('')}</div>
     <div class="d-unten"><div class="d-kapitel">${[1, 2, 3, 4].map((n) => `<span style="background:${KAP[n].z};color:${KAP[n].f}"><b style="background:${KAP[n].f}">${n}</b>${esc(KAP[n].t)}</span>`).join('')}</div><div class="name"><span>Name</span><span class="l"></span><span>Klasse</span><span class="l"></span></div></div>
     ${fuss('Kompass · Lebenskompetenzen')}</section>`;
-  return { kopf, fuss, seite, opener, deckel, zuruecksetzen: () => (SEITE = 0), seitenNr: () => SEITE };
+  return { kopf, fuss, seite, opener, deckel, zuruecksetzen: () => { SEITE = 0; IPAD = { nr, k: 0 }; }, seitenNr: () => SEITE };
 }
 
 // ---------------------------------------------------------------- Heft: Grundstil und Bausteine
 export const HEFT_CSS = `
+.fall { border: .5mm solid var(--km); border-left: 1.6mm solid var(--k); border-radius: 3.5mm; padding: 3mm 4mm; display: grid; gap: 2mm; flex: none; }
+.fall .kein { font-size: 8.5pt; font-weight: 700; color: var(--k); }
+.fall .lage { font-size: 11.5pt; } .fall .fr { font-weight: 700; } .fall .opt { display: flex; flex-wrap: wrap; gap: 1.5mm 6mm; font-size: 11pt; } .fall .opt span { display: inline-flex; gap: 2mm; align-items: center; }
+.fall .opt i, .matrix i { width: 4.6mm; height: 4.6mm; border: .45mm solid var(--k); border-radius: 1.2mm; flex: none; display: inline-block; } .fall .satz b { color: var(--k); }
+.matrix { width: 100%; border-collapse: collapse; flex: none; font-size: 11pt; } .matrix th { font-size: 8.5pt; color: var(--k); padding: .5mm; vertical-align: bottom; } .matrix td { border-bottom: .25mm solid var(--linie); padding: 1.5mm 0; } .matrix td.c { text-align: center; line-height: 0; }
+
 @page { size: A4; margin: 0; }
 .seite { width: 210mm; height: 297mm; padding: 9mm 13mm 14mm; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 3.4mm; break-after: page; }
 .kopf { display: flex; justify-content: space-between; align-items: center; font: 700 8pt 'Bricolage'; letter-spacing: .1em; text-transform: uppercase; color: var(--leise); flex: none; }
@@ -275,8 +288,11 @@ table.dd td.tipp i { display: inline-block; width: 6.5mm; height: 6.5mm; border:
 .abmachung { display: flex; align-items: center; gap: 4mm; font-size: 12pt; flex: none; }
 .abmachung b { color: var(--k); font-family: 'Bricolage'; }
 .abmachung i { width: 15mm; height: 11mm; border: 0.5mm solid var(--k); border-radius: 2mm; }
-.check { border: 0.6mm solid var(--k); border-radius: 4mm; padding: 3.5mm 5mm; display: grid; gap: 1.5mm; flex: none; }
+.check { border: 0.6mm solid var(--k); border-radius: 4mm; padding: 2.4mm 5mm; display: grid; gap: .8mm; flex: none; }
+.check-kopf { display: flex; justify-content: space-between; align-items: baseline; }
 .check h3 { font-size: 14pt; color: var(--k); display: flex; gap: 2mm; align-items: center; }
+.ipad { display: flex; align-items: flex-end; gap: 2.5mm; border-top: 0.4mm dashed var(--km); padding-top: 1.6mm; font-size: 9.6pt; white-space: nowrap; } .ipad .e { font-family: 'Noto Color Emoji'; font-size: 12pt; line-height: 1; } .ipad b { color: var(--k); }
+.ipad .z { flex: 1; display: flex; gap: 1.5mm; align-items: flex-end; } .ipad .z i { flex: 1; border-bottom: 0.3mm solid var(--linie); height: 6mm; } .ipad .ist { font-size: 14pt; line-height: 1; color: var(--k); letter-spacing: .5mm; }
 .check-lead { font-size: 9.5pt; color: var(--leise); }
 .check-raster { display: grid; grid-template-columns: 1fr 22mm 22mm 22mm; align-items: center; gap: 0; }
 .check-raster .cf { text-align: center; font-size: 8pt; color: var(--leise); font-weight: 700; }
@@ -604,7 +620,7 @@ export const tr = (D, s) => (D && D[s]) || s;
 // Wörterbücher eines Hefts laden: { fr: {…}, en: {…} } (fehlende Datei = leeres Wörterbuch)
 export function woerterLaden(heft, sprachen = ['fr', 'en']) {
   const aus = {};
-  for (const sp of sprachen) { try { aus[sp] = JSON.parse(readFileSync(join(HIER, 'i18n', `${heft}.${sp}.json`), 'utf8')); } catch { aus[sp] = null; } }
+  for (const sp of sprachen) { try { aus[sp] = { ...JSON.parse(readFileSync(join(HIER, 'i18n', `_gemeinsam.${sp}.json`), 'utf8')), ...JSON.parse(readFileSync(join(HIER, 'i18n', `${heft}.${sp}.json`), 'utf8')) }; } catch { aus[sp] = null; } }
   // Französisch: geschütztes Leerzeichen vor ? ! : ; » und nach «, damit Satzzeichen nie allein in eine neue Zeile rutschen.
   if (aus.fr) for (const k of Object.keys(aus.fr)) aus.fr[k] = String(aus.fr[k]).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   return aus;

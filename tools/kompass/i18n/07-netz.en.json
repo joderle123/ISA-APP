@@ -486,7 +486,7 @@
  "Ich weiß, wie ein starkes Passwort aussieht.": "I know what a strong password looks like.",
  "Ich erkenne komische Nachrichten und weiß, was ich dann tue.": "I recognise strange messages and know what to do.",
  "Lehrerheft": "Teacher’s booklet",
- "Kompass · Heft #07 · Lehrerheft · Fassung 6": "Compass · Booklet #07 · Teacher’s booklet · Version 6",
+ "Kompass · Heft #07 · Lehrerheft · Fassung 7": "Compass · Booklet #07 · Teacher’s booklet · Version 7",
  "Netz · vier Doppelstunden": "Online · four double lessons",
  "Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "Four chapters of 100 minutes each. Designed for groups of 3 to 5 young people, works with up to 12. Everything you print is in the materials booklet: each template on its own page with a number (M1, M2 …). The same number appears next to the activity in the student booklet.",
  "<1>1 · Ich im Netz</1>Handy-Linie · Mein Netz-Tag · Pling-Experiment in drei Runden · Meine Lern-Ecke · Die Welle reiten": "<1>1 · Me online</1>Phone line · My online day · Ping experiment in three rounds · My study corner · Riding the wave",
@@ -709,5 +709,18 @@
  "Hilfe holen und melden": "Get help and report",
  "Kompass #07 Netz · Heft": "Compass #07 Online · Booklet",
  "Kompass #07 Netz · Lehrerheft": "Compass #07 Online · Teacher’s booklet",
- "Kompass #07 Netz · Material": "Compass #07 Online · Materials"
+ "Kompass #07 Netz · Material": "Compass #07 Online · Materials",
+ "Weil": "Because",
+ "{1} Such dir jemanden, der an einer ganz anderen Stelle stand als du. Frag: „Warum?“": "{1} Find someone who stood in a very different place from you. Ask: “Why?”",
+ "Bei Satz Nummer": "For sentence number",
+ "Der Grund der anderen Person:": "The other person’s reason:",
+ "{1} Schau deinen Tag an. Eine Stunde behältst du, eine tauschst du.": "{1} Look at your day. You keep one hour and swap one.",
+ "Diese Stunde war gut, weil": "This hour was good because",
+ "Diese Stunde tausche ich gegen": "I swap this hour for",
+ "Deine Freundin schreibt oft abends, wenn es ihr schlecht geht. Heute lernst du für einen wichtigen Test.": "Your friend often writes in the evening when she is feeling bad. Tonight you are studying for an important test.",
+ "Schaltest du „Nicht stören“ ein?": "Do you turn on “Do not disturb”?",
+ "{1} ja, aber sie weiß Bescheid": "{1} yes, but I let her know",
+ "{1} Welche Schlagzeile hat dich am meisten getäuscht?": "{1} Which headline fooled you the most?",
+ "Nummer": "Number",
+ "Sie klang so, weil": "It sounded that way because"
 }

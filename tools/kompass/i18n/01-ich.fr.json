@@ -862,7 +862,7 @@
  "Ich habe ein Ziel mit einem Plan.": "J’ai un objectif avec un plan.",
  "Ich habe meinen eigenen Kompass gebaut.": "J’ai construit ma propre boussole.",
  "Lehrerheft": "Cahier de l’enseignant",
- "Kompass · Heft #01 · Lehrerheft · Fassung 6": "Boussole · Cahier #01 · Cahier de l’enseignant · Version 6",
+ "Kompass · Heft #01 · Lehrerheft · Fassung 7": "Boussole · Cahier #01 · Cahier de l’enseignant · Version 7",
  "Ich · vier Doppelstunden": "Moi · quatre doubles leçons",
  "Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "Quatre chapitres de 100 minutes. Conçu pour des groupes de 3 à 5 jeunes, possible jusqu’à 12. Tout ce que vous imprimez se trouve dans le cahier Matériel : chaque modèle sur sa propre page avec un numéro (M1, M2 …). Le même numéro figure dans le cahier de l’élève, à l’exercice.",
  "<1>1 · Wer bin ich?</1>Dies oder das? · Identitätsmolekül · Großer Wind · Gemeinsamkeiten-Blume · eher laut, eher leise? · Wohlfühlort · Experiment Ruhe oder Lärm · Lernkarte": "<1>1 · Qui suis-je ?</1>Ceci ou cela ? · Molécule d’identité · Grand vent · Fleur des points communs · plutôt animé, plutôt calme ? · Lieu de bien-être · Expérience calme ou bruit · Carte d’apprentissage",
@@ -1375,5 +1375,11 @@
  "Ecke C": "Coin C",
  "D": "D",
  "Ich habe eine andere Idee.": "J’ai une autre idée.",
- "Übung 4.3 · Heft S. 29 · ein Bogen pro Gruppe · ausschneiden · auf den Boden legen": "Exercice 4.3 · Cahier p. 29 · une feuille par groupe · à découper · à poser au sol"
+ "Übung 4.3 · Heft S. 29 · ein Bogen pro Gruppe · ausschneiden · auf den Boden legen": "Exercice 4.3 · Cahier p. 29 · une feuille par groupe · à découper · à poser au sol",
+ "Weil": "Parce que",
+ "Freitagabend. Du bist todmüde und willst nur schlafen. Deine Freunde schreiben: „Alle kommen, nur du fehlst!“": "Vendredi soir. Tu es mort de fatigue et tu veux juste dormir. Tes amis écrivent : « Tout le monde vient, il ne manque que toi ! »",
+ "Zwei Bedürfnisse, ein Abend. Welches geht vor?": "Deux besoins, une soirée. Lequel passe en premier ?",
+ "{1} Körper: schlafen": "{1} le corps : dormir",
+ "{1} Miteinander: hingehen": "{1} les autres : y aller",
+ "{1} etwas dazwischen": "{1} quelque chose entre les deux"
 }

@@ -478,7 +478,7 @@
  "Ich weiß, wie ein Klassenrat funktioniert.": "I know how a class council works.",
  "Ich könnte einer neuen Person helfen.": "I could help a new person.",
  "Lehrerheft": "Teacher’s booklet",
- "Kompass · Heft #00 · Lehrerheft · Fassung 6": "Compass · Booklet #00 · Teacher’s booklet · version 6",
+ "Kompass · Heft #00 · Lehrerheft · Fassung 7": "Compass · Booklet #00 · Teacher’s booklet · version 7",
  "Neu hier · vier Doppelstunden": "New here · four double lessons",
  "Das erste Heft des Jahres: Die Gruppe lernt sich kennen, gibt sich Regeln, findet sich in der Schule zurecht und wird ein Team. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "The first booklet of the year: the group gets to know each other, sets rules, finds its way around the school and becomes a team. Four chapters of 100 minutes, made for 3 to 5 young people (works up to 12). Everything you print is in the Materials booklet: each template on its own page with a number (M1, M2 …). The same number appears in the student booklet next to the activity.",
  "<1>1 · Wer ist hier?</1>Kennen-Experiment vorher und nachher · Name und Bewegung · Ball-Runde auf Rekord · Stummes Zahlenspiel · Wahr oder erfunden? · Schilder raten · 5-4-3-2-1": "<1>1 · Who is here?</1>Getting-to-know experiment before and after · name and movement · ball round against the record · silent number game · True or made up? · guessing signs · 5-4-3-2-1",
@@ -743,5 +743,11 @@
  "Tipps von der Klasse für dich": "Tips from the class for you",
  "Kompass #00 Neu hier · Heft": "Compass #00 New here · Booklet",
  "Kompass #00 Neu hier · Lehrerheft": "Compass #00 New here · Teacher’s booklet",
- "Kompass #00 Neu hier · Material": "Compass #00 New here · Materials"
+ "Kompass #00 Neu hier · Material": "Compass #00 New here · Materials",
+ "Eure neue Regel heißt: „Wir sagen immer die Wahrheit.“ Eine Mitschülerin hat eine neue Frisur und fragt dich vor allen: „Wie findest du sie?“ Du findest sie nicht schön.": "Your new rule says: “We always tell the truth.” A classmate has a new haircut and asks you in front of everyone: “What do you think of it?” You don’t like it.",
+ "Gilt die Regel jetzt auch?": "Does the rule still apply?",
+ "{1} ja": "{1} yes",
+ "{1} nein": "{1} no",
+ "{1} ja, aber anders": "{1} yes, but differently",
+ "Weil": "Because"
 }

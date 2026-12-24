@@ -74,6 +74,14 @@ Begriffe und Regeln stehen in `i18n/GLOSSAR.md` (u. a. „plutôt animé / plut�
 | #14 Risiko | Mutprobe oder Risiko? · Rauchen, Vapen, Alkohol · Gaming und Glücksspiel · Nein sagen und dazugehören | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 5 S., Material 16 S. (M1–M16), DE/FR/EN; ausbalanciertes Wurf-Experiment, Becher-Experiment, Schätz-Runde mit HBSC 2021/22, Lootbox-Spiel, Papier-Handy (112), Hilfe-Seite |
 | #15 Zukunft | Was kann ich gut? · Ziele erreichen · Berufe entdecken · Mich vorstellen | Fassung 6 (8.12.2026): Heft 22 S., Lehrerheft 5 S., Material 16 S. (M1–M13), DE/FR/EN; Stärken-Parcours, Ziel-Treppe mit Wenn-dann, Berufe-Würfel, Praktikums-Szenen, Telefon Rücken an Rücken, Zukunfts-Pass |
 
+**Fassung 7 (24.12.2026), alle 16 Hefte:**
+
+- **iPad-Phase:** Jeder Kapitel-Check nennt das passende Kapitel im Spiel („Jetzt am iPad“); das Lehrerheft erklärt den Ablauf (Kasten `IPAD_BOX` in `zwickmuehlen.mjs`).
+- **Zwickmühlen-Ecken** (`zwickmuehlen.mjs`): Zusatzseite im Heft, Seite im Lehrerheft und vier Schilder A–D als Material für #00, #02, #03, #04, #05, #08, #12. Die übrigen Hefte hatten schon Zwickmühlen mit Wechsel-Fragen.
+- **Offene Fälle und kurze Transfer-Aufgaben** auf vorher halb leeren Seiten (`fall`, `matrix`, `satzzeile` in `basis.mjs`), in #00–#05, #07, #08.
+- **#04:** Pendel-Experiment statt Zitrone (die Zitrone gibt es schon in #02). **#06:** ganz neu überarbeitet, fünf Wege im Streit statt Tiere.
+- **Gemeinsame Texte** (iPad-Zeile, Zwickmühlen) stehen in `i18n/_gemeinsam.fr/en.json`; `pruefe.mjs` kennt diese Datei nicht.
+
 ## Vertiefung im Spiel Annexe Junglinster (gebaut für alle 36 Kapitel)
 
 Im Spiel steht im 🎟-Fenster der Abschnitt „🧭 Kompass · Vertiefung im Spiel“: alle Kapitel der Hefte #00–#08, ohne Code startbar.

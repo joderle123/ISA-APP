@@ -13,6 +13,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): ak = #08 Akku, d = #03 Druck, n = #07 Netz, i = #01 Ich, g = #04 Gedanken, f = #02 Gefühle
@@ -45,6 +46,7 @@ const MATERIAL = [
   ['woerter', 'Wort-Karten für die Lernplätze', '4.2', 'plaetze', 4, 'ein Satz · ausschneiden · verdeckt an die Plätze'],
   ['ampel', 'Hilfe-Ampel zum Falten', '4.4', 'ampel', 4, 'eine pro Person · ausschneiden, falten, kleben'],
   ['klemm', 'Klemm-Karten', '4.4', 'ampel', 4, 'ein Satz pro Paar · ausschneiden'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -680,6 +682,7 @@ function heft() {
     <div style="flex:1"></div>
     ${check(['Ich weiß, wie ein guter Lernplatz aussieht.', 'Ich habe ein Start-Ritual.', 'Ich weiß, wie ich Hilfe hole, statt aufzugeben.'])}
   `));
+  s.push(zwickSeite('12', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -723,6 +726,7 @@ function material() {
   b.push(mseite(...k('ampel'), `<p class="mhinweis">An den Farbgrenzen falten, zu einem Dreieck kleben, auf den Tisch stellen. Die Farbe zeigt zur Lehrperson.</p><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">${streifen.repeat(4)}</div>`));
   // M12 Klemm-Karten
   b.push(mraster(...k('klemm'), [...KLEMM.map(([e, w]) => karte('Klemm-Karte', ro[0], ro[1], 'Übung 4.4', { e, w }, 'text')), ...[0, 1, 2].map(() => leerkarte('Klemm-Karte', ro[0], ro[1], 'eigene Klemm-Karte'))]));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -739,7 +743,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #12 · Lehrerheft · Fassung 6</span><h1>Fokus · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #12 · Lehrerheft · Fassung 7</span><h1>Fokus · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten, für Gruppen von 3 bis 5 Jugendlichen (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …), dieselbe Nummer wie im Schülerheft.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was lenkt mich ab?</b>Ball-Experiment (Video oder live) · Ablenker-Wand mit „beides“ · Ablenker-Detektive · Klang-Fokus · Gedanken-Zettel</div>
@@ -818,6 +822,7 @@ function lehrerheft() {
     <div class="l-text"><p>${esc(HAND_ATMUNG)}</p></div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Unaufmerksamkeitsblindheit: Simons und Chabris (1999). Aufgabenwechsel kostet Zeit und Fehler: Forschung zu Task-Switching (Überblick Monsell 2003). Angefangene Aufgaben werden gern beendet: Ovsiankina (1928). Gedanken wandern etwa die Hälfte der Zeit: Killingsworth und Gilbert (2010). Wenn-dann-Pläne: Gollwitzer (1999). Bewegungspausen im Unterricht: Mahar und andere (2006). Hintergrundsprache stört Lernen: Irrelevant-Speech-Effekt. Ball-, Löffel- und Flamingo-Übung sind Bilder für den Fokus, keine Studien.', 'leise')}`));
+  p.push(zwickLehrer('12', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -825,7 +830,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };   // erster Durchlauf: Seitenzahlen sammeln
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-12-Fokus-Heft', 'Kompass #12 Fokus · Heft', HEFT_CSS + FOK_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-12-Fokus-Heft', 'Kompass #12 Fokus · Heft', HEFT_CSS + FOK_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-12-Fokus-Lehrerheft', 'Kompass #12 Fokus · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-12-Fokus-Material', 'Kompass #12 Fokus · Material', MATERIAL_CSS + FOK_CSS + FOK6_CSS, material()],
 ], { heft: '12-fokus' });

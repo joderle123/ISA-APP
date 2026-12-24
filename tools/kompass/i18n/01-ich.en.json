@@ -862,7 +862,7 @@
  "Ich habe ein Ziel mit einem Plan.": "I have a goal with a plan.",
  "Ich habe meinen eigenen Kompass gebaut.": "I built my own compass.",
  "Lehrerheft": "Teacher’s booklet",
- "Kompass · Heft #01 · Lehrerheft · Fassung 6": "Compass · Booklet #01 · Teacher’s booklet · Version 6",
+ "Kompass · Heft #01 · Lehrerheft · Fassung 7": "Compass · Booklet #01 · Teacher’s booklet · Version 7",
  "Ich · vier Doppelstunden": "Me · four double lessons",
  "Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.": "Four chapters, 100 minutes each. Designed for groups of 3 to 5 young people, also works with up to 12. Everything you print is in the materials booklet: each template on its own page with a number (M1, M2 …). The same number appears next to the activity in the student booklet.",
  "<1>1 · Wer bin ich?</1>Dies oder das? · Identitätsmolekül · Großer Wind · Gemeinsamkeiten-Blume · eher laut, eher leise? · Wohlfühlort · Experiment Ruhe oder Lärm · Lernkarte": "<1>1 · Who am I?</1>This or that? · Identity molecule · Big wind · Common ground flower · outgoing or quiet? · Happy place · Quiet-or-noisy experiment · Learning card",
@@ -1375,5 +1375,11 @@
  "Ecke C": "Corner C",
  "D": "D",
  "Ich habe eine andere Idee.": "I have a different idea.",
- "Übung 4.3 · Heft S. 29 · ein Bogen pro Gruppe · ausschneiden · auf den Boden legen": "Activity 4.3 · Booklet p. 29 · one sheet per group · cut out · lay on the floor"
+ "Übung 4.3 · Heft S. 29 · ein Bogen pro Gruppe · ausschneiden · auf den Boden legen": "Activity 4.3 · Booklet p. 29 · one sheet per group · cut out · lay on the floor",
+ "Weil": "Because",
+ "Freitagabend. Du bist todmüde und willst nur schlafen. Deine Freunde schreiben: „Alle kommen, nur du fehlst!“": "Friday evening. You are dead tired and just want to sleep. Your friends write: “Everyone is coming, only you are missing!”",
+ "Zwei Bedürfnisse, ein Abend. Welches geht vor?": "Two needs, one evening. Which one comes first?",
+ "{1} Körper: schlafen": "{1} body: sleep",
+ "{1} Miteinander: hingehen": "{1} being together: go",
+ "{1} etwas dazwischen": "{1} something in between"
 }

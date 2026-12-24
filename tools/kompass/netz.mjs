@@ -7,8 +7,9 @@
 //   node tools/kompass/netz.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 // Stil, Bausteine und Ausgabe: basis.mjs. Figuren: peeps-netz.json (Open Peeps, CC0).
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, skala, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, skala, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-netz.json');
@@ -310,6 +311,9 @@ function heft() {
     ${skala(LINIE, 'stimmt gar nicht', 'stimmt total')}
     ${ankreuzen('Bei welchem Satz standen wir am weitesten auseinander?', ['1', '2', '3', '4', '5', '6'])}
     ${wissen('Fast alle Jugendlichen in Luxemburg haben ein eigenes Handy. Das ist weder gut noch schlecht. Wichtig ist, ob <b>du</b> entscheidest, wann du es nutzt, oder ob das Handy dich ruft.')}
+    ${teil('?', 'Such dir jemanden, der an einer ganz anderen Stelle stand als du. Frag: „Warum?“')}
+    ${satzzeile('Bei Satz Nummer')}
+    ${satzzeile('Der Grund der anderen Person:')}
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${peep('k1-scroll', 44)}</div>
   `));
 
@@ -324,6 +328,9 @@ function heft() {
     ${teil('!', 'Wie fühlst du dich danach? Kreis ein Gesicht ein.')}
     <table class="wahl"><tbody>${MOMENTE.map((t) => `<tr><td>${esc(t)}</td><td class="g">😀</td><td class="g">😐</td><td class="g">🙁</td></tr>`).join('')}</tbody></table>
     ${wissen('Die meisten schätzen ihre Bildschirmzeit falsch, oft viel zu niedrig. Und nicht jede Bildschirmzeit ist gleich: Wer mit Freunden chattet, zockt oder etwas lernt, fühlt sich danach oft gut. Wer lange allein scrollt und sich mit perfekten Fotos vergleicht, fühlt sich danach oft schlechter.')}
+    ${teil('?', 'Schau deinen Tag an. Eine Stunde behältst du, eine tauschst du.')}
+    ${satzzeile('Diese Stunde war gut, weil')}
+    ${satzzeile('Diese Stunde tausche ich gegen')}
   `));
 
   // 1.3 Fassung 6: drei Runden (Ruhe · Plings · Ruhe). Runde 3 zeigt, ob Übung oder Plings den Unterschied machen.
@@ -353,6 +360,7 @@ function heft() {
       <div class="satz"><span>Ich probiere ihn aus am:</span><span class="l"></span></div></div>
     ${ankreuzen('Nach einer Woche: Hat der Trick geholfen?', ['ja', 'ein bisschen', 'nein'])}
     ${wissen('Fast jedes Handy hat einen Modus „Nicht stören“ oder „Fokus“. Dann kommen keine Plings, bis du ihn wieder ausschaltest. Und ein Handy in einem anderen Raum ruft dich gar nicht erst.')}
+    ${fall('Deine Freundin schreibt oft abends, wenn es ihr schlecht geht. Heute lernst du für einen wichtigen Test.', 'Schaltest du „Nicht stören“ ein?', ['ja', 'nein', 'ja, aber sie weiß Bescheid'])}
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('k1-pling', 50), 'Pling! … Später. Erst die Aufgabe.', 22)}</div>
   `));
 
@@ -386,6 +394,9 @@ function heft() {
     ${wahl(SCHLAGZEILEN.map(([t]) => t), [['✅ echt', '#0e8a73'], ['🧚 erfunden', '#5a4fcf']], true)}
     <div class="ankreuzen">${feld('Ich hatte', 'von 10 richtig.', 12)}</div>
     ${wissen('Viele wahre Dinge klingen verrückt, und viele falsche klingen logisch. Das Bauchgefühl reicht also nicht, um Wahres von Falschem zu trennen. Man muss prüfen. Wie das geht, lernst du in Übung 2.3.')}
+    ${teil('?', 'Welche Schlagzeile hat dich am meisten getäuscht?')}
+    ${feld('Nummer', '', 14)}
+    ${satzzeile('Sie klang so, weil')}
   `));
 
   // 2.2 Fassung 6: Der halbe Screenshot statt Stille Post (klappt schon zu dritt)
@@ -620,7 +631,7 @@ function lehrerheft() {
   const p = [];
   const loes = (l, a, t) => l.map(([, x], i) => `${i + 1} ${x === a ? t[0] : t[1]}`).join(', ');
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #07 · Lehrerheft · Fassung 6</span><h1>Netz · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #07 · Lehrerheft · Fassung 7</span><h1>Netz · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Ich im Netz</b>Handy-Linie · Mein Netz-Tag · Pling-Experiment in drei Runden · Meine Lern-Ecke · Die Welle reiten</div>
@@ -700,6 +711,7 @@ function lehrerheft() {
   p.push(lseite(1, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Die Welle reiten</h1><span class="unter">Kapitel 1 · Übung 1.4 · Heft S. ${S('welle')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${WELLE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
+    ${IPAD_BOX}
     ${lbox('Hintergrund', 'Bildschirmzeit: Selbstauskünfte weichen deutlich von gemessener Nutzung ab (Parry u. a. 2021). Aktive und passive Nutzung: passives Scrollen und Vergleichen gehen eher mit schlechterer Stimmung einher (Verduyn u. a. 2017), die Befunde sind gemischt. Plings: Schon das Empfangen einer Mitteilung stört eine Aufmerksamkeitsaufgabe (Stothart u. a. 2015). Welle reiten: Urge Surfing (Marlatt). Faktencheck: laterales Lesen (Wineburg, McGrew) und SIFT (Caulfield). Ton im Chat: Absender überschätzen, wie gut ihr Ton ankommt (Kruger, Epley u. a. 2005). Zuschauereffekt: Darley und Latané 1968. Passwörter: lange Passphrasen statt Sonderzeichen (NIST SP 800-63B). Hilfe in Luxemburg: BEE SECURE Helpline 8002 1234, Kanner-Jugendtelefon 116 111.', 'leise')}`));
   return p.join('\n');
 }

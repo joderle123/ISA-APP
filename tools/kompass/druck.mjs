@@ -7,8 +7,9 @@
 // Vier Kapitel à Doppelstunde: 1 Was stresst mich? · 2 Was passiert bei Stress? · 3 Plan statt Panik · 4 Prüfung? Ich bin bereit
 //   node tools/kompass/druck.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, skala, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, skala, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-druck.json');
@@ -32,6 +33,7 @@ const MATERIAL = [
   ['listen', 'Lernlisten A und B', '4.1', 'lernen', 4, 'pro Person je eine Liste A und B · ausschneiden'],
   ['tipps', 'Tipp-Karten Prüfungs-Countdown', '4.2', 'countdown', 4, 'ein Satz pro Gruppe · ausschneiden'],
   ['countdown', 'Matte „Prüfungs-Countdown“', '4.2', 'countdown', 4, 'auf A3 vergrößern · eine pro Gruppe'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -206,7 +208,7 @@ function eimerSvg() {
   let s = `<svg viewBox="0 0 120 150">`;
   s += `<path d="M14 22 L106 22 L96 136 Q60 144 24 136 Z" fill="#eef4fb" stroke="#2f7fbf" stroke-width="1.6"/>`;
   s += `<path d="M14 22 Q60 -6 106 22" fill="none" stroke="#2f7fbf" stroke-width="1.4"/>`;
-  [[118, 'ÜBERLAUF!', '#d4446c'], [96, 'voll', '#e0a400'], [72, 'halb', '#0e8a73']].forEach(([y, t, f]) => { s += `<line x1="${16 + (y - 22) * 0.09}" y1="${y - 82 + 22}" x2="${104 - (y - 22) * 0.09}" y2="${y - 82 + 22}" stroke="${f}" stroke-width="0.6" stroke-dasharray="2 1.5"/><text x="${108 - (y - 22) * 0.09}" y="${y - 82 + 23}" font-family="Bricolage" font-weight="700" font-size="4.6" fill="${f}">${t}</text>`; });
+  [[34, 'läuft über', '#d4446c'], [58, 'voll', '#a87800'], [88, 'halb voll', '#0e8a73']].forEach(([y, t, f]) => { const r = (y - 22) * 0.088; s += `<line x1="${14.5 + r}" y1="${y}" x2="${105.5 - r}" y2="${y}" stroke="${f}" stroke-width="0.6" stroke-dasharray="2 1.5"/><text x="${103 - r}" y="${y - 2}" text-anchor="end" font-family="Bricolage" font-weight="700" font-size="4.6" fill="${f}">${t}</text>`; });
   [[30, 128], [60, 140], [90, 128]].forEach(([x, y], i) => (s += `<rect x="${x - 4}" y="${y - 2}" width="8" height="6" rx="1" fill="#9aa2b1"/><rect x="${x - 1.2}" y="${y + 4}" width="2.4" height="5" fill="#9aa2b1"/><text x="${x}" y="${y + 15}" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="4.8" fill="#0e8a73">Hahn ${i + 1}</text>`));
   for (const [x, y] of [[40, 8], [62, 4], [82, 10]]) s += `<path d="M${x} ${y} q-4 6 0 9 q4 -3 0 -9 Z" fill="#2f7fbf" fill-opacity=".6"/>`;
   return s + '</svg>';
@@ -241,6 +243,9 @@ function heft() {
     ${skala(BAROMETER, 'kein Stress', 'großer Stress')}
     ${wissen('Bei derselben Situation stehen nicht alle am selben Platz. Was für den einen großer Stress ist, ist für die andere kein Problem. Darum ist kein Stress „falsch“ oder „übertrieben“.')}
     <div class="ankreuzen"><b>Was stresst dich am meisten?</b><span><i></i> Schule</span><span><i></i> Familie</span><span><i></i> Freunde</span><span><i></i> Handy</span><span><i></i> Sport</span></div>
+    ${teil('?', 'Sucht zu zweit die Situation, bei der ihr am weitesten auseinanderliegt. Erklärt es euch.')}
+    <div class="zwei">${satzzeile('Für mich ist das')}${satzzeile('Für dich ist das')}</div>
+    ${satzzeile('Der Unterschied liegt an')}
     <div class="zwei" style="align-items:end;flex:1">
       ${sprecher(peep('u-lea', 44), 'Vor der Gruppe reden? Für mich großer Stress!', 20)}
       ${sprecher(peep('u-noah', 46), 'Und ich mache das total gern.', 22)}
@@ -309,6 +314,8 @@ function heft() {
     ${teil('!', 'Was passiert im Körper bei Alarm? Kreuz an, was du schon gespürt hast.')}
     ${tickliste(KOERPER_STRESS, 2)}
     ${ankreuzen('Mein Notprogramm bei einem Streit ist meistens:', ['Kampf', 'Flucht', 'Erstarren'])}
+    ${teil('?', 'Wann hilft dir der Alarm, wann stört er? Kreuz an.')}
+    ${matrix(['hilft', 'stört'], ['Ein Auto kommt sehr schnell auf dich zu.', 'Du sitzt in einer Prüfung.', 'Du stehst beim Sport am Start.', 'Jemand schreibt dir etwas Gemeines.'])}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 52mm">
       ${wissen('Bei Alarm schüttet der Körper <b>Stresshormone</b> aus, zum Beispiel Adrenalin. Das Herz pumpt, die Muskeln spannen sich, der Körper ist bereit zu kämpfen oder wegzurennen. Nur: Bei einem Test hilft weder Kämpfen noch Weglaufen. Darum ist es gut, den Alarm wieder abschalten zu können.')}
       ${peep('k2-kampf', 52)}
@@ -405,6 +412,7 @@ function heft() {
     ${tickliste(ZWEI_DINGE, 3)}
     <div class="satz"><b style="color:var(--k)">Mein Plan: Wenn ich lerne, liegt mein Handy</b><span class="l"></span></div>
     ${wissen('Das Gehirn macht nicht zwei Dinge gleichzeitig. Es springt hin und her, und jeder Sprung kostet Zeit und macht Fehler. Darum: eins nach dem anderen. Und nach 20 bis 30 Minuten eine kurze Pause mit Bewegung, dann lässt die Konzentration weniger nach.')}
+    ${fall('Du lernst für den Test von morgen. In der Gruppe plant ihr gerade das Wochenende. Wer jetzt nicht antwortet, kann nicht mitentscheiden.', 'Was machst du?', ['Handy bleibt weg', 'ich antworte schnell', 'ich sage kurz Bescheid und lerne weiter'])}
   `));
 
   s.push(seite(3, `
@@ -442,6 +450,9 @@ function heft() {
     </tbody></table>
     <p class="klein">Ehrlich auswerten: Heute ist der Unterschied oft klein, manchmal liegt sogar Lesen vorn. Spannend wird es nächste Woche.</p>
     ${ankreuzen('Nächste Woche: Vorhersage richtig?', ['ja', 'nein'])}
+    ${teil('?', 'So frage ich mich beim nächsten Test ab. Kreuz eins an.')}
+    ${tickliste([['🗂️', 'Lernkarten'], ['👥', 'jemand fragt mich'], ['📄', 'leeres Blatt füllen'], ['🎙️', 'laut erklären'], ['❓', 'eigene Fragen schreiben'], ['📱', 'Quiz am iPad']], 3)}
+    ${satzzeile('Fach und Tag:')}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 46mm">
       ${wissen('Sich selbst abfragen ist stärker als nur lesen. Beim Abfragen muss das Gehirn das Wissen selbst hervorholen. Das ist anstrengender, aber es bleibt länger hängen. Forscher nennen das den <b>Test-Effekt</b>. Lernkarten funktionieren genau so.')}
       ${peep('k4-lernen', 46)}
@@ -488,6 +499,7 @@ function heft() {
     ${wissen('Sportler und Musiker üben wichtige Momente oft zuerst im Kopf. Wer einen Ablauf in Gedanken ruhig durchgespielt hat, ist im echten Moment weniger überrascht.')}
     ${check(['Ich weiß, wie ich am besten lerne.', 'Ich habe einen Plan für den Prüfungstag.', 'Ich kenne einen Mut-Satz für schwierige Momente.'])}
   `));
+  s.push(zwickSeite('03', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -524,6 +536,7 @@ function material() {
   b.push(mseite(...k('listen'), `<div class="listen4">${liste('📖 Liste A: lesen', '#2f7fbf', LISTE_A)}${liste('🙈 Liste B: abfragen', '#d4446c', LISTE_B)}${liste('📖 Liste A: lesen', '#2f7fbf', LISTE_A)}${liste('🙈 Liste B: abfragen', '#d4446c', LISTE_B)}</div>`));
   b.push(mraster(...k('tipps'), PRUEF_TIPPS.map(([e, w]) => karte('Prüfungs-Tipp', ro[0], ro[1], 'Übung 4.2', { e, w }, 'text'))));
   b.push(mseite(...k('countdown'), `<p style="text-align:center;font:700 22pt Bricolage;color:#d4446c">Der Prüfungs-Countdown</p><div class="cd4">${COUNTDOWN.map(([e, t]) => `<div><span class="e">${e}</span><b>${t}</b></div>`).join('')}</div>`));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -540,7 +553,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #03 · Lehrerheft · Fassung 6</span><h1>Druck · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #03 · Lehrerheft · Fassung 7</span><h1>Druck · vier Doppelstunden</h1>
       <p>Die Jugendlichen erkennen, was sie stresst und wie ihr Körper reagiert, erleben in Experimenten, wie Zeitdruck, Zuschauer und Multitasking ihre Leistung verändern, lernen zu planen und gehen mit Lern-Tricks und einem Mut-Plan in Prüfungen. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …).</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was stresst mich?</b>Stress-Barometer im Raum · Zahlensuche ruhig und unter Zeitdruck · Stress-Eimer · Stress-Ampel mit Gelb-Plan · Schulter-Check</div>
@@ -620,6 +633,7 @@ function lehrerheft() {
     <div class="l-text">${REISE.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${lbox('Hintergrund', 'Stress entsteht aus der Bewertung einer Situation (Lazarus). Stress-Eimer: Vulnerabilitäts-Stress-Modell (Brabban, Turkington). Kampf, Flucht, Erstarren (Cannon, Selye). Stress-Kurve: Yerkes-Dodson, Publikumseffekt (Zajonc). Eustress und Disstress. Progressive Muskelentspannung (Jacobson). Salami-Taktik und Wichtig-dringend-Matrix (Eisenhower). Multitasking: Wechselkosten beim Aufgabenwechsel (task switching). Test-Effekt: Roediger, Karpicke 2006; der Vorteil zeigt sich vor allem nach Tagen. Wenn-dann-Pläne (Gollwitzer). Mentales Durchspielen wie im Sport.', 'leise')}`));
+  p.push(zwickLehrer('03', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -627,7 +641,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-03-Druck-Heft', 'Kompass #03 Druck · Heft', HEFT_CSS + DRUCK_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-03-Druck-Heft', 'Kompass #03 Druck · Heft', HEFT_CSS + DRUCK_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-03-Druck-Lehrerheft', 'Kompass #03 Druck · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-03-Druck-Material', 'Kompass #03 Druck · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '03-druck' });

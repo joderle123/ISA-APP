@@ -8,8 +8,9 @@
 // Vier Kapitel à Doppelstunde: 1 Was denke ich? · 2 Gedanke, Gefühl, Handlung · 3 Gedanken prüfen · 4 Mein innerer Trainer
 //   node tools/kompass/gedanken.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, kasten, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, matrix, satzzeile, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, schritte, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, kasten, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { ZWICK_MATERIAL, ZWICK_CSS, zwickSeite, zwickBlaetter, zwickLehrer } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 const peep = peepsLaden('peeps-gedanken.json');
@@ -39,6 +40,7 @@ const MATERIAL = [
   ['check', 'Taschenkarten Gedanken-Check', '3.4', 'check', 3, 'eine Karte pro Person · ausschneiden'],
   ['kritiker', 'Kritiker-Karten und Situationen', '4.3', 'stuehle', 4, 'ein Satz pro Gruppe · ausschneiden'],
   ['trainer', 'Trainer-Karten', '4.4', 'trainer', 4, 'eine Karte pro Person · ausschneiden'],
+  ZWICK_MATERIAL,
 ];
 const M = Object.fromEntries(MATERIAL.map(([k], i) => [k, 'M' + (i + 1)]));
 const MI = Object.fromEntries(MATERIAL.map((x, i) => [x[0], { code: 'M' + (i + 1), titel: x[1], ueb: x[2], marke: x[3], kap: x[4], info: x[5] }]));
@@ -132,11 +134,8 @@ const ZUG_TEXT = ['Setz dich bequem hin. Schließ die Augen oder schau auf einen
   'Vielleicht merkst du, dass du doch eingestiegen bist und mitfährst. Das ist ganz normal. Steig einfach wieder aus und stell dich zurück auf den Bahnsteig …',
   'Noch ein paar Wagen. Ein Gedanke, ein Wagen, ein Wort … und weiter …',
   'Der Zug fährt weiter, und du bleibst ruhig auf dem Bahnsteig stehen. Atme noch einmal tief aus. Öffne langsam die Augen.'];
-const ZITRONE_TEXT = ['Schließ die Augen. Stell dir vor, du hältst eine Zitrone in der Hand. Sie ist kühl und schwer. Die Schale ist leuchtend gelb und ein bisschen wachsig …',
-  'Du legst sie auf ein Brett und schneidest sie in der Mitte durch. Saft läuft auf das Brett …',
-  'Du riechst den frischen, sauren Duft …',
-  'Jetzt nimmst du eine Hälfte und führst sie langsam zum Mund … und beißt kräftig hinein. Der saure Saft füllt deinen ganzen Mund …',
-  'Öffne die Augen. Was ist in deinem Mund passiert?'];
+// Zielscheibe fürs Pendel (Fassung 7: ersetzt das Zitronen-Experiment, das schon in #02 vorkommt)
+const pendelSvg = () => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#eef8f5" stroke="#0e8a73" stroke-width="1"/><circle cx="50" cy="50" r="30" fill="none" stroke="#0e8a73" stroke-width=".9" stroke-dasharray="3 2"/><path d="M50 8V92M8 50H92" stroke="#0e8a73" stroke-width=".9"/><path d="M50 4l-3 6h6zM50 96l-3-6h6zM4 50l6-3v6zM96 50l-6-3v6z" fill="#0e8a73"/><circle cx="50" cy="50" r="3.4" fill="#d4446c"/></svg>`;
 
 // ---------------------------------------------------------------- Stil nur für dieses Heft
 const GED_CSS = `
@@ -199,8 +198,8 @@ const GED_CSS = `
 .kette .l { border-bottom: 0.35mm solid var(--linie); height: 9mm; }
 .kette.eigen .glied { align-content: start; min-height: 58mm; }
 .kette.eigen .l { height: 11mm; }
-.zitrone { display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; align-items: center; background: #fdf6c8; border-radius: 4mm; padding: 3mm 4mm; flex: none; }
-.zitrone .e { font-size: 46pt; text-align: center; font-family: 'Noto Color Emoji'; }
+.pendel { display: grid; grid-template-columns: 54mm 1fr; gap: 5mm; align-items: center; flex: none; } .pendel svg { width: 54mm; height: 54mm; } .pendel > div { display: grid; gap: 3mm; }
+.pendel-t { display: grid; grid-template-columns: 1fr repeat(3, 17mm); gap: 1.6mm 1mm; align-items: center; font-size: 10pt; font-weight: 700; } .pendel-t .k { font-size: 8pt; color: var(--k); text-align: center; } .pendel-t > i { width: 5mm; height: 5mm; border: .45mm solid var(--k); border-radius: 1.3mm; justify-self: center; } .pendel-t .e { font-family: 'Noto Color Emoji'; }
 .verbinden.gk .stopp .vb { background: var(--kz); color: var(--k); }
 .verbinden.gk .weiter .vb { background: #fdf0d8; color: #8a4f00; }
 .verbinden.gk .vb { min-height: 10mm; padding: 1.6mm 3mm; }
@@ -335,6 +334,8 @@ function heft() {
     </div>
     <div class="punkte">${feld('Versuch 1:', 'Gedanken', 13)}${feld('Versuch 2:', 'Gedanken', 13)}</div>
     ${ankreuzen('Am meisten war ich:', ['in der Vergangenheit', 'im Jetzt', 'in der Zukunft'])}
+    ${teil('?', 'Wann wandern deine Gedanken am meisten? Kreuz zwei an.')}
+    ${tickliste([['🏫', 'im Unterricht'], ['🛏️', 'im Bett'], ['🚌', 'im Bus'], ['📖', 'beim Lesen'], ['🚿', 'unter der Dusche'], ['💬', 'wenn jemand mit mir redet']], 3)}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 48mm">
       ${wissen('Forscher haben herausgefunden: Fast die Hälfte der Zeit sind Menschen in Gedanken woanders als bei dem, was sie gerade tun. Oft in der Vergangenheit oder in der Zukunft. Das ist normal. Es hilft aber, es zu <b>bemerken</b>.')}
       ${peep('k1-zaehlen', 50)}
@@ -403,7 +404,7 @@ function heft() {
   s.push(opener(2, 'Zwei Menschen erleben genau dasselbe und fühlen sich ganz verschieden. Woran liegt das? An dem, was sie in dem Moment denken. Gedanken lösen Gefühle aus, und Gefühle bestimmen, was wir tun. In diesem Kapitel zeigst du Gedanken in Szenen, gehst Gedanken-Ketten auf dem Boden und testest, wie stark ein Gedanke auf deinen Körper wirkt.', [
     ['2.1', 'Eine Situation, fünf Gedanken', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Szene'])],
     ['2.2', 'Die Gedanken-Kette', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
-    ['2.3', 'Das Zitronen-Experiment', meta(['uhr', '17 Min'], ['allein', 'allein'])],
+    ['2.3', 'Das Pendel-Experiment', meta(['uhr', '17 Min'], ['allein', 'allein'])],
     ['2.4', 'Atemzüge zählen', meta(['uhr', '15 Min'], ['allein', 'allein'])],
   ], 'Wie hängen Denken, Fühlen und Handeln zusammen?', 'k2-kopf'));
 
@@ -436,12 +437,15 @@ function heft() {
     ${wissen('Fachleute nennen das das <b>ABC</b> der Gefühle: A ist die Situation, B der Gedanke darüber, C das Gefühl und was du tust. Wer B ändert, ändert oft auch C.')}
   `));
 
-  s.push(seite(2, `${merk('zitrone')}
-    ${ueb('2.3', 'Das Zitronen-Experiment', meta(['uhr', '17 Min'], ['allein', 'allein']))}
-    <div class="zitrone"><span class="e">🍋</span><p class="lead">Kann ein Gedanke deinen Körper verändern? Deine Lehrerin oder dein Lehrer beschreibt eine Zitrone ganz genau. Du schließt die Augen und stellst sie dir vor. Achte auf deinen Mund.</p></div>
-    ${vorhersage('Was passiert in deinem Mund?', ['nichts', 'mehr Spucke', 'weniger Spucke'])}
-    ${ankreuzen('Was ist passiert?', ['nichts', 'mehr Spucke', 'Gänsehaut', 'Gesicht verzogen'])}
-    ${wissen('Bei den meisten Menschen läuft das Wasser im Mund zusammen, obwohl gar keine Zitrone da ist. Dein Körper reagiert auf Gedanken fast so wie auf echte Dinge.')}
+  s.push(seite(2, `${merk('pendel')}
+    ${ueb('2.3', 'Das Pendel-Experiment', meta(['uhr', '17 Min'], ['allein', 'allein']))}
+    <p class="lead">Kann ein Gedanke deinen Körper bewegen, ohne dass du es willst? Das testest du mit einer Büroklammer an einem Faden.</p>
+    ${vorhersage('Ich denke nur an eine Richtung. Das Pendel bewegt sich …', ['gar nicht', 'ein bisschen', 'deutlich'])}
+    <div class="pendel">${pendelSvg()}<div>
+      ${schritte(['Halte den Faden mit zwei Fingern. Stütz den Ellbogen auf. Die Klammer hängt still über dem Punkt.', 'Schau auf den Punkt und halte die Hand ganz ruhig. <b>Denk nur</b> an die Bewegung, 30 Sekunden lang.', 'Kreuz an, was das Pendel gemacht hat. Dann kommt die nächste Runde.'])}
+      <div class="pendel-t"><span></span><span class="k">wie gedacht</span><span class="k">anders</span><span class="k">gar nicht</span>${[['↕️', 'vor und zurück'], ['↔️', 'links und rechts'], ['🔄', 'im Kreis']].map(([e, t]) => `<span><span class="e">${e}</span> ${t}</span><i></i><i></i><i></i>`).join('')}</div>
+    </div></div>
+    ${wissen('Das ist keine Magie. Wenn du an eine Bewegung denkst, machen deine Finger winzige Bewegungen, die du nicht merkst. Der Faden macht sie groß. Fachleute nennen das den <b>ideomotorischen Effekt</b>.')}
     ${teil('!', 'Du weißt jetzt: Ein Gedanke wirkt auf den Körper. Welcher Gedanke macht was? Verbinde. Es gibt mehr als eine Lösung.')}
     <div class="verbinden gk">
       <div class="vb-spalte stopp"><span class="vb-kopf" style="color:var(--k)">💭 Gedanke</span>${KOERPER_G.map((t) => `<span class="vb">${esc(t)}<i></i></span>`).join('')}</div>
@@ -449,8 +453,8 @@ function heft() {
       <div class="vb-spalte weiter"><span class="vb-kopf" style="color:#8a4f00">🫀 Körper</span>${KOERPER_K.map((t) => `<span class="vb"><i></i>${esc(t)}</span>`).join('')}</div>
     </div>
     <div class="zwei" style="grid-template-columns:1fr 34mm;align-items:end;flex:1">
-      ${wissen('Darum macht ein Angst-Gedanke Herzklopfen, auch wenn gar keine Gefahr da ist. Und darum kann ein ruhiger Gedanke den Körper auch beruhigen. Das übst du auf der nächsten Seite.')}
-      ${peep('k2-zitrone', 38)}
+      ${wissen('Ein Angst-Gedanke macht Herzklopfen, auch ohne Gefahr. Darum kann ein ruhiger Gedanke den Körper auch beruhigen. Das übst du auf der nächsten Seite.')}
+      ${peep('k2-zitrone', 32)}
     </div>
   `));
 
@@ -597,6 +601,7 @@ function heft() {
     ${ankreuzen('Bist du mit dir strenger als mit einem Freund?', ['ja', 'gleich', 'nein'])}
     ${wissen('Viele Menschen reden mit sich selbst viel härter als mit Freunden. Dabei hilft dir Freundlichkeit mit dir selbst, schneller wieder aufzustehen. Fachleute nennen das <b>Selbstmitgefühl</b>.')}
     ${aktion('herz', 'Die freundliche Hand · 1 Minute', 'Leg eine Hand auf die Brust oder auf den Arm. Atme langsam. Sag leise zu dir: „Das ist gerade schwer. Das passiert anderen auch. Was brauche ich jetzt?“')}
+    ${fall('Ein Freund hat nicht gelernt und eine schlechte Note bekommen. Er sagt: „Ich bin halt dumm.“', 'Was braucht er von dir: Trost oder Ehrlichkeit?', ['Trost', 'Ehrlichkeit', 'zuerst das eine, dann das andere'], 'Ich sage:')}
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${peep('k4-freund', 44)}</div>
   `));
 
@@ -614,6 +619,7 @@ function heft() {
     <div style="flex:1;display:flex;justify-content:center;align-items:center">${peep('k4-balance', 40)}</div>
     ${check(['Ich erkenne Kritiker, Schönredner und Trainer.', 'Ich kann mit mir reden wie ein guter Trainer.', 'Ich habe einen Trainer-Satz, der zu mir passt.'])}
   `));
+  s.push(zwickSeite('04', seite, merk('zwick'), M.zwick));
   return s.join('\n');
 }
 
@@ -674,6 +680,7 @@ function material() {
   // M11 Trainer-Karten (8)
   const tr = `<div><h2>💪 Mein Trainer sagt:</h2><span class="l"></span><span class="l"></span><span class="leise">Kompass #04 · Ehrlich, freundlich, mit einem nächsten Schritt.</span></div>`;
   b.push(mseite(...k('trainer'), `<div class="tk-raster">${tr.repeat(8)}</div>`));
+  b.push(...zwickBlaetter(minfo('zwick'), MI.zwick));
   return b.join('\n');
 }
 
@@ -692,11 +699,11 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #04 · Lehrerheft · Fassung 6</span><h1>Gedanken · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #04 · Lehrerheft · Fassung 7</span><h1>Gedanken · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Die Jugendlichen bemerken ihre Gedanken, erleben in Experimenten, wie Gedanken wirken, prüfen sie wie Detektive und üben eine innere Trainer-Stimme. Alles, was Sie drucken, steht im Material-Heft (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was denke ich?</b>Gedanken-Zähler · Experiment rosa Elefant · Gedanken-Zug mit Alltags-Trick · Fallen-Schnapp mit Denkfallen · Meine Falle und mein Ausweg</div>
-      <div style="${kv(2)}"><b>2 · Gedanke, Gefühl, Handlung</b>Eine Situation, fünf Gedanken (vier Darstellungsarten) · Gedanken-Kette auf dem Boden · Zitronen-Experiment · Atemzüge zählen</div>
+      <div style="${kv(2)}"><b>2 · Gedanke, Gefühl, Handlung</b>Eine Situation, fünf Gedanken (vier Darstellungsarten) · Gedanken-Kette auf dem Boden · Pendel-Experiment · Atemzüge zählen</div>
       <div style="${kv(3)}"><b>3 · Gedanken prüfen</b>Gedanken vor Gericht · Brillen-Runde · Fakt oder Gedanke? mit Fakten-Übersetzer · Gedanken-Check mit Taschenkarte</div>
       <div style="${kv(4)}"><b>4 · Mein innerer Trainer</b>Wandsitz-Experiment in zwei Runden · Kritiker, Schönredner oder Trainer? · Zwei Stühle · Freundes-Test · Trainer-Satz und Trainer-Karte</div>
     </div>
@@ -725,17 +732,17 @@ function lehrerheft() {
 
   // Kapitel 2
   p.push(lseite(2, `${lband(2, `Doppelstunde · 100 Min<br>Heft S. ${S('szene') - 1}–${S('atem')}`)}
-    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass derselbe Anlass mit verschiedenen Gedanken zu verschiedenen Gefühlen und Handlungen führt (ABC), finden zu einer Situation einen anderen Gedanken und spüren, dass Vorstellungen direkt auf den Körper wirken.</p>
-    <div class="l-zwei">${lbox('Vorbereiten', ['Platz für die Szene (ein „Gang“) und für drei Bodenblätter', 'Zitronen-Text zum Vorlesen (Lehrerheft S. 7)', 'Papier und Stifte für das Wetter-Bild', 'Uhr für fünf Minuten Atemzählen'])}${lbox('Drucken', [`${mc('szene')} geheime Gedanken: ein Satz pro Gruppe`, `${mc('situationen')} Situationskarten · ${mc('boden')} Bodenblätter A, B, C`])}</div>
+    <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben, dass derselbe Anlass mit verschiedenen Gedanken zu verschiedenen Gefühlen und Handlungen führt (ABC), finden zu einer Situation einen anderen Gedanken und sehen im Experiment, dass Gedanken direkt auf den Körper wirken.</p>
+    <div class="l-zwei">${lbox('Vorbereiten', ['Platz für die Szene (ein „Gang“) und für drei Bodenblätter', 'Pro Person ein Pendel: 25 cm Faden, eine Büroklammer (Lehrerheft S. 7)', 'Papier und Stifte für das Wetter-Bild', 'Uhr für fünf Minuten Atemzählen'])}${lbox('Drucken', [`${mc('szene')} geheime Gedanken: ein Satz pro Gruppe`, `${mc('situationen')} Situationskarten · ${mc('boden')} Bodenblätter A, B, C`])}</div>
     ${lablauf([
       ['0–3', `<b>Einstieg.</b> Kapitelseite.`, `S. ${S('szene') - 1}`],
       ['3–28', `<b>2.1 Eine Situation, fünf Gedanken.</b> Situation vorlesen. Reihum: Karte ziehen, Art wählen (Standbild, Szene, ein Satz, Wetter-Bild), die anderen raten. Danach Tabelle im Heft. ${lsag('Gleiche Situation, anderer Gedanke, anderes Gefühl.')}`, `S. ${S('szene')}`],
       ['28–53', `<b>2.2 Gedanken-Kette.</b> Sie gehen die erste Kette vor. Dann geht jeder mindestens eine Kette mit einer Situationskarte. Zum Schluss die eigene Kette im Heft.`, `S. ${S('kette')}`],
-      ['53–70', `<b>2.3 Zitrone.</b> Vorhersage, Text langsam vorlesen, ankreuzen. Dann Gedanken und Körper verbinden und kurz vergleichen. ${lsag('Euer Körper hat auf eine Zitrone reagiert, die gar nicht da war.')}`, `S. ${S('zitrone')}`],
+      ['53–70', `<b>2.3 Pendel.</b> Vorhersage ankreuzen, dann drei Runden zu 30 Sekunden. Sie sagen die Richtung an und zählen leise. Dann Gedanken und Körper verbinden. ${lsag('Niemand hat das Pendel absichtlich bewegt. Und doch hat dein Gedanke etwas getan.')}`, `S. ${S('pendel')}`],
       ['70–90', `<b>2.4 Atemzüge zählen.</b> Kurz erklären, fünf Minuten, Sie sagen Start und Ende. Danach Striche eintragen und zwei Situationen ankreuzen. ${lsag('Abschweifen ist kein Fehler. Das Zurückkommen ist die Übung.')}`, `S. ${S('atem')}`],
       ['90–100', `<b>Kapitel-Check.</b>`, `S. ${S('atem')}`],
     ])}
-    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Bei der Szene nur drei Karten. Bei der Gedanken-Kette nur eine Situation pro Person; die eigene Kette zu Hause.')}${lbox('Darauf achten', 'In der Szene spielt niemand ein eigenes Erlebnis. Beim Atemzählen dürfen alle die Augen offen lassen. Wer beim Zitronen-Text nichts merkt, hat nichts falsch gemacht.', 'warn')}</div>
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Bei der Szene nur drei Karten. Bei der Gedanken-Kette nur eine Situation pro Person; die eigene Kette zu Hause.')}${lbox('Darauf achten', 'In der Szene spielt niemand ein eigenes Erlebnis. Beim Atemzählen dürfen alle die Augen offen lassen. Wessen Pendel sich nicht bewegt, hat nichts falsch gemacht.', 'warn')}</div>
     ${lbox('Lösungshinweise', `<b>Szene:</b> ${SZENE.map(([g, f]) => `„${esc(g)}“ → oft <i>${f}</i>`).join(' · ')}. Andere Gefühle sind möglich, wenn sie begründet werden.<br><b>Gedanke und Körper:</b> Prüfung → Bauchweh oder Herzklopfen · alle schauen → rote Wangen · Pizza → Wasser im Mund · Spinne → Herzklopfen · Ferien → Kribbeln und Lächeln.`, 'leise')}`));
 
   // Kapitel 3
@@ -774,10 +781,13 @@ function lehrerheft() {
   // Zum Vorlesen
   p.push(lseite(1, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Der Gedanken-Zug</h1><span class="unter">Kapitel 1 · Übung 1.3 · Heft S. ${S('zug')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${ZUG_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>`));
-  p.push(lseite(2, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Die Zitrone</h1><span class="unter">Kapitel 2 · Übung 2.3 · Heft S. ${S('zitrone')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
-    <div class="l-text">${ZITRONE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
+  p.push(lseite(2, `<div class="l-band"><span class="nr">2</span><div><h1>Das Pendel-Experiment vorbereiten</h1><span class="unter">Kapitel 2 · Übung 2.3 · Heft S. ${S('pendel')}</span></div><span class="info">5 Min<br>vor der Stunde</span></div>
+    ${lbox('So bauen Sie die Pendel', ['Pro Person etwa 25 cm Nähgarn oder dünner Faden und eine Büroklammer. Ein Ring oder eine Mutter geht auch.', 'Klammer an ein Ende knoten. Fertig. Ein Gummiband hält die Pendel für die nächste Klasse zusammen.', 'Probieren Sie es vorher selbst: Halten Sie die Hand still und denken Sie nur „im Kreis“.'])}
+    <div class="l-zwei">${lbox('Wenn sich nichts bewegt', ['Faden länger lassen, Ellbogen aufstützen.', 'Auf die Klammer schauen, nicht auf die Finger.', 'Länger warten: Bei manchen dauert es eine Minute. Bei einigen klappt es gar nicht. Auch das ist ein Ergebnis.'])}${lbox('Danach fragen', ['Wer hat die Hand absichtlich bewegt? Wer nicht?', 'Welcher Gedanke bewegt dich im Alltag, ohne dass du es merkst?', 'Was passiert mit deinem Körper, wenn du denkst: „Das schaffe ich nie“?'])}</div>
+    ${lbox('Achtung, Aberglaube', 'Mit Pendeln wird auch „die Zukunft vorhergesagt“. Das Experiment zeigt, warum das nicht geht: Das Pendel antwortet, was die Person denkt.', 'warn')}
     <div style="flex:1"></div>
-    ${lbox('Hintergrund', 'Gedanken-Zähler: Gedankenwandern etwa die Hälfte der wachen Zeit (Killingsworth, Gilbert 2010). Rosa Elefant: „weißer Bär“, Unterdrückung macht Gedanken häufiger (Wegner 1987). Gedanken-Zug und „Ich habe den Gedanken, dass …“: Defusion aus der Akzeptanz- und Commitment-Therapie (Hayes). Denkfallen: kognitive Verzerrungen (Beck, Burns). Gedanken-Kette: ABC-Modell (Ellis). Gericht: Trial-Based Cognitive Therapy (de Oliveira). Fakt oder Gedanke: Beobachtung und Bewertung trennen. Drei Stimmen und Selbstgespräch: Selbstinstruktion (Meichenbaum), Selbstgespräch im Sport (Hatzigeorgiadis u. a. 2011), Durchhalten mit Trainer-Sätzen (Blanchfield u. a. 2014), Selbstgespräch mit Namen (Kross u. a. 2014). Freundes-Test und freundliche Hand: Selbstmitgefühl (Neff).', 'leise')}`));
+    ${lbox('Hintergrund', 'Gedanken-Zähler: Gedankenwandern etwa die Hälfte der wachen Zeit (Killingsworth, Gilbert 2010). Rosa Elefant: „weißer Bär“, Unterdrückung macht Gedanken häufiger (Wegner 1987). Gedanken-Zug und „Ich habe den Gedanken, dass …“: Defusion aus der Akzeptanz- und Commitment-Therapie (Hayes). Denkfallen: kognitive Verzerrungen (Beck, Burns). Gedanken-Kette: ABC-Modell (Ellis). Pendel: ideomotorischer Effekt (Carpenter 1852). Gericht: Trial-Based Cognitive Therapy (de Oliveira). Fakt oder Gedanke: Beobachtung und Bewertung trennen. Drei Stimmen und Selbstgespräch: Selbstinstruktion (Meichenbaum), Selbstgespräch im Sport (Hatzigeorgiadis u. a. 2011), Durchhalten mit Trainer-Sätzen (Blanchfield u. a. 2014), Selbstgespräch mit Namen (Kross u. a. 2014). Freundes-Test und freundliche Hand: Selbstmitgefühl (Neff).', 'leise')}`));
+  p.push(zwickLehrer('04', lseite, S('zwick'), M.zwick));
   return p.join('\n');
 }
 
@@ -785,7 +795,7 @@ function lehrerheft() {
 heft(); MARKEN = { ...NEU };   // erster Durchlauf: Seitenzahlen sammeln
 const HEFT_HTML = heft();
 await ausgeben(ZIEL, [
-  ['Kompass-04-Gedanken-Heft', 'Kompass #04 Gedanken · Heft', HEFT_CSS + GED_CSS + MPILL_CSS, HEFT_HTML],
+  ['Kompass-04-Gedanken-Heft', 'Kompass #04 Gedanken · Heft', HEFT_CSS + GED_CSS + MPILL_CSS + ZWICK_CSS, HEFT_HTML],
   ['Kompass-04-Gedanken-Lehrerheft', 'Kompass #04 Gedanken · Lehrerheft', LEHRERHEFT_CSS + LH_CSS, lehrerheft()],
   ['Kompass-04-Gedanken-Material', 'Kompass #04 Gedanken · Material', MATERIAL_CSS + MAT_CSS, material()],
 ], { heft: '04-gedanken' });

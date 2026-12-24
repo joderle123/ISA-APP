@@ -12,6 +12,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): nu = #00 Neu hier, f = #02 Gefühle, i = #01 Ich, ae = #06 Ärger, gr = #05 Grenzen, g = #04 Gedanken, ak = #08 Akku
@@ -764,7 +765,7 @@ function lehrerheft() {
   const loesung = 'Platz 1 Lea (Schach), Platz 2 Aylin (Tanzen), Platz 3 Noah (Gitarre), Platz 4 Tiago (Fußball).';
   // Seite 1: Überblick
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #13 · Lehrerheft · Fassung 6</span><h1>Respekt · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #13 · Lehrerheft · Fassung 7</span><h1>Respekt · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Alle anders</b>Gemeinsamkeiten-Rennen mit Rekord · Ecken-Wirbel · Rätsel in Teilen mit Spielbericht · Der stille Kreis</div>
@@ -841,8 +842,8 @@ function lehrerheft() {
     ])}
     ${lbox('Wechsel-Fragen zur Chat-Pause (nur Sie lesen sie vor)', `<ol class="l-liste wechsel">${CHATS.map(([m, , w]) => `<li><b>${esc(m)}</b> <i>${esc(w)}</i></li>`).join('')}</ol>`, 'weiss')}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Ton-Spiel mit vier Runden. Echo-Gespräch nur mit der Echo-Runde. In der Werkstatt drei Karten.')}${lbox('Darauf achten', 'Angriffe nur von den Karten, nie gegen eine Person im Raum. Wer Deutsch als Zweitsprache spricht, darf beim Echo mit wenigen Wörtern wiederholen. Keine Meinungs-Sätze zu Religion, Politik oder Herkunft.', 'warn')}</div>
-    <div style="flex:1"></div>
-    ${lbox('Quellen', 'Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.', 'leise')}`));
+    <div style="zoom:.93">${IPAD_BOX}</div>
+    <div style="zoom:.93">${lbox('Quellen', 'Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.', 'leise')}</div>`));
   return p.join('\n');
 }
 

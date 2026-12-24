@@ -10,6 +10,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): i = #01 Ich, u = #00 Neu, d = #03 Druck, n = #07 Netz, a = #08 Akku, g = #05 Grenzen
@@ -613,7 +614,7 @@ const mc = (key) => mcode(M[key]);
 function lehrerheft() {
   const p = [];
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #15 · Lehrerheft · Fassung 6</span><h1>Zukunft · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #15 · Lehrerheft · Fassung 7</span><h1>Zukunft · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was kann ich gut?</b>Stärken-Ecken · Stärken-Parcours mit sechs Stationen · Berufe-Netz mit Rekord · Mein Stolz-Moment</div>
@@ -657,6 +658,7 @@ function lehrerheft() {
     ])}
     ${lbox('Lösung Ziel-Treppe (Heft)', `<p class="l-loes">${TREPPEN.slice(0, 2).map(([, z, st], j) => `<b>${esc(z)}</b> ${MISCHUNG[j].map((kk) => kk + 1).join(' · ')}`).join('<br>')}</p>`, 'weiss')}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Ball-Staffel mit zwei Runden (ohne, dann mit Ziel). Eine Treppe auf dem Boden.')}${lbox('Darauf achten', 'Die eigenen Ziele sind privat. Ein Ziel soll schwer, aber zu schaffen sein. Der Ball wird geworfen, nicht geschossen.', 'warn')}</div>
+    ${IPAD_BOX}
     ${lbox('Hintergrund', 'Klare, herausfordernde Ziele wirken besser als „Gib dein Bestes“ (Locke und Latham 2002). Wenn-dann-Pläne: Gollwitzer und Sheeran 2006. Mentales Kontrastieren (WOOP): Oettingen 2014.', 'leise')}`));
 
   // Kapitel 3

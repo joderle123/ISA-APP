@@ -11,6 +11,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): u = #00 Neu hier, k = #08 Akku, a = #06 Ärger, n = #07 Netz, g = #05 Grenzen, f = #02 Gefühle, d = #03 Druck
@@ -636,7 +637,7 @@ function lehrerheft() {
   const beinName = (i) => BEINE[i][1];
   const sigName = (i) => (i < 0 ? 'tut gut' : SIGNALE[i][1]);
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #09 · Lehrerheft · Fassung 6</span><h1>Freundschaft · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #09 · Lehrerheft · Fassung 7</span><h1>Freundschaft · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung. Die Online-Kapitel KP09-1 bis KP09-4 vertiefen danach allein.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was ist ein guter Freund?</b>Tablett-Experiment · Vier Ecken, vier Beine · Drei Proben: Zuhören, Wort halten, Mitfreuen · Rücken an Rücken · Mein Freundschafts-Tisch</div>
@@ -712,6 +713,7 @@ function lehrerheft() {
   p.push(lseite(4, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Den Rucksack abstellen</h1><span class="unter">Kapitel 4 · Übung 4.4 · Heft S. ${S('rucksack')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${RUCKSACK_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
+    ${IPAD_BOX}
     ${lbox('Hintergrund', 'Vier Beine: Dimensionen der Friendship Qualities Scale (Bukowski, Hoza, Boivin 1994); Freundschaft im Jugendalter: Hartup 1996. Mitfreuen: active-constructive responding (Gable u. a. 2004). Fragen und Nachfragen machen sympathischer (Huang u. a. 2017). Sympathie-Lücke: Boothby u. a. 2018. Freundschaft braucht Zeit: etwa 50 Stunden bis zu einer lockeren, über 200 bis zu einer engen Freundschaft (Hall 2019). Ich-Botschaften: Thomas Gordon. Hände-Experiment und Tablett: Übungen, keine Studien. Folge meiner Hand: Kolumbianische Hypnose (Augusto Boal). Gute und schlechte Geheimnisse: aus Präventionsprogrammen. Hilfe in Luxemburg: Kanner-Jugendtelefon 116 111, BEE SECURE Helpline 8002 1234, Notruf 112.', 'leise')}`));
   return p.join('\n');
 }

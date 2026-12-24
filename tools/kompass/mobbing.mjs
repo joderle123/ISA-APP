@@ -14,6 +14,7 @@
 import { join } from 'node:path';
 import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
+import { IPAD_BOX } from './zwickmuehlen.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
 // Figuren aus vorhandenen Heften (keine neuen): g = #05 Grenzen, n = #07 Netz, f = #02 Gefühle
@@ -816,7 +817,7 @@ function lehrerheft() {
   const p = [];
   // Seite 1: Überblick, Druckliste, Schutzregeln
   p.push(lseite(null, `
-    <div class="l-deckel"><span class="kicker">Kompass · Heft #10 · Lehrerheft · Fassung 6</span><h1>Mobbing · vier Doppelstunden</h1>
+    <div class="l-deckel"><span class="kicker">Kompass · Heft #10 · Lehrerheft · Fassung 7</span><h1>Mobbing · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten, für Gruppen von 3 bis 5 Jugendlichen (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …), dieselbe Nummer wie im Schülerheft.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was ist Mobbing?</b>Drei-Finger-Probe mit Grauzonen · Knitter-Experiment mit Kim aus Papier · Tisch-Theater mit Rollen-Figuren und Standbild · Rolle abschütteln · Stimmt das?</div>
@@ -916,6 +917,7 @@ function lehrerheft() {
     <h3 style="color:var(--k)">Fünf Sinne, ein Atemzug</h3>
     <div class="l-text">${FUENF_SINNE.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
+    ${IPAD_BOX}
     ${lbox('Hintergrund', 'Mobbing-Definition: Olweus (1993). Teilnehmerrollen: Salmivalli u. a. (1996). Zuschauer-Effekt: Darley und Latané (1968). Eingreifen wirkt schnell: Hawkins, Pepler und Craig (2001). Ansatz bei den Zuschauern: KiVa (Salmivalli 2010). Regeln: angelehnt an das Olweus-Programm. Szenen-Theater: vereinfachtes Forumtheater (Boal). Selbstmitgefühl: Neff. Selbstbeschuldigung verstärkt das Leiden: Graham und Juvonen (1998). Knitter-, Trage- und Zahnpasta-Test sind Bilder, keine Studien.', 'leise')}`));
   return p.join('\n');
 }

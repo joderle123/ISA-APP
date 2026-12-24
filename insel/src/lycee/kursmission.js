@@ -100,8 +100,18 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
     k.querySelector('.ly-zu').onclick = () => ui.ebeneZu();
     code.onsubmit = (e) => { e.preventDefault(); codeRein(inp.value); };
     k.querySelectorAll('[data-start]').forEach((b) => { b.onclick = () => karte(b.dataset.start); });
+    k.querySelectorAll('[data-weg]').forEach((b) => { b.onclick = () => weg(b.dataset.weg); });
+    k.querySelectorAll('[data-fall]').forEach((b) => { b.onclick = async () => { ui.ebeneZu(); await api.training.fall(b.dataset.fall); }; });
     k.querySelector('[data-a="meine"]').onclick = () => lehrerAnsicht(false);
     const al = k.querySelector('[data-a="alles"]'); if (al) al.onclick = () => fenster();
+  }
+  // Dein Weg (training/weg.js): Check → Vorschlag → Kapitel, danach zurück zum Weg mit der neuen Werkzeug-Karte
+  async function weg(h) {
+    ui.ebeneZu();
+    for (;;) {
+      const n = await api.training.weg(h, (i) => !!(M().fertig || {})[kpCode(h, i)]); if (!n) return;
+      const erg = await spielStart(kpCode(h, n)); if (erg !== 'fertig' && erg !== 'nochmal') return;
+    }
   }
   // Prüfungs-Training: Fächer × Module 1–9 auf einen Blick, ohne Code (gebaute Module lassen sich starten)
   function pruefungHtml(fertig) {
@@ -117,7 +127,7 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
     const zeile = ([h, name, kap]) => '<div class="km-kp-zeile"><b>#' + h + ' ' + esc(name) + '</b><div>' + kap.map((t, i) => {
         const c = kpCode(h, i + 1), da = !!KOMPASS[c], f = fertig[c];
         return '<button type="button" class="km-kp k' + (i + 1) + (f ? ' fertig' : '') + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '><small>K' + (i + 1) + (f ? ' ✓' : da ? '' : ' · folgt') + '</small>' + esc(t) + '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' + (api.training && api.training.hatWeg(h) ? '<div class="km-weg"><button type="button" data-weg="' + h + '">🧭 Dein Weg <small>Check, dann der passende Start</small></button><button type="button" data-fall="' + h + '">👥 Ein Fall für alle <small>für die Tafel</small></button></div>' : '') + '</div>';
     return '<section class="km-kompass"><h3>🧭 Kompass</h3><p class="km-leer">16 Themen in 5 Bereichen. Jedes Kapitel erklärt dir alles – du kannst es auch allein spielen.</p>' +
       KOMPASS_BEREICHE.map((B) => '<h4 class="km-kp-bereich">' + B.sy + ' ' + esc(B.name) + '</h4>' + B.hefte.map((h) => KOMPASS_HEFTE.find((x) => x[0] === h)).filter(Boolean).map(zeile).join('')).join('') + '</section>';
   }
