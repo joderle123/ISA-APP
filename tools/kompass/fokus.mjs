@@ -179,7 +179,6 @@ const FOK6_CSS = `
 .schild2 > div:last-child { border-bottom: 0; }
 .zeiten3 { display: flex; gap: 5mm; align-items: center; flex-wrap: wrap; flex: none; }
 .zeiten3 b { color: var(--k); font-family: 'Bricolage'; }
-.zeiten3 { gap: 9mm !important; } .zeiten3 .zahlkasten { gap: 1.5mm; }
 .eigenplan { border: 0.6mm solid var(--k); border-radius: 4mm; padding: 2.5mm 4mm; display: grid; gap: 1.2mm; flex: none; }
 .eigenplan .satz { font-size: 11pt; }
 .eigenplan .satz b { color: #b23157; } .eigenplan .satz b.d { color: #0b6b59; }
@@ -491,7 +490,7 @@ function heft() {
     ${teil('!', 'Die Treppe für Berg 1. Trag die Buchstaben ein.')}
     <div class="treppe5">${[14, 22, 30, 38, 46].map((h, i) => `<div class="st" style="height:${h}mm"><span>Schritt ${i + 1}</span><i></i></div>`).join('')}
       <div class="rest"><span><span class="e">⛰️</span> Berg: <i></i></span><span><span class="e">🙈</span> Versteck: <i></i><i></i></span></div></div>
-    <div class="zeiten3"><b>Unsere Zeit:</b>${[1, 2, 3].map((n) => feld(`${BERGE[n - 1].e} Berg ${n}:`, 'Sek.', 14)).join('')}</div>
+    <div class="zeiten3" style="display:flex;gap:6mm;align-items:center;white-space:nowrap"><b>Unsere Zeit:</b>${[1, 2, 3].map((n) => feld(`${BERGE[n - 1].e} Berg ${n}:`, 'Sek.', 14)).join('')}</div>
     <div class="merk"><span>klein schneiden</span><span>aufschreiben</span><span>abhaken</span></div>
     ${wissen('Ein guter Schritt ist so klein, dass du sofort anfangen kannst. Schreib die Schritte als Checkliste auf. Hak ab, was fertig ist. Jeder Haken zeigt: Ich komme voran. Ein Versteck fühlt sich nach Arbeit an. Aber der Berg bleibt gleich groß.')}
   `));
