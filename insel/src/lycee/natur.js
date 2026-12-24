@@ -5,6 +5,7 @@
 // welt.plaetze mit m: 'natur/<Modell>' werden hier aufgestellt (requisiten.js überspringt sie).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RINDE, LAUBSCHNEE, SCHNEE, detailTextur } from './oberflaeche.js';
 import naturBin from './modelle/natur.glb';
 
 const puffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
@@ -47,7 +48,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     const m = new THREE.MeshLambertMaterial({ map: q.map || null, color: q.color ? q.color.clone() : 0xffffff, alphaTest: q.alphaTest || 0, side: q.alphaTest ? THREE.DoubleSide : THREE.FrontSide });
     if (m.map) { m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 4; }
     const wind = art === 'laub' ? WIND(baum ? 0.022 : 0.05) : null;
-    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit } : undefined, vertex: wind || undefined });
+    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit, uDetail: { value: detailTextur() }, uSchnee: SCHNEE } : baum ? { uDetail: { value: detailTextur() } } : undefined, vertex: wind || undefined, fragment: wind ? LAUBSCHNEE : baum ? RINDE : undefined });
     matCache.set(key, m);
     if (art === 'laub') laubMats.push({ m, baum, nadel: /Pine/i.test(q.name + ' ' + modell), blume: /Flower/i.test(q.name + ' ' + modell), farbe: m.color.clone() });
     return m;
@@ -113,7 +114,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
       if (art === 'herbst' && !x.nadel) x.m.color.multiply(new THREE.Color(x.baum ? 0xffb066 : 0xf2d49a));
       if (art === 'winter') {
         if (x.nadel) { if (x.m.emissive) x.m.emissive.setRGB(0.09, 0.1, 0.12); }
-        else { x.m.color.multiply(new THREE.Color(x.baum ? 0x8f9a9c : 0xa9b4b4)); if (x.m.emissive) x.m.emissive.setRGB(0.26, 0.29, 0.33); }
+        else { x.m.color.set(0xa9bfa4); if (x.m.emissive) x.m.emissive.setRGB(0.02, 0.03, 0.03); }
       }
       x.m.needsUpdate = true;
     }

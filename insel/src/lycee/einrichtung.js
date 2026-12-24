@@ -38,7 +38,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     box(vx0, vx0 + 0.5, 0, 0.8, vz0, vz1, hex('#6b4a32'), { art: 'innen', stoss: true });
     box(vx0, vx0 + 0.5, 0.8, 2.0, vz0, vz0 + 0.04, hex('#6b4a32'), { art: 'innen' }); box(vx0, vx0 + 0.5, 0.8, 2.0, vz1 - 0.04, vz1, hex('#6b4a32'), { art: 'innen' });
     box(vx0, vx0 + 0.5, 2.0, 2.08, vz0, vz1, hex('#6b4a32'), { art: 'innen' }); box(vx0, vx0 + 0.5, 1.38, 1.4, vz0, vz1, hex('#dfe4ea'), { art: 'innen' });
-    box(vx0 + 0.48, vx0 + 0.5, 0.8, 2.0, vz0, vz1, C.glas, { art: 'glas' });
+    box(vx0 + 0.48, vx0 + 0.5, 0.8, 2.0, vz0, vz1, C.glas, { art: 'klar' });
     const GOLD = hex('#e9b949'), SILBER = hex('#c9ccd2');
     const pokal = (x, z, y, h, f) => { box(x - 0.07, x + 0.07, y, y + 0.05, z - 0.07, z + 0.07, hex('#2b2b33'), { art: 'innen' }); box(x - 0.025, x + 0.025, y + 0.05, y + h * 0.5, z - 0.025, z + 0.025, f, { art: 'innen' }); box(x - 0.08, x + 0.08, y + h * 0.5, y + h, z - 0.08, z + 0.08, f, { art: 'innen' }); box(x - 0.11, x - 0.08, y + h * 0.62, y + h * 0.85, z - 0.015, z + 0.015, f, { art: 'innen' }); box(x + 0.08, x + 0.11, y + h * 0.62, y + h * 0.85, z - 0.015, z + 0.015, f, { art: 'innen' }); };
     pokal(vx0 + 0.25, vz0 + 0.45, 0.8, 0.45, GOLD); pokal(vx0 + 0.25, vz0 + 0.95, 0.8, 0.32, SILBER); pokal(vx0 + 0.25, vz0 + 1.35, 0.8, 0.28, hex('#b87333'));

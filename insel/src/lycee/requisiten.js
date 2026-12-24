@@ -81,7 +81,7 @@ export function stelle(geo, p) {
   return g;
 }
 
-export async function baueRequisiten({ welt, material, scene }) {
+export async function baueRequisiten({ welt, material, materialFest = material, scene }) {
   const geo = await ladeRequisiten();
   const fest = [], eigene = {}, fehlt = [], saisonGeo = {};
   for (const p of welt.plaetze) {
@@ -103,7 +103,7 @@ export async function baueRequisiten({ welt, material, scene }) {
   }
   // nach Zellen zusammengefasst (Kamera-Ausschnitt schneidet ganze Zellen weg); mesh = Gruppe für Aufrufer
   const mesh = new THREE.Group(); mesh.name = 'requisiten';
-  for (const g of zellenMerge(fest, 24)) { const m = new THREE.Mesh(g, material); m.name = 'requisiten-zelle'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
+  for (const g of zellenMerge(fest, 24)) { const m = new THREE.Mesh(g, materialFest); m.name = 'requisiten-zelle'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
   scene.add(mesh);
   const saison = {};
   for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), material); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }

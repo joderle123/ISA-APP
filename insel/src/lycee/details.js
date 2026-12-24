@@ -244,7 +244,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     box(x - 1.15, x + 1.15, 0.5, 0.54, z - 1.15, z + 1.15, C.erde);
     box(x - 1.42, x + 1.42, 0.5, 0.56, z - 1.42, z - 1.18, C.holz); box(x - 1.42, x + 1.42, 0.5, 0.56, z + 1.18, z + 1.42, C.holz);   // Sitzkante
     for (const s of [-1, 1]) for (const q of [-0.6, 0.6]) B.sitze.push({ x: x + q, z: z + s * 1.3, rot: s > 0 ? 0 : Math.PI, bank: true, h: 0.56 });   // Sitzkante 0,5–0,56 m
-    for (let k = 0; k < 6; k++) { const g = new THREE.IcosahedronGeometry(0.22 + (k % 3) * 0.05, 0); g.translate(x - 0.8 + (k % 3) * 0.8, 0.66, z + (k < 3 ? -0.7 : 0.7)); geo(g, k % 2 ? C.gruen : hex('#2e7d4f')); }
+    for (let k = 0; k < 6; k++) plaetze.push({ m: k % 3 === nr % 3 ? 'natur/Bush_Common_Flowers' : 'natur/Bush_Common', x: x - 0.78 + (k % 3) * 0.78, z: z + (k < 3 ? -0.72 : 0.72), y: 0.46, rot: k * 1.9 + nr, h: 0.46 + (k % 3) * 0.07 });   // echte Büsche statt kantiger Kugeln
     baum(x, z, 4.8 + (nr % 3) * 0.6, nr);
   }
   // ---------- Natur rund um die Schule (natur.js): Waldgürtel, Straßenbäume, Beete an der Fassade, Gras am Rasenrand ----------
@@ -394,11 +394,11 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     for (let x = -26; x <= 26.01; x += 4) {
       if (Math.abs(x) < 3 || (n++ % 3 === 1)) continue;
       box(x - 0.75, x + 0.75, 4.72, 4.98, -1.7, -1.42, hex('#8a5a3a'));
-      for (let i = 0; i < 7; i++) { const g = new THREE.IcosahedronGeometry(0.11 + (i % 2) * 0.03, 0); g.translate(x - 0.6 + i * 0.2, 5.05 + (i % 3) * 0.04, -1.56); geo(g, i % 2 ? hex('#3f8f4f') : hex(BLUMEN[(i + n) % BLUMEN.length])); }
+      for (let i = 0; i < 9; i++) { const g = new THREE.IcosahedronGeometry(0.1 + (i % 2) * 0.03, 1); g.translate(x - 0.62 + i * 0.155, 5.03 + (i % 3) * 0.045, -1.56 + (i % 2) * 0.05); geo(g, i % 2 ? hex('#3f8f4f') : hex(BLUMEN[(i + n) % BLUMEN.length])); }
     }
     for (const sx of [-3.4, 3.4]) {
       const k = new THREE.CylinderGeometry(0.42, 0.32, 0.7, 12); k.translate(sx, 0.4, -1.2); geo(k, hex('#c46a3c'));
-      for (let i = 0; i < 6; i++) { const g = new THREE.IcosahedronGeometry(0.28, 0); g.translate(sx + Math.cos(i) * 0.18, 0.95 + (i % 3) * 0.18, -1.2 + Math.sin(i) * 0.18); geo(g, hex(i % 2 ? '#2e7d4f' : '#3fa66b')); }
+      plaetze.push({ m: 'natur/Bush_Common', x: sx, z: -1.2, y: 0.62, rot: sx, h: 0.95 });
       B.kasten.push({ x0: sx - 0.45, x1: sx + 0.45, z0: -1.65, z1: -0.75, y0: 0, y1: 1.3 });
     }
     // Banner über dem Eingang

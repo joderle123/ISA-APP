@@ -18,8 +18,9 @@ import { baueWelt } from './welt.js';
 import { baueRequisiten, stelle } from './requisiten.js';
 import { baueNatur } from './natur.js';
 import { createHund } from './hund.js';
-import { ladePerson, SITZ } from './figuren.js';
+import { ladePerson, BODEN, SITZ } from './figuren.js';
 import { fussSchatten, WOLKEN } from './texturen.js';
+import { oberflaeche, brunnen, DRINNEN, SONNE_INNEN, HIMMEL } from './oberflaeche.js';
 import { createTischtennis } from './tt3d.js';
 import { createFussball } from './ball.js';
 import { createVolleyball } from './volley.js';
@@ -162,8 +163,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   await schritt(0.1, 'Die Annexe wird gebaut …');
   const veil = createVeil({ events, audio, zones: [] });
   veil.setBaseOverride(0); veil.uniforms.uVeilStrength.value = 0;
-  const material = lambertVC(veil, 'lycee', { ramp: 'props' });
-  const materialInnen = lambertVC(veil, 'lycee-innen', { ramp: 'props' });
+  // Gemalte Oberflächen (oberflaeche.js): Holz, Metall, Putz, Sandstein; materialFest auch für fest stehende Modelle
+  const gemalt = (key, statisch) => veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { key: 'lm-' + key, ramp: 'props', ...oberflaeche(statisch) });
+  const material = gemalt('lycee', false), materialInnen = gemalt('lycee-innen', false), materialFest = gemalt('lycee-fest', true);
   // Laub wiegt sich im Wind: je höher, desto mehr (Hauptbiegung), dazu feines Flattern. Kostet fast nichts (nur Vertex-Shader).
   const windZeit = { value: 0 };
   const materialLaub = veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { key: 'lm-lycee-laub', ramp: 'props', uniforms: { uWind: windZeit },
@@ -180,6 +182,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   welt.orte.meinPlatz = { x: -22.1, z: -24.4 };   // eigener Platz in Saal 1.04 (Arbeitsblätter, Lektionen, Prüfungs-Training)
   let paket = ladePaket();   // Aufgaben der Lehrperson (Phase 2) oder Grundaufgaben
   scene.add(welt.gruppe);
+  BODEN.szene = scene; BODEN.fn = (x, z) => (welt.raumBei(x, z) ? 0.1 : 0.06);
   const sky = createSky({ scene, renderer: rr.renderer, audio, quality: { ...q, shadowSize: Math.min(q.shadowSize || 0, 2048), shadowSpan: 28 }, events });
   sky.time.paused = true;
   sky.setStorm(0);   // der Himmel der Insel hat ein Gewitter am Rand – im Lycée nicht
@@ -190,7 +193,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const fuellLicht = new THREE.DirectionalLight(0xfff1dc, 0.9); fuellLicht.position.set(-30, 40, -90); scene.add(fuellLicht);
 
   await schritt(0.35, 'Tische und Stühle …');
-  const req = await baueRequisiten({ welt, material, scene });
+  const req = await baueRequisiten({ welt, material, materialFest, scene });
+  const hofBrunnen = brunnen(materialFest); scene.add(hofBrunnen);
   let natur = null;
   try { natur = await baueNatur({ welt, scene, veil, windZeit, wenig: q.name === 'low' }); } catch (e) { console.warn('Natur', e); }
   let reqSichtTakt = 0;
@@ -2155,7 +2159,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
     ui.update();
   }, { order: -10, always: true });
-  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62; fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
+  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62; fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); { const tag = Math.max(0, Math.min(1, sky.sunDir.y * 3 + 0.1)), f = 0.16 + 0.84 * tag; hofBrunnen.userData.zeit.value = t; DRINNEN.value = welt.raumBei(camera.position.x, camera.position.z) && camera.position.y < 9 ? 1 : 0; SONNE_INNEN.value.w = tag * (1 - 0.75 * regenJetzt); { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; HIMMEL.oben.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear(); HIMMEL.unten.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear(); } welt.fern.material.color.setRGB(f, f, 0.24 + 0.76 * tag); } regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
   loop.add(() => input.endFrame(), { order: 100, always: true });
   loop.start();
 

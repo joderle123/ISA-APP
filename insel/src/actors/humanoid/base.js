@@ -97,7 +97,9 @@ export function getFigureRamp() {
   const n = 64, data = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const ndl = (i / (n - 1)) * 2 - 1;
-    const v = ndl < 0.05 ? 0.30 : ndl < 0.32 ? 0.54 : 1.0;
+    // drei Stufen mit weichen Übergängen: gemalt, aber ohne kantige Flecken auf Stoff und Haut
+    const st = (a, b) => { const x = Math.max(0, Math.min(1, (ndl - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const v = 0.32 + 0.24 * st(-0.12, 0.14) + 0.44 * st(0.1, 0.52);
     const b = Math.round(v * 255);
     data[i * 4] = b; data[i * 4 + 1] = b; data[i * 4 + 2] = b; data[i * 4 + 3] = 255;
   }
@@ -139,7 +141,7 @@ const FIG_FRAG_MAIN = /* glsl */`
     // Kantenlicht: schmaler Saum, Sonnenseite warm, Schattenseite kühl und schwach
     vec3 lumoV = normalize(vViewPosition);
     float lumoNdv = 1.0 - clamp(dot(lumoN, lumoV), 0.0, 1.0);
-    float lumoRimW = smoothstep(0.58, 0.74, lumoNdv) * (1.0 - lumoFlat);
+    float lumoRimW = smoothstep(0.55, 0.85, lumoNdv) * (1.0 - lumoFlat) * (0.18 + 0.82 * smoothstep(0.02, 0.35, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));   // dunkle Hosen bekommen fast keinen hellen Saum
     float lumoSunSide = clamp(lumoNdl * 0.5 + 0.5, 0.0, 1.0);
     vec3 lumoChroma = lumoLc / max(lumoLi, 1e-3);
     float lumoStr = clamp(lumoLi / 2.6, 0.3, 1.0) * uLumoRim;
@@ -148,6 +150,7 @@ const FIG_FRAG_MAIN = /* glsl */`
     // Flache Teile (Augen, Mund): gemalt, folgen nur der Helligkeit der Szene
     float lumoExposure = clamp(lumoLi * 0.26 + 0.28, 0.3, 1.05);
     outgoingLight = mix(outgoingLight, diffuseColor.rgb * lumoExposure, lumoFlat);
+    { float hm = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (hm > 0.8) outgoingLight *= (0.8 + (1.0 - exp(-(hm - 0.8) * 2.0)) * 0.16) / hm; }   // helle Schuhe und Hemden überstrahlen nicht
   #else
     outgoingLight = mix(outgoingLight, diffuseColor.rgb * 0.9, lumoFlat);
   #endif

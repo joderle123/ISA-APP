@@ -86,6 +86,8 @@ const OUTLINE_SHADER = {
     }
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
+      // ungültige Pixel (NaN/unendlich) nie weitergeben: der Bloom würde sie über das ganze Bild verteilen
+      float summe = c.r + c.g + c.b; if (!(summe >= 0.0 && summe < 3000.0)) c = vec4(0.4, 0.4, 0.4, 1.0);
       float dc = linD(vUv);
       vec2 o = uTexel * uThick;
       float dl = linD(vUv - vec2(o.x, 0.0)), dr = linD(vUv + vec2(o.x, 0.0));
@@ -419,7 +421,7 @@ export function createRenderer({ canvas, quality: qInfo, events, look: startLook
     tiefe.material.toneMapped = false;
     tiefe.enabled = (q.ao || 0) > 0 || dof.amount > 0;
     composer.addPass(tiefe);
-    const bloom = new UnrealBloomPass(new THREE.Vector2(w * q.bloomScale, h * q.bloomScale), q.bloom, 0.45, 1.0);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(w * q.bloomScale, h * q.bloomScale), q.bloom, 0.45, 1.06);
     // Bloom in halber/viertel Auflösung: die Mips sind ohnehin geblurrt, das spart auf dem iPad viel Füllrate
     const bloomSetSize = bloom.setSize.bind(bloom);
     bloom.setSize = (bw, bh) => bloomSetSize(Math.max(2, Math.round(bw * q.bloomScale)), Math.max(2, Math.round(bh * q.bloomScale)));

@@ -36,6 +36,29 @@ const roh = (n) => String(n || '').replace(/\.\d+$/, '');
 const FLAGGE = { Skin: 1, Skin_Darker: 1, Face: 2, Eye: 2, Eyebrows: 2 };
 const HAAR = /^(Hair|Hair_Brown|Hair_Blond|Hair_White|Eyebrows|Moustache)$/;
 
+// Weiche Normalen: die Modelle sind kantig schattiert (jedes Dreieck eine Fläche). Eckpunkte an derselben Stelle bekommen
+// die gemittelte Richtung, außer an echten Kanten (Kragen, Sohle). Einmal je Modellteil, danach gemerkt.
+const GLATT = new WeakMap();
+function glatteNormalen(g) {
+  if (GLATT.has(g)) return GLATT.get(g);
+  const p = g.attributes.position, alt = g.attributes.normal, ix = g.index, n = p.count, m = ix ? ix.count : n;
+  const orte = new Map(), ort = new Int32Array(n);
+  for (let i = 0; i < n; i++) { const k = Math.round(p.getX(i) * 4000) + '|' + Math.round(p.getY(i) * 4000) + '|' + Math.round(p.getZ(i) * 4000); let o = orte.get(k); if (o === undefined) { o = orte.size; orte.set(k, o); } ort[i] = o; }
+  const flaechen = Array.from({ length: orte.size }, () => []), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < m; i += 3) {
+    const [x, y, z] = ix ? [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)] : [i, i + 1, i + 2];
+    a.fromBufferAttribute(p, x); b.fromBufferAttribute(p, y); c.fromBufferAttribute(p, z); b.sub(a); c.sub(a); b.cross(c);   // Länge = doppelte Fläche (Gewicht)
+    const l = b.length(); if (l < 1e-14) continue; const f = [b.x, b.y, b.z, l]; flaechen[ort[x]].push(f); flaechen[ort[y]].push(f); flaechen[ort[z]].push(f);
+  }
+  const neu = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    a.fromBufferAttribute(alt, i).normalize(); let sx = 0, sy = 0, sz = 0;
+    for (const f of flaechen[ort[i]]) if ((f[0] * a.x + f[1] * a.y + f[2] * a.z) / f[3] > 0.25) { sx += f[0]; sy += f[1]; sz += f[2]; }
+    b.set(sx, sy, sz); if (b.lengthSq() < 1e-20) b.copy(a); else b.normalize(); b.toArray(neu, i * 3);
+  }
+  const r = new THREE.BufferAttribute(neu, 3); GLATT.set(g, r); return r;
+}
+
 function baustein(o) {
   for (let n = o; n; n = n.parent) {
     const m = /^([A-Za-z0-9]+)_(Head|Body|Legs|Feet|Pants)/.exec(n.name || '');
@@ -44,6 +67,8 @@ function baustein(o) {
   return null;
 }
 
+// Bodenhöhe der Spielwelt (setzt spiel.js): fn(x, z) in Metern, nur für Figuren direkt in dieser Szene
+export const BODEN = { fn: null, szene: null };
 export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', haut, haar, oben, unten, schuhe, hoehe = 1.72, frisur = null, kopf = null, kopfFarbe = null, brille = null, brilleArt = null, ruecken = null, rueckenFarbe = null, hals = null, halsFarbe = null, huefte = null, huefteFarbe = null, winter = null } = {}) {
   if (!cache.has(modell)) cache.set(modell, new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(puffer(DATEN[modell]), '', ok, nein)));
   const gltf = await cache.get(modell);
@@ -80,7 +105,8 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   }
   const ziel = { Body: oben, Legs: unten, Feet: schuhe };
   for (const t of teile) {
-    const g = t.mesh.geometry = t.mesh.geometry.clone(), n = g.attributes.position.count;
+    const roheForm = t.mesh.geometry, g = t.mesh.geometry = roheForm.clone(), n = g.attributes.position.count;
+    if (g.attributes.normal) g.setAttribute('normal', glatteNormalen(roheForm));
     let c;
     if (t.name === 'Skin' && haut) c = new THREE.Color(haut);
     else if (t.name === 'Skin_Darker' && haut) c = new THREE.Color(haut).multiplyScalar(0.82);
@@ -135,7 +161,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     }
   }
   if (h > 0.1) group.scale.multiplyScalar(hoehe / h);
-  const huelle = new THREE.Group(); huelle.add(group);
+  const huelle = new THREE.Group(); huelle.add(group); let bodenAn = false;
   // Frisur und Kopfbedeckung (wie RESPAWN): an den Kopfknochen, in Ruhelage ausgerichtet; deckt sie den Kopf, fällt das kurze Haar weg
   if (frisur || kopf || brille) {
     let kb = null; group.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) kb = o; });
@@ -557,6 +583,9 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       if (redeAn) KOPF.quaternion.copy(kopfRedeVor);
       if (bAktiv) { if (NACKEN) NACKEN.quaternion.copy(nackenVor); KOPF.quaternion.copy(kopfVor); }   // Blick nicht aufaddieren, falls ein Clip den Kopf nicht bewegt
       mixer.update(dt);
+      // Schuhe stehen AUF dem Boden: drinnen liegt der Belag 10 cm höher als das Gelände (vorher sanken die Füße ein)
+      if (!sitzt && BODEN.fn && huelle.parent === BODEN.szene) { group.position.y = Math.max(0, BODEN.fn(huelle.position.x, huelle.position.z) - huelle.position.y) / (huelle.scale.y || 1); bodenAn = true; }
+      else if (bodenAn && !sitzt) { group.position.y = 0; bodenAn = false; }
       if (sitzt) sitzPose();
       // Atmen: Brustkorb hebt sich kaum sichtbar (≈1°, alle 4–5 s) – nur im Stehen/Sitzen
       atemT += dt; atemAn = !!BRUST && !!RUHIG[jetztName];
