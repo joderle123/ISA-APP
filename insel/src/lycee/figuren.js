@@ -489,7 +489,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       const H = HAND[s]; if (H.w && !H.fahr) continue; wp(ARM[s].O, _o1); H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3();
       const G = trotti && Z && Z.griffe && Z.griffe[vz > 0 ? 0 : 1];
       if (G) { G.updateWorldMatrix(true, false); G.getWorldPosition(H.ziel).addScaledVector(_fz, -0.045).addScaledVector(_fu, 0.03); H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.faust = 1; }
-      else { const sw = trotti ? 0 : Math.cos((schubT + (vz > 0 ? 0.25 : 0.75)) * Math.PI * 2) * schubW; H.ziel.copy(_o1).addScaledVector(_fx, vz * (0.2 + 0.1 * (1 - schubW))).addScaledVector(_fz, 0.1 + sw * 0.24).addScaledVector(_fu, -0.44 + Math.abs(sw) * 0.08); H.richtung.copy(H.ziel).sub(_o1).addScaledVector(_fz, 0.2).normalize(); H.faust = 0.35; }
+      else { const sw = trotti ? 0 : Math.cos((schubT + (vz > 0 ? 0.25 : 0.75)) * Math.PI * 2) * schubW; H.ziel.copy(_o1).addScaledVector(_fx, vz * (0.2 + 0.1 * (1 - schubW))).addScaledVector(_fz, 0.1 + sw * 0.24).addScaledVector(_fu, -0.44 + Math.abs(sw) * 0.08); const eng = (Z && Z.eng) || 0; if (eng > 0.01) H.ziel.lerp(_bz.copy(_o1).addScaledVector(_fx, -vz * 0.13).addScaledVector(_fz, 0.12).addScaledVector(_fu, 0.5), eng); H.richtung.copy(H.ziel).sub(_o1).addScaledVector(_fz, 0.2 * (1 - eng)).normalize(); H.faust = 0.35 * (1 - eng); }
       H.flaeche.copy(_fu).multiplyScalar(-1); H.pol.copy(_fu).multiplyScalar(-1).addScaledVector(_fx, vz * 0.5).addScaledVector(_fz, -0.4); H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true;
     }
   };

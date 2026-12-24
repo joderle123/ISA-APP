@@ -49,6 +49,7 @@ import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } f
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
 import { createSchneemann } from './schneemann.js';
+import { createEisbahn, auf as aufEisbahn, EIS as EISBAHN } from './eis.js';
 import { createLaubhaufen } from './laubhaufen.js';
 import { createPfuetzen } from './pfuetzen.js';
 import { autoMaterial } from './autos.js';
@@ -101,6 +102,9 @@ const FIGUREN = [
 
 export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const params = new URLSearchParams(location.search);
+  const MONAT_JETZT = (() => { const m = +params.get('monat'); return m >= 1 && m <= 12 ? m : new Date().getMonth() + 1; })();
+  const SAISON_AN = { herbst: MONAT_JETZT >= 9 && MONAT_JETZT <= 11, halloween: MONAT_JETZT === 10, weihnacht: MONAT_JETZT === 12, winter: MONAT_JETZT === 12 || MONAT_JETZT <= 2, fruehling: MONAT_JETZT >= 3 && MONAT_JETZT <= 5, sommer: MONAT_JETZT >= 6 && MONAT_JETZT <= 8 };
+  let eisbahn = null;   // Eisbahn im Winter (eis.js)
   const test = params.has('test');
   const schritt = async (p, t) => { onProgress(p, t); await new Promise((r) => requestAnimationFrame(() => r())); };
   const events = createEvents();
@@ -188,7 +192,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   welt.orte.meinPlatz = { x: -22.1, z: -24.4 };   // eigener Platz in Saal 1.04 (Arbeitsblätter, Lektionen, Prüfungs-Training)
   let paket = ladePaket();   // Aufgaben der Lehrperson (Phase 2) oder Grundaufgaben
   scene.add(welt.gruppe);
-  BODEN.szene = scene; BODEN.fn = (x, z) => (welt.raumBei(x, z) ? 0.1 : (z > 40.5 && z < 44) || (z > 52 && z < 55) ? 0.14 : z >= 44 && z <= 52 ? 0.02 : Math.abs(x) < 46 && z > -2 ? 0.06 : 0.05);
+  BODEN.szene = scene; BODEN.fn = (x, z) => (eisbahn && eisbahn.an() && aufEisbahn(x, z) ? EISBAHN.y + 0.045 : welt.raumBei(x, z) ? 0.1 : (z > 40.5 && z < 44) || (z > 52 && z < 55) ? 0.14 : z >= 44 && z <= 52 ? 0.02 : Math.abs(x) < 46 && z > -2 ? 0.06 : 0.05);
   const sky = createSky({ scene, renderer: rr.renderer, audio, quality: { ...q, shadowSize: Math.min(q.shadowSize || 0, 2048), shadowSpan: 28 }, events });
   sky.time.paused = true;
   sky.setStorm(0);   // der Himmel der Insel hat ein Gewitter am Rand – im Lycée nicht
@@ -410,6 +414,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'frauen', stil: 'Adventurer', haut: '#f1c7a2', haar: '#c9a15a', oben: '#3fa66b', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.6, steht: [8.25, -65.65, 0, 'sitzt'] },
     { modell: 'menschen', stil: 'Casual', haut: '#9b6a45', haar: '#1b1410', oben: '#d9693f', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7, steht: [19.7, -58.35, Math.PI, 'sitzt'] },
   ];
+  // Eisbahn im Innenhof (eis.js): drei Leute drehen im Winter ihre Runden
+  if (SAISON_AN.winter) STATISTEN.push(
+    { modell: 'frauen', stil: 'Casual', haut: '#c68e64', haar: '#2b1d14', oben: '#3fa6a0', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.64, kopf: 'muetze', kopfFarbe: '#e0584f', schal: '#f4f1ea', eis: { cx: -10, cz: -45.4, rx: 4.9, rz: 3.2, ph: 0, tempo: 0.42 } },
+    { modell: 'menschen', stil: 'Casual', haut: '#f1c7a2', haar: '#7a4a2a', oben: '#e0584f', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.74, kopf: 'muetze', kopfFarbe: '#2d5a8c', schal: '#ffd166', eis: { cx: -10, cz: -45.4, rx: 3.8, rz: 2.35, ph: 2.2, tempo: 0.5 } },
+    { modell: 'frauen', stil: 'Adventurer', haut: '#8d5a3b', haar: '#1b1410', oben: '#6b7fd0', unten: '#2b2b33', schuhe: '#ffffff', hoehe: 1.6, kopf: 'muetze', kopfFarbe: '#e9b949', schal: '#3fa6a0', eis: { cx: -10, cz: -45.4, rx: 2.6, rz: 1.4, ph: 4.3, tempo: 0.46 } });
   let brett = null;
   async function statistenLaden() {
     for (const d of STATISTEN) {
@@ -523,7 +532,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         let dy = zielYaw - x.f.group.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         x.f.group.rotation.y += dy * Math.min(1, dt * 2.5);
       }
-      if (x.d.steht) continue;
+      if (x.d.steht || x.d.eis) continue;   // Eisbahn: eis.js bewegt sie
       if (x.d.skate) {   // hin und her rollen, an den Enden kurz stehen
         if (x.warte > 0) { x.warte -= dt; continue; }
         const [a, b] = x.d.skate; x.p.x += x.richtung * 3.2 * dt;
@@ -824,6 +833,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
       ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum'], ['ballrunde', '⚽', 'Ballrunde', 'Hof · kurz und schnell']];
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
+    if (eisbahn && eisbahn.an()) { const e = ia.liste.find((i) => i.tu === 'eisSlalom'); if (e) liste.unshift({ sy: '⛸️', t: 'Eisbahn: Slalom', x: 'Innenhof · nur im Winter', e }); }
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
@@ -831,7 +841,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
-      const REK = { korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
+      const REK = { eisSlalom: () => M.eisBest && String(M.eisBest).replace('.', ',') + ' s', korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
       for (const x of liste) { const id = (x.e && x.e.tu) || x.spezial; const n = SIEGE[id] ? M[SIEGE[id]] || 0 : 0; const r = REK[id] ? REK[id]() : ''; x.rek = n ? '🏆 ' + n : r ? '⭐ ' + r : ''; }
     }
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
@@ -1005,7 +1015,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     turnhalle: ['Hall des sports', 'Volleyball'], sepas: ['SePAS', 'Bonbon, der Schulhund, wohnt hier'],
   };
   function auftragZeigen(rid = raumAlt) {
-    const a = ORT_AUFGABE[rid] || (rid ? null : ['Schulhof', 'Basketball, Tischtennis, Skaten · Stade: Fußball und Elfmeter']);
+    const a = ORT_AUFGABE[rid] || (rid ? null : eisbahn && eisbahn.an() && steuerung.pos.z < -30 && Math.abs(steuerung.pos.x) < 30 ? ['Innenhof', 'Eisbahn: frei fahren, Pirouette drehen oder Slalom gegen die Uhr'] : ['Schulhof', 'Basketball, Tischtennis, Skaten · Stade: Fußball und Elfmeter']);
     const r = rid ? welt.raeume && welt.raeume.find && welt.raeume.find((x) => x.id === rid) : null;
     ui.auftrag({ kapitel: 'Annexe Junglinster', titel: a ? a[0] : (r && r.name) || 'Annexe', ziel: a ? a[1] : 'Hier kannst du dich umschauen.', ort: true });
   }
@@ -1850,6 +1860,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       tex.needsUpdate = true;
     };
   })();
+  eisbahn = createEisbahn({ scene, camera, steuerung, ui, ton, vib, wucht, spieler: () => spieler });
   const schneemann = createSchneemann({ scene, steuerung, ui, ton, vib });   // Winter: Schneemann bauen auf dem Hof
   // ---------- Tanzfläche im Pausenraum (Kantine): 3×3 Leuchtfliesen, blinken beim Tanz-Spiel im Takt ----------
   const tanzFliesen = [];
@@ -1876,7 +1887,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
-    schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
+    schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null);
@@ -1926,7 +1937,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     if (i.tu === 'statist') { gruss(i.st); sperreBis = performance.now() + 1200; return; }
     // Minispiele in der Welt (eigene Steuerung): nicht als Ablauf sperren – sonst enden sie sofort
-    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
+    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen', 'eisSlalom', 'pirouette'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
     imGespraech = true; input.setEnabled(false); steuerung.frei = false; ui.hinweis(null); vib(12);
     try { await ia.tu(i); } finally { imGespraech = false; input.setEnabled(true); steuerung.frei = true; sperreBis = performance.now() + 350; }
   }
@@ -1985,8 +1996,6 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let saisonT = 0;
   // Jahreszeit nach dem echten Datum (keine Kapitel mehr): Laub im Herbst, Schnee von Dezember bis Februar, Blüten im April.
   // Deko je Monat (requisiten.js, plaetze mit saison). Für Tests: ?monat=7
-  const MONAT_JETZT = (() => { const m = +params.get('monat'); return m >= 1 && m <= 12 ? m : new Date().getMonth() + 1; })();
-  const SAISON_AN = { herbst: MONAT_JETZT >= 9 && MONAT_JETZT <= 11, halloween: MONAT_JETZT === 10, weihnacht: MONAT_JETZT === 12, winter: MONAT_JETZT === 12 || MONAT_JETZT <= 2, fruehling: MONAT_JETZT >= 3 && MONAT_JETZT <= 5, sommer: MONAT_JETZT >= 6 && MONAT_JETZT <= 8 };
   let dekoGesetzt = false;
   {   // Wanduhr über dem Schild der Halle (Kapitel 3: Yusuf schaut dauernd hoch) – zeigt die Spielzeit wie alle Wanduhren
     const rand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.06, 32), new THREE.MeshLambertMaterial({ color: '#2d3d5c' }));
@@ -2082,6 +2091,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       zu: () => { canvas.style.filter = ''; steuerung.emote = null; if (spieler && spieler.pose) spieler.pose(null); steuerung.kameraAus = false; steuerung.frei = true; input.setEnabled(true); foto = null; rr.setDof(0); steuerung.kamera(0.016, true); },
     });
   };
+  let eisHof = false;
   let laeuft = false, raumAlt = undefined, klangT = 1, trommelT = 1;
   // Während eines Minispiels auf eigener Fläche (Bandprobe, Tischtennis, Freiwurf) ruht die 3D-Welt fast ganz:
   // sie ist ohnehin verdeckt, und der Takt im Spiel braucht die Rechenzeit.
@@ -2157,6 +2167,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     verkehr.tick(dt, imGespraech || !laeuft);
     haustier.tick(dt, !!(laeuft && S && spieler && spieler.group.visible));
     schneemann.tick(dt, SAISON_AN.winter);
+    if (eisbahn) eisbahn.tick(dt, SAISON_AN.winter && !saisonAlt, statisten);
     laub.tick(dt, laubAn);
     pfuetzen.tick(dt, fruehlingAn || regenJetzt > 0.3);
     if (wiese) wiese.tick(dt, { camera, fuss: steuerung.pos, an: !SAISON_AN.winter && rr.qualityName !== 'low' });
@@ -2209,6 +2220,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     // Raum
     const raum = welt.raumBei(p.x, p.z);
     const rid = raum ? raum.id : null;
+    { const n = !rid && !!eisbahn && eisbahn.an() && steuerung.pos.z < -30 && Math.abs(steuerung.pos.x) < 30; if (n !== eisHof) { eisHof = n; if (rid === raumAlt && !wegTick) auftragZeigen(rid); } }   // Innenhof im Winter: Eisbahn
     if (rid !== raumAlt) { if (raumAlt !== undefined) ui.raum(raum ? raum.name : 'Schulhof'); raumAlt = rid; raumHall(rid); if (!wegTick) auftragZeigen(rid); }   // Wegsuche: Anweisung bleibt stehen
     raumLicht.intensity += ((raum ? 1.15 + 0.8 * ABEND.value : 0) - raumLicht.intensity) * Math.min(1, dt * 3); RAUMGLUT.value = ABEND.value * Math.max(0.3, 1 - raumLicht.intensity / 1.15);
     // Geräusche: draußen Wind und Vögel (am Tag), auf dem Hof Stimmen; drinnen leise, in der Kantine Geschirr. Kein Meer.
@@ -2235,7 +2247,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     iaNah = frei ? ia.naechste(p) : null;
     if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
-    if (!iaNah && frei) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
+    if (!iaNah && frei && !(eisbahn && eisbahn.aktiv())) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
     const imMinispiel = ballrunde.aktiv() || volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || rennen.aktiv() || kickerAn;
     ui.hinweis(imMinispiel ? null : iaNah ? iaNah.text : null);
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
@@ -2284,7 +2296,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
     los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
-    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
+    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
     tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, schneeSpiel, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,

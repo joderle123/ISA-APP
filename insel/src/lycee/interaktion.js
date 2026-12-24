@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -112,6 +112,10 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   if (billard) { dazu(BILLARD_TISCH.x - 1.5, BILLARD_TISCH.z, 1.2, 'Billard spielen', 'billard', { prio: 1 }); dazu(BILLARD_TISCH.x + 1.5, BILLARD_TISCH.z, 1.2, 'Billard spielen', 'billard', { prio: 1 }); }
   dazu(8.9, -7.6, 1.1, 'Musik wechseln', 'jukebox', { prio: 1 });
   if (tanzen) dazu(TANZ.x, TANZ.z, 1.5, 'Tanzfläche: im Takt tanzen', 'tanzen', { prio: 1 });
+  if (eisbahn) {
+    dazu(-10, -40.6, 1.9, '⛸️ Eis-Slalom starten', 'eisSlalom', { prio: 1, yaw: Math.PI, wenn: () => eisbahn.an() && !eisbahn.aktiv() });
+    dazu(-10, -45.4, 7, '⛸️ Pirouette', 'pirouette', { prio: -1, wenn: () => eisbahn.aufEis() && !eisbahn.aktiv() });
+  }
   // Winter: Schneemann auf dem Schulhof (schneemann.js) – starten am Stock, beim Bauen dort absetzen
   if (schneemann) {
     dazu(12.4, 20.6, 1.9, 'Schneemann bauen', 'schneemann', { prio: 1, wenn: () => winter() && !schneemann.fertig && !schneemann.aktiv() });
@@ -350,6 +354,15 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const neu = r.best > (s.merke.volleyRekord || 0); if (neu) s.merke.volleyRekord = r.best; sichern();
         if (await ui.ergebnis({ titel: 'Volleyball mit ' + (pa ? pa.name : 'Ben'), sterne: r.best >= 20 ? 3 : r.best >= 12 ? 2 : r.best >= 5 ? 1 : 0, gross: r.punkte, einheit: 'Punkte', rekord: neu && r.best > 3, werte: [['Längster Ballwechsel', r.best], ['Rekord', s.merke.volleyRekord || 0]] })) return tu(i);
         return;
+      }
+      case 'pirouette': eisbahn.pirouette(); return;
+      case 'eisSlalom': {
+        for (;;) {
+          const r = await eisbahn.slalom(); if (!r) return;
+          const alt = s.merke.eisBest || 0, rekord = !alt || r.zeit < alt; if (rekord) s.merke.eisBest = r.zeit; s.merke.eisSlalom = (s.merke.eisSlalom || 0) + 1; s.merke.eisMedaille = Math.max(s.merke.eisMedaille || 0, r.sterne); sichern(); ton('melodie2');
+          const n = await ui.ergebnis({ titel: 'Eis-Slalom', sterne: r.sterne, gross: r.zeit.toFixed(1).replace('.', ','), einheit: 'Sekunden', rekord: rekord && alt > 0, werte: [['Beste Zeit', s.merke.eisBest.toFixed(1).replace('.', ',') + ' s'], ['Gold ab', '24 s']] });
+          if (!n) return;
+        }
       }
       case 'schneemann': {
         const r = await schneemann.start({ farbe: farbeOben() });

@@ -364,7 +364,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     // Rampe zum Eingang (Stufen): leicht anheben
     { const zy = (pos.z > -2 && pos.z < -0.6 && Math.abs(pos.x) < 4.2) ? 0.16 : 0; pos.y += (zy - pos.y) * Math.min(1, dt * 12); }
     if (s.figur) {
-      s.figur.group.position.copy(pos); s.figur.group.rotation.y = s.yaw;
+      s.figur.group.position.copy(pos); s.figur.group.rotation.y = s.yaw + (s.eisDreh || 0);
       // Neigung: in die Kurve (seitlich) und beim Anlaufen/Bremsen (vor/zurück) – klein und weich
       const g = s.figur.group; if (g.rotation.order !== 'YXZ') g.rotation.order = 'YXZ';
       if (dt > 0 && yawAlt !== null && !s.sitzt) {
@@ -379,7 +379,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       const zappel = idleZeit > 8 && ((idleZeit - 8) % 14) < 2.8;   // im Stand: ab und zu umschauen
       const emo = s.emote && performance.now() < s.emoteBis;   // emoteVor: auch im Laufen (Schuss, Jubel)
       const lauf = s.sitzt ? 'Idle' : emo && s.emoteVor ? s.emote : s.eis && s.tempo > 0.4 ? 'Idle' : s.tempo > 2.9 ? 'Run' : s.tempo > 0.3 ? 'Walk' : emo ? s.emote : zappel ? 'Idle_Neutral' : 'Idle';
-      if (s.figur.fahren) { const E = s.eisF = s.eisF || { art: 'eis', kraft: 0 }; const gleitet = s.eis && s.tempo > 0.25 && !emo && !s.sitzt; if (gleitet) { E.kraft = staerke > 0.05 ? 1 : 0; s.figur.fahren(E); s.eisAn = true; } else if (s.eisAn) { s.eisAn = false; s.figur.fahren(null); } }   // Eislaufen: gleiten und abdrücken
+      if (s.figur.fahren) { const E = s.eisF = s.eisF || { art: 'eis', kraft: 0 }; const gleitet = s.eis && (s.tempo > 0.25 || s.eisDreh) && !emo && !s.sitzt; if (gleitet) { E.kraft = staerke > 0.05 && !s.eisDreh ? 1 : 0; E.eng = s.eisEng || 0; s.figur.fahren(E); s.eisAn = true; } else if (s.eisAn) { s.eisAn = false; s.figur.fahren(null); } }   // Eislaufen: gleiten und abdrücken
       s.figur.spiele(lauf, { tempo: lauf === 'Walk' ? Math.max(0.7, Math.min(1.3, s.tempo / GEHEN)) : lauf === 'Run' ? Math.max(0.8, Math.min(1.15, s.tempo / RENNEN)) : 1 });
     }
     s.laeuft = s.tempo > 0.3;
