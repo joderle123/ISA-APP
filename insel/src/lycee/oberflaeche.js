@@ -543,6 +543,10 @@ export function brunnen(material) {
   gr.position.set(-8, 0, 18); gr.userData.zeit = zeit; gr.userData.eis = eis; return gr;
 }
 // Schnee auf Laub und Nadeln: liegt auf den Blättern, die nach oben zeigen, darunter bleibt das Grün sichtbar
-export const LAUBSCHNEE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uSchnee;').replace('#include <color_fragment>', `#include <color_fragment>
+export const LAUBSCHNEE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uSchnee;\nuniform float uHerbst;\nvarying float vStamm;').replace('#include <color_fragment>', `#include <color_fragment>
+  // Herbst: jeder Baum hat seine eigene Farbe (Gold, Orange, Rot, noch grünlich), einzelne Blattbüschel weichen ab
+  if (uHerbst > 0.01) { float hl = clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 3.4, 0.0, 1.35), hn = texture2D(uDetail, vVeilPos.xz * 0.21 + vVeilPos.y * 0.17).r, hk = clamp(vStamm + (hn - 0.5) * 0.9, 0.0, 1.0);
+    vec3 hf = mix(vec3(0.45, 0.47, 0.06), vec3(0.86, 0.5, 0.035), smoothstep(0.0, 0.28, hk)); hf = mix(hf, vec3(0.84, 0.25, 0.025), smoothstep(0.4, 0.72, hk)); hf = mix(hf, vec3(0.55, 0.065, 0.03), smoothstep(0.78, 1.0, hk));
+    diffuseColor.rgb = mix(diffuseColor.rgb, hf * (0.45 + 0.75 * hl), uHerbst); }
   if (uSchnee > 0.01) { vec3 ln = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float ll = length(ln); float hoch = ll > 1e-12 && ll < 1e12 ? abs(ln.y / ll) : 0.0;
     float sn = texture2D(uDetail, vVeilPos.xz * 0.9 + vVeilPos.y * 0.13).r; diffuseColor.rgb = mix(diffuseColor.rgb * 0.85, vec3(0.84, 0.9, 0.98), uSchnee * (0.3 + 0.62 * smoothstep(0.3, 0.8, hoch + (sn - 0.5) * 0.7))); }`);

@@ -273,3 +273,11 @@ export const tischgestell = (x, z) => kopie(einmal('gestell', () => {
   rohr(B, [V(0.1, 0.66, 0.52), V(0.1, 0.62, 0.55), V(0.1, 0.6, 0.575), V(0.1, 0.63, 0.59)], 0.006, M, 5);
   return B.fertig();
 }), x, 0, z);
+// Rucksack, hängt am Stuhl: Rücken bei x = 0, wächst nach +x; Höhe 0,36 m, Unterkante y = 0
+export const rucksack = (farbe, x, y, z, rot = 0) => kopie(einmal('sack' + F(farbe).getHexString(), () => {
+  const B = bau(), D = F(farbe).multiplyScalar(0.72), H = F(farbe).multiplyScalar(1.12), Z = '#d8dbe0';
+  polster(B, 0.075, 0.17, 0, 0.072, 0.17, 0.125, farbe, { e: 0.5, n: 14 }); polster(B, 0.148, 0.1, 0, 0.032, 0.085, 0.098, H, { e: 0.42, n: 12 }); polster(B, 0.13, 0.245, 0, 0.022, 0.035, 0.09, D, { e: 0.5, n: 10 });
+  rohr(B, [V(0.162, 0.186, -0.085), V(0.176, 0.187, 0), V(0.162, 0.186, 0.085)], 0.0035, Z, 4); rohr(B, [V(0.03, 0.33, -0.03), V(0.03, 0.39, -0.02), V(0.03, 0.39, 0.02), V(0.03, 0.33, 0.03)], 0.007, D, 5);
+  for (const s of [-1, 1]) rohr(B, [V(0.03, 0.31, s * 0.06), V(-0.03, 0.44, s * 0.062), V(-0.06, 0.4, s * 0.064)], 0.009, D, 4);
+  return B.fertig();
+}), x, y, z, rot);

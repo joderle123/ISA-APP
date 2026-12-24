@@ -11,7 +11,11 @@ import naturBin from './modelle/natur.glb';
 const puffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 
 // Wind: je höher über dem Boden des Modells, desto mehr Bewegung; Phase aus der Position des Baums
-const WIND = (staerke) => (vs) => vs.replace('void main() {', 'uniform float uWind;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
+const WIND = (staerke) => (vs) => vs.replace('void main() {', 'uniform float uWind;\nvarying float vStamm;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
+    vStamm = 0.4;
+    #ifdef USE_INSTANCING
+      vStamm = fract(sin(dot(floor(instanceMatrix[3].xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453);
+    #endif
     float nwH = max(position.y - 0.4, 0.0);
     float nwP = position.x * 0.5 + position.z * 0.4;
     #ifdef USE_INSTANCING
@@ -47,10 +51,10 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     if (matCache.has(key)) return matCache.get(key);
     const m = new THREE.MeshLambertMaterial({ map: q.map || null, color: q.color ? q.color.clone() : 0xffffff, alphaTest: q.alphaTest || 0, side: q.alphaTest ? THREE.DoubleSide : THREE.FrontSide });
     if (m.map) { m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 4; }
-    const wind = art === 'laub' ? WIND(baum ? 0.022 : 0.05) : null;
-    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit, uDetail: { value: detailTextur() }, uSchnee: SCHNEE } : baum ? { uDetail: { value: detailTextur() } } : undefined, vertex: wind || undefined, fragment: wind ? LAUBSCHNEE : baum ? RINDE : undefined });
+    const herbst = { value: 0 }, wind = art === 'laub' ? WIND(baum ? 0.022 : 0.05) : null;
+    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit, uDetail: { value: detailTextur() }, uSchnee: SCHNEE, uHerbst: herbst } : baum ? { uDetail: { value: detailTextur() } } : undefined, vertex: wind || undefined, fragment: wind ? LAUBSCHNEE : baum ? RINDE : undefined });
     matCache.set(key, m);
-    if (art === 'laub') laubMats.push({ m, baum, nadel: /Pine/i.test(q.name + ' ' + modell), blume: /Flower/i.test(q.name + ' ' + modell), farbe: m.color.clone() });
+    if (art === 'laub') laubMats.push({ m, name: q.name + ' ' + modell, herbst, baum, nadel: /Pine/i.test(q.name + ' ' + modell), blume: /Flower/i.test(q.name + ' ' + modell), farbe: m.color.clone() });
     return m;
   };
   // Plätze je Modell sammeln, dünnere Bodendecker bei wenig Leistung
@@ -108,10 +112,10 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
   // Jahreszeit: 'herbst' (warme Blätter), 'winter' (Frost: blasser, heller, Nadelbäume bleiben grün), sonst wie gemalt
   function saison(art) {
     for (const x of laubMats) {
-      x.m.color.copy(x.farbe); x.m.visible = true;
+      x.m.color.copy(x.farbe); x.m.visible = true; x.herbst.value = art === 'herbst' && !x.nadel && !x.blume && !/Grass|Clover|Fern/i.test(x.name) ? (x.baum ? 0.94 : 0.55) : 0;
       if (x.m.emissive) x.m.emissive.setRGB(0, 0, 0);
       if (art === 'winter' && ((x.baum && !x.nadel) || x.blume)) { x.m.visible = false; x.m.needsUpdate = true; continue; }   // Dezember: Laubbäume kahl, keine Blumen (Jugend-Kritik: „Laub im Schnee“)
-      if (art === 'herbst' && !x.nadel) x.m.color.multiply(new THREE.Color(x.baum ? 0xffb066 : 0xf2d49a));
+      if (art === 'herbst' && !x.nadel && !x.baum && !x.herbst.value) x.m.color.multiply(new THREE.Color(0xf2d49a));
       if (art === 'winter') {
         if (x.nadel) { if (x.m.emissive) x.m.emissive.setRGB(0.09, 0.1, 0.12); }
         else { x.m.color.set(0xa9bfa4); if (x.m.emissive) x.m.emissive.setRGB(0.02, 0.03, 0.03); }

@@ -5,7 +5,7 @@
 // Neue Teile nur dort, wo nichts steht (frei()). Keine echten Personen, keine Familiendaten, Telefonnummern nur 116 111.
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
-import { haengelampe, tasse } from './moebelform.js';
+import { haengelampe, tasse, rucksack } from './moebelform.js';
 
 const leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -168,9 +168,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
       const x = x0 + 5 + r * 2.1, z = z0 + 2.6 + c * 3.4 + dz; n++;
       if (n % 3 !== 1) {   // Ranzen hängt hinten am Stuhl
         const f = ranzenFarben[(n * 5) % ranzenFarben.length];
-        box(x + 0.85, x + 0.99, 0.42, 0.74, z - 0.12, z + 0.12, f, { art: 'innen' });
-        box(x + 0.99, x + 1.02, 0.46, 0.62, z - 0.09, z + 0.09, f.clone().multiplyScalar(0.8), { art: 'innen' });
-        box(x + 0.84, x + 0.86, 0.7, 0.9, z - 0.08, z - 0.06, hex('#2b2b33'), { art: 'innen' }); box(x + 0.84, x + 0.86, 0.7, 0.9, z + 0.06, z + 0.08, hex('#2b2b33'), { art: 'innen' });
+        B.teile.rund.push(rucksack(f, x + 0.87, 0.42, z));
       }
       if (n % 2) box(x - 0.2, x + 0.12, 0.76, 0.775, z - 0.2, z + 0.02, [C.zettel[0], C.zettel[2], C.zettel[3], C.zettel[4]][n % 4], { art: 'innen' });   // Heft
       if (n % 4 === 0) box(x - 0.24, x - 0.18, 0.76, 0.8, z + 0.1, z + 0.32, ranzenFarben[(n * 3) % ranzenFarben.length], { art: 'innen' });   // Mäppchen
