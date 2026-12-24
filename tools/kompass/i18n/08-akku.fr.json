@@ -729,5 +729,8 @@
  "{1}{2}jemandem zuhören": "{1}{2}écouter quelqu’un",
  "{1}{2}zur Schule gehen": "{1}{2}aller à l’école",
  "{1}{2}eine Serie schauen": "{1}{2}regarder une série",
- "{1}{2}lernen": "{1}{2}étudier"
+ "{1}{2}lernen": "{1}{2}étudier",
+ "Samstag. Dein Akku ist fast leer. Deine Familie macht einen Ausflug und möchte dich dabeihaben. Du willst allein Musik hören.": "Samedi. Ta batterie est presque vide. Ta famille part en excursion et aimerait que tu viennes. Toi, tu veux écouter de la musique au calme, sans personne.",
+ "Fährst du mit?": "Tu y vas ?",
+ "{1} ja, mit Kopfhörern": "{1} oui, avec un casque"
 }

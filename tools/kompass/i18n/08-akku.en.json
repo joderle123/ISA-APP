@@ -729,5 +729,8 @@
  "{1}{2}jemandem zuhören": "{1}{2}listening to someone",
  "{1}{2}zur Schule gehen": "{1}{2}walking to school",
  "{1}{2}eine Serie schauen": "{1}{2}watching a series",
- "{1}{2}lernen": "{1}{2}studying"
+ "{1}{2}lernen": "{1}{2}studying",
+ "Samstag. Dein Akku ist fast leer. Deine Familie macht einen Ausflug und möchte dich dabeihaben. Du willst allein Musik hören.": "Saturday. Your battery is nearly empty. Your family is going on a trip and wants you to come. You want to listen to music on your own.",
+ "Fährst du mit?": "Do you go?",
+ "{1} ja, mit Kopfhörern": "{1} yes, with headphones"
 }

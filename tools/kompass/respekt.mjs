@@ -10,7 +10,7 @@
 // Schutzregeln: keine Gruppe wird vorgeführt, keine Klischees über echte Gruppen, keine echten Merkmale von Jugendlichen der Gruppe.
 // Darum: Gemeinsamkeiten nur über Vorlieben, Vorurteile an erfundenen Personen und harmlosen Gruppen (Fans, Gamer, Erwachsene), Rollen nur per Karte.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 import { IPAD_BOX } from './zwickmuehlen.mjs';
 
@@ -410,9 +410,10 @@ function heft() {
     </div>
     <div class="ankreuzen">${feld('Bei so vielen Sätzen bin ich aufgestanden:', 'von ' + KREIS_SAETZE.length, 12)}</div>
     <div class="ankreuzen">${feld('Bei so vielen stand mindestens eine andere Person mit mir:', '', 12)}</div>
-    ${ankreuzen('Nach der Übung fühle ich mich der Gruppe:', ['näher', 'gleich', 'ferner'])}
+    ${ankreuzen('Nach der Übung fühle ich mich der Gruppe:', ['näher', 'gleich', 'weiter weg'])}
     ${teil('!', 'Mein Plan. Kreuz eins oder zwei an.')}
     ${tickliste(PLAN1, 2)}
+    ${fall('In der Pause sprecht ihr zu viert Portugiesisch. Eine neue Schülerin setzt sich dazu. Sie versteht kein Wort.', 'Wechselt ihr die Sprache?', ['ja', 'nein', 'eine Person übersetzt'])}
     <div style="flex:1"></div>
     ${check(['Ich weiß: Anders ist nicht falsch.', 'Ich kann Gemeinsamkeiten mit anderen finden.', 'Ich weiß: Jeder gehört zu vielen Gruppen.'])}
   `));

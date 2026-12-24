@@ -179,6 +179,7 @@ const FOK6_CSS = `
 .schild2 > div:last-child { border-bottom: 0; }
 .zeiten3 { display: flex; gap: 5mm; align-items: center; flex-wrap: wrap; flex: none; }
 .zeiten3 b { color: var(--k); font-family: 'Bricolage'; }
+.zeiten3 { gap: 9mm !important; } .zeiten3 .zahlkasten { gap: 1.5mm; }
 .eigenplan { border: 0.6mm solid var(--k); border-radius: 4mm; padding: 2.5mm 4mm; display: grid; gap: 1.2mm; flex: none; }
 .eigenplan .satz { font-size: 11pt; }
 .eigenplan .satz b { color: #b23157; } .eigenplan .satz b.d { color: #0b6b59; }
@@ -578,7 +579,7 @@ function heft() {
     ${tickliste(BELOHNUNG, 3)}
     ${teil('3', 'Nach 15 Minuten: der Bewegungs-Würfel')}
     <div class="wuerfel6">${WUERFEL.map(([e, t], i) => `<div><span class="z">${i + 1}</span><span class="e">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>
-    <div class="ankreuzen">${ankreuzen('Runde geschafft:', ['Haken ☑️'])}${ankreuzen('Drangeblieben bin ich:', ['gut', 'mal so, mal so', 'schwer'])}</div>
+    <div class="ankreuzen umbruch">${ankreuzen('Runde geschafft:', ['Haken ☑️'])}${ankreuzen('Drangeblieben bin ich:', ['gut', 'mal so, mal so', 'schwer'])}</div>
     ${wissen('Kurze Bewegungspausen helfen dem Kopf. In einem Versuch waren Kinder nach Bewegungspausen im Unterricht mehr bei der Sache (Mahar und andere, 2006). Wichtig: Die Pause hat ein Ende. Diese Methode heißt auch Tomaten-Methode. Der Erfinder hatte eine Küchenuhr in Form einer Tomate.')}
   `));
 

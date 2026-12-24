@@ -371,7 +371,7 @@
  "Unsere Regeln gelten überall: im Raum, auf dem Schulhof, im Bus und im Klassenchat.": "Nos règles valent partout : en classe, dans la cour, dans le bus et dans le chat de classe.",
  "Übung 3.4": "Exercice 3.4",
  "Wenn du Mobbing siehst, klopft das Herz. Viele erstarren und wissen nicht weiter. Mit einem kurzen Atem-Stopp kannst du wieder klar denken.": "Quand tu vois du harcèlement, ton cœur bat fort. Beaucoup se figent et ne savent plus quoi faire. Avec une courte pause pour respirer, tu peux de nouveau penser clairement.",
- "Stell dich hin. Füße fest auf den Boden, wie ein Baum mit Wurzeln.": "Mets-toi debout. Les pieds bien au sol, comme un arbre avec des racines.",
+ "Stell dich hin. Füße fest auf den Boden, wie ein Baum mit Wurzeln.": "Mets-toi debout, les pieds bien au sol, comme un arbre.",
  "Atme durch die Nase ein und zähl bis 4. Atme durch den Mund aus und zähl bis 6.": "Inspire par le nez en comptant jusqu’à 4. Expire par la bouche en comptant jusqu’à 6.",
  "Mach das dreimal. Spür, wie du ruhiger wirst.": "Fais-le trois fois. Sens comme tu deviens plus calme.",
  "Denk an einen sicheren Weg: Was würdest du jetzt tun?": "Pense à une façon sûre d’aider : que ferais-tu maintenant ?",
@@ -866,5 +866,11 @@
  "C": "C",
  "Ecke C": "Coin C",
  "D": "D",
- "Ich habe eine andere Idee.": "J’ai une autre idée."
+ "Ich habe eine andere Idee.": "J’ai une autre idée.",
+ "Alle lachen über einen Jungen aus der Klasse. Er lacht mit. Du weißt nicht, ob es ihm wehtut.": "Tout le monde rit d’un garçon de la classe. Il rit aussi. Tu ne sais pas si ça le blesse.",
+ "Was machst du zuerst?": "Que fais-tu en premier ?",
+ "{1} Stopp sagen": "{1} dire stop",
+ "{1} ihn allein fragen": "{1} lui demander, seul à seul",
+ "{1} weiter beobachten": "{1} continuer à observer",
+ "Weil": "Parce que"
 }

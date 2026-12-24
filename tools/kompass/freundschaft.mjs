@@ -9,7 +9,7 @@
 // offene Fragen · ein Nein ist kein Urteil über dich · Ich-Botschaft in drei Teilen · Klärungsgespräch in fünf Schritten ·
 // vier Warnsignale (Kontrolle, Ausnutzen, Druck, Schweigen müssen) · ein echter Freund hält dein Nein aus.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte,
+import { HIER, esc, fall, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 import { IPAD_BOX } from './zwickmuehlen.mjs';
 
@@ -499,9 +499,10 @@ function heft() {
       <span><span class="e">👆</span> <b>wenn ich führe</b></span><span class="z" style="justify-content:flex-start">${gesichter}</span>
       <span><span class="e">✏️</span> <b>zusammen</b></span><span class="z" style="justify-content:flex-start">${gesichter}</span>
     </div>
+    ${fall('Dein bester Freund entscheidet immer, was ihr macht. Meistens macht es Spaß. Heute willst du etwas anderes.', 'Sagst du es ihm?', ['ja', 'nein', 'beim nächsten Mal'])}
     <div class="zwei" style="align-items:end;flex:1;grid-template-columns:1fr 50mm">
       ${wissen('Wer immer folgen muss, fühlt sich bald unwohl oder klein. Bestimmt ein Freund immer, wo du bist und mit wem du redest? Das ist Kontrolle. In einer guten Freundschaft entscheidet ihr zusammen. Gute Freunde lassen dir Luft.')}
-      ${peep('g:k3-gruppe', 50)}
+      ${peep('g:k3-gruppe', 42)}
     </div>
   `));
 

@@ -137,11 +137,10 @@
  "Nach der Übung fühle ich mich der Gruppe:": "Après l’exercice, je me sens du groupe :",
  "{1} näher": "{1} plus proche",
  "{1} gleich": "{1} pareil",
- "{1} ferner": "{1} plus loin",
  "{1} Mein Plan. Kreuz eins oder zwei an.": "{1} Mon plan. Coche une ou deux idées.",
  "{1}{2}jemanden fragen, was er gern macht": "{1}{2}demander à quelqu’un ce qu’il aime faire",
  "{1}{2}drei Gemeinsamkeiten mit jemandem finden": "{1}{2}trouver trois points communs avec quelqu’un",
- "{1}{2}mich in der Pause zu jemand Neuem setzen": "{1}{2}m’asseoir à la pause à côté de quelqu’un de nouveau",
+ "{1}{2}mich in der Pause zu jemand Neuem setzen": "{1}{2}m’asseoir à côté d’un nouveau",
  "{1}{2}ein Wort in einer anderen Sprache lernen": "{1}{2}apprendre un mot dans une autre langue",
  "{1}{2}in der Gruppenarbeit alle fragen": "{1}{2}demander l’avis de tous en travail de groupe",
  "{1}{2}jemanden grüßen, den ich wenig kenne": "{1}{2}saluer quelqu’un que je connais peu",
@@ -953,5 +952,10 @@
  "„Das ärgert mich.“ „Ich kann nicht …“": "« Ça m’énerve. » « Je n’arrive pas à … »",
  "Werkzeug 3": "Outil 3",
  "Was wünsche ich mir?": "Qu’est-ce que je souhaite ?",
- "„Bitte …“ „Kannst du …?“": "« S’il te plaît … » « Tu peux … ? »"
+ "„Bitte …“ „Kannst du …?“": "« S’il te plaît … » « Tu peux … ? »",
+ "In der Pause sprecht ihr zu viert Portugiesisch. Eine neue Schülerin setzt sich dazu. Sie versteht kein Wort.": "À la récré, vous parlez portugais à quatre. Une nouvelle élève s’assoit avec vous. Elle ne comprend rien.",
+ "Wechselt ihr die Sprache?": "Vous changez de langue ?",
+ "{1} eine Person übersetzt": "{1} une personne traduit",
+ "Weil": "Parce que",
+ "{1} weiter weg": "{1} plus loin"
 }

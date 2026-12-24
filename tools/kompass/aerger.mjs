@@ -12,7 +12,7 @@
 // Vier Kapitel à Doppelstunde: 1 Wut verstehen · 2 Stopp, bevor es knallt · 3 Streit lösen · 4 Wieder gut machen
 //   node tools/kompass/aerger.mjs [<zielordner>]        (Standard: offline/kompass; Sprachen siehe ausgeben() in basis.mjs)
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, fall, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ideen, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, zeichnen, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 
 const ZIEL = process.argv[2] || join(HIER, '..', '..', 'offline', 'kompass');
@@ -358,6 +358,7 @@ function heft() {
     <div class="zehn">${Array.from({ length: 10 }, (_, i) => `<span style="background:${['#0e8a73', '#0e8a73', '#3fa35e', '#8cb93d', '#e0b62c', '#e0a400', '#e07b0b', '#e05a2b', '#d4446c', '#b2203f'][i]}">${i + 1}</span>`).join('')}</div>
     <div class="satz"><b style="color:var(--k)">Mein erstes Warnsignal ist meistens:</b><span class="l"></span></div>
     ${wissen('Je früher du bremst, desto leichter geht es. Bei 3 oder 4 ist das noch einfach. Bei 9 ist der Kopf schon fast ausgeschaltet, dann hilft nur noch: raus aus der Situation. Dein erstes Warnsignal ist dein Stopp-Knopf.')}
+    ${fall('Im Spiel foult dich jemand. Deine Wut ist bei 7. Wenn du kurz rausgehst, ist dein Team einer weniger.', 'Gehst du raus?', ['ja', 'nein', 'erst nach dem Spiel'])}
   `));
 
   s.push(seite(2, `${merk('fern')}

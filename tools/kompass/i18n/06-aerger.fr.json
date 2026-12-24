@@ -862,5 +862,9 @@
  "Eisberg-Frage": "Question iceberg",
  "Stopp-Taste": "Touche stop",
  "Echte Entschuldigung": "Vraies excuses",
- "<1>Probe.</1> „Dein Weg“ ist im Spiel noch nicht für die Klasse freigeschaltet. Die Heftseite „Ein Fall für alle“ geht auch ohne iPad.": "<1>Essai.</1> « Ton chemin » n’est pas encore activé pour la classe dans le jeu. La page « Un cas pour tous » marche aussi sans iPad."
+ "<1>Probe.</1> „Dein Weg“ ist im Spiel noch nicht für die Klasse freigeschaltet. Die Heftseite „Ein Fall für alle“ geht auch ohne iPad.": "<1>Essai.</1> « Ton chemin » n’est pas encore activé pour la classe dans le jeu. La page « Un cas pour tous » marche aussi sans iPad.",
+ "Im Spiel foult dich jemand. Deine Wut ist bei 7. Wenn du kurz rausgehst, ist dein Team einer weniger.": "Pendant un match, quelqu’un fait une faute sur toi. Ta colère est à 7. Si tu sors un moment, ton équipe joue à un de moins.",
+ "Gehst du raus?": "Tu sors ?",
+ "{1} erst nach dem Spiel": "{1} seulement après le match",
+ "Weil": "Parce que"
 }

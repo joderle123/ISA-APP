@@ -408,6 +408,7 @@ function heft() {
     ${ankreuzen('Meine stärkste Kraftquelle war:', STATIONEN.map(([, , t]) => t))}
     ${ankreuzen('Die probiere ich zu Hause aus, wenn mein Akku leer ist:', STATIONEN.map(([, , t]) => t)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
     ${wissen('Gute Gefühle machen nicht nur kurz Spaß. Wer oft Freude, Ruhe oder Stolz erlebt, hat mehr Kraft für schwierige Zeiten. Die Forschung nennt das: Gute Gefühle bauen Reserven auf.')}
+    ${fall('Samstag. Dein Akku ist fast leer. Deine Familie macht einen Ausflug und möchte dich dabeihaben. Du willst allein Musik hören.', 'Fährst du mit?', ['ja', 'nein', 'ja, mit Kopfhörern'])}
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('k4-musik', 44), 'Musik an, und der Tag ist besser!', 22)}</div>
   `));
 

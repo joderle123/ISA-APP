@@ -866,5 +866,11 @@
  "C": "C",
  "Ecke C": "Corner C",
  "D": "D",
- "Ich habe eine andere Idee.": "I have another idea."
+ "Ich habe eine andere Idee.": "I have another idea.",
+ "Alle lachen über einen Jungen aus der Klasse. Er lacht mit. Du weißt nicht, ob es ihm wehtut.": "Everyone is laughing at a boy in the class. He laughs too. You don’t know if it hurts him.",
+ "Was machst du zuerst?": "What do you do first?",
+ "{1} Stopp sagen": "{1} say stop",
+ "{1} ihn allein fragen": "{1} ask him in private",
+ "{1} weiter beobachten": "{1} keep watching",
+ "Weil": "Because"
 }

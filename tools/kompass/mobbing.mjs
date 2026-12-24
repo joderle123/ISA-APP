@@ -12,7 +12,7 @@
 //   immer mit Hilfe-Wegen (Klassenlehrer/in, SePAS, 116 111, BEE SECURE Helpline 8002 1234, Notruf 112) und „Es ist nie deine Schuld“.
 // Die Online-Kapitel KP10-1 … KP10-4 (insel/src/lycee/kurs/kp10.js) vertiefen allein, mit anderen Beispielen.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben,
+import { HIER, esc, fall, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 import { IPAD_BOX } from './zwickmuehlen.mjs';
 
@@ -591,6 +591,7 @@ function heft() {
     ${ankreuzen('Nach dem Atmen fühle ich mich:', ['ruhiger', 'gleich', 'unruhiger'])}
     ${teil('!', 'Das traue ich mir zu, wenn ich Mobbing sehe. Kreuz ein oder zwei Dinge an.')}
     ${tickliste(WEGE.map(([e, t]) => [e, t]), 3)}
+    ${fall('Alle lachen über einen Jungen aus der Klasse. Er lacht mit. Du weißt nicht, ob es ihm wehtut.', 'Was machst du zuerst?', ['Stopp sagen', 'ihn allein fragen', 'weiter beobachten'])}
     <div style="flex:1"></div>
     ${hilfeLeiste()}
     ${check(['Ich weiß, warum viele nur zuschauen.', 'Ich kenne sichere Wege zu helfen.', 'Ich kenne unsere Regeln gegen Mobbing.'])}
