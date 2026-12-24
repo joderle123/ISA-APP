@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett } from './texturen.js';
 import { baueCampus, baueCampus2, ORTE_CAMPUS, ORTE_CAMPUS2 } from './campus.js';
 import { baueDetails } from './details.js';
+import { baueRaumdeko } from './raumdeko.js';
 import { baueEinrichtung } from './einrichtung.js';
 import { KICKER_TISCH } from './kicker3d.js';
 import { BILLARD_TISCH } from './billard.js';
@@ -25,8 +26,8 @@ const F = {
   innenWand: '#f3ece0', innenWandGang: '#e7eef0', sockelLeiste: '#6f8c86', decke: '#f7f4ee',
   bodenHalle: '#d8cbb5', bodenHalle2: '#cbbca3', bodenGang: '#c9d3d1', bodenGang2: '#bcc8c6', bodenSaal: '#c89f74',
   bodenKantine: '#e3d6c1', bodenKantine2: '#d6c6ad', bodenSport: '#d9a96b', linieSport: '#ffffff',
-  pflaster: '#cfc7b8', pflaster2: '#c6bdac', pflaster3: '#d6cfc1', asphalt: '#5b5f6a', bordstein: '#d7d3cb', streifen: '#f2f2f2',
-  rasen: '#8fc35a', rasen2: '#7bb04c', erde: '#8a6a4a', korbFeld: '#d8693f', korbLinie: '#d9dee2',
+  pflaster: '#cfc7b8', pflaster2: '#c6bdac', pflaster3: '#d6cfc1', asphalt: '#5b5f6a', bordstein: '#a9a39a', streifen: '#f2f2f2',
+  rasen: '#8fc35a', rasen2: '#7bb04c', erde: '#8a6a4a', korbFeld: '#b8704f', korbLinie: '#d9dee2',
   tafel: '#2f4f45', tafelRahmen: '#8a6a4a', spind: ['#4f88c8', '#3f78b8', '#5fa0d0', '#2fb8a8'], spindGriff: '#dfe4ea',
   pinnwand: '#b88a5a', zettel: ['#fff3a8', '#ffd1dc', '#cdeaff', '#d8f5c8', '#ffffff'], theke: '#8f6a4e', thekeOben: '#e8e1d4',
   licht: '#fff8e6', deckeHell: '#d9d4ca', buch: ['#c0392b', '#2f6db0', '#e9b949', '#3fa66b', '#6b4e8a', '#d9693f', '#f2efe6', '#2b3a55'], blauDunkel: '#2b3a55', stuhl: ['#4f88c8', '#2fb8a8', '#e9b949', '#e85d75', '#3fa66b'], tischPlatte: '#efe6d6',
@@ -121,8 +122,8 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // Straße im Süden (z 44 … 52) mit Mittellinie, Gehwege beidseits
   box(-110, 110, 0, 0.02, 44, 52, C.asphalt, { art: 'innen' });
   for (let x = -106; x < 110; x += 6) box(x, x + 3, 0.02, 0.03, 47.9, 48.1, C.streifen, { art: 'innen' });
-  box(-110, 110, 0, 0.14, 40.5, 44, C.bordstein, { art: 'innen' });
-  box(-110, 110, 0, 0.14, 52, 55, C.bordstein, { art: 'innen' });
+  box(-110, 110, 0, 0.14, 40.5, 44, C.bordstein, { art: 'innen', ober: ART.belag });
+  box(-110, 110, 0, 0.14, 52, 55, C.bordstein, { art: 'innen', ober: ART.belag });
   // Zebrastreifen vor dem Tor
   for (let i = 0; i < 6; i++) box(-6 + i * 2.2, -6 + i * 2.2 + 1.2, 0.02, 0.035, 44.2, 51.8, C.streifen, { art: 'innen' });
   // Schulhof (gepflastert) zwischen Haus und Straße, mit Muster
@@ -377,7 +378,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
       box(x - 0.7, x + 0.7, 0.22, 0.78, z0 + 0.05, z0 + 0.14, RAD, { art: 'innen' });                                   // Heizkörper
       for (let k = -0.65; k <= 0.66; k += 0.1) box(x + k - 0.02, x + k + 0.02, 0.22, 0.78, z0 + 0.14, z0 + 0.17, RAD, { art: 'innen', kanten: 0.88 });
     }
-    P('einrichtung/Plant', (x0 + x1) / 2 + 2, z0 + 0.2, 0, { h: 0.55, y: 1.02 });
+    P('mk/pottedPlant', (x0 + x1) / 2 + 2, z0 + 0.2, 0, { h: 0.55, y: 1.02 });
     // Sockelleiste rundum
     box(x0, x1, 0.1, 0.2, z1 - 0.04, z1, SOCKEL, { art: 'innen' }); box(x0, x1, 0.1, 0.2, z0, z0 + 0.04, SOCKEL, { art: 'innen' }); box(x1 - 0.04, x1, 0.1, 0.2, z0, z1, SOCKEL, { art: 'innen' });
     // Garderobe an der Tür-Wand: Hakenleiste mit Jacken und einem Turnbeutel
@@ -402,7 +403,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     return s;
   };
   const s104 = saal(-29.8, -16, -29.8, -18, 'Saal 1.04'); s104.position.set(-21, 2.85, -17.85); schilder.push(s104);
-  P('einrichtung/Plant', -16.8, -29, 0, { h: 1.2 }); P('moebel/ShortCloset', -17.2, -19, Math.PI, { h: 1.1, fest: true });
+  P('mk/pottedPlant', -16.8, -29, 0, { h: 1.2 }); P('moebel/ShortCloset', -17.2, -19, Math.PI, { h: 1.1, fest: true });
   const s106 = saal(8, 20, -29.8, -18, 'Saal 1.06'); s106.position.set(14, 2.85, -17.85); schilder.push(s106);
   // Bibliothek / CDI
   { const sb = schild('CDI · Bibliothèque', 1.6, 0.36, { bg: '#3d5a52', schrift: 'bold 96px system-ui' }); sb.position.set(-9, 2.85, -17.85); schilder.push(sb);
@@ -414,7 +415,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     B.kasten.push({ x0: -10.4, x1: -8.6, z0: -23.4, z1: -21.4, y0: 0, y1: 0.8 });
     stuhl(B, -11.0, -22.9, Math.PI / 2, C.stuhl[1]); stuhl(B, -11.0, -21.9, Math.PI / 2, C.stuhl[2]); stuhl(B, -8.0, -22.9, -Math.PI / 2, C.stuhl[0]); stuhl(B, -8.0, -21.9, -Math.PI / 2, C.stuhl[4]);
     box(-5.4, -3.0, 0, 1.0, -27.4, -26.8, C.theke, { art: 'innen', stoss: true }); box(-5.5, -2.9, 1.0, 1.07, -27.5, -26.7, C.thekeOben, { art: 'innen' });   // Ausleihe (Mme Laurent, Lernstation)
-    P('einrichtung/Plant', -2.8, -29, 0, { h: 1.3 }); P('innen/Carpet_1', -6.2, -21.4, 0, { s: 3.2 });
+    P('mk/pottedPlant', -2.8, -29, 0, { h: 1.3 }); P('innen/Carpet_1', -6.2, -21.4, 0, { s: 3.2 });
     // Leseecke an der Ostwand: zwei Sessel, Stehlampe, gestreifter Teppich – der ruhigste Platz der Schule
     P('kk/rug_rectangle_stripes_A', -3.9, -23.9, Math.PI / 2, { s: 2.6 });
     P('kk/armchair_pillows', -2.95, -23.0, -Math.PI / 2, { h: 0.88, fest: true }); P('kk/armchair', -2.95, -24.8, -Math.PI / 2, { h: 0.88, fest: true });
@@ -431,7 +432,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     box(7.4, 7.9, 0, 1.9, -29.4, -26.0, C.holz, { art: 'innen', stoss: true });                                          // Regal mit Ordnern
     for (let i = 0; i < 9; i++) box(7.35, 7.42, 1.0 + (i % 3) * 0.3, 1.26 + (i % 3) * 0.3, -29.2 + Math.floor(i / 3) * 1.1, -28.6 + Math.floor(i / 3) * 1.1, hex(['#c0392b', '#2f6db0', '#e9b949', '#3fa66b'][i % 4]), { art: 'innen' });
     box(-1.7, -0.9, 0, 0.95, -29.6, -28.9, C.holz, { art: 'innen', stoss: true }); box(-1.55, -1.05, 0.95, 1.35, -29.5, -29.1, hex('#2b2b33'), { art: 'innen' });   // Kaffeemaschine
-    P('einrichtung/Plant', 7.4, -19.0, 0, { h: 1.3 }); }
+    P('mk/pottedPlant', 7.4, -19.0, 0, { h: 1.3 }); }
   // WC
   { const sw = schild('WC', 0.6, 0.36, { bg: '#2b3a55', schrift: 'bold 140px system-ui' }); sw.position.set(24, 2.85, -17.85); schilder.push(sw);
     for (let i = 0; i < 3; i++) { P('innen/Bathroom_Sink', 21.2 + i * 1.6, -29.3, 0, { h: 0.95 }); P('innen/Bathroom_Mirror1', 21.2 + i * 1.6, -29.6, 0, { h: 0.8, y: 1.3 }); }
@@ -440,14 +441,14 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   { const ss = schild('Secrétariat', 1.4, 0.36, { bg: '#2b3a55', schrift: 'bold 100px system-ui' }); ss.position.set(-21, 2.85, -14.15); ss.rotation.y = Math.PI; schilder.push(ss);
     box(-25, -17, 0, 1.05, -11.2, -10.6, C.theke, { art: 'innen', stoss: true }); box(-25.1, -16.9, 1.05, 1.12, -11.3, -10.5, C.thekeOben, { art: 'innen' });
     P('moebel/Desk', -21, -8, 0, { h: 0.78, fest: true }); P('moebel/OfficeChair', -21, -7.2, Math.PI, { h: 1.05 });
-    P('moebel/Closet', -28.8, -6, Math.PI / 2, { h: 2.0, fest: true }); P('innen/Drawer_1', -28.9, -9, Math.PI / 2, { h: 1.0, fest: true });
-    P('einrichtung/Plant', -17, -3, 0, { h: 1.3 }); stuhl(B, -23.5, -12.6, 0, C.stuhl[0]); stuhl(B, -22.3, -12.6, 0, C.stuhl[1]);
+    P('mk/bookcaseClosedWide', -29.5, -6.4, Math.PI / 2, { h: 1.9, fest: true }); P('mk/sideTableDrawers', -29.4, -9, Math.PI / 2, { h: 0.8, fest: true });
+    P('mk/pottedPlant', -17, -3, 0, { h: 1.3 }); stuhl(B, -23.5, -12.6, 0, C.stuhl[0]); stuhl(B, -22.3, -12.6, 0, C.stuhl[1]);
     P('kk/cabinet_medium_decorated', -16.6, -6.4, -Math.PI / 2, { h: 1.75, fest: true }); P('kk/lamp_table', -21.5, -8.1, 0, { h: 0.42, y: 0.78 });
     P('kk/cactus_small_A', -18.2, -10.9, 0, { h: 0.28, y: 1.12 }); P('kk/book_set', -23.8, -10.9, 0, { h: 0.22, y: 1.12 }); P('kk/pictureframe_medium', -24, -2.14, Math.PI, { s: 0.6, y: 1.5 }); }
   // SePAS (Beratung) x −16 … −8
   { const sp = schild('SePAS', 0.9, 0.36, { bg: '#2fb8a8', schrift: 'bold 120px system-ui' }); sp.position.set(-12, 2.85, -14.15); sp.rotation.y = Math.PI; schilder.push(sp);
     P('innen/Couch_Medium1', -12, -3.2, Math.PI, { h: 0.85, fest: true }); P('einrichtung/CoffeeTable', -12, -5.4, 0, { h: 0.45 }); P('innen/Carpet_1', -12, -5.2, 0, { s: 2.8 });
-    P('einrichtung/ChairCushioned', -14.6, -6.2, Math.PI / 2, { h: 0.95 }); P('einrichtung/Plant', -9, -12.8, 0, { h: 1.3 });
+    P('einrichtung/ChairCushioned', -14.6, -6.2, Math.PI / 2, { h: 0.95 }); P('mk/pottedPlant', -9, -12.8, 0, { h: 1.3 });
     // Ein Raum, in dem man reden möchte: Sessel, Stehlampe, Bilder, Regal mit Büchern, Kaktus auf dem Tisch
     P('kk/armchair_pillows', -9.6, -6.2, -Math.PI / 2, { h: 0.9, fest: true }); P('kk/lamp_standing', -9.0, -3.2, 0, { h: 1.75, fest: 0.2 });
     P('kk/shelf_B_small_decorated', -15.62, -9.6, Math.PI / 2, { h: 0.75, y: 1.15 }); P('kk/shelf_B_small_decorated', -15.62, -11.2, Math.PI / 2, { h: 0.75, y: 1.6 });
@@ -471,7 +472,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
       B.kasten.push({ x0: x - 0.5, x1: x + 0.5, z0: z - 1.1, z1: z + 1.1, y0: 0, y1: 0.8 });
       for (const [dx, dz, rot] of [[-0.75, -0.5, Math.PI / 2], [-0.75, 0.5, Math.PI / 2], [0.75, -0.5, -Math.PI / 2], [0.75, 0.5, -Math.PI / 2]]) stuhl(B, x + dx, z + dz, rot, C.stuhl[(r * 2 + c + (dx > 0 ? 1 : 0)) % C.stuhl.length]);
     }
-    P('einrichtung/Plant', 9, -3, 0, { h: 1.3 }); P('einrichtung/Plant', 22.6, -3, 0, { h: 1.3 });
+    P('mk/pottedPlant', 9, -3, 0, { h: 1.3 }); P('mk/pottedPlant', 22.6, -3, 0, { h: 1.3 });
     const hex = (h) => new THREE.Color(h);
     // Pausenraum (pausenraum.js): feste Unterbauten von Tischkicker und Billard (Tische, Stangen, Kugeln: kicker3d.js, billard.js)
     { const K = KICKER_TISCH, Bi = BILLARD_TISCH;
@@ -696,7 +697,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     R('werkstatt', 'Atelier', WX0, WX1, WZ0, WZ1, { decke: WH - 0.3 }); }
 
   // ================= Schulhof: Korbballfeld, Bänke, Bäume, Fahrradständer, Skate-Ecke =================
-  box(18, 40, 0.06, 0.09, 8, 30, C.korbFeld, { art: 'innen' });
+  box(18, 40, 0.06, 0.09, 8, 30, C.korbFeld, { art: 'innen', ober: ART.belag });
   for (const [a0, a1, b0, b1] of [[18, 40, 8, 8.12], [18, 40, 29.88, 30], [18, 18.12, 8, 30], [39.88, 40, 8, 30], [18, 40, 18.94, 19.06]]) box(a0, a1, 0.09, 0.1, b0, b1, C.korbLinie, { art: 'innen' });
   korb(B, 29, 8.6, 1, 'z'); korb(B, 29, 29.4, -1, 'z');
   // Fahrradständer (Westen)
@@ -723,7 +724,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   for (const [x, z] of [[-34, 30], [-6, 30], [40, 12], [-44, -6], [68, -4], [-66, -14], [-34, -34], [34, -36]]) P('haus/tree-small', x, z, Math.random() * 6, { h: 4.5, fest: 0.4 });
   for (const [x, z, r] of [[-20, 11, 0], [-14, 11, 0], [-26, 18, Math.PI / 2], [6, 12, 0], [6, 24, 0]]) P('skate/bench', x, z, r, { h: 0.55, fest: true });
   for (const [hx, hz] of [[2.95, 1.2], [2.55, 1.75], [2.1, 2.1], [1.75, 2.55], [1.2, 2.95]]) B.kasten.push({ x0: -8 - hx, x1: -8 + hx, z0: 18 - hz, z1: 18 + hz, y0: 0, y1: 1.6 });   // Brunnen (oberflaeche.js): rund, nicht ins Wasser laufen
-  for (const [x, z] of [[-44, 38], [-30, 38], [30, 38], [44, 38]]) P('platz/hedge-large', x, z, 0, { h: 1.2, fest: true });
+  for (const [x, z] of [[-44, 38], [-30, 38], [30, 38], [44, 38]]) { box(x - 0.55, x + 0.55, 0.05, 0.55, z - 1.5, z + 1.5, C.gesims || C.sandstein, { stoss: true }); box(x - 0.45, x + 0.45, 0.55, 0.57, z - 1.4, z + 1.4, new THREE.Color('#4a3a2c')); for (const dz of [-0.95, 0, 0.95]) P('natur/Bush_Common', x, z + dz, x + dz * 3, { h: 0.95, y: 0.5 }); }
   for (const x of [-60, -36, -12, 12, 36, 60]) P('strasse/Streetlight_Single', x, 40.8, Math.PI, { h: 5.5 });
   // ---- Skate-Ecke (Westen des Hofs): Betonfläche, Half-Pipe, Rampe, Rail, Box, Graffiti-Wand ----
   box(-45.6, -28, 0.004, 0.024, 3.2, 19, C.beton, { art: 'innen' });   // 10.12.2026: flach, sonst versinkt das Brett
@@ -788,6 +789,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // Details und Atmosphäre: Plakate, Kreide, Uhren, Ranzen, Lampen, Kübel mit Bäumen, Kontaktschatten (details.js)
   const details = baueDetails({ B, P, schilder, C, uhrTextur, raeume, plaetze, DECKE, extra: (m) => extras.push(m) });
   baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE });
+  baueRaumdeko({ B, P, C, DECKE });
   if (details.tischtennis) orte.tischtennis = { ...details.tischtennis, yaw: Math.PI / 2 };
 
   // Netze zusammenfassen: fest (wirft Schatten), innen (Innenausbau, Böden, kein Schatten), glas

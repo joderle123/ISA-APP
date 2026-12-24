@@ -25,6 +25,7 @@
 // Tasten allein: WASD laufen/zielen · E oder Leertaste = Spielen (Baggern, Pritschen, Springen, Block, Aufschlag halten) ·
 // Q = Legen / sicherer Aufschlag. Zu zweit: Blau WASD · E · Q — Rot Pfeile · Enter · Shift rechts.
 import * as THREE from 'three';
+import { raumMaterial, belagBild } from './oberflaeche.js';
 import { createPartikel } from './rennfx.js';
 
 const G = 9.81, R = 0.105, BODEN = 0.1, NX = 46, MZ = -18, HL = 9, HB = 4.5;
@@ -95,8 +96,9 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshLambertMaterial({ color: farbe, transparent: o < 1, opacity: o, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; feld.add(m); return m;
   };
-  flach(22.4, 13.2, '#2f6fb0', NX, MZ, BODEN + 0.004, 0.93);
-  flach(18, 9, '#d9813f', NX, MZ, BODEN + 0.006);
+  // Spielbelag wie in einer echten Halle: seidenmatt, die Deckenleuchten spiegeln sich leicht
+  const belag = (m) => { m.material = raumMaterial({ map: belagBild(), color: m.material.color, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, { raum: { x0: 34.2, x1: 57.8, z0: -29.8, z1: -6.2, decke: 7.1 }, lampen: { x: 36, z: -27, sx: 4, sz: 3, nx: 6, nz: 7, hx: 0.9, hz: 0.22 }, glanz: 0.7, rau: 2.6 }); m.material.transparent = true; m.renderOrder = 1; };
+  belag(flach(22.4, 13.2, '#2f6fb0', NX, MZ, BODEN + 0.004)); belag(flach(18, 9, '#cf7a40', NX, MZ, BODEN + 0.006));
   const linie = (x0, x1, z0, z1) => { const m = flach(Math.max(0.05, x1 - x0), Math.max(0.05, z1 - z0), '#ffffff', (x0 + x1) / 2, (z0 + z1) / 2, BODEN + 0.008); m.material.polygonOffsetFactor = -3; };
   linie(NX - HL, NX + HL, MZ - HB - 0.025, MZ - HB + 0.025); linie(NX - HL, NX + HL, MZ + HB - 0.025, MZ + HB + 0.025);
   for (const x of [NX - HL, NX + HL, NX, NX - 3, NX + 3]) linie(x - 0.025, x + 0.025, MZ - HB, MZ + HB);
@@ -946,7 +948,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
           else if (plan && plan.c === c && !plan.erledigt) { a = { annahme: 'Baggern', abwehr: 'Baggern', frei: 'Baggern', zuspiel: 'Pritschen', angriff: 'Springen' }[plan.art]; b = plan.art === 'zuspiel' ? 'Rüberlegen' : plan.art === 'angriff' ? 'Legen' : '–'; }
           else if (blockPlan && blockPlan.team === c.team && vorn(c.ich)) { a = 'Block'; b = '–'; }
           const key = a + '|' + b; if (key === knopfText[c.k]) continue; knopfText[c.k] = key;
-          const A = BT(c.k, 'a'), Bb = BT(c.k, 'b'); if (A) A.textContent = a; if (Bb) { Bb.textContent = b; Bb.classList.toggle('aus', b === '–'); }
+          const A = BT(c.k, 'a'), Bb = BT(c.k, 'b'); if (A) { A.textContent = a; A.style.fontSize = a.length > 8 ? '0.8rem' : ''; } if (Bb) { Bb.style.fontSize = b.length > 8 ? '0.72rem' : ''; Bb.textContent = b; Bb.classList.toggle('aus', b === '–'); }
         }
         if (zwei) {
           $('tipp-pc').innerHTML = 'Blau: <kbd>WASD</kbd> · <kbd>E</kbd> Spielen · <kbd>Q</kbd> Legen — ' + (modus === 'zusammen' ? 'Grün' : 'Rot') + ': Pfeile · <kbd>Enter</kbd> Spielen · <kbd>Shift</kbd> rechts Legen';

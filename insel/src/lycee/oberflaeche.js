@@ -8,7 +8,7 @@
 // Eckpunkt-Attribut aFl (welt.js, box): u, v auf der Fläche in Metern · halbe Breite + 1000 × Art · halbe Höhe.
 import * as THREE from 'three';
 
-export const ART = { glatt: 0, holz: 1, metall: 2, putz: 3, fassade: 4 };
+export const ART = { glatt: 0, holz: 1, metall: 2, putz: 3, fassade: 4, rasen: 5, belag: 6 };
 
 // Art aus der Farbe: warme Brauntöne sind Holz, kräftiges Blau/Türkis und Grau sind lackiertes Metall
 const _hsl = {};
@@ -93,13 +93,27 @@ const flaecheFrag = (statisch) => (fs) => fs
       vec4 n = texture2D(uDetail, uv * 0.23);
       float fein = texture2D(uDetail, uv * 1.7).g;
       bool haupt = abs(vVeilPos.x) < 29.86 && vVeilPos.z > -29.86 && vVeilPos.z < -2.14 && vVeilPos.y < 3.7, drin = haupt, neben = false;
-      if (art > 2.5 && !haupt) {   // andere Gebäude: zeigt die Wandseite in einen Raum?
+      if (art > 2.5 && art < 4.5 && !haupt) {   // andere Gebäude: zeigt die Wandseite in einen Raum?
         vec3 q = vVeilPos + ofN * 0.3;
         for (int i = 0; i < 6; i++) { vec4 r = uRaeume[i]; if (q.x > r.x && q.x < r.y && q.z > r.z && q.z < r.w) neben = true; }
         if (neben && art > 3.5) { art = 3.0; c = vec3(0.895, 0.845, 0.76); }
       }
-      if (art > 3.5 && drin) { art = 3.0; c = vec3(0.895, 0.838, 0.747); }      // Innenseite der Außenwand: verputzt wie die anderen Wände
-      if (art > 3.5) {
+      if (art > 3.5 && art < 4.5 && drin) { art = 3.0; c = vec3(0.895, 0.838, 0.747); }      // Innenseite der Außenwand: verputzt wie die anderen Wände
+      if (art > 5.5) {
+        // Sportbelag draußen: feines Gummikorn, matte Laufspuren, leichte Flecken
+        float k1 = texture2D(uDetail, uv * 3.1).g, k2 = texture2D(uDetail, uv * 9.7).g, nah = 1.0 - smoothstep(6.0, 26.0, distance(vVeilPos, cameraPosition));
+        float spur = smoothstep(0.56, 0.7, texture2D(uDetail, uv * vec2(0.11, 0.17) + 0.37).r), wisch = smoothstep(0.66, 0.8, texture2D(uDetail, uv * vec2(0.9, 0.35)).b);
+        c *= (0.86 + 0.24 * n.r) * (1.0 + (k1 - 0.5) * 0.16 * (0.4 + 0.6 * nah) + (k2 - 0.5) * 0.18 * nah);
+        c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * vec3(1.12, 1.05, 1.0), spur * 0.12 + wisch * 0.08);
+      } else if (art > 4.5) {
+        // Kunstrasen: gemähte Bahnen (je nach Blickrichtung hell oder dunkel), Halme aus der Nähe, abgespielte Stellen
+        vec3 V = normalize(vVeilPos - cameraPosition);
+        float bahn = smoothstep(-0.02, 0.02, sin((uv.y + 8.0) * 3.14159 / 2.8)) * 2.0 - 1.0, nah = 1.0 - smoothstep(4.0, 22.0, distance(vVeilPos, cameraPosition));
+        c *= 1.0 + bahn * (0.075 + 0.06 * clamp(abs(V.z), 0.0, 1.0));
+        float halm = texture2D(uDetail, vec2(uv.y * 0.55, uv.x * 1.9)).b, halm2 = texture2D(uDetail, vec2(uv.y * 1.3 + 0.4, uv.x * 4.3)).b, k = texture2D(uDetail, uv * 5.3).g;
+        c *= (0.8 + 0.36 * n.r) * mix(1.0, 0.55 + 0.9 * (halm * 0.55 + halm2 * 0.45), nah * 0.85) * (1.0 + (k - 0.5) * 0.22 * nah);
+        c = mix(c, c * vec3(1.22, 1.06, 0.8), smoothstep(0.5, 0.68, texture2D(uDetail, uv * 0.07 + 0.2).r) * 0.45);
+      } else if (art > 3.5) {
         // Sandsteinquader: Lagen von 45 cm, versetzt, jeder Stein leicht anders
         float lage = floor(uv.y / 0.45), xx = uv.x / 0.95 + mod(lage, 2.0) * 0.5, stein = floor(xx);
         float h = fract(sin(dot(vec2(stein, lage), vec2(12.9898, 78.233))) * 43758.5453);
@@ -287,7 +301,14 @@ export function glasShader(sh) {
     himmel = mix(himmel, vec3(1.0), smoothstep(0.5, 0.66, wo) * 0.75);
     float wipfel = (camDrin ? -0.045 : 0.03) + (camDrin ? 0.07 : 0.1) * texture2D(uDetail, vec2(atan(r.x, r.z) * 0.9, 0.3)).r;
     himmel = mix(vec3(0.16, 0.3, 0.15) * (0.75 + 0.6 * wo), himmel, smoothstep(wipfel - 0.01, wipfel + 0.02, hoehe));
-    himmel = mix(camDrin ? vec3(0.62, 0.57, 0.48) : himmel, himmel, smoothstep(-0.075, -0.045, hoehe));
+    if (camDrin) {   // Blick nach draußen: Bäume, Hecke, Hof im Schatten – weich, damit das Glas Tiefe bekommt
+      float wk = atan(r.x, r.z), bn = texture2D(uDetail, vec2(wk * 1.7, 0.62)).r, bk = texture2D(uDetail, vec2(wk * 5.0, hoehe * 3.0)).r;
+      float baum = -0.03 + 0.42 * smoothstep(0.52, 0.68, bn) * (0.8 + 0.4 * bk);
+      himmel = mix(mix(vec3(0.1, 0.2, 0.09), vec3(0.3, 0.42, 0.16), bk) , himmel, smoothstep(baum - 0.03, baum + 0.03, hoehe));
+      float tief = clamp(-hoehe - 0.05, 0.0, 1.0); vec3 hof = mix(vec3(0.36, 0.45, 0.24), vec3(0.46, 0.43, 0.37), smoothstep(0.02, 0.12, tief)) * (0.72 + 0.5 * texture2D(uDetail, r.xz / max(-hoehe, 0.03) * 0.09).r);
+      himmel = mix(hof, himmel, smoothstep(-0.075, -0.045, hoehe));
+      himmel += vec3(0.05, 0.06, 0.07) * smoothstep(0.35, 0.5, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55)) * smoothstep(0.9, 0.7, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55));
+    }
     float hell = 0.25 + 0.75 * min(uSonneI.w, 1.0);
     if (camDrin) outgoingLight = himmel * hell * 1.05;
     else {
@@ -414,6 +435,16 @@ export function kleinFliesen(f1, f2) {   // 4 × 4 Fliesen je Kachel
     for (let k = 0; k < 5; k++) { g.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,0.13)' : 'rgba(90,75,60,0.09)'; g.lineWidth = 1 + r() * 3; const px = x * P + 6 + r() * (P - 12), py = y * P + 6 + r() * (P - 12); g.save(); g.beginPath(); g.rect(x * P + 1.3, y * P + 1.3, P - 2.6, P - 2.6); g.clip(); g.beginPath(); g.moveTo(px, py); g.bezierCurveTo(px + 20, py + r() * 30, px + 40, py - r() * 30, px + 80, py + (r() - 0.5) * 60); g.stroke(); g.restore(); }
   }
   korn(g, N, r, 7); return bildTextur(c);
+}
+
+// Hallenbelag: fast weiß, wird mit der Feldfarbe multipliziert (Korn, Schlieren von Sohlen)
+let _belag = null;
+export function belagBild() {
+  if (_belag) return _belag;
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = zufall(41); g.fillStyle = '#f1f1f1'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 90; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(40,40,60,0.012)'; g.beginPath(); g.ellipse(r() * N, r() * N, 30 + r() * 90, 14 + r() * 40, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 70; i++) { const x = r() * N, y = r() * N, a = r() * 6.3, l = 8 + r() * 26; g.strokeStyle = 'rgba(20,20,30,' + (0.05 + r() * 0.09) + ')'; g.lineWidth = 1 + r() * 2.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 4, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  korn(g, N, r, 12); return (_belag = bildTextur(c));
 }
 
 // Rinde: senkrechte Furchen, unten dunkler und leicht bemoost

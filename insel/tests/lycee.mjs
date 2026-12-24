@@ -9,14 +9,14 @@ import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 400) : '')); } };
 
 const browser = await launch();
 const context = await browser.newContext({ viewport: { width: 1000, height: 640 }, deviceScaleFactor: 1 });
 const page = await context.newPage();
-page.setDefaultTimeout(240000);
+page.setDefaultTimeout(60000);
 const fehler = [], netz = [];
 page.on('pageerror', (e) => fehler.push(String(e && e.stack || e)));
 page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
@@ -43,6 +43,7 @@ await page.waitForFunction(() => window.LYCEE && window.LYCEE.zustand && window.
 await page.waitForTimeout(2500);
 check('Figur 2 und Name gewählt', (await L(() => [LYCEE.zustand.figur, LYCEE.zustand.name])).join() === '1,Robin');
 
+await page.waitForTimeout(1500); await L(() => { const u = [...document.querySelectorAll('.ly-ebene button')].find((b) => /Überspringen/.test(b.textContent)); if (u) u.click(); });   // Einführung
 // ---------- Start in der Halle ----------
 const start = await L(() => ({ x: LYCEE.steuerung.pos.x, z: LYCEE.steuerung.pos.z, gespraech: LYCEE.imGespraech, dialog: !!document.querySelector('.ly-dialog:not([hidden])'), frei: LYCEE.steuerung.frei }));
 check('Start in der Eingangshalle, frei, ohne Gespräch', Math.hypot(start.x - 0, start.z + 6) < 1.5 && !start.gespraech && !start.dialog && start.frei, start);

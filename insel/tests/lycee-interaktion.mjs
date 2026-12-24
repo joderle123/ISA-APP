@@ -5,12 +5,12 @@ import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const browser = await launch();
 const page = await (await browser.newContext({ viewport: { width: 1000, height: 640 } })).newPage();
-page.setDefaultTimeout(240000);
+page.setDefaultTimeout(60000);
 const fehler = [];
 page.on('pageerror', (e) => fehler.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
@@ -19,6 +19,7 @@ const bild = (n) => page.screenshot({ path: join(SHOTS, 'lycee-' + n + '.png') }
 
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
 await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.ia);
+await page.waitForTimeout(1500); await page.evaluate(() => { const u = [...document.querySelectorAll('.ly-ebene button')].find((b) => /Überspringen/.test(b.textContent)); if (u) u.click(); });   // Einführung
 for (let i = 0; i < 120 && await L(() => LYCEE.imGespraech || !!document.querySelector('.ly-dialog:not([hidden]), .ly-ebene:not([hidden])')); i++) { const w = await L(() => { const b = document.querySelector('.ly-ebene:not([hidden]) [data-a="w"], .ly-ebene:not([hidden]) [data-a="weg"]'); if (b) { b.click(); return true; } return false; }); if (!w) await page.keyboard.press('KeyE'); await page.waitForTimeout(250); }
 await page.waitForFunction(() => !LYCEE.imGespraech);
 // Nach jeder Aktion ist E 0,35 s gesperrt (gegen Doppeldrücken) – darum kurz warten, bevor der Test E drückt

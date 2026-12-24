@@ -18,7 +18,15 @@ import { mergeAll, zellenMerge } from './welt.js';
 const puffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 function parse(buf) { return new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, '', ok, nein)); }
 
-async function lade(bin, srgb) {
+// Farbton der Kenney-Modelle beruhigen: Lila-Grau → warmes Dunkelgrau, Mintgrün → Blattgrün (passt zu Hof und Bäumen)
+const HSL = { h: 0, s: 0, l: 0 };
+function beruhigt(c) {
+  c.getHSL(HSL, THREE.SRGBColorSpace); const { h, s, l } = HSL;
+  if (h > 0.6 && h < 0.78 && s < 0.6) c.setHSL(0.6, s * 0.22, l * 0.78, THREE.SRGBColorSpace);
+  else if (h > 0.36 && h < 0.48 && s > 0.3) c.setHSL(0.29, 0.38, l * 0.72, THREE.SRGBColorSpace);
+}
+
+async function lade(bin, srgb, ruhig = false) {
   const gltf = await parse(puffer(bin));
   gltf.scene.updateMatrixWorld(true);
   const geo = {};
@@ -26,13 +34,14 @@ async function lade(bin, srgb) {
     if (!o.isMesh) return;
     let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     g.applyMatrix4(o.matrixWorld);
-    const n = g.attributes.position.count;
+    const n = g.attributes.position.count, sanft = ruhig && !/fountain|auto\/|skate|banner/.test((o.userData && o.userData.name) || o.name);
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
     const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, c = new THREE.Color(), v = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       pos[i * 3] = P.getX(i); pos[i * 3 + 1] = P.getY(i); pos[i * 3 + 2] = P.getZ(i);
       if (N) { v.set(N.getX(i), N.getY(i), N.getZ(i)).normalize(); nor[i * 3] = v.x; nor[i * 3 + 1] = v.y; nor[i * 3 + 2] = v.z; }
       if (C) { if (srgb) c.setRGB(C.getX(i), C.getY(i), C.getZ(i), THREE.SRGBColorSpace); else c.setRGB(C.getX(i), C.getY(i), C.getZ(i)); } else c.setRGB(0.8, 0.8, 0.8);
+      if (sanft) beruhigt(c);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const out = new THREE.BufferGeometry();
@@ -51,12 +60,12 @@ async function lade(bin, srgb) {
 
 let _alle = null;
 // Kollision für Modelle, die oft ohne „fest“ aufgestellt werden (Fehler-Rundgang 17.11.)
-const AUTOFEST = { 'einrichtung/Plant': 0.5, 'strasse/Streetlight_Single': 0.3, 'platz/lantern': 0.3, 'moebel/OfficeChair': 0.5,
+const AUTOFEST = { 'einrichtung/Plant': 0.5, 'mk/pottedPlant': 0.35, 'mk/chairDesk': 0.5, 'mk/tableCoffee': true, 'mk/sideTable': true, 'strasse/Streetlight_Single': 0.3, 'platz/lantern': 0.3, 'moebel/OfficeChair': 0.5,
   'einrichtung/CoffeeTable': true, 'einrichtung/ChairCushioned': true, 'verkehr/Bicycle': true, 'verkehr/SquareFrameBicycle': true,
   'lager/bucket': 0.35, 'strasse/construction-cone': 0.35 };
 
 export function ladeRequisiten() {
-  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog() }));
+  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog() }));
   return _alle;
 }
 

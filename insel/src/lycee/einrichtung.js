@@ -46,7 +46,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     const t = schild('Coupe inter-lycées · 2e place', 1.5, 0.22, { bg: '#2b3a55', schrift: 'bold 60px system-ui' }); t.position.set(vx0 + 0.52, 2.22, (vz0 + vz1) / 2); t.rotation.y = Math.PI / 2; schilder.push(t);
   }
   D('skate/bench', 7.35, -8.2, { h: 0.8, rot: -Math.PI / 2, fest: true });
-  D('einrichtung/Plant', -7.2, -2.8, { h: 1.4 }); D('einrichtung/Plant', 7.2, -5.2, { h: 1.4 });
+  D('mk/pottedPlant', -7.2, -2.8, { h: 1.4 }); D('mk/pottedPlant', 7.2, -5.2, { h: 1.4 });
   // Feuerlöscher und Notausgang (Gang, Halle)
   for (const [x, z, rot] of [[-28.6, -17.86, 0], [-1.2, -17.86, 0], [26.6, -17.86, 0], [-7.86, -4.4, Math.PI / 2]]) {
     const ex = Math.sin(rot) * 0.1, ez = Math.cos(rot) * 0.1;

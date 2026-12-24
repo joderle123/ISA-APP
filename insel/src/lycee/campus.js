@@ -423,8 +423,8 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
 
   // ---------- Sportplatz (Westen): Laufbahn, Fußballfeld, Tore, Tribüne ----------
   const SX0 = -104, SX1 = -68, SZ0 = -34, SZ1 = 18;
-  box(SX0, SX1, 0, 0.04, SZ0, SZ1, hex('#b5523b'), { art: 'innen' });              // Kunststoff-Laufbahn
-  box(SX0 + 4, SX1 - 4, 0.04, 0.05, SZ0 + 6, SZ1 - 6, C.rasen2 || C.rasen, { art: 'innen' });
+  box(SX0, SX1, 0, 0.04, SZ0, SZ1, hex('#a0604f'), { art: 'innen', ober: 6 });              // Kunststoff-Laufbahn
+  box(SX0 + 4, SX1 - 4, 0.04, 0.05, SZ0 + 6, SZ1 - 6, hex('#5c9140'), { art: 'innen', ober: 5 });
   for (let i = 1; i < 4; i++) { const o = i * 1.2; for (const [a0, a1, b0, b1] of [[SX0 + o, SX1 - o, SZ0 + o, SZ0 + o + 0.06], [SX0 + o, SX1 - o, SZ1 - o - 0.06, SZ1 - o], [SX0 + o, SX0 + o + 0.06, SZ0 + o, SZ1 - o], [SX1 - o - 0.06, SX1 - o, SZ0 + o, SZ1 - o]]) box(a0, a1, 0.04, 0.045, b0, b1, weiss, { art: 'innen' }); }
   const FX0 = SX0 + 6, FX1 = SX1 - 6, FZ0 = SZ0 + 8, FZ1 = SZ1 - 8, fm = (FZ0 + FZ1) / 2;
   for (const [a0, a1, b0, b1] of [[FX0, FX1, FZ0, FZ0 + 0.1], [FX0, FX1, FZ1 - 0.1, FZ1], [FX0, FX0 + 0.1, FZ0, FZ1], [FX1 - 0.1, FX1, FZ0, FZ1], [FX0, FX1, fm - 0.05, fm + 0.05]]) box(a0, a1, 0.05, 0.06, b0, b1, weiss, { art: 'innen' });

@@ -581,8 +581,8 @@ export function createUI({ root, input, speech }) {
 
   // ---------- Ebenen (Journal, Titel, Ende, Spiele) ----------
   let beimZu = null;   // wird beim Schließen der Ebene aufgerufen (Tab, Esc, ✕), damit wartende Fenster sich lösen
-  function ebeneAuf(art, html) { beimZu = null; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
-  function ebeneZu() { ebene.hidden = true; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
+  function ebeneAuf(art, html) { beimZu = null; root.dataset.ebene = art; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
+  function ebeneZu() { ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
   ui.ebeneZu = ebeneZu;
   ui.ebeneAuf = ebeneAuf;
   ui.ebeneArt = () => (ebene.hidden ? '' : ebene.dataset.art || '');
@@ -633,10 +633,11 @@ export function createUI({ root, input, speech }) {
   const SPRACHEN = [['de', /*!*/'Deutsch', 'lycee.html'], ['fr', /*!*/'Français', 'lycee-fr.html'], ['en', /*!*/'English', 'lycee-en.html']].filter(([c]) => c === 'de' || c === SPRACHE || FERTIG.includes(c));
   const sprachWahl = () => SPRACHEN.length < 2 ? '' : '<p class="ly-t-sprache">🌐 ' + SPRACHEN.map(([c, n, f]) => (c === SPRACHE ? '<b>' + n + '</b>' : '<a href="' + f + '" lang="' + c + '">' + n + '</a>')).join(' · ') + '</p>';
   // Titelbild: Weiter / Neu, Figur und Name wählen
-  ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null }) => new Promise((ok) => {
+  ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null, buehne = null }) => new Promise((ok) => {
    const platzInfo = () => (plaetze ? plaetze()[platz - 1] : null) || {};
    const platzName = () => platzInfo().name || 'deinen Spielstand';
    const zeigeTitel = () => {
+    if (buehne) buehne.ab();
     const k = ebeneAuf('titel', '<div class="ly-t-kicker">Lernen und Pause in der Annexe</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
       '<p class="ly-t-sub">Prüfungs-Training, Kompass und Arbeitsblätter – und in der Pause Kicker, Billard und Basketball.</p>' +
       (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.jetons || 0) + ' Jetons' : 'Frei') + '</span></button>').join('') + '</div>' : '') +
@@ -654,12 +655,13 @@ export function createUI({ root, input, speech }) {
       if (b.dataset.a === 'einst') { einstPanel(zeigeTitel); return; }
       if (b.dataset.a === 'code') {
         if (gespeichert) { ebeneZu(); ok({ code: true }); return; }
+        if (buehne) { buehne.auf(); buehne.waehle(0); }
         const k4 = ebeneAuf('wer', '<h2>Kurz anmelden</h2><p class="ly-leer">Deine Jetons und Belohnungen brauchen einen Spielstand.</p>' +
           '<div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
           '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="" placeholder="z. B. Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
           '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-x="zurueck">Zurück</button><button type="button" class="ly-btn ly-primaer" data-x="ok">Weiter zum Code</button></div>');
         let f4 = 0;
-        k4.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => { f4 = +x.dataset.f; k4.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', y === x)); }; });
+        k4.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => { f4 = +x.dataset.f; k4.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', y === x)); if (buehne) buehne.waehle(f4); }; });
         const i4 = k4.querySelector('input');
         k4.querySelector('[data-x="zurueck"]').onclick = zeigeTitel;
         k4.querySelector('[data-x="ok"]').onclick = () => { const name = i4.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); ok({ code: true, neu: true, figur: f4, name }); };
@@ -677,14 +679,18 @@ export function createUI({ root, input, speech }) {
         return;
       }
       // Figur und Name
-      const k2 = ebeneAuf('wer', '<h2>Wer bist du?</h2><div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
+      if (buehne) { buehne.auf(); buehne.waehle(0); }
+      const k2 = ebeneAuf('wer', '<button type="button" class="ly-link ly-w-zurueck" data-a="zurueck">‹ Zurück</button><h2>Wer bist du?</h2><div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
         '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
         // Modul-Anzeige beim Start (Rückmeldung der Schüler 24.11.): Die Fachstunden im Spiel kommen aus dem eigenen Modul.
         '<div class="ly-w-module"><b>Deine Module</b><small>In welchem Modul bist du gerade? Nicht sicher: frag deine Lehrperson. Ändern geht später an deinem Platz in Saal 1.04.</small>' +
         [['deutsch', 'Deutsch', 9], ['mathe', 'Mathe', 6], ['francais', 'Français', 9]].map(([id, n, max]) => '<div class="ly-w-mreihe" data-m="' + id + '"><span>' + n + '</span>' + Array.from({ length: max }, (_, i) => '<button type="button" data-n="' + (i + 1) + '" class="' + (i ? '' : 'an') + '" aria-label="' + n + ' Modul ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>').join('') + '</div>' +
         '<button type="button" class="ly-btn ly-primaer" data-a="start">Starten</button>');
       let wahl = 0;
-      k2.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => { wahl = +x.dataset.f; k2.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', y === x)); }; });
+      const nimm = (i) => { wahl = i; k2.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', +y.dataset.f === i)); if (buehne) buehne.waehle(i); };
+      k2.querySelectorAll('[data-f]').forEach((x) => { x.onclick = () => nimm(+x.dataset.f); });
+      k2.querySelector('[data-a="zurueck"]').onclick = zeigeTitel;
+      ebene.onpointerdown = (e) => { if (ebene.dataset.art !== 'wer' || e.target !== ebene || !buehne) return; const i = buehne.beiX(e.clientX / innerWidth); if (i >= 0) nimm(i); };   // Figur direkt antippen
       const module = { deutsch: 1, mathe: 1, francais: 1 };
       k2.querySelectorAll('.ly-w-mreihe').forEach((r) => r.querySelectorAll('[data-n]').forEach((x) => { x.onclick = () => { module[r.dataset.m] = +x.dataset.n; r.querySelectorAll('[data-n]').forEach((y) => y.classList.toggle('an', y === x)); }; }));
       const inp = k2.querySelector('input');
@@ -692,9 +698,8 @@ export function createUI({ root, input, speech }) {
       inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') k2.querySelector('[data-a="start"]').click(); });
     }; });
    };
-   // Erster Start auf diesem Gerät (AAA: Barrierefreiheit von Anfang an): erst Einstellungen zeigen, dann den Titel
-   let ersterStart = false; try { ersterStart = !localStorage.getItem(EINST); } catch (e) { /* privat */ }
-   if (ersterStart) { einstSpeichern(); setTimeout(() => einstPanel(zeigeTitel), 750); } else zeigeTitel();   // nach dem Ausblenden des Ladebilds
+   try { if (!localStorage.getItem(EINST)) einstSpeichern(); } catch (e) { /* privat */ }
+   zeigeTitel();   // auch beim ersten Mal: zuerst das Titelbild, die Einstellungen stehen dort als Knopf
   });
 
   ui.ende = ({ leute, freunde = null, brief = null, staerken, entdeckt, gesamt, kap = 1, ueberschrift = 'Geschafft', weiter = '', vorschau = '', frage = '', chronik = [], kern = [], bilder = [] }) => new Promise((ok) => {

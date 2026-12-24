@@ -4,6 +4,7 @@
 import { neuePassAbzeichen, ABZEICHEN } from './pass.js';
 import { createTiere } from './tiere.js';
 import * as THREE from 'three';
+import { createTitelbild } from './titelbild.js';
 import { createEvents } from '../engine/events.js';
 import { createLoop } from '../engine/loop.js';
 import { createInput } from '../engine/input.js';
@@ -182,7 +183,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   welt.orte.meinPlatz = { x: -22.1, z: -24.4 };   // eigener Platz in Saal 1.04 (Arbeitsblätter, Lektionen, Prüfungs-Training)
   let paket = ladePaket();   // Aufgaben der Lehrperson (Phase 2) oder Grundaufgaben
   scene.add(welt.gruppe);
-  BODEN.szene = scene; BODEN.fn = (x, z) => (welt.raumBei(x, z) ? 0.1 : 0.06);
+  BODEN.szene = scene; BODEN.fn = (x, z) => (welt.raumBei(x, z) ? 0.1 : (z > 40.5 && z < 44) || (z > 52 && z < 55) ? 0.14 : z >= 44 && z <= 52 ? 0.02 : Math.abs(x) < 46 && z > -2 ? 0.06 : 0.05);
   const sky = createSky({ scene, renderer: rr.renderer, audio, quality: { ...q, shadowSize: Math.min(q.shadowSize || 0, 2048), shadowSpan: 28 }, events });
   sky.time.paused = true;
   sky.setStorm(0);   // der Himmel der Insel hat ein Gewitter am Rand – im Lycée nicht
@@ -2024,7 +2025,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let laeuft = false, raumAlt = undefined, klangT = 1, trommelT = 1;
   // Während eines Minispiels auf eigener Fläche (Bandprobe, Tischtennis, Freiwurf) ruht die 3D-Welt fast ganz:
   // sie ist ohnehin verdeckt, und der Takt im Spiel braucht die Rechenzeit.
-  let ruheN = 0, titelT = 0;
+  let ruheN = 0;
+  const startbild = createTitelbild({ scene, camera, root, figuren: FIGUREN, lade: (d) => ladePerson(veil, mitWinter(d)), schatten: () => fussSchatten(), ruhig: () => !!ui.wenigBewegung });
   // Wetter: an manchen Tagen Regen (Herbst und Frühling, je Tag ausgewürfelt) – nie Gewitter. Für Tests: ?regen=1
   const REGEN_HEUTE = params.has('regen') || ((SAISON_AN.herbst || SAISON_AN.fruehling) && (new Date().getDate() * 7) % 10 < 3);
   let regenJetzt = 0;
@@ -2053,7 +2055,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest
-    if (!laeuft) { titelT += dt; const a = ui.wenigBewegung ? 0 : titelT * 0.02; camera.position.set(-36 * Math.cos(a) + 70 * Math.sin(a) * 0.5, 17 + Math.sin(titelT * 0.07) * 1.2 * (ui.wenigBewegung ? 0 : 1), 64 * Math.cos(a) + 30 * Math.sin(a)); camera.lookAt(0, 6, -10); return; }
+    if (!laeuft) { windZeit.value += dt; WOLKEN.value += dt; startbild.tick(Math.min(dt, 0.1)); for (const x of statisten) if (x.f && x.f.group.visible && x.f.group.position.distanceToSquared(camera.position) < 2000) x.f.update(dt); return; }
     windZeit.value += dt; WOLKEN.value += dt; staubTick(dt); saisonTick(dt);
     steuerung.update(dt);
     // Schärfentiefe im Gespräch: scharf auf die Person im Bild, Hintergrund weich (wie Kino-Szenen)
@@ -2172,7 +2174,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function los(neu, figur, name, module) {
     if (neu) { S = neuerStand(name, figur); if (module) for (const [f, n] of Object.entries(module)) if (n >= 1) fachStand(f).modul = n; sichern(); }
     await spielerFigur(S.figur);
-    laeuft = true;
+    startbild.weg(); laeuft = true;
     sky.time.setTimeOfDay(PAUSE_UHR); ui.uhr(PAUSE_UHR, heute()); uhrenStellen(PAUSE_UHR);
     const h = welt.orte.halle; steuerung.teleport(h.x, h.z, h.yaw); steuerung.kamera(0.016, true); weitsichtAlle();
     steuerung.frei = true; input.setEnabled(true);
@@ -2195,7 +2197,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
 
   // Tests
   window.LYCEE = {
-    get zustand() { return S; }, get imGespraech() { return imGespraech; },
+    startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
@@ -2227,7 +2229,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   let w;
   for (;;) {
-    w = await ui.titel({ gespeichert: !!(S && S.name), figuren: FIGUREN, lehrer, platz, plaetze,
+    w = await ui.titel({ gespeichert: !!(S && S.name), figuren: FIGUREN, buehne: startbild, lehrer, platz, plaetze,
       wechsle: (p) => { platz = p; try { localStorage.setItem('lycee.platz', String(p)); } catch (e) { /* privat */ } S = neuStart(lies()); return !!(S && S.name); } });
     if (!w.code) break;
     await codeModus(w);

@@ -67,7 +67,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     const mod = modelle[name];
     if (!mod) { fehlt.push(name); continue; }
     const hoehe = Math.max(mod.box.max.y - mod.box.min.y, 0.01), breite = Math.max(mod.box.max.x - mod.box.min.x, mod.box.max.z - mod.box.min.z, 0.01);
-    const baum = /Tree|Pine/.test(name), klein = /Grass|Clover|Flower|Fern|Plant_1|Mushroom/.test(name);
+    const baum = /Tree|Pine/.test(name), klein = /Grass|Clover|Flower|Fern|Plant_1|Mushroom/.test(name) && !/Bush/.test(name);
     const felder = new Map();
     for (const p of alle) { const k = Math.floor(p.x / ZELLE) + ':' + Math.floor(p.z / ZELLE); if (!felder.has(k)) felder.set(k, []); felder.get(k).push(p); }
     for (const liste of felder.values()) {
