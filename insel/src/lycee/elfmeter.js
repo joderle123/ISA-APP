@@ -6,12 +6,17 @@
 import * as THREE from 'three';
 import { wucht } from './wucht.js';
 
-export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vib = () => {}, holeFigur = async () => null, versteckeBall = () => {}, onSchuss = () => {}, onTor = () => {} }) {
+export function createElfmeter({ scene, camera = null, steuerung, input, ui, ton = () => {}, vib = () => {}, holeFigur = async () => null, versteckeBall = () => {}, onSchuss = () => {}, onTor = () => {} }) {
   const XM = -86, TORZ = 10, PUNKT = -1, R = 0.11, BODEN = 0.05, PH = 3.66, LATTE = 2.44;
   const GRUEN = [0.58, 0.8];   // grüne Zone im Kraftbalken
   const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 12), new THREE.MeshLambertMaterial({ color: '#f4f4f0' })); ball.visible = false; ball.name = 'elfmeterball'; scene.add(ball);
   const ziel = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 24), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
   ziel.visible = false; scene.add(ziel);
+  // Tornetze hinter beiden Toren des Käfigs
+  if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.strokeRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    const P = [], U = [], q = (a, b, d, e, w, h) => { for (const [v, u, k] of [[a, 0, 0], [b, w, 0], [d, w, h], [a, 0, 0], [d, w, h], [e, 0, h]]) { P.push(...v); U.push(u / 0.16, k / 0.16); } };
+    for (const [z, s] of [[TORZ, 1], [-26, -1]]) { const l = XM - PH, r = XM + PH, o = z + s * 0.75, u = z + s * 1.15; q([l, 0.05, u], [r, 0.05, u], [r, LATTE, o], [l, LATTE, o], 7.3, 2.4); q([l, LATTE, z], [r, LATTE, z], [r, LATTE, o], [l, LATTE, o], 7.3, 0.75); for (const x of [l, r]) q([x, 0.05, z], [x, 0.05, u], [x, LATTE, o], [x, LATTE, z], 1, 2.4); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); const netz = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, color: '#eef2f6' })); netz.name = 'tornetz'; scene.add(netz); }
   // Kraftbalken (eigene Anzeige, unten in der Mitte)
   let leiste = null;
   const balken = (an) => {
@@ -29,13 +34,23 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
     leiste.classList.toggle('rot', k > GRUEN[1]);
     if (urteil) leiste.querySelector('.ly-elf-tipp').textContent = urteil;
   };
+  // Anzeigetafel wie bei den anderen Sportarten: fünf Schüsse als Punkte
+  let tafel = null;
+  const tafelBau = (name) => { const r = typeof document !== 'undefined' && (document.getElementById('ly-root') || document.body); if (!r) return; tafel = document.createElement('div'); tafel.className = 'sb ly-elf-tafel'; tafel.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b>Du</b><span data-e="t">0</span></div><div class="sb-mitte ly-elf-serie">' + '<i></i>'.repeat(5) + '</div><div class="sb-t die"><span data-e="g">0</span><b data-e="n"></b></div></div>'; tafel.querySelector('[data-e="n"]').textContent = name; r.appendChild(tafel); r.classList.add('ly-elfmodus'); };
+  const tafelStand = (L, art) => { if (!tafel) return; tafel.querySelector('[data-e="t"]').textContent = L.tore; tafel.querySelector('[data-e="g"]').textContent = L.schuss - L.tore; const p = tafel.querySelectorAll('.ly-elf-serie i'); if (art && p[L.schuss - 1]) p[L.schuss - 1].className = art; p.forEach((x, i) => x.classList.toggle('dran', !art && i === L.schuss)); };
+  const tafelWeg = () => { if (tafel) { tafel.remove(); tafel = null; (document.getElementById('ly-root') || document.body).classList.remove('ly-elfmodus'); } };
+  // Fernseh-Kamera hinter der Schulter: ruhig beim Zielen, fährt beim Schuss mit, dichter am Tor bei der Entscheidung
+  const _k = new THREE.Vector3(), _b = new THREE.Vector3(), blick = new THREE.Vector3(XM, 1.2, TORZ); let fov0 = 0;
+  const kamera = (L, dt, sofort) => { if (!camera) return; const flug = L.phase === 'flug' || L.phase === 'pause', hoch = camera.aspect < 1;
+    if (flug) { _k.set(XM + 1.5, 1.45, PUNKT + (hoch ? 0.6 : 2.4)); _b.set(XM + (L.p.x - XM) * 0.45, 1.0 + L.p.y * 0.25, TORZ); } else { const z = L.gedrueckt && !steuerung.wenigBewegung ? L.kraft * 0.35 : 0; _k.set(XM + (hoch ? 0.85 : 1.25), 1.95 - z * 0.2, PUNKT - (hoch ? 5.6 : 4.7) + z); _b.set(XM + (L.zx - XM) * 0.18, 1.15, TORZ); }
+    const u = sofort || steuerung.wenigBewegung ? 1 : Math.min(1, dt * (flug ? 3.2 : 4)); camera.position.lerp(_k, u); blick.lerp(_b, u); camera.lookAt(blick); };
   let lauf = null;
   function spiel({ keeperId = 'ben', keeperName = 'Ben', rekord = 0 } = {}) {
     return new Promise(async (ok) => {
       const k = await holeFigur(keeperId);
       if (k) { scene.add(k.group); k.group.position.set(XM, 0, TORZ - 0.4); k.group.rotation.set(0, Math.PI, 0); k.spiele('Idle'); }
       versteckeBall(true);
-      steuerung.teleport(XM, PUNKT - 1.4, 0); steuerung.frei = false;
+      steuerung.teleport(XM, PUNKT - 1.4, 0); steuerung.frei = false; if (camera) { steuerung.kameraAus = true; fov0 = camera.fov; camera.fov = camera.aspect < 1 ? 58 : 44; camera.updateProjectionMatrix(); } tafelBau(keeperName);
       const L = lauf = { k, keeperName, schuss: 0, tore: 0, zx: XM, zy: 0.8, kraft: 0, phase: 'zielen', t: 0, v: new THREE.Vector3(), p: new THREE.Vector3(), sprung: 0, hoch: 0, rekord, ecken: [], gedrueckt: false };
       const neu = () => {
         L.p.set(XM, BODEN + R, PUNKT); L.v.set(0, 0, 0); L.zx = XM + (Math.random() - 0.5) * 1.2; L.zy = 0.7; L.kraft = 0; L.phase = 'zielen'; L.t = 0; L.sprung = 0; L.hoch = 0; L.gedrueckt = false;
@@ -43,10 +58,10 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
         ball.position.copy(L.p); ball.visible = true; ziel.visible = true; balken(true); balkenWert(0, 'Zielen, dann Schuss halten und im grünen Feld loslassen');
       };
       L.ende = () => {
-        if (!lauf) return; lauf = null; ball.visible = false; ziel.visible = false; balken(false); if (k) scene.remove(k.group);
+        if (!lauf) return; lauf = null; tafelWeg(); if (camera) { steuerung.kameraAus = false; camera.fov = camera.userData.baseFov || fov0; camera.updateProjectionMatrix(); } ball.visible = false; ziel.visible = false; balken(false); if (k) scene.remove(k.group);
         versteckeBall(false); steuerung.frei = true; ui.skate(null); input.release('jump'); ok({ tore: L.tore });
       };
-      L.neu = neu; neu();
+      L.neu = () => { neu(); tafelStand(L); }; L.neu(); kamera(L, 0, true);
       ui.skate({ kopf: '⚽ Elfmeter gegen ' + keeperName, punkte: 0, ohneTricks: true, minispiel: 'Schuss (halten)', einheit: ['Tor', 'Tore'], weg: L.ende,
         ziel: 'Joystick/Pfeile: zielen, auch hoch und tief · Schuss halten, im grünen Feld loslassen' + (rekord ? ' · Rekord ' + rekord + '/5' : ''), trick: 'Schuss 1 von 5' });
     });
@@ -83,7 +98,7 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
   }
   function tick(dt) {
     const L = lauf; if (!L) return;
-    dt = Math.min(dt, 0.05); L.t += dt;
+    dt = Math.min(dt, 0.05); L.t += dt; kamera(L, dt);
     const I = input.state;
     if (L.phase === 'zielen') {
       if (!L.gedrueckt) {   // zielen, solange man noch keine Kraft aufbaut
@@ -117,6 +132,7 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
         L.schuss++;
         if (drin) { L.tore++; ton('melodie2'); vib([20, 30, 20]); onTor(); wucht.treffer(L.p, winkel ? 1 : 0.8, { farbe: '#ffe08a', gross: 1.6, n: 28, farben: ['#ffe08a', '#7fc4ff', '#ffffff', '#7CFC9A'] }); wucht.glanz('#ffd166'); } else { ton('klack'); if (gehalten || pfosten) wucht.treffer(L.p, gehalten ? 0.6 : 0.7, { farbe: gehalten ? '#9fd0ff' : '#ffffff' }); }
         const text = drin ? (winkel ? '🎯 Traumtor in den Winkel!' : '⚽ TOR!') : gehalten ? '🧤 Gehalten! ' + L.keeperName + ' hat dich gelesen.' : pfosten ? '🥅 Pfosten!' : by >= LATTE - R ? '⬆️ Drüber! Früher loslassen.' : '↔️ Daneben!';
+        tafelStand(L, drin ? 'tor' : 'nein');
         ui.skate({ punkte: L.tore, trick: text + ' · ' + L.tore + '/' + L.schuss });
         if (L.k) L.k.spiele(gehalten ? 'Jubeln' : 'Idle', { einmal: true });
         L.phase = 'pause'; L.t = 0;

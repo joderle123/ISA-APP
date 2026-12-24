@@ -1480,7 +1480,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const schneeball = createSchneeball({ scene, steuerung, input, ui, ton, vib, holeFigur: holeSpielFigur });
   const ballrunde = createBallrunde({ scene, camera, steuerung, input, ui, vib, ton: (a) => (a === 'kick' ? geraeusch('ballschuss') : ton(a)), leute: () => (ballLeute.length === 3 ? ballLeute : (ballLeute = statisten.filter((x) => x.d.ballrunde))),
     tritt: () => geste('Kick_Right', 420), jubel: () => geste('Jubeln', 2200) });
-  const elfmeter = createElfmeter({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, holeFigur: holeSpielFigur,
+  const elfmeter = createElfmeter({ scene, camera, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, holeFigur: holeSpielFigur,
     versteckeBall: (weg) => { const b = scene.getObjectByName('fussball'); if (b) b.visible = !weg; }, onSchuss: () => geste('Elfmeter', 1100), onTor: () => geste('Jubeln', 2700) });
   // Bildschirm wach halten (Handy/Tablet), solange die Seite sichtbar ist – sonst geht beim Lesen das Licht aus
   let wach = null;
@@ -2059,6 +2059,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest
     if (!laeuft) { windZeit.value += dt; WOLKEN.value += dt; startbild.tick(Math.min(dt, 0.1)); for (const x of statisten) if (x.f && x.f.group.visible && x.f.group.position.distanceToSquared(camera.position) < 2000) x.f.update(dt); return; }
     windZeit.value += dt; WOLKEN.value += dt; staubTick(dt); saisonTick(dt);
+    // Im Spiel führt das Spiel die Kamera: wer direkt vor der Linse steht, ist so lange unsichtbar
+    { const im = steuerung.kameraAus && !foto; for (const x of statisten) { const g = x.f.group, d = im ? Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z) : 99; if (x.linse) { if (d > 2.1) { x.linse = false; if (!x.weg) g.visible = true; } else g.visible = false; } else if (d < 1.7 && g.visible) { x.linse = true; g.visible = false; } } }
     wucht.tick(dt); dt = wucht.zeit(dt);   // Treffer-Stopp: Spiele laufen für einen Moment fast nicht
     steuerung.update(dt);
     // Schärfentiefe im Gespräch: scharf auf die Person im Bild, Hintergrund weich (wie Kino-Szenen)
@@ -2199,7 +2201,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = { wucht,
+  window.LYCEE = { wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen

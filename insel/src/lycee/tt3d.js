@@ -99,7 +99,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         '<button type="button" class="ly-tt-k schnitt" data-k="' + k + '" data-art="schnitt">Schnitt<small>' + t2 + '</small></button></div>' +
         '<div class="ly-tt-ring" data-ring="' + k + '" hidden><i></i><b></b></div></div>';
       const hud = document.createElement('div'); hud.className = 'ly-tt hud-interactive' + (zuZweit ? ' zwei' : '');
-      hud.innerHTML = '<div class="ly-tt-tafel"><span data-t="p0">0</span><b data-t="n0"></b><i>:</i><b data-t="n1"></b><span data-t="p1">0</span></div>' +
+      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b data-t="n0"></b><span data-t="p0">0</span></div><div class="sb-mitte"><i>:</i></div><div class="sb-t die"><span data-t="p1">0</span><b data-t="n1"></b></div></div>' +
         '<div class="ly-tt-auf" data-t="auf"></div><div class="ly-tt-msg" data-t="msg"></div>' +
         (zuZweit
           ? '<div class="ly-tt-tipp"><span class="pc">Blau: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Ziel · <kbd>E</kbd> Topspin · <kbd>Q</kbd> Schnitt — Rot: Pfeile Ziel · <kbd>Enter</kbd> Topspin · <kbd>Shift</kbd> Schnitt</span><span class="touch">Jede Seite: Ziel im Feld tippen, dann Topspin oder Schnitt, wenn der Ring grün ist</span></div>' +
@@ -111,7 +111,6 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
       root.appendChild(hud); root.classList.add('ly-ttmodus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
       $('n0').textContent = S[0].name; $('n1').textContent = S[1].name;
-      if (zuZweit) { $('n0').style.color = FARBE[0]; $('n1').style.color = FARBE[1]; }
       const ringe = [hud.querySelector('[data-ring="0"]'), hud.querySelector('[data-ring="1"]')];
       const felder = [hud.querySelector('[data-feld="0"]'), hud.querySelector('[data-feld="1"]')];
       const hilfeText = () => { $('hilfe').textContent = hilfe ? 'Hilfe: an' : 'Profi'; hud.classList.toggle('profi', !hilfe); };

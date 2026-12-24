@@ -67,9 +67,22 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
   brett.rotation.x = Math.PI / 2; scheibe.add(brett);
   const flaeche = new THREE.Mesh(new THREE.CircleGeometry(RAD.rand, 64), new THREE.MeshBasicMaterial({ map: scheibenTextur() }));
   flaeche.position.z = 0.016; scheibe.add(flaeche);
-  scheibe.position.set(DARTS.x, DARTS.y, DARTS.z + 0.02); scene.add(scheibe);
+  scheibe.position.set(DARTS.x, DARTS.y, DARTS.z + 0.052); scene.add(scheibe);
+  // Darts-Ecke: Holzwand mit Lichtring, Filzring, zwei Kreidetafeln (zeigen den echten Stand)
+  const ecke = new THREE.Group(); ecke.name = 'dartsecke'; ecke.position.set(DARTS.x, DARTS.y, DARTS.z + 0.034); scene.add(ecke);
+  const lw = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, alsT = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  { const [c, g] = lw(1024, 820); for (let i = 0; i < 13; i++) { const v = (i * 37) % 23, b = 1024 / 13; g.fillStyle = `rgb(${72 + v},${46 + v * 0.7},${32 + v * 0.5})`; g.fillRect(i * b, 0, b, 820); for (let k = 0; k < 16; k++) { g.fillStyle = k % 3 ? 'rgba(30,14,6,.14)' : 'rgba(255,205,150,.07)'; g.fillRect(i * b + ((k * 53 + i * 17) % 74), (k * 131) % 500, 2, 180 + (k * 61) % 420); } g.fillStyle = 'rgba(12,6,3,.75)'; g.fillRect(i * b, 0, 4, 820); g.fillStyle = 'rgba(255,220,170,.14)'; g.fillRect(i * b + 4, 0, 2, 820); }
+    const l = g.createRadialGradient(512, 410, 90, 512, 410, 560); l.addColorStop(0, 'rgba(255,196,110,.62)'); l.addColorStop(0.4, 'rgba(255,170,90,.2)'); l.addColorStop(1, 'rgba(10,5,10,.5)'); g.fillStyle = l; g.fillRect(0, 0, 1024, 820);
+    const wand = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.84), new THREE.MeshLambertMaterial({ map: alsT(c), emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0 })); wand.position.set(0, 0.04, 0.004); wand.receiveShadow = true; ecke.add(wand);
+    const lm = new THREE.MeshLambertMaterial({ color: '#2c1c14' }); for (const [w, h, x, y] of [[2.42, 0.06, 0, 0.99], [2.42, 0.06, 0, -0.91], [0.06, 1.96, -1.18, 0.04], [0.06, 1.96, 1.18, 0.04]]) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), lm); q.position.set(x, y, 0.02); ecke.add(q); }
+    const filz = new THREE.Mesh(new THREE.RingGeometry(0.29, 0.4, 72), new THREE.MeshLambertMaterial({ color: '#7d1f2b' })); filz.position.z = 0.012; ecke.add(filz); const rand = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.012, 8, 72), new THREE.MeshLambertMaterial({ color: '#1a1210' })); rand.position.z = 0.014; ecke.add(rand);
+    const licht = new THREE.Mesh(new THREE.TorusGeometry(0.437, 0.007, 8, 84), new THREE.MeshBasicMaterial({ color: '#ffe2ae' })); licht.position.z = 0.02; ecke.add(licht); }
+  const kreide = [-1, 1].map((sg) => { const [c, g] = lw(256, 448), t = alsT(c), m = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.77), new THREE.MeshLambertMaterial({ map: t })); m.position.set(sg * 0.76, 0.06, 0.03); ecke.add(m); const r = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.82, 0.03), new THREE.MeshLambertMaterial({ color: '#a8743f' })); r.position.set(sg * 0.76, 0.06, 0.012); ecke.add(r); return { c, g, t, alt: '' }; });
+  const schreib = (i, name, zeilen, rest, aktiv) => { const K = kreide[i], neu = name + '|' + zeilen.join() + '|' + rest + aktiv; if (neu === K.alt) return; K.alt = neu; const g = K.g; g.fillStyle = '#26332f'; g.fillRect(0, 0, 256, 448); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(255,255,255,.018)'; g.fillRect((k * 71) % 256, (k * 113) % 448, 90, 14); } g.textAlign = 'center'; g.fillStyle = aktiv ? '#ffd166' : '#f3efe2'; g.font = '700 34px "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif'; g.fillText(String(name).slice(0, 11), 128, 46); g.strokeStyle = g.fillStyle; g.lineWidth = 3; g.beginPath(); g.moveTo(30, 62); g.quadraticCurveTo(128, 56, 226, 64); g.stroke();
+    const z = zeilen.slice(-6); z.forEach((w, k) => { const letzte = k === z.length - 1; g.globalAlpha = letzte ? 1 : 0.42; g.fillStyle = '#f3efe2'; g.font = (letzte ? '700 66px' : '600 38px') + ' "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif'; const y = 112 + k * 50 + (letzte ? 14 : 0); g.fillText(String(w), 128, y); if (!letzte) { g.lineWidth = 3; g.beginPath(); g.moveTo(80, y - 10); g.lineTo(178, y - 18); g.stroke(); } }); g.globalAlpha = 1; K.t.needsUpdate = true; };
+  schreib(0, 'DARTS', ['301', 'auf 0'], 0, false); schreib(1, 'REGEL', ['3 Pfeile', 'je Runde'], 0, false);
   // Wurflinie am Boden
-  const linie = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.04), new THREE.MeshBasicMaterial({ color: '#ffd166' })); linie.rotation.x = -Math.PI / 2; linie.position.set(DARTS.x, 0.012, DARTS.linieZ); scene.add(linie);
+  const linie = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.04), new THREE.MeshBasicMaterial({ color: '#ffd166' })); linie.rotation.x = -Math.PI / 2; linie.position.set(DARTS.x, 0.079, DARTS.linieZ); scene.add(linie);
   // Pfeile (bis zu sechs stecken)
   // Pfeile teilen sich Geometrie und Material (vorher: pro Wurf neu – auf dem iPad wuchs der Speicher mit jedem Spiel)
   const PF = { schaft: new THREE.CylinderGeometry(0.004, 0.004, 0.11, 8), fl: new THREE.ConeGeometry(0.014, 0.04, 4), metall: new THREE.MeshLambertMaterial({ color: '#c8c8c8' }), farben: {} };
@@ -108,7 +121,8 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
       $('name0').textContent = N[0]; $('name').textContent = N[1];
       const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
-      const tafel = () => { $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = N[dran] + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · ');
+      const verlauf = [[301], [301]];
+      const tafel = () => { for (let i = 0; i < 2; i++) { const v = verlauf[i]; if (dran !== i && v[v.length - 1] !== rest[i]) v.push(rest[i]); schreib(i, N[i], dran === i && v[v.length - 1] !== rest[i] ? [...v, rest[i]] : v, rest[i], dran === i); } $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = N[dran] + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · ');
         const weg = mensch(dran) && !ende && rest[dran] <= 180 ? wegZuNull(rest[dran], 3 - wurf) : null; $('weg').textContent = weg ? 'Weg: ' + weg.join(' · ') : '';
         hud.querySelector('.sb-t.wir').classList.toggle('dt-dran', dran === 0); hud.querySelector('.sb-t.die').classList.toggle('dt-dran', dran === 1); };
       // ---------- Eingabe ----------
@@ -141,7 +155,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       zone.addEventListener('pointermove', (e) => { if (!zieh || e.pointerId !== zieh.id) return; const k = 0.18 / Math.min(window.innerWidth, window.innerHeight); ziel.u = Math.max(-0.24, Math.min(0.24, zieh.u + (e.clientX - zieh.x) * k)); ziel.v = Math.max(-0.24, Math.min(0.24, zieh.v - (e.clientY - zieh.y) * k)); });
       zone.addEventListener('pointerup', () => { zieh = null; }); zone.addEventListener('pointercancel', () => { zieh = null; });
       // ---------- Wurf ----------
-      const aufScheibe = (u, v, out = new THREE.Vector3()) => out.set(DARTS.x + u, DARTS.y + v, DARTS.z + 0.04);
+      const aufScheibe = (u, v, out = new THREE.Vector3()) => out.set(DARTS.x + u, DARTS.y + v, DARTS.z + 0.072);
       const wurfStart = (treffer) => {
         const p = pfeil(FARBE[dran]); scene.add(p); steckt.push(p);
         const start = dran === 0 ? new THREE.Vector3(DARTS.x - 0.1, 1.55, DARTS.linieZ + 0.15) : new THREE.Vector3(DARTS.x + 0.4, 1.55, DARTS.linieZ + 0.15);

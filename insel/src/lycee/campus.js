@@ -433,7 +433,7 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
     const xm = (FX0 + FX1) / 2;
     for (const x of [xm - 3.66, xm + 3.66]) box(x - 0.06, x + 0.06, 0, 2.44, z - 0.06, z + 0.06, weiss, { stoss: true });
     box(xm - 3.72, xm + 3.72, 2.38, 2.5, z - 0.06, z + 0.06, weiss);
-    const netz = new THREE.Mesh(new THREE.BoxGeometry(7.3, 2.4, 1.6), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.22, depthWrite: false })); netz.position.set(xm, 1.2, z - s * 0.85); extra(netz);
+    // Tornetz: elfmeter.js
     for (const [a0, a1, b0, b1] of [[xm - 9, xm + 9, z + s * 5.5 - 0.05, z + s * 5.5 + 0.05], [xm - 9, xm - 8.9, Math.min(z, z + s * 5.5), Math.max(z, z + s * 5.5)], [xm + 8.9, xm + 9, Math.min(z, z + s * 5.5), Math.max(z, z + s * 5.5)]]) box(a0, a1, 0.05, 0.06, b0, b1, weiss, { art: 'innen' });
   }
   // ---------- Straßenfußball-Käfig um das Feld (Dez. 2026, „sowas wie Straßenfußball“) ----------
