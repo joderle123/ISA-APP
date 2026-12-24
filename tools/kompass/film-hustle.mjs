@@ -22,8 +22,8 @@ const UNTER = ['Respekt', 'meine Familie', 'nicht schwach wirken', 'Gerechtigkei
 const SZENEN = [
   ['Der Fund', 'Bo spielt in Arbeitsschuhen Streetball und ist besser als alle. Stanley sieht in ihm mehr, als Bo selbst glaubt. Was sieht Stanley?', 'Hat schon mal jemand mehr in dir gesehen als du selbst? Wer, und wobei?'],
   ['Der Hügel', 'Jeden Morgen rennt Bo einen steilen Hügel hoch. Beim Training provoziert Stanley ihn absichtlich mit gemeinen Sprüchen. Warum macht er das?', 'Wobei brauchst du Training, das wehtut, damit du später stark bist?'],
-  ['Der Ausraster', 'Beim wichtigen Probe-Spiel macht ein Gegner Sprüche über Bos Familie. Bo verliert die Nerven. Was liegt unter seinem Knopf?', 'Was hat Bo in diesem Moment verloren, außer dem Spiel?'],
-  ['Die zweite Chance', 'Bo spielt noch einmal gegen denselben Gegner. Der provoziert wieder. Was macht Bo diesmal anders?', 'Was hat sich in Bo verändert: im Kopf, im Körper, in seinem Plan?'],
+  ['Der Ausraster', 'Beim wichtigen Probe-Spiel macht ein Gegner Sprüche über Bos Familie. Bo verliert die Nerven. Was liegt unter seinem Knopf?', 'Was hast du schon mal verloren, weil du ausgerastet bist? Zum Beispiel Vertrauen, eine Chance, eine Freundschaft.'],
+  ['Die zweite Chance', 'Bo spielt noch einmal gegen denselben Gegner. Der provoziert wieder. Was macht Bo diesmal anders?', 'Bei wem oder wobei hättest du gern eine zweite Chance? Was würdest du diesmal anders machen?'],
 ];
 const STOPP = ['tief ausatmen', 'bis 5 zählen', 'weggehen', 'denken: „Der will, dass ich ausraste.“', 'Fäuste lockern', 'mit jemandem reden'];
 
@@ -85,7 +85,7 @@ function blatt() {
   const s = [];
   // Seite 1: vor dem Film
   s.push(seite(3, `
-    <div class="film-kopf"><div><h1>Hustle</h1><div class="unter">Film, 2022 · ab 12 · Netflix</div>
+    <div class="film-kopf"><div><h1>Hustle</h1><div class="unter">Film, 2022 · Netflix</div>
       <p>Bo Cruz arbeitet in Spanien auf dem Bau und spielt nebenbei Streetball. Der Talentscout Stanley entdeckt ihn und will ihn in die NBA bringen. Bo hat riesiges Talent. Aber er hat auch einen Gegner, den man nicht sieht: seinen Knopf.</p></div>
       ${peep('k3-geschafft', 38)}</div>
     ${ueb('F.1', 'Vor dem Film: mein Knopf', meta(['uhr', '15 Min'], ['allein', 'allein']))}
@@ -109,7 +109,7 @@ function blatt() {
   s.push(seite(3, `
     ${ueb('F.2', 'Während des Films: vier Szenen', meta(['uhr', 'im Film'], ['stift', 'Stichworte']))}
     ${teil(1, 'Oben geht es um Bo, unten um dich. Stichworte reichen. Du kannst nach dem Film weiterschreiben.')}
-    <div class="szenen">${SZENEN.map(([t, f, ich], i) => `<div class="szene"><span class="n">${i + 1}</span><div><b>${esc(t)}.</b> ${esc(f)}${zeilen(2, 6.8)}<div class="ich"><b>Und du?</b> ${esc(ich)}${zeilen(2, 6.8)}</div></div></div>`).join('')}</div>
+    <div class="szenen">${SZENEN.map(([t, f, ich], i) => `<div class="szene"><span class="n">${i + 1}</span><div><b>${esc(t)}.</b> ${esc(f)}${zeilen(2, 6.4)}<div class="ich"><b>Und du?</b> ${esc(ich)}${zeilen(2, 6.4)}</div></div></div>`).join('')}</div>
   `));
   // Seite 3: nach dem Film
   s.push(seite(3, `
