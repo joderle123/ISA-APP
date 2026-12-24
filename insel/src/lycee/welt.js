@@ -12,6 +12,7 @@ import { baueEinrichtung } from './einrichtung.js';
 import { KICKER_TISCH } from './kicker3d.js';
 import { BILLARD_TISCH } from './billard.js';
 import { ART, artVonFarbe, terrazzo, windrose, glanzMaterial, raumMaterial, parkett, estrich, fischgraet, kleinFliesen, RAEUME, SCHNEE, lichtbahnen, glasShader, horizont } from './oberflaeche.js';
+import { schulstuhl, schraubstock, tischgestell } from './moebelform.js';
 import { PAUSE_ECKE, ARCADE } from './pausenraum.js';
 
 export const DECKE = 3.6;            // Deckenhöhe innen
@@ -38,7 +39,7 @@ for (const [k, v] of Object.entries(F)) C[k] = Array.isArray(v) ? v.map((x) => n
 
 // ---------- Baukasten ----------
 function baukasten() {
-  const teile = { fest: [], innen: [], glas: [], klar: [], licht: [], laub: [] };   // fest: wirft Schatten · innen: Innenausbau (kein Schatten)
+  const teile = { rund: [], rundfest: [], fest: [], innen: [], glas: [], klar: [], licht: [], laub: [] };   // fest: wirft Schatten · innen: Innenausbau (kein Schatten)
   const kasten = [], alle = [], sitze = [];   // sitze: wo man sich hinsetzen kann { x, z, rot }   // alle: jeder Kasten (für die Prüfung „Kann man durchlaufen?“)
   function box(x0, x1, y0, y1, z0, z1, farbe, { art = 'fest', stoss = false, kanten = null, ober = null } = {}) {
     if (x1 - x0 < 0.001 || y1 - y0 < 0.001 || z1 - z0 < 0.001) return;
@@ -107,7 +108,7 @@ export function schild(text, breite, hoehe, opt = {}) {
   return m;
 }
 
-export function baueWelt({ material, materialInnen, materialLaub }) {
+export function baueWelt({ material, materialInnen, materialLaub, materialRund }) {
   const B = baukasten();
   const { box, wand } = B;
   const gruppe = new THREE.Group(); gruppe.name = 'lycee-welt';
@@ -367,8 +368,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
       const x = x0 + 5 + r * 2.1, z = z0 + 2.6 + c * 3.4;
       for (const dz of [-0.62, 0.62]) {
         box(x - 0.32, x + 0.32, 0.72, 0.76, z + dz - 0.58, z + dz + 0.58, C.holzHell, { art: 'innen' });
-        box(x - 0.3, x + 0.3, 0.1, 0.72, z + dz - 0.56, z + dz - 0.5, C.metall, { art: 'innen' });
-        box(x - 0.3, x + 0.3, 0.1, 0.72, z + dz + 0.5, z + dz + 0.56, C.metall, { art: 'innen' });
+        B.teile.rund.push(tischgestell(x, z + dz));   // Rohrgestell statt Seitenplatten
         stuhl(B, x + 0.62, z + dz, -Math.PI / 2, C.stuhl[(r + c) % C.stuhl.length]);
       }
       B.kasten.push({ x0: x - 0.34, x1: x + 0.34, z0: z - 1.22, z1: z + 1.22, y0: 0, y1: 0.8 });
@@ -413,7 +413,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     regal(B, -15.6, -4.4, -29.8, 1);                 // lange Regalwand an der Nordwand
     regal(B, -15.8, -15.8, -27.4, 0, -20.6);         // Regal längs der Westwand
     regal(B, -12.6, -10.0, -25.6, 1); regal(B, -12.6, -10.0, -25.6, -1);   // freistehendes Doppelregal
-    P('einrichtung/SofaLong', -6.2, -20, Math.PI, { h: 0.85, fest: true, farbe: '#5f8fc8' }); P('einrichtung/CoffeeTable', -6.2, -21.6, 0, { h: 0.45, farbe: '#c89f74' });
+    P('eigen/sofaBlau', -6.2, -20.2, Math.PI, { fest: true }); P('eigen/couchtisch', -6.2, -21.4, 0, {});
     box(-10.4, -8.6, 0.72, 0.77, -23.4, -21.4, C.holzHell, { art: 'innen' }); for (const [lx, lz] of [[-10.3, -23.3], [-8.7, -23.3], [-10.3, -21.5], [-8.7, -21.5]]) box(lx - 0.03, lx + 0.03, 0.08, 0.72, lz - 0.03, lz + 0.03, C.metall, { art: 'innen' });
     B.kasten.push({ x0: -10.4, x1: -8.6, z0: -23.4, z1: -21.4, y0: 0, y1: 0.8 });
     stuhl(B, -11.0, -22.9, Math.PI / 2, C.stuhl[1]); stuhl(B, -11.0, -21.9, Math.PI / 2, C.stuhl[2]); stuhl(B, -8.0, -22.9, -Math.PI / 2, C.stuhl[0]); stuhl(B, -8.0, -21.9, -Math.PI / 2, C.stuhl[4]);
@@ -421,8 +421,8 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     P('mk/pottedPlant', -2.8, -29, 0, { h: 1.3 }); P('innen/Carpet_1', -6.2, -21.4, 0, { s: 3.2 });
     // Leseecke an der Ostwand: zwei Sessel, Stehlampe, gestreifter Teppich – der ruhigste Platz der Schule
     P('kk/rug_rectangle_stripes_A', -3.9, -23.9, Math.PI / 2, { s: 2.6 });
-    P('kk/armchair_pillows', -2.95, -23.0, -Math.PI / 2, { h: 0.88, fest: true }); P('kk/armchair', -2.95, -24.8, -Math.PI / 2, { h: 0.88, fest: true });
-    P('kk/lamp_standing', -2.7, -21.7, 0, { h: 1.7, fest: 0.2 }); P('kk/cactus_medium_A', -2.7, -25.9, 0, { h: 0.5 }); }
+    P('eigen/sesselGelb', -2.85, -23.2, -Math.PI / 2, { fest: true }); P('eigen/sesselBlau', -2.85, -24.6, -Math.PI / 2, { fest: true });
+    P('eigen/stehlampe', -2.7, -21.7, 0, { h: 1.65, fest: 0.2 }); P('kk/cactus_medium_A', -2.7, -25.9, 0, { h: 0.5 }); }
   // Lehrerzimmer (Umbau 3.12.2026: offen): großer Tisch, Laptop mit der Lehrer-Ansicht, Regal, Kaffeemaschine, Pinnwand
   { const sl = schild('Salle des profs', 1.4, 0.36, { bg: '#6b4e8a', schrift: 'bold 100px system-ui' }); sl.position.set(3, 2.85, -17.85); schilder.push(sl);
     const holz = C.tischPlatte || C.holz, hex = (h) => new THREE.Color(h);
@@ -450,10 +450,10 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     P('kk/cactus_small_A', -18.2, -10.9, 0, { h: 0.28, y: 1.12 }); P('kk/book_set', -23.8, -10.9, 0, { h: 0.22, y: 1.12 }); P('kk/pictureframe_medium', -24, -2.14, Math.PI, { s: 0.6, y: 1.5 }); }
   // SePAS (Beratung) x −16 … −8
   { const sp = schild('SePAS', 0.9, 0.36, { bg: '#2fb8a8', schrift: 'bold 120px system-ui' }); sp.position.set(-12, 2.85, -14.15); sp.rotation.y = Math.PI; schilder.push(sp);
-    P('innen/Couch_Medium1', -12, -3.2, Math.PI, { h: 0.85, fest: true }); P('einrichtung/CoffeeTable', -12, -5.4, 0, { h: 0.45 }); P('innen/Carpet_1', -12, -5.2, 0, { s: 2.8 });
-    P('einrichtung/ChairCushioned', -14.6, -6.2, Math.PI / 2, { h: 0.95 }); P('mk/pottedPlant', -9, -12.8, 0, { h: 1.3 });
+    P('innen/Couch_Medium1', -12, -3.2, Math.PI, { h: 0.85, fest: true }); P('eigen/couchtisch', -12, -5.4, 0, {}); P('innen/Carpet_1', -12, -5.2, 0, { s: 2.8 });
+    P('eigen/sesselGruen', -14.5, -6.0, Math.PI / 2, { fest: true }); P('mk/pottedPlant', -9, -12.8, 0, { h: 1.3 });
     // Ein Raum, in dem man reden möchte: Sessel, Stehlampe, Bilder, Regal mit Büchern, Kaktus auf dem Tisch
-    P('kk/armchair_pillows', -9.6, -6.2, -Math.PI / 2, { h: 0.9, fest: true }); P('kk/lamp_standing', -9.0, -3.2, 0, { h: 1.75, fest: 0.2 });
+    P('eigen/sesselGelb', -9.6, -6.2, -Math.PI / 2, { fest: true }); P('eigen/stehlampe', -9.0, -3.2, 0, { h: 1.65, fest: 0.2 });
     P('kk/shelf_B_small_decorated', -15.62, -9.6, Math.PI / 2, { h: 0.75, y: 1.15 }); P('kk/shelf_B_small_decorated', -15.62, -11.2, Math.PI / 2, { h: 0.75, y: 1.6 });
     P('kk/pictureframe_large_B', -8.12, -7.0, -Math.PI / 2, { s: 1.6, y: 1.35 }); P('kk/pictureframe_small_A', -8.12, -9.4, -Math.PI / 2, { s: 0.45, y: 1.5 });
     P('kk/cactus_small_A', -12.2, -5.4, 0, { h: 0.25, y: 0.45 }); }
@@ -689,7 +689,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     const sw = schild('Atelier · Ateliers DAP / CCP', 4.4, 0.6, { bg: '#d9693f', schrift: 'bold 96px system-ui' }); sw.position.set(-48, 4.2, -7.8); schilder.push(sw);
     box(WX0 + D / 2, WX1 - D / 2, 0.06, 0.1, WZ0 + D / 2, WZ1 - D / 2, C.beton, { art: 'innen' });
     box(WX0 + D / 2, WX1 - D / 2, WH - 0.2, WH - 0.1, WZ0 + D / 2, WZ1 - D / 2, C.decke, { art: 'innen' });
-    for (let i = 0; i < 3; i++) { const x = -56 + i * 6; box(x, x + 3.6, 0, 0.9, -22, -20.8, C.holz, { art: 'innen', stoss: true }); box(x - 0.05, x + 3.65, 0.9, 0.98, -22.05, -20.75, C.holzHell, { art: 'innen' }); box(x + 0.4, x + 0.7, 0.98, 1.3, -21.8, -21.2, C.rot, { art: 'innen' }); }
+    for (let i = 0; i < 3; i++) { const x = -56 + i * 6; box(x, x + 3.6, 0, 0.9, -22, -20.8, C.holz, { art: 'innen', stoss: true }); box(x - 0.05, x + 3.65, 0.9, 0.98, -22.05, -20.75, C.holzHell, { art: 'innen' }); B.teile.rund.push(schraubstock(x + 0.5, 0.98, -21.1)); }
     box(WX0 + 0.3, WX0 + 0.9, 0, 2.2, -26, -10, C.metall, { art: 'innen', stoss: true });
     const zu = schild('Hier fängt bald die Ausbildung an', 3.2, 0.42, { bg: '#2b3a55', schrift: 'bold 72px system-ui' }); zu.position.set(-48, 2.2, -27.6); schilder.push(zu);
     // Holz, Kisten, Eimer (Kenney): die Werkstatt sieht nach Arbeit aus
@@ -726,7 +726,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // Bäume, Hecken, Bänke, Brunnen, Laternen, Skate-Teile, Autos (Kenney „stadt“)
   for (const [x, z] of [[-40, 4], [-40, 14], [-30, 34], [-16, 34], [14, 34], [42, 34], [-26, 2.5], [-14, 2.5], [6, 30], [42, 4]]) P('haus/tree-large', x, z, Math.random() * 6, { h: 7.5 + Math.random() * 2, fest: 0.6 });
   for (const [x, z] of [[-34, 30], [-6, 30], [40, 12], [-44, -6], [68, -4], [-66, -14], [-34, -34], [34, -36]]) P('haus/tree-small', x, z, Math.random() * 6, { h: 4.5, fest: 0.4 });
-  for (const [x, z, r] of [[-20, 11, 0], [-14, 11, 0], [-26, 18, Math.PI / 2], [6, 12, 0], [6, 24, 0]]) P('skate/bench', x, z, r, { h: 0.55, fest: true });
+  for (const [x, z, r] of [[-20, 11, 0], [-14, 11, 0], [-26, 18, Math.PI / 2], [6, 12, 0], [6, 24, 0]]) P('eigen/parkbank', x, z, r, { fest: true });
   for (const [hx, hz] of [[2.95, 1.2], [2.55, 1.75], [2.1, 2.1], [1.75, 2.55], [1.2, 2.95]]) B.kasten.push({ x0: -8 - hx, x1: -8 + hx, z0: 18 - hz, z1: 18 + hz, y0: 0, y1: 1.6 });   // Brunnen (oberflaeche.js): rund, nicht ins Wasser laufen
   for (const [x, z] of [[-44, 38], [-30, 38], [30, 38], [44, 38]]) { box(x - 0.55, x + 0.55, 0.05, 0.55, z - 1.5, z + 1.5, C.gesims || C.sandstein, { stoss: true }); box(x - 0.45, x + 0.45, 0.55, 0.57, z - 1.4, z + 1.4, new THREE.Color('#4a3a2c')); for (const dz of [-0.95, 0, 0.95]) P('natur/Bush_Common', x, z + dz, x + dz * 3, { h: 0.95, y: 0.5 }); }
   for (const x of [-60, -36, -12, 12, 36, 60]) P('strasse/Streetlight_Single', x, 40.8, Math.PI, { h: 5.5 });
@@ -734,7 +734,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   box(-45.6, -28, 0.004, 0.024, 3.2, 19, C.beton, { art: 'innen' });   // 10.12.2026: flach, sonst versinkt das Brett
   P('skate/half-pipe-low', -41.5, 6.2, 0, { s: 5.2, fest: true, einfarbig: '#bdb7ad' });
   P('skate/ramp', -31.6, 12.4, Math.PI / 2, { h: 0.8, fest: true, einfarbig: '#bdb7ad' }); P('skate/rail-low', -36, 9.6, 0, { h: 0.5, fest: true }); P('skate/obstacle-box', -36.4, 15.8, 0, { h: 0.5, fest: true, einfarbig: '#a9a39a' });
-  P('skate/bench', -44.6, 13, Math.PI / 2, { h: 0.55, fest: true });
+  P('eigen/parkbank', -44.6, 13, Math.PI / 2, { fest: true });
   box(-45.9, -45.5, 0, 2.6, 9, 18.4, C.beton, { stoss: true }); box(-46, -45.4, 2.6, 2.7, 8.9, 18.5, C.sockel);
   { const g = graffiti(['SKATE', 'K+D', '7P2'], 9.4, 2.4, 3); g.position.set(-45.45, 1.3, 13.7); g.rotation.y = Math.PI / 2; schilder.push(g); }
 
@@ -769,7 +769,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
 
   // ---- Hinter der Turnhalle (Osten): gepflasterter Platz mit Bank und Container ----
   box(58.2, 64, 0.06, 0.1, -26, -9, C.pflaster2, { art: 'innen' });
-  P('skate/bench', 61.8, -20.5, -Math.PI / 2, { h: 0.55, fest: true });
+  P('eigen/parkbank', 61.8, -20.5, -Math.PI / 2, { fest: true });
   P('strasse/dumpster', 63, -23.5, -Math.PI / 2, { h: 1.3, fest: true });
   P('auto2/linienbus', -12, 45.6, Math.PI / 2, { fest: true, id: 'bus' });
   for (const [x, m] of [[24, 'auto2/limo-weiss'], [32, 'auto2/kompakt-rot'], [52, 'auto2/suv-grau'], [-50, 'auto2/bus-weiss']]) P(m, x, 54.2, -Math.PI / 2, { fest: true });
@@ -797,13 +797,13 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   if (details.tischtennis) orte.tischtennis = { ...details.tischtennis, yaw: Math.PI / 2 };
 
   // Netze zusammenfassen: fest (wirft Schatten), innen (Innenausbau, Böden, kein Schatten), glas
-  for (const [art, mat] of [['fest', material], ['laub', materialLaub || material], ['innen', materialInnen || material], ['glas', null], ['klar', new THREE.MeshLambertMaterial({ color: '#cfe8f2', emissive: '#9fc4d8', emissiveIntensity: 0.35, transparent: true, opacity: 0.16, depthWrite: false })], ['licht', deckenMaterial()]]) {
+  for (const [art, mat] of [['rund', materialRund || material], ['rundfest', materialRund || material], ['fest', material], ['laub', materialLaub || material], ['innen', materialInnen || material], ['glas', null], ['klar', new THREE.MeshLambertMaterial({ color: '#cfe8f2', emissive: '#9fc4d8', emissiveIntensity: 0.35, transparent: true, opacity: 0.16, depthWrite: false })], ['licht', deckenMaterial()]]) {
     if (!B.teile[art].length) continue;
     const mm = mat || glasMaterial();
-    for (const g of zellenMerge(B.teile[art], 28)) {
+    for (const g of zellenMerge(B.teile[art], art === 'rund' ? 16 : 28)) {
       const m = new THREE.Mesh(g, mm);
       m.name = 'welt-' + art;
-      m.castShadow = art === 'fest' || art === 'laub'; m.receiveShadow = art === 'fest' || art === 'innen' || art === 'laub';
+      m.castShadow = art === 'fest' || art === 'laub' || art === 'rundfest'; m.receiveShadow = art === 'rund' || art === 'rundfest' || art === 'fest' || art === 'innen' || art === 'laub';
       gruppe.add(m);
     }
   }
@@ -871,7 +871,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
 
   Object.assign(orte, ORTE_CAMPUS, ORTE_CAMPUS2);
   // Bänke (Modelle): zwei Plätze je Bank, Blick weg von der Lehne
-  for (const p of plaetze) if (p.m === 'skate/bench') {
+  for (const p of plaetze) if (p.m === 'eigen/parkbank') {
     const yaw = p.rot + Math.PI, fx = Math.sin(yaw), fz = Math.cos(yaw);
     for (const q of [-0.55, 0.55]) B.sitze.push({ x: p.x + fz * q, z: p.z - fx * q, rot: yaw, bank: true, h: 0.46 });   // Sitzpunkt AUF der Bank (vorher 60 cm dahinter)
   }
@@ -904,19 +904,9 @@ function regal(B, a0, a1, z, s, a2) {
 
 // Schulstuhl aus Kästen: Metallbeine, Sitz und Lehne in Farbe. rot = Blickrichtung des Sitzenden (0 = +z)
 function stuhl(B, x, z, rot, farbe) {
-  const c = Math.cos(rot), s = Math.sin(rot);
-  const teil = (lx, lz, w, d, y0, y1, f) => {   // lokale Mitte (lx, lz), Breite w (quer), Tiefe d (längs)
-    const wx = x + lx * c + lz * s, wz = z - lx * s + lz * c;
-    const hx = Math.abs(c) * w / 2 + Math.abs(s) * d / 2, hz = Math.abs(s) * w / 2 + Math.abs(c) * d / 2;
-    B.box(wx - hx, wx + hx, y0, y1, wz - hz, wz + hz, f, { art: 'innen' });
-  };
   B.kasten.push({ x0: x - 0.2, x1: x + 0.2, z0: z - 0.2, z1: z + 0.2, y0: 0, y1: 0.95 });   // Stuhl: nicht hindurchlaufen
   if (B.sitze) B.sitze.push({ x, z, rot, h: 0.49 });
-  const m = new THREE.Color('#8d96a3');
-  for (const [lx, lz] of [[-0.19, -0.17], [0.19, -0.17], [-0.19, 0.17], [0.19, 0.17]]) teil(lx, lz, 0.035, 0.035, 0.06, 0.45, m);
-  teil(0, 0, 0.44, 0.42, 0.45, 0.5, farbe);
-  teil(0, -0.2, 0.42, 0.04, 0.6, 0.92, farbe);
-  teil(-0.19, -0.2, 0.03, 0.03, 0.45, 0.62, m); teil(0.19, -0.2, 0.03, 0.03, 0.45, 0.62, m);
+  B.teile.rund.push(schulstuhl(farbe, x, z, rot));   // gebogene Schale auf Stahlrohr (moebelform.js)
 }
 
 function korb(B, x, z, s, achse = 'x') {

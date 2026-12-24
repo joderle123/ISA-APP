@@ -1,6 +1,7 @@
 // Annexe Junglinster – Raumdeko: Fensterrahmen für jedes Fenster und mehr Leben in den stilleren Räumen
 // (Sekretariat, SePAS, Lehrerzimmer, WC, Neubau-Flur). Nur Kästen und vorhandene Modelle, nichts versperrt den Weg.
 import * as THREE from 'three';
+import { tasse } from './moebelform.js';
 
 export function baueRaumdeko({ B, P, C, DECKE }) {
   const { box } = B, hex = (h) => new THREE.Color(h), I = { art: 'innen' };
@@ -52,9 +53,9 @@ export function baueRaumdeko({ B, P, C, DECKE }) {
   // ---------- Lehrerzimmer: Postfächer, Sofaecke, Küchenzeile, volle Kaffeetasse, Zettel ----------
   { for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const z = -28.6 + c * 0.42 + 0, y = 0.95 + r * 0.24; box(-1.82, -1.5, y, y + 0.02, z, z + 0.42, C.holz, I); if ((r * 5 + c * 3) % 4) box(-1.76, -1.52, y + 0.02, y + 0.05 + ((r + c) % 3) * 0.025, z + 0.06, z + 0.36, hex(['#f7f5ee', '#cfe0f0', '#f4e3b8'][(r + c) % 3]), I); }
     for (let c = 0; c <= 6; c++) box(-1.82, -1.5, 0.95, 1.93, -28.6 + c * 0.42 - 0.01, -28.6 + c * 0.42 + 0.01, C.holz, I); box(-1.82, -1.5, 1.91, 1.95, -28.6, -26.08, C.holz, I); }
-  P('mk/loungeSofa', 6.9, -21.6, -Math.PI / 2, { h: 0.8, fest: true }); P('mk/tableCoffee', 5.9 - 0.2, -20.4, 0, { h: 0.4 }); teppich(4.6, 7.4, -22.6, -19.4, '#8c4a3c', '#e2cfa8'); P('mk/lampRoundFloor', 7.5, -23.4, 0, { h: 1.6, fest: 0.2 });
+  P('eigen/sofaRot', 7.25, -21.0, -Math.PI / 2, { fest: true }); P('eigen/couchtisch', 6.1, -21.0, Math.PI / 2, {}); teppich(4.6, 7.4, -22.6, -19.4, '#8c4a3c', '#e2cfa8'); P('eigen/stehlampe', 7.5, -23.4, 0, { h: 1.65, fest: 0.2 });
   P('mk/kitchenFridge', -1.35, -20.0, Math.PI / 2, { h: 1.7, fest: true }); P('mk/kitchenSink', -1.35, -21.0, Math.PI / 2, { h: 0.95, fest: true }); P('mk/kitchenCabinet', -1.35, -21.9, Math.PI / 2, { h: 0.95, fest: true }); P('mk/kitchenCoffeeMachine', -1.4, -21.9, Math.PI / 2, { h: 0.34, y: 0.95 });
-  for (const [x, z] of [[1.2, -23.4], [4.3, -24.7], [3.9, -23.3]]) { P('mk/laptop', x, z, z < -24 ? 0 : Math.PI, { s: 0.36, y: 0.78 }); box(x + 0.35, x + 0.43, 0.78, 0.88, z - 0.04, z + 0.04, hex(['#d9693f', '#2fb8a8', '#f7f5ee'][Math.floor(x) % 3]), I); }
+  for (const [x, z] of [[1.2, -23.4], [4.3, -24.7], [3.9, -23.3]]) { P('mk/laptop', x, z, z < -24 ? 0 : Math.PI, { s: 0.36, y: 0.78 }); B.teile.rund.push(tasse(['#d9693f', '#2fb8a8', '#4f88c8'][Math.floor(x) % 3], x + 0.39, 0.78, z, x)); }
   for (let i = 0; i < 5; i++) box(1.9 + i * 0.42, 2.2 + i * 0.42, 0.78, 0.783 + (i % 3) * 0.012, -24.2 + (i % 2) * 0.5, -23.8 + (i % 2) * 0.5, hex(i % 2 ? '#fbf8f0' : '#e8eef5'), I);
 
   // ---------- WC: weiße Fliesenwand hinter den Becken, Kabinen mit Türen, Seife, Handtücher, Ablage ----------

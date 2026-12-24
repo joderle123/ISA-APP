@@ -10,6 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const ORT = 'http://annexe.test/lycee.html';   // wie im Netz: bei file:// verliert der Test-Browser beim Neuladen manchmal den Speicher
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 400) : '')); } };
 
@@ -20,7 +21,7 @@ page.setDefaultTimeout(60000);
 const fehler = [], netz = [];
 page.on('pageerror', (e) => fehler.push(String(e && e.stack || e)));
 page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
-await page.route('**/*', (r) => { const u = r.request().url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); netz.push(u); return r.abort(); });
+await page.route('**/*', (r) => { const u = r.request().url(); if (u.startsWith(ORT)) return r.fulfill({ path: DIST, contentType: 'text/html; charset=utf-8' }); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); netz.push(u); return r.abort(); });
 const L = (f, a) => page.evaluate(f, a);
 const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.env.SHOTS || SHOTS, 'lycee-' + n + '.png'), timeout: 240000 }) : null);
 const auftragText = () => L(() => (document.querySelector('.ly-auftrag') || {}).textContent || '');
@@ -31,7 +32,7 @@ const hin = async (o, yaw = 0) => { await L(([o, y]) => LYCEE.teleport(o, y), [o
 // ---------- Titelbild, Figur, Name ----------
 // Beim allerersten Start zeigt das Spiel erst die Einstellungen – im Test schon gesetzt (nur Standardwerte)
 await context.addInitScript(() => { try { if (!localStorage.getItem('lycee.einstellungen')) localStorage.setItem('lycee.einstellungen', '{}'); } catch (e) { /* privat */ } });
-await page.goto('file://' + DIST + '?test');
+await page.goto(ORT + '?test');
 await page.waitForSelector('.ly-k-titel', { timeout: 240000 });
 check('Titelbild „Annexe Junglinster“', /Annexe/.test(await page.textContent('.ly-k-titel')));
 check('Titelbild ohne Kapitel und Geschichte', !/Kapitel|Geschichte starten/.test(await page.textContent('.ly-k-titel')), await page.textContent('.ly-k-titel'));

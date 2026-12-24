@@ -171,7 +171,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   veil.setBaseOverride(0); veil.uniforms.uVeilStrength.value = 0;
   // Gemalte Oberflächen (oberflaeche.js): Holz, Metall, Putz, Sandstein; materialFest auch für fest stehende Modelle
   const gemalt = (key, statisch, rund) => veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !rund }), { key: 'lm-' + key, ramp: 'props', ...oberflaeche(statisch) });
-  const material = gemalt('lycee', false), materialInnen = gemalt('lycee-innen', false), materialFest = gemalt('lycee-fest', true);
+  const material = gemalt('lycee', false), materialInnen = gemalt('lycee-innen', false), materialFest = gemalt('lycee-fest', true), materialRund = gemalt('lycee-rund', true, true);
   // Laub wiegt sich im Wind: je höher, desto mehr (Hauptbiegung), dazu feines Flattern. Kostet fast nichts (nur Vertex-Shader).
   const windZeit = { value: 0 };
   const materialLaub = veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { key: 'lm-lycee-laub', ramp: 'props', uniforms: { uWind: windZeit },
@@ -182,7 +182,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     transformed.x += wS * 0.03 * wH;
     transformed.z += cos(uWind * 0.9 + wP) * 0.018 * wH;
     transformed.y += sin(uWind * 3.7 + position.x * 3.0 + position.z * 2.0) * 0.012 * min(wH, 1.0);`) });
-  const welt = baueWelt({ material, materialInnen, materialLaub });
+  const welt = baueWelt({ material, materialInnen, materialLaub, materialRund });
   // Nächster echter Sitz (Stuhl, Bank, Kübelrand): Figuren sitzen AUF etwas – mit dessen Höhe und Richtung
   const sitzSuche = (x, z, r = 1.3) => { let best = null, bd = r; for (const q of welt.sitze || []) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best; };
   welt.orte.meinPlatz = { x: -22.1, z: -24.4 };   // eigener Platz in Saal 1.04 (Arbeitsblätter, Lektionen, Prüfungs-Training)
@@ -199,7 +199,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const fuellLicht = new THREE.DirectionalLight(0xfff1dc, 0.9); fuellLicht.position.set(-30, 40, -90); scene.add(fuellLicht);
 
   await schritt(0.35, 'Tische und Stühle …');
-  const req = await baueRequisiten({ welt, material, materialFest: gemalt('lycee-rund', true, true), scene, materialAuto: autoMaterial(veil) });
+  const req = await baueRequisiten({ welt, material, materialFest: materialRund, scene, materialAuto: autoMaterial(veil) });
   let wiese = null;
   if (q.name !== 'low') try { wiese = createWiese({ scene, karte: wieseKarte(rr.renderer, welt.gruppe, scene), rasenTex: welt.rasenTex, zahl: q.name === 'high' ? 24000 : 14000 }); } catch (e) { console.warn('Wiese', e); }
   const hofBrunnen = brunnen(materialFest); scene.add(hofBrunnen);
@@ -2168,6 +2168,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     // Mitspielende in Minispielen (Volleyball, Elfmeter, Kicker, Billard) bewegen sich – Tischtennis macht das selbst
     if (!tt3d.aktiv()) for (const f of Object.values(ttFiguren)) if (f.group.parent) f.update(dt);
   }, { order: -50, always: true });
+  let rundZellen = null;
   loop.add((dt, t) => {
     // Andere Schülerinnen und Schüler: Bewegungen (statistenBewegen), Ausblenden außerhalb des Bildes
     const p = steuerung.pos;
@@ -2180,6 +2181,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if ((reqSichtTakt = (reqSichtTakt + 1) % 12) === 0 && req.mesh) {
       const drin = !!welt.raumBei(camera.position.x, camera.position.z), max = drin ? 45 : 150;
       for (const m of req.mesh.children) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < max; }
+      // runde Innenteile (Stühle, Lampen, Instrumente): draußen nur, was nah hinter den Fenstern steht
+      rundZellen = rundZellen || welt.gruppe.children.filter((m) => m.name === 'welt-rund');
+      for (const m of rundZellen) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < 24; }
     }
     tiere.update(dt, t, { night: sky.night || 0, onGerd: () => {
       if (!S || imGespraech) return;

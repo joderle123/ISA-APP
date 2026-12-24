@@ -5,6 +5,7 @@
 // Neue Teile nur dort, wo nichts steht (frei()). Keine echten Personen, keine Familiendaten, Telefonnummern nur 116 111.
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
+import { haengelampe, tasse } from './moebelform.js';
 
 const leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -103,7 +104,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     const n = g.attributes.position.count, col = new Float32Array(n * 3), nor = g.attributes.normal;
     for (let i = 0; i < n; i++) { const k = nor.getY(i) > 0.5 ? 1 : nor.getY(i) < -0.5 ? 0.86 : 0.95; col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    B.teile[art].push(g);
+    B.teile[art === 'innen' ? 'rund' : art === 'fest' ? 'rundfest' : art].push(g);   // runde Teile glatt schattiert
   };
   // Ist der Platz frei? (keine Kollisionskästen, keine Möbel aus den Paketen in der Nähe)
   const frei = (x, z, r) => !B.kasten.some((k) => x + r > k.x0 && x - r < k.x1 && z + r > k.z0 && z - r < k.z1)
@@ -176,17 +177,16 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     }
     // Pult der Lehrperson: Bücherstapel und Tasse
     for (let k = 0; k < 3; k++) box(x0 + 1.8, x0 + 2.2, 0.79 + k * 0.05, 0.835 + k * 0.05, -21.5 + k * 0.02, -21.0 - k * 0.03, C.buch[(k * 3 + (x0 > 0 ? 1 : 0)) % C.buch.length], { art: 'innen' });
-    { const g = new THREE.CylinderGeometry(0.045, 0.04, 0.1, 12); g.translate(x0 + 2.05, 0.84, -21.75); geo(g, hex('#e85d75'), 'innen'); }
+    { B.teile.rund.push(tasse('#e85d75', x0 + 2.05, 0.79, -21.75, 1)); }
   }
 
   // ---------- Kantine: Hängelampen über jedem Tisch, Tabletts mit Tellern ----------
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
     const x = 11.5 + r * 4.4, z = -10.6 + c * 5.2;
     for (const dz of [-0.6, 0.6]) {
-      const s = new THREE.CylinderGeometry(0.14, 0.34, 0.28, 18); s.translate(x, 2.55, z + dz); geo(s, hex('#2f4f45'), 'innen');
-      const top = new THREE.CylinderGeometry(0.14, 0.14, 0.02, 18); top.translate(x, 2.69, z + dz); geo(top, hex('#2f4f45'), 'innen');
-      const lampe = new THREE.CircleGeometry(0.3, 18); lampe.rotateX(Math.PI / 2); lampe.translate(x, 2.4, z + dz); geo(lampe, C.licht, 'licht');
-      box(x - 0.006, x + 0.006, 2.69, DECKE, z + dz - 0.006, z + dz + 0.006, hex('#2b2b33'), { art: 'innen' });
+      B.teile.rund.push(haengelampe('#2f4f45', x, 2.4, z + dz));
+      const lampe = new THREE.CircleGeometry(0.2, 24); lampe.rotateX(Math.PI / 2); lampe.translate(x, 2.5, z + dz); geo(lampe, C.licht, 'licht');
+      box(x - 0.006, x + 0.006, 2.72, DECKE, z + dz - 0.006, z + dz + 0.006, hex('#2b2b33'), { art: 'innen' });
     }
     if ((r + c) % 2 === 0 && !PAUSE_ECKE(r, c)) for (const [dx, dz] of [[-0.25, -0.5], [0.25, 0.5]]) {
       box(x + dx - 0.17, x + dx + 0.17, 0.77, 0.79, z + dz - 0.24, z + dz + 0.24, [hex('#e9b949'), hex('#4f88c8'), hex('#e85d75')][(r + (dx > 0 ? 1 : 0)) % 3], { art: 'innen' });

@@ -721,7 +721,7 @@ async function erklaeren(R, t) {
       break;
     }
   }
-  return { ja: ok, versuche, marke: ok ? '✓ verstanden' : 'gelesen' };
+  return { ja: ok, versuche, marke: ok ? '✓ verstanden' : 'durchgelesen' };
 }
 
 // ---------------------------------------------------------------- Fassung 6 (8.12.2026): Spiel statt Heft-Wiederholung

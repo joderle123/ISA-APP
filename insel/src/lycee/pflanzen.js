@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 const F = (h) => new THREE.Color(h);
-function bau() {
+export function bau() {
   const pos = [], nor = [], col = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   // Raster aus Punkten → glatte Fläche; beide = auch die Rückseite
@@ -82,11 +82,34 @@ function blumen(farbe, mitte = '#f3c847') {
 }
 // Globus: Kontinente grob aus Ellipsen [Länge, Breite, halbe Länge, halbe Breite, Drehung in Grad]
 const LAND = [[-100, 48, 27, 15, 0], [-112, 62, 30, 9, 0], [-85, 35, 14, 12, 0], [-102, 22, 7, 9, 35], [-88, 14, 6, 3, 30], [-42, 72, 13, 9, 0], [-62, -6, 16, 14, 0], [-50, -9, 13, 10, 0], [-64, -28, 9, 17, 0], [-70, -44, 4, 11, 0], [2, 18, 17, 15, 0], [22, 18, 18, 14, 0], [38, 8, 11, 7, 0], [22, -8, 13, 19, 0], [26, -24, 9, 10, 0], [47, -19, 3, 6, 20], [15, 50, 17, 8, 0], [-4, 40, 5, 4, 0], [17, 63, 6, 9, 30], [-3, 54, 3, 5, 0], [45, 57, 25, 12, 0], [95, 62, 48, 12, 0], [70, 45, 30, 13, 0], [105, 35, 18, 14, 0], [45, 26, 9, 11, -30], [78, 20, 8, 13, 0], [102, 17, 6, 9, 0], [113, 0, 6, 5, 0], [102, -1, 3, 7, 40], [140, -5, 9, 3, 0], [138, 37, 3, 7, -35], [134, -25, 19, 11, 0], [146, -30, 6, 9, 0], [172, -42, 3, 6, -35], [155, 62, 20, 7, 0]];
+// Weltkarte als Bild: dieselben Ellipsen, Küsten durch Rauschen unregelmäßig, Flachwasser heller, Gradnetz
+function weltkarte() {
+  const W = 768, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), bild = g.createImageData(W, H), d = bild.data, NG = Math.PI / 180;
+  const w3 = (x, y, z) => Math.sin(x * 5.1 + 1.3) * Math.sin(y * 6.3 + z * 2.1) + 0.55 * Math.sin(x * 13.7 + z * 9.1) * Math.sin(y * 15.1 + 0.7) + 0.3 * Math.sin(x * 31 + y * 27) * Math.sin(z * 33 + 1.9) + 0.18 * Math.sin(x * 67 + z * 59) * Math.sin(y * 71);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const br = 90 - (j + 0.5) / H * 180, la = (i + 0.5) / W * 360 - 180, cb = Math.cos(br * NG), x = cb * Math.sin(la * NG), y = Math.sin(br * NG), z = cb * Math.cos(la * NG), r = w3(x, y, z); let m = 9;
+    for (const [l, b, hl, hb, dr] of LAND) { let dx = la - l; if (dx > 180) dx -= 360; if (dx < -180) dx += 360; const dy = br - b; if (Math.abs(dx) > (hl + hb) * 2 + 20 || Math.abs(dy) > (hl + hb) * 2) continue; const q = Math.cos(dr * NG), s = Math.sin(dr * NG); m = Math.min(m, Math.hypot((dx * q + dy * s) / hl, (-dx * s + dy * q) / hb)); }
+    m += r * 0.1; let f;
+    if (br > 77 + r * 3 || br < -69 + r * 3) f = [238, 243, 246];
+    else if (m < 1.04) { const trocken = Math.max(0, 1 - Math.abs(br - 23) / 13) * (la > -18 && la < 62 ? 1 : 0.25) + (la > 113 && la < 148 && br < -18 && br > -32 ? 0.9 : 0), kalt = Math.max(0, (br - 55) / 18), n = 1 + r * 0.05; f = [104, 152, 74].map((v, k) => { v += ([214, 184, 112][k] - v) * Math.min(1, trocken); v += ([196, 206, 190][k] - v) * Math.min(0.8, kalt); return v * n; }); if (m > 0.985) f = f.map((v) => v * 0.8); }
+    else { const t = Math.min(1, (m - 1.04) * 2.6); f = [96 - 58 * t, 166 - 58 * t, 204 - 40 * t]; }
+    const o = (j * W + i) * 4; d[o] = f[0]; d[o + 1] = f[1]; d[o + 2] = f[2]; d[o + 3] = 255;
+  }
+  g.putImageData(bild, 0, 0); g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.2; for (let k = 1; k < 12; k++) { g.beginPath(); g.moveTo(k * W / 12, 0); g.lineTo(k * W / 12, H); g.stroke(); } for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(0, k * H / 6); g.lineTo(W, k * H / 6); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// Kugel mit der Weltkarte, passend über 'eigen/globus' (Platz x, z, Drehung, Höhe h, Boden y wie bei stelle())
+export function globusKugel(x, y, z, rot, h) {
+  const bb = globus().boundingBox, k = h / (bb.max.y - bb.min.y), m = new THREE.Mesh(new THREE.SphereGeometry(0.3635 * k, 48, 32), new THREE.MeshLambertMaterial({ map: weltkarte() }));
+  const mitte = new THREE.Vector3(-(bb.min.x + bb.max.x) / 2 * k, (1.12 - bb.min.y) * k + y + 0.06, -(bb.min.z + bb.max.z) / 2 * k).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot);
+  m.quaternion.setFromEuler(new THREE.Euler(0, rot, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -23.4 * Math.PI / 180))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -1.2, 0)));
+  m.position.set(x + mitte.x, mitte.y, z + mitte.z); m.name = 'globus'; return m;
+}
 function globus() {
   const B = bau(), meer = F('#2f6fa8'), tief = F('#235a90'), gruen = F('#6d9c4e'), sand = F('#c9b06a'), eis = F('#eef2f4'), NG = Math.PI / 180;
   const farbe = (q) => { const br = Math.asin(q.y) / NG, la = Math.atan2(q.x, q.z) / NG; if (br > 78 || br < -72) return eis.clone(); let m = 9; for (const [l, b, hl, hb, d] of LAND) { let dx = la - l; if (dx > 180) dx -= 360; if (dx < -180) dx += 360; const dy = br - b, c = Math.cos(d * NG), s = Math.sin(d * NG); m = Math.min(m, Math.hypot((dx * c + dy * s) / hl, (-dx * s + dy * c) / hb)); } if (m < 1.06) return (Math.abs(br - 22) < 9 && la > -18 && la < 60) || (br < -18 && la > 115) ? sand.clone() : gruen.clone().lerp(sand, Math.max(0, 0.3 - Math.abs(br) / 90)); return meer.clone().lerp(tief, Math.min(1, (m - 1) * 0.8)); };
   const mm = new THREE.Matrix4().makeTranslation(0, 1.12, 0).multiply(new THREE.Matrix4().makeRotationZ(-23.4 * NG));
-  const v0 = bau(); v0.kugel(0.36, [0, 0, 0], '#fff', { s: 60, z: 34, farbe }); const g = v0.fertig(); g.applyMatrix4(mm);
+  const v0 = bau(); v0.kugel(0.36, [0, 0, 0], '#fff', { s: 24, z: 14, farbe }); const g = v0.fertig(); g.applyMatrix4(mm);
   // Fuß, Säule, Messingbogen
   B.dreh([[0, 0, '#5b3a22'], [0.27, 0, '#5b3a22'], 0, [0.27, 0.035, '#6d472b'], [0.2, 0.07, '#7c5232'], 0, [0.05, 0.09, '#6d472b'], [0.035, 0.2, '#7c5232'], [0.055, 0.32, '#8a5c39'], [0.03, 0.42, '#7c5232'], [0.045, 0.62, '#6d472b'], [0.02, 0.7, '#c79a45'], [0.02, 0.76, '#c79a45']], 20);
   const P = [], C = []; for (let i = 0; i <= 30; i++) { const w = -Math.PI / 2 - 0.12 + (Math.PI + 0.24) * i / 30, z = []; for (const [r, t] of [[0.38, -0.012], [0.405, -0.012], [0.405, 0.012], [0.38, 0.012], [0.38, -0.012]]) z.push(new THREE.Vector3(Math.cos(w) * r, Math.sin(w) * r, t).applyMatrix4(mm)); P.push(z); C.push(z.map(() => F('#d1a550'))); } B.flaeche(P, C);

@@ -4,6 +4,8 @@
 // Sitzstufen und eine alte Linde. Das Gebäude ist erfunden – nur der Name ist echt. Alles aus Kästen und gemalten
 // Oberflächen (texturen.js), damit es auch auf Tablets flüssig läuft.
 import * as THREE from 'three';
+import { globusKugel } from './pflanzen.js';
+import { bankierslampe, vorhang, schabracke, fluegel, gitarre, schlagzeug, kronleuchter, LEUCHTER_R } from './moebelform.js';
 import { schiefer, buecher, wandFlaeche, dachFlaeche } from './texturen.js';
 
 // Norden ist −z. Haupthaus: x −30 … 30, z −30 … −2 (welt.js).
@@ -32,7 +34,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     const n = g.attributes.position.count, col = new Float32Array(n * 3), nor = g.attributes.normal;
     for (let i = 0; i < n; i++) { const k = nor.getY(i) > 0.5 ? 1 : nor.getY(i) < -0.5 ? 0.86 : 0.95; col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    B.teile[art].push(g);
+    B.teile[art === 'innen' ? 'rund' : art === 'fest' ? 'rundfest' : art].push(g);   // runde Teile glatt schattiert
   };
   const hart = (x0, x1, z0, z1, y1 = 3) => B.kasten.push({ x0, x1, z0, z1, y0: 0, y1 });
   const tS = schiefer(), tB = buecher();
@@ -41,7 +43,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     if (fest) hart(x0, x1, z0, z1, y1);
   };
   const hex = (h) => new THREE.Color(h);
-  const bronze = hex('#9c7a3c'), dunkel = hex('#2b2b33'), vorhang = hex('#9e2a2b'), vorhang2 = hex('#7e1f22'), erde = C.erde || hex('#8a6a4a');
+  const bronze = hex('#9c7a3c'), dunkel = hex('#2b2b33'), erde = C.erde || hex('#8a6a4a');
 
   // ---------- Bogenwand: Pfeiler mit Rundbögen (für die Bogengänge) ----------
   function bogenWand(achse, fest, a0, a1, H, n, dicke, c) {
@@ -227,12 +229,11 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   // --- Aula: Bühne, Vorhang, Klavier, Stuhlreihen, Kronleuchter ---
   box(-27, -3, 0, 0.75, -71.6, -66.6, C.holz, { art: 'innen', stoss: true });
   box(-27, -3, 0.75, 0.8, -71.6, -66.6, C.holzHell, { art: 'innen' });
-  for (let i = 0; i < 24; i++) { const x = -27 + i; box(x, x + 1, 0.8, 6.6, -71.6, -71.3, i % 2 ? vorhang : vorhang2, { art: 'innen' }); }
-  for (const x of [-27.6, -3.6]) for (let i = 0; i < 3; i++) box(x + i * 0.2, x + i * 0.2 + 0.2, 0.8, 6.6, -71.2 + i * 0.25, -70.9 + i * 0.25, i % 2 ? vorhang : vorhang2, { art: 'innen' });
-  box(-27.4, -2.6, 6.6, 7.2, -71.7, -71.0, vorhang2, { art: 'innen' });
-  box(-8.4, -6.2, 0.8, 2.0, -70.6, -69.2, dunkel, { art: 'innen' }); box(-8.4, -6.2, 1.9, 2.0, -69.3, -68.9, hex('#f2efe6'), { art: 'innen' });   // Klavier
-  box(-7.7, -6.9, 0.8, 1.3, -68.6, -68.2, dunkel, { art: 'innen' });
-  { const t = schild('AULA', 2.4, 0.6, { bg: '#2d3d5c', rand: '#e9c46a', schrift: 'bold 140px Georgia, serif' }); t.position.set(-15, 6.95, -70.8); schilder.push(t); }
+  B.teile.rund.push(vorhang(-27, -14.9, 0.82, 6.7, -71.38, 22, '#a52c2d'), vorhang(-15.1, -3, 0.82, 6.7, -71.4, 22, '#a52c2d'),
+    vorhang(-27.6, -25.6, 0.82, 6.7, -70.9, 5, '#b23233', { tiefe: 0.1, schwung: 1 }), vorhang(-4.4, -2.5, 0.82, 6.7, -70.9, 5, '#b23233', { tiefe: 0.1, schwung: 1 }),
+    schabracke(-27.6, -2.4, 6.5, 7.25, -70.7, 12, '#8f2426'), fluegel(-7.3, 0.8, -69.0));
+  hart(-8.1, -6.5, -70.8, -68.9, 2);
+  { const t = schild('AULA', 2.4, 0.6, { bg: '#2d3d5c', rand: '#e9c46a', schrift: 'bold 140px Georgia, serif' }); t.position.set(-15, 6.95, -70.58); schilder.push(t); }
   // Theaterbestuhlung: zwei Blöcke gepolsterter Klappsitze, Mittelgang mit Läufer, Treppe zur Bühne, Rednerpult
   { const SITZ = hex('#9b2335'), SITZ2 = hex('#86202e'), SCHALE = hex('#3a3f4a');
     for (let r = 0; r < 5; r++) {
@@ -268,8 +269,8 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   }
   for (const x of [-22, -15, -8]) for (const z of [-66, -60]) {
     box(x - 0.05, x + 0.05, Y - 1.4, Y, z - 0.05, z + 0.05, C.metallDunkel, { art: 'innen' });
-    const g = new THREE.CylinderGeometry(0.9, 0.5, 0.35, 8); g.translate(x, Y - 1.55, z); geo(g, bronze, 'innen');
-    box(x - 0.6, x + 0.6, Y - 1.75, Y - 1.62, z - 0.6, z + 0.6, C.licht, { art: 'licht' });
+    B.teile.rund.push(kronleuchter(x, Y - 1.95, z));
+    for (let i = 0; i < 8; i++) { const w = i / 8 * Math.PI * 2, g = new THREE.SphereGeometry(0.1, 12, 8); g.translate(x + Math.sin(w) * LEUCHTER_R, Y - 1.79, z + Math.cos(w) * LEUCHTER_R); geo(g, C.licht, 'licht'); }
   }
   R('aula', 'Aula', N.x0, 0, N.z0, N.z1, { decke: Y - 0.3 });
 
@@ -300,11 +301,11 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     box(x - 3, x + 3, 0.74, 0.8, z - 0.7, z + 0.7, C.holz, { art: 'innen' });
     for (const [lx, lz] of [[-2.8, -0.6], [2.8, -0.6], [-2.8, 0.6], [2.8, 0.6]]) box(x + lx - 0.05, x + lx + 0.05, 0.1, 0.74, z + lz - 0.05, z + lz + 0.05, C.holz, { art: 'innen' });
     hart(x - 3, x + 3, z - 0.7, z + 0.7, 0.8);
-    for (const dx of [-1.6, 1.6]) { box(x + dx - 0.03, x + dx + 0.03, 0.8, 1.15, z - 0.03, z + 0.03, bronze, { art: 'innen' }); box(x + dx - 0.25, x + dx + 0.25, 1.12, 1.22, z - 0.12, z + 0.12, hex('#2e7d4f'), { art: 'innen' }); box(x + dx - 0.2, x + dx + 0.2, 1.1, 1.12, z - 0.09, z + 0.09, C.licht, { art: 'licht' }); }
+    for (const dx of [-1.6, 1.6]) { B.teile.rund.push(bankierslampe(x + dx, 0.8, z)); box(x + dx - 0.15, x + dx + 0.15, 1.12, 1.135, z - 0.02, z + 0.02, C.licht, { art: 'licht' }); }
     for (let i = 0; i < 4; i++) { stuhl(B, x - 2.2 + i * 1.45, z - 1.15, 0, C.holz); stuhl(B, x - 2.2 + i * 1.45, z + 1.15, Math.PI, C.holz); }
   }
   box(4, 25, 0.1, 0.115, -67.5, -56.5, hex('#7e3b3b'), { art: 'innen' }); box(4.4, 24.6, 0.115, 0.12, -67.1, -56.9, hex('#a85a4a'), { art: 'innen' });   // Teppich
-  { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
+  { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); extra(globusKugel(4, 0.04, -57.2, 2.4, 1.5)); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
   for (const x of [8, 14, 20, 26]) for (const z of [-67, -62, -57]) box(x - 0.7, x + 0.7, Y - 0.1, Y - 0.04, z - 0.4, z + 0.4, C.licht, { art: 'licht' });
   R('lesesaal', 'Lesesaal', 0, N.x1, N.z0, N.z1, { decke: Y - 0.3 });
 
@@ -353,7 +354,7 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
     g = g.index ? g.toNonIndexed() : g; if (g.attributes.uv) g.deleteAttribute('uv');
     const n = g.attributes.position.count, col = new Float32Array(n * 3), nor = g.attributes.normal;
     for (let i = 0; i < n; i++) { const k = nor.getY(i) > 0.5 ? 1 : nor.getY(i) < -0.5 ? 0.86 : 0.95; col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); B.teile[art].push(g);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); B.teile[art === 'innen' ? 'rund' : art === 'fest' ? 'rundfest' : art].push(g);   // runde Teile glatt schattiert
   };
   const hart = (x0, x1, z0, z1, y1 = 3) => B.kasten.push({ x0, x1, z0, z1, y0: 0, y1 });
   const schwarz = hex('#22252c'), schirm = hex('#7fc4ff'), weiss = hex('#f4f4f2'), lack = hex('#c0392b');
@@ -392,21 +393,18 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
 
   // Musikraum: Schlagzeug, Keyboard, Gitarren an der Wand, Stühle im Halbkreis, Akustikplatten
   { const cx = 58, cz = -60;
-    for (const [dx, dz, r, h] of [[0, 0, 0.32, 0.45], [0.7, -0.1, 0.22, 0.6], [-0.7, -0.1, 0.22, 0.6], [0.4, 0.6, 0.25, 0.5]]) { const g = new THREE.CylinderGeometry(r, r, 0.3, 14); g.translate(cx + dx, h, cz + dz); geo(g, dx === 0 ? lack : weiss, 'innen'); const f = new THREE.CylinderGeometry(0.02, 0.02, h, 4); f.translate(cx + dx, h / 2, cz + dz); geo(f, C.metall, 'innen'); }
-    for (const dx of [-0.9, 1.0]) { const g = new THREE.CylinderGeometry(0.3, 0.3, 0.02, 14); g.translate(cx + dx, 1.25, cz - 0.4); geo(g, hex('#d4af37'), 'innen'); box(cx + dx - 0.015, cx + dx + 0.015, 0, 1.25, cz - 0.415, cz - 0.385, C.metall, { art: 'innen' }); }
+    B.teile.rund.push(schlagzeug(cx, 0.1, cz + 0.1));
     hart(cx - 1.3, cx + 1.3, cz - 0.9, cz + 1.0, 1.3);
     box(48, 50.6, 0.75, 0.86, -61.2, -60.6, schwarz, { art: 'innen' }); for (let i = 0; i < 22; i++) box(48.06 + i * 0.115, 48.16 + i * 0.115, 0.86, 0.88, -60.95, -60.62, weiss, { art: 'innen' });
     for (let i = 0; i < 22; i++) if ([0, 1, 3, 4, 5].includes(i % 7) && i < 21) box(48.14 + i * 0.115, 48.2 + i * 0.115, 0.88, 0.9, -60.95, -60.78, schwarz, { art: 'innen' });
     for (const x of [48.2, 50.4]) box(x - 0.03, x + 0.03, 0.1, 0.75, -61, -60.8, C.metall, { art: 'innen' }); hart(48, 50.6, -61.2, -60.6, 0.9);
     for (let i = 0; i < 4; i++) {   // Gitarren an der Wand: Korpus aus zwei Rundungen, langer Hals, Kopf
-      const x = 47 + i * 1.3, f = [hex('#b35a2a'), hex('#2f5d8a'), lack, hex('#e9b949')][i];
-      for (const [r, y] of [[0.27, 1.38], [0.2, 1.72]]) { const g = new THREE.CylinderGeometry(r, r, 0.1, 16); g.rotateX(Math.PI / 2); g.translate(x, y, -61.72); geo(g, f, 'innen'); }
-      { const g = new THREE.CylinderGeometry(0.075, 0.075, 0.11, 12); g.rotateX(Math.PI / 2); g.translate(x, 1.55, -61.7); geo(g, schwarz, 'innen'); }
-      box(x - 0.035, x + 0.035, 1.85, 2.55, -61.74, -61.68, hex('#5a3a22'), { art: 'innen' }); box(x - 0.06, x + 0.06, 2.55, 2.72, -61.74, -61.68, schwarz, { art: 'innen' });
-      box(x - 0.08, x + 0.08, 2.74, 2.78, -61.79, -61.74, C.metall, { art: 'innen' });
+      B.teile.rund.push(gitarre(['#c06a30', '#2f6da0', '#b8322b', '#e0ab3c'][i], 47 + i * 1.3, 1.3, -61.75));
+      box(47 + i * 1.3 - 0.05, 47 + i * 1.3 + 0.05, 2.37, 2.42, -61.76, -61.66, C.metall, { art: 'innen' });
     }
     for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3, x = 54 + Math.sin(a) * 4, z = -56.6 - Math.cos(a) * 0.1 + Math.abs(a) * 1.5; stuhl(B, x, z, Math.PI + a * 0.6, C.stuhl[i % C.stuhl.length]); }
-    for (let x = 45; x < 63; x += 1.2) box(x, x + 1, 2.2, 3.2, -61.82, -61.76, hex('#4a4f5c'), { art: 'innen' });
+    for (let x = 45; x < 63; x += 1.2) box(x, x + 1, 2.72, 3.4, -54.2, -54.1, hex(['#5b6b8f', '#7a6a9c', '#4f8f8a'][Math.round(x / 1.2) % 3]), { art: 'innen' });   // Akustikplatten an der Innenwand
+    box(46.5, 51.4, 2.38, 2.41, -61.77, -61.74, C.metall, { art: 'innen' });   // Schiene für die Gitarren
     R('musik', 'Musikraum', 44, X1, Z0, -54, { decke: Y - 0.3 }); }
   // Kunstraum: Staffeleien mit Bildern, Tische mit Farbtöpfen, Waschbecken
   { for (const [i, x, z] of [[0, 48, -52], [1, 51, -52.3], [2, 54, -52], [3, 57, -52.3], [4, 60, -52]]) {

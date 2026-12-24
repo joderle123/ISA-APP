@@ -4,6 +4,7 @@
 // Modelle: KayKit (CC0, kk/…), Quaternius (essen/…, einrichtung/…), sonst Kästen.
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
+import { schraubstock, pokalNetz, hocker } from './moebelform.js';
 
 export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
   const { box } = B;
@@ -39,13 +40,12 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     box(vx0, vx0 + 0.5, 0.8, 2.0, vz0, vz0 + 0.04, hex('#6b4a32'), { art: 'innen' }); box(vx0, vx0 + 0.5, 0.8, 2.0, vz1 - 0.04, vz1, hex('#6b4a32'), { art: 'innen' });
     box(vx0, vx0 + 0.5, 2.0, 2.08, vz0, vz1, hex('#6b4a32'), { art: 'innen' }); box(vx0, vx0 + 0.5, 1.38, 1.4, vz0, vz1, hex('#dfe4ea'), { art: 'innen' });
     box(vx0 + 0.48, vx0 + 0.5, 0.8, 2.0, vz0, vz1, C.glas, { art: 'klar' });
-    const GOLD = hex('#e9b949'), SILBER = hex('#c9ccd2');
-    const pokal = (x, z, y, h, f) => { box(x - 0.07, x + 0.07, y, y + 0.05, z - 0.07, z + 0.07, hex('#2b2b33'), { art: 'innen' }); box(x - 0.025, x + 0.025, y + 0.05, y + h * 0.5, z - 0.025, z + 0.025, f, { art: 'innen' }); box(x - 0.08, x + 0.08, y + h * 0.5, y + h, z - 0.08, z + 0.08, f, { art: 'innen' }); box(x - 0.11, x - 0.08, y + h * 0.62, y + h * 0.85, z - 0.015, z + 0.015, f, { art: 'innen' }); box(x + 0.08, x + 0.11, y + h * 0.62, y + h * 0.85, z - 0.015, z + 0.015, f, { art: 'innen' }); };
-    pokal(vx0 + 0.25, vz0 + 0.45, 0.8, 0.45, GOLD); pokal(vx0 + 0.25, vz0 + 0.95, 0.8, 0.32, SILBER); pokal(vx0 + 0.25, vz0 + 1.35, 0.8, 0.28, hex('#b87333'));
-    D('kk/basketball', vx0 + 0.25, vz0 + 0.5, { s: 0.22, y: 1.4 }); D('kk/football', vx0 + 0.25, vz0 + 1.1, { s: 0.22, y: 1.4 });
+    const GOLD = '#e9b949', SILBER = '#c9ccd2', pokal = (x, z, y, h, f) => B.teile.rund.push(pokalNetz(f, x, y, z, h, Math.PI / 2));
+    pokal(vx0 + 0.25, vz0 + 0.45, 0.8, 0.45, GOLD); pokal(vx0 + 0.25, vz0 + 0.95, 0.8, 0.32, SILBER); pokal(vx0 + 0.25, vz0 + 1.35, 0.8, 0.28, '#b87333');
+    D('kk/basketball', vx0 + 0.25, vz0 + 0.5, { s: 0.22, y: 1.34 }); D('kk/football', vx0 + 0.25, vz0 + 1.1, { s: 0.22, y: 1.34 });
     const t = schild('Coupe inter-lycées · 2e place', 1.5, 0.22, { bg: '#2b3a55', schrift: 'bold 60px system-ui' }); t.position.set(vx0 + 0.52, 2.22, (vz0 + vz1) / 2); t.rotation.y = Math.PI / 2; schilder.push(t);
   }
-  D('skate/bench', 7.35, -8.2, { h: 0.8, rot: -Math.PI / 2, fest: true });
+  D('eigen/parkbank', 7.35, -8.2, { rot: -Math.PI / 2, fest: true });
   D('mk/pottedPlant', -7.2, -2.8, { h: 1.4 }); D('mk/pottedPlant', 7.2, -5.2, { h: 1.4 });
   // Feuerlöscher und Notausgang (Gang, Halle)
   for (const [x, z, rot] of [[-28.6, -17.86, 0], [-1.2, -17.86, 0], [26.6, -17.86, 0], [-7.86, -4.4, Math.PI / 2]]) {
@@ -122,8 +122,8 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     for (let i = 0; i < 3; i++) {
       const x = -56 + i * 6, z = -16.4;
       box(x, x + 3.6, 0, 0.9, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(x - 0.05, x + 3.65, 0.9, 0.98, z - 0.65, z + 0.65, C.holzHell, { art: 'innen' });
-      box(x + 0.4, x + 0.7, 0.98, 1.3, z - 0.4, z - 0.2, C.rot, { art: 'innen' }); box(x + 2.9, x + 3.2, 0.98, 1.3, z + 0.2, z + 0.4, C.rot, { art: 'innen' });
-      for (const [dx, dz] of [[0.9, -1.0], [2.6, -1.0], [0.9, 1.0], [2.6, 1.0]]) D('moebel/Stool', x + dx, z + dz, { h: 0.65 });
+      B.teile.rund.push(schraubstock(x + 0.45, 0.98, z - 0.4, Math.PI), schraubstock(x + 3.1, 0.98, z + 0.4));
+      for (const [dx, dz] of [[0.9, -1.0], [2.6, -1.0], [0.9, 1.0], [2.6, 1.0]]) { B.teile.rund.push(hocker('#b9814c', x + dx, z + dz, dx + dz)); B.kasten.push({ x0: x + dx - 0.18, x1: x + dx + 0.18, z0: z + dz - 0.18, z1: z + dz + 0.18, y0: 0, y1: 0.6 }); }
       box(x + 1.4, x + 2.2, 0.98, 1.0, z - 0.3, z + 0.3, hex('#efe6d6'), { art: 'innen' });   // Bauplan
       box(x + 1.5, x + 2.1, 1.0, 1.003, z - 0.2, z + 0.2, hex('#2f6db0'), { art: 'innen' });
     }
@@ -233,7 +233,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       box(x - 0.26, x + 0.26, 0.95, 1.3, z - 0.02, z + 0.0, SW, { art: 'innen' }); box(x - 0.2, x + 0.2, 0.98, 1.27, z + 0.0, z + 0.01, hex('#f4f4f2'), { art: 'innen' });
     }
     box(50.1, 50.42, 0.06, 0.54, -55.7, -55.38, hex('#b5793e'), { art: 'innen', stoss: true }); box(50.18, 50.34, 0.2, 0.36, -55.38, -55.37, hex('#3a2a1c'), { art: 'innen' });   // Cajón
-    D('kk/couch', 63.0, -56.3, { s: 2.6, rot: -Math.PI / 2, fest: true }); D('kk/pillow_A', 63.15, -55.6, { s: 0.42, y: 0.5, rot: -1.3 }); D('kk/cat_headphones_B', 62.9, -57.0, { s: 0.2, y: 0.5 });
+    D('eigen/sofaBlau', 63.2, -56.3, { rot: -Math.PI / 2, fest: true }); D('kk/cat_headphones_B', 63.0, -56.3, { s: 0.2, y: 0.41 });
     box(63.0, 63.7, 0.06, 0.1, -61.0, -60.2, SW, { art: 'innen' }); D('kk/guitar_B', 63.45, -60.6, { h: 1.1, rot: -Math.PI / 2 });
     const bp = zettel(1.0, 1.4, '#ffd166', 'BANDPROBE', ['Donnerstag · 13:00', 'hier im Musikraum', '', 'Wir suchen: BASS!', 'Keine Ahnung? Egal.', 'Wir lernen zusammen.', '', '– Gilles 🎸'], { akz: '#2b3a55' });
     bp.position.set(44.12, 1.65, -55.3); bp.rotation.y = Math.PI / 2;
@@ -253,9 +253,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
   // Kunstraum: Hocker am Werktisch, Pinselgläser, Paletten, Farbkleckse am Boden, Trockengestell, Schürzen, Spiegel, Ton-Regal, Plakate
   { const FARBEN = ['#d9523c', '#2f6db0', '#e9b949', '#3fa66b', '#6b4e8a', '#e85d75'];
     for (const z of [-47.3, -49.9]) for (let i = 0; i < 6; i++) { const x = 48.2 + i * 2.3, c = hex(FARBEN[i % FARBEN.length]);   // Hocker
-      box(x - 0.19, x + 0.19, 0.58, 0.62, z - 0.19, z + 0.19, c, { art: 'innen' });
-      for (const [dx, dz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) box(x + dx - 0.02, x + dx + 0.02, 0.06, 0.58, z + dz - 0.02, z + dz + 0.02, STAHL, { art: 'innen' });
-      box(x - 0.15, x + 0.15, 0.24, 0.26, z - 0.15, z + 0.15, STAHL, { art: 'innen' });
+      B.teile.rund.push(hocker(c, x, z, i));
     }
     for (const x of [49.6, 54.0, 58.4]) {   // Pinselglas mit Pinseln
       D('kk/jar_A_medium', x, -48.55, { h: 0.17, y: 0.8, rot: 0 });
@@ -412,7 +410,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
 
   // ---------- Kenney Furniture Kit (CC0, 20.11.): SePAS gemütlicher, Sekretariat mit Computer, Garderobe und Papierkorb in den Sälen ----------
   D('mk/bear', -11.3, -3.3, { h: 0.34, y: 0.47, rot: Math.PI }); D('mk/pillowBlue', -12.75, -3.3, { h: 0.2, y: 0.47, rot: Math.PI + 0.2 });   // SePAS-Sofa: Teddy, Kissen
-  D('mk/lampRoundFloor', -9.3, -2.8, { h: 1.6, rot: 0 }); D('mk/plantSmall2', -11.8, -5.4, { h: 0.28, y: 0.45, rot: 0 });
+  D('mk/plantSmall2', -11.8, -5.4, { h: 0.28, y: 0.45, rot: 0 });
   D('mk/computerScreen', -21.3, -8.25, { h: 0.42, y: 0.78, rot: 0 }); D('mk/computerKeyboard', -21.2, -7.85, { s: 0.45, y: 0.78, rot: 0 });   // Sekretariat
   D('mk/pottedPlant', -29.2, -13.3, { h: 1.0, rot: 0 });
   for (const [x0, x1, z0, z1] of [[-29.8, -16, -29.8, -18], [8, 20, -29.8, -18]]) { D('mk/coatRackStanding', x1 - 0.5, z1 - 0.6, { h: 1.75, rot: 0 }); D('mk/trashcan', x0 + 0.6, z1 - 0.5, { h: 0.5, rot: 0 }); }

@@ -16,6 +16,7 @@ import skateBin from './modelle/skate.glb';
 import kenney2Bin from './modelle/kenney2.glb';   // Kenney Furniture/City Roads/Retro Urban/Fantasy Town 2.0 (CC0, 20.11.): mk/…, weg/…, retro/…, dorf/… – tools/lycee/kenney-neu.py   // Kenney Mini Skate 2.0 (CC0, über opengameart.org): Halfpipe, Rails, Treppe, Trottinette – tools/stadt/stadt.py + kenney-auswahl.mjs   // KayKit (CC0): Möbel, Küche, Straße – Namen kk/<modell> (tools/lycee/kaykit.py)
 import { mergeAll, zellenMerge } from './welt.js';
 import { eigeneModelle } from './pflanzen.js';
+import { geformteModelle } from './moebelform.js';
 
 const puffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 function parse(buf) { return new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, '', ok, nein)); }
@@ -66,11 +67,11 @@ async function lade(bin, srgb, ruhig = false) {
 let _alle = null;
 // Kollision für Modelle, die oft ohne „fest“ aufgestellt werden (Fehler-Rundgang 17.11.)
 const AUTOFEST = { 'einrichtung/Plant': 0.5, 'mk/pottedPlant': 0.35, 'mk/chairDesk': 0.5, 'mk/tableCoffee': true, 'mk/sideTable': true, 'strasse/Streetlight_Single': 0.3, 'platz/lantern': 0.3, 'moebel/OfficeChair': 0.5,
-  'einrichtung/CoffeeTable': true, 'einrichtung/ChairCushioned': true, 'verkehr/Bicycle': true, 'verkehr/SquareFrameBicycle': true,
+  'eigen/couchtisch': true, 'einrichtung/CoffeeTable': true, 'einrichtung/ChairCushioned': true, 'verkehr/Bicycle': true, 'verkehr/SquareFrameBicycle': true,
   'lager/bucket': 0.35, 'strasse/construction-cone': 0.35 };
 
 export function ladeRequisiten() {
-  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog(), ...eigeneModelle() }));
+  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog(), ...eigeneModelle(), ...geformteModelle() }));
   return _alle;
 }
 
