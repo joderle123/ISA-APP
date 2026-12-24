@@ -131,9 +131,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     // Ständerbohrmaschine mit gelb-schwarzer Sicherheitsfläche
     { const bx = -40.2, bz = -13.5;
       for (let k = 0; k < 8; k++) box(bx - 1.0 + k * 0.25, bx - 0.75 + k * 0.25, 0.1, 0.105, bz - 1.0, bz + 1.0, hex(k % 2 ? '#2b2b33' : '#f2c230'), { art: 'innen' });
-      box(bx - 0.35, bx + 0.35, 0.1, 0.2, bz - 0.3, bz + 0.3, hex('#3f6f5a'), { art: 'innen', stoss: true }); box(bx - 0.06, bx + 0.06, 0.2, 1.7, bz + 0.12, bz + 0.24, hex('#8d96a3'), { art: 'innen' });
-      box(bx - 0.18, bx + 0.18, 1.35, 1.75, bz - 0.25, bz + 0.25, hex('#3f6f5a'), { art: 'innen' }); box(bx - 0.02, bx + 0.02, 1.1, 1.35, bz - 0.12, bz - 0.08, hex('#c9ccd2'), { art: 'innen' });
-      box(bx - 0.22, bx + 0.22, 0.95, 1.0, bz - 0.25, bz + 0.15, hex('#5d6573'), { art: 'innen' });
+      D('eigen/bohrmaschine', bx, bz, { h: 1.8, y: 0.045, rot: 0 });
       B.kasten.push({ x0: bx - 0.4, x1: bx + 0.4, z0: bz - 0.35, z1: bz + 0.35, y0: 0, y1: 1.8 });
     }
     // Holzlager, Kisten, Regal, Eimer, Werkbank

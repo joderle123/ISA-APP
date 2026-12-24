@@ -15,6 +15,7 @@ import kaykitBin from './modelle/kaykit.glb';
 import skateBin from './modelle/skate.glb';   
 import kenney2Bin from './modelle/kenney2.glb';   // Kenney Furniture/City Roads/Retro Urban/Fantasy Town 2.0 (CC0, 20.11.): mk/…, weg/…, retro/…, dorf/… – tools/lycee/kenney-neu.py   // Kenney Mini Skate 2.0 (CC0, über opengameart.org): Halfpipe, Rails, Treppe, Trottinette – tools/stadt/stadt.py + kenney-auswahl.mjs   // KayKit (CC0): Möbel, Küche, Straße – Namen kk/<modell> (tools/lycee/kaykit.py)
 import { mergeAll, zellenMerge } from './welt.js';
+import { eigeneModelle } from './pflanzen.js';
 
 const puffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 function parse(buf) { return new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, '', ok, nein)); }
@@ -34,6 +35,9 @@ async function lade(bin, srgb, ruhig = false) {
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    // Modelle liegen als 16-Bit-Zahlen von −1 bis 1 vor: erst in Kommazahlen umrechnen, sonst läuft alles über 1 m beim Vergrößern über
+    // (Rückenlehnen reichten bis zum Boden, Schränke und Regale waren gefaltet)
+    for (const k of ['position', 'normal']) { const a = g.attributes[k]; if (!a || (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute)) continue; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); }
     g.applyMatrix4(o.matrixWorld);
     const n = g.attributes.position.count, sanft = ruhig && !/fountain|auto\/|skate|banner/.test((o.userData && o.userData.name) || o.name);
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
@@ -66,8 +70,32 @@ const AUTOFEST = { 'einrichtung/Plant': 0.5, 'mk/pottedPlant': 0.35, 'mk/chairDe
   'lager/bucket': 0.35, 'strasse/construction-cone': 0.35 };
 
 export function ladeRequisiten() {
-  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog() }));
+  if (!_alle) _alle = Promise.all([lade(lyceeBin, false), lade(stadtBin, true, true), lade(kaykitBin, true), lade(skateBin, true), lade(kenney2Bin, true)]).then(([a, b, k, sk, k2]) => ({ ...k2, ...sk, ...k, ...b, ...a, ...autoKatalog(), ...eigeneModelle() }));
   return _alle;
+}
+
+// Weiche Rundungen: Flächen, die sich nur leicht knicken (unter 48°), bekommen gemeinsame Normalen, echte Kanten bleiben scharf.
+// Damit wirken Lampenschirme, Töpfe, Sofas und Eimer rund statt kantig. Einmal je Modell gerechnet (vor dem Aufstellen).
+const _glatt = new Set(), KNICK = Math.cos(48 * Math.PI / 180);
+export function glaetten(g) {
+  if (_glatt.has(g)) return g; _glatt.add(g);
+  const p = g.attributes.position.array, N = g.attributes.normal.array, n = p.length / 3, fn = new Float32Array(n), F = new Float32Array(n * 3), ecken = new Map();
+  for (let i = 0; i < n; i += 3) {
+    const a = i * 3, ux = p[a + 3] - p[a], uy = p[a + 4] - p[a + 1], uz = p[a + 5] - p[a + 2], vx = p[a + 6] - p[a], vy = p[a + 7] - p[a + 1], vz = p[a + 8] - p[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1e-12;
+    for (let k = 0; k < 3; k++) { const q = (i + k) * 3; F[q] = x / l; F[q + 1] = y / l; F[q + 2] = z / l; fn[i + k] = l; }
+  }
+  const bb = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), k = 60000 / Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, 1e-6);
+  for (let i = 0; i < n; i++) {
+    const q = i * 3, key = (Math.round((p[q] - bb.min.x) * k) * 65536 + Math.round((p[q + 1] - bb.min.y) * k)) * 65536 + Math.round((p[q + 2] - bb.min.z) * k);
+    const l = ecken.get(key); if (l) l.push(i); else ecken.set(key, [i]);
+  }
+  for (const l of ecken.values()) for (const i of l) {
+    const q = i * 3; let x = 0, y = 0, z = 0;
+    for (const j of l) { const r = j * 3; if (F[q] * F[r] + F[q + 1] * F[r + 1] + F[q + 2] * F[r + 2] >= KNICK) { x += F[r] * fn[j]; y += F[r + 1] * fn[j]; z += F[r + 2] * fn[j]; } }
+    const m = Math.hypot(x, y, z) || 1; N[q] = x / m; N[q + 1] = y / m; N[q + 2] = z / m;
+  }
+  return g;
 }
 
 // Ein Platz → fertige, ausgerichtete Geometrie (Weltkoordinaten) und ihr Grundriss
@@ -98,7 +126,7 @@ export async function baueRequisiten({ welt, material, materialFest = material, 
     if (p.m.startsWith('natur/')) continue;   // natur.js (Texturen, Instanzen)
     const quelle = geo[p.m];
     if (!quelle) { fehlt.push(p.m); continue; }
-    const g = stelle(quelle, p);
+    const g = stelle(quelle.attributes.aLack || quelle.userData.rund ? quelle : glaetten(quelle), p);
     if (p.saison) { (saisonGeo[p.saison] = saisonGeo[p.saison] || []).push(g); continue; }   // Deko je Jahreszeit: eigenes Netz, sichtbar je Kapitel
     const bb = g.boundingBox;
     if (p.fest === undefined && AUTOFEST[p.m] !== undefined) p.fest = AUTOFEST[p.m];   // Dinge, durch die man nicht laufen soll
@@ -117,7 +145,7 @@ export async function baueRequisiten({ welt, material, materialFest = material, 
   if (wagen.length) { const m = new THREE.Mesh(mergeGeometries(wagen, false), materialAuto); m.name = 'geparkte-autos'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
   scene.add(mesh);
   const saison = {};
-  for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), material); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }
+  for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), k === 'blueht' ? materialFest : material); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }
   if (fehlt.length) console.warn('Lycée: Modelle fehlen', [...new Set(fehlt)]);
   return { mesh, eigene, fehlt, geo, saison };
 }

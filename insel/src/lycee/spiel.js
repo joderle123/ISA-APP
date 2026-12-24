@@ -170,7 +170,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const veil = createVeil({ events, audio, zones: [], lampen: LAMPEN_N });
   veil.setBaseOverride(0); veil.uniforms.uVeilStrength.value = 0;
   // Gemalte Oberflächen (oberflaeche.js): Holz, Metall, Putz, Sandstein; materialFest auch für fest stehende Modelle
-  const gemalt = (key, statisch) => veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { key: 'lm-' + key, ramp: 'props', ...oberflaeche(statisch) });
+  const gemalt = (key, statisch, rund) => veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !rund }), { key: 'lm-' + key, ramp: 'props', ...oberflaeche(statisch) });
   const material = gemalt('lycee', false), materialInnen = gemalt('lycee-innen', false), materialFest = gemalt('lycee-fest', true);
   // Laub wiegt sich im Wind: je höher, desto mehr (Hauptbiegung), dazu feines Flattern. Kostet fast nichts (nur Vertex-Shader).
   const windZeit = { value: 0 };
@@ -199,7 +199,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const fuellLicht = new THREE.DirectionalLight(0xfff1dc, 0.9); fuellLicht.position.set(-30, 40, -90); scene.add(fuellLicht);
 
   await schritt(0.35, 'Tische und Stühle …');
-  const req = await baueRequisiten({ welt, material, materialFest, scene, materialAuto: autoMaterial(veil) });
+  const req = await baueRequisiten({ welt, material, materialFest: gemalt('lycee-rund', true, true), scene, materialAuto: autoMaterial(veil) });
   let wiese = null;
   if (q.name !== 'low') try { wiese = createWiese({ scene, karte: wieseKarte(rr.renderer, welt.gruppe, scene), rasenTex: welt.rasenTex, zahl: q.name === 'high' ? 24000 : 14000 }); } catch (e) { console.warn('Wiese', e); }
   const hofBrunnen = brunnen(materialFest); scene.add(hofBrunnen);
@@ -2000,7 +2000,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       try { if (natur && natur.saison) natur.saison(W.winter ? 'winter' : W.herbst ? 'herbst' : ''); } catch (e) { /* nur Farbe */ }
       try { winterKleidung(W.winter); } catch (e) { /* nur Kleidung */ }
       try { if (welt.winterBoden) welt.winterBoden(W.winter); } catch (e) { /* nur Boden */ }
-      if (req.saison) for (const [k, m] of Object.entries(req.saison)) m.visible = !!W[k];
+      if (req.saison) for (const [k, m] of Object.entries(req.saison)) m.visible = k === 'blueht' ? !W.winter : !!W[k];
   }
   saisonAuf = (art) => { if (art && !SAISON_AN.sommer) { saisonAlt = art; saisonZeigen(SOMMER); } else if (saisonAlt) { saisonAlt = null; saisonZeigen(SAISON_AN); } };
   function saisonTick(dt) {

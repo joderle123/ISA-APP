@@ -311,10 +311,10 @@ export function lichtbahnen() {
 
 // ---------- Fensterglas: von außen Himmel und Wolken über dunklem Raum mit Vorhang, von innen der Blick nach draußen ----------
 export function glasShader(sh) {
-  Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlO: HIMMEL.oben, uGlU: HIMMEL.unten, uDrinnen: DRINNEN, uAbendG: ABEND });
+  Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlO: HIMMEL.oben, uGlU: HIMMEL.unten, uSchneeG: SCHNEE, uDrinnen: DRINNEN, uAbendG: ABEND });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
     .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec3 uGlO;\nuniform vec3 uGlU;\nuniform float uDrinnen;\nuniform float uAbendG;')
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec3 uGlO;\nuniform vec3 uGlU;\nuniform float uSchneeG;\nuniform float uDrinnen;\nuniform float uAbendG;')
     .replace('#include <opaque_fragment>', `{
     vec3 N = cross(dFdx(vWP), dFdy(vWP)); float nl = length(N); N = nl > 1e-12 && nl < 1e12 ? N / nl : vec3(0.0, 0.0, 1.0); vec3 V = normalize(vWP - cameraPosition), R = reflect(V, N);
     bool camDrin = uDrinnen > 0.5;
@@ -324,17 +324,19 @@ export function glasShader(sh) {
     float wo = texture2D(uDetail, r.xz / (abs(hoehe) + 0.35) * 0.16 + vWP.xz * 0.004).r;
     himmel = mix(himmel, vec3(1.0), smoothstep(0.5, 0.66, wo) * 0.75);
     float wipfel = (camDrin ? -0.045 : 0.03) + (camDrin ? 0.07 : 0.1) * texture2D(uDetail, vec2(atan(r.x, r.z) * 0.9, 0.3)).r;
-    himmel = mix(vec3(0.16, 0.3, 0.15) * (0.75 + 0.6 * wo), himmel, smoothstep(wipfel - 0.01, wipfel + 0.02, hoehe));
+    himmel = mix(mix(vec3(0.16, 0.3, 0.15), vec3(0.5, 0.56, 0.6), uSchneeG) * (0.75 + 0.6 * wo), himmel, smoothstep(wipfel - 0.01, wipfel + 0.02, hoehe));
     if (camDrin) {   // Blick nach draußen: Bäume, Hecke, Hof im Schatten – weich, damit das Glas Tiefe bekommt
       float wk = atan(r.x, r.z), bn = texture2D(uDetail, vec2(wk * 1.7, 0.62)).r, bk = texture2D(uDetail, vec2(wk * 5.0, hoehe * 3.0)).r;
       float baum = -0.03 + 0.42 * smoothstep(0.52, 0.68, bn) * (0.8 + 0.4 * bk);
-      himmel = mix(mix(vec3(0.1, 0.2, 0.09), vec3(0.3, 0.42, 0.16), bk) , himmel, smoothstep(baum - 0.03, baum + 0.03, hoehe));
-      float tief = clamp(-hoehe - 0.05, 0.0, 1.0); vec3 hof = mix(vec3(0.36, 0.45, 0.24), vec3(0.46, 0.43, 0.37), smoothstep(0.02, 0.12, tief)) * (0.72 + 0.5 * texture2D(uDetail, r.xz / max(-hoehe, 0.03) * 0.09).r);
+      vec3 laub = mix(mix(vec3(0.1, 0.2, 0.09), vec3(0.3, 0.42, 0.16), bk), mix(vec3(0.27, 0.29, 0.3), vec3(0.82, 0.87, 0.94), smoothstep(0.38, 0.62, bk)), uSchneeG);   // Winter: dunkle Zweige, Schnee darauf
+      himmel = mix(laub, himmel, smoothstep(baum - 0.03, baum + 0.03, hoehe));
+      float tief = clamp(-hoehe - 0.05, 0.0, 1.0); vec3 hof = mix(vec3(0.36, 0.45, 0.24), vec3(0.46, 0.43, 0.37), smoothstep(0.02, 0.12, tief)); hof = mix(hof, vec3(0.8, 0.86, 0.94), uSchneeG * 0.92) * (0.72 + 0.12 * uSchneeG + 0.5 * texture2D(uDetail, r.xz / max(-hoehe, 0.03) * 0.09).r);
       himmel = mix(hof, himmel, smoothstep(-0.075, -0.045, hoehe));
       himmel += vec3(0.05, 0.06, 0.07) * smoothstep(0.35, 0.5, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55)) * smoothstep(0.9, 0.7, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55));
     }
     float hell = 0.25 + 0.75 * min(uSonneI.w, 1.0);
-    if (camDrin) outgoingLight = himmel * hell * 1.05;
+    if (camDrin && abs(N.y) > 0.6) outgoingLight = mix(vec3(0.5, 0.56, 0.57), vec3(0.92, 0.95, 0.96), pow(1.0 - abs(dot(V, N)), 2.0)) * (0.55 + 0.45 * hell);   // liegendes Glas (Theke): spiegelt nur die helle Decke
+    else if (camDrin) outgoingLight = himmel * hell * 1.05;
     else {
       float q = abs(N.z) > 0.5 ? vWP.x : vWP.z, stock = vWP.y > 4.0 ? 4.7 : 1.0, u = fract(q / 4.0) * 4.0 - 2.0, zuf = fract(sin(floor(q / 4.0) * 12.99 + stock * 7.3 + N.z * 3.1) * 43758.5);
       vec3 raum = mix(vec3(0.05, 0.07, 0.09), vec3(0.15, 0.15, 0.15), smoothstep(0.0, 2.2, vWP.y - stock));
@@ -372,7 +374,10 @@ export function horizont() {
   for (let i = 0; i < 26; i++) { const x = r() * W, b = 90 + r() * 170; g.fillStyle = ['rgba(222,200,120,0.45)', 'rgba(130,168,84,0.5)', 'rgba(196,206,130,0.4)'][i % 3]; g.beginPath(); g.moveTo(x, 352 + f3(x)); g.lineTo(x + b, 352 + f3(x + b)); g.lineTo(x + b * 1.3, 392 + f3(x + b)); g.lineTo(x - b * 0.2, 392 + f3(x)); g.fill(); }
   huegel(410, 9, 41, '#7fa557', '#7dab52', ['#4d7a45', 0.62, 20]);
   const bild = (winter) => {
-    let q = c; if (winter) { q = document.createElement('canvas'); q.width = W; q.height = H; const w = q.getContext('2d'); w.drawImage(c, 0, 0); w.globalCompositeOperation = 'source-atop'; w.fillStyle = 'rgba(232,239,247,0.68)'; w.fillRect(0, 0, W, H); }
+    let q = c; if (winter) { q = document.createElement('canvas'); q.width = W; q.height = H; const w = q.getContext('2d'); w.drawImage(c, 0, 0);
+      // Winter: Felder und Wiesen werden weiß, Wälder und Hecken bleiben als dunkle, bläuliche Streifen stehen
+      const d = w.getImageData(0, 190, W, H - 190), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const l = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255, s = Math.min(1, Math.max(0, (l - 0.44) / 0.17)), k = s * s * (3 - 2 * s), fern = Math.max(0, 1 - i / 4 / W / 130); p[i] = 116 + 114 * k + 20 * fern * (1 - k); p[i + 1] = 134 + 102 * k + 20 * fern * (1 - k); p[i + 2] = 150 + 95 * k + 16 * fern * (1 - k); }
+      w.putImageData(d, 0, 190); }
     const t = new THREE.CanvasTexture(q); t.wrapS = THREE.RepeatWrapping; t.repeat.x = WDH; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   };
   const RAD = 380, WDH = 3, HOCH = RAD * Math.PI * 2 * H / W / WDH;

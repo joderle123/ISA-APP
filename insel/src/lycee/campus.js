@@ -139,8 +139,8 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   // Blumenbeete an den Ecken des Hofs
   for (const [x, z] of [[-20, -34], [20, -34], [-20, -50.5], [10, -33]]) {
     box(x - 2, x + 2, 0, 0.45, z - 1, z + 1, C.sandsteinDunkel, { stoss: true }); box(x - 1.85, x + 1.85, 0.45, 0.5, z - 0.85, z + 0.85, erde);
-    for (let i = 0; i < 6; i++) { const g = new THREE.IcosahedronGeometry(0.42 + (i % 3) * 0.06, 0); g.scale(1, 0.7, 1); g.translate(x - 1.4 + (i % 3) * 1.4, 0.72, z - 0.4 + Math.floor(i / 3) * 0.8); geo(g, i % 2 ? C.gruen : hex('#2e7d4f')); }
-    for (let i = 0; i < 26; i++) { const g = new THREE.IcosahedronGeometry(0.075, 0); g.translate(x - 1.7 + ((i * 37) % 34) / 10, 0.98 + ((i * 13) % 5) * 0.03, z - 0.75 + ((i * 17) % 15) / 10); geo(g, [C.rot, C.gelb, hex('#e85d75'), hex('#f2efe6'), hex('#9b7bc8')][i % 5]); }
+    for (const [dx, h] of [[-1.15, 0.62], [0.05, 0.75], [1.2, 0.6]]) P('natur/Bush_Common', x + dx, z + 0.05, dx * 3, { h, y: 0.42 });
+    for (let i = 0; i < 10; i++) P('eigen/blumen' + ['Rot', 'Gelb', 'Lila'][(i * 7 + (i % 5)) % 3], x - 1.6 + (i % 5) * 0.8, z + (i < 5 ? 0.62 : -0.62), i * 1.9, { h: 0.4 + (i % 4) * 0.04, y: 0.42, saison: 'blueht' });
   }
   // Sitzstufen (Unterricht draußen im Sommer)
   for (let i = 0; i < 4; i++) {
@@ -162,8 +162,15 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
       for (let x = X0; x <= X1 + 0.01; x += 2.5) { const g = new THREE.BoxGeometry(0.08, 0.08, l); g.rotateX(s * n); g.translate(x, (W + F) / 2 + 0.04, zc + s * half / 2); geo(g, C.metall); } }
     box(X0 - 0.1, X1 + 0.1, F - 0.05, F + 0.06, zc - 0.06, zc + 0.06, C.metall);
     for (const z of [-48.6, -45.6]) { box(11, 19, 0, 0.5, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(11.1, 18.9, 0.5, 0.55, z - 0.5, z + 0.5, erde, { art: 'innen' });
-      for (let x = 11.6; x < 18.6; x += 0.9) { const g = new THREE.ConeGeometry(0.28, 0.6 + ((x * 7) % 3) * 0.15, 6); g.translate(x, 0.85, z); geo(g, C.gruen, 'innen'); } }
-    box(19.2, 19.6, 0, 0.9, -44.2, -43.7, C.rot, { art: 'innen' });   // Gießkanne
+      box(10.98, 19.02, 0.5, 0.56, z - 0.62, z - 0.5, C.holzHell, { art: 'innen' }); box(10.98, 19.02, 0.5, 0.56, z + 0.5, z + 0.62, C.holzHell, { art: 'innen' }); }
+    box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#b7a488'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
+    // hinteres Beet: Tomaten an Stäben · vorderes Beet: Salat, Kräuter, Blumen
+    for (let i = 0; i < 9; i++) P('eigen/tomate', 11.6 + i * 0.85, -48.6 + (i % 2 ? 0.18 : -0.18), i * 1.3, { h: 1.25 + (i % 3) * 0.12, y: 0.47 });
+    for (let i = 0; i < 6; i++) for (const d of [-0.24, 0.24]) P('eigen/salat', 11.5 + i * 0.52 + (d > 0 ? 0.2 : 0), -45.6 + d, i * 2.1 + d, { s: 0.46, y: 0.47 });
+    for (let i = 0; i < 4; i++) for (const d of [-0.24, 0.24]) P('eigen/kraeuter', 14.95 + i * 0.42, -45.6 + d, i * 1.7 + d, { s: 0.4, y: 0.47 });
+    ['Rot', 'Gelb', 'Lila', 'Rot', 'Gelb'].forEach((f, i) => P('eigen/blumen' + f, 16.95 + i * 0.42, -45.6 + (i % 2 ? 0.2 : -0.2), i, { h: 0.36, y: 0.47 }));
+    P('mk/pottedPlant', 10.6, -43.6, 0.4, { h: 1.35, fest: 0.2 }); P('mk/pottedPlant', 19.4, -49.4, 2.1, { h: 1.5, fest: 0.2 });
+    { const g = new THREE.CylinderGeometry(0.15, 0.17, 0.3, 16); g.translate(19.35, 0.24, -44.1); geo(g, C.rot, 'innen'); const t = new THREE.CylinderGeometry(0.018, 0.028, 0.42, 8); t.rotateZ(0.95); t.translate(19.08, 0.33, -44.1); geo(t, C.rot, 'innen'); const h = new THREE.TorusGeometry(0.12, 0.016, 6, 16, Math.PI); h.translate(19.35, 0.39, -44.1); geo(h, C.metallDunkel, 'innen'); }   // Gießkanne
     const t = schild('Schulgarten', 1.8, 0.42, { bg: '#3fa66b', schrift: 'bold 110px system-ui' }); t.position.set(15, 2.85, Z1 + 0.06); schilder.push(t);
     R('gewaechshaus', 'Gewächshaus', X0, X1, Z0, Z1, { decke: 2.5 }); }
 
@@ -297,7 +304,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     for (let i = 0; i < 4; i++) { stuhl(B, x - 2.2 + i * 1.45, z - 1.15, 0, C.holz); stuhl(B, x - 2.2 + i * 1.45, z + 1.15, Math.PI, C.holz); }
   }
   box(4, 25, 0.1, 0.115, -67.5, -56.5, hex('#7e3b3b'), { art: 'innen' }); box(4.4, 24.6, 0.115, 0.12, -67.1, -56.9, hex('#a85a4a'), { art: 'innen' });   // Teppich
-  { const g = new THREE.SphereGeometry(0.42, 14, 10); g.translate(4, 1.45, -57.2); geo(g, hex('#4f88c8'), 'innen'); box(3.95, 4.05, 0.1, 1.05, -57.25, -57.15, bronze, { art: 'innen' }); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
+  { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
   for (const x of [8, 14, 20, 26]) for (const z of [-67, -62, -57]) box(x - 0.7, x + 0.7, Y - 0.1, Y - 0.04, z - 0.4, z + 0.4, C.licht, { art: 'licht' });
   R('lesesaal', 'Lesesaal', 0, N.x1, N.z0, N.z1, { decke: Y - 0.3 });
 

@@ -843,7 +843,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     gruppe.add(lichtbahnen());
   }
   const fern = horizont(); gruppe.add(fern);
-  raeume.filter((r) => /^(turnhalle|werkstatt|aula|lesesaal|musik|kunst|informatik|neubauFlur)$/.test(r.id)).reduce((l, r) => { const g = /musik|kunst|informatik|neubau/.test(r.id) && l.find((q) => q.neu); if (g) { g.x0 = Math.min(g.x0, r.x0); g.x1 = Math.max(g.x1, r.x1); g.z0 = Math.min(g.z0, r.z0); g.z1 = Math.max(g.z1, r.z1); } else l.push({ ...r, neu: /musik|kunst|informatik|neubau/.test(r.id) }); return l; }, []).slice(0, 6).forEach((r, i) => RAEUME.value[i].set(r.x0, r.x1, r.z0, r.z1));
+  raeume.filter((r) => /^(turnhalle|werkstatt|aula|lesesaal|musik|kunst|informatik|neubauFlur|gewaechshaus)$/.test(r.id)).reduce((l, r) => { const g = /musik|kunst|informatik|neubau/.test(r.id) && l.find((q) => q.neu); if (g) { g.x0 = Math.min(g.x0, r.x0); g.x1 = Math.max(g.x1, r.x1); g.z0 = Math.min(g.z0, r.z0); g.z1 = Math.max(g.z1, r.z1); } else l.push({ ...r, neu: /musik|kunst|informatik|neubau/.test(r.id) }); return l; }, []).slice(0, 6).forEach((r, i) => RAEUME.value[i].set(r.x0, r.x1, r.z0, r.z1));
   raeume.filter((r) => /^bogen/.test(r.id)).slice(0, 2).forEach((r, i) => RAEUME.value[6 + i].set(r.x0, r.x1, r.z0, r.z1));
   const tS = sportParkett(), tDi = parkett(), tFi = fischgraet(), fl = {}, bl = [];
   // Leuchten eines Raums als Raster (für die Spiegelung im Boden)
