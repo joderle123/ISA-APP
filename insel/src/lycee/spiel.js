@@ -450,7 +450,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Weitsicht (Leistung): kleine, feste Dinge werden ab einer Entfernung nicht mehr gezeichnet – je kleiner, desto früher.
   // Statt .visible (das andere Module selbst schalten) über Layer 1: die Kamera sieht nur Layer 0. Figuren (Skinned) sind ausgenommen,
   // die haben ihre eigene Ausblendung (imBild). Grenze = Radius × Faktor, mindestens „min“, höchstens bis zum Nebel.
-  const WEIT = { low: { k: 30, min: 34 }, medium: { k: 46, min: 52 }, high: { k: 80, min: 90 } };
+  const WEIT = { low: { k: 30, min: 34, mini: 11, klein: 20 }, medium: { k: 46, min: 52, mini: 15, klein: 27 }, high: { k: 80, min: 90, mini: 24, klein: 42 } };   // mini: unter 12 cm (Kugeln, Schrauben, Kickerfiguren), klein: unter 35 cm (Pokale, Tassen)
   let weitListe = null, weitI = 0, weitAus = 0, weitStand = -1;
   const weitBekannt = new WeakSet(), _wc = new THREE.Vector3();
   const kugel = (o) => (o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)));
@@ -465,7 +465,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         const bs = kugel(o); if (!bs || !isFinite(bs.radius)) return;
         const sc = o.getWorldScale(_wc), r = bs.radius * Math.max(sc.x, sc.y, sc.z);
         if (r > 40) return;   // Gelände, Häuser, große Flächen: immer zeichnen
-        weitListe.push({ o, r, aus: false });
+        // Bälle und alles, was sich bewegt, behält die große Grenze (sonst verschwindet der Ball auf dem Spielfeld)
+        weitListe.push({ o, r, aus: false, fest: !(/Sphere|Icosahedron/.test(o.geometry.type) && r > 0.06), x: NaN, z: 0 });
       });
     }
   }
@@ -477,7 +478,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       const e = weitListe[weitI = (weitI + 1) % weitListe.length], o = e.o;
       if (!o.parent) continue;
       _wc.copy(kugel(o).center).applyMatrix4(o.matrixWorld);
-      const grenze = Math.min(max, Math.max(g.min, e.r * g.k)), aus = _wc.distanceTo(cp) > grenze;
+      if (e.fest && e.r < 0.35) { if (e.x === e.x && Math.abs(_wc.x - e.x) + Math.abs(_wc.z - e.z) > 0.02) e.fest = false; e.x = _wc.x; e.z = _wc.z; }
+      const grenze = Math.min(max, Math.max(!e.fest ? g.min : e.r < 0.12 ? g.mini : e.r < 0.35 ? g.klein : g.min, e.r * g.k)), aus = _wc.distanceTo(cp) > grenze;
       if (aus !== e.aus) { e.aus = aus; if (aus) { o.layers.set(1); weitAus++; } else { o.layers.set(0); weitAus--; } }
     }
   }

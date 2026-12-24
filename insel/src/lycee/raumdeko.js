@@ -2,8 +2,9 @@
 // (Sekretariat, SePAS, Lehrerzimmer, WC, Neubau-Flur). Nur Kästen und vorhandene Modelle, nichts versperrt den Weg.
 import * as THREE from 'three';
 import { tasse, sitzsack } from './moebelform.js';
+import { bau } from './pflanzen.js';
 
-export function baueRaumdeko({ B, P, C, DECKE }) {
+export function baueRaumdeko({ B, P, C, DECKE, stuhl }) {
   const { box } = B, hex = (h) => new THREE.Color(h), I = { art: 'innen' };
   const RAHMEN = hex('#f0ebe0'), BANK = hex('#e6dfd0'), DUNKEL = hex('#3a4354');
 
@@ -44,6 +45,16 @@ export function baueRaumdeko({ B, P, C, DECKE }) {
   bild(-20, -2.18, 's', 0.9, 0.7, 1.75, ['#2f6db0', '#e9b949', '#2fb8a8', '#d9693f']); bild(-29.8, -8.6, 'w', 1.2, 0.8, 1.75, ['#5a8a68', '#d3ae5c', '#3b638f', '#a8443a', '#6d5c86']);
   box(-19.4, -17.0, 0.72, 0.77, -3.1, -2.3, C.tischPlatte, { art: 'innen' }); for (const x of [-19.3, -17.1]) box(x - 0.03, x + 0.03, 0.1, 0.72, -3.05, -2.35, C.metall, I); B.kasten.push({ x0: -19.4, x1: -17.0, z0: -3.1, z1: -2.3, y0: 0, y1: 0.8 });
   P('mk/computerScreen', -18.4, -2.6, Math.PI, { h: 0.42, y: 0.77 }); P('mk/computerKeyboard', -18.4, -2.95, Math.PI, { s: 0.42, y: 0.77 }); P('mk/chairDesk', -18.4, -3.7, 0, { h: 1.0 }); P('mk/trashcan', -16.6, -4.2, 0, { h: 0.42 });
+
+  // Theke mit Holzlamellen, Fußleiste und Taschenablage · Warteecke · runder Tisch für Elterngespräche
+  for (const [z0, z1] of [[-11.225, -11.2], [-10.6, -10.575]]) { for (let x = -24.94; x < -17.05; x += 0.16) box(x, x + 0.09, 0.16, 1.0, z0, z1, hex(Math.round((x + 25) / 0.16) % 3 ? '#a8703c' : '#b67d47'), I); box(-25, -17, 0.1, 0.16, z0 - 0.004, z1 + 0.004, C.metallDunkel, I); }
+  box(-24.9, -17.1, 0.72, 0.755, -11.42, -11.22, C.thekeOben, I);
+  teppich(-28.4, -25.4, -13.6, -11.2, '#c98f4e', '#f0dfc0'); P('eigen/sofaRot', -26.9, -13.2, 0, { fest: true }); P('eigen/couchtisch', -26.9, -11.9, 0, {}); P('mk/plantSmall3', -26.6, -11.9, 0.6, { h: 0.26, y: 0.45 }); P('mk/pottedPlant', -25.1, -13.4, 1.2, { h: 1.25, fest: 0.2 });
+  for (let i = 0; i < 3; i++) box(-27.35 + i * 0.05, -27.05 + i * 0.05, 0.45 + i * 0.012, 0.46 + i * 0.012, -12.08 + i * 0.03, -11.68 + i * 0.03, hex(['#3f8f86', '#f4efe2', '#d9693f'][i]), I);   // Broschüren
+  teppich(-27.7, -24.5, -7.8, -4.8, '#5a8a84', '#e6dcc4');
+  { const t = bau(); t.dreh([[0, 0.72, C.holzHell], [0.68, 0.72, C.holzHell], [0.72, 0.735, C.holzHell], [0.72, 0.755, C.holzHell], [0.7, 0.77, C.holzHell], [0, 0.77, C.holzHell]], 36, new THREE.Matrix4().makeTranslation(-26.1, 0, -6.3));
+    t.dreh([[0.4, 0.1, C.metallDunkel], [0.4, 0.125, C.metallDunkel], [0.1, 0.16, C.metallDunkel], [0.05, 0.22, C.metallDunkel], [0.05, 0.72, C.metallDunkel]], 24, new THREE.Matrix4().makeTranslation(-26.1, 0, -6.3)); B.teile.rund.push(t.fertig());
+    B.kasten.push({ x0: -26.6, x1: -25.6, z0: -6.8, z1: -5.8, y0: 0, y1: 0.8 }); [0.5, 2.6, 4.7].forEach((w, i) => stuhl(B, -26.1 + Math.sin(w) * 1.08, -6.3 + Math.cos(w) * 1.08, w + Math.PI, C.stuhl[i])); B.teile.rund.push(tasse('#2fb8a8', -25.8, 0.77, -6.5, 1)); box(-26.45, -26.15, 0.77, 0.775, -6.35, -5.95, hex('#fbf8f0'), I); }
 
   // ---------- SePAS: Bücherregal, Kissen, Pflanzen, Bilder – ein Raum zum Durchatmen ----------
   P('mk/bookcaseOpenLow', -15.55, -4.0, Math.PI / 2, { h: 0.95, fest: true }); P('mk/plantSmall2', -15.55, -3.7, 0, { h: 0.32, y: 0.95 }); P('mk/books', -15.55, -4.4, Math.PI / 2, { h: 0.2, y: 0.95 }); P('mk/bear', -12.9, -3.2, Math.PI + 0.3, { h: 0.34, y: 0.45 });

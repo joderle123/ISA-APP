@@ -282,7 +282,7 @@ function heft() {
     <div class="gesichter8">${GESICHTER.map(([k, opt], i) => `<div><span class="nr">${i + 1}</span>${peep(k, 30)}<div class="opt">${opt.map((o) => `<span>${o}</span>`).join('')}</div></div>`).join('')}</div>
     ${aktion('paar', 'Vergleicht zu zweit', ['Wo habt ihr etwas anderes eingekreist? Erklärt euch, woran ihr es erkannt habt.', 'Eure Lehrerin oder euer Lehrer löst auf. Zählt eure Treffer.'])}
     <div class="ankreuzen">${feld('Meine Treffer:', 'von 8', 14)}</div>
-    ${wissen('Freude, Trauer, Wut, Angst, Überraschung und Ekel erkennen Menschen auf der ganzen Welt an den Gesichtern, egal welche Sprache sie sprechen. Aber Vorsicht: Ein Gesicht allein kann täuschen. Oft hilft erst die Situation, ein Gefühl richtig zu lesen.')}
+    ${wissen('Ein Lachen verstehen Menschen fast überall. Bei Angst oder Ekel sind sie sich viel weniger einig. Und nicht jeder zeigt ein Gefühl gleich: Manche werden bei Wut laut, manche ganz still. Ein Gesicht allein kann also täuschen. Sicher weißt du es erst, wenn du fragst.')}
   `));
 
   s.push(seite(1, `${merk('tabu')}

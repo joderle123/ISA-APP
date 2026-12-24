@@ -664,7 +664,7 @@ function heft() {
       ${aktion('gruppe', `In der Gruppe mit den Stärkenkarten ${mat(M.staerken)}`, ['Legt alle Stärkenkarten offen auf den Tisch.', 'Such für jede Person in deiner Gruppe eine Karte aus. Welche Stärke hast du bei ihr schon gesehen?', 'Gib ihr die Karte und sag einen Satz dazu: <b>„Ich habe gesehen, wie du …“</b>', 'Mal bei jeder Karte, die du bekommst, einen Stern ★ in das Kästchen oben.'])}
       ${peep('k3-team', 54)}
     </div>
-    ${wissen('Forscher haben 24 Stärken gefunden, die es in allen Ländern und Kulturen gibt. Jeder Mensch hat alle 24 in sich, aber nicht alle gleich stark. Deine stärksten drei bis fünf nennt man <b>Top-Stärken</b>.')}
+    ${wissen('Forscher haben 24 Stärken gefunden, die Menschen in sehr vielen Ländern und Kulturen wichtig finden. Jeder Mensch hat alle 24 in sich, aber nicht alle gleich stark. Deine stärksten drei bis fünf nennt man <b>Top-Stärken</b>.')}
   `));
 
   s.push(seite(3, `${merk('ausweis')}

@@ -2,6 +2,7 @@
 // Krimskrams auf den Pulten, Computer im CDI, Pokalvitrine, Feuerlöscher, Mülltrennung, Drucker, Kaffeemaschine …
 // und Deko je Monat (saison: 'herbst' | 'halloween' | 'weihnacht' | 'winter' | 'fruehling' | 'sommer'; sichtbar je Kapitel, spiel.js).
 // Modelle: KayKit (CC0, kk/…), Quaternius (essen/…, einrichtung/…), sonst Kästen.
+import { werkbank } from './werkstatt.js';
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
 import { schraubstock, pokalNetz, hocker, wasserglas } from './moebelform.js';
@@ -121,7 +122,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     // zweite Reihe Werkbänke mit Hockern, gelbe Gehwege am Boden
     for (let i = 0; i < 3; i++) {
       const x = -56 + i * 6, z = -16.4;
-      box(x, x + 3.6, 0, 0.9, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(x - 0.05, x + 3.65, 0.9, 0.98, z - 0.65, z + 0.65, C.holzHell, { art: 'innen' });
+      werkbank(box, B, x, z, C);
       B.teile.rund.push(schraubstock(x + 0.45, 0.98, z - 0.4, Math.PI), schraubstock(x + 3.1, 0.98, z + 0.4));
       for (const [dx, dz] of [[0.9, -1.0], [2.6, -1.0], [0.9, 1.0], [2.6, 1.0]]) { B.teile.rund.push(hocker('#b9814c', x + dx, z + dz, dx + dz)); B.kasten.push({ x0: x + dx - 0.18, x1: x + dx + 0.18, z0: z + dz - 0.18, z1: z + dz + 0.18, y0: 0, y1: 0.6 }); }
       box(x + 1.4, x + 2.2, 0.98, 1.0, z - 0.3, z + 0.3, hex('#efe6d6'), { art: 'innen' });   // Bauplan
@@ -422,7 +423,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
         text(g, '• ' + t, 30, 112 + i * 52, '25px system-ui', '#2b3a55', 'left'));
       text(g, 'Abholen bis Freitag. Danach: Fundkiste.', w / 2, h - 30, 'italic 21px Georgia, serif', '#8a5a3a');
     }, { px: 420 });
-    fund.position.set(-29.74, 1.55, -12.7); fund.rotation.y = Math.PI / 2;
+    fund.position.set(-23.1, 1.75, -13.84); fund.rotation.y = 0;
     D('kk/jar_C_large', -19.3, -10.95, { h: 0.24, y: 1.12, rot: 0 });   // Bonbonglas auf der Theke
     const karte = plakat(0.3, 0.12, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); text(g, 'Eins pro Person 🙂', w / 2, h / 2 + 12, 'bold 34px system-ui', '#2b3a55'); }, { px: 320 });
     karte.position.set(-19.3, 1.19, -11.32); karte.rotation.y = Math.PI;
@@ -434,7 +435,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       text(g, 'Danke, Mme Weber!', w / 2, h - 90, 'bold 40px Comic Sans MS, cursive', '#3d7fb8');
       text(g, 'die 7ème', w / 2, h - 40, '28px Comic Sans MS, cursive', '#6fae5f');
     }, { px: 512 });
-    bild.position.set(-22.6, 0.62, -11.225); bild.rotation.y = Math.PI + 0.04;
+    bild.position.set(-22.6, 0.45, -11.24); bild.rotation.y = Math.PI;
   }
 
   // ---------- Innenhof: Kreide auf dem Pflaster – Himmel und Hölle, eine Sonne, „7P2 war hier“ (Kinder sind sie ja noch) ----------

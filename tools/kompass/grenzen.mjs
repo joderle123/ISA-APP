@@ -219,7 +219,7 @@ function heft() {
     ${regel('Bei „Stopp!“ bleibt die Person sofort stehen. Immer. Auch wenn es nur ein Spiel ist.')}
     ${teil('!', 'Die vier Zonen um dich herum')}
     <div class="zonen">${zonenSvg()}</div>
-    ${wissen('Fast alle sagen bei einer fremden Person früher Stopp als bei einer vertrauten. Wie groß deine Blase ist, darfst du selbst bestimmen. Und sie kann an jedem Tag ein bisschen anders sein.')}
+    ${wissen('Fast alle sagen bei einer fremden Person früher Stopp als bei einer vertrauten. Wie groß deine Blase ist, darfst du selbst bestimmen. Sie kann an jedem Tag anders sein, und wie nah normal ist, ist auch von Land zu Land verschieden.')}
     ${teil('!', 'Und im Alltag? Wo kommt dir oft jemand zu nah? Kreuz an.')}
     ${tickliste(ALLTAG_NAH, 3)}
   `));
@@ -283,7 +283,7 @@ function heft() {
     ${vorhersage('Bei welchem Nein fragt man am wenigsten nach?', NEIN_ARTEN.map(([, t]) => t))}
     ${aktion('karten', 'So geht es', ['Wer Nein sagt, zieht geheim eine Nein-Karte. Die Person daneben stellt die Frage.', 'Antwort: „Nein, ich komme nicht mit.“ Genau so, wie es auf der Karte steht.', 'Wer gefragt hat, kreuzt ehrlich an: Würde ich nochmal fragen? Und rät die Karte.', 'Reihum, bis jede Karte zweimal dran war. Eure Lehrerin oder euer Lehrer spielt mit.'])}
     <div class="arten4">${NEIN_ARTEN.map(([e, t]) => `<div><span class="e">${e}</span><b>${t}</b><span class="st"><i></i>nochmal fragen<i></i>aufhören<i></i>nochmal fragen<i></i>aufhören</span></div>`).join('')}</div>
-    ${wissen('Ein Nein wirkt vor allem durch Körper und Stimme. Wer beim Nein lächelt oder fragt, wird oft nicht ernst genommen. Wer schreit, macht Streit. Am wenigsten nachgefragt wird meist bei einem ruhigen, festen Nein. War es bei euch auch so?')}
+    ${wissen('Ein Nein wirkt vor allem durch Körper und Stimme. Am wenigsten nachgefragt wird meist bei einem ruhigen, festen Nein. War es bei euch auch so? Trotzdem gilt: Auch ein leises Nein ist ein Nein. Wer es hört, hört auf.')}
   `));
 
   s.push(seite(2, `${merk('werkzeuge')}
@@ -332,7 +332,7 @@ function heft() {
     </tbody></table>
     <div class="punkte" style="display:flex;gap:6mm;align-items:center;flex-wrap:wrap;background:var(--kz);border-radius:3.5mm;padding:2.5mm 4mm;flex:none">${feld('Auflösung: Beide Bilder haben', 'Punkte.', 16)}</div>
     ${ankreuzen('Meine Zahl bei Bild B ging in Richtung der ersten Zahl, die laut gesagt wurde:', ['ja', 'nein', 'weiß nicht'])}
-    ${wissen('Wenn wir unsicher sind, orientieren wir uns an anderen, oft ohne es zu merken. Der Forscher Solomon Asch hat das 1951 gezeigt: Viele sagten bei einer leichten Aufgabe absichtlich falsche Antworten nach, nur weil die Gruppe es tat. Aber: Sobald <b>eine</b> Person widersprach, blieben fast alle bei ihrer Meinung.')}
+    ${wissen('Wenn wir unsicher sind, orientieren wir uns an anderen, oft ohne es zu merken. Der Forscher Solomon Asch hat das 1951 gezeigt: Viele sagten bei einer leichten Aufgabe mindestens einmal eine falsche Antwort nach, nur weil die Gruppe es tat. Aber: Sobald <b>eine</b> Person widersprach, blieben fast alle bei ihrer Meinung.')}
     ${teil('!', 'Du weißt jetzt: Andere ziehen an deiner Zahl. Wo ziehen andere im echten Leben an dir? Kreuz an. Nur für dich.')}
     ${tickliste(ZIEHEN, 3)}
   `));

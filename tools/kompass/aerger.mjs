@@ -284,11 +284,11 @@ function heft() {
 
   s.push(seite(1, `${merk('eisberg')}
     ${ueb('1.2', 'Der Wut-Eisberg', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe']))}
-    <p class="lead">Den Eisberg kennst du aus Heft #01: Man sieht nur das Verhalten. Bei Wut ist es genauso. Oben sieht man die Wut. Darunter steckt fast immer ein anderes Gefühl, und ganz unten ein Bedürfnis: etwas, das dir gefehlt hat.</p>
+    <p class="lead">Den Eisberg kennst du aus Heft #01: Man sieht nur das Verhalten. Bei Wut ist es genauso. Oben sieht man die Wut. Darunter steckt oft ein anderes Gefühl, und ganz unten ein Bedürfnis: etwas, das dir gefehlt hat.</p>
     <div class="eisberg">${eisbergSvg(false)}</div>
     ${aktion('karten', `In der Gruppe mit der Eisberg-Matte ${mat(M.matte, M.faelle, M.gefuehle, M.beduerfnisse)}`, ['Zieht eine Wut-Fall-Karte und legt sie auf die Spitze.', 'Was könnte darunter stecken? Jeder legt eine Gefühlskarte ins Wasser und sagt in einem Satz, warum.', 'Was hat der Person gefehlt? Legt eine Bedürfniskarte ganz nach unten.', 'Oft passen mehrere Karten. Eure Lehrerin oder euer Lehrer legt beim ersten Fall mit.'])}
     ${ankreuzen('Wie viele Fälle habt ihr gelegt?', ['1–2', '3–4', '5–6'])}
-    ${wissen('Wer weiß, was unter seiner Wut steckt, kann besser sagen, was er wirklich braucht. „Ich bin wütend“ wird dann zu „Ich bin enttäuscht“ oder „Ich habe Angst“. Und manchmal steckt einfach Hunger oder Müdigkeit dahinter.')}
+    ${wissen('Wer weiß, was unter seiner Wut steckt, kann besser sagen, was er wirklich braucht. „Ich bin wütend“ wird dann zu „Ich bin enttäuscht“ oder „Ich habe Angst“. Manchmal ist es nur Hunger oder Müdigkeit. Und manchmal ist Wut einfach Wut: Etwas war wirklich ungerecht. Dann zeigt sie dir, was dir wichtig ist.')}
   `));
 
   s.push(seite(1, `${merk('meineis')}

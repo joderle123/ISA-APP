@@ -3,6 +3,8 @@
 // Toon-Material des Spiels); Möbel, Bäume und Fahrzeuge kommen aus den Modell-Paketen (requisiten.js).
 // Maße in Metern: x nach Osten, z nach Süden, y nach oben. Ein Stockwerk ist innen 3,6 m hoch; begehbar ist das Erdgeschoss.
 // Rückgabe: { gruppe, kasten (Kollision, Liste {x0,x1,z0,z1,y1}), raeume, raumBei(x,z), orte, schilder, plaetze (Möbel) }
+import { werkbank, werkstattDecke, schwerlastregal } from './werkstatt.js';
+import { skateWand } from './graffiti.js';
 import * as THREE from 'three';
 import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett } from './texturen.js';
 import { baueCampus, baueCampus2, ORTE_CAMPUS, ORTE_CAMPUS2 } from './campus.js';
@@ -688,8 +690,9 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     const sw = schild('Atelier · Ateliers DAP / CCP', 4.4, 0.6, { bg: '#d9693f', schrift: 'bold 96px system-ui' }); sw.position.set(-48, 4.2, -7.8); schilder.push(sw);
     box(WX0 + D / 2, WX1 - D / 2, 0.06, 0.1, WZ0 + D / 2, WZ1 - D / 2, C.beton, { art: 'innen' });
     box(WX0 + D / 2, WX1 - D / 2, WH - 0.2, WH - 0.1, WZ0 + D / 2, WZ1 - D / 2, C.decke, { art: 'innen' });
-    for (let i = 0; i < 3; i++) { const x = -56 + i * 6; box(x, x + 3.6, 0, 0.9, -22, -20.8, C.holz, { art: 'innen', stoss: true }); box(x - 0.05, x + 3.65, 0.9, 0.98, -22.05, -20.75, C.holzHell, { art: 'innen' }); B.teile.rund.push(schraubstock(x + 0.5, 0.98, -21.1)); }
-    box(WX0 + 0.3, WX0 + 0.9, 0, 2.2, -26, -10, C.metall, { art: 'innen', stoss: true });
+    for (let i = 0; i < 3; i++) { const x = -56 + i * 6; werkbank(box, B, x, -21.4, C);  B.teile.rund.push(schraubstock(x + 0.5, 0.98, -21.1)); }
+    schwerlastregal(box, B, WX0 + 0.22, WX0 + 0.92, -26, -10, C);
+    werkstattDecke(box, B, WX0, WX1, WZ0, WZ1, WH - 0.2, C);
     const zu = schild('Hier fängt bald die Ausbildung an', 3.2, 0.42, { bg: '#2b3a55', schrift: 'bold 72px system-ui' }); zu.position.set(-48, 2.2, -27.6); schilder.push(zu);
     // Holz, Kisten, Eimer (Kenney): die Werkstatt sieht nach Arbeit aus
     P('lager/resource-planks', -57.6, -26.4, 0.2, { h: 0.5, fest: true }); P('lager/resource-planks', -55.2, -26.6, -0.1, { h: 0.4, fest: true });
@@ -735,7 +738,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   P('skate/ramp', -31.6, 12.4, Math.PI / 2, { h: 0.8, fest: true, einfarbig: '#bdb7ad' }); P('skate/rail-low', -36, 9.6, 0, { h: 0.5, fest: true }); P('skate/obstacle-box', -36.4, 15.8, 0, { h: 0.5, fest: true, einfarbig: '#a9a39a' });
   P('eigen/parkbank', -44.6, 13, Math.PI / 2, { fest: true });
   box(-45.9, -45.5, 0, 2.6, 9, 18.4, C.beton, { stoss: true }); box(-46, -45.4, 2.6, 2.7, 8.9, 18.5, C.sockel);
-  { const g = graffiti(['SKATE', 'K+D', '7P2'], 9.4, 2.4, 3); g.position.set(-45.45, 1.3, 13.7); g.rotation.y = Math.PI / 2; schilder.push(g); }
+  { const g = skateWand(9.2, 2.35); g.position.set(-45.45, 1.3, 13.7); g.rotation.y = Math.PI / 2; schilder.push(g); }
 
   // ---- Bäcker gegenüber (Südseite der Straße): Schaufenster, Markise, Schild – in der Pause stehen sie hier an ----
   box(-6, 10, 0, 4.2, 57, 64, C.gesims, { stoss: true });
@@ -792,7 +795,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   // Details und Atmosphäre: Plakate, Kreide, Uhren, Ranzen, Lampen, Kübel mit Bäumen, Kontaktschatten (details.js)
   const details = baueDetails({ B, P, schilder, C, uhrTextur, raeume, plaetze, DECKE, extra: (m) => extras.push(m) });
   baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE });
-  baueRaumdeko({ B, P, C, DECKE });
+  baueRaumdeko({ B, P, C, DECKE, stuhl });
   if (details.tischtennis) orte.tischtennis = { ...details.tischtennis, yaw: Math.PI / 2 };
 
   // Netze zusammenfassen: fest (wirft Schatten), innen (Innenausbau, Böden, kein Schatten), glas
@@ -918,24 +921,6 @@ function korb(B, x, z, s, achse = 'x') {
     box(x - 0.9, x + 0.9, 2.9, 3.95, z - 0.25 * s - 0.05, z - 0.25 * s + 0.05, new THREE.Color('#ffffff'), { art: 'fest' });
     // Ring und Netz: korb3d.js (echter runder Ring, damit der Ball hindurchfallen kann)
   }
-}
-
-// Graffiti: Schriftzüge in Sprühfarben auf transparenter Fläche (Wand dahinter)
-function graffiti(woerter, breite, hoehe, seed) {
-  const cv = document.createElement('canvas'); cv.width = Math.round(256 * breite / hoehe); cv.height = 256;
-  const x = cv.getContext('2d'), F2 = ['#e85d75', '#2fb8a8', '#e9c46a', '#6b4e8a', '#3fa66b', '#d9693f', '#ffffff'];
-  let r = seed; const zuf = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
-  for (let i = 0; i < 5; i++) { x.fillStyle = F2[Math.floor(zuf() * F2.length)] + '55'; x.beginPath(); x.ellipse(zuf() * cv.width, 60 + zuf() * 140, 60 + zuf() * 120, 20 + zuf() * 40, zuf(), 0, 7); x.fill(); }
-  woerter.forEach((w, i) => {
-    const px = (i + 0.5) * cv.width / woerter.length, py = 90 + zuf() * 100, gr = 60 + zuf() * 50;
-    x.save(); x.translate(px, py); x.rotate((zuf() - 0.5) * 0.4);
-    x.font = '900 ' + gr + 'px Impact, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.lineWidth = 12; x.strokeStyle = '#1f2a3d'; x.strokeText(w, 0, 0);
-    x.fillStyle = F2[Math.floor(zuf() * F2.length)]; x.fillText(w, 0, 0); x.restore();
-  });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(breite, hoehe), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }));
-  m.name = 'graffiti'; return m;
 }
 
 function uhrTextur() {

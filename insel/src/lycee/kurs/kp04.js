@@ -83,9 +83,9 @@ export default {
     teile: [
       { id: 'verstehen', art: 'erklaeren', t: 'Verstehen', sy: '💡', x: 'Worum es geht',
         karten: [
-          { sy: '🔗', titel: 'Der Gedanke macht das Gefühl', text: 'Zwei Menschen erleben dasselbe und fühlen sich ganz verschieden. Den Unterschied macht vor allem der Gedanke dazu. Gedanken lösen Gefühle aus, und Gefühle bestimmen, was wir tun.',
+          { sy: '🔗', titel: 'Der Gedanke verändert das Gefühl', text: 'Zwei Menschen erleben dasselbe und fühlen sich ganz verschieden. Den Unterschied macht vor allem der Gedanke dazu. Gedanken lösen Gefühle aus, und Gefühle bestimmen, was wir tun.',
             beispiel: 'Sara grüßt Lena nicht zurück. Denkt Lena „Die mag mich nicht“, wird sie traurig. Denkt sie „Die hat mich nicht gesehen“, bleibt sie ruhig.',
-            merke: 'Nicht die Situation macht das Gefühl, sondern vor allem der Gedanke.' },
+            merke: 'Dieselbe Situation, ein anderer Gedanke, ein anderes Gefühl. Ist aber wirklich etwas nicht in Ordnung, dann ist dein Gefühl richtig. Dann hol dir Hilfe.' },
           { sy: '🍋', titel: 'Die Gedanken-Kette', text: 'Es läuft wie eine Kette:<br> 📍 Situation → 💭 Gedanke → 😣 Gefühl → 🏃 Handlung.<br> Oft dauert das nur eine Sekunde. Auch dein Körper reagiert auf Gedanken fast wie auf echte Dinge.',
             beispiel: 'Ben stellt sich vor, er beißt in eine saure Zitrone. Sofort wird sein Mund feucht, nur durch einen Gedanken. Probier es selbst!',
             merke: 'Erst kommt der Gedanke, dann kommen Gefühl und Körper.' },

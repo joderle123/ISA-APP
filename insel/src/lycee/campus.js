@@ -169,7 +169,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     box(X0 - 0.1, X1 + 0.1, F - 0.05, F + 0.06, zc - 0.06, zc + 0.06, C.metall);
     for (const z of [-48.6, -45.6]) { box(11, 19, 0, 0.5, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(11.1, 18.9, 0.5, 0.55, z - 0.5, z + 0.5, erde, { art: 'innen' });
       box(10.98, 19.02, 0.5, 0.56, z - 0.62, z - 0.5, C.holzHell, { art: 'innen' }); box(10.98, 19.02, 0.5, 0.56, z + 0.5, z + 0.62, C.holzHell, { art: 'innen' }); }
-    box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#a7a9a6'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
+    boden(X0 + 0.08, X1 - 0.08, Z0 + 0.08, Z1 - 0.08, { c1: '#b98463', c2: '#a87252', s: 0.6 }); box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#a7a9a6'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
     // hinteres Beet: Tomaten an Stäben · vorderes Beet: Salat, Kräuter, Blumen
     for (let i = 0; i < 9; i++) P('eigen/tomate', 11.6 + i * 0.85, -48.6 + (i % 2 ? 0.18 : -0.18), i * 1.3, { h: 1.25 + (i % 3) * 0.12, y: 0.47 });
     for (let i = 0; i < 6; i++) for (const d of [-0.24, 0.24]) P('eigen/salat', 11.5 + i * 0.52 + (d > 0 ? 0.2 : 0), -45.6 + d, i * 2.1 + d, { s: 0.46, y: 0.47 });
@@ -307,6 +307,12 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   }
   box(4, 25, 0.1, 0.115, -67.5, -56.5, hex('#7e3b3b'), { art: 'innen' }); box(4.4, 24.6, 0.115, 0.12, -67.1, -56.9, hex('#a85a4a'), { art: 'innen' });   // Teppich
   { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); extra(globusKugel(4, 0.04, -57.2, 2.4, 1.5)); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
+  // Kassettendecke aus Holz: Balken längs und quer, dünner Rahmen in jedem Feld
+  { const xs = [D / 2, 5, 11, 17, 23, N.x1 - D / 2], zs = [N.z0 + D / 2, -64.5, -59.5, N.z1 - D / 2], bk = C.holzDunkel || C.holz;
+    for (const x of xs) box(x - 0.16, x + 0.16, Y - 0.34, Y, zs[0], zs[3], bk, { art: 'innen' });
+    for (const z of zs) box(xs[0], xs[5], Y - 0.3, Y, z - 0.14, z + 0.14, bk, { art: 'innen' });
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) { const a = xs[i] + 0.42, b = xs[i + 1] - 0.42, c = zs[k] + 0.4, d = zs[k + 1] - 0.4;
+      box(a, b, Y - 0.05, Y, c, c + 0.07, C.holz, { art: 'innen' }); box(a, b, Y - 0.05, Y, d - 0.07, d, C.holz, { art: 'innen' }); box(a, a + 0.07, Y - 0.05, Y, c, d, C.holz, { art: 'innen' }); box(b - 0.07, b, Y - 0.05, Y, c, d, C.holz, { art: 'innen' }); } }
   for (const x of [8, 14, 20, 26]) for (const z of [-67, -62, -57]) box(x - 0.7, x + 0.7, Y - 0.1, Y - 0.04, z - 0.4, z + 0.4, C.licht, { art: 'licht' });
   R('lesesaal', 'Lesesaal', 0, N.x1, N.z0, N.z1, { decke: Y - 0.3 });
 
@@ -381,7 +387,7 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
   box(X0 - 0.5, X1 + 0.5, H, H + 0.3, Z0 - 0.5, Z1 + 0.5, C.metallDunkel);
   for (let x = X0 + 2; x < X1 - 2; x += 3.2) for (let z = Z0 + 2; z < Z1 - 2; z += 4) { const g = new THREE.BoxGeometry(2.8, 0.08, 1.7); g.rotateX(-0.35); g.translate(x + 1.4, H + 0.75, z + 0.9); geo(g, hex('#24345c')); }
   { const t = schild('Neubau · Musik · Kunst · Informatik', 5.6, 0.5, { bg: '#2b3a55', schrift: 'bold 96px system-ui' }); t.position.set(X0 - 0.36, 3.3, -50); t.rotation.y = -Math.PI / 2; schilder.push(t); }
-  box(X0 + D / 2, X1 - D / 2, Y, Y + 0.1, Z0 + D / 2, Z1 - D / 2, C.decke, { art: 'innen' });
+  box(X0 + D / 2, X1 - D / 2, Y, Y + 0.1, Z0 + D / 2, Z1 - D / 2, C.deckeHell, { art: 'licht' });   // Rasterdecke wie im Haupthaus
   box(X0 + D / 2, X1 - D / 2, 0.06, 0.1, Z0 + D / 2, Z1 - D / 2, hex('#cfd6d9'), { art: 'innen' });
   boden(X0 + D / 2, 44, Z0 + D / 2, Z1 - D / 2, { c1: '#d6dcdf', c2: '#c9d0d3', s: 1.2 });
   boden(44, X1 - D / 2, Z0 + D / 2, Z1 - D / 2, 'holz');

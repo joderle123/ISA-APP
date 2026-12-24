@@ -327,7 +327,7 @@ function heft() {
     </div></div>
     ${teil('!', 'Wie fühlst du dich danach? Kreis ein Gesicht ein.')}
     <table class="wahl"><tbody>${MOMENTE.map((t) => `<tr><td>${esc(t)}</td><td class="g">😀</td><td class="g">😐</td><td class="g">🙁</td></tr>`).join('')}</tbody></table>
-    ${wissen('Die meisten schätzen ihre Bildschirmzeit falsch, oft viel zu niedrig. Und nicht jede Bildschirmzeit ist gleich: Wer mit Freunden chattet, zockt oder etwas lernt, fühlt sich danach oft gut. Wer lange allein scrollt und sich mit perfekten Fotos vergleicht, fühlt sich danach oft schlechter.')}
+    ${wissen('Die meisten schätzen ihre Bildschirmzeit falsch, die einen zu niedrig, die anderen zu hoch. Und nicht jede Bildschirmzeit ist gleich: Wer mit Freunden chattet, zockt oder etwas lernt, fühlt sich danach oft gut. Wer lange allein scrollt und sich mit perfekten Fotos vergleicht, fühlt sich danach oft schlechter.')}
     ${teil('?', 'Schau deinen Tag an. Eine Stunde behältst du, eine tauschst du.')}
     ${satzzeile('Diese Stunde war gut, weil')}
     ${satzzeile('Diese Stunde tausche ich gegen')}
@@ -430,9 +430,9 @@ function heft() {
     <p class="lead">Dieses Bild hat eine „KI“ gemacht, und sie hat sechs typische Fehler eingebaut. Findest du alle? Kreis sie ein.</p>
     <div class="suchbild">${suchbildSvg()}</div>
     <div class="ankreuzen">${feld('Ich habe', 'von 6 Fehlern gefunden.', 12)}</div>
-    ${teil('!', 'So erkennt man KI-Bilder oft. Kreuz an, was du im Bild gefunden hast.')}
+    ${teil('!', 'Typische Fehler, vor allem bei älteren KI-Bildern. Kreuz an, was du gefunden hast.')}
     ${tickliste(KI_ZEICHEN, 3)}
-    ${wissen('KI-Bilder werden immer besser, und bald sieht man die Fehler nicht mehr. Dann hilft nur noch der Faktencheck aus Übung 2.3: Wer hat das Bild gepostet? Wo noch ist es zu finden?')}
+    ${wissen('Achtung: Bei neuen KI-Bildern sieht man oft gar keinen Fehler mehr. Ein perfektes Bild ist also kein Beweis. Sicher hilft nur der Faktencheck aus Übung 2.3: Wer hat das Bild gepostet? Wo noch ist es zu finden?')}
     ${check(['Ich weiß, dass mein Bauchgefühl nicht reicht.', 'Ich frage nach, was auf einem Screenshot fehlt.', 'Ich kenne die vier Fragen für den Faktencheck.'])}
   `));
 
@@ -545,7 +545,7 @@ function heft() {
     ${ankreuzen('Ab welcher Nachricht würdest du nicht mehr antworten?', ['1', '2', '3', '4', '5', '6', '7'])}
     ${teil('!', 'Wenn eine Nachricht komisch ist: vier Schritte')}
     <div class="sbme">${SBME.map(([e, t, b]) => `<div><span class="e">${e}</span><b>${t}</b><span>${b}</span></div>`).join('')}</div>
-    ${wissen('Manche Erwachsene geben sich im Netz als Jugendliche aus, um Kinder und Jugendliche auszunutzen. Typisch sind: viele Komplimente, Geschenke, ein „Geheimnis“, der Wechsel in eine private App und die Bitte um Fotos. <b>Du bist nie schuld</b>, auch wenn du schon etwas geschickt hast. Erzähl es einer erwachsenen Person, der du vertraust.')}
+    ${wissen('Manche Erwachsene geben sich im Netz als Jugendliche aus, um Kinder und Jugendliche auszunutzen. Typisch sind: viele Komplimente, Geschenke, ein „Geheimnis“, der Wechsel in eine private App und die Bitte um Fotos. <b>Du bist nie schuld</b>, auch wenn du schon etwas geschickt hast. Lösch den Chat nicht, er ist ein Beweis. Zeig ihn einer erwachsenen Person, der du vertraust.')}
     <div class="hilfe"><div><b>📞 8002 1234</b>BEE SECURE Helpline: kostenlos und anonym</div><div><b>📞 116 111</b>Kanner-Jugendtelefon</div></div>
   `));
 

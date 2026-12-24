@@ -15,7 +15,7 @@ export function rohr(B, punkte, r, farbe, seiten = 7) {
   punkte.forEach((p, i) => {
     const t = V(0, 0, 0); if (i) t.add(V().subVectors(p, punkte[i - 1]).normalize()); if (i < punkte.length - 1) t.add(V().subVectors(punkte[i + 1], p).normalize()); t.normalize();
     const u = Math.abs(t.x) < 0.9 ? V(1, 0, 0) : V(0, 0, 1); u.addScaledVector(t, -u.dot(t)).normalize(); const w = V().crossVectors(t, u), z = [];
-    for (let k = 0; k <= seiten; k++) { const a = -k / seiten * Math.PI * 2; z.push(p.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r)); }
+    for (let k = 0; k <= seiten; k++) { const a = k / seiten * Math.PI * 2; z.push(p.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r)); }
     P.push(z); C.push(z.map(() => c));
   });
   B.flaeche(P, C);

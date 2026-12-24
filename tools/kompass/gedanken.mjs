@@ -416,7 +416,7 @@ function heft() {
       <div class="arten">${ZEIG_ARTEN.map(([e, t, b]) => `<div><b><span class="e">${e}</span>${t}</b><p>${b}</p></div>`).join('')}</div></div>
     ${teil('!', 'Was fühlt man mit diesem Gedanken? Was tut man danach? Kreis jeweils ein.')}
     <div class="szene">${SZENE.map(([g]) => `<div><span class="gedanke">💭 „${esc(g)}“</span><div class="wahl"><b>Gefühl:</b>${SZ_GEFUEHLE.map((x) => `<span>${x}</span>`).join('')}</div><div class="wahl"><b>Ich …</b>${SZ_HANDLUNG.map((x) => `<span>${x}</span>`).join('')}</div></div>`).join('')}</div>
-    ${wissen('Nicht die Situation macht das Gefühl, sondern vor allem der Gedanke dazu. Das ist eine gute Nachricht: Gedanken kann man prüfen und ändern, die Situation oft nicht.')}
+    ${wissen('Dieselbe Situation, ein anderer Gedanke, ein anderes Gefühl. Darum lohnt es sich, einen Gedanken zu prüfen. Aber: Manchmal ist wirklich etwas nicht in Ordnung. Dann ist dein Gefühl richtig. Dann brauchst du keinen anderen Gedanken, sondern jemanden, der hilft.')}
   `));
 
   s.push(seite(2, `${merk('kette')}

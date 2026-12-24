@@ -53,7 +53,7 @@ const KNIFFLIG = [['😴', 'am Wochenende bis mittags schlafen', 'eher Räuber: 
 const SCHWERE = ['Leg den Kopf auf die Arme oder lehn dich zurück. Schließ die Augen.', 'Denk: „Mein rechter Arm ist ganz schwer.“ Spür, wie er schwer wird. Dann der linke Arm.', 'Denk: „Meine Beine sind ganz schwer.“ Sie sinken in den Boden.', 'Denk: „Mein Atem geht ruhig und von allein.“', 'Zum Schluss: Fäuste machen, Arme strecken, tief einatmen, Augen auf. So wirst du wieder wach.'];
 const SCHWERE_TEXT = ['Setz dich bequem hin. Leg den Kopf auf die Arme oder lehn dich zurück. Schließ die Augen. …', 'Atme ein … und aus. Du musst nichts tun. …', 'Denk an deinen rechten Arm. Sag dir leise: Mein rechter Arm ist ganz schwer. … Mein rechter Arm ist ganz schwer. …', 'Spür, wie er auf dem Tisch liegt. Schwer und ruhig. …', 'Jetzt der linke Arm. Mein linker Arm ist ganz schwer. … Beide Arme sind schwer und ruhig. …', 'Jetzt die Beine. Meine Beine sind ganz schwer. … Sie sinken in den Boden. …', 'Dein ganzer Körper ist schwer und ruhig. …', 'Mein Atem geht ruhig und von allein. … Ein … und aus. …', 'Bleib noch einen Moment so. Ganz schwer, ganz ruhig. …', 'Und jetzt komm zurück. Mach Fäuste. Streck die Arme. Atme tief ein. Öffne die Augen. Du bist wieder ganz wach.'];
 
-const BAUSTEINE = [['🙆', 'Arme kreisen'], ['🦘', 'Hampelmann'], ['🪞', 'Spiegel: einer macht vor'], ['🐢', 'alles in Zeitlupe'], ['👏', 'Klatsch-Rhythmus'], ['🦩', 'auf einem Bein stehen'], ['🥊', 'Schattenboxen'], ['🕺', 'ein Tanz-Move'], ['🦸', 'Superhelden-Pose'], ['🏃', 'auf der Stelle laufen'], ['✍️', 'Namen mit der Hüfte schreiben'], ['🧊', 'Freeze: alle erstarren']];
+const BAUSTEINE = [['🙆', 'Arme kreisen'], ['🦘', 'Hampelmann'], ['🪞', 'Spiegel: einer macht vor'], ['🐢', 'alles in Zeitlupe'], ['👏', 'Klatsch-Rhythmus'], ['🦩', 'auf einem Bein stehen'], ['🥊', 'Schattenboxen'], ['🕺', 'ein Tanz-Move'], ['🦸', 'Superhelden-Pose'], ['🏃', 'auf der Stelle laufen'], ['✍️', 'Namen in die Luft schreiben'], ['🧊', 'Freeze: alle erstarren']];
 const BEWEGT = [['🚶', 'zu Fuß gegangen'], ['🚲', 'Rad oder Roller gefahren'], ['⚽', 'Sport im Verein'], ['🏀', 'in der Pause gespielt'], ['🕺', 'getanzt'], ['🪜', 'Treppe statt Aufzug'], ['🐕', 'mit dem Hund raus'], ['🏊', 'geschwommen']];
 const KICK = [['📚', 'vor den Hausaufgaben'], ['🪑', 'nach langem Sitzen'], ['😩', 'wenn ich schlecht drauf bin'], ['🌅', 'am Morgen']];
 const GETRAENKE = [['🥤', 'Cola', '0,5 Liter', 18], ['⚡', 'Energy-Drink', '0,25 Liter', 9], ['🧃', 'Eistee', '0,5 Liter', 11], ['🍊', 'Orangensaft', '0,25 Liter', 7], ['🍫', 'Schokomilch', '0,5 Liter', 17], ['💧', 'Wasser', '0,5 Liter', 0]];
@@ -286,7 +286,7 @@ function heft() {
     ${feld('Puls vorher:', 'Schläge pro Minute', 14)}
     ${zehner('Laune')}
     ${zehner('Wachheit')}
-    ${aktion('ball', 'Drei Minuten Bewegung', 'Mit Musik: eine Minute auf der Stelle laufen, eine Minute Hampelmann, eine Minute tanzen, wie ihr wollt. Eure Lehrerin oder euer Lehrer macht mit.')}
+    ${aktion('ball', 'Drei Minuten Bewegung', 'Mit Musik: eine Minute auf der Stelle laufen, eine Minute Hampelmann, eine Minute Schattenboxen oder tanzen, wie ihr wollt. Eure Lehrerin oder euer Lehrer macht mit.')}
     ${teil('2', 'Nachher: noch einmal messen und einkreisen.')}
     ${feld('Puls nachher:', 'Schläge pro Minute', 14)}
     ${zehner('Laune')}
@@ -319,7 +319,7 @@ function heft() {
     </tbody></table>
     ${ankreuzen('Was hat dich am meisten überrascht?', GETRAENKE.slice(0, 5).map(([, n]) => n)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
     ${ankreuzen('Was trinke ich am meisten?', GETRAENKE.map(([, n]) => n)).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
-    ${wissen('Fachleute empfehlen: höchstens etwa <b>8 bis 16 Würfel</b> freien Zucker am Tag, für alles zusammen. Eine Flasche Cola hat schon mehr. Zucker gibt schnell Energie, aber nach einer Stunde kommt das Tief: müde und hungrig. Länger hält Energie aus Vollkorn, Obst, Gemüse, Nüssen und Milchprodukten. Der beste Durstlöscher: Wasser.')}
+    ${wissen('Fachleute empfehlen: höchstens etwa <b>8 bis 16 Würfel</b> freien Zucker am Tag, für alles zusammen. Eine Flasche Cola hat schon mehr. Zucker gibt schnell Energie, aber oft bist du bald danach wieder müde und hungrig. Länger hält Energie aus Vollkorn, Obst, Gemüse, Nüssen und Milchprodukten. Der beste Durstlöscher: Wasser.')}
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('k2-essen', 44), 'So viel Zucker in einer Flasche?', 20)}</div>
   `));
 

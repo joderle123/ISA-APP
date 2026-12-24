@@ -436,7 +436,7 @@ function heft() {
     <div class="teile6">${TEILE.map(([t]) => `<div><span>${esc(t)}</span><i></i></div>`).join('')}</div>
     ${teil('!', 'Vorwurf 👉 oder Ich-Botschaft 🗣️? Kreuz an. Achtung: Nicht jeder Satz mit „Ich“ ist eine Ich-Botschaft.')}
     <div class="teile6 vi">${VORWURF_ICH.map(([t]) => `<div><span>${esc(t)}</span><span class="wahl2"><i></i><span class="e">👉</span><i></i><span class="e">🗣️</span></span></div>`).join('')}</div>
-    ${wissen('Eine Ich-Botschaft hat drei Teile: Was ist passiert? Wie geht es mir? Was wünsche ich mir? „Ich finde, du bist …“ ist ein Vorwurf mit „Ich“ davor. Und Wörter wie „immer“ und „nie“ klingen wie ein Angriff.')}
+    ${wissen('Die kurze Ich-Botschaft hat drei Teile (die lange aus Heft #06 vier Stufen): Was ist passiert? Wie geht es mir? Was wünsche ich mir? „Ich finde, du bist …“ ist ein Vorwurf mit „Ich“ davor. Und Wörter wie „immer“ und „nie“ klingen wie ein Angriff.')}
   `));
 
   s.push(seite(3, `${merk('bruecke')}

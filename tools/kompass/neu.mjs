@@ -435,7 +435,7 @@ function heft() {
       <div></div>
       <div class="vb-spalte weiter"><span class="vb-kopf">🙋 Wer hilft?</span>${HELFER.map(([e, t]) => `<span class="vb"><i></i><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>
     </div>
-    ${wissen('Der <b>SePAS</b> ist für dich da, wenn es dir nicht gut geht: bei Streit, bei Sorgen, wenn es zu Hause schwierig ist. Was du dort erzählst, bleibt vertraulich. Du kannst einfach vorbeigehen oder einen Termin ausmachen.')}
+    ${wissen('Der <b>SePAS</b> ist für dich da, wenn es dir nicht gut geht: bei Streit, bei Sorgen, wenn es zu Hause schwierig ist. Was du dort erzählst, wird nicht weitererzählt. Nur wenn jemand in Gefahr ist, holt der SePAS Hilfe dazu. Du kannst einfach vorbeigehen oder einen Termin ausmachen.')}
     ${teil(2, 'Wer ist das an unserer Schule? Eure Lehrerin oder euer Lehrer zeigt Namen und Fotos. Schreib die Namen dazu.')}
     <table class="wer"><tbody>${HELFER.slice(0, 4).map(([e, t]) => `<tr><td class="e">${e}</td><td class="t">${esc(t)}</td><td></td></tr>`).join('')}</tbody></table>
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-end">${sprecher(peep('k3-frage', 40), 'Und wo ist das Büro vom SePAS? Ich war da noch nie.', 20)}</div>
