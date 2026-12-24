@@ -273,11 +273,11 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (fig) { pivot.add(fig.group); fig.group.position.set(0, -0.9 + (art === 'skate' ? 0.12 : 0.06), 0); fig.group.rotation.set(0, -Math.PI / 2, 0); fig.group.visible = true; if (fig.spiele) fig.spiele('Idle'); }
         scene.add(wurzel);
         const d0 = allein ? 0 : (i - 1.5) * (A.breite / 5);
-        return { name, k, ich, i, fig, wurzel, pivot, brett: b, s: T.start - (i % 2) * 1.2, d: d0, y: boden(T, T.start, d0), vy: 0, v: 0, vd: 0, lenk: 0, tuck: false, luft: false, airT: 0, laden: 0, ladend: false,
+        return { name, k, ich, i, fig, wurzel, pivot, brett: b, s: T.start - (i % 2) * 1.2, d: d0, y: boden(T, T.start - (i % 2) * 1.2, d0), vy: 0, v: 0, vd: 0, lenk: 0, tuck: false, luft: false, airT: 0, laden: 0, ladend: false,
           tr: null, combo: 0, comboT: 0, punkte: 0, boost: 0, boostT: 0, sturzT: 0, grind: null, bal: 0, ziel: null, bandeT: 0, ki: { lane: d0, getan: false, sprungS: -1 }, st: { maxSpin: 0, flips: 0, grinds: 0, flows: 0, stuerze: 0, perfekt: 0 }, schief: 0, lean: 0 };
       };
       R.push(neuFahrer(steuerung.figur, ichName, 1, true, 0));
-      if (!allein) for (let i = 0; i < 3; i++) { const m = gegner[i] || { id: null, name: ['Kim', 'Noah', 'Lea'][i] }; let f = null; try { f = holeFigur ? await holeFigur(m) : null; } catch (e) { f = null; } R.push(neuFahrer(f, m.name, (m.koennen || 1) * (leicht ? 0.88 : 1), false, i + 1)); }
+      if (!allein) for (let i = 0; i < 3; i++) { const m = gegner[i] || { id: null, name: ['Kim', 'Noah', 'Lea'][i] }; let f = null; try { f = holeFigur ? await holeFigur(m, art) : null; } catch (e) { f = null; } R.push(neuFahrer(f, m.name, (m.koennen || 1) * (leicht ? 0.88 : 1), false, i + 1)); }
       const ich = R[0];
       // ---------- Geist: dein bester Trick-Lauf fährt durchsichtig mit ----------
       const spur = [], SPUR_DT = 0.2; let spurT = 0;
@@ -565,7 +565,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (x.boost > 0.5 && Math.random() < dt * 0.4) boosten(x);
       }
       // ---------- Darstellung ----------
-      const _F = new THREE.Vector3(), _U = new THREE.Vector3(), _X = new THREE.Vector3(), _M = new THREE.Matrix4(), _qr = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _y = new THREE.Vector3(0, 1, 0);
+      const _blick = new THREE.Vector3(), _F = new THREE.Vector3(), _U = new THREE.Vector3(), _X = new THREE.Vector3(), _M = new THREE.Matrix4(), _qr = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _y = new THREE.Vector3(0, 1, 0);
       function zeichne(x, dt) {
         mitte(T, x.s, _m);
         const fx = Math.sin(_m.psi), fz = Math.cos(_m.psi);
@@ -583,11 +583,13 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         x.brett.rotation.z = art === 'skate' ? flip : 0;
         const hocke = x.ladend ? 0.14 * Math.min(1, x.laden) + 0.04 : x.tuck && !x.luft ? 0.12 : x.luft ? 0.08 : 0;
         if (x.fig) {
-          x.fig.group.position.y = -0.9 + (art === 'skate' ? 0.12 : 0.06) - hocke;
+          x.fig.group.position.y = -0.9 + (art === 'skate' ? 0.115 : 0.055) - (x.fig.fahren ? 0 : hocke);
           const H = x.fig.hand, grab = (x.ich ? ein.grab : x.ki.grab > 0) && x.luft && x.fig.armOk;
+          if (x.fig.fahren) { const F = x.fahrt = x.fahrt || {}; F.hocke = x.ziel ? 0 : x.ladend ? 0.35 + Math.min(1, x.laden) * 0.65 : x.tuck && !x.luft ? 0.75 : grab ? 1 : x.luft ? 0.55 : 0.12 + Math.min(0.25, x.v * 0.012) + Math.abs(x.lenk) * 0.15; F.luft = x.luft || x.sturzT > 0; F.lenk = x.lenk; F.grab = grab; F.frei = !!x.ziel && x.ziel.platz === 1; F.breit = art === 'snow' ? 0.24 : 0.2; x.fig.fahren(F);
+            x.fig.blick(_blick.copy(x.wurzel.position).addScaledVector(_F, 8).setY(x.wurzel.position.y + 1.1)); }
           if (H) {
             if (grab) { x.brett.localToWorld(_a.set(0.12, 0.1, 0.18)); H.R.w = 1; H.R.ziel = (H.R.ziel || new THREE.Vector3()).copy(_a); H.R.faust = 1; H.R.pol = (H.R.pol || new THREE.Vector3()).set(0, -1, 0); }
-            else if (H.R.w) H.R.w = Math.max(0, H.R.w - dt * 6);
+            else if (H.R.w && !H.R.fahr) H.R.w = Math.max(0, H.R.w - dt * 6);
           }
         }
       }
@@ -656,7 +658,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         hud.remove(); root.classList.remove('sb-modus');
         beat.stop(); fx.weg(); if (geistObj) { scene.remove(geistObj); freigeben(geistObj); } for (const st of sterne) scene.remove(st.m); if (mb) mb.gain.setTargetAtTime(mb0, audio.context.currentTime, 0.5);
         for (const x of R) {
-          if (x.fig) { if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
+          if (x.fig) { if (x.fig.fahren) { x.fig.fahren(null, true); x.fig.blick(null); } if (x.fig.hand) { x.fig.hand.R.w = 0; x.fig.hand.L.w = 0; } x.pivot.remove(x.fig.group); x.fig.group.position.set(0, 0, 0); x.fig.group.rotation.set(0, 0, 0); if (x.ich) scene.add(x.fig.group); }
           scene.remove(x.wurzel); freigeben(x.wurzel);   // Brett-Geometrien/Materialien gehören nur zu diesem Lauf
         }
         G.visible = false;

@@ -1,6 +1,7 @@
 // Lycée-Simulator – Laufen und Kamera. Schlank und nur für das Lycée: Figur mit Kreis-Kollision gegen die Kästen der Welt
 // (welt.js → kasten) und gegen Personen; Kamera hinter der Figur, dreht mit Maus/Finger (input.look), weicht Wänden aus
 // und bleibt drinnen unter der Decke. Bewegung relativ zur Blickrichtung (W = vom Betrachter weg).
+import { BODEN } from './figuren.js';
 import * as THREE from 'three';
 
 const R = 0.34;            // Radius der Figur
@@ -82,7 +83,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     if (b.sturz > 0) {
       b.sturz -= dt; s.tempo = Math.max(0, s.tempo - dt * 6); b.y = 0; b.vy = 0;
       if (b.mesh) { b.mesh.position.x += dt * 1.2; b.mesh.rotation.z += dt * 5; }
-      if (s.figur) { g.position.set(pos.x, 0, pos.z); g.rotation.set(0, s.yaw + Math.PI / 2, 0); s.figur.spiele(b.sturz > 0.6 ? 'HitRecieve' : 'Idle', { einmal: true }); }
+      if (s.figur) { g.position.set(pos.x, 0, pos.z); g.rotation.set(0, s.yaw + Math.PI / 2, 0); s.figur.spiele(b.sturz > 0.6 ? 'HitRecieve' : 'Idle', { einmal: true }); if (s.figur.fahren) s.figur.fahren(null); }
       if (b.sturz <= 0) { b.trick = null; b.dreh = 0; if (b.mesh) { b.mesh.position.set(0, 0, 0); b.mesh.rotation.set(0, 0, 0); } }
       s.laeuft = false; return;
     }
@@ -200,11 +201,19 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       if (g.rotation.order !== 'YXZ') g.rotation.order = 'YXZ';
       const tr = b.trick && TRICKS[b.trick.art], u = tr ? Math.min(1, b.trick.t / dauer(b.trick.art)) : 0;
       const dreh = tr && b.trick.art === 'dreh' ? Math.PI * u : 0;
-      g.position.set(pos.x, b.y + (b.lade != null ? -0.05 * (b.lade / 0.45) : 0), pos.z);
+      g.position.set(pos.x, b.y + (b.lade != null && !b.mesh ? -0.05 * (b.lade / 0.45) : 0), pos.z);
       g.rotation.set(-mx * 0.16 * Math.min(1, s.tempo / 3) + (b.grind ? b.grind.bal * 0.25 : 0), s.yaw + Math.PI / 2 + dreh, 0);
-      s.figur.spiele(b.mesh && amBoden && !b.grind && !(b.sturz > 0) && my > 0.2 && s.tempo < (b.vmax || 6.2) * 0.92 ? 'Skaten' : 'Idle');   // anschieben (Mixamo „Skateboarding“)
-      if (b.mesh) { b.mesh.rotation.set(tr && b.trick.art === 'kickflip' ? Math.PI * 2 * u : 0, tr && b.trick.art === 'shove' ? Math.PI * u : 0, 0); b.mesh.position.y = b.y > 0 ? Math.sin(u * Math.PI) * 0.12 : 0; }
-      if (s.figur.lehnen) s.figur.lehnen(b.lade != null ? 0.18 : 0.08);
+      const schub = !!b.mesh && amBoden && b.lade == null && !(b.sturz > 0) && my > 0.2 && s.tempo < (b.vmax || 6.2) * 0.85;   // anschieben: Fuß stößt sich ab (figuren.js)
+      s.figur.spiele('Idle');
+      if (b.mesh) { b.mesh.rotation.set(tr && b.trick.art === 'kickflip' ? Math.PI * 2 * u : 0, tr && b.trick.art === 'shove' ? Math.PI * u : 0, 0); b.mesh.position.y = (b.y > 0 ? Math.sin(u * Math.PI) * 0.12 : 0) + (BODEN.fn ? Math.max(0, BODEN.fn(pos.x, pos.z) - b.y) : 0); }   // Räder auf dem Belag, nicht darin
+      if (b.roller && s.figur.fahren) {   // Trottinette: Füße aufs Trittbrett, Hände an den Lenker
+        const F = b.fahr = b.fahr || { art: 'trotti', deck: 0.133, griffe: b.roller.userData.griffe }; F.schub = amBoden && b.lade == null && !(b.sturz > 0) && my > 0.2 && s.tempo < (b.vmax || 6.2) * 0.8;
+        F.hocke = b.lade != null ? b.lade / 0.45 * 0.6 : b.y > 0.05 ? 0.35 : 0; F.lenk = mx; s.figur.fahren(F); s.figur.lehnen(0);
+        b.roller.position.y = BODEN.fn ? Math.max(0, BODEN.fn(pos.x, pos.z) - b.y) : 0;
+      } else if (b.mesh && s.figur.fahren) {   // Fahrhaltung (figuren.js): Knie gebeugt, Arme im Gleichgewicht; beim Anschieben nur auf dem Brett stehen
+        const F = b.fahr = b.fahr || { deck: 0.128, breit: 0.19, vorn: -1 }; F.schub = schub; F.luft = b.y > 0.05 && !b.grind; F.lenk = b.grind ? b.grind.bal : mx * 0.6;
+        F.hocke = b.lade != null ? 0.4 + b.lade / 0.45 * 0.6 : F.luft ? 0.6 : b.grind ? 0.4 : 0.1 + Math.min(0.25, s.tempo * 0.04); s.figur.fahren(F); s.figur.lehnen(0);
+      } else if (s.figur.lehnen) s.figur.lehnen(b.lade != null ? 0.18 : 0.08);
     }
     if (!st.look.dx && s.tempo > 0.5) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * 1.4); }
     s.laeuft = s.tempo > 0.3;
@@ -369,7 +378,8 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       idleZeit = (s.tempo < 0.3 && !s.sitzt) ? idleZeit + dt : 0;
       const zappel = idleZeit > 8 && ((idleZeit - 8) % 14) < 2.8;   // im Stand: ab und zu umschauen
       const emo = s.emote && performance.now() < s.emoteBis;   // emoteVor: auch im Laufen (Schuss, Jubel)
-      const lauf = s.sitzt ? 'Idle' : emo && s.emoteVor ? s.emote : s.eis && s.tempo > 0.4 ? (staerke > 0.05 ? 'Skaten' : 'Idle') : s.tempo > 2.9 ? 'Run' : s.tempo > 0.3 ? 'Walk' : emo ? s.emote : zappel ? 'Idle_Neutral' : 'Idle';
+      const lauf = s.sitzt ? 'Idle' : emo && s.emoteVor ? s.emote : s.eis && s.tempo > 0.4 ? 'Idle' : s.tempo > 2.9 ? 'Run' : s.tempo > 0.3 ? 'Walk' : emo ? s.emote : zappel ? 'Idle_Neutral' : 'Idle';
+      if (s.figur.fahren) { const E = s.eisF = s.eisF || { art: 'eis', kraft: 0 }; const gleitet = s.eis && s.tempo > 0.25 && !emo && !s.sitzt; if (gleitet) { E.kraft = staerke > 0.05 ? 1 : 0; s.figur.fahren(E); s.eisAn = true; } else if (s.eisAn) { s.eisAn = false; s.figur.fahren(null); } }   // Eislaufen: gleiten und abdrücken
       s.figur.spiele(lauf, { tempo: lauf === 'Walk' ? Math.max(0.7, Math.min(1.3, s.tempo / GEHEN)) : lauf === 'Run' ? Math.max(0.8, Math.min(1.15, s.tempo / RENNEN)) : 1 });
     }
     s.laeuft = s.tempo > 0.3;

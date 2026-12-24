@@ -369,11 +369,13 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
       // ---------- Schläger am Körper ----------
       const schlaegerLokal = (X, u, out) => {
         // u: 0 (hinten) .. 1 (vorn) – Bogen von hinten-außen nach vorn-innen, Vorhand (rechts) oder Rückhand (links)
-        const vorhand = X.dir > 0 ? b.p.x >= X.s - 0.05 : b.p.x <= X.s + 0.05;
-        const seiteS = (vorhand ? 1 : -1) * X.dir;
-        return out.set(X.s + seiteS * (0.42 - u * 0.2), TH + 0.18 + Math.sin(u * Math.PI) * 0.08 + (X.smash ? 0.25 * (1 - u) : 0), X.l + X.dir * (0.12 + u * 0.55));
+        // Rückhand nah am Körper, sonst reicht der rechte Arm nicht hin; die Seite wechselt weich, im Warten liegt der Schläger rechts vorn
+        const vorhand = !b.aktiv || (X.dir > 0 ? b.p.x >= X.s - 0.05 : b.p.x <= X.s + 0.05);
+        X.seite = X.seite === undefined ? 1 : X.seite + ((vorhand ? 1 : -0.35) - X.seite) * 0.22;
+        return out.set(X.s + X.seite * X.dir * (0.42 - u * 0.2), TH + 0.18 + Math.sin(u * Math.PI) * 0.08 + (X.smash ? 0.25 * (1 - u) : 0), X.l + X.dir * (0.12 + u * 0.55));
       };
       // ---------- Kamera: allein hinter dir, zu zweit von der Seite ----------
+      const _hd = new THREE.Vector3();
       const _c = new THREE.Vector3(), _z = new THREE.Vector3();
       const kamera = (dt) => {
         if (zuZweit) {
@@ -511,6 +513,8 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
               _q.copy(Sch.quaternion); H.richtung = (H.richtung || new THREE.Vector3()).set(0, 1, 0).applyQuaternion(_q);
               H.flaeche = (H.flaeche || new THREE.Vector3()).set(0, 0, 1).applyQuaternion(_q); H.faust = 0.85; H.pol = (H.pol || new THREE.Vector3()).set(0, -1, 0);
               f.lehnen(0.14);
+              // Der Griff sitzt immer in der Faust – auch wenn der Arm das Ziel nicht ganz erreicht
+              if (f.handPos && f.handPos('R', _hd) && _hd.distanceTo(Sch.position) < 0.9) { _hd.addScaledVector(H.richtung, 0.1); Sch.position.lerp(_hd, 1 - (b.aktiv ? nah * 0.6 : 0)); }
             }
           }
           // Zielfelder im HUD

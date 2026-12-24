@@ -419,6 +419,107 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     huelle.updateMatrixWorld(true);
     beinIK('L', boden); beinIK('R', boden);
   };
+  // ---------- Fahrhaltung auf dem Brett: seitlich stehen, Knie gebeugt, Füße auf dem Deck, Arme im Gleichgewicht, Oberkörper in Fahrtrichtung ----------
+  // FAHR = { hocke 0..1, luft bool, lenk −1..1, grab bool, breit: halber Fußabstand (m), deck: Höhe des Bretts, vorn: 1 = links vorn (Körper-X = Fahrtrichtung), −1 = rechts vorn, schub: true = mit dem hinteren Fuß anschieben }
+  let FAHR = null, fahrVorn = 1, fahrW = 0, fahrH = 0, fahrLuft = 0, fahrLenk = 0, fahrDeck = 0, fahrArt = 'brett', fahrT = Math.random() * 9, fahrFuss = null, schubW = 0, schubT = 0;
+  const _fx = new THREE.Vector3(), _fz = new THREE.Vector3(), _fu = new THREE.Vector3(), _fp = new THREE.Vector3(), _fy = new THREE.Quaternion(), _fq = new THREE.Quaternion();
+  const fahrBein = (s, breit, w) => {
+    const O = knochen['UpperLeg' + s], U = knochen['LowerLeg' + s], F = knochen['Foot' + s]; if (!O || !U || !F) return;
+    const { q: fussQ, p: zumKnie } = fussRuhe[s], vz = s === 'L' ? 1 : -1, vn = fahrVorn;
+    wp(O, _b1); wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
+    const a = _b1.distanceTo(_b2), b = _b2.distanceTo(_b3), hoch = fahrFuss, hinten = vz !== vn, dreh = schubW * 0.9 * vn;
+    _bz.copy(_fp).addScaledVector(_fx, vz * breit).addScaledVector(_fz, -0.035).addScaledVector(_fu, hoch);
+    if (schubW > 0.01) {   // anschieben: vorderer Fuß Richtung Mitte, hinterer Fuß stößt sich neben dem Brett ab und schwingt wieder vor
+      if (!hinten) _bz.addScaledVector(_fx, -vz * breit * 0.35 * schubW);
+      else { const p = schubT, stoss = p < 0.5, u = stoss ? p * 2 : (p - 0.5) * 2, c = u * u * (3 - 2 * u); _bz.addScaledVector(_fx, vn * (stoss ? 0.42 - 0.72 * c : -0.3 + 0.72 * c) * schubW).addScaledVector(_fz, 0.2 * schubW).addScaledVector(_fu, (-fahrDeck + (stoss ? 0 : Math.sin(Math.PI * u) * 0.13)) * schubW); }
+    }
+    const dir = _bp.copy(_bz).sub(_b1); let d = dir.length(); dir.normalize(); d = Math.max(0.05, Math.min(d, (a + b) * 0.998));
+    const pol = _bg.copy(_fz).addScaledVector(_fx, vz * 0.45 * (1 - schubW) + vn * schubW * 0.9); pol.addScaledVector(dir, -pol.dot(dir)).normalize();
+    const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), sinA = Math.sqrt(1 - cosA * cosA);
+    const knie = _b1.clone().addScaledVector(dir, a * cosA).addScaledVector(pol, a * sinA), ziel = _b1.clone().addScaledVector(dir, d);
+    richte(O, _b2.clone().sub(_b1), knie.clone().sub(_b1), w);
+    wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
+    richte(U, _b3.clone().sub(_b2), ziel.sub(_b2), w); U.localToWorld(_b3.copy(zumKnie));
+    if (!fussVor[s]) fussVor[s] = { p: F.position.clone(), q: F.quaternion.clone() };
+    F.parent.updateWorldMatrix(true, false); F.position.copy(F.parent.worldToLocal(_b3));
+    F.parent.getWorldQuaternion(_pw); _fy.setFromAxisAngle(_fu, (vz === vn ? 0.35 * vn : -0.12 * vn) + dreh); _fq.copy(_pw).invert().multiply(_fy).multiply(_pw).multiply(fussQ);   // vorderer Fuß leicht in Fahrtrichtung
+    F.quaternion.slerp(_fq, w); F.updateMatrixWorld(true);
+  };
+  // Vorwärts fahren (Blick in Fahrtrichtung): art 'trotti' = Füße hintereinander auf dem Trittbrett, Hände am Lenker (griffe: zwei Object3D) · 'eis' = Schlittschuhschritt (kraft 0..1)
+  const beinZu = (s, vor, seit, hoch, dreh, w) => {
+    const O = knochen['UpperLeg' + s], U = knochen['LowerLeg' + s], F = knochen['Foot' + s]; if (!O || !U || !F) return;
+    const { q: fussQ, p: zumKnie } = fussRuhe[s];
+    wp(O, _b1); wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
+    const a = _b1.distanceTo(_b2), b = _b2.distanceTo(_b3);
+    _bz.copy(_fp).addScaledVector(_fz, vor).addScaledVector(_fx, seit).addScaledVector(_fu, hoch + fahrFuss);
+    const dir = _bp.copy(_bz).sub(_b1); let d = dir.length(); dir.normalize(); d = Math.max(0.05, Math.min(d, (a + b) * 0.998));
+    const pol = _bg.copy(_fz); pol.addScaledVector(dir, -pol.dot(dir)).normalize();
+    const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), sinA = Math.sqrt(1 - cosA * cosA);
+    const knie = _b1.clone().addScaledVector(dir, a * cosA).addScaledVector(pol, a * sinA), ziel = _b1.clone().addScaledVector(dir, d);
+    richte(O, _b2.clone().sub(_b1), knie.sub(_b1), w); wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
+    richte(U, _b3.clone().sub(_b2), ziel.sub(_b2), w); U.localToWorld(_b3.copy(zumKnie));
+    if (!fussVor[s]) fussVor[s] = { p: F.position.clone(), q: F.quaternion.clone() };
+    F.parent.updateWorldMatrix(true, false); F.position.copy(F.parent.worldToLocal(_b3));
+    F.parent.getWorldQuaternion(_pw); _fy.setFromAxisAngle(_fu, dreh); _fq.copy(_pw).invert().multiply(_fy).multiply(_pw).multiply(fussQ); F.quaternion.slerp(_fq, w); F.updateMatrixWorld(true);
+  };
+  const vorPose = (dt) => {
+    const Z = FAHR, k = Math.min(1, dt * 8), trotti = fahrArt === 'trotti'; fahrW += ((Z ? 1 : 0) - fahrW) * k; if (!Z && fahrW < 0.02) { fahrEnde(); return; }
+    if (Z) { fahrH += ((Z.hocke || 0) - fahrH) * k; fahrLenk += ((Z.lenk || 0) - fahrLenk) * k; fahrDeck = Z.deck || 0; schubW += (((trotti ? Z.schub : (Z.kraft || 0) > 0.05) ? 1 : 0) - schubW) * Math.min(1, dt * 5); }
+    const w = fahrW, sk = huelle.scale.y || 1; schubT = (schubT + dt * (trotti ? 1.2 : 0.75)) % 1;
+    const wieg = trotti ? 0 : Math.cos(schubT * Math.PI * 2) * 0.05 * schubW;
+    const basis = (bodenAn ? group.position.y : 0) + fahrDeck / sk; group.position.y = basis - ((trotti ? 0.035 + schubW * 0.05 : 0.075 + schubW * 0.05) + fahrH * 0.25) * w / sk;
+    huelle.updateWorldMatrix(true, false); huelle.updateMatrixWorld(true); group.getWorldQuaternion(_kq);
+    _fz.set(0, 0, 1).applyQuaternion(_kq); _fx.set(1, 0, 0).applyQuaternion(_kq); _fu.set(0, 1, 0).applyQuaternion(_kq);
+    huelle.getWorldPosition(_fp).addScaledVector(_fu, basis * sk);
+    if (fahrFuss === null) { let m = 1; for (const s of ['L', 'R']) m = Math.min(m, group.worldToLocal(wp(knochen['Foot' + s], _b1)).y * sk); fahrFuss = Math.max(0.01, Math.min(0.14, m)); }
+    if (trotti) {
+      beinZu('L', 0.13, 0.015, 0, 0.12, w);
+      const p = schubT, st = p < 0.5, u = st ? p * 2 : p * 2 - 1, c = u * u * (3 - 2 * u), q = schubW;   // rechter Fuß: hinten auf dem Brett oder neben dem Brett abstoßen
+      beinZu('R', -0.13 * (1 - q) + (st ? 0.3 - 0.62 * c : -0.32 + 0.62 * c) * q, -0.015 - 0.15 * q, (-fahrDeck + (st ? 0 : Math.sin(Math.PI * u) * 0.13)) * q, -0.2 * (1 - q), w);
+      if (BAUCH) { _qa.setFromAxisAngle(_fx, (0.13 + schubW * 0.12 + fahrH * 0.3) * w); weltDreh(BAUCH, _qa, 1); }
+    } else {
+      for (const [s, vz] of [['L', 1], ['R', -1]]) {   // ein Bein gleitet, das andere drückt schräg nach hinten außen ab und kommt angehoben zurück
+        const p = (schubT + (vz > 0 ? 0 : 0.5)) % 1, raus = p < 0.5 ? 0 : Math.sin(Math.PI * (p - 0.5) * 2) * schubW, heb = p > 0.72 ? Math.sin(Math.PI * (p - 0.72) / 0.28) * 0.09 * schubW : 0;
+        beinZu(s, 0.05 - raus * 0.34, vz * (0.085 + raus * 0.24) + wieg * 0.4, heb, vz * (0.1 + raus * 0.55), w);
+      }
+      if (BAUCH) { _qa.setFromAxisAngle(_fx, (0.12 + schubW * 0.26 + fahrH * 0.4) * w); weltDreh(BAUCH, _qa, 1); }
+    }
+    if (!ARMOK) return;
+    for (const [s, vz] of [['L', 1], ['R', -1]]) {
+      const H = HAND[s]; if (H.w && !H.fahr) continue; wp(ARM[s].O, _o1); H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3();
+      const G = trotti && Z && Z.griffe && Z.griffe[vz > 0 ? 0 : 1];
+      if (G) { G.updateWorldMatrix(true, false); G.getWorldPosition(H.ziel).addScaledVector(_fz, -0.045).addScaledVector(_fu, 0.03); H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.faust = 1; }
+      else { const sw = trotti ? 0 : Math.cos((schubT + (vz > 0 ? 0.25 : 0.75)) * Math.PI * 2) * schubW; H.ziel.copy(_o1).addScaledVector(_fx, vz * (0.2 + 0.1 * (1 - schubW))).addScaledVector(_fz, 0.1 + sw * 0.24).addScaledVector(_fu, -0.44 + Math.abs(sw) * 0.08); H.richtung.copy(H.ziel).sub(_o1).addScaledVector(_fz, 0.2).normalize(); H.faust = 0.35; }
+      H.flaeche.copy(_fu).multiplyScalar(-1); H.pol.copy(_fu).multiplyScalar(-1).addScaledVector(_fx, vz * 0.5).addScaledVector(_fz, -0.4); H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true;
+    }
+  };
+  const fahrPose = (dt) => {
+    if (FAHR) fahrArt = FAHR.art || 'brett'; if (fahrArt !== 'brett') { vorPose(dt); return; }
+    const Z = FAHR, k = Math.min(1, dt * 8); fahrW += ((Z ? 1 : 0) - fahrW) * k; if (Z) fahrVorn = Z.vorn || 1; if (!Z && fahrW < 0.02) { fahrEnde(); return; }
+    if (Z) { fahrH += (Math.max(0, Math.min(1, Z.hocke || 0)) - fahrH) * Math.min(1, dt * 10); fahrLuft += ((Z.luft ? 1 : 0) - fahrLuft) * k; fahrLenk += ((Z.lenk || 0) - fahrLenk) * k; }
+    const w = fahrW, h = fahrH, breit = (Z && Z.breit) || 0.24, sk = huelle.scale.y || 1; fahrT += dt;
+    const basis = (bodenAn ? group.position.y : 0) + ((Z && Z.deck) || 0) / sk; group.position.y = basis - (0.11 + h * 0.27) * w / sk; group.position.z = -(0.05 + h * 0.13) * w / sk;
+    huelle.updateWorldMatrix(true, false); huelle.updateMatrixWorld(true); huelle.getWorldQuaternion(_kq);
+    _fz.set(0, 0, 1).applyQuaternion(_kq); _fx.set(1, 0, 0).applyQuaternion(_kq); _fu.set(0, 1, 0).applyQuaternion(_kq); huelle.getWorldPosition(_fp).addScaledVector(_fu, basis * sk);
+    if (fahrFuss === null) { let m = 1; for (const s of ['L', 'R']) m = Math.min(m, group.worldToLocal(wp(knochen['Foot' + s], _b1)).y * sk); fahrFuss = Math.max(0.01, Math.min(0.14, m)); }   // Knöchelhöhe dieser Figur im Stand
+    schubW += ((Z && Z.schub ? 1 : 0) - schubW) * Math.min(1, dt * 7); schubT = schubW > 0.02 ? (schubT + dt * 1.25) % 1 : 0; fahrDeck = (Z && Z.deck) || 0;
+    fahrBein('L', breit, w); fahrBein('R', breit, w);
+    if (BAUCH) {
+      _qa.setFromAxisAngle(_fx, (0.2 + h * 0.55 + fahrLenk * 0.12 + schubW * 0.12) * w); weltDreh(BAUCH, _qa, 1);
+      _qa.setFromAxisAngle(_fu, (0.5 + schubW * 0.45 + Math.sin(fahrT * 1.7) * 0.05) * w * fahrVorn); weltDreh(BAUCH, _qa, 1);
+    }
+    if (!ARMOK) return;
+    const wipp = Math.sin(fahrT * 2.3) * 0.03, auf = fahrLuft * 0.26 - h * 0.12;
+    for (const s of ['L', 'R']) {
+      const H = HAND[s], vz = s === 'L' ? 1 : -1; if (Z && Z.frei) { if (H.fahr) { H.w = 0; H.fahr = false; } continue; } if (s === 'R' && Z && Z.grab) { H.fahr = false; continue; } if (H.w && !H.fahr) continue;
+      wp(ARM[s].O, _o1);
+      H.ziel = (H.ziel || new THREE.Vector3()).copy(_o1).addScaledVector(_fx, vz * (0.36 - h * 0.12)).addScaledVector(_fz, 0.16 + h * 0.12).addScaledVector(_fu, -0.24 + auf + vz * (wipp + fahrLenk * 0.1));
+      H.richtung = (H.richtung || new THREE.Vector3()).copy(H.ziel).sub(_o1).addScaledVector(_fu, 0.12).normalize();
+      H.flaeche = (H.flaeche || new THREE.Vector3()).copy(_fu).multiplyScalar(-1); H.pol = (H.pol || new THREE.Vector3()).copy(_fu).multiplyScalar(-1).addScaledVector(_fz, -0.5);
+      H.faust = 0.25; H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true;
+    }
+  };
+  const fahrEnde = () => { FAHR = null; fahrW = fahrH = fahrLuft = fahrLenk = schubW = 0; for (const s of ['L', 'R']) if (HAND[s].fahr) { HAND[s].w = 0; HAND[s].fahr = false; } if (!sitzt) { group.position.y = 0; group.position.z = 0; } };
   let sitzHand = false; const _o1 = new THREE.Vector3(), _o2 = new THREE.Vector3();
   // Schulterzucken: beide Hände seitlich auf Hüfthöhe, Handflächen nach oben, Ellbogen hängen (Gewicht w = Hülle der Geste)
   let zuckW = 0; const _zr = new THREE.Vector3(), _zk = new THREE.Vector3();
@@ -615,6 +716,8 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     get augen() { return AUGEN ? AUGEN.map((a) => a.idx.length + ' ' + GES.map((v) => v.toFixed(2)).join('/')) : null; },
     hand: HAND, armOk: ARMOK,
     lehnen(w) { lehnW = w || 0; },
+    bodenHoehe: () => bodenAn ? group.position.y * (huelle.scale.y || 1) : 0,   // Belag über dem Gelände an dieser Stelle (nicht während der Fahrhaltung lesen)
+    fahren(o, sofort) { if (o) FAHR = o; else if (sofort) fahrEnde(); else FAHR = null; },
     schlafen(v) { schlafZiel = v ? 1 : 0; },   // Kopf zur Seite und nach vorn, Augen zu (Foto „eingeschlafen“, müde Figuren)
     handPos(s, v) { const A = ARM[s]; if (!A || !A.M) return null; return wp(A.M, v); },
     schulter(s, v) { const A = ARM[s]; if (!A || !A.O) return null; return wp(A.O, v); },
@@ -637,6 +740,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       atemT += dt; atemAn = !!BRUST && !!RUHIG[jetztName];
       if (atemAn) { brustVor.copy(BRUST.quaternion); winkel(BRUST, Math.sin(atemT * 6.2832 * atemHz + atemPhase) * 0.02 - 0.005); }
       lehnAnwenden();
+      if ((FAHR || fahrW > 0) && !sitzt && knochen.UpperLegL) fahrPose(dt);
       blickAnwenden(dt);
       redetW += (redetZiel - redetW) * Math.min(1, dt * 6);
       if (nickT > 0) nickT = Math.max(0, nickT - dt);

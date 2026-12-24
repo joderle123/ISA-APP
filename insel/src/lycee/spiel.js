@@ -429,8 +429,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       else if (d.skate) {
         f.spiele('Idle');
         if (!brett && req.geo['skate/skateboard']) brett = req.geo['skate/skateboard'];
-        if (brett) { const m = new THREE.Mesh(stelle(brett, { x: 0, z: 0, s: 0.8, rot: Math.PI / 2 }), material); m.position.y = -0.05; f.group.add(m); f.group.children[0].position.y = 0.12; }
-      } else if (d.eis) { f.spiele('Skaten', { tempo: 0.8 }); f.group.visible = false; x.h.x = x.h.z = 1e5; f.group.position.set(1e5, 0, 1e5);
+        if (brett) { const m = new THREE.Mesh(stelle(brett, { x: 0, z: 0, s: 0.8, rot: 0 }), material); m.geometry.computeBoundingBox(); m.position.y = 0.06 - m.geometry.boundingBox.min.y; f.group.add(m); f.fahren({ hocke: 0.15, luft: false, lenk: 0, breit: 0.17, vorn: 1, deck: Math.min(0.14, (m.geometry.boundingBox.max.y - m.geometry.boundingBox.min.y) * 0.82) }); }
+      } else if (d.eis) { f.spiele('Idle'); f.fahren({ art: 'eis', kraft: 1 }); f.group.visible = false; x.h.x = x.h.z = 1e5; f.group.position.set(1e5, 0, 1e5);
       } else f.spiele('Walk', { tempo: d.tempo / 1.4 });
       statisten.push(x);
     }
@@ -528,7 +528,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (x.warte > 0) { x.warte -= dt; continue; }
         const [a, b] = x.d.skate; x.p.x += x.richtung * 3.2 * dt;
         if (x.p.x > Math.max(a, b) || x.p.x < Math.min(a, b)) { x.richtung *= -1; x.p.x = Math.max(Math.min(a, b), Math.min(Math.max(a, b), x.p.x)); x.warte = 1.5 + Math.random() * 2; }
-        x.f.group.rotation.y = x.richtung > 0 ? Math.PI / 2 : -Math.PI / 2;
+        x.f.group.rotation.y = x.richtung > 0 ? 0 : Math.PI;   // seitlich auf dem Brett
         x.f.group.position.copy(x.p); x.h.x = x.p.x; x.h.z = x.p.z;
         continue;
       }
@@ -1307,12 +1307,17 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const tt3d = createTischtennis({ scene, camera, steuerung, root, audio, rr, vib,
     holeGegner: async (id) => holeSpielFigur(id) });
   // Volleyball in der Hall des sports: Ballwechsel mit der besten Freundin / dem besten Freund (dieselben Spielfiguren wie beim Tischtennis)
-  async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } return ttFiguren[k]; }
+  async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } if (ttFiguren[k].saison) ttFiguren[k].saison(winterAn); return ttFiguren[k]; }
+  // Auf der Piste: lange Ärmel und Hosen, Mütze und Schal (gleiche Person, eigene Figur)
+  async function holePistenFigur(id) {
+    const k = MITSPIELER[id] ? id : 'ben', m = MITSPIELER[k], s = 'piste-' + k; if (ttFiguren[s]) return ttFiguren[s];
+    const f = ttFiguren[s] = await ladePerson(veil, mitWinter({ ...m, kopf: m.stil === 'Punk' ? null : 'muetze', kopfFarbe: m.unten === '#4f88c8' ? '#1f3a6b' : m.unten, hals: 'schal', halsFarbe: m.oben })); f.group.add(fussSchatten()); if (f.saison) f.saison(true); return f;
+  }
   const volley = createVolleyball({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('baggern') : ton(a)), vib, holeFigur: holeSpielFigur });
   // Volleyball 4 gegen 4 (10.12.2026): Annahme, Zuspiel, Angriff, Block – allein, zu zweit gegeneinander oder zusammen
   const volley4 = createVolley4({ scene, camera, steuerung, input, root, audio, holeFigur: holeB5Figur, vib });
   // Abfahrts-Wettkampf (Dez. 2026): Skate-Downhill und – freischaltbar – Snowboard auf der Gipfel-Piste (rennen.js)
-  const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, leicht: q.name === 'low', holeFigur: (m) => holeSpielFigur(m.id) });
+  const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, leicht: q.name === 'low', holeFigur: (m, art) => (art === 'snow' ? holePistenFigur(m.id) : holeSpielFigur(m.id)) });
   const PREIS_SNOW = 60;
   // Brett-Designs: was man tun muss, um sie freizuschalten (Medaillen, Siege, FLOW, Tages-Challenges) – nie mit Jetons
   const rennM = () => (S && S.merke) || {};
@@ -1360,7 +1365,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       return art === 'snow' ? { name: x.name, zeit: 44.2 + u * 9, punkte: Math.round((7000 + v * 34000) / 10) * 10 } : { name: x.name, zeit: 49.6 + u * 12, punkte: Math.round((2500 + v * 10500) / 10) * 10 }; });
   }
   // Die Rennstrecken haben keine Laternen: abends und nachts fährt man im letzten Sonnenlicht (der Skate-Cup immer), danach ist es wieder wie vorher
-  async function rennenBeiLicht(o) { const a = abend.art, dunkel = a === 'abend' || a === 'nacht' || (o.art === 'skate' && a !== 'gold'); if (dunkel) abend.setze('gold', true); try { return await rennen.spiel(o); } finally { if (dunkel) abend.setze(a, true); } }
+  async function rennenBeiLicht(o) { const piste = o.art === 'snow'; if (piste && spieler && spieler.saison) spieler.saison(true); const a = abend.art, dunkel = a === 'abend' || a === 'nacht' || (o.art === 'skate' && a !== 'gold'); if (dunkel) abend.setze('gold', true); try { return await rennen.spiel(o); } finally { if (dunkel) abend.setze(a, true); if (piste && spieler && spieler.saison) spieler.saison(winterAn); } }
   async function rennenSpiel(art, modus) {
     if (fahrt) absteigen(); ui.hinweis(null);
     while (!modus) {
@@ -1559,7 +1564,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (m) spieler.group.remove(m);
         if (koerper) koerper.position.y = hoch;
         document.removeEventListener('keydown', trickTaste, true); ui.onSkateTrick = null;
-        if (spieler) { spieler.group.rotation.set(0, steuerung.yaw, 0); spieler.lehnen && spieler.lehnen(0); }
+        if (spieler) { spieler.fahren && spieler.fahren(null, true); spieler.group.rotation.set(0, steuerung.yaw, 0); spieler.lehnen && spieler.lehnen(0); }
         const medaille = ZIELE.filter(([p]) => punkte >= p).pop();
         if (medaille) { S.merke.skateMedaille = Math.max(S.merke.skateMedaille || 0, ZIELE.indexOf(medaille) + 1); }
         ui.skate(null); ui.ansage(''); input.release('jump');
@@ -1607,6 +1612,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     teil(new THREE.CylinderGeometry(0.016, 0.016, 0.46, 8), '#b8c0ca', -0.4, 0.94, 0, Math.PI / 2); // Lenker
     for (const q of [-1, 1]) teil(new THREE.CylinderGeometry(0.022, 0.022, 0.1, 8), '#2b2b33', -0.4, 0.94, q * 0.2, Math.PI / 2);
     teil(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 10), '#ffd166', -0.4, 0.97, 0.11);          // Klingel
+    t.userData.griffe = [0.2, -0.2].map((q) => { const o = new THREE.Object3D(); o.position.set(-0.4, 0.94, q); t.add(o); return o; });   // links, rechts (Blick nach −x)
     return t;
   }
   // Helm: an den Kopfknochen, wie Frisuren (in Ruhelage ausgerichtet); immer beim Fahren
@@ -1618,14 +1624,15 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!kb) return;
     const h = new THREE.Group(); h.name = 'fahr-helm';
     const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-    const schale = new THREE.Mesh(new THREE.SphereGeometry(0.152, 16, 9, 0, Math.PI * 2, 0, 1.42), mat(S.helm || '#e85d75')); schale.position.set(0, 0.105, 0.0); h.add(schale);
-    const kamm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.27), mat('#ffffff')); kamm.position.set(0, 0.255, -0.005); h.add(kamm);
-    const schirm = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.012, 0.06), mat('#2b2b33')); schirm.position.set(0, 0.13, 0.155); schirm.rotation.x = 0.25; h.add(schirm);
-    for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.11, 0.012), mat('#2b2b33')); r.position.set(sx * 0.1, 0.0, 0.03); h.add(r); }
+    const schale = new THREE.Mesh(new THREE.SphereGeometry(0.166, 20, 12, 0, Math.PI * 2, 0, 1.5), mat(S.helm || '#e85d75')); schale.position.set(0, 0.1, -0.005); schale.scale.set(0.98, 1.02, 1.08); h.add(schale);
+    const rand = new THREE.Mesh(new THREE.TorusGeometry(0.166, 0.008, 6, 24), mat('#2b2b33')); rand.rotation.x = Math.PI / 2; rand.position.set(0, 0.11, -0.005); rand.scale.set(0.98, 1.08, 1); h.add(rand);
+    for (const sx of [-1, 0, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.167, sx ? 0.009 : 0.013, 5, 16, sx ? 1.7 : 2.1), mat(sx ? '#2b2b33' : '#ffffff')); b.rotation.set(0, Math.PI / 2, 0); const g2 = new THREE.Group(); b.rotation.z = (Math.PI - (sx ? 1.7 : 2.1)) / 2; g2.add(b); g2.rotation.z = -sx * 0.5; g2.position.set(0, 0.1, -0.005); g2.scale.set(0.98, 1.02, 1.08); h.add(g2); }   // Streifen und Lüftungsschlitze folgen der Schale
+    const schirm = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.012, 0.06), mat('#2b2b33')); schirm.position.set(0, 0.125, 0.185); schirm.rotation.x = 0.25; h.add(schirm);
+    for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.11, 0.012), mat('#2b2b33')); r.position.set(sx * 0.105, 0.02, 0.03); h.add(r); }
     spieler.group.updateMatrixWorld(true);
     const wq = new THREE.Quaternion(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), gs = new THREE.Vector3();
     spieler.group.getWorldQuaternion(wq); kb.getWorldQuaternion(bq); kb.getWorldScale(bs); spieler.group.getWorldScale(gs);
-    h.quaternion.copy(bq.invert().multiply(wq)); h.scale.setScalar(gs.x / (bs.x || 1));
+    h.quaternion.copy(bq.invert().multiply(wq)); h.scale.setScalar(0.95 * gs.x / (bs.x || 1));
     kb.add(h);
   }
   const drinnen = (x, z) => { const r = welt.raumBei(x, z); return !!(r && !/^bogen/.test(r.id)); };
@@ -1643,7 +1650,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     koerper.position.y = fahrt.hoch + (art === 'trotti' ? 0.13 : 0.128);
     if (art === 'trotti') koerper.rotation.y = fahrt.rotY - Math.PI / 2;   // nach vorn schauen, Hände am Lenker
     const trotti = art === 'trotti';
-    steuerung.brett = fahrt.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-1e4, 1e4, -1e4, 1e4], mesh: trotti ? null : m,
+    steuerung.brett = fahrt.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-1e4, 1e4, -1e4, 1e4], mesh: trotti ? null : m, roller: trotti ? m : null,
       vmax: trotti ? 9.5 : 7.4, antrieb: trotti ? 1.5 : 1.6, lenk: trotti ? 2.7 : 2.7, crash: trotti ? 7.2 : 6.0, hilfe: !trotti && skateHilfe(),
       onTrick: (name, pt) => { if (trotti || !fahrt) return; fahrt.style += pt; geraeusch('landung'); ton('pling'); vib(pt >= 3 ? 18 : 8); ui.skate({ punkte: fahrt.style, trick: name + ' +' + pt }); },
       onSturz: (grund) => { ton('klack'); vib([30, 40, 30]); ui.skate({ trick: '💥 ' + grund + (trotti ? '' : ' – wieder drauf!') }); },
@@ -1661,6 +1668,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const f = fahrt; if (!f) return; fahrt = null;
     if (steuerung.brett === f.brett) { steuerung.brett = null; steuerung.tempo = 0; steuerung.pos.y = 0; input.release('jump'); ui.skate(null); ui.onSkateTrick = null; }
     if (f.m && f.m.parent) f.m.parent.remove(f.m);
+    if (spieler && spieler.fahren) spieler.fahren(null, true);
     f.koerper.position.y = f.hoch; f.koerper.rotation.y = f.rotY;
     helmAuf(false);
     if (spieler) { spieler.group.rotation.set(0, steuerung.yaw, 0); if (spieler.lehnen) spieler.lehnen(0); }
