@@ -122,7 +122,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       if (zwei) { const s = hud.querySelectorAll('.f5-joy'); s[0].style.setProperty('--f', FARBEN[0]); s[1].style.setProperty('--f', FARBEN[1]); }
       const stilEl = document.createElement('div'); stilEl.className = 'f5-stil'; stilEl.innerHTML = '<b>STYLE</b><i><u></u></i><span></span>'; hud.querySelector('.sb-tafel').after(stilEl);
       const stilAnzeige = () => { stilEl.querySelector('u').style.width = Math.round(flow[0] > 0 ? flow[0] / FLOW * 100 : stil[0]) + '%'; stilEl.classList.toggle('flow', flow[0] > 0); stilEl.querySelector('span').textContent = flow[0] > 0 ? 'FLOW' : ''; hud.classList.toggle('flow', flow[0] > 0); };
-      const msg = (t, farbe = '#fff', sek = 1.6) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.6) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const kom = (t) => { const m = $('kom'); m.textContent = t; m.classList.add('an'); komT = 3.2; };
       const tafel = () => { $('wir').textContent = stand[0]; $('die').textContent = stand[1]; };
       const farbeTeam = (t) => (t === 0 ? '#7CFC9A' : '#ffb4a2');

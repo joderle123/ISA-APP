@@ -100,7 +100,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         '<button type="button" class="sb-weg hud-interactive" data-k="weg">Aufhören</button>';
       root.appendChild(hud); root.classList.add('sb-modus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]'), K = (n) => hud.querySelector('[data-k="' + n + '"]');
-      const msg = (t, farbe = '#fff', sek = 1.5) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.5) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const tafel = () => { $('wir').textContent = stand[0]; $('die').textContent = stand[1]; };
       let knopfModus = '';
       const knoepfe = () => {

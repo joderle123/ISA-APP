@@ -386,7 +386,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       const punkte = R.map((x) => { const e = document.createElement('u'); e.style.background = FARBEN[x.i % 4]; if (x.ich) e.className = 'ich'; $('bahn').appendChild(e); return e; });
       if (geistObj) { geistPunkt = document.createElement('u'); geistPunkt.className = 'geist'; $('bahn').appendChild(geistPunkt); }
       let msgT = 0, trickT = 0;
-      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.startsWith('💡')); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.startsWith('💡') || t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const trickZeigen = (t, farbe = '#ffd166') => { const m = $('trick'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); trickT = 2.2; };
       // ---------- Eingabe ----------
       const ein = { x: 0, y: 0, joy: false, tasten: {}, sprung: false, grab: false };

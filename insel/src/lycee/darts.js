@@ -120,7 +120,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       root.appendChild(hud); root.classList.add('sb-modus');
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
       $('name0').textContent = N[0]; $('name').textContent = N[1];
-      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const verlauf = [[301], [301]];
       const tafel = () => { for (let i = 0; i < 2; i++) { const v = verlauf[i]; if (dran !== i && v[v.length - 1] !== rest[i]) v.push(rest[i]); schreib(i, N[i], dran === i && v[v.length - 1] !== rest[i] ? [...v, rest[i]] : v, rest[i], dran === i); } $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = N[dran] + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · ');
         const weg = mensch(dran) && !ende && rest[dran] <= 180 ? wegZuNull(rest[dran], 3 - wurf) : null; $('weg').textContent = weg ? 'Weg: ' + weg.join(' · ') : '';

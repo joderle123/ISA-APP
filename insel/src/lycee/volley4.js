@@ -218,7 +218,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
       const BT = (k, a) => hud.querySelector('[data-c="' + k + '"][data-a="' + a + '"]');
       if (zwei) { const s = hud.querySelectorAll('.f5-joy'); s[0].style.setProperty('--f', FARBEN[0]); s[1].style.setProperty('--f', FARBEN[1]); }
       if (modus !== 'gegeneinander') hud.querySelector('.vb-rh .t1').hidden = true;
-      const msg = (t, farbe = '#fff', sek = 1.6) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.6) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const kom = (t) => { const m = $('kom'); m.textContent = t; m.classList.add('an'); komT = 3.2; };
       const tafel = () => { $('wir').textContent = stand[0]; $('die').textContent = stand[1]; $('auf').textContent = '🏐 ' + (aufschlagTeam === 0 ? n0 : n1); };
       const rhAnzeige = () => { for (const t of [0, 1]) { const u = $('rh' + t); u.style.width = (power[t] ? 100 : rhythmus[t]) + '%'; u.classList.toggle('voll', power[t]); } };

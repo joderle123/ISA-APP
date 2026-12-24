@@ -118,7 +118,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
       $('hilfe').onclick = (e) => { e.stopPropagation(); hilfe = !hilfe; try { localStorage.setItem(PROFI, hilfe ? '0' : '1'); } catch (x) { /* privat */ } hilfeText(); };
       const aufText = () => (zuZweit ? 'Aufschlag: ' + S[aufschlaeger].name : aufschlaeger === 0 ? 'Dein Aufschlag' : S[1].name + ' schlägt auf');
       const tafel = () => { $('p0').textContent = S[0].p; $('p1').textContent = S[1].p; $('auf').textContent = aufText() + (ballwechsel > 2 ? ' · Ballwechsel ' + ballwechsel : ''); };
-      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       // ---------- Zielen: Bildschirmrichtungen → Zielpunkt (s quer, t Tiefe 0 = am Netz … 1 = Grundlinie) ----------
       // Allein (Kamera hinter dir): rechts = rechts, oben = tief. Zu zweit (Kamera von der Seite): rechts = Richtung Rot, oben = weg von der Kamera.
       const zielBewegen = (k, dx, dy) => { const z = S[k].ziel; if (zuZweit) { z.t += dx * (k === 0 ? 1 : -1); z.s -= dy; } else { z.s += dx; z.t += dy; } klemme(z); };

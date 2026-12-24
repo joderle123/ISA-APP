@@ -138,7 +138,7 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
       };
       const WORT = 'HORSE';
       const zeigStand = () => { $('stand').textContent = HORSE ? 'Du: ' + (WORT.slice(0, bI) || '–') + ' · ' + gegner + ': ' + (WORT.slice(0, bE) || '–') : 'Wurf ' + Math.min(MAX, wurf + 1) + ' / ' + MAX + ' · Treffer ' + treffer + (serie >= 2 ? ' · 🔥 ' + serie : ''); };
-      const msg = (t, farbe = '#fff') => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = 1.8; };
+      const msg = (t, farbe = '#fff') => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = 1.8; };
       const meterWert = (now) => { if (!halten) return 0; const u = (now - halten.t0) / 900; return u <= 1 ? u : Math.max(0, 1 - (u - 1) * 2.4); };
       const start = (x, y) => { if (flug || halten || zug !== 'ich' || warte > 0 || wurf >= MAX) return; halten = { t0: performance.now(), x0: x, y0: y, x, y, steigt: true }; $('tipp').style.opacity = '0.35'; };
       const los = () => {
@@ -254,7 +254,7 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
       let rest = sek, punkte = 0, wuerfe = 0, treffer = 0, serie = 0, zustand = 'hand', halten = null, flug = null, boden = null, msgT = 0, t = 0, ende0 = 0;
       let letzt = performance.now();
       ball.visible = true;
-      const msg = (text, farbe = '#fff') => { const m = $('msg'); m.textContent = text; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = 1.8; };
+      const msg = (text, farbe = '#fff') => { const m = $('msg'); m.textContent = text; m.classList.toggle('rn-tipp', text.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = 1.8; };
       const stand = () => { $('stand').textContent = '⏱ ' + Math.max(0, Math.ceil(rest)) + ' s · ' + punkte + ' Punkte · ' + treffer + '/' + wuerfe + (serie >= 2 ? ' · 🔥 ' + serie : ''); };
       const vorn = () => ({ fx: Math.sin(steuerung.yaw), fz: Math.cos(steuerung.yaw) });
       const meterWert = (now) => { if (!halten) return 0; const u = (now - halten.t0) / 900; return u <= 1 ? u : Math.max(0, 1 - (u - 1) * 2.4); };

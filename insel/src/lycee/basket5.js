@@ -135,7 +135,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
       let zeitF = 1, zeitT = 0, heissT = 0, serie = 0, schuettel = 0;
       const KONFETTI = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffffff'];
       const konfetti = (k, n = 60) => { for (let i = 0; i < n; i++) { const w = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 3.5; fx.emit(k.x, RING_Y + 0.05, k.z, Math.cos(w) * v, 2 + Math.random() * 4, Math.sin(w) * v, KONFETTI[i % 6], 1.2 + Math.random() * 0.8, 0.07, 3.5); } };
-      const msg = (t, farbe = '#fff', sek = 1.5) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.5) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const info = (t, sek = 2.2) => { const m = $('info'); m.textContent = t; m.classList.add('an'); infoT = sek; };
       const tafel = () => { $('wir').textContent = stand[0]; $('die').textContent = stand[1]; };
       let knopfModus = '';

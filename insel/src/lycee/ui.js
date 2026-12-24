@@ -13,7 +13,7 @@ export function createUI({ root, input, speech }) {
   const blende = el('div', 'ly-blende'); blende.innerHTML = '<div class="ly-blende-t"></div>'; root.appendChild(blende);
   const auftrag = el('div', 'ly-auftrag', ''); hud.appendChild(auftrag);
   const raum = el('div', 'ly-raum'); hud.appendChild(raum);
-  const uhr = el('div', 'ly-uhr'); hud.appendChild(uhr);
+  const uhr = el('button', 'ly-uhr hud-interactive'); uhr.type = 'button'; uhr.title = 'Tageszeit wechseln'; uhr.setAttribute('aria-label', 'Tageszeit wechseln'); hud.appendChild(uhr); uhr.onclick = () => { if (ebene.hidden && !dialogOffen) ui.onUhr && ui.onUhr(); };
   const hinweis = el('button', 'ly-hinweis'); hinweis.type = 'button'; hinweis.hidden = true; hud.appendChild(hinweis);
   const toastBox = el('div', 'ly-toasts'); hud.appendChild(toastBox);
   const bingo = el('div', 'ly-bingo hud-interactive'); bingo.hidden = true; hud.appendChild(bingo);
@@ -230,6 +230,7 @@ export function createUI({ root, input, speech }) {
       '<div class="ly-foto-leiste">' +
       '<div class="ly-foto-reihe"><span>Pose</span><button type="button" data-p="Idle" class="an">🙂 Stehen</button><button type="button" data-p="Wave">👋 Winken</button><button type="button" data-p="Interact">💬 Reden</button><button type="button" data-p="Idle_Neutral">🤔 Schauen</button><button type="button" data-p="Jubeln">🎉 Jubeln</button><button type="button" data-p="Tanzen">🕺 Tanzen</button>' + (cb.extraPosen || []).map((x) => '<button type="button" data-p="' + esc(x.p) + '">' + esc(x.t) + '</button>').join('') + '</div>' +
       '<div class="ly-foto-reihe"><span>Filter</span><button type="button" data-f="" class="an">Normal</button><button type="button" data-f="warm">Warm</button><button type="button" data-f="kalt">Kühl</button><button type="button" data-f="sw">S/W</button><button type="button" data-f="retro">Retro</button></div>' +
+      (cb.lichter ? '<div class="ly-foto-reihe"><span>Licht</span>' + cb.lichter.map((x) => '<button type="button" data-l="' + x.k + '" class="' + (cb.licht === x.k ? 'an' : '') + '">' + esc(x.t) + '</button>').join('') + '</div>' : '') +
       '<div class="ly-foto-reihe"><span>Unschärfe</span><input type="range" min="0" max="100" value="35" data-dof aria-label="Unschärfe im Hintergrund"><button type="button" data-z="-1" aria-label="näher">−</button><button type="button" data-z="1" aria-label="weiter weg">+</button><button type="button" data-a="raster">▦ Raster</button></div>' +
       '<div class="ly-foto-reihe ly-foto-ende"><button type="button" data-a="zu">Fertig</button><button type="button" data-a="knips" class="ly-foto-knips">📷 Foto speichern</button></div>' +
       '</div>');
@@ -243,6 +244,7 @@ export function createUI({ root, input, speech }) {
     const wahl = (sel, b) => { f.querySelectorAll(sel).forEach((x) => x.classList.toggle('an', x === b)); };
     f.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { wahl('[data-p]', b); cb.pose(b.dataset.p); }; });
     f.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { wahl('[data-f]', b); cb.filter(b.dataset.f); }; });
+    f.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { wahl('[data-l]', b); cb.setzeLicht(b.dataset.l); }; });
     f.querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => cb.zoom(+b.dataset.z * 0.5); });
     const dof = f.querySelector('[data-dof]'); dof.addEventListener('keydown', (e) => e.stopPropagation()); dof.oninput = () => cb.dof(+dof.value / 100);
     f.querySelector('[data-a="raster"]').onclick = (e) => { const r = f.querySelector('.ly-foto-raster'); r.hidden = !r.hidden; e.currentTarget.classList.toggle('an', !r.hidden); };
@@ -350,7 +352,7 @@ export function createUI({ root, input, speech }) {
 
   // ---------- Einstellungen (nur auf diesem Gerät): Textgröße, Vorlesen, weniger Bewegung, Linkshänder, ruhig, Lautstärke ----------
   const EINST = 'lycee.einstellungen';
-  const STANDARD = { text: 'normal', vorlesen: true, bewegung: false, links: false, ruhig: false, leicht: false, vib: true, laut: 0.8, musik: 0.7, effekte: 0.9, umgebung: 0.8, tempo: 1, kontrast: false, lesbar: false, zeitlos: false, grafik: 'auto', risiko: true, unterricht: false };
+  const STANDARD = { text: 'normal', vorlesen: true, bewegung: false, links: false, ruhig: false, leicht: false, vib: true, laut: 0.8, musik: 0.7, effekte: 0.9, umgebung: 0.8, tempo: 1, kontrast: false, lesbar: false, zeitlos: false, grafik: 'auto', licht: 'tag', risiko: true, unterricht: false };
   let einst = { ...STANDARD };
   try { einst = { ...STANDARD, ...JSON.parse(localStorage.getItem(EINST) || '{}') }; } catch (e) { /* egal */ }
   function wendeEinst() {
@@ -366,6 +368,7 @@ export function createUI({ root, input, speech }) {
     if (ui.onEinstellungen) ui.onEinstellungen(einst);
   }
   ui.einstellungen = () => einst;
+  ui.lichtMerken = (a) => { einst.licht = a; try { localStorage.setItem(EINST, JSON.stringify(einst)); } catch (e) { /* privat */ } };
   ui.wendeEinst = wendeEinst;
   function einstSpeichern() { try { localStorage.setItem(EINST, JSON.stringify(einst)); } catch (e) { /* privat */ } wendeEinst(); }
   const einstPanel = (zurueck, scrollY = 0) => {
@@ -382,6 +385,7 @@ export function createUI({ root, input, speech }) {
       '<h3 class="ly-einst-h">🔊 Ton</h3>' + regler('laut', 'Lautstärke') + regler('musik', 'Musik') + regler('effekte', 'Geräusche') + regler('umgebung', 'Umgebung') +
       '<h3 class="ly-einst-h">🖥️ Grafik</h3>' +
       '<div class="ly-einst-grafik">' + [['auto', 'Auto'], ['low', 'Akku sparen'], ['medium', 'Mittel'], ['high', 'Schön']].map(([g, t]) => '<button type="button" data-g="' + g + '" class="' + (einst.grafik === g ? 'an' : '') + '">' + t + '</button>').join('') + '</div>' +
+      '<h3 class="ly-einst-h">🌇 Tageszeit</h3><div class="ly-einst-grafik">' + [['tag', '☀️ Vormittag'], ['gold', '🌇 Goldene Stunde'], ['abend', '🏮 Abend'], ['nacht', '🌙 Nacht']].map(([g, t]) => '<button type="button" data-licht="' + g + '" class="' + (einst.licht === g ? 'an' : '') + '">' + t + '</button>').join('') + '</div>' +
       '</div><div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="w">Fertig</button><button type="button" class="ly-btn" data-a="code">Sicherungscode</button><button type="button" class="ly-btn" data-a="ueber">Über das Spiel</button></div>');
     k.querySelector('[data-a="code"]').onclick = () => sicherung(() => einstPanel(zurueck));
     k.querySelector('[data-a="ueber"]').onclick = () => {
@@ -397,6 +401,7 @@ export function createUI({ root, input, speech }) {
     };
     k.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { einst.text = b.dataset.t; einstSpeichern(); einstPanel(zurueck, k.scrollTop); }; });
     k.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => { einst[b.dataset.b] = !einst[b.dataset.b]; einstSpeichern(); einstPanel(zurueck, k.scrollTop); }; });
+    k.querySelectorAll('[data-licht]').forEach((b) => { b.onclick = () => { ui.lichtMerken(b.dataset.licht); if (ui.onLicht) ui.onLicht(einst.licht); einstPanel(zurueck, k.scrollTop); }; });
     k.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { einst.grafik = b.dataset.g; einstSpeichern(); einstPanel(zurueck, k.scrollTop); }; });
     k.querySelectorAll('[data-v]').forEach((r) => { r.addEventListener('keydown', (e) => e.stopPropagation()); r.oninput = () => { einst[r.dataset.v] = +r.value; einstSpeichern(); }; });
     k.querySelector('[data-a="w"]').onclick = zurueck;

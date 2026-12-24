@@ -106,6 +106,43 @@ float wkN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 float wolke(vec2 p) { p = p * 0.04 + vec2(uWolken * 0.03, uWolken * 0.012);
   float n = wkN(p) * 0.65 + wkN(p * 2.3 + 7.1) * 0.35; return mix(1.0, 0.8, smoothstep(0.455, 0.53, n)); }
 `;
+// Boden draußen am Abend und bei Regen: Licht der Laternen (Positionen setzt abend.js), nasser Glanz mit Himmel, Lampen-Streifen und Tropfenringen
+export const LAMPEN_MAX = 20;
+export const BODEN_U = { uAbendB: { value: 0 }, uWarmB: { value: LAMPEN_MAX }, uLampenB: { value: Array.from({ length: LAMPEN_MAX }, () => new THREE.Vector4(0, -99, 0, 1)) }, uNass: { value: 0 }, uZeitB: { value: 0 }, uHimO: { value: new THREE.Color('#7f93ad') }, uHimU: { value: new THREE.Color('#c3cdd6') } };
+function bodenLicht(m) {
+  const vor = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+  m.onBeforeCompile = (sh, r) => {
+    if (vor) vor.call(m, sh, r); Object.assign(sh.uniforms, BODEN_U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBdP;').replace('#include <project_vertex>', '#include <project_vertex>\nvBdP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vBdP; uniform float uAbendB, uWarmB, uNass, uZeitB; uniform vec4 uLampenB[${LAMPEN_MAX}]; uniform vec3 uHimO, uHimU;
+float bdH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float bdN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bdH(i), bdH(i + vec2(1.0, 0.0)), f.x), mix(bdH(i + vec2(0.0, 1.0)), bdH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <opaque_fragment>', `if (uAbendB > 0.01 || uNass > 0.01) {
+  vec3 V = normalize(vBdP - cameraPosition); float dist = distance(vBdP, cameraPosition), nah = 1.0 - smoothstep(7.0, 20.0, dist);
+  float fl = bdN(vBdP.xz * 0.42) * 0.65 + bdN(vBdP.xz * 1.3) * 0.35, pf = smoothstep(0.46, 0.62, fl);   // wo das Wasser steht
+  vec2 n = (vec2(bdN(vBdP.xz * 5.0), bdN(vBdP.zx * 5.0 + 7.0)) - 0.5) * (0.05 + 0.16 * (1.0 - pf));
+  if (uNass > 0.01 && nah > 0.01) for (int k = 0; k < 2; k++) {   // Tropfenringe
+    vec2 q = vBdP.xz * (k == 0 ? 1.9 : 2.7) + float(k) * 3.3, z = floor(q); float h = bdH(z), t = fract(uZeitB * 1.1 + h); vec2 m = fract(q) - 0.5 - (vec2(bdH(z + 5.0), bdH(z + 9.0)) - 0.5) * 0.5; float r = length(m), w = r - t * 0.34;
+    n += m / max(r, 0.01) * sin(w * 55.0) * exp(-w * w * 700.0) * (1.0 - t) * 0.5 * nah * uNass;
+  }
+  vec3 N = normalize(vec3(n.x, 1.0, n.y)); float gras = smoothstep(1.12, 1.35, diffuseColor.g / max(diffuseColor.r, 0.02)); float nass = uNass * (0.45 + 0.55 * pf) * (1.0 - 0.8 * gras); N = normalize(mix(N, vec3(0.0, 1.0, 0.0), gras));
+  vec3 R = reflect(V, N), li = vec3(0.0), gl = vec3(0.0);
+  if (uAbendB > 0.01) for (int i = 0; i < ${LAMPEN_MAX}; i++) {
+    vec4 l = uLampenB[i]; vec3 d = l.xyz - vBdP; float q = dot(d, d) / (l.w * l.w); vec3 f = float(i) < uWarmB ? vec3(2.5, 1.45, 0.62) : vec3(1.9, 2.05, 2.2);
+    if (q < 4.0) { vec3 e = normalize(d); float s = max(dot(e, normalize(vec3(R.x, R.y * 0.5 + e.y * 0.5, R.z))), 0.0); s *= s; s *= s; s *= s; s *= s; s *= s; gl += f * s * s * (1.0 - q * 0.25); }
+    if (q < 1.0) li += f * (1.0 - q) * (1.0 - q) / (1.0 + 3.0 * q) * (0.25 + 0.75 * normalize(d).y);
+  }
+  outgoingLight *= 1.0 - 0.38 * nass;
+  outgoingLight += diffuseColor.rgb * li * uAbendB * 0.7;
+  float fr = 0.03 + 0.8 * pow(1.0 - clamp(-V.y, 0.0, 1.0), 3.5);
+  outgoingLight = mix(outgoingLight, mix(uHimU, uHimO, clamp(R.y * 1.6, 0.0, 1.0)), clamp(fr * nass, 0.0, 0.75));
+  outgoingLight += gl * uAbendB * (0.05 * (1.0 - gras) + 0.6 * nass);
+}
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => key + '|bodenlicht'; return m;
+}
 export function flaeche(tex, x0, x1, z0, z1, y, kachel, { wolken = false } = {}) {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / kachel, (z1 - z0) / kachel);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshLambertMaterial({ map: t }));
@@ -117,6 +154,7 @@ export function flaeche(tex, x0, x1, z0, z1, y, kachel, { wolken = false } = {})
     };
     m.material.customProgramCacheKey = () => 'boden-wolken';
   }
+  bodenLicht(m.material);
   m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
   m.receiveShadow = true; m.name = 'boden';
   return m;

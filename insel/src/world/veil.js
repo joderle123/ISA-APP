@@ -312,7 +312,23 @@ const LUMO_RIM = /* glsl */`
 }
 `;
 
-export function createVeil({ events, audio, zones: zoneDefs = ZONES } = {}) {
+// Lampen am Abend (nur Lycée, lampen: Anzahl): rechnerisches Licht von festen Leuchten, in Weltkoordinaten; im Haupthaus aus
+const LUMO_LAMPEN = (n) => /* glsl */`
+#ifndef LUMO_OHNE_LAMPEN
+if ( uAbend > 0.01 && ! ( abs( vVeilPos.x ) < 29.9 && vVeilPos.z < -2.12 && vVeilPos.z > -30.0 && vVeilPos.y < 8.4 ) ) {
+  vec3 lumoL = vec3( 0.0 );
+  for ( int i = 0; i < ${n}; i ++ ) {
+    vec3 d = uLampen[ i ].xyz - vVeilPos; float q = dot( d, d ) / ( uLampen[ i ].w * uLampen[ i ].w );
+    if ( q > 1.0 ) continue;
+    float a = ( 1.0 - q ) * ( 1.0 - q ) / ( 1.0 + 3.0 * q ) * ( 0.25 + 0.75 * saturate( dot( normal, ( viewMatrix * vec4( normalize( d ), 0.0 ) ).xyz ) ) );
+    lumoL += ( float( i ) < uLampWarm ? vec3( 2.5, 1.45, 0.62 ) : vec3( 1.9, 2.05, 2.2 ) ) * a;
+  }
+  reflectedLight.directDiffuse += diffuseColor.rgb * lumoL * uAbend * 0.85;
+}
+#endif
+`;
+
+export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0 } = {}) {
   // Slots 0..7 Zonen, 8..11 Flecken. veil = aktueller Wert, target/speed = weicher Übergang
   const slots = [];
   for (let i = 0; i < MAX_ZONES; i++) slots.push({ id: null, x: 0, z: 0, r: 0, veil: 0, target: null, rate: 0, patch: i >= NUM_ZONES });
@@ -353,6 +369,7 @@ export function createVeil({ events, audio, zones: zoneDefs = ZONES } = {}) {
     uSunColorLin: { value: new THREE.Color('#fff4dc') },
     uCloudAmt: { value: 0.3 },                               // Wolkenschatten-Stärke (setzt der Himmel: tags 0.3, nachts 0)
   };
+  if (lampen) Object.assign(uniforms, { uAbend: { value: 0 }, uLampWarm: { value: lampen }, uLampen: { value: Array.from({ length: lampen }, () => new THREE.Vector4(0, -99, 0, 1)) } });
   let base = 0.55;
   let baseOverride = null;   // Innenräume (WP18): Schleierwert außerhalb aller Zonen, z. B. graue Hafengrotte
   let wave = null; // { index, id, x, z, radius, maxR, t, duration, dir, from, to, kind:'welle'|'rueckfall', onDone }
@@ -446,11 +463,11 @@ export function createVeil({ events, audio, zones: zoneDefs = ZONES } = {}) {
   vVeilPos = lumoWP.xyz;
   vFogView = mvPosition.xyz;` + (trans ? '\n  vLumoLeaf = aLeaf;' : ''));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vVeilPos;\nvarying vec3 vFogView;\nuniform float uRimStrength;\nuniform float uTrans;\nuniform float uFogCap;\n' + (trans ? '#define LUMO_TRANS\nvarying float vLumoLeaf;\n' : '') + VEIL_GLSL + (opts.fragmentPars || ''))
+        .replace('#include <common>', '#include <common>\nvarying vec3 vVeilPos;\nvarying vec3 vFogView;\nuniform float uRimStrength;\nuniform float uTrans;\nuniform float uFogCap;\n' + (lampen ? 'uniform float uAbend;\nuniform float uLampWarm;\nuniform vec4 uLampen[' + lampen + '];\n' : '') + (trans ? '#define LUMO_TRANS\nvarying float vLumoLeaf;\n' : '') + VEIL_GLSL + (opts.fragmentPars || ''))
         .replace('#include <lights_lambert_pars_fragment>', LUMO_LAMBERT_PARS)
         .replace('#include <lights_toon_pars_fragment>', LUMO_TOON_PARS)
         .replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\(/g, 'gLumoShadow *= ( directLight.visible && receiveShadow ) ? getShadow(')
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (withRim ? LUMO_RIM : ''))
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (withRim ? LUMO_RIM : '') + (lampen ? LUMO_LAMPEN(lampen) : ''))
         .replace('#include <opaque_fragment>', (opts.beforeVeil || '') + (veilOn ? 'outgoingLight = lumoApplyVeil(outgoingLight, vVeilPos);\n' : '') + (opts.afterVeil || '') + '#include <opaque_fragment>')
         .replace('#include <fog_fragment>', FOG_FRAG);
       if (opts.uniforms) Object.assign(shader.uniforms, opts.uniforms);

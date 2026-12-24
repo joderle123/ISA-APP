@@ -49,6 +49,7 @@ export const SONNE_INNEN = { value: new THREE.Vector4(0.36, 0.5, 1, 1) };
 export const HIMMEL = { oben: { value: new THREE.Color('#5fa3ec') }, unten: { value: new THREE.Color('#d8ecf7') } };
 // Räume der anderen Gebäude (x0, x1, z0, z1), damit deren Innenwände verputzt statt gemauert aussehen (setzt welt.js)
 export const RAEUME = { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) };
+export const ABEND = { value: 0 };     // 1 = Abend/Nacht: hinter den Fenstern brennt Licht (setzt abend.js)
 export const DRINNEN = { value: 0 };   // 1 = Kamera in einem Raum (setzt spiel.js): Fenster zeigen dann den Blick nach draußen
 export const SCHNEE = { value: 0 };   // 1 = Winter: auf allem, was draußen nach oben zeigt, liegt Schnee
 export const OF_UNIFORMS = { uRaeume: RAEUME, uSchnee: SCHNEE, uDetail: { get value() { return detailTextur(); } }, uSonneI: SONNE_INNEN };
@@ -287,10 +288,10 @@ export function lichtbahnen() {
 
 // ---------- Fensterglas: von außen Himmel und Wolken über dunklem Raum mit Vorhang, von innen der Blick nach draußen ----------
 export function glasShader(sh) {
-  Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlO: HIMMEL.oben, uGlU: HIMMEL.unten, uDrinnen: DRINNEN });
+  Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlO: HIMMEL.oben, uGlU: HIMMEL.unten, uDrinnen: DRINNEN, uAbendG: ABEND });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
     .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec3 uGlO;\nuniform vec3 uGlU;\nuniform float uDrinnen;')
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec3 uGlO;\nuniform vec3 uGlU;\nuniform float uDrinnen;\nuniform float uAbendG;')
     .replace('#include <opaque_fragment>', `{
     vec3 N = cross(dFdx(vWP), dFdy(vWP)); float nl = length(N); N = nl > 1e-12 && nl < 1e12 ? N / nl : vec3(0.0, 0.0, 1.0); vec3 V = normalize(vWP - cameraPosition), R = reflect(V, N);
     bool camDrin = uDrinnen > 0.5;
@@ -318,6 +319,11 @@ export function glasShader(sh) {
       raum = mix(raum, mix(vec3(0.62, 0.56, 0.46), vec3(0.42, 0.5, 0.52), step(0.6, zuf)) * falte, vorhang * 0.85);
       float f = 0.3 + 0.7 * pow(1.0 - clamp(abs(dot(V, N)), 0.0, 1.0), 2.0);
       outgoingLight = mix(raum * (0.4 + 0.6 * hell), himmel * hell, f);
+      if (uAbendG > 0.01) {   // abends: warmes Licht in den meisten Fenstern, Vorhänge leuchten durch
+        float zuf2 = fract(sin(floor(q / 4.0) * 41.3 + stock * 3.7 + N.x * 5.1 + N.z * 2.3) * 24634.6), an = step(stock > 2.0 ? 0.34 : 0.1, zuf2), hoch = clamp((vWP.y - stock) / 2.2, 0.0, 1.0);
+        vec3 li = mix(vec3(1.0, 0.62, 0.26), vec3(1.0, 0.86, 0.6), hoch) * (0.55 + 0.6 * hoch) * mix(1.0, 0.72 * falte, vorhang) * (0.85 + 0.3 * zuf);
+        outgoingLight = mix(outgoingLight, li + himmel * f * 0.15, uAbendG * an * 0.92);
+      }
     }
   }
 #include <opaque_fragment>`);

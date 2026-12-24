@@ -2133,5 +2133,16 @@
 "auf 0": "down to 0",
 "3 Pfeile": "3 darts",
 "je Runde": "per turn",
-"REGEL": "RULE"
+"REGEL": "RULE",
+"☀️ Vormittag": "☀️ Morning",
+"🌇 Goldene Stunde": "🌇 Golden hour",
+"🏮 Abend": "🏮 Evening",
+"🌙 Nacht": "🌙 Night",
+"Vormittag": "Morning",
+"Goldene Stunde": "Golden hour",
+"🌇 Tageszeit": "🌇 Time of day",
+"Tageszeit wechseln": "Change the time of day",
+"Licht": "Light",
+"Tippe auf die Uhr für die nächste Tageszeit.": "Tap the clock for the next time of day.",
+"Tippe oben auf die Uhr: Dann wird es Abend auf dem Schulhof.": "Tap the clock at the top: evening falls over the school yard."
 }
