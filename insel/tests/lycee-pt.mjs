@@ -12,7 +12,7 @@ let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 400) : '')); } };
 const browser = await launch();
 const page = await (await browser.newContext({ viewport: { width: Number(process.env.BREIT || 1180), height: Number(process.env.HOCH || 820) }, deviceScaleFactor: process.env.BILDER ? 2 : 1 })).newPage();
-page.setDefaultTimeout(240000);
+page.setDefaultTimeout(60000);
 const fehler = [];
 page.on('pageerror', (e) => fehler.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
@@ -22,7 +22,7 @@ const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.e
 
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
 await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.ia && LYCEE.ui && LYCEE.km);
-await L(() => { LYCEE.ui.atemMs = 30; });
+await L(() => { LYCEE.ui.atemMs = 30; LYCEE.zustand.merke.einfGesehen = true; }); await page.waitForTimeout(3500); await L(() => { for (let i = 0; i < 5 && LYCEE.ui.ebeneArt(); i++) LYCEE.ui.ebeneZu(); });   // Einführung überspringen
 for (let i = 0; i < 400; i++) {
   const r = await L(() => {
     const d = document.querySelector('.ly-dialog:not([hidden])');

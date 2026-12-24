@@ -809,6 +809,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       extra: [['🏆', sportSiege(), 'Sportsiege'], ['🏅', n('sportChallenges'), 'Challenges'], ['⭐', sterne + '/10', 'Rennsterne'], ['🔥', n('serieMax'), 'Beste Serie']] };
   }
   // ⚽ Sport-Menü (10.12.2026): jedes Sportspiel von überall – hingehen (teleportieren) und direkt starten
+  ui.onMission = () => { if (!S || imGespraech) return; lernOrt(); };   // 🎟 Lernen: Prüfungs-Training, Kompass, Codes
   ui.onSport = async () => {
     const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['basket5', '🏀', 'Basketball 5 gegen 5', 'Hall des sports'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
