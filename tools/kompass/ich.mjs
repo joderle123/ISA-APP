@@ -412,7 +412,7 @@ function heft() {
 
   const pill = ([e, t]) => `<span class="pill"><span class="e">${e}</span>${esc(t)}</span>`;
   s.push(seite(1, `
-    ${ueb('1.1', 'Dies oder das?', meta(['uhr', '15 Min'], ['allein', 'allein'], ['paar', 'zu zweit']))}
+    ${ueb('1.1', 'Dies oder das?', meta(['uhr', '12 Min'], ['allein', 'allein'], ['paar', 'zu zweit']))}
     <div class="teil"><b>1</b> Kreis in jeder Zeile ein, was eher zu dir passt. Nicht lange überlegen!</div>
     <table class="dd"><thead><tr><th></th><th></th><th></th><th></th><th class="tipp">Treffer</th></tr></thead><tbody>
       ${DIES_DAS.map(([a, b], i) => `<tr><td class="n">${i + 1}</td><td>${pill(a)}</td><td class="oder">oder</td><td>${pill(b)}</td><td class="tipp"><i></i></td></tr>`).join('')}
@@ -476,7 +476,7 @@ function heft() {
     ['Wenn ich Stress habe, …', 'rede ich mit jemandem darüber.', 'ziehe ich mich erst zurück.'],
   ];
   s.push(seite(1, `
-    ${ueb('1.3', 'Eher laut, eher leise?', meta(['uhr', '30 Min'], ['raum', 'Raum'], ['allein', 'allein']))}
+    ${ueb('1.3', 'Eher laut, eher leise?', meta(['uhr', '27 Min'], ['raum', 'Raum'], ['allein', 'allein']))}
     <div class="ll-kopf">${peep('k1-leise', 30)}<div class="ll-balken"><span>eher leise</span><span>eher laut</span></div>${peep('k1-laut', 36)}</div>
     <div class="teil"><b>1</b> Aufstellung im Raum. Danach machst du ein Kreuz, wo du gestanden hast.</div>
     <div class="skala">${aussagen.map((a) => `<div class="aussage">${esc(a)}</div><div class="reihe"><i></i><i></i><i></i><i></i><i></i></div>`).join('')}<div class="ende-lab"><span>stimmt gar nicht</span><span>stimmt genau</span></div></div>

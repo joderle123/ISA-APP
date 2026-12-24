@@ -108,7 +108,7 @@ const BRILLEN_SIT = [
   ['📝', 'Du hast eine schlechte Note in Deutsch.', 'Ich bin zu dumm für alles.', 'Der Lehrer hat sich bestimmt verrechnet.', 'Ich habe zu wenig geübt. Ich frage, was ich besser machen kann.'],
   ['🎉', 'Du bist auf einer Party und kennst kaum jemanden.', 'Da redet bestimmt niemand mit mir.', 'Alle werden mich sofort lieben.', 'Ich kenne zwei Leute. Mit denen fange ich an.'],
 ];
-const FAKT_GEDANKE = [['Ich habe eine 3 in Mathe.', 'F'], ['Ich bin schlecht in Mathe.', 'G'], ['Lena hat mich heute nicht gegrüßt.', 'F'], ['Lena mag mich nicht.', 'G'], ['Er hat mich böse angeschaut.', 'G', '„böse“ ist eine Deutung'], ['Alle haben gelacht.', 'G', '„alle“? Fakt wäre: Drei haben gelacht.'],
+const FAKT_GEDANKE = [['Ich habe 28 von 60 Punkten in Mathe.', 'F'], ['Ich bin schlecht in Mathe.', 'G'], ['Lena hat mich heute nicht gegrüßt.', 'F'], ['Lena mag mich nicht.', 'G'], ['Er hat mich böse angeschaut.', 'G', '„böse“ ist eine Deutung'], ['Alle haben gelacht.', 'G', '„alle“? Fakt wäre: Drei haben gelacht.'],
   ['Sie hat „Hau ab“ zu mir gesagt.', 'F'], ['Ich habe zu spät angefangen zu lernen.', 'F'], ['Heute ist ein schrecklicher Tag.', 'G'], ['Der Film dauert zwei Stunden.', 'F'], ['Der Film ist langweilig.', 'G'], ['Ich schaffe das nie.', 'G']];
 const UEBERSETZER = [['Alle haben gelacht.', 'Zwei Leute haben gelacht.'], ['Er hasst mich.', ''], ['Ich bin total unsportlich.', ''], ['Der Tag ist komplett kaputt.', ''], ['Die Lehrerin ist immer gemein zu mir.', '']];
 const CHECK_FRAGEN = [['🔍', 'Stimmt das wirklich? Was sind die Fakten?'], ['🤝', 'Was würde ich einem Freund in dieser Lage sagen?'], ['💡', 'Hilft mir dieser Gedanke weiter?']];
@@ -508,7 +508,7 @@ function heft() {
     ${ueb('3.3', 'Fakt oder Gedanke?', meta(['uhr', '17 Min'], ['raum', 'Raum'], ['gruppe', 'Gruppe']))}
     <p class="lead">Eine Seite des Raums heißt <b>Fakt</b>: Das kann man sehen, zählen oder beweisen. Die andere heißt <b>Gedanke</b>: eine Meinung, eine Vermutung, ein Urteil. Eure Lehrerin oder euer Lehrer liest zwölf Sätze vor, und ihr lauft auf die passende Seite. ${mat(M.schilder)}</p>
     <div class="vn">
-      <div style="background:#eef4fb;color:#2f7fbf"><h4>📏 Fakt</h4><p style="color:var(--tinte)">„Ich habe eine 3 in Mathe.“</p><p class="klein">Eine Kamera könnte es filmen.</p></div>
+      <div style="background:#eef4fb;color:#2f7fbf"><h4>📏 Fakt</h4><p style="color:var(--tinte)">„Ich habe 28 von 60 Punkten in Mathe.“</p><p class="klein">Eine Kamera könnte es filmen.</p></div>
       <div style="background:#fbe3ea;color:#b23157"><h4>💭 Gedanke</h4><p style="color:var(--tinte)">„Ich bin schlecht in Mathe.“</p><p class="klein">Das ist ein Urteil über die Note.</p></div>
     </div>
     <div class="fakt-tipp"><b>Vorsicht, diese Wörter machen aus einem Fakt oft einen Gedanken:</b><span>alle</span><span>immer</span><span>nie</span><span>niemand</span><span>böse</span><span>dumm</span><span>schrecklich</span></div>
