@@ -6,7 +6,7 @@ import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const browser = await launch();
@@ -46,7 +46,7 @@ await L(() => {
   };
   window.__schritte = (n) => { for (let k = 0; k < n; k++) { const l = LYCEE.tt3d.lauf; if (!l) return; bot(); l.tick(1 / 30); window.__bot.t += 1 / 30; } };
 });
-const tafel = () => L(() => ({ ich: +document.querySelector('.ly-tt [data-t="ich"]').textContent, er: +document.querySelector('.ly-tt [data-t="er"]').textContent, auf: document.querySelector('.ly-tt [data-t="auf"]').textContent }));
+const tafel = () => L(() => ({ ich: +document.querySelector('.ly-tt [data-t="p0"]').textContent, er: +document.querySelector('.ly-tt [data-t="p1"]').textContent, auf: document.querySelector('.ly-tt [data-t="auf"]').textContent }));
 let maxWechsel = 0, stand = null;
 for (let i = 0; i < 60; i++) {
   await L(() => window.__schritte(60));   // 2 s Spielzeit

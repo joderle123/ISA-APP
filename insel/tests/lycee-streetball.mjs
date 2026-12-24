@@ -6,7 +6,7 @@ import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const browser = await launch();
@@ -52,17 +52,17 @@ console.log('  · nach „Hier!“', JSON.stringify(s));
 await L(() => {
   const taste = (typ, code) => document.dispatchEvent(new KeyboardEvent(typ, { code, bubbles: true }));
   window.__bot = { wuerfe: 0, gruen: 0 };
-  let halte = false;
+  let halte = false, haltT = 0;
   const bot = () => {
     const l = LYCEE.streetball.lauf; if (!l) return;
     const st = l.stand(), ich = l.ich, inp = LYCEE.input.state;
     if (st.zustand === 'spiel' && st.ballBei === 'ich') {
       const d = Math.hypot(ich.p.x - 29, ich.p.z - 8.65);
       if (!halte && d < 2.0) { taste('keydown', 'KeyE'); taste('keyup', 'KeyE'); window.__bot.wuerfe++; inp.move.x = 0; inp.move.y = 0; }
-      else if (!halte && d < 5.2) { inp.move.x = 0; inp.move.y = 0; taste('keydown', 'KeyE'); halte = true; }
+      else if (!halte && d < 5.2) { inp.move.x = 0; inp.move.y = 0; taste('keydown', 'KeyE'); halte = true; haltT = 0; }
       else if (!halte) { inp.move.x = Math.max(-1, Math.min(1, (29 - ich.p.x) * 0.3)); inp.move.y = 1; }
       const fill = document.querySelector('.sb [data-t="fill"]');
-      if (halte && fill && fill.classList.contains('ok')) { taste('keyup', 'KeyE'); halte = false; window.__bot.wuerfe++; window.__bot.gruen++; }
+      if (halte && ++haltT > 2 && fill && fill.classList.contains('ok')) { taste('keyup', 'KeyE'); halte = false; window.__bot.wuerfe++; window.__bot.gruen++; }
     } else { if (halte) { taste('keyup', 'KeyE'); halte = false; } inp.move.x = 0; inp.move.y = 0; }
   };
   window.__schritte = (n) => { for (let k = 0; k < n; k++) { const l = LYCEE.streetball.lauf; if (!l) return; bot(); l.tick(0.05); } };

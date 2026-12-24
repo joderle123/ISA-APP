@@ -3171,7 +3171,7 @@
 "Sterne ": "Étoiles ",
 "Notiert ": "Notées ",
 "Wichtig offen ": "Important à placer ",
-"Namen merken": "Retenir les noms",
+"Namen merken": "Retenir les prénoms",
 "Personen gemerkt": "personnes retenues",
 "Personen gefunden": "personnes trouvées",
 "<div class=\"tr-atem\"><button type=\"button\" class=\"tr-atmen\" aria-label=\"Atmen\"><span>Halten: ein</span></button></div>": "<div class=\"tr-atem\"><button type=\"button\" class=\"tr-atmen\" aria-label=\"Atmen\"><span>Maintiens : inspire</span></button></div>",
@@ -3333,7 +3333,7 @@
 "<div class=\"tr-frage\">Wo geht es jemandem nicht gut?<small>Tipp auf die Gruppe.</small></div>": "<div class=\"tr-frage\">Où quelqu’un ne va-t-il pas bien ?<small>Touche le groupe.</small></div>",
 "<div class=\"tr-unten\"><button type=\"button\" class=\"tr-btn\" data-k=\"ruhig\">Alles in Ordnung</button></div>": "<div class=\"tr-unten\"><button type=\"button\" class=\"tr-btn\" data-k=\"ruhig\">Tout va bien</button></div>",
 "<div class=\"tr-auswertung\"><b>Schau genau hin</b><p>": "<div class=\"tr-auswertung\"><b>Regarde bien</b><p>",
-"</b> Situationen richtig gesehen": "</b> situations bien vues",
+"</b> Situationen richtig gesehen": "</b> situations bien repérées",
 ", im Schnitt nach <b>": ", en moyenne après <b>",
 "<div class=\"tr-frage\">Was zeigt der Körper?</div>": "<div class=\"tr-frage\">Que montre le corps ?</div>",
 "</b> erkannt, im Schnitt nach <b>": "</b> bonnes réponses, en moyenne après <b>",
@@ -3512,5 +3512,7 @@
 "\">🧭 Dein Weg <small>Check, dann der passende Start</small></button><button type=\"button\" data-fall=\"": "\">🧭 Ton chemin <small>Un check, puis le bon départ</small></button><button type=\"button\" data-fall=\"",
 "\">👥 Ein Fall für alle <small>für die Tafel</small></button></div>": "\">👥 Un cas pour tous <small>pour le tableau</small></button></div>",
 "Nie": "Jamais",
-"Öfter": "Plusieurs fois"
+"Öfter": "Plusieurs fois",
+"Richtig gesehen: <b>": "Bien repéré : <b>",
+"</b> Situationen": "</b> situations"
 }

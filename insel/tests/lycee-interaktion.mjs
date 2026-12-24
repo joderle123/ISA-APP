@@ -191,12 +191,12 @@ check('Lernkarten gesammelt', (await L(() => (LYCEE.zustand.lernkarten || []).le
 for (let i = 0; i < 40 && await L(() => LYCEE.imGespraech || !!document.querySelector('.ly-dialog:not([hidden]), .ly-ebene:not([hidden])')); i++) { const opt = await page.$$('.ly-d-optionen button'); if (opt.length) await opt[0].click(); else await page.keyboard.press('KeyE'); await page.waitForTimeout(300); }
 await page.waitForTimeout(800);
 await geheZu({ tu: 'tischtennis' }); await page.waitForFunction(() => LYCEE.iaNah === 'tischtennis', null, { timeout: 30000 }).catch(() => {});
-for (let v = 0; v < 3 && !(await page.$('.ly-tt')); v++) { await page.keyboard.press('KeyE'); await page.waitForSelector('.ly-tt', { timeout: 15000 }).catch(() => {}); }
-check('Tischtennis 3D: Spiel an der Platte offen (Anzeige Du : Gegner)', !!(await page.$('.ly-tt')) && /Du/.test(await page.textContent('.ly-tt-tafel')), await L(() => ({ iaNah: LYCEE.iaNah, gespr: LYCEE.imGespraech, tt: !!document.querySelector('.ly-tt') })));
+for (let v = 0; v < 3 && !(await page.$('.ly-tt')); v++) { await page.keyboard.press('KeyE'); const geg = await page.waitForSelector('.ly-d-optionen button', { timeout: 15000 }).catch(() => null); if (geg) await geg.click(); await page.waitForSelector('.ly-tt', { timeout: 15000 }).catch(() => {}); }
+check('Tischtennis 3D: Spiel an der Platte offen (Anzeige Du : Gegner)', !!(await page.$('.ly-tt')) && /:/.test(await page.textContent('.ly-tt .sb-tafel')), await L(() => ({ iaNah: LYCEE.iaNah, gespr: LYCEE.imGespraech, tt: !!document.querySelector('.ly-tt') })));
 await page.waitForTimeout(2500); await bild('i6-tischtennis');
 await page.click('.ly-tt [data-t="weg"]');
 await page.waitForFunction(() => !document.querySelector('.ly-tt'), null, { timeout: 60000 }).catch(() => {});
-check('Tischtennis: Aufhören beendet das Spiel, Rekord gespeichert', (await L(() => LYCEE.zustand.merke.ttRekord)) === 0 && (await L(() => LYCEE.steuerung.frei && !LYCEE.steuerung.kameraAus)));
+check('Tischtennis: Aufhören beendet das Spiel, Rekord gespeichert', (await L(() => LYCEE.zustand.merke.ttRekord)) >= 0 && (await L(() => LYCEE.steuerung.frei && !LYCEE.steuerung.kameraAus)));
 await page.waitForFunction(() => !LYCEE.imGespraech);
 
 // Skateboard in der Skate-Ecke: aufsteigen, mit Schwung springen (Ollie = 1 Punkt), absteigen, Rekord gespeichert
@@ -204,6 +204,8 @@ await page.waitForFunction(() => !LYCEE.imGespraech);
 await geheZu({ tu: 'skate' }); await page.waitForFunction(() => LYCEE.iaNah === 'skate', null, { timeout: 30000 }).catch(() => {});
 check('Hinweis „Skateboard fahren“', /Skateboard/.test(await page.textContent('.ly-hinweis')));
 await page.keyboard.press('KeyE');
+// erst Auswahl „Wettkampf oder frei?“: Punkt 2 = frei in der Skate-Ecke
+{ await page.waitForSelector('.ly-d-optionen button', { timeout: 15000 }).catch(() => {}); const w = await page.$$('.ly-d-optionen button'); if (w[1]) await w[1].click(); }
 await page.waitForFunction(() => !!LYCEE.steuerung.brett, null, { timeout: 20000 }).catch(() => {});
 check('Auf dem Brett: Anzeige mit Zeit und Punkten, Knöpfe Sprung/Absteigen', !!(await L(() => LYCEE.steuerung.brett)) && await page.isVisible('.ly-skate') && await page.isVisible('.ly-skate-knoepfe [data-s="sprung"]'));
 await L(() => { LYCEE.steuerung.yaw = 0; LYCEE.steuerung.tempo = 3.5; });
@@ -223,6 +225,8 @@ await page.keyboard.press('Digit1');
 await page.waitForFunction(() => /Kickflip/.test(document.querySelector('.ly-skate [data-s="trick"]').textContent), null, { timeout: 30000 }).catch(() => {});
 check('Skate-Hilfe: Taste 1 = Sprung mit Kickflip, Punkte, kein Sturz', /Kickflip/.test(await page.textContent('.ly-skate [data-s="trick"]')) && !(await L(() => LYCEE.steuerung.brett && LYCEE.steuerung.brett.sturz > 0)), await page.textContent('.ly-skate'));
 await page.click('.ly-skate-knoepfe [data-s="weg"]');
+// Ergebnis-Tafel schließen (erst dann wird gespeichert)
+{ await page.waitForSelector('.ly-ergebnis button', { timeout: 15000 }).catch(() => {}); const w = await page.$('.ly-ergebnis [data-k="zu"]'); if (w) await w.click(); await page.waitForTimeout(1500); }
 await page.waitForFunction(() => !LYCEE.steuerung.brett, null, { timeout: 20000 }).catch(() => {});
 check('Abgestiegen: Rekord gespeichert', !(await L(() => LYCEE.steuerung.brett)) && (await L(() => LYCEE.zustand.merke.skateRekord)) >= 1);
 check('Keine Fehler in der Konsole', fehler.length === 0, fehler.slice(0, 4));

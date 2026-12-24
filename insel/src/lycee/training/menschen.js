@@ -70,7 +70,7 @@ async function hofblick(G, stufe, S) {
     aus();
   }
   const max = S.n * 20, erk = erg.ja + erg.ruhig;
-  return { punkte: pkt, sterne: [pkt >= max * 0.4, pkt >= max * 0.62, pkt >= max * 0.8].filter(Boolean).length, bild: balken([['Richtig gesehen', erk / S.n, erk + ' von ' + S.n], ['Zeichen erkannt', erg.von ? erg.woran / erg.von : 0, erg.woran + ' von ' + erg.von]], 1), zeigt: 'Du hast <b>' + erk + ' von ' + S.n + '</b> Situationen richtig gesehen' + (zeiten.length ? ', im Schnitt nach <b>' + sek1(mittel(zeiten)) + ' Sekunden</b>' : '') + '. ' + (erg.fehl ? erg.fehl + '-mal hast du etwas gemeldet, obwohl alles in Ordnung war. Dann hilft kurz nachfragen.' : erg.falsch + erg.verpasst ? 'Übersehen werden oft die leisen Situationen, zum Beispiel wenn jemand ausgeschlossen wird.' : 'Auch die leisen Situationen hast du nicht übersehen.') };
+  return { punkte: pkt, sterne: [pkt >= max * 0.4, pkt >= max * 0.62, pkt >= max * 0.8].filter(Boolean).length, bild: balken([['Richtig gesehen', erk / S.n, erk + ' von ' + S.n], ['Zeichen erkannt', erg.von ? erg.woran / erg.von : 0, erg.woran + ' von ' + erg.von]], 1), zeigt: 'Richtig gesehen: <b>' + erk + ' von ' + S.n + '</b> Situationen' + (zeiten.length ? ', im Schnitt nach <b>' + sek1(mittel(zeiten)) + ' Sekunden</b>' : '') + '. ' + (erg.fehl ? erg.fehl + '-mal hast du etwas gemeldet, obwohl alles in Ordnung war. Dann hilft kurz nachfragen.' : erg.falsch + erg.verpasst ? 'Übersehen werden oft die leisen Situationen, zum Beispiel wenn jemand ausgeschlossen wird.' : 'Auch die leisen Situationen hast du nicht übersehen.') };
 }
 
 // ---------- 02 Gefühle: Körpersprache ----------

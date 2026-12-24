@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dartWert } from '../src/lycee/darts.js';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const tabelle = [[0, 0, 'Bull 50'], [0, 0.012, '25'], [0, 0.103, 'Triple 20'], [0, 0.166, 'Doppel 20'], [0, 0.13, '20'], [0.13, 0, '6'], [0, -0.13, '3'], [-0.13, 0, '11'], [0, 0.2, 'Rand'], [0, 0.3, 'Daneben']];
@@ -21,6 +21,8 @@ const L = (f, a) => page.evaluate(f, a);
 const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.env.SHOTS || SHOTS, 'darts-' + n + '.png') }) : null);
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
 await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.darts && LYCEE.ia);
+// Die Einführung für neue Figuren gehört nicht zu diesem Test: abwarten und schließen
+await page.waitForSelector('[data-art="einf"] [data-e="weg"]', { timeout: 20000 }).then((k) => k.click()).catch(() => {});
 await page.waitForTimeout(1500);
 await L(() => LYCEE.teleport({ x: 9.3, z: -11.2 }, Math.PI));
 check('Spielpunkt „🎯 Darts: 301“ an der Wurflinie', (await L(() => { const i = LYCEE.ia.naechste(LYCEE.steuerung.pos); return i && i.tu; })) === 'darts');

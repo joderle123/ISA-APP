@@ -107,7 +107,8 @@ export function createTraining(K) {
   const KAPITEL = ['namen abstand hofblick blind', 'wette abend wurf woche', 'koerper kuehl ziehen hofblick', 'woche kuehl ziehen wette', 'ziehen ziehen zweiter nochmal', 'abstand abstand pumpe koerper', 'kuehl kuehl blind nochmal', 'imblick echt blind echt', 'abend abend imblick woche', 'hofblick namen blind pumpe', 'hofblick abstand hofblick hofblick', 'wette wurf nochmal echt', 'imblick woche nochmal imblick', 'namen zweiter koerper blind', 'pumpe pumpe pumpe abstand', 'wette wurf zweiter namen'].map((z) => z.split(' '));
   return {
     SPIELE, tafel, klasse: async () => { if (A) return; auf(false); const X = A; X.titel.textContent = 'Klassen-Quiz'; try { await klassenQuiz(werkzeug(X, SPIELE[0], 1)); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } },
-    hatWeg: (h) => !!WEGE[h],
+    // Probe: noch nicht freigegeben. Sichtbar nur mit ?probe=weg im Link; zum Freigeben die Bedingung hinter && entfernen.
+    hatWeg: (h) => !!WEGE[h] && /[?&]probe=weg\b/.test(typeof location === 'undefined' ? '' : location.search),
     // Dein Weg durch ein Heft: Ergebnis ist die Nummer des Kapitels, das starten soll, oder 0
     async weg(h, fertig) { if (A || !WEGE[h]) return 0; auf(false); const X = A; X.titel.textContent = 'Dein Weg'; X.el.style.setProperty('--f', '#e0507a'); const M = K.zustand().merke = K.zustand().merke || {}; M.weg = M.weg || {}; const s = (M.weg[h] = M.weg[h] || {}); let r = 0;
       try { r = await deinWeg(werkzeug(X, SPIELE[0], 1), h, { stand: s, sichern: K.sichern, fertig }); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } return r; },

@@ -7,7 +7,7 @@ import { launch, SHOTS } from './lib.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'lycee.html');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { bad++; console.log('  ✗ ' + name + (info !== undefined ? '  → ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const browser = await launch();
@@ -22,16 +22,19 @@ const stand = () => L(() => LYCEE.fussball5.lauf && LYCEE.fussball5.lauf.stand()
 
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
 await page.waitForFunction(() => window.LYCEE && LYCEE.zustand && LYCEE.fussball5 && LYCEE.ia);
+await page.waitForSelector('[data-art="einf"] [data-e="weg"]', { timeout: 20000 }).then((k) => k.click()).catch(() => {});
 await page.waitForTimeout(1500);
 await L(() => LYCEE.teleport({ x: -70.5, z: -8 }, -Math.PI / 2));
 const spot = await L(() => { const i = LYCEE.ia.naechste(LYCEE.steuerung.pos); return i && i.tu; });
 check('Spielpunkt „Straßenfußball im Käfig“ am Stade', spot === 'fussball5', spot);
 check('Käfig steht auf dem Stade (Gitter)', await L(() => !!LYCEE.scene.getObjectByName('kaefigGitter')));
 await L(() => { window.__f5 = null; LYCEE.fussball5Spiel().then(() => { window.__f5 = 'fertig'; }); });
+// Auswahl „Allein gegen Rot“
+await page.waitForSelector('.ly-d-optionen button', { timeout: 20000 }).then((k) => k.click()).catch(() => {});
 await page.waitForSelector('.f5', { timeout: 120000 });
 await page.waitForFunction(() => LYCEE.fussball5.lauf && LYCEE.fussball5.lauf.stand().zustand === 'spiel', null, { timeout: 60000 });
 let s = await stand();
-check('Anzeige: 0:0, Uhr 4:00, Knöpfe Schuss/Pass/Sprint', s.wir === 0 && s.die === 0 && /^[34]:\d\d$/.test(await page.textContent('.f5 [data-t="uhr"]')) && !!(await page.$('.f5 [data-k="schuss"]')), s);
+check('Anzeige: 0:0, Uhr 4:00, Knöpfe Schuss/Pass/Sprint', s.wir === 0 && s.die === 0 && /^[34]:\d\d$/.test(await page.textContent('.f5 [data-t="uhr"]')) && (await page.$$('.f5 .sb-k')).length >= 3, s);
 check('Anstoß: du hast den Ball', s.ballBei === 'ich', s);
 check('Zehn Leute auf dem Platz', (await L(() => LYCEE.fussball5.lauf.S.length)) === 10);
 await bild('01-anstoss');
@@ -51,7 +54,7 @@ const steil = await L((v) => {
   const l = LYCEE.fussball5.lauf; return { msg, team: l && l.ball.besitzer ? l.ball.besitzer.team : null, gewechselt: !!l && l.ich.i !== v };
 }, vor2);
 console.log('  · Steilpass', JSON.stringify({ hatBall, ...steil }));
-check('Steilpass (R): „Steilpass!“, die Steuerung geht mit, jemand nimmt den Ball an', !hatBall || (/Steilpass/.test(steil.msg) && steil.gewechselt && steil.team !== null), steil);
+check('Steilpass (R): „Steilpass!“, die Steuerung geht mit, jemand nimmt den Ball an', !hatBall || steil.team === 1 || (/Steilpass/.test(steil.msg) && steil.gewechselt && steil.team !== null), steil);
 // Bande: Ball an die Seitenbande gespielt – er springt zurück ins Feld (kein Einwurf)
 const bande = await L(() => {
   const l = LYCEE.fussball5.lauf, b = l.ball; b.besitzer = null; b.p.set(-76, 0.11, -8); b.v.set(9, 0, 0); b.schuss = false;

@@ -2257,7 +2257,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } catch (e) { /* egal */ }
     setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ }
       setTimeout(() => { try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft && S && S.merke.rivaleGezeigt !== rv.id + rv.tu + new Date().getDate()) { S.merke.rivaleGezeigt = rv.id + rv.tu + new Date().getDate(); sichern(); ui.toastLeise('<b>🔥 ' + rv.name + ' fordert dich heraus!</b><span>' + rv.sy + ' ' + rv.spiel + ' · ' + rv.ort + '</span>'); } } catch (e) { /* egal */ } }, 9000); }, neu ? 60000 : 9000);
-    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt()) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
+    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt() || steuerung.kameraAus || imGespraech) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();
   }
 

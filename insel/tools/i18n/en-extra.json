@@ -3508,5 +3508,7 @@
 "\">🧭 Dein Weg <small>Check, dann der passende Start</small></button><button type=\"button\" data-fall=\"": "\">🧭 Your path <small>A check, then the right start</small></button><button type=\"button\" data-fall=\"",
 "\">👥 Ein Fall für alle <small>für die Tafel</small></button></div>": "\">👥 One case for all <small>for the board</small></button></div>",
 "Nie": "Never",
-"Öfter": "More often"
+"Öfter": "More often",
+"Richtig gesehen: <b>": "Seen correctly: <b>",
+"</b> Situationen": "</b> situations"
 }
