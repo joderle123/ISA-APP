@@ -1718,7 +1718,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladeFigur: async (d) => { const f = await ladePerson(veil, { ...d }); f.group.add(fussSchatten()); return f; }, ichDaten: () => ({ ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}), ...garderobeLook() }), figurenDaten: FIGUREN,
     sicht: () => weitsichtAlle(), saison: (a) => saisonAuf(a), licht: (w) => { if (w) { if (!trLicht) trLicht = abend.art; abend.setze(w, true); } else if (trLicht) { abend.setze(trLicht, true); trLicht = null; } } });
   const kmApi = {
-    training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }), hatWeg: (h) => laeuft && !kmApi.titelModus && training.hatWeg(h), weg: (h, f) => training.weg(h, f), fall: (h) => training.fall(h) },
+    training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }), offen: () => laeuft && !kmApi.titelModus, tafel: () => training.tafel(), klasse: () => training.klasse(), schloss: () => training.schloss(), hatWeg: (h) => laeuft && !kmApi.titelModus && training.hatWeg(h), weg: (h, f) => training.weg(h, f), fall: (h) => training.fall(h) },
     jetons: (n, warum) => jetons(n, warum),   // nur fürs echte Üben (Trainings, Kompass)
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
     belohnung: (info, o = {}) => {   // o: { jetons, item: false = Teil noch nicht (erst mit allen Sternen / bestandenem Probe-Test), titel, text }
@@ -2261,7 +2261,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } catch (e) { /* egal */ }
     setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ }
       setTimeout(() => { try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft && S && S.merke.rivaleGezeigt !== rv.id + rv.tu + new Date().getDate()) { S.merke.rivaleGezeigt = rv.id + rv.tu + new Date().getDate(); sichern(); ui.toastLeise('<b>🔥 ' + rv.name + ' fordert dich heraus!</b><span>' + rv.sy + ' ' + rv.spiel + ' · ' + rv.ort + '</span>'); } } catch (e) { /* egal */ } }, 9000); }, neu ? 60000 : 9000);
-    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async () => { if (ui.ebeneArt() || steuerung.kameraAus || imGespraech) return; await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
+    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async function einf() { if (ui.ebeneArt() || steuerung.kameraAus || imGespraech || !steuerung.frei || steuerung.fremd) { setTimeout(einf, 1500); return; } await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
     sichern();
   }
 

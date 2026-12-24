@@ -102,6 +102,7 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
     k.querySelectorAll('[data-start]').forEach((b) => { b.onclick = () => karte(b.dataset.start); });
     k.querySelectorAll('[data-weg]').forEach((b) => { b.onclick = () => weg(b.dataset.weg); });
     k.querySelectorAll('[data-fall]').forEach((b) => { b.onclick = async () => { ui.ebeneZu(); await api.training.fall(b.dataset.fall); }; });
+    k.querySelectorAll('[data-tr]').forEach((b) => { b.onclick = () => { ui.ebeneZu(); api.training[b.dataset.tr](); }; });
     k.querySelector('[data-a="meine"]').onclick = () => lehrerAnsicht(false);
     const al = k.querySelector('[data-a="alles"]'); if (al) al.onclick = () => fenster();
   }
@@ -129,6 +130,7 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
         return '<button type="button" class="km-kp k' + (i + 1) + (f ? ' fertig' : '') + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '><small>K' + (i + 1) + (f ? ' ✓' : da ? '' : ' · folgt') + '</small>' + esc(t) + '</button>';
       }).join('') + '</div>' + (api.training && api.training.hatWeg(h) ? '<div class="km-weg"><button type="button" data-weg="' + h + '">🧭 Dein Weg <small>Check, dann der passende Start</small></button><button type="button" data-fall="' + h + '">👥 Ein Fall für alle <small>für die Tafel</small></button></div>' : '') + '</div>';
     return '<section class="km-kompass"><h3>🧭 Kompass</h3><p class="km-leer">16 Themen in 5 Bereichen. Jedes Kapitel erklärt dir alles – du kannst es auch allein spielen.</p>' +
+      (api.training && api.training.offen && api.training.offen() ? '<div class="km-tr"><button type="button" data-tr="tafel"><span>🎯</span><b>Kompass-Training</b><small>16 kurze Spiele, je 1 bis 2 Minuten</small></button><button type="button" data-tr="klasse"><span>🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button><button type="button" data-tr="schloss"><span>🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad</small></button></div>' : '') +
       KOMPASS_BEREICHE.map((B) => '<h4 class="km-kp-bereich">' + B.sy + ' ' + esc(B.name) + '</h4>' + B.hefte.map((h) => KOMPASS_HEFTE.find((x) => x[0] === h)).filter(Boolean).map(zeile).join('')).join('') + '</section>';
   }
   function codeRein(roh) {

@@ -10,7 +10,7 @@ const speicher = new Map();
 const einmal = (k, f) => { if (!speicher.has(k)) speicher.set(k, f()); return speicher.get(k); };
 
 // Rohr durch mehrere Punkte (rund, Enden offen)
-function rohr(B, punkte, r, farbe, seiten = 7) {
+export function rohr(B, punkte, r, farbe, seiten = 7) {
   const P = [], C = []; const c = F(farbe);
   punkte.forEach((p, i) => {
     const t = V(0, 0, 0); if (i) t.add(V().subVectors(p, punkte[i - 1]).normalize()); if (i < punkte.length - 1) t.add(V().subVectors(punkte[i + 1], p).normalize()); t.normalize();
@@ -91,7 +91,7 @@ function haengelampeForm(farbe) {
 }
 
 // Polster: weicher Quader (Superellipsoid), halbe Maße hx/hy/hz; e klein = kantiger
-function polster(B, x, y, z, hx, hy, hz, farbe, { e = 0.32, n = 16, r = 0 } = {}) {
+export function polster(B, x, y, z, hx, hy, hz, farbe, { e = 0.32, n = 16, r = 0 } = {}) {
   const sg = (w, q) => Math.sign(w) * Math.pow(Math.abs(w), q), c = F(farbe), P = [], C = [], cr = Math.cos(r), sr = Math.sin(r);
   for (let i = 0; i <= 10; i++) { const v = -Math.PI / 2 + Math.PI * i / 10, zp = [], zc = []; const cv = sg(Math.cos(v), e), sv = sg(Math.sin(v), e);
     for (let j = 0; j <= n; j++) { const u = j / n * Math.PI * 2 + Math.PI / 4, px = hx * cv * sg(Math.sin(u), e), pz = hz * cv * sg(Math.cos(u), e), py = hy * sv; zp.push(V(x + px, y + py * cr - pz * sr, z + py * sr + pz * cr)); zc.push(c.clone().multiplyScalar(0.94 + 0.08 * (sv * 0.5 + 0.5))); }
@@ -281,3 +281,47 @@ export const rucksack = (farbe, x, y, z, rot = 0) => kopie(einmal('sack' + F(far
   for (const s of [-1, 1]) rohr(B, [V(0.03, 0.31, s * 0.06), V(-0.03, 0.44, s * 0.062), V(-0.06, 0.4, s * 0.064)], 0.009, D, 4);
   return B.fertig();
 }), x, y, z, rot);
+// Kompass-Terminal: runder Fuß, schlanke Säule, geneigter Bildschirm (Vorderseite +z). Das Bild zeigt nur Zeichen, keinen Text.
+export const TERMINAL = { x: 2.55, z: -10.5, rot: -0.28 };
+export const terminal = (x, y, z, rot = 0) => kopie(einmal('terminal', () => {
+  const B = bau(), D = '#22304d', H = '#e9b949';
+  polster(B, 0, 0.022, 0, 0.27, 0.022, 0.27, '#39465f', { e: 1, n: 24 }); polster(B, 0, 0.05, 0, 0.2, 0.012, 0.2, H, { e: 1, n: 24 });
+  rohr(B, [V(0, 0.04, -0.02), V(0, 0.45, -0.03), V(0, 0.8, -0.05), V(0, 1.06, -0.05)], 0.052, D, 14);
+  const P = bau(); polster(P, 0, 0, 0, 0.36, 0.25, 0.026, D, { e: 0.28, n: 24 }); const g = P.fertig(); g.rotateX(-0.52); g.translate(0, 1.13, 0);
+  return zusammen([B.fertig(), g]);
+}), x, y, z, rot);
+export function terminalBild({ x, z, rot }, y) {
+  const W = 512, Hh = 352, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), M = W / 2, N = Hh / 2;
+  const v = g.createRadialGradient(M, N, 20, M, N, 300); v.addColorStop(0, '#24508a'); v.addColorStop(1, '#0d1a33'); g.fillStyle = v; g.fillRect(0, 0, W, Hh);
+  const FARBEN = ['#ff8a5c', '#ffd25e', '#5fd6a8', '#58b7ff', '#b79bff', '#ff8fb8'];
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.fillStyle = FARBEN[i % 6]; g.beginPath(); g.arc(M + Math.cos(a) * 146, N + Math.sin(a) * 146, 15, 0, 7); g.fill(); }
+  g.fillStyle = '#f4f7ff'; g.beginPath(); g.arc(M, N, 108, 0, 7); g.fill(); g.strokeStyle = '#ffd25e'; g.lineWidth = 9; g.stroke();
+  g.fillStyle = '#24304d'; for (let i = 0; i < 12; i++) { g.save(); g.translate(M, N); g.rotate(i / 12 * Math.PI * 2); g.fillRect(-2.5, -97, 5, i % 3 ? 10 : 20); g.restore(); }
+  g.save(); g.translate(M, N); g.rotate(0.6); for (const [s, f] of [[-1, '#e0503f'], [1, '#2f6db0']]) { g.fillStyle = f; g.beginPath(); g.moveTo(0, s * 76); g.lineTo(21, 0); g.lineTo(-21, 0); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const e = new THREE.PlaneGeometry(0.64, 0.44); e.translate(0, 0, 0.0275); e.rotateX(-0.52); e.translate(0, 1.13, 0); e.rotateY(rot); e.translate(x, y, z);
+  const m = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ map: t })); m.name = 'terminal'; return m;
+}
+// Klappsitz der Aula: Sitzpolster, gewölbte Lehne mit Schale dahinter, Seitenwange mit Armauflage aus Holz. Blick nach −z, Sitzmitte z = 0
+export const kinositz = (farbe, x, z) => kopie(einmal('kino' + F(farbe).getHexString(), () => {
+  const B = bau(), H = F(farbe).multiplyScalar(1.1), D = '#2e333d';
+  polster(B, 0, 0.45, -0.05, 0.245, 0.065, 0.225, farbe, { e: 0.36, n: 12 });
+  polster(B, 0, 0.74, 0.2, 0.245, 0.27, 0.06, H, { e: 0.42, n: 12, r: 0.1 }); polster(B, 0, 0.72, 0.25, 0.262, 0.3, 0.036, D, { e: 0.3, n: 12, r: 0.1 });
+  return B.fertig();
+}), x, 0, z);
+export const kinowange = (x, z) => kopie(einmal('wange', () => {
+  const B = bau(); block(B, 0, 0.02, 0.026, 0.2, 0, 0.6, '#2e333d', 0.008, 0.3); block(B, 0, -0.01, 0.036, 0.235, 0.6, 0.645, '#8a5a34', 0.012, 0.5); return B.fertig();
+}), x, 0, z);
+// Sitzsack: weicher Beutel mit Mulde nach +z
+export const sitzsack = (farbe, x, z, rot = 0) => kopie(einmal('beutel' + F(farbe).getHexString(), () => {
+  const B = bau(), P = [], C = [], c = F(farbe), n = 28;
+  for (const [r, y, o] of [[0.02, 0, 0], [0.4, 0, 0], [0.49, 0.07, 0], [0.5, 0.18, 0], [0.46, 0.3, -0.02], [0.38, 0.42, -0.06], [0.28, 0.55, -0.12], [0.17, 0.66, -0.17], [0.07, 0.72, -0.19], [0.005, 0.735, -0.19]]) { const zp = [], zc = [];
+    for (let j = 0; j <= n; j++) { const w = j / n * Math.PI * 2, vorn = Math.max(0, Math.cos(w)), falte = 1 + Math.sin(w * 7) * 0.012, m = y > 0.25 ? 1 - vorn * 0.3 : 1; zp.push(V(Math.sin(w) * r * falte, 0.1 + y * (y > 0.25 ? 1 - vorn * 0.18 : 1), o + Math.cos(w) * r * falte * m)); zc.push(c.clone().multiplyScalar(0.86 + 0.2 * Math.min(1, y / 0.6) - (Math.abs(Math.sin(w * 3.5)) < 0.09 ? 0.12 : 0))); }
+    P.push(zp); C.push(zc); }
+  B.flaeche(P, C); return B.fertig();
+}), x, 0, z, rot);
+// Wasserglas, zu zwei Dritteln voll; Boden bei y
+export const wasserglas = (x, y, z) => kopie(einmal('wglas', () => {
+  const B = bau(), G = '#dcecf2', W = '#a9d3e6';
+  B.dreh([[0.002, 0.002, W], [0.03, 0.002, G], [0.033, 0.02, W], [0.036, 0.085, W], [0.038, 0.09, G], [0.041, 0.125, G], [0.037, 0.125, G], [0.034, 0.088, '#c3e3f0'], [0.002, 0.088, '#c3e3f0']], 16); return B.fertig();
+}), x, y, z);

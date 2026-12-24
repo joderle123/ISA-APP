@@ -4,7 +4,7 @@
 // Modelle: KayKit (CC0, kk/…), Quaternius (essen/…, einrichtung/…), sonst Kästen.
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
-import { schraubstock, pokalNetz, hocker } from './moebelform.js';
+import { schraubstock, pokalNetz, hocker, wasserglas } from './moebelform.js';
 
 export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
   const { box } = B;
@@ -410,7 +410,6 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
 
   // ---------- Kenney Furniture Kit (CC0, 20.11.): SePAS gemütlicher, Sekretariat mit Computer, Garderobe und Papierkorb in den Sälen ----------
   D('mk/bear', -11.3, -3.3, { h: 0.34, y: 0.47, rot: Math.PI }); D('mk/pillowBlue', -12.75, -3.3, { h: 0.2, y: 0.47, rot: Math.PI + 0.2 });   // SePAS-Sofa: Teddy, Kissen
-  D('mk/plantSmall2', -11.8, -5.4, { h: 0.28, y: 0.45, rot: 0 });
   D('mk/computerScreen', -21.3, -8.25, { h: 0.42, y: 0.78, rot: 0 }); D('mk/computerKeyboard', -21.2, -7.85, { s: 0.45, y: 0.78, rot: 0 });   // Sekretariat
   D('mk/pottedPlant', -29.2, -13.3, { h: 1.0, rot: 0 });
   for (const [x0, x1, z0, z1] of [[-29.8, -16, -29.8, -18], [8, 20, -29.8, -18]]) { D('mk/coatRackStanding', x1 - 0.5, z1 - 0.6, { h: 1.75, rot: 0 }); D('mk/trashcan', x0 + 0.6, z1 - 0.5, { h: 0.5, rot: 0 }); }
@@ -485,8 +484,8 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
     const sb = zettel(0.8, 0.4, '#ffffff', 'Sorgen-Briefkasten', ['Anonym.', 'Herr Kuedes liest alles.'], { kf: 'bold 52px system-ui', zf: '36px system-ui', akz: '#e9b949' });
     sb.position.set(-15.05, 1.62, -12.87); sb.rotation.y = 0;
     // Taschentücher und Wasser auf dem Tisch
-    box(-11.85, -11.55, 0.46, 0.58, -5.5, -5.3, hex('#5b8def'), { art: 'innen' }); box(-11.75, -11.65, 0.58, 0.64, -5.42, -5.38, hex('#ffffff'), { art: 'innen' });
-    for (const [x, z] of [[-12.6, -5.2], [-12.45, -5.55]]) box(x - 0.04, x + 0.04, 0.46, 0.6, z - 0.04, z + 0.04, hex('#bfe3f2'), { art: 'innen' });
+    box(-11.86, -11.62, 0.435, 0.53, -5.47, -5.33, hex('#5b8def'), { art: 'innen' }); box(-11.79, -11.69, 0.53, 0.59, -5.41, -5.39, hex('#ffffff'), { art: 'innen' });
+    B.teile.rund.push(wasserglas(-12.42, 0.435, -5.24), wasserglas(-12.34, 0.435, -5.58));
   }
 
   // ---------- Gang Ost: Fernands Ecke (Hausmeister) – Leiter an der Wand, Werkzeugkiste, Eimer ----------

@@ -374,14 +374,14 @@ const DIS_P = [['an deine Freundin Rita', 0], ['an deinen Cousin', 0], ['an dein
   ['an die Direktorin', 2], ['an einen Verkäufer im Laden', 2], ['an Frau Weber von der Firma', 2]];
 const DIS_W = ['<b>du</b>: Freunde, Familie, Kinder', '<b>ihr</b>: mehrere Freunde', '<b>Sie</b>: Erwachsene, die du nicht gut kennst'];
 // [höflicher Satz, unhöfliche Sätze, Lückensatz, Lösungen]
-const BEST = [['Ich hätte gern eine Portion Pommes, bitte.', ['Ich will Pommes.', 'Gib mir Pommes!', 'Pommes, schnell!'], 'Ich ___ gern eine Portion Pommes, bitte.', ['hätte', 'möchte']],
-  ['Könnten Sie mir bitte ein Wasser geben?', ['Gib mir ein Wasser!', 'Ich will ein Wasser.', 'Wasser!'], '___ Sie mir bitte ein Wasser geben?', ['Könnten', 'Können']],
-  ['Ich möchte bitte einen Falafel ohne Zwiebeln.', ['Ich will Falafel, ohne Zwiebeln!', 'Falafel! Ohne Zwiebeln!', 'Gib mir einen Falafel!'], 'Ich ___ bitte einen Falafel ohne Zwiebeln.', ['möchte', 'hätte']],
-  ['Haben Sie die Jacke auch in Gelb?', ['Ich will die Jacke in Gelb!', 'Gelb! Die Jacke in Gelb!', 'Gib mir die gelbe Jacke!'], '___ Sie die Jacke auch in Gelb?', ['Haben']],
-  ['Entschuldigung, können Sie mir helfen?', ['Hilf mir!', 'Ich brauche Hilfe, jetzt!', 'He, Sie da!'], 'Entschuldigung, ___ Sie mir helfen?', ['können', 'könnten']],
-  ['Ich hätte gern einen Kakao, bitte.', ['Einen Kakao!', 'Ich will einen Kakao.', 'Mach mir einen Kakao!'], 'Ich ___ gern einen Kakao, bitte.', ['hätte', 'möchte']],
-  ['Kann ich die Jacke bitte anprobieren?', ['Ich probiere jetzt die Jacke an!', 'Gib mir die Jacke!', 'Die Jacke, sofort!'], '___ ich die Jacke bitte anprobieren?', ['Kann', 'Darf', 'Könnte', 'Dürfte']],
-  ['Wir hätten gern zwei Portionen Pommes, bitte.', ['Wir wollen Pommes!', 'Zwei Pommes, schnell!', 'Gib uns Pommes!'], 'Wir ___ gern zwei Portionen Pommes, bitte.', ['hätten', 'möchten']]];
+const BEST = [['Ich hätte gern eine Portion Pommes, bitte.', ['Ich will eine Portion Pommes, aber schnell!', 'Geben Sie mir sofort eine Portion Pommes!', 'Eine Portion Pommes, und zwar schnell!'], 'Ich ___ gern eine Portion Pommes, bitte.', ['hätte', 'möchte']],
+  ['Könnten Sie mir bitte ein Wasser geben?', ['Geben Sie mir jetzt sofort ein Wasser!', 'Ich will ein Wasser, und zwar sofort!', 'Ein Wasser her, ich habe Durst!'], '___ Sie mir bitte ein Wasser geben?', ['Könnten', 'Können']],
+  ['Ich möchte bitte einen Falafel ohne Zwiebeln.', ['Ich will einen Falafel, aber ohne Zwiebeln!', 'Einen Falafel! Und keine Zwiebeln, klar?', 'Geben Sie mir einen Falafel ohne Zwiebeln!'], 'Ich ___ bitte einen Falafel ohne Zwiebeln.', ['möchte', 'hätte']],
+  ['Haben Sie die Jacke auch in Gelb?', ['Ich will die Jacke aber in Gelb!', 'Geben Sie mir die Jacke in Gelb!', 'Die Jacke in Gelb, aber schnell!'], '___ Sie die Jacke auch in Gelb?', ['Haben']],
+  ['Entschuldigung, können Sie mir helfen?', ['He, Sie da, helfen Sie mir jetzt!', 'Ich brauche Hilfe, und zwar sofort!', 'Sie müssen mir jetzt sofort helfen!'], 'Entschuldigung, ___ Sie mir helfen?', ['können', 'könnten']],
+  ['Ich hätte gern einen Kakao, bitte.', ['Ich will jetzt einen Kakao!', 'Machen Sie mir einen Kakao!', 'Einen Kakao, aber schnell!'], 'Ich ___ gern einen Kakao, bitte.', ['hätte', 'möchte']],
+  ['Kann ich die Jacke bitte anprobieren?', ['Ich will die Jacke jetzt anprobieren!', 'Geben Sie mir sofort die Jacke!', 'Die Jacke her, ich probiere sie an!'], '___ ich die Jacke bitte anprobieren?', ['Kann', 'Darf', 'Könnte', 'Dürfte']],
+  ['Wir hätten gern zwei Portionen Pommes, bitte.', ['Wir wollen zwei Portionen Pommes, und zwar sofort!', 'Geben Sie uns zwei Portionen Pommes!', 'Zwei Portionen Pommes, aber schnell!'], 'Wir ___ gern zwei Portionen Pommes, bitte.', ['hätten', 'möchten']]];
 const IMAM = [['Weihnachten ist ___ Dezember.', 'im', 'Monat → im'], ['Der Nationalfeiertag ist ___ 23. Juni.', 'am', 'Datum → am'], ['Das Feuerwerk ist ___ Abend.', 'am', 'Tageszeit → am'],
   ['Ostern ist ___ Frühling.', 'im', 'Jahreszeit → im'], ['Mein Geburtstag ist ___ Mai.', 'im', 'Monat → im'], ['Kleeschen kommt ___ 6. Dezember.', 'am', 'Datum → am'], ['Wir feiern ___ Sonntag.', 'am', 'Tag → am'],
   ['Der erste Ferientag ist ___ Juli.', 'im', 'Monat → im'], ['___ Winter ist es in Montreal sehr kalt.', 'im', 'Jahreszeit → im'], ['___ Morgen gibt es eine Parade.', 'am', 'Tageszeit → am'],
@@ -431,7 +431,7 @@ const E5 = {
       return TL('Du schreibst ' + wem + '. Ergänze Verb und Pronomen.', s, r, warum, { consigne: ['du, ihr oder Sie? Schreib die Frage richtig.'] });
     } },
     bestellen: { t: 'Höflich bestellen', gen: (b) => {
-      const [h, f, satz, ls] = zufall(BEST), warum = 'Höflich: Ich hätte gern … / Ich möchte … / Könnten Sie …? – mit bitte. „Ich will …“ und „Gib mir …!“ klingen unhöflich. → <b>' + esc(h) + '</b>';
+      const [h, f, satz, ls] = zufall(BEST), warum = 'Höflich: Ich hätte gern … / Ich möchte … / Könnten Sie …? – mit bitte. „Ich will …“ und „Geben Sie mir …!“ klingen unhöflich. → <b>' + esc(h) + '</b>';
       if (b < 2) return W('Welcher Satz ist höflich?', h, f, warum, { consigne: ['Bestelle höflich.'] });
       return TL('Mach es höflich. Ergänze das Verb.', satz, ls, warum, { consigne: ['Bestelle höflich.'] });
     } },

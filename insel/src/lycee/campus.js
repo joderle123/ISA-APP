@@ -5,7 +5,7 @@
 // Oberflächen (texturen.js), damit es auch auf Tablets flüssig läuft.
 import * as THREE from 'three';
 import { globusKugel } from './pflanzen.js';
-import { bankierslampe, vorhang, schabracke, fluegel, gitarre, schlagzeug, kronleuchter, LEUCHTER_R } from './moebelform.js';
+import { bankierslampe, vorhang, schabracke, fluegel, gitarre, schlagzeug, kronleuchter, LEUCHTER_R, kinositz, kinowange } from './moebelform.js';
 import { schiefer, buecher, wandFlaeche, dachFlaeche } from './texturen.js';
 
 // Norden ist −z. Haupthaus: x −30 … 30, z −30 … −2 (welt.js).
@@ -133,9 +133,13 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   P('haus/tree-large', 2, -40, 0.4, { h: 12.5, fest: 1.1 });
   for (let i = 0; i < 10; i++) {
     const a = i / 10 * Math.PI * 2, x = 2 + Math.sin(a) * 2.5, z = -40 + Math.cos(a) * 2.5;
-    const g = new THREE.BoxGeometry(1.5, 0.12, 0.5); g.rotateY(a); g.translate(x, 0.48, z); geo(g, C.holz);
-    const f = new THREE.BoxGeometry(0.12, 0.42, 0.12); f.translate(x, 0.21, z); geo(f, C.metallDunkel);
+    { const q = new THREE.BoxGeometry(0.07, 0.07, 0.56); q.rotateY(a); q.translate(x, 0.45, z); geo(q, C.metallDunkel); }
+    const f = new THREE.BoxGeometry(0.09, 0.42, 0.09); f.translate(x, 0.21, z); geo(f, C.metallDunkel);
     B.sitze.push({ x: 2 + Math.sin(a) * 2.75, z: -40 + Math.cos(a) * 2.75, rot: a, bank: true });
+  }
+  for (const r of [2.24, 2.43, 2.62]) {   // Sitzfläche: drei geschlossene Ringe aus Latten
+    const g = new THREE.LatheGeometry([[r, 0.485], [r + 0.165, 0.485], [r + 0.165, 0.54], [r, 0.54], [r, 0.485]].map((p) => new THREE.Vector2(p[0], p[1])), 40);
+    g.translate(2, 0, -40); geo(g, C.holz);
   }
   hart(-0.9, 4.9, -42.9, -37.1, 1);
   // Blumenbeete an den Ecken des Hofs
@@ -165,7 +169,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     box(X0 - 0.1, X1 + 0.1, F - 0.05, F + 0.06, zc - 0.06, zc + 0.06, C.metall);
     for (const z of [-48.6, -45.6]) { box(11, 19, 0, 0.5, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(11.1, 18.9, 0.5, 0.55, z - 0.5, z + 0.5, erde, { art: 'innen' });
       box(10.98, 19.02, 0.5, 0.56, z - 0.62, z - 0.5, C.holzHell, { art: 'innen' }); box(10.98, 19.02, 0.5, 0.56, z + 0.5, z + 0.62, C.holzHell, { art: 'innen' }); }
-    box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#b7a488'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
+    box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#a7a9a6'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
     // hinteres Beet: Tomaten an Stäben · vorderes Beet: Salat, Kräuter, Blumen
     for (let i = 0; i < 9; i++) P('eigen/tomate', 11.6 + i * 0.85, -48.6 + (i % 2 ? 0.18 : -0.18), i * 1.3, { h: 1.25 + (i % 3) * 0.12, y: 0.47 });
     for (let i = 0; i < 6; i++) for (const d of [-0.24, 0.24]) P('eigen/salat', 11.5 + i * 0.52 + (d > 0 ? 0.2 : 0), -45.6 + d, i * 2.1 + d, { s: 0.46, y: 0.47 });
@@ -235,19 +239,16 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   hart(-8.1, -6.5, -70.8, -68.9, 2);
   { const t = schild('AULA', 2.4, 0.6, { bg: '#2d3d5c', rand: '#e9c46a', schrift: 'bold 140px Georgia, serif' }); t.position.set(-15, 6.95, -70.58); schilder.push(t); }
   // Theaterbestuhlung: zwei Blöcke gepolsterter Klappsitze, Mittelgang mit Läufer, Treppe zur Bühne, Rednerpult
-  { const SITZ = hex('#9b2335'), SITZ2 = hex('#86202e'), SCHALE = hex('#3a3f4a');
+  { 
     for (let r = 0; r < 5; r++) {
       const z = -60.4 + r * 1.15;
       for (const [xa, n] of [[-24.6, 16], [-13.4, 16]]) {
         for (let i = 0; i < n; i++) {
           const x = xa + i * 0.6;
-          box(x - 0.25, x + 0.25, 0.4, 0.5, z - 0.24, z + 0.16, i % 2 ? SITZ : SITZ2, { art: 'innen' });
-          box(x - 0.25, x + 0.25, 0.5, 0.98, z + 0.16, z + 0.25, i % 2 ? SITZ : SITZ2, { art: 'innen' });
-          box(x - 0.26, x + 0.26, 0.3, 1.0, z + 0.25, z + 0.3, SCHALE, { art: 'innen' });
-          box(x - 0.26, x + 0.26, 0.25, 0.4, z - 0.2, z + 0.25, SCHALE, { art: 'innen' });
+          B.teile.rund.push(kinositz(i % 2 ? '#a32639' : '#93202f', x, z));
           B.sitze.push({ x, z: z - 0.02, rot: Math.PI, h: 0.5 });
         }
-        for (let i = 0; i <= n; i++) { const x = xa - 0.3 + i * 0.6; box(x - 0.03, x + 0.03, 0, 0.66, z - 0.22, z + 0.3, SCHALE, { art: 'innen' }); }
+        for (let i = 0; i <= n; i++) { B.teile.rund.push(kinowange(xa - 0.3 + i * 0.6, z)); }
         B.kasten.push({ x0: xa - 0.33, x1: xa + (n - 1) * 0.6 + 0.33, z0: z - 0.26, z1: z + 0.3, y0: 0, y1: 1.0 });
       }
     }

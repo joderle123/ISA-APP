@@ -1099,7 +1099,7 @@ export function createUI({ root, input, speech }) {
     const karte = (x, j) => {
       if (x.preis && !x.hab) {   // Shop-Teil, noch nicht gekauft
         const fehlt = x.preis - j, gefragt = frage === x.id;
-        const unten = x.sperre ? '🔒 ' + esc(x.sperre) + (x.fort ? ' · ' + x.fort[0] + '/' + x.fort[1] : '') : gefragt ? (fehlt > 0 ? '🪙 ' + x.preis + ' · dir fehlen ' + fehlt + ' – Jetons gibt es fürs Lernen' : '👉 Nochmal tippen: kaufen für 🪙 ' + x.preis) : fehlt > 0 ? '🪙 ' + x.preis + ' · dir fehlen ' + fehlt : '🪙 ' + x.preis + ' · antippen = kaufen';
+        const unten = x.sperre ? '🔒 ' + esc(x.sperre) + (x.fort ? ' · ' + x.fort[0] + '/' + x.fort[1] : '') : gefragt ? (fehlt > 0 ? '💰 ' + x.preis + ' · dir fehlen ' + fehlt + ' – Jetons gibt es fürs Lernen' : '👉 Nochmal tippen: kaufen für 💰 ' + x.preis) : fehlt > 0 ? '💰 ' + x.preis + ' · dir fehlen ' + fehlt : '💰 ' + x.preis + ' · antippen = kaufen';
         return '<button type="button" class="ly-gd-ding shop' + (x.sperre ? ' zu' : '') + (gefragt ? ' frage' : '') + (!x.sperre && fehlt > 0 ? ' teuer' : '') + '" data-id="' + esc(x.id) + '"' + (x.sperre ? ' disabled' : '') + '>' +
           '<span class="ly-gd-sy">' + (x.sperre ? '🔒' : x.sy) + '</span><b>' + esc(x.name) + '</b>' + (x.sperre ? fortBalken(x) : '') + '<small>' + unten + '</small>' + (gefragt && x.satz ? '<em>„' + esc(x.satz) + '“</em>' : '') + '</button>';
       }
@@ -1113,7 +1113,7 @@ export function createUI({ root, input, speech }) {
       const imShop = reiter === 'shop';
       const shopListe = daten.filter((x) => x.preis).map((x, i) => ({ x, i, rang: x.hab ? 3 : x.sperre ? 2 : x.preis <= j ? 0 : 1 })).sort((a, b) => a.rang - b.rang || a.x.preis - b.x.preis || a.i - b.i).map((o) => o.x);
       const sichtbar = imShop ? shopListe : daten.filter((x) => x.art === reiter);
-      const k = ebeneAuf('garderobe', '<div class="ly-t-kicker">Garderobe · ' + hab + ' von ' + daten.length + ' freigeschaltet</div><h2>Dein Style <span class="ly-gd-jetons" title="Jetons gibt es fürs Lernen, für Missionen und Aufgaben">🪙 ' + j + ' Jetons</span></h2>' + lv + wo +
+      const k = ebeneAuf('garderobe', '<div class="ly-t-kicker">Garderobe · ' + hab + ' von ' + daten.length + ' freigeschaltet</div><h2>Dein Style <span class="ly-gd-jetons" title="Jetons gibt es fürs Lernen, für Missionen und Aufgaben">💰 ' + j + ' Jetons</span></h2>' + lv + wo +
         '<div class="ly-gd-reiter">' + reiterAlle.map(([a, t]) => '<button type="button" class="ly-ed-wort' + (a === reiter ? ' an' : '') + '" data-r="' + a + '">' + t + (daten.some((x) => x.art === a && x.neu) ? ' •' : '') + '</button>').join('') + '</div>' +
         (imShop ? '<p class="ly-gd-shopinfo">Hier kaufst du mit deinen Jetons. Faire Regeln: keine Zufallskisten, keine Angebote auf Zeit – was du kaufst, bleibt für immer. Manche Teile gibt es erst später in der Geschichte.</p>' : '') +
         '<div class="ly-gd-gitter">' + sichtbar.map((x) => karte(x, j)).join('') + '</div>' +

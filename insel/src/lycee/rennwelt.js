@@ -152,10 +152,27 @@ export function baueStadt(k) {
     for (let s = 30; s < T.L - 10; s += 22) { const y = basisY(s, 0) + 7.2, n = 24, pt = (i, o) => weltPunkt(T, s + (s % 3 ? 3 : -3) * (i / n), -D + 2 * D * i / n, y - Math.sin(Math.PI * i / n) * 1.3, o); for (let i = 0; i < n; i++) { pt(i + 0.08, a); pt(i + 0.92, b); const c = P[(i + s) % 6]; pos.push(a.x, a.y, a.z, b.x, b.y, b.z, (a.x + b.x) / 2, (a.y + b.y) / 2 - 0.55, (a.z + b.z) / 2); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: 0.04 })); m.frustumCulled = false; G.add(m); }
   publikum(k, false, (s) => (s < 60 || s > T.ziel - 60 ? 0.85 : 0.42), 1.55);
+  zieltribuene(k, bM);
   // Ferne: dieselben Hügel wie in Junglinster und drei Heißluftballons, wandern mit der Kamera mit
   const fern = new THREE.Group(), hz = szene.getObjectByName('horizont'); if (hz) { const m = new THREE.Mesh(hz.geometry, hz.material); m.position.y = hz.position.y - 6; m.renderOrder = -5; m.frustumCulled = false; fern.add(m); }
   const bal = Bau(); [[-120, 95, 210, '#e85d4a'], [60, 130, 260, '#f2a53a'], [190, 80, 150, '#3b7dd8'], [-60, 110, -240, '#2fb8a8']].forEach(([x, y, z, f]) => { bal.teil(new THREE.SphereGeometry(10, 18, 14), f, { x, y, z, sy: 1.12 }).teil(new THREE.CylinderGeometry(6.2, 2, 8, 14, 1, true), '#fff4d8', { x, y: y - 11, z }).teil(new THREE.BoxGeometry(2.6, 2, 2.6), '#7a5230', { x, y: y - 19, z }); }); const bG = bal.fertig(); const bm = new THREE.Mesh(bG, new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })); bm.frustumCulled = false; fern.add(bm); G.add(fern);
   return (dt, cam) => { fern.position.set(cam.position.x, cam.position.y - 6, cam.position.z); };
+}
+
+// Tribüne quer am Ende der Straße: Platz, Bande, sieben Stufen mit Leuten, Dach mit Wimpelfarben. Schließt den Blick hinter dem Ziel.
+function zieltribuene(k, bandeM) {
+  const { T, W, G, rnd, weltPunkt, mitte, basisY } = k, m = {}, gr = new THREE.Group(), s = T.L - 3, F = new THREE.Color(); mitte(T, s, m); weltPunkt(T, s, 0, basisY(s, 0), gr.position); gr.rotation.y = m.psi + Math.PI;
+  const b = 2 * W + 9, N = 7, z0 = -5.4, B = Bau(), K = new THREE.BoxGeometry(1, 1, 1);
+  B.teil(K, '#b9b0a0', { y: -0.4, z: -8, sx: b + 60, sy: 0.6, sz: 22 });
+  for (let i = 0; i < N; i++) { const h = 0.7 + i * 0.52; B.teil(K, i % 2 ? '#dcd6ca' : '#cfc8ba', { y: h / 2 - 0.1, z: z0 - 0.5 - i * 0.95, sx: b, sy: h + 0.2, sz: 0.95 }); B.teil(K, '#2f5fa8', { y: h + 0.02, z: z0 - 0.75 - i * 0.95, sx: b - 1, sy: 0.06, sz: 0.4 }); }
+  const zh = z0 - N * 0.95 - 0.4, hD = 8.6; B.teil(K, '#24365c', { y: hD / 2, z: zh, sx: b, sy: hD, sz: 0.3 });
+  for (const q of [-1, 1]) { B.teil(K, '#1f2f52', { x: q * b / 2, y: 2.2, z: z0 - N * 0.475, sx: 0.3, sy: 4.4, sz: N * 0.95 + 0.6 }); for (const zz of [z0 - 0.5, z0 - N * 0.5]) B.teil(new THREE.CylinderGeometry(0.11, 0.11, hD, 8), '#e9e4d8', { x: q * (b / 2 - 0.1), y: hD / 2, z: zz }); }
+  const FA = ['#d94f45', '#f7f1e4']; const n = 16; for (let i = 0; i < n; i++) { B.teil(K, FA[i % 2], { x: -b / 2 + (i + 0.5) * b / n, y: hD + 0.35, z: (z0 + zh) / 2 + 0.6, rx: -0.09, sx: b / n, sy: 0.14, sz: N * 0.95 + 3 }); B.teil(K, FA[i % 2], { x: -b / 2 + (i + 0.5) * b / n, y: hD + 0.42, z: z0 + 1.55, sx: b / n, sy: 0.55, sz: 0.06 }); }
+  gr.add(new THREE.Mesh(B.fertig(), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const nP = N * Math.floor((b - 1.4) / 0.72), im = instanzen(mensch(false), tonMaterial({ winkt: true }), nP), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), O = new THREE.Vector3(0, 1, 0); let i = 0;
+  for (let r = 0; r < N; r++) for (let x = -b / 2 + 0.9 + (r % 2) * 0.3; x < b / 2 - 0.7; x += 0.72) { if (i >= nP || rnd() < 0.12) continue; Q.setFromAxisAngle(O, (rnd() - 0.5) * 0.5); M.compose(P.set(x + rnd() * 0.16, 0.7 + r * 0.52, z0 - 0.35 - r * 0.95), Q, S.set(1, 0.9 + rnd() * 0.16, 1)); im.setMatrixAt(i, M); im.ton(i++, F.set(HEMD[Math.floor(rnd() * HEMD.length)])); }
+  im.count = i; im.computeBoundingSphere(); gr.add(im);
+  const wand = new THREE.PlaneGeometry(b, 1.1), U = wand.attributes.uv; for (let j = 0; j < U.count; j++) U.setX(j, U.getX(j) * b / 36); const w = new THREE.Mesh(wand, bandeM); w.position.set(0, 0.6, z0 + 0.12); gr.add(w); G.add(gr);
 }
 
 function publikum(k, winter, dichte, abstand, dAb = 0.85) {

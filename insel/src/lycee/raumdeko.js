@@ -1,7 +1,7 @@
 // Annexe Junglinster – Raumdeko: Fensterrahmen für jedes Fenster und mehr Leben in den stilleren Räumen
 // (Sekretariat, SePAS, Lehrerzimmer, WC, Neubau-Flur). Nur Kästen und vorhandene Modelle, nichts versperrt den Weg.
 import * as THREE from 'three';
-import { tasse } from './moebelform.js';
+import { tasse, sitzsack } from './moebelform.js';
 
 export function baueRaumdeko({ B, P, C, DECKE }) {
   const { box } = B, hex = (h) => new THREE.Color(h), I = { art: 'innen' };
@@ -48,6 +48,8 @@ export function baueRaumdeko({ B, P, C, DECKE }) {
   // ---------- SePAS: Bücherregal, Kissen, Pflanzen, Bilder – ein Raum zum Durchatmen ----------
   P('mk/bookcaseOpenLow', -15.55, -4.0, Math.PI / 2, { h: 0.95, fest: true }); P('mk/plantSmall2', -15.55, -3.7, 0, { h: 0.32, y: 0.95 }); P('mk/books', -15.55, -4.4, Math.PI / 2, { h: 0.2, y: 0.95 }); P('mk/bear', -12.9, -3.2, Math.PI + 0.3, { h: 0.34, y: 0.45 });
   P('mk/pottedPlant', -15.2, -12.9, 0, { h: 1.1, fest: 0.2 }); P('mk/sideTable', -9.4, -7.4, -Math.PI / 2, { h: 0.5 }); P('kk/hot_chocolate_decorated', -9.4, -7.4, 0, { h: 0.16, y: 0.5 });
+  teppich(-11.3, -8.4, -11.2, -8.6, '#3f8f86', '#f0dfc0'); for (const [x, z, f, d] of [[-9.0, -10.5, '#e2a23c', -0.8], [-9.1, -9.1, '#d06a52', -2.2], [-10.6, -10.7, '#4f7fc0', 0.5]]) { B.teile.rundfest.push(sitzsack(f, x, z, d)); B.kasten.push({ x0: x - 0.4, x1: x + 0.4, z0: z - 0.4, z1: z + 0.4, y0: 0, y1: 0.7 }); }   // Sitzsäcke für kleine Runden
+  bild(-8.1, -6.9, 'o', 1.3, 0.8, 1.95, ['#f0c15a', '#e08a4f', '#7fb7a4', '#4f86b5']); bild(-8.1, -9.3, 'o', 0.62, 0.62, 1.95, ['#d98c70', '#f2d49b']);
   bild(-12, -2.18, 's', 1.1, 0.5, 2.05, ['#7fb7a4', '#f2d49b', '#d98c70']);
 
   // ---------- Lehrerzimmer: Postfächer, Sofaecke, Küchenzeile, volle Kaffeetasse, Zettel ----------

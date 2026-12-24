@@ -15,6 +15,7 @@ const BUECHER = [
   ['Lexikon der Tiere', 'Ein Lesezeichen bei „Axolotl“. Die können Beine nachwachsen lassen.'],
   ['„Mut ist, wenn …“', 'Ein dünnes Heft. Jemand hat Sätze unterstrichen.'],
 ];
+import { TERMINAL } from './moebelform.js';
 import { KICKER_TISCH } from './kicker3d.js';
 import { DARTS } from './darts.js';
 import { BILLARD_TISCH } from './billard.js';
@@ -100,6 +101,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
   // Lernorte: Prüfungs-Training an der Tafel (Saal 1.04 und 1.06), Kompass vor der Aula-Bühne, Lehrerzimmer
   if (lernen) {
     for (const x of [-28.9, 9.1]) dazu(x, -25.4, 1.3, '📚 Prüfungs-Training', 'lernen', { prio: 2, art: 'training' });
+    dazu(TERMINAL.x + Math.sin(TERMINAL.rot) * 0.7, TERMINAL.z + Math.cos(TERMINAL.rot) * 0.7, 1.6, '🎯 Kompass-Training: 16 kurze Spiele', 'training', { prio: 2 });
     dazu(-15, -65.6, 2.2, '🧭 Kompass: Kapitel vertiefen', 'lernen', { prio: 2, art: 'kompass' });
     dazu(3.0, -22.9, 1.3, '💻 Lehrer-Ansicht: Ergebnisse auf diesem Gerät', 'lernen', { prio: 2, art: 'lehrer' });   // Laptop im Lehrerzimmer
   }

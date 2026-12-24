@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { detailTextur, HIMMEL, SONNE_INNEN } from './oberflaeche.js';
 
-export const PFUETZEN = [[-2, 14.6, 1.1, 0.7], [2.6, 22.6, 0.9, 0.6], [-15.2, 23.2, 1.2, 0.8], [-24, 15.4, 0.8, 0.6], [11.2, 9.6, 1.0, 0.65]];
+export const PFUETZEN = [[-2, 14.6, 1.1, 0.7], [2.6, 22.6, 0.9, 0.6], [-19.4, 25.2, 1.2, 0.8], [-24, 15.4, 0.8, 0.6], [11.2, 9.6, 1.0, 0.65]];
 const N = 36;
 
 export function createPfuetzen({ scene, steuerung, tex = null, ton = () => {}, onPlatsch = () => {} }) {

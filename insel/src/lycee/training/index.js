@@ -8,11 +8,12 @@ import { ARCADE } from './arcade.js';
 import { KOPF } from './kopf.js';
 import { MENSCHEN } from './menschen.js';
 import { klassenQuiz } from './klasse.js';
+import { vierSchloesser } from './schloss.js';
 import { WEGE, deinWeg, fallFuerAlle } from './weg.js';
 
 const STUFEN = 5;
 // Wörter der Kopfzeile (mit Leerzeichen, damit die Übersetzung sie von gleichen Wörtern im Spiel unterscheidet)
-const WORT = { Runde: 'Runde ', Punkte: 'Punkte ', Versuch: 'Versuch ', Weg: 'Weg ', Aufgabe: 'Aufgabe ', Offen: 'Offen ', Person: 'Person ', Zeit: 'Zeit ', Wurf: 'Wurf ', Ballon: 'Ballon ', Sicher: 'Sicher ', Du: 'Du ', Gegner: 'Gegner ', Gefunden: 'Gefunden ', Anstoßen: 'Anstoßen ', Bild: 'Bild ', Frage: 'Frage ', Einschlafen: 'Einschlafen ', Schlaf: 'Schlaf ', Beitrag: 'Beitrag ', Sterne: 'Sterne ', Werkzeuge: 'Werkzeuge ', Notiert: 'Notiert ', 'Wichtig offen': 'Wichtig offen ' };
+const WORT = { Schloss: 'Schloss ', Runde: 'Runde ', Punkte: 'Punkte ', Versuch: 'Versuch ', Weg: 'Weg ', Aufgabe: 'Aufgabe ', Offen: 'Offen ', Person: 'Person ', Zeit: 'Zeit ', Wurf: 'Wurf ', Ballon: 'Ballon ', Sicher: 'Sicher ', Du: 'Du ', Gegner: 'Gegner ', Gefunden: 'Gefunden ', Anstoßen: 'Anstoßen ', Bild: 'Bild ', Frage: 'Frage ', Einschlafen: 'Einschlafen ', Schlaf: 'Schlaf ', Beitrag: 'Beitrag ', Sterne: 'Sterne ', Werkzeuge: 'Werkzeuge ', Notiert: 'Notiert ', 'Wichtig offen': 'Wichtig offen ' };
 const REIHE = ['namen', 'wette', 'koerper', 'woche', 'ziehen', 'abstand', 'kuehl', 'echt', 'abend', 'blind', 'hofblick', 'nochmal', 'imblick', 'zweiter', 'pumpe', 'wurf'];
 
 export function createTraining(K) {
@@ -53,7 +54,7 @@ export function createTraining(K) {
       warte: (promise) => oder(promise),
       seite: (html, klasse = '') => { X.feld.className = 'tr-feld ' + klasse; X.feld.innerHTML = html; return X.feld; },
       // Klick auf [data-w] im Element; ms: Zeitgrenze (null = keine Wahl)
-      wahl: (el = X.feld, ms = 0) => oder(new Promise((ok) => { let t = 0; const f = (e) => { const b = e.target.closest && e.target.closest('[data-w]'); if (!b || b.disabled) return; el.removeEventListener('click', f); clearTimeout(t); ton('tipp'); ok(b.dataset.w); }; el.addEventListener('click', f); if (ms && !ui.zeitlos) t = setTimeout(() => { el.removeEventListener('click', f); ok(null); }, ms); X.aus.push(() => { clearTimeout(t); el.removeEventListener('click', f); }); })),
+      wahl: (el = X.feld, ms = 0) => oder(new Promise((ok) => { let t = 0; const f = (e) => { const b = e.target.closest && e.target.closest('[data-w]'); if (!b || b.disabled || !el.contains(b)) return; el.removeEventListener('click', f); clearTimeout(t); ton('tipp'); ok(b.dataset.w); }; el.addEventListener('click', f); if (ms && !ui.zeitlos) t = setTimeout(() => { el.removeEventListener('click', f); ok(null); }, ms); X.aus.push(() => { clearTimeout(t); el.removeEventListener('click', f); }); })),
       werte: (o) => { X.werte.innerHTML = Object.entries(o).map(([k, v]) => '<span><small>' + esc(WORT[k] || k) + '</small><b>' + esc(String(v)) + '</b></span>').join(''); },
       ansage: (t, art = '') => { for (const a of X.el.querySelectorAll('.tr-ansage')) a.remove(); const d = document.createElement('div'); d.className = 'tr-ansage ' + art; d.textContent = t; X.el.appendChild(d); setTimeout(() => d.remove(), 1500); },
       // Zeichenfläche in Bildschirmgröße; zeichne(c, w, h, dt, t) läuft je Bild. Punkte in CSS-Pixeln.
@@ -95,8 +96,9 @@ export function createTraining(K) {
       for (;;) {
         raeumen(X); X.titel.textContent = 'Kompass-Training'; const G = werkzeug(X, SPIELE[0], 1), ges = SPIELE.reduce((a, s) => a + sterne(s.id), 0);
         G.werte({ Sterne: ges + ' / ' + SPIELE.length * STUFEN * 3 });
-        G.seite('<div class="tr-tafel"><button type="button" class="tr-karte kq-karte" data-w="klasse"><span class="tr-k-sy">🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button>' + SPIELE.map((s) => { const n = frei(s.id), x = stand(s.id).st; return '<button type="button" class="tr-karte" style="--f:' + s.farbe + '" data-w="' + s.id + '"><span class="tr-k-sy">' + s.sy + '</span><b>' + esc(s.titel) + '</b><small>' + esc(s.ziel) + '</small><span class="tr-k-st">' + [1, 2, 3, 4, 5].map((i) => '<i class="' + (x[i] ? 'st' + x[i] : i === n ? 'jetzt' : '') + '">' + i + '</i>').join('') + '</span></button>'; }).join('') + '</div>', 'rollt');
-        const id = await G.wahl(); if (id === 'klasse') { X.titel.textContent = 'Klassen-Quiz'; X.el.style.setProperty('--f', '#4fa3d8'); await klassenQuiz(G); continue; } const sp = SPIELE.find((q) => q.id === id); if (!sp) continue;
+        G.seite('<div class="tr-tafel"><button type="button" class="tr-karte kq-karte" data-w="klasse"><span class="tr-k-sy">🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button>' +
+          '<button type="button" class="tr-karte kq-karte vs-karte" data-w="schloss"><span class="tr-k-sy">🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad, etwa 10 Minuten</small></button>' + SPIELE.map((s) => { const n = frei(s.id), x = stand(s.id).st; return '<button type="button" class="tr-karte" style="--f:' + s.farbe + '" data-w="' + s.id + '"><span class="tr-k-sy">' + s.sy + '</span><b>' + esc(s.titel) + '</b><small>' + esc(s.ziel) + '</small><span class="tr-k-st">' + [1, 2, 3, 4, 5].map((i) => '<i class="' + (x[i] ? 'st' + x[i] : i === n ? 'jetzt' : '') + '">' + i + '</i>').join('') + '</span></button>'; }).join('') + '</div>', 'rollt');
+        const id = await G.wahl(); if (id === 'klasse') { X.titel.textContent = 'Klassen-Quiz'; X.el.style.setProperty('--f', '#4fa3d8'); await klassenQuiz(G); continue; } if (id === 'schloss') { X.titel.textContent = 'Vier Schlösser'; X.el.style.setProperty('--f', '#3f9d86'); await vierSchloesser(G, { stand: stand('schloss'), sichern: K.sichern }); continue; } const sp = SPIELE.find((q) => q.id === id); if (!sp) continue;
         G.seite('<div class="tr-start"><div class="tr-sy">' + sp.sy + '</div><span class="tr-klein">' + esc(sp.ziel) + '</span><h2>' + esc(sp.titel) + '</h2><div class="tr-stufen">' + sp.stufen.map((q, i) => { const zuS = i + 1 > frei(sp.id); return '<button type="button" data-w="' + (i + 1) + '"' + (zuS ? ' disabled' : '') + '><em>' + (i + 1) + '</em><b>' + esc(q.t) + '</b>' + (zuS ? '<span>🔒</span>' : st3(stand(sp.id).st[i + 1] || 0)) + '</button>'; }).join('') + '</div><button type="button" class="tr-btn" data-w="0">Zurück</button></div>', 'mitte');
         X.el.style.setProperty('--f', sp.farbe); const w = Number(await G.wahl()); if (w) await stufen(sp, w);
       }
@@ -107,6 +109,7 @@ export function createTraining(K) {
   const KAPITEL = ['namen abstand hofblick blind', 'wette abend wurf woche', 'koerper kuehl ziehen hofblick', 'woche kuehl ziehen wette', 'ziehen ziehen zweiter nochmal', 'abstand abstand pumpe koerper', 'kuehl kuehl blind nochmal', 'imblick echt blind echt', 'abend abend imblick woche', 'hofblick namen blind pumpe', 'hofblick abstand hofblick hofblick', 'wette wurf nochmal echt', 'imblick woche nochmal imblick', 'namen zweiter koerper blind', 'pumpe pumpe pumpe abstand', 'wette wurf zweiter namen'].map((z) => z.split(' '));
   return {
     SPIELE, tafel, klasse: async () => { if (A) return; auf(false); const X = A; X.titel.textContent = 'Klassen-Quiz'; try { await klassenQuiz(werkzeug(X, SPIELE[0], 1)); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } },
+    schloss: async () => { if (A) return; auf(false); const X = A; X.titel.textContent = 'Vier Schlösser'; X.el.style.setProperty('--f', '#3f9d86'); try { await vierSchloesser(werkzeug(X, SPIELE[0], 1), { stand: stand('schloss'), sichern: K.sichern }); } catch (e) { if (!/ABBRUCH/.test(e.message)) console.error(e); } finally { zu(); } },
     // Probe: noch nicht freigegeben. Sichtbar nur mit ?probe=weg im Link; zum Freigeben die Bedingung hinter && entfernen.
     hatWeg: (h) => !!WEGE[h] && /[?&]probe=weg\b/.test(typeof location === 'undefined' ? '' : location.search),
     // Dein Weg durch ein Heft: Ergebnis ist die Nummer des Kapitels, das starten soll, oder 0

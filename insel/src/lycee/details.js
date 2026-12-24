@@ -5,7 +5,7 @@
 // Neue Teile nur dort, wo nichts steht (frei()). Keine echten Personen, keine Familiendaten, Telefonnummern nur 116 111.
 import { PAUSE_ECKE } from './pausenraum.js';
 import * as THREE from 'three';
-import { haengelampe, tasse, rucksack } from './moebelform.js';
+import { haengelampe, tasse, rucksack, TERMINAL, terminal, terminalBild } from './moebelform.js';
 
 const leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -302,6 +302,9 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     break;
   }
 
+  // Kompass-Terminal neben der Kompassrose in der Halle: hier startet das Kompass-Training
+  B.teile.rundfest.push(terminal(TERMINAL.x, 0.1, TERMINAL.z, TERMINAL.rot)); extra(terminalBild(TERMINAL, 0.1)); B.kasten.push({ x0: TERMINAL.x - 0.22, x1: TERMINAL.x + 0.22, z0: TERMINAL.z - 0.22, z1: TERMINAL.z + 0.22, y0: 0, y1: 1.4 });
+
   // ---------- Hof lebendiger (Qualitätsrunde): Kreide-Hüpfspiel, Fahrradständer mit Rädern, Kreide-Sonne ----------
   {
     const kreideFarben = ['#f4f1e8', '#f7c6d0', '#bfe3f2', '#fff0a8', '#c8ecc4'];
@@ -381,8 +384,6 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
       ['#e85d75', '#f2b134', '#3fa66b', '#5fa0d0'].forEach((f, r) => { for (let c = 0; c < 5; c++) { const g = new THREE.CircleGeometry(0.26, 16); g.rotateX(-Math.PI / 2); g.translate(x0 + c * 0.75, 0.066, z0 + r * 0.75); geo(g, hex(f)); } });
       break;
     }
-    // Pfütze nach dem Regen (hellblau, leicht glänzend)
-    const pf = new THREE.CircleGeometry(1, 20); pf.scale(1.3, 1, 0.8); pf.rotateX(-Math.PI / 2); pf.translate(-16, 0.064, 34); geo(pf, hex('#a9c8dc'));
   }
 
   // ---------- Fassade mit Charakter: Blumenkästen, Kübel am Eingang, Willkommens-Banner in drei Sprachen ----------

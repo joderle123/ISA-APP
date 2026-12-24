@@ -56,7 +56,7 @@ function baukasten() {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     // Fläche für die gemalte Oberfläche (oberflaeche.js): Lage auf der Seite in Metern, halbe Maße, Art
     if (art === 'fest' || art === 'innen') {
-      const uv = g.attributes.uv, fl = new Float32Array(n * 4), o = ober === null ? artVonFarbe(c) : ober, bx = x1 - x0, by = y1 - y0, bz = z1 - z0;
+      const uv = g.attributes.uv, fl = new Float32Array(n * 4), o = ober === null ? (c === C.erde ? ART.putz : artVonFarbe(c)) : ober, bx = x1 - x0, by = y1 - y0, bz = z1 - z0;
       for (let i = 0; i < n; i++) {
         const w = Math.abs(nor.getX(i)) > 0.5 ? bz : bx, h = Math.abs(nor.getY(i)) > 0.5 ? bz : by;
         fl[i * 4] = (uv.getX(i) - 0.5) * w; fl[i * 4 + 1] = (uv.getY(i) - 0.5) * h; fl[i * 4 + 2] = Math.min(w / 2, 900) + o * 1000; fl[i * 4 + 3] = h / 2;
@@ -438,7 +438,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     P('mk/pottedPlant', 7.4, -19.0, 0, { h: 1.3 }); }
   // WC
   { const sw = schild('WC', 0.6, 0.36, { bg: '#2b3a55', schrift: 'bold 140px system-ui' }); sw.position.set(24, 2.85, -17.85); schilder.push(sw);
-    for (let i = 0; i < 3; i++) { P('innen/Bathroom_Sink', 21.2 + i * 1.6, -29.3, 0, { h: 0.95 }); P('innen/Bathroom_Mirror1', 21.2 + i * 1.6, -29.6, 0, { h: 0.8, y: 1.3 }); }
+    for (let i = 0; i < 3; i++) { P('innen/Bathroom_Sink', 21.2 + i * 1.6, -29.3, 0, { h: 0.95 }); P('innen/Bathroom_Mirror1', 21.2 + i * 1.6, -29.6, 0, { h: 0.8, y: 1.3 }); box(20.92 + i * 1.6, 21.48 + i * 1.6, 1.34, 2.06, -29.64, -29.62, C.glas, { art: 'glas' }); }
     for (let i = 0; i < 3; i++) box(26 + i * 1.25, 26.08 + i * 1.25, 0.1, 2.1, -29.8, -26.5, C.spind[1], { art: 'innen', stoss: true }); }
   // Sekretariat (x −29.8 … −16, z −14 … −2): Theke mit Fenster zum Gang
   { const ss = schild('Secrétariat', 1.4, 0.36, { bg: '#2b3a55', schrift: 'bold 100px system-ui' }); ss.position.set(-21, 2.85, -14.15); ss.rotation.y = Math.PI; schilder.push(ss);
@@ -455,7 +455,6 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     // Ein Raum, in dem man reden möchte: Sessel, Stehlampe, Bilder, Regal mit Büchern, Kaktus auf dem Tisch
     P('eigen/sesselGelb', -9.6, -6.2, -Math.PI / 2, { fest: true }); P('eigen/stehlampe', -9.0, -3.2, 0, { h: 1.65, fest: 0.2 });
     P('kk/shelf_B_small_decorated', -15.62, -9.6, Math.PI / 2, { h: 0.75, y: 1.15 }); P('kk/shelf_B_small_decorated', -15.62, -11.2, Math.PI / 2, { h: 0.75, y: 1.6 });
-    P('kk/pictureframe_large_B', -8.12, -7.0, -Math.PI / 2, { s: 1.6, y: 1.35 }); P('kk/pictureframe_small_A', -8.12, -9.4, -Math.PI / 2, { s: 0.45, y: 1.5 });
     P('kk/cactus_small_A', -12.2, -5.4, 0, { h: 0.25, y: 0.45 }); }
   // Kantine (x 8 … 29.8, z −14 … −2): Ausgabe-Theke an der Ostwand, Tische
   { const sk = schild('Cantine', 1.2, 0.36, { bg: '#d9693f', schrift: 'bold 110px system-ui' }); sk.position.set(18.5, 2.85, -14.15); sk.rotation.y = Math.PI; schilder.push(sk);

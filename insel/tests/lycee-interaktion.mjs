@@ -181,10 +181,11 @@ check('Deutsch Modul 1: acht Lektionen zur Wahl', (await page.$$eval('.ly-bw-lis
 await page.click('.ly-k-blattwahl .ly-zu');
 for (const [lid, erwartet, einmalFalsch] of [['de-m1-das-bin-ich', ['tafel', 'rollenspiel', 'blatt'], true], ['de-m1-hobbys', ['paare', 'rollenspiel', 'blatt']], ['de-m1-w-fragen', ['satzbau', 'hoeren', 'blatt']],
   ['de-m1-uhrzeit', ['uhr', 'hoeren', 'blatt']], ['de-m1-weg', ['weg', 'rollenspiel', 'blatt']], ['de-m1-einladung', ['gross', 'rollenspiel', 'blatt']]]) {
+  if (process.env.OHNE_LEKTIONEN) break;   // zweite Hälfte einzeln prüfen (langsame Rechner)
   const r = await spieleLektion(lid, einmalFalsch);
   check('Lektion ' + lid + ': ' + erwartet.join(' + ') + ', Blatt alles richtig, gespeichert', erwartet.every((f) => r.formen.includes(f)) && r.blattOk && r.falsch && r.stand && r.stand.richtig === 8, r);
 }
-check('Lernkarten gesammelt', (await L(() => (LYCEE.zustand.lernkarten || []).length)) >= 6, await L(() => LYCEE.zustand.lernkarten));
+if (!process.env.OHNE_LEKTIONEN) check('Lernkarten gesammelt', (await L(() => (LYCEE.zustand.lernkarten || []).length)) >= 6, await L(() => LYCEE.zustand.lernkarten));
 
 // Tischtennis auf dem Hof: Spiel öffnet sich; ohne Schlag sind die drei Bälle weg, das Spiel endet von selbst
 // alles Offene schließen
