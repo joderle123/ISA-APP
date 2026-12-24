@@ -5,6 +5,7 @@
 // Dez. 2026: zu zweit am selben Gerät (Blau/Rot) · „Werfen“ halten = Hand wird ruhig (nicht zu lange, sonst zittert sie), loslassen = Wurf
 // · Weg-Anzeige: mit welchen Pfeilen man genau auf 0 kommt.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 export const DARTS = { x: 9.6, z: -13.93, y: 1.73, linieZ: -11.56 };   // Scheibe an der Nordwand der Kantine (Pausenraum), Wurflinie 2,37 m davor
 const ORDNUNG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -151,7 +152,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       };
       const st = { pfeile: 0, triple: 0, bull: 0, beste: 0 };   // Werte für den Spielbericht (nur Blau/du)
       const gelandet = (treffer) => {
-        const w = dartWert(treffer.u, treffer.v); ton('dart_treffer'); vib(8);
+        const w = dartWert(treffer.u, treffer.v); ton('dart_treffer'); vib(8); wucht.treffer(aufScheibe(treffer.u, treffer.v), w.punkte >= 50 ? 0.9 : w.punkte >= 40 ? 0.7 : 0.35, { farbe: w.punkte >= 50 ? '#7CFC9A' : w.punkte >= 40 ? '#9fd0ff' : '#ffe9b0', mass: 0.22, n: w.punkte >= 40 ? 18 : 6 }); if (w.punkte >= 50) wucht.glanz('#7CFC9A');
         runden[dran].push(w);
         if (dran === 0) { st.pfeile++; if (w.art === 't') st.triple++; if (w.art === 'bull') st.bull++; }
         const neuRest = rest[dran] - w.punkte;

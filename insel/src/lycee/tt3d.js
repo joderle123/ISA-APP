@@ -12,6 +12,7 @@
 // Tasten zu zweit: Blau W/A/S/D + E (Topspin) / Q (Schnitt) · Rot Pfeile + Enter/L (Topspin) / Shift rechts/K (Schnitt).
 // Gezählt wird wie echt: bis 11, zwei Punkte Abstand, Aufschlag wechselt alle 2 Punkte (ab 10:10 bei jedem Punkt).
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 const G = 9.81, BR = 0.02, TH = 0.76, HL = 1.37, HB = 0.7625, NETZ = TH + 0.1525;
 const LP = -HL - 0.42, LO = HL + 0.42;   // Standlinie Seite 0 / Seite 1 (lokal: l zeigt von Seite 0 zu Seite 1)
@@ -247,6 +248,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         ballwechsel++; tafel();
         dbg.schlaege[k]++; if (gut === 2) dbg.perfekt[k]++; if (typ === 'smash') dbg.smash[k]++; if (typ === 'schnitt') dbg.schnitt[k]++; if (fehler) dbg.fehler[fehler] = (dbg.fehler[fehler] || 0) + 1;
         audio.play(typ === 'smash' ? 'tt_schmetter' : typ === 'schnitt' ? 'tt_schnitt' : 'tt_schlag');
+        wucht.treffer(b.p, typ === 'smash' ? 0.8 : gut === 2 ? 0.45 : 0.2, { farbe: typ === 'smash' ? '#ffb347' : gut === 2 ? '#7CFC9A' : '#ffffff', mass: 0.4, n: typ === 'smash' ? 14 : 6, stopp: 0, ton: typ === 'smash' });
         if (X.mensch) { ruck = typ === 'smash' ? 1 : 0.4; stopp = typ === 'smash' ? 0.07 : 0.035; vib && vib(typ === 'smash' ? 22 : 10); }
       };
       // Mensch: Güte aus dem Moment des Drückens (d = Druck minus Treffmoment), Ziel und Spin aus der Wahl
@@ -329,7 +331,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         // Platte
         if (vorY >= TH + BR && p.y < TH + BR && Math.abs(p.x) <= HB && Math.abs(p.z) <= HL && v.y < 0) {
           p.y = TH + BR; abprall(v, b.spin); b.spin *= 0.4;
-          audio.play('tt_tisch'); ruck = steuerung.wenigBewegung ? 0 : Math.max(ruck, 0.15);
+          audio.play('tt_tisch'); wucht.treffer(b.p, 0.12, { farbe: '#d8ecff', mass: 0.35, boden: true, n: 0, stern: false }); ruck = steuerung.wenigBewegung ? 0 : Math.max(ruck, 0.15);
           const k = p.z < 0 ? 0 : 1, l = b.letzter, r = 1 - l;
           b.auf[k]++;
           if (b.netz) { /* schon im Netz: der Punkt ist vergeben */ }

@@ -2,6 +2,7 @@
 // lässt die Geschichte laufen (geschichte.js). Gespeichert wird nur im Browser („lycee.stand“), nichts geht ins Netz.
 // Für Tests: window.LYCEE (zustand, schritt(i), teleport(ort), rede(id), gespraechLaeuft).
 import { neuePassAbzeichen, ABZEICHEN } from './pass.js';
+import { wucht } from './wucht.js';
 import { createTiere } from './tiere.js';
 import * as THREE from 'three';
 import { createTitelbild } from './titelbild.js';
@@ -2051,12 +2052,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const drin = !!welt.raumBei(steuerung.pos.x, steuerung.pos.z), u = sky.snow.material.uniforms;
     u.uAmt.value = drin ? 0 : schneeJetzt; sky.snow.visible = !drin; u.uTime.value = performance.now() / 1000; u.uCam.value.copy(camera.position);
   }
-  const loop = createLoop({ render: () => { if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); } });
+  wucht.start({ scene, camera, root, audio, leicht: rr.level === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
+  const loop = createLoop({ render: () => { if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest
     if (!laeuft) { windZeit.value += dt; WOLKEN.value += dt; startbild.tick(Math.min(dt, 0.1)); for (const x of statisten) if (x.f && x.f.group.visible && x.f.group.position.distanceToSquared(camera.position) < 2000) x.f.update(dt); return; }
     windZeit.value += dt; WOLKEN.value += dt; staubTick(dt); saisonTick(dt);
+    wucht.tick(dt); dt = wucht.zeit(dt);   // Treffer-Stopp: Spiele laufen für einen Moment fast nicht
     steuerung.update(dt);
     // Schärfentiefe im Gespräch: scharf auf die Person im Bild, Hintergrund weich (wie Kino-Szenen)
     if (foto) {   // Fotomodus: Kamera kreist um die eigene Figur
@@ -2196,7 +2199,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = {
+  window.LYCEE = { wucht,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen

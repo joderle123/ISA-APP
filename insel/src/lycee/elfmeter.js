@@ -4,6 +4,7 @@
 // Die Torhüterin / der Torhüter liest dich: merkt sich deine Lieblingsecke, hechtet sichtbar und hält, was sie erreicht.
 // Nur die Ecken oben (Winkel) und harte, genaue Schüsse knapp am Pfosten sind kaum zu halten.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vib = () => {}, holeFigur = async () => null, versteckeBall = () => {}, onSchuss = () => {}, onTor = () => {} }) {
   const XM = -86, TORZ = 10, PUNKT = -1, R = 0.11, BODEN = 0.05, PH = 3.66, LATTE = 2.44;
@@ -73,7 +74,7 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
     L.hart = k >= GRUEN[0] && k <= GRUEN[1] && tempo > 0.7;
     const dz = TORZ - L.p.z, T = 0.78 - tempo * 0.38;
     L.v.set((zx - L.p.x) / T, (zy - L.p.y + 0.5 * 9.8 * T * T) / T, dz / T);
-    L.phase = 'flug'; L.t = 0; L.angesprungen = false; ton('klack'); vib(20); ziel.visible = false; onSchuss();
+    L.phase = 'flug'; L.t = 0; L.angesprungen = false; ton('klack'); vib(20); wucht.treffer(L.p, 0.3 + 0.35 * tempo, { farbe: '#fff3cf', n: 10, stopp: 0.05 }); wucht.staub({ x: L.p.x, y: 0.06, z: L.p.z }, 0.5, '#cfe0b8'); ziel.visible = false; onSchuss();
     const seite = Math.abs(L.zx - XM) < 0.9 ? 0 : Math.sign(L.zx - XM);
     L.sprung = torwartLiest(L, seite);
     L.ecken.push(seite);
@@ -114,7 +115,7 @@ export function createElfmeter({ scene, steuerung, input, ui, ton = () => {}, vi
         const drin = !gehalten && abMitte < PH - R && by < LATTE - R && by > 0;
         const pfosten = !drin && !gehalten && Math.abs(abMitte - PH) < 0.2 && by < LATTE;
         L.schuss++;
-        if (drin) { L.tore++; ton('melodie2'); vib([20, 30, 20]); onTor(); } else ton('klack');
+        if (drin) { L.tore++; ton('melodie2'); vib([20, 30, 20]); onTor(); wucht.treffer(L.p, winkel ? 1 : 0.8, { farbe: '#ffe08a', gross: 1.6, n: 28, farben: ['#ffe08a', '#7fc4ff', '#ffffff', '#7CFC9A'] }); wucht.glanz('#ffd166'); } else { ton('klack'); if (gehalten || pfosten) wucht.treffer(L.p, gehalten ? 0.6 : 0.7, { farbe: gehalten ? '#9fd0ff' : '#ffffff' }); }
         const text = drin ? (winkel ? '🎯 Traumtor in den Winkel!' : '⚽ TOR!') : gehalten ? '🧤 Gehalten! ' + L.keeperName + ' hat dich gelesen.' : pfosten ? '🥅 Pfosten!' : by >= LATTE - R ? '⬆️ Drüber! Früher loslassen.' : '↔️ Daneben!';
         ui.skate({ punkte: L.tore, trick: text + ' · ' + L.tore + '/' + L.schuss });
         if (L.k) L.k.spiele(gehalten ? 'Jubeln' : 'Idle', { einmal: true });

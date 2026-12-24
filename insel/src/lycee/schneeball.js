@@ -3,6 +3,7 @@
 // weiter werfen, loslassen = Wurf auf das nächste Gegenüber vor dir. Die anderen weichen aus und werfen zurück – in Bewegung
 // bleiben hilft. Gezählt: deine Treffer und wie oft du getroffen wurdest. Ein Treffer = Schnee spritzt, die Figur zuckt.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 export function createSchneeball({ scene, steuerung, input, ui, ton = () => {}, vib = () => {}, holeFigur = async () => null }) {
   const X0 = 21.5, X1 = 36.5, Z0 = 7, Z1 = 21, MITTE = 14.6, G = 9.81;
@@ -92,11 +93,11 @@ export function createSchneeball({ scene, steuerung, input, ui, ton = () => {}, 
       k.t += dt; k.v.y -= G * dt; k.p.addScaledVector(k.v, dt); k.m.position.copy(k.p);
       if (k.wer === 'ich') {
         for (const x of L.leute) if (!k.weg && Math.hypot(k.p.x - x.p.x, k.p.z - x.p.z) < 0.45 && k.p.y > 0.2 && k.p.y < 1.9) {
-          k.weg = true; L.treffer++; x.getroffen++; x.zuck = 0.6; x.f.spiele('HitRecieve', { einmal: true }); x.anim = 'hit'; spritzer(k.p); ton('pling'); vib(15);
+          k.weg = true; L.treffer++; x.getroffen++; x.zuck = 0.6; x.f.spiele('HitRecieve', { einmal: true }); x.anim = 'hit'; spritzer(k.p); ton('pling'); vib(15); wucht.treffer(k.p, 0.65, { farbe: '#e8f4ff', farben: ['#ffffff', '#dcecff'], n: 26 });
           ui.skate({ punkte: L.treffer, trick: '❄️ ' + x.name + ' getroffen!' });
         }
       } else if (!k.weg && Math.hypot(k.p.x - pos.x, k.p.z - pos.z) < 0.45 && k.p.y > 0.2 && k.p.y < 1.9) {
-        k.weg = true; L.getroffen++; spritzer(k.p); ton('klack'); vib([20, 30]);
+        k.weg = true; L.getroffen++; spritzer(k.p); ton('klack'); vib([20, 30]); wucht.stoss(0.7); wucht.glanz('#dcecff');
         ui.skate({ trick: '💥 Erwischt! (' + L.getroffen + '×) – bleib in Bewegung' });
       }
       if (k.p.y < 0.05) { k.weg = true; if (k.t > 0.1) spritzer(k.p); }

@@ -17,6 +17,7 @@
 // Tasten zu zweit: Blau WASD · E Schuss · Q Pass · R Steil · T Trick · Shift links Sprint —
 // Rot Pfeile · Enter Schuss · Shift rechts Pass · / Steil · . Trick · Strg rechts Sprint.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 import { createPartikel } from './rennfx.js';
 
 const G = 9.81, R = 0.11;
@@ -200,7 +201,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       const schiessen = (x, ziel, tempo, hoch = 0) => {
         const dx = ziel.x - ball.p.x, dz = ziel.z - ball.p.z, l = Math.hypot(dx, dz) || 1;
         ball.v.set(dx / l * tempo, hoch, dz / l * tempo); ball.p.y = Math.max(ball.p.y, R + 0.02);
-        ball.vorletzter = ball.letzter; ball.letzter = x; ball.besitzer = null; x.sperre = 0.35; ton('f5_kick');
+        ball.vorletzter = ball.letzter; ball.letzter = x; ball.besitzer = null; x.sperre = 0.35; ton('f5_kick'); if (tempo > 13) wucht.treffer(ball.p, Math.min(0.5, 0.3 + (tempo - 13) * 0.02), { farbe: '#fff3cf', n: 8 });
         if (x.fig) x.fig.spiele('Kick_Right', { einmal: true }); x.anim = 'kick'; x.kickT = 0.45;
         ball.schuss = false; ball.passAn = null; ball.passVon = null; ball.passZiel = null;
       };
@@ -249,7 +250,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         if (vorn < -0.3) c -= 0.2;              // von hinten: schwer
         const bs = steuer(b); if (bs && bs.sprint) c += 0.12;   // wer sprintet, hat den Ball weiter weg
         if (b.trickCd > 0.2) c -= 0.12;         // gerade getrickst
-        ton('f5_zweikampf');
+        ton('f5_zweikampf'); wucht.staub(ball.p, 0.35, '#cfe0b8');
         if (Math.random() < c) {
           ball.besitzer = null; ball.v.set((x.p.x - b.p.x) * 2 + (Math.random() - 0.5) * 2, 0.5, (x.p.z - b.p.z) * 2 + (Math.random() - 0.5) * 2); b.sperre = 0.6; b.stun = 0.4;
           st[x.team].zweikampf++; if (x.eigen) statistik.ballgewinne++;
@@ -261,7 +262,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
         x.stun = 0.7; if (mensch(x)) msg('Daneben – kurz warten', '#ffd166', 0.7); return false;
       };
       // ---------- Tricks und Style (Straßenfußball) ----------
-      const bandeTon = (v) => { if (Math.abs(v) > 3) ton('f5_bande'); };
+      const bandeTon = (v) => { if (Math.abs(v) > 3) ton('f5_bande'); if (Math.abs(v) > 7) wucht.treffer(ball.p, 0.3, { farbe: '#dfe9f5', n: 7 }); };
       const feldPunkt = (x, z) => ({ x: Math.max(X0 + 0.6, Math.min(X1 - 0.6, x)), z: Math.max(ZA + 0.8, Math.min(ZB - 0.8, z)) });
       const stilDazu = (t, n) => {
         if (flow[t] > 0) return;
@@ -342,7 +343,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       let schuettel = 0;
       const KONF = ['#ff4d6d', '#ffd166', '#69db7c', '#4dabf7', '#b197fc', '#ffffff'];
       const torGefallen = (teamNr) => {
-        { const p = ball.p; for (let i = 0; i < 90; i++) { const w = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; fx.emit(p.x, Math.max(0.4, p.y) + 0.3, p.z, Math.cos(w) * v, 3 + Math.random() * 4, Math.sin(w) * v, KONF[i % 6], 1.3 + Math.random() * 0.8, 0.08, 3.2); } schuettel = 0.55; }
+        { const p = ball.p; for (let i = 0; i < 90; i++) { const w = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; fx.emit(p.x, Math.max(0.4, p.y) + 0.3, p.z, Math.cos(w) * v, 3 + Math.random() * 4, Math.sin(w) * v, KONF[i % 6], 1.3 + Math.random() * 0.8, 0.08, 3.2); } wucht.treffer(p, 1, { farbe: teamNr === 0 ? '#ffe08a' : '#ff9d8a', gross: 1.8, n: 24 }); if (teamNr === 0 || modus === 'gegeneinander') wucht.glanz(teamNr === 0 ? '#7fc4ff' : '#ff8a8a'); }
         stand[teamNr]++; tafel(); ton('f5_jubel'); vib(30);
         const schuetze = ball.letzter && ball.letzter.team === teamNr ? ball.letzter : null;
         const vorlage = ball.vorletzter && ball.vorletzter.team === teamNr && ball.vorletzter !== schuetze ? ball.vorletzter : null;
@@ -808,7 +809,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           knoepfe();
           kamera(dt);
           fx.update(dt, camera, leinwand ? leinwand.height : 800);
-          if (schuettel > 0) { schuettel -= dt; camera.position.x += (Math.random() - 0.5) * schuettel * 0.3; camera.position.y += (Math.random() - 0.5) * schuettel * 0.3; }
+          if (schuettel > 0) { schuettel -= dt; wucht.stoss(schuettel); }
         },
       };
     });

@@ -7,6 +7,7 @@
 // Hat ein Mitspieler den Ball: Q = „Hier!“ (Ball fordern). Verteidigung: E = klauen, Leertaste = springen/blocken.
 // Ohne Tasten: Joystick links (wie im Spiel), Knöpfe rechts. Shift oder Knopf „Sprint“ = schneller.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 import { WURF_ZEIT, WURF_MITTE, deckung, deckungName, wurfFenster, timing, timingName, trefferChance, kiNote } from './wurfmodell.js';
 
 const G = 9.81;
@@ -213,7 +214,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
       const korbleger = (x) => { springen(x, 0.7); werfen(x, 'gut', true); if (x.ich) msg(korbAbstand(x.p) < 1.2 && x.staerke > 0.9 ? 'Korbleger!' : 'Korbleger', '#cfe8ff', 0.7); };
       const blockVersuch = () => {
         const f = ball.flug; if (!f || f.art !== 'wurf' || f.t > 0.3 || f.geblockt) return;
-        if (dist(ich.p, f.von.p) < 1.5 && Math.random() < 0.45) { f.geblockt = true; ballFrei(new THREE.Vector3(ball.p.x, ball.p.y, ball.p.z), new THREE.Vector3((Math.random() - 0.5) * 4, 1.5, 3)); msg('BLOCK! ✋', '#7CFC9A', 1.2); statistik.bloecke++; vib(25); }
+        if (dist(ich.p, f.von.p) < 1.5 && Math.random() < 0.45) { f.geblockt = true; ballFrei(new THREE.Vector3(ball.p.x, ball.p.y, ball.p.z), new THREE.Vector3((Math.random() - 0.5) * 4, 1.5, 3)); msg('BLOCK! ✋', '#7CFC9A', 1.2); statistik.bloecke++; vib(25); wucht.treffer(ball.p, 0.8, { farbe: '#7CFC9A' }); }
       };
       const klauVersuch = (x) => {
         const hb = ball.halter; if (!hb || hb.team === x.team || x.stun > 0) return;
@@ -241,7 +242,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
       const spaeter = []; const nach = (sek, f) => spaeter.push({ t: sek, f });
       const ballwechsel = (grund) => { zustand = 'tot'; pause = 0.9; msg(grund, '#ffd166', 1.1); ton('sb_pfiff'); const neu = 1 - angriff; nach(0.9, () => { if (!ende) aufstellen(neu); }); };
       const korb = (f) => {
-        const t = f.von.team; stand[t] += f.punkte; tafel(); netz(); ton('sb_netz'); vib(15);
+        const t = f.von.team; stand[t] += f.punkte; tafel(); netz(); ton('sb_netz'); vib(15); wucht.treffer(RING, f.punkte === 2 ? 0.75 : 0.5, { farbe: t === 0 ? '#ffd166' : '#ff9d8a', n: 20 }); if (t === 0 && f.punkte === 2) wucht.glanz('#ffb347');
         if (f.von.ich) { statistik.punkte += f.punkte; if (f.punkte === 2) statistik.dreier++; }
         if (f.assist && f.assist.ich) statistik.assists++;
         const wer = f.von.ich ? 'Du' : f.von.name;
@@ -347,7 +348,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
             } else if (f.rein) {   // durchs Netz
               ball.zustand = 'netz'; ball.p.copy(RING); ball.v.set(0, -2.5, 0.2); korb(f);
             } else {               // Ring: abprallen
-              ton('sb_ring'); netz();
+              ton('sb_ring'); netz(); wucht.treffer(ball.p, 0.28, { farbe: '#ffd9b8', n: 6 });
               const ax = ball.p.x - RING.x, az = ball.p.z - RING.z, l = Math.hypot(ax, az) || 1;
               ballFrei(ball.p, new THREE.Vector3(ax / l * (2 + Math.random() * 2.5) + (Math.random() - 0.5), 2.5 + Math.random() * 2, Math.abs(az / l) * (2 + Math.random() * 3) + 1));
               uhr = WURFUHR;

@@ -15,6 +15,7 @@
 // Tasten: WASD laufen · Leertaste/E halten = Wurf (am Korb tippen = Korbleger/Dunk) · Q Pass · R Move · F Block stellen ·
 // Shift Sprint. Abwehr: Leertaste Block/Hände hoch · Q Klauen · R Wechseln.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 import { createPartikel } from './rennfx.js';
 import { WURF_ZEIT, WURF_MITTE, deckung, deckungName, wurfFenster, timing, timingName, trefferChance, wurfWert, kiNote } from './wurfmodell.js';
 
@@ -316,7 +317,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         if (d < 1.5 && Math.random() < (f.korbleger ? 0.38 : 0.3) * (x === ctrl ? 1.15 : x.k) * (f.dunk ? 0.3 : 1)) {
           f.geblockt = true; x.st.blk++;
           ballFrei(new THREE.Vector3(ball.p.x, ball.p.y, ball.p.z), new THREE.Vector3((Math.random() - 0.5) * 5, 1.2, (Math.random() - 0.5) * 5));
-          msg(x.team === 0 ? 'BLOCK! ✋' : x.name + ' blockt!', x.team === 0 ? '#7CFC9A' : '#ffb4a2', 1.2); vib(25); ton('b5_jubel');
+          msg(x.team === 0 ? 'BLOCK! ✋' : x.name + ' blockt!', x.team === 0 ? '#7CFC9A' : '#ffb4a2', 1.2); vib(25); ton('b5_jubel'); wucht.treffer(ball.p, 0.8, { farbe: x.team === 0 ? '#7CFC9A' : '#ffb4a2' });
         } else if (d < 0.7 && x === ctrl) x.ctrlFoul = 0.6;   // zu nah, zu wild: Foulgefahr
       };
       const klauVersuch = (x) => {
@@ -395,6 +396,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
       };
       const korbErzielt = (f, punkte) => {
         const t = f.von.team; stand[t] += punkte; tafel(); netz(zielKorb(t).netz); ton('b5_netz'); vib(15);
+        { const k = zielKorb(t), o = new THREE.Vector3(k.x, RING_Y - 0.1, k.z); wucht.treffer(o, f.dunk ? 1 : punkte === 3 ? 0.7 : 0.5, { farbe: t === 0 ? '#ffd166' : '#ff9d8a', gross: f.dunk ? 1.5 : 1.1, n: 20 }); if (t === 0 && (f.dunk || punkte === 3)) wucht.glanz('#ffb347'); }
         f.von.st.pkt += punkte; f.von.st.treffer++; if (punkte === 3) f.von.st.dreier++;
         if (f.assist) f.assist.st.ass++;
         const wer = f.von === ctrl ? 'Du' : f.von.name;
@@ -620,7 +622,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
         const nx = dx / r, nz = dz / r;
         const weit = Math.random() < 0.2 ? 1.6 : 1;   // ab und zu ein langer Rebound
         ball.v.set(nx * (0.9 + Math.random() * 1.3) * weit + (Math.random() - 0.5) * 0.9, 1.8 + Math.random() * 1.9, nz * (0.9 + Math.random() * 1.3) * weit + (Math.random() - 0.5) * 0.9);
-        ton('b5_ring'); netz(k.netz);
+        ton('b5_ring'); netz(k.netz); wucht.treffer(ball.p, 0.28, { farbe: '#ffd9b8', n: 6 });
       };
       const ballTick = (dt) => {
         if (ball.zustand === 'gehalten' && ball.halter) {
@@ -863,7 +865,7 @@ export function createBasket5({ scene, camera, steuerung, input, root, audio, ho
           $('kraft').style.width = Math.round(ctrl.ausdauer * 100) + '%'; $('kraft').classList.toggle('leer', ctrl.ausdauer < 0.3);
           knoepfe();
           kamera(dtEcht);
-          if (schuettel > 0) { schuettel -= dtEcht; camera.position.x += (Math.random() - 0.5) * schuettel * 0.3; camera.position.y += (Math.random() - 0.5) * schuettel * 0.3; }
+          if (schuettel > 0) { schuettel -= dtEcht; wucht.stoss(schuettel); }
           // Test/Zuschauen: die gesteuerte Person spielt selbst (auto)
           if (auto && spiel && ball.halter === ctrl && ctrl.team === 0) { /* läuft über die KI oben */ }
         },

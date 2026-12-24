@@ -11,6 +11,7 @@
 // Weg der Objektkugel und der Weißen · Fouls (Weiße versenkt, nichts getroffen, falsche Kugel zuerst) → freie Kugel (Weiße frei hinlegen)
 // · 8 beim Anstoß kommt zurück · offener Tisch nach dem Anstoß · Gegner rechnet Stöße über Geisterkugel und Kraft zur Strecke.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 export const BILLARD_TISCH = { x: 11.8, z: -10.2, T: 0.8, L: 1.6, B: 0.8 };
 export const KUGEL_R = 0.026;
@@ -318,7 +319,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     if (!Sx.demo) { Sx.spin = { x: 0, y: 0 }; if (Sx.spinPunkt) Sx.spinPunkt(); }
     Sx.phase = 'rollen'; Sx.t = 0; Sx.versenkt = []; Sx.ersterKontakt = null; Sx.weisseDrin = false; Sx.banden = 0;
     Sx.stossRi = Sx.ri; Sx.spinJetzt = sp.y; Sx.start = { x: weisse.x, z: weisse.z }; Sx.restVor = rest(Sx, Sx.dran); Sx.sorteVor = sollSorte(Sx, Sx.dran);
-    if (!Sx.demo) { ton('klack'); vib(14); } hilfenAus();
+    if (!Sx.demo) { ton('klack'); vib(14); wucht.treffer(weisse.m.getWorldPosition(new THREE.Vector3()), 0.2 + 0.6 * kraft, { farbe: '#ffffff', mass: 0.2, n: 6, stopp: 0, ton: kraft > 0.55 }); } hilfenAus();
   }
   // ---------- Gegner (KI) ----------
   const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += Math.random(); return (u - 3) / Math.sqrt(0.5); };
@@ -571,7 +572,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
       queue.visible = false;
       const n = Math.ceil(dt / 0.002), h = dt / n;
       for (let i = 0; i < n; i++) schritt(h, (art, a, c, imp) => {
-        if (art === 'tasche') { Sx.versenkt.push(a); if (a === weisse) Sx.weisseDrin = true; if (!demo) { ton(a === weisse ? 'klack' : 'pling'); vib(10); } }
+        if (art === 'tasche') { Sx.versenkt.push(a); if (a === weisse) Sx.weisseDrin = true; if (!demo) { ton(a === weisse ? 'klack' : 'pling'); vib(10); wucht.treffer(a.m.getWorldPosition(new THREE.Vector3()), a === weisse ? 0.4 : 0.6, { farbe: a === weisse ? '#ff8a8a' : '#ffd166', mass: 0.24, boden: true, n: 14, stopp: 0 }); } }
         if (art === 'kugel' && !Sx.ersterKontakt && (a === weisse || c === weisse)) {
           Sx.ersterKontakt = a === weisse ? c : a;
           if (Sx.spinJetzt) { const weg = Math.hypot(weisse.x - Sx.start.x, weisse.z - Sx.start.z), f = Math.exp(-weg / 1.4); weisse.vx += Math.cos(Sx.stossRi) * Sx.spinJetzt * imp * 0.6 * f; weisse.vz += Math.sin(Sx.stossRi) * Sx.spinJetzt * imp * 0.6 * f; }   // Effet greift

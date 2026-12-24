@@ -25,6 +25,7 @@
 // Tasten allein: WASD laufen/zielen · E oder Leertaste = Spielen (Baggern, Pritschen, Springen, Block, Aufschlag halten) ·
 // Q = Legen / sicherer Aufschlag. Zu zweit: Blau WASD · E · Q — Rot Pfeile · Enter · Shift rechts.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 import { raumMaterial, belagBild } from './oberflaeche.js';
 import { createPartikel } from './rennfx.js';
 
@@ -274,6 +275,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         x.pose = POSE[art] || 'bagger'; x.poseT = art === 'angriff' ? 0.45 : 0.4;
         ton(art === 'angriff' ? 'v4_schmetter' : art === 'block' ? 'v4_block' : art === 'zuspiel' || art === 'leger' || art === 'dump' ? 'v4_pritsch' : 'v4_bagger');
         if (q >= 0.95 && art !== 'block') { st[x.team].perfekt++; if (x.eigen || steuer(x)) ich.perfekt++; rhythmusDazu(x.team, steuer(x) ? 9 : 4); }
+        if (art === 'angriff') wucht.treffer(ball.p, ball.power ? 1 : q >= 0.95 ? 0.75 : 0.5, { farbe: ball.power ? '#ffb347' : farbeTeam(x.team), n: 16 }); else if (art === 'block') wucht.treffer(ball.p, 0.7, { farbe: '#cfe8ff' }); else if (q >= 0.95) wucht.treffer(ball.p, 0.3, { farbe: '#7CFC9A', n: 8 });
         gelassen = -1;
         planen();
       };
@@ -577,7 +579,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         if (ball.p.y <= BODEN + R) {
           ball.p.y = BODEN + R;
           if (!ball.gelandet) { ball.gelandet = true; landen(); }
-          if (Math.abs(ball.v.y) > 1.2) { ton('v4_boden'); ball.v.y = Math.abs(ball.v.y) * 0.42; ball.v.x *= 0.6; ball.v.z *= 0.6; }
+          if (Math.abs(ball.v.y) > 1.2) { ton('v4_boden'); wucht.staub(ball.p, Math.min(1, Math.abs(ball.v.y) / 14), '#ffe6c9'); ball.v.y = Math.abs(ball.v.y) * 0.42; ball.v.x *= 0.6; ball.v.z *= 0.6; }
           else { ball.v.y = 0; ball.v.x *= Math.max(0, 1 - dt * 2.5); ball.v.z *= Math.max(0, 1 - dt * 2.5); }
         }
       };
@@ -629,7 +631,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
         }
         const farbe = farbeTeam(modus === 'gegeneinander' ? sieger : sieger === 0 ? 0 : 1);
         msg(text + '  ' + stand[0] + ':' + stand[1], farbe, 2.0); kom(text);
-        if (highlight && (sieger === 0 || modus === 'gegeneinander')) { konfetti(ball.p, 70); schuettel = 0.45; }
+        if (highlight && (sieger === 0 || modus === 'gegeneinander')) { konfetti(ball.p, 70); wucht.stoss(0.6); wucht.glanz(farbe); }
         ton(sieger === 0 || modus === 'gegeneinander' ? 'v4_jubel' : 'v4_pfiff'); vib(sieger === 0 ? 20 : 8);
         for (const x of team(sieger)) if (x.fig && !x.eigen && Math.random() < 0.8) { x.fig.spiele('Jubeln', { einmal: true }); x.anim = 'jubel'; x.animT = 1.6; }
         rally = 0; rallyNetz = 0;
@@ -1099,7 +1101,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
           knoepfe();
           kamera(dt);
           fx.update(dt, camera, leinwand ? leinwand.height : 800);
-          if (schuettel > 0) { schuettel -= dt; camera.position.x += (Math.random() - 0.5) * schuettel * 0.25; camera.position.y += (Math.random() - 0.5) * schuettel * 0.25; }
+          if (schuettel > 0) { schuettel -= dt; wucht.stoss(schuettel); }
         },
       };
     });

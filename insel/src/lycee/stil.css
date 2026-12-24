@@ -2289,3 +2289,7 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-k-wer .ly-w-bild::before, .ly-k-wer .ly-w-bild::after { content: none; }
 .ly-k-wer .ly-w-mreihe { flex-wrap: nowrap; } .ly-k-wer .ly-w-mreihe button { flex: 0 1 34px; min-width: 0; padding-left: 0; padding-right: 0; }
 .ly-k-wer .ly-primaer { width: 100%; min-height: 58px; border: 0; background: linear-gradient(180deg, #ffce6b, #f2a53a); color: #1a2640; font-size: 20px; font-weight: 900; }
+/* Großer Moment: der Bildrand leuchtet einmal weich auf (wucht.js) */
+.ly-glanz { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; background: radial-gradient(ellipse at center, transparent 52%, var(--gl, #ffd166) 130%); mix-blend-mode: screen; }
+.ly-glanz.an { animation: ly-glanz 1.1s ease-out; }
+@keyframes ly-glanz { 0% { opacity: 0; } 18% { opacity: .85; } 100% { opacity: 0; } }

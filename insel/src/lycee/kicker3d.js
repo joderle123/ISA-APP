@@ -8,6 +8,7 @@
 //   Rollt der Ball beim Ausholen an deine Figur, stoppst du ihn und kannst in Ruhe zielen. Kurz tippen = schneller Schuss.
 // • Zu zweit an einem Gerät: Blau links (W/S + Leertaste, linke Bildschirmhälfte), Rot rechts (↑/↓ + Enter, rechte Hälfte).
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 
 export const KICKER_TISCH = { x: 16.2, z: -10.6, T: 0.86, L: 1.36, B: 0.76, TOR: 0.22 };
 // Stangen von links (blaues Tor) nach rechts (rotes Tor): Position u, Team, Anzahl, Abstand
@@ -77,6 +78,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
   };
   zaehlwerk(0, 0);
   // ---------- Ball und Schatten ----------
+  const _wp = new THREE.Vector3();
   const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 14), mat('#f7f4ea', { roughness: 0.35 })); ball.castShadow = true; root.add(ball);
   const schatten = new THREE.Mesh(new THREE.CircleGeometry(R * 1.1, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
   schatten.rotation.x = -Math.PI / 2; root.add(schatten);
@@ -228,7 +230,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     b.vu = du / l * tempo; b.vv = dv / l * tempo;
     b.u = st.u + v * (R + FR + 0.004); b.v = THREE.MathUtils.clamp(b.v, fv - FR, fv + FR);
     st.kick = null; st.schwung = Math.max(st.schwung, 0.18);
-    if (!Lx.demo) { ton('klack'); vib(kraft > 0.8 ? 14 : 8); }
+    if (!Lx.demo) { ton('klack'); vib(kraft > 0.8 ? 14 : 8); wucht.treffer(ball.getWorldPosition(_wp), 0.2 + 0.5 * kraft, { farbe: f === 'b' ? '#9fd0ff' : '#ffb0bb', mass: 0.22, n: 8, stopp: kraft > 0.8 ? 0.045 : 0, ton: kraft > 0.6 }); }
     if (!Lx.demo && Lx.st) { Lx.letzter = st; if (f === 'b') { Lx.st.schuesse++; if (kraft > 0.8) Lx.st.hammer++; } }
   }
   // KI-Ziel: eine Lücke zwischen den gegnerischen Figuren suchen
@@ -381,7 +383,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     zaehlwerk(Lx.ich, Lx.er); Lx.tafel();
     torLicht[seite > 0 ? 1 : 0].material.opacity = 1;
     const fuerMich = seite > 0 || Lx.zuZweit;
-    ton(fuerMich ? 'melodie2' : 'klack'); vib(fuerMich ? [20, 30, 20] : 30);
+    ton(fuerMich ? 'melodie2' : 'klack'); vib(fuerMich ? [20, 30, 20] : 30); wucht.treffer(ball.getWorldPosition(_wp), 1, { farbe: seite > 0 ? '#7fc4ff' : '#ff8a9a', mass: 0.32, gross: 1.4, n: 26 }); if (fuerMich) wucht.glanz(seite > 0 ? '#7fc4ff' : '#ff8a9a');
     if (fuerMich && ui && ui.konfetti) ui.konfetti(28);
     Lx.msg(Lx.zuZweit ? '⚽ TOR für ' + (seite > 0 ? Lx.nameB : Lx.nameR) + '!' : seite > 0 ? '⚽ TOR!' + extra : 'Tor für ' + Lx.gegner, seite > 0 ? '#9fd0ff' : '#ffb0bb');
     if (Lx.gf && Lx.gf.spiele) Lx.gf.spiele(seite > 0 ? 'Idle' : 'Jubeln', { einmal: true });

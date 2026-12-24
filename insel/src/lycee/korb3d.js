@@ -4,6 +4,7 @@
 // Ring und Brett ab, das Netz schwingt. Modi: Freiwürfe, Dreier (drei Positionen), H-O-R-S-E gegen Ben.
 // Kein Zufall bei perfektem Timing und gerader Richtung: grün + gerade = Swish.
 import * as THREE from 'three';
+import { wucht } from './wucht.js';
 import { wurfFenster, wurfArt } from './wurfmodell.js';
 
 const G = 9.81, BALL_R = 0.12, RING_R = 0.23, ROHR = 0.018, RING_Y = 3.05;
@@ -67,7 +68,7 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
       _v.subVectors(p, _q); const d = _v.length();
       if (d < BALL_R + ROHR) {
         _v.divideScalar(d); const vn = v.dot(_v);
-        if (vn < 0) { v.addScaledVector(_v, -(1 + 0.5) * vn); v.multiplyScalar(0.88); f.ring++; if (f.ring < 6) ton('klack'); }
+        if (vn < 0) { v.addScaledVector(_v, -(1 + 0.5) * vn); v.multiplyScalar(0.88); f.ring++; if (f.ring < 6) ton('klack'); if (f.ring === 1) wucht.treffer(p, 0.25, { farbe: '#ffd9b8', n: 5 }); }
         p.copy(_q).addScaledVector(_v, BALL_R + ROHR + 0.001);
       }
     }
@@ -75,7 +76,7 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
     const n = k.n, vorne = (p.x - k.brett.x) * n.x + (p.z - k.brett.z) * n.z, quer = (p.x - k.brett.x) * n.z - (p.z - k.brett.z) * n.x, vn = v.x * n.x + v.z * n.z;
     if (vorne < BALL_R && vorne > -0.2 && Math.abs(quer) < 0.9 && p.y > 2.9 && p.y < 3.95 && vn < 0) { v.x -= 1.6 * vn * n.x; v.z -= 1.6 * vn * n.z; p.x += (BALL_R - vorne) * n.x; p.z += (BALL_R - vorne) * n.z; f.brett = true; ton('klack'); }
     // Durch den Ring nach unten?
-    if (!f.drin && vorY > R.y && p.y <= R.y && Math.hypot(p.x - R.x, p.z - R.z) < RING_R - BALL_R * 0.35) { f.drin = true; netze[lauf.ki].schwing = 1; ton(f.ring || f.brett ? 'pling' : 'pling'); }
+    if (!f.drin && vorY > R.y && p.y <= R.y && Math.hypot(p.x - R.x, p.z - R.z) < RING_R - BALL_R * 0.35) { f.drin = true; netze[lauf.ki].schwing = 1; ton('pling'); wucht.treffer(R, f.ring || f.brett ? 0.42 : 0.58, { farbe: f.ring || f.brett ? '#ffd166' : '#7CFC9A', n: 18 }); }
     // Boden
     if (p.y < BALL_R) { p.y = BALL_R; if (v.y < 0) v.y = -v.y * 0.62; v.x *= 0.82; v.z *= 0.82; if (!f.boden) { f.boden = true; ton('klack'); } }
   }
