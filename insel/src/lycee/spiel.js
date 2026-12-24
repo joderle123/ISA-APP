@@ -1304,7 +1304,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Volleyball 4 gegen 4 (10.12.2026): Annahme, Zuspiel, Angriff, Block – allein, zu zweit gegeneinander oder zusammen
   const volley4 = createVolley4({ scene, camera, steuerung, input, root, audio, holeFigur: holeB5Figur, vib });
   // Abfahrts-Wettkampf (Dez. 2026): Skate-Downhill und – freischaltbar – Snowboard auf der Gipfel-Piste (rennen.js)
-  const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, holeFigur: (m) => holeSpielFigur(m.id) });
+  const rennen = createRennen({ scene, camera, steuerung, root, audio, vib, leicht: q.name === 'low', holeFigur: (m) => holeSpielFigur(m.id) });
   const PREIS_SNOW = 60;
   // Brett-Designs: was man tun muss, um sie freizuschalten (Medaillen, Siege, FLOW, Tages-Challenges) – nie mit Jetons
   const rennM = () => (S && S.merke) || {};
@@ -2052,7 +2052,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const drin = !!welt.raumBei(steuerung.pos.x, steuerung.pos.z), u = sky.snow.material.uniforms;
     u.uAmt.value = drin ? 0 : schneeJetzt; sky.snow.visible = !drin; u.uTime.value = performance.now() / 1000; u.uCam.value.copy(camera.position);
   }
-  wucht.start({ scene, camera, root, audio, leicht: rr.level === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
+  wucht.start({ scene, camera, root, audio, leicht: q.name === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
   const loop = createLoop({ render: () => { if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {

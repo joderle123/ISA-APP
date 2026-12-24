@@ -7,6 +7,8 @@
 // Auf Geländer springen = Grind (mit Lenken die Balance halten). Rennen gegen drei aus der Klasse oder Trick-Lauf allein (Medaillen).
 import * as THREE from 'three';
 import { createRennBeat, createPartikel } from './rennfx.js';
+import { wucht } from './wucht.js';
+import { ZEIT, baueStadt, baueBerg, strassenTextur, pistenTextur, schneeGlanz, schanzenTextur, hindernis, rwBogen, abschnitte } from './rennwelt.js';
 
 const DS = 1;   // Abstand der Streckenpunkte (m)
 const ARTEN = {
@@ -122,7 +124,7 @@ function bauStrecke(art) {
   return { A, L, N, K, Y, B, X, Z, PSI, kickers, rails, hind, wellen, start: 6, ziel: L - 40 };
 }
 
-export function createRennen({ scene, camera, steuerung, root, audio, holeFigur = null, vib = () => {} }) {
+export function createRennen({ scene, camera, steuerung, root, audio, holeFigur = null, vib = () => {}, leicht = false }) {
   const h = audio && audio.helpers;
   if (h) {
     audio.register('rn_piep', (ctx, bus) => { const t = ctx.currentTime; h.tone('square', 660, t, 0.002, 0.12, 0.06, bus); });
@@ -154,26 +156,6 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   function weltPunkt(T, s, d, y, out) { mitte(T, s, _m); const fx = Math.sin(_m.psi), fz = Math.cos(_m.psi); return out.set(O.x + _m.x - fz * d, O.y + y, O.z + _m.z + fx * d); }   // rechts = (−fz, fx)
 
   // ---------- Strecke bauen (Mesh) ----------
-  function texturBahn(art) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
-    if (art === 'skate') {
-      g.fillStyle = '#4a4f58'; g.fillRect(0, 0, 256, 512);
-      for (let i = 0; i < 2600; i++) { const v = 60 + Math.random() * 50; g.fillStyle = 'rgba(' + v + ',' + v + ',' + (v + 6) + ',0.5)'; g.fillRect(Math.random() * 256, Math.random() * 512, 2, 2); }
-      g.fillStyle = '#f2f2f2'; g.fillRect(8, 0, 6, 512); g.fillRect(242, 0, 6, 512);
-      g.fillStyle = '#ffd166'; g.fillRect(124, 0, 8, 220);
-    } else {
-      g.fillStyle = '#f4f8fc'; g.fillRect(0, 0, 256, 512);
-      for (let i = 0; i < 1600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(200,215,235,0.35)' : 'rgba(255,255,255,0.6)'; g.fillRect(Math.random() * 256, Math.random() * 512, 3, 3); }
-      g.strokeStyle = 'rgba(170,190,220,0.35)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { g.beginPath(); const x0 = 20 + i * 27; g.moveTo(x0, 0); g.bezierCurveTo(x0 + 18, 170, x0 - 18, 340, x0, 512); g.stroke(); }
-      g.fillStyle = 'rgba(40,110,220,0.55)'; for (let y = 0; y < 512; y += 64) { g.fillRect(2, y, 6, 30); g.fillRect(248, y + 32, 6, 30); }
-    }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
-  }
-  function textTextur(text, bg, fg, w = 1024, hh = 160) {
-    const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d');
-    g.fillStyle = bg; g.fillRect(0, 0, w, hh); g.fillStyle = fg; g.font = '900 ' + Math.round(hh * 0.62) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, hh / 2 + 4);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  }
   function bandMesh(T, d0, d1, n, yFn, mat, vScale = 10, uv = true) {
     const pos = [], uvs = [], idx = []; const p = new THREE.Vector3();
     for (let i = 0; i < T.N; i += 1) {
@@ -215,50 +197,16 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
     const T = bauStrecke(art), A = T.A, W = A.breite / 2, G = new THREE.Group(); G.name = 'rennstrecke-' + art; G.visible = false; scene.add(G);
     const basisY = (s, d) => { mitte(T, s, _m); return _m.y + _m.b * d + wellenH(T, s); };
     // Fahrbahn
-    G.add(bandMesh(T, -W, W, 12, basisY, new THREE.MeshLambertMaterial({ map: texturBahn(art) }), art === 'skate' ? 14 : 22));
+    G.add(bandMesh(T, -W, W, 12, basisY, art === 'skate' ? new THREE.MeshLambertMaterial({ map: strassenTextur() }) : schneeGlanz(new THREE.MeshLambertMaterial({ map: pistenTextur() })), art === 'skate' ? 14 : 22));
     const rnd = zufall(A.seed + 99), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), M = new THREE.Matrix4(), farbe = new THREE.Color(), oben = new THREE.Vector3(0, 1, 0);
-    const setze = (im, i, s, d, y, sx, sy, sz, drehen = 0) => { mitte(T, s, _m); weltPunkt(T, s, d, y, p); q.setFromAxisAngle(oben, _m.psi + drehen); sc.set(sx, sy, sz); M.compose(p, q, sc); im.setMatrixAt(i, M); };
-    if (art === 'skate') {
-      // Gehwege, Häuser, Gitter, Laternen, Zuschauer
-      const geh = new THREE.MeshLambertMaterial({ color: '#a9a49b' });
-      for (const sg of [-1, 1]) G.add(bandMesh(T, sg > 0 ? W : -W - 4, sg > 0 ? W + 4 : -W, 2, (s, d) => basisY(s, sg * W) + 0.14, geh, 10, false));
-      const fenster = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 256); g.fillStyle = '#41506a'; for (let y = 12; y < 250; y += 40) for (let x = 12; x < 120; x += 38) g.fillRect(x, y, 24, 26); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-      const nH = Math.floor(T.L / 12) * 2, haus = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: fenster }), nH);
-      const PAL = ['#e8c39e', '#d98e73', '#c9d6df', '#f2e2b8', '#b8c4a3', '#e3a99b', '#d4c1e0', '#f0f0e8'];
-      let hi = 0;
-      for (let s = 0; s < T.L - 6 && hi < nH - 1; s += 12) for (const sg of [-1, 1]) { const tief = 8 + rnd() * 4, hoch = 7 + rnd() * 12; setze(haus, hi, s + 6, sg * (W + 4 + tief / 2), basisY(s + 6, sg * W) + hoch / 2, tief, hoch, 11); haus.setColorAt(hi, farbe.set(PAL[Math.floor(rnd() * PAL.length)])); hi++; }
-      haus.count = hi; G.add(haus);
-      const nG = Math.floor(T.L / 2.5) * 2, gitter = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 1, 2.3), new THREE.MeshLambertMaterial({ color: '#c8ccd2' }), nG);
-      let gi = 0; for (let s = 0; s < T.L - 2 && gi < nG - 1; s += 2.5) for (const sg of [-1, 1]) { setze(gitter, gi++, s, sg * (W + 0.25), basisY(s, sg * W) + 0.65, 1, 1, 1); }
-      gitter.count = gi; G.add(gitter);
-      const nL = Math.floor(T.L / 26) * 2, mast = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 6, 8), new THREE.MeshLambertMaterial({ color: '#3a3f4b' }), nL);
-      let li = 0; for (let s = 10; s < T.L && li < nL - 1; s += 26) for (const sg of [-1, 1]) setze(mast, li++, s, sg * (W + 1.4), basisY(s, sg * W) + 3.1, 1, 1, 1);
-      mast.count = li; G.add(mast);
-      const nZ = Math.floor(T.L / 1.6) * 2, leute = new THREE.InstancedMesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.22, 0.95, 3, 8) : new THREE.CylinderGeometry(0.22, 0.22, 1.4, 8), new THREE.MeshLambertMaterial({ color: '#ffffff' }), nZ);
-      let zi = 0; for (let s = 2; s < T.L && zi < nZ - 1; s += 1.6) for (const sg of [-1, 1]) { if (rnd() < 0.45) continue; setze(leute, zi, s + rnd(), sg * (W + 0.9 + rnd() * 2.2), basisY(s, sg * W) + 0.85, 1, 0.9 + rnd() * 0.25, 1); leute.setColorAt(zi, farbe.setHSL(rnd(), 0.6, 0.55)); zi++; }
-      leute.count = zi; G.add(leute);
-    } else {
-      // Schneewälle, Zäune, Tannen, Felsen, Berge
-      const schnee = new THREE.MeshLambertMaterial({ color: '#f7fbff' });
-      for (const sg of [-1, 1]) G.add(bandMesh(T, sg > 0 ? W : -W - 26, sg > 0 ? W + 26 : -W, 6, (s, d) => basisY(s, sg * W) + Math.pow(Math.max(0, Math.abs(d) - W) / 26, 1.6) * 9 + Math.sin(s * 0.11 + d) * 0.3, schnee, 20, false));
-      const nP = Math.floor(T.L / 3) * 2, pfosten = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.04, 0.04, 1.3, 6), new THREE.MeshLambertMaterial({ color: '#ff7a1a' }), nP);
-      let pi = 0; for (let s = 0; s < T.L - 2 && pi < nP - 1; s += 3) for (const sg of [-1, 1]) setze(pfosten, pi++, s, sg * (W + 0.3), basisY(s, sg * W) + 0.65, 1, 1, 1);
-      pfosten.count = pi; G.add(pfosten);
-      const netz = new THREE.MeshLambertMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, side: THREE.DoubleSide });
-      for (const sg of [-1, 1]) { const pos = [], idx = []; for (let i = 0; i < T.N; i++) { const s = i * DS; weltPunkt(T, s, sg * (W + 0.3), basisY(s, sg * W) + 0.15, p); pos.push(p.x, p.y, p.z); weltPunkt(T, s, sg * (W + 0.3), basisY(s, sg * W) + 1.15, p); pos.push(p.x, p.y, p.z); if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); G.add(new THREE.Mesh(g, netz)); }
-      const nT = Math.floor(T.L / 4) * 2, krone = new THREE.InstancedMesh(new THREE.ConeGeometry(1.6, 5.5, 7), new THREE.MeshLambertMaterial({ color: '#2f6b4f' }), nT), stamm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.28, 1.6, 6), new THREE.MeshLambertMaterial({ color: '#5a3d2b' }), nT);
-      let ti = 0; for (let s = 0; s < T.L && ti < nT - 1; s += 4) for (const sg of [-1, 1]) { if (rnd() < 0.35) continue; const d = sg * (W + 3 + rnd() * 20), gr = 0.7 + rnd() * 0.9, y0 = basisY(s, sg * W) + Math.pow((Math.abs(d) - W) / 26, 1.6) * 9; setze(krone, ti, s + rnd() * 3, d, y0 + 1.4 * gr + 2.7 * gr, gr, gr, gr); setze(stamm, ti, s + rnd() * 3, d, y0 + 0.8 * gr, gr, gr, gr); krone.setColorAt(ti, farbe.setHSL(0.38 + rnd() * 0.05, 0.45, 0.22 + rnd() * 0.1)); ti++; }
-      krone.count = ti; stamm.count = ti; G.add(krone, stamm);
-      const berg = new THREE.MeshLambertMaterial({ color: '#c9d6e6' }), gipfel = new THREE.MeshLambertMaterial({ color: '#ffffff' });
-      for (let i = 0; i < 9; i++) { const s = (i / 9) * T.L, sg = i % 2 ? 1 : -1; mitte(T, s, _m); const hb = 120 + rnd() * 140, b = new THREE.Mesh(new THREE.ConeGeometry(hb * 0.9, hb, 9), berg); weltPunkt(T, s, sg * (220 + rnd() * 160), _m.y + hb / 2 - 30, b.position); G.add(b); const gp = new THREE.Mesh(new THREE.ConeGeometry(hb * 0.3, hb * 0.34, 9), gipfel); gp.position.copy(b.position); gp.position.y += hb * 0.33; G.add(gp); }
-    }
+    const setze = (im, i, s, d, y, sx, sy, sz, drehen = 0) => { mitte(T, s, _m); weltPunkt(T, s, d, y, p); q.setFromAxisAngle(oben, _m.psi + drehen); sc.set(sx, sy, sz); M.compose(p, q, sc); im.setMatrixAt(i, M); if (im._s) im._s[i] = s; };
+    const K = { T, A, W, G, rnd, mitte, weltPunkt, basisY, bandMesh, setze, szene: scene, leicht }, kulisse = art === 'skate' ? baueStadt(K) : baueBerg(K);
     // Schanzen (genau die Form aus der Physik)
-    const holz = new THREE.MeshLambertMaterial({ color: art === 'skate' ? '#c8955a' : '#eef5ff' }), seite = new THREE.MeshLambertMaterial({ color: art === 'skate' ? '#8a6038' : '#cfdcec' });
+    const holz = new THREE.MeshLambertMaterial({ map: schanzenTextur(art) }), seite = new THREE.MeshLambertMaterial({ color: art === 'skate' ? '#8a6038' : '#cfdcec' });
     for (const k of T.kickers) {
-      const pos = [], idx = [], n = 10; const P = (s, d, y) => { weltPunkt(T, s, d, y, p); pos.push(p.x, p.y, p.z); return pos.length / 3 - 1; };
+      const pos = [], idx = [], uvs = [], n = 10; const P = (s, d, y) => { weltPunkt(T, s, d, y, p); pos.push(p.x, p.y, p.z); uvs.push((d - k.d0) / (k.d1 - k.d0), (s - k.s0) / k.len); return pos.length / 3 - 1; };
       for (let i = 0; i <= n; i++) { const s = k.s0 + k.len * i / n, hh = k.h * Math.pow(i / n, 1.7); P(s, k.d0, basisY(s, k.d0) + hh); P(s, k.d1, basisY(s, k.d1) + hh); if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, holz); m.castShadow = true; G.add(m);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, holz); m.receiveShadow = true; m.castShadow = true; G.add(m);
       // Seiten und Rückwand
       const sp = [], si = []; const Q = (s, d, y) => { weltPunkt(T, s, d, y, p); sp.push(p.x, p.y, p.z); return sp.length / 3 - 1; };
       for (const d of [k.d0, k.d1]) for (let i = 0; i < n; i++) { const s0 = k.s0 + k.len * i / n, s1 = k.s0 + k.len * (i + 1) / n; const a = Q(s0, d, basisY(s0, d)), b = Q(s1, d, basisY(s1, d)), c = Q(s1, d, basisY(s1, d) + k.h * Math.pow((i + 1) / n, 1.7)), e = Q(s0, d, basisY(s0, d) + k.h * Math.pow(i / n, 1.7)); si.push(a, b, c, a, c, e); }
@@ -279,17 +227,13 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       for (let i = 0; i <= 3; i++) { const s = r.s0 + (r.s1 - r.s0) * i / 3, st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, r.hy, 6), stahl); weltPunkt(T, s, r.d, basisY(s, r.d) + r.hy / 2, st.position); G.add(st); }
     }
     // Hindernisse
-    const hg = art === 'skate' ? new THREE.ConeGeometry(0.3, 0.75, 10) : new THREE.DodecahedronGeometry(0.7, 0), hm = new THREE.MeshLambertMaterial({ color: art === 'skate' ? '#ff7a1a' : '#7d8794' });
-    const him = new THREE.InstancedMesh(hg, hm, Math.max(1, T.hind.length)); T.hind.forEach((o, i) => setze(him, i, o.s, o.d, basisY(o.s, o.d) + (art === 'skate' ? 0.37 : 0.35), 1, art === 'skate' ? 1 : 0.8, 1, rnd() * 3)); him.count = T.hind.length; him.castShadow = true; G.add(him);
+    const him = hindernis(art)(T.hind.length); T.hind.forEach((o, i) => setze(him, i, o.s, o.d, basisY(o.s, o.d) + (art === 'skate' ? 0.37 : 0.35), 1, art === 'skate' ? 1 : 0.8, 1, rnd() * 3)); him.count = T.hind.length; him.castShadow = true; G.add(him);
     // Start- und Zielbogen, Banner
-    const bogen = (s, text, bg) => {
-      const tex = textTextur(text, bg, '#ffffff'); const y = basisY(s, 0);
-      for (const sg of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 0.4), new THREE.MeshLambertMaterial({ color: '#20242e' })); weltPunkt(T, s, sg * (W + 0.4), y + 2.6, st.position); G.add(st); }
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(A.breite + 1.2, 1.3), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); weltPunkt(T, s, 0, y + 4.6, bn.position); mitte(T, s, _m); bn.rotation.y = _m.psi + Math.PI; G.add(bn);
-    };
+    const bogen = (s, text, bg) => rwBogen(K, s, text, bg);
     bogen(T.start + 2, 'START', '#1f5fae'); bogen(T.ziel, 'ZIEL', '#c0392b');
-    for (let s = 120; s < T.ziel - 60; s += 150) bogen(s, art === 'skate' ? 'ANNEXE DOWNHILL' : 'ANNEXE GIPFEL-CUP', art === 'skate' ? '#2b2f3a' : '#2f8cff');
-    strecken[art] = { T, G };
+    for (let s = 120; s < T.ziel - 60; s += 150) bogen(s, art === 'skate' ? 'ANNEXE DOWNHILL' : 'ANNEXE GIPFEL-CUP', art === 'skate' ? '#1f3f7a' : '#1f5fae');
+    const sicht = abschnitte(G, art === 'snow' ? 120 : 70);
+    strecken[art] = { T, G, kulisse: (dt, cam, s) => { kulisse(dt, cam); sicht(s); } };
     return strecken[art];
   }
 
@@ -315,7 +259,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
   function spiel({ art = 'skate', modus = 'rennen', gegner = [], ichName = 'Du', leicht = false, titel = '', brettFarbe = '', design = '', rivalen = [], geist = null, tipps = false, sterneSchon = [] } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
-      const { T, G } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
+      const { T, G, kulisse } = bauWelt(art), A = T.A, W = A.breite / 2, allein = modus === 'trick';
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw;
       steuerung.frei = false; steuerung.kameraAus = true; steuerung.fremd = true;
       G.visible = true;
@@ -442,7 +386,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
       const punkte = R.map((x) => { const e = document.createElement('u'); e.style.background = FARBEN[x.i % 4]; if (x.ich) e.className = 'ich'; $('bahn').appendChild(e); return e; });
       if (geistObj) { geistPunkt = document.createElement('u'); geistPunkt.className = 'geist'; $('bahn').appendChild(geistPunkt); }
       let msgT = 0, trickT = 0;
-      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
+      const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.startsWith('💡')); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
       const trickZeigen = (t, farbe = '#ffd166') => { const m = $('trick'); m.textContent = t; m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); trickT = 2.2; };
       // ---------- Eingabe ----------
       const ein = { x: 0, y: 0, joy: false, tasten: {}, sprung: false, grab: false };
@@ -658,7 +602,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         if (zustand === 'ende' || x.ziel) { const w = Math.PI + Math.sin(uhr * 0.35) * 0.9, r = 5.5; camP.set(x.wurzel.position.x + (Math.sin(_m.psi + w)) * r, x.wurzel.position.y + 2.4, x.wurzel.position.z + Math.cos(_m.psi + w) * r); _cz.copy(x.wurzel.position); _cz.y += 1; }
         if (sofort) { camera.position.copy(camP); camZ.copy(_cz); }
         else { camera.position.lerp(camP, Math.min(1, dt * 5)); camZ.lerp(_cz, Math.min(1, dt * 7)); }
-        if (schuettel > 0) { schuettel -= dt; camera.position.y += (Math.random() - 0.5) * schuettel * 0.35; camera.position.x += (Math.random() - 0.5) * schuettel * 0.25; camera.position.z += (Math.random() - 0.5) * schuettel * 0.25; }
+        if (schuettel > 0) { schuettel -= dt; wucht.stoss(schuettel * 1.3); }
         camera.lookAt(camZ);
         const ziel = (camera.userData.baseFov || fov0) + Math.min(20, x.v * (art === 'snow' ? 0.55 : 0.8)) + (x.boostT > 0 ? 6 : 0) + (flowT > 0 ? 4 : 0) - (zeitT > 0 ? 12 : 0);
         camera.fov += (ziel - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
@@ -756,7 +700,7 @@ export function createRennen({ scene, camera, steuerung, root, audio, holeFigur 
         }
         for (const x of R) zeichne(x, dt);
         geistTick(); tippTick(); sterneTick(dtEcht);
-        fx.update(dt, camera, leinwand ? leinwand.height : 800);
+        ZEIT.value = (ZEIT.value + dt) % 3600; kulisse(dt, camera, ich.s); fx.update(dt, camera, leinwand ? leinwand.height : 800);
         if (zustand === 'rennen' && ich.s > T.ziel * 0.72) beat.setStufe(2);
         if (endeT > 0) { endeT -= dt; if (endeT <= 0 && zustand !== 'ende') zeigeEnde(); }
         kamera(dtEcht);
