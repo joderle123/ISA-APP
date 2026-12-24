@@ -632,7 +632,7 @@ function heft() {
     </tbody></table>
     ${teil('?', 'Welche Chat-Karte ist am dringendsten? Begründet.')}
     <div class="satz"><span>Am dringendsten ist Karte</span><span class="l" style="flex:0 0 16mm"></span><span>, weil</span><span class="l"></span></div>
-    ${wissen('Erst sichern, dann blockieren. Sonst sind die Beweise vielleicht weg. Bei Drohungen sofort einer erwachsenen Person Bescheid sagen, bei Gefahr Notruf 112. Die BEE SECURE Helpline <b>8002 1234</b> hilft bei Problemen im Netz, kostenlos und anonym.')}
+    ${wissen('Erst sichern, dann blockieren, sonst sind die Beweise vielleicht weg. Ausnahme: Nacktbilder nie speichern oder weiterschicken, sondern sofort eine erwachsene Person holen. Bei Drohungen sofort einer erwachsenen Person Bescheid sagen, bei Gefahr Notruf 112. Die BEE SECURE Helpline <b>8002 1234</b> hilft bei Problemen im Netz, kostenlos und anonym.')}
     <div class="zwei" style="align-items:end;flex:1">
       ${sprecher(peep('n:k3-lesen', 40), 'Was soll ich jetzt machen?', 20)}
       ${sprecher(peep('n:k3-helfer', 42), 'Nicht antworten. Erst Screenshot. Dann gehen wir zusammen hin.', 22)}

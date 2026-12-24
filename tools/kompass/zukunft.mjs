@@ -125,7 +125,7 @@ const NAECHSTER = [['👨‍👩‍👧', 'Jemanden in der Familie fragen: „Wa
 // ---------------------------------------------------------------- Inhalte Kapitel 4
 const EINDRUCK = [['⏰', 'Pünktlich', '10 Minuten früher da'], ['🙂', 'Freundlich', 'grüßen, Blickkontakt, lächeln'], ['❓', 'Interessiert', 'zuhören, eine Frage stellen']];
 // Fünf Sekunden an der Tür: Auftritte mit je einem Fehler
-const AUFTRITTE = [['✅', 'ohne Fehler', 'Klopft, schaut die Person an, lächelt, sagt deutlich: „Guten Tag. Ich komme wegen dem Praktikum.“'], ['🙈', 'kein Blick', 'Alles wie immer, aber du schaust die ganze Zeit auf den Boden.'], ['🤫', 'leise Stimme', 'Alles wie immer, aber du sprichst ganz leise.'], ['📱', 'Handy in der Hand', 'Alles wie immer, aber du hältst dein Handy in der Hand und schaust kurz drauf.'], ['🚪', 'ohne Klopfen', 'Alles wie immer, aber du kommst ohne Klopfen herein.']];
+const AUFTRITTE = [['✅', 'ohne Fehler', 'Klopft, schaut die Person an, lächelt, sagt deutlich: „Guten Tag. Ich komme wegen des Praktikums.“'], ['🙈', 'kein Blick', 'Alles wie immer, aber du schaust die ganze Zeit auf den Boden.'], ['🤫', 'leise Stimme', 'Alles wie immer, aber du sprichst ganz leise.'], ['📱', 'Handy in der Hand', 'Alles wie immer, aber du hältst dein Handy in der Hand und schaust kurz drauf.'], ['🚪', 'ohne Klopfen', 'Alles wie immer, aber du kommst ohne Klopfen herein.']];
 const BETRIEBE = [['🥖', 'Bäckerei'], ['🔧', 'Autowerkstatt'], ['🌳', 'Gärtnerei'], ['🏨', 'Hotel'], ['🧸', 'Kindertagesstätte'], ['🔌', 'Elektrofirma']];
 const KANN_GUT = ['mit den Händen arbeiten', 'mit Menschen reden', 'Ideen haben', 'mit Technik umgehen', 'mit Tieren und Pflanzen', 'ordentlich arbeiten', 'mehrere Sprachen sprechen'];
 const FRAGEN = ['Wie sieht hier ein normaler Tag aus?', 'Was soll ich anziehen?', 'Um wie viel Uhr fange ich an?', 'Was gefällt Ihnen an Ihrem Beruf?'];
@@ -479,7 +479,7 @@ function heft() {
 
   s.push(seite(4, `${merk('tuer')}
     ${ueb('4.1', 'Fünf Sekunden an der Tür', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe']))}
-    <p class="lead">Jemand kommt zur Tür herein und sagt: „Guten Tag. Ich komme wegen dem Praktikum.“ Fünfmal, jedes Mal mit einem anderen kleinen Fehler. Welcher Fehler kostet am meisten?</p>
+    <p class="lead">Jemand kommt zur Tür herein und sagt: „Guten Tag. Ich komme wegen des Praktikums.“ Fünfmal: einmal ohne Fehler, viermal mit einem kleinen Fehler. Welcher Fehler kostet am meisten?</p>
     ${vorhersage('Am meisten kostet …', ['kein Blick', 'leise', 'Handy', 'kein Klopfen'])}
     ${aktion('gruppe', `So geht es ${mat(M.auftritt)}`, ['Eine Person zieht eine Auftritts-Karte. Nur sie sieht, welcher Fehler darauf steht.', 'Sie geht raus und kommt wieder herein. Die anderen schauen nur fünf Sekunden zu.', 'Alle geben Punkte: Würdest du diese Person ins Praktikum nehmen? 1 = nein, 5 = sofort. Dann ratet ihr den Fehler.', 'Die nächste Person zieht eine Karte. Am Ende übt jede Person den Auftritt ohne Fehler.'])}
     <div class="fehler">${AUFTRITTE.map(([e, t]) => `<div><span class="e">${e}</span><b>${t}</b>${pkt()}</div>`).join('')}</div>

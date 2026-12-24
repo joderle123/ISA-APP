@@ -468,7 +468,7 @@ function heft() {
     </div>
     ${teil('!', 'Spielbericht: Kreuz an, was stimmt.')}
     ${tickliste(MUTBERICHT.map((t) => ['', t]), 1).replace(/<span class="e"><\/span>/g, '')}
-    <p class="klein">Jede Stufe zählt. Wer heute nur zuschauen kann, sagt: „Ich bin heute grün beim Zuschauen.“ Auch das ist okay.</p>
+    <p class="klein">Jede Stufe zählt. Wer heute nur zuschaut, ist auch dabei.</p>
     <div style="flex:1"></div>
     ${check(['Ich weiß: Mut heißt, Angst haben und es trotzdem tun.', 'Ich kann eine Mut-Leiter bauen.', 'Ich kann Mut und Leichtsinn unterscheiden, auch wenn es knifflig ist.'])}
   `));
@@ -478,7 +478,7 @@ function heft() {
     ['3.1', 'Das Fehler-Labyrinth', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['3.2', 'Die Papierflieger-Werkstatt', meta(['uhr', '25 Min'], ['paar', 'zu zweit'], ['raum', 'Raum'])],
     ['3.3', 'Kritik mit Gesten', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'])],
-    ['3.4', 'Ups! Die Fehler-Verbeugung', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe'])],
+    ['3.4', 'Der Rekord nach dem Fehler', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe'])],
   ], 'Wie gehe ich mit Fehlern und Kritik um?', 'd:k3-kopf'));
 
   // 3.1 Fassung 6: zwei Runden mit zwei Wegen, gegen den eigenen Rekord
@@ -535,16 +535,17 @@ function heft() {
 
   // 3.4 Fassung 6: Ball-Spiel mit Rekord statt Applaus
   s.push(seite(3, `
-    ${ueb('3.4', 'Ups! Die Fehler-Verbeugung', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe']))}
-    <p class="lead">Im Theater gibt es einen Trick für Fehler: Man verbeugt sich, als hätte man gewonnen. Dann geht es einfach weiter. Probiert es aus und knackt euren Rekord.</p>
+    ${ueb('3.4', 'Der Rekord nach dem Fehler', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Was hilft einer Gruppe nach einem Fehler mehr: einfach neu anfangen oder kurz die Fehler-Frage stellen? Testet es mit einem Ball.</p>
+    ${vorhersage('Wann ist euer Rekord am höchsten?', BALL_RUNDEN)}
     <div class="zwei" style="grid-template-columns:1fr 42mm;align-items:center">
-      ${aktion('gruppe', 'Teil 1: Das Ball-Spiel', ['Alle stehen im Kreis. Ein weicher Ball oder ein Papierknäuel geht herum.', 'Wirf den Ball einer Person zu und sag dabei ihren Namen. Zählt laut jeden Fang.', 'Fällt der Ball, reißt die Person die Arme hoch, ruft „Ups!“ und verbeugt sich. Dann fangt ihr wieder bei 1 an.', 'Drei Runden. Schreibt jeweils die höchste Zahl auf.'])}
+      ${aktion('gruppe', 'So geht das Experiment', ['Alle stehen im Kreis. Ein weicher Ball oder ein Papierknäuel geht herum.', 'Wirf den Ball einer Person zu und sag dabei ihren Namen. Zählt laut jeden Fang.', 'Fällt der Ball, fangt ihr wieder bei 1 an. In Runde 1 redet dabei niemand.', 'Ab Runde 2 habt ihr nach jedem Fehler zehn Sekunden: Was ändern wir? Nur eine Sache. Jede Runde dauert 90 Sekunden, die höchste Zahl zählt.'])}
       ${peep('i:k3-jonglieren', 52)}
     </div>
     <div class="mass2" style="grid-template-columns:repeat(3,1fr)">${BALL_RUNDEN.map((r) => `<span class="k">${r}: Rekord</span>`).join('')}${BALL_RUNDEN.map(() => '<span class="z"><i></i>Fänge</span>').join('')}</div>
-    ${aktion('herz', 'Teil 2: Durchatmen', ['Bleib stehen. Atme dreimal langsam ein und lange aus.', 'Denk an einen kleinen Fehler von dieser Woche. Nichts Schlimmes.', 'Sag dir in Gedanken: „Ups. Passiert. Weiter geht’s.“'])}
+    <div class="satz"><span>Was habt ihr in Runde 2 anders gemacht?</span><span class="l"></span></div>
     ${teil('!', 'Nach einem Fehler probiere ich … Kreuz eins oder zwei an.')}
-    ${tickliste([['🔍', 'fragen: Was mache ich anders?'], ['🔧', 'immer nur eine Sache ändern'], ['👂', 'bei Kritik erst ausreden lassen'], ['🛡️', 'gemeine Sätze nicht annehmen'], ['🙋', 'jemanden um einen Tipp bitten'], ['🙇', '„Ups!“ sagen und weitermachen']], 3)}
+    ${tickliste([['🔍', 'fragen: Was mache ich anders?'], ['🔧', 'immer nur eine Sache ändern'], ['👂', 'bei Kritik erst ausreden lassen'], ['🛡️', 'gemeine Sätze nicht annehmen'], ['🙋', 'jemanden um einen Tipp bitten'], ['🌬️', 'kurz durchatmen, dann weitermachen']], 3)}
     <div style="flex:1"></div>
     ${check(['Ich weiß: Ein Fehler ist eine Information, kein Urteil über mich.', 'Ich kenne die Fehler-Frage.', 'Ich kann Kritik prüfen und gemeine Sätze lassen.'])}
   `));
@@ -699,13 +700,13 @@ function lehrerheft() {
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was mag ich an mir?</b>Wackel-Experiment · Wackelt oder bleibt? (mit Wechsel-Fragen) · Stärken-Würfel · Stärken-Beweis · Wie ein Berg · Freund-Frage zum Umschreiben</div>
       <div style="${kv(2)}"><b>2 · Mut im Alltag</b>Dreimal-Experiment · Mut oder Leichtsinn? (drei Schilder) · Mut-Leitern auf Zeit und eigene Leiter · Mut-Probe mit Herzklopfen vorher und nachher</div>
-      <div style="${kv(3)}"><b>3 · Fehler machen dürfen</b>Fehler-Labyrinth in zwei Runden · Papierflieger mit der Fehler-Frage · Kritik mit Gesten (Kritik, gemein, gemischt) · Ups! mit Rekord</div>
+      <div style="${kv(3)}"><b>3 · Fehler machen dürfen</b>Fehler-Labyrinth in zwei Runden · Papierflieger mit der Fehler-Frage · Kritik mit Gesten (Kritik, gemein, gemischt) · Rekord nach dem Fehler</div>
       <div style="${kv(4)}"><b>4 · Ich und die Bilder im Netz</b>Stern-Experiment und Vergleichs-Check · Rahmen-Trick · Papier-Feed · Mein Körper kann … · Seite „auf einen Blick“</div>
     </div>
     <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 4 bis 5)</h3>
       <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
     <div class="l-zwei">
-      ${lbox('Damit sich alle trauen', ['<b>Niemand wird verglichen.</b> Zahlen (Sekunden, Punkte, Herzklopfen) gehören jeder Person selbst.', '<b>Wahl statt Zwang:</b> Bei Mut-Proben wählt jede Person ihre Stufe, auch Zuschauen ist eine Stufe.', 'Lachen über Fehler nur bei „Ups!“, und dann über den Fehler, nie über die Person.', 'Kommentieren Sie nie den Körper einer Person, auch nicht positiv. Sprechen Sie über Bilder, nicht über Personen.'], 'warn')}
+      ${lbox('Damit sich alle trauen', ['<b>Niemand wird verglichen.</b> Zahlen (Sekunden, Punkte, Herzklopfen) gehören jeder Person selbst.', '<b>Wahl statt Zwang:</b> Bei Mut-Proben wählt jede Person ihre Stufe, auch Zuschauen ist eine Stufe.', 'Lachen über einen Fehler ist okay, über die Person nie.', 'Kommentieren Sie nie den Körper einer Person, auch nicht positiv. Sprechen Sie über Bilder, nicht über Personen.'], 'warn')}
       ${lbox('Kleine Gruppe (3 Personen)', ['Stärken-Würfel, Dreimal-Experiment und Ball-Spiel: Sie spielen mit.', 'Mut-Leitern: eine Gruppe legt alle drei Leitern nacheinander und spielt gegen die eigene Zeit.', 'Labyrinth: Runde 2 mit dem zweiten Weg statt einer zweiten Gruppe.', 'Partnerübungen: Eine Person arbeitet mit Ihnen.'])}
     </div>
     ${lbox('Auf Warnzeichen achten', 'Ein niedriger Selbstwert ist von außen oft nicht zu sehen. Starke Abwertung („Ich bin nichts wert“), Rückzug, auffälliges Essverhalten oder Hinweise auf Selbstverletzung: nach der Stunde allein ansprechen, nichts versprechen, was Sie nicht halten können, den SePAS einbeziehen. Hilfe im Heft: Klassenlehrer/in, SePAS, 116 111, BEE SECURE 8002 1234, Notruf 112.', 'warn')}`));
@@ -739,7 +740,7 @@ function lehrerheft() {
     ])}
     <div class="l-box weiss l-loes"><h3>Mut oder Leichtsinn? Hinweise und Wechsel-Fragen</h3><ol>${MUT_LEICHT.map(([, l, w]) => `<li>${esc(l)}${w ? ` · <i>Wechsel: „${esc(w)}“</i>` : ''}</li>`).join('')}</ol>
       <p><b>Mut-Leitern, richtige Reihenfolge (leicht → schwer):</b> ${LEITERN.map(([, t, st], j) => `<b>${'ABC'[j]}</b> ${st.map((x) => esc(x)).join(' → ')}`).join(' · ')}. Kleine Abweichungen sind in Ordnung, wenn sie begründet sind.</p></div>
-    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Dreimal-Experiment: zwei Runden. Mut-Leitern: nur A und B. Mut-Probe: nur grün und gelb.')}${lbox('Darauf achten', 'Für Jugendliche mit starker sozialer Angst ist schon Aufstehen viel: Satz im Sitzen sagen, „grün beim Zuschauen“. Niemand wird gedrängt. Die eigene Leiter ist privat. Bei sehr großen Ängsten (Schule meiden, Panik): SePAS, nicht die Gruppe.', 'warn')}</div>`));
+    <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Dreimal-Experiment: zwei Runden. Mut-Leitern: nur A und B. Mut-Probe: nur grün und gelb.')}${lbox('Darauf achten', 'Für Jugendliche mit starker sozialer Angst ist schon Aufstehen viel: Satz im Sitzen sagen oder heute nur zuschauen. Niemand wird gedrängt. Die eigene Leiter ist privat. Bei sehr großen Ängsten (Schule meiden, Panik): SePAS, nicht die Gruppe.', 'warn')}</div>`));
 
   p.push(lseite(3, `${lband(3, `Doppelstunde · 100 Min<br>Heft S. ${S('k3')}–${S('kritik') + 1}`)}
     <p class="l-ziel"><b>Ziel.</b> Die Jugendlichen erleben Fehler als Information, wenden die Fehler-Frage an, unterscheiden Kritik an einer Sache, gemeine Sätze und Mischungen und reagieren mit vier Schritten: zuhören, prüfen, nehmen oder lassen.</p>
@@ -749,7 +750,7 @@ function lehrerheft() {
       ['3–28', `<b>3.1 Fehler-Labyrinth.</b> Vorhersage. Runde 1 mit Weg 1, Sie rufen „Piep!“ und zählen. Runde 2 mit Weg 2: Gelingt es mit weniger Fehlern? Oft spielt die Gruppe jetzt systematischer. ${lsag('Jeder Fehler hat uns allen etwas gezeigt.')}`, `S. ${S('labyrinth')}`],
       ['28–53', `<b>3.2 Papierflieger.</b> 5 Minuten falten, drei Würfe, nach Wurf 1 und 2 die Fehler-Frage und eine Änderung. ${lsag('Was ist schiefgegangen? Was mache ich anders?')}`, `S. ${S('flieger')}`],
       ['53–88', `<b>3.3 Kritik mit Gesten.</b> Gesten gemeinsam üben, Sie spielen je eine Karte „Kritik“, „gemein“ und „gemischt“ vor. Dann Dreiergruppen, Rollen tauschen. Zum Schluss allein sortieren.`, `S. ${S('kritik')}`],
-      ['88–96', `<b>3.4 Ups!</b> Ball-Spiel mit Rekord, dann Durchatmen.`, `S. ${S('kritik') + 1}`],
+      ['88–96', `<b>3.4 Rekord nach dem Fehler.</b> Runde 1 ohne Reden, ab Runde 2 zehn Sekunden „Was ändern wir?“. Ehrlich sagen: Auch die Übung hilft mit.`, `S. ${S('kritik') + 1}`],
       ['96–100', `<b>Kapitel-Check.</b>`, `S. ${S('kritik') + 1}`],
     ])}
     <div class="l-box weiss l-loes"><h3>Kritik, gemein oder beides? Lösungshinweise</h3><ol>${KRITIK_SORT.map(([t, l]) => `<li>${esc(t)} <i>${esc(l)}</i></li>`).join('')}</ol></div>

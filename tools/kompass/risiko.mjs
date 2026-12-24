@@ -558,7 +558,7 @@ function heft() {
     ${teil(2, 'Mein Ja-Plan für diese Woche')}
     <div class="ankreuzen" style="gap:2mm"><b>Ich mache</b><span class="zeile-kurz"></span><b>mit</b><span class="zeile-kurz"></span><b>am</b><span class="zeile-kurz" style="min-width:22mm;flex:0 0 22mm"></span></div>
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'Der Plan im Kopf', ['Setz dich bequem hin. Augen zu oder Blick auf den Boden. Atme ruhig.', 'Stell dir die Schueberfouer vor: Lichter, Musik, der Geruch von Waffeln.', 'Jemand bietet dir etwas an, das du nicht willst. Spür kurz die Aufregung. Atme lang aus.', 'Sag ruhig deinen Satz. Geh zu deinem Partner. Ihr lacht und fahrt zusammen Autoscooter.', 'Spür nach: Du warst dabei und bist dir treu geblieben.'])}
+      ${aktion('herz', 'Der Plan im Kopf', ['Setz dich bequem hin. Augen zu oder Blick auf den Boden. Atme ruhig.', 'Stell dir die Schueberfouer vor: Lichter, Musik, der Geruch von Waffeln.', 'Jemand bietet dir etwas an, das du nicht willst. Spür kurz die Aufregung. Atme lang aus.', 'Sag ruhig deinen Satz. Geh zu deinem Partner. Ihr geht zusammen weiter.', 'Was hat dir am meisten geholfen: der Satz, der Partner oder der Ausgang?'])}
       ${peep('a:k1-ruhe', 48)}
     </div>
     ${ankreuzen('Danach fühle ich mich:', ['sicherer', 'gleich', 'noch unsicher'])}
