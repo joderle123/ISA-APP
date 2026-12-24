@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { tasse, sitzsack } from './moebelform.js';
 import { bau } from './pflanzen.js';
+import { neubauFlur, wcSpiegelwand, lehrerzimmer, musikraum, informatik, aulaWaende } from './fachraeume.js';
 
 export function baueRaumdeko({ B, P, C, DECKE, stuhl }) {
   const { box } = B, hex = (h) => new THREE.Color(h), I = { art: 'innen' };
@@ -79,13 +80,11 @@ export function baueRaumdeko({ B, P, C, DECKE, stuhl }) {
     box(26, 28.6, 2.1, 2.16, -26.58, -26.5, C.metall, I);
     for (const x of [22.0, 23.6]) { box(x - 0.05, x + 0.05, 1.15, 1.36, zw + 0.03, zw + 0.13, hex('#f7f5ee'), I); box(x - 0.02, x + 0.02, 1.1, 1.15, zw + 0.07, zw + 0.11, hex('#2fb8a8'), I); }
     box(20.3, 20.42, 1.25, 1.7, -28.2, -27.8, hex('#e6eaee'), I); P('mk/trashcan', 20.6, -27.2, 0, { h: 0.5 }); P('mk/pottedPlant', 29.2, -18.7, 0, { h: 1.0, fest: 0.2 }); 
-    // Trennwand mit großem Spiegel: links Waschplätze, rechts Kabinen
-    box(25.32, 25.48, 0.1, 2.25, -23.6, -18.2, FL, { art: 'innen', stoss: true, ober: 2 }); box(25.28, 25.52, 2.25, 2.31, -23.66, -18.2, hex('#2fb8a8'), I); box(25.29, 25.32, 0.9, 1.95, -22.8, -19.4, hex('#b9d3dc'), { art: 'innen', ober: 2 }); box(25.27, 25.3, 0.84, 0.9, -22.9, -19.3, C.metall, I);
-    box(25.0, 25.32, 0.78, 0.84, -22.9, -19.3, hex('#f3f1ea'), { art: 'innen', stoss: true }); P('mk/plantSmall3', 25.14, -19.7, 0, { h: 0.26, y: 0.84 }); P('kk/papertowel', 25.14, -22.5, 0, { h: 0.26, y: 0.84 });
+    wcSpiegelwand(box, B, C); P('mk/plantSmall3', 25.16, -19.4, 0, { h: 0.26, y: 0.83 }); P('kk/papertowel', 25.16, -22.0, 0, { h: 0.26, y: 0.83 });
     box(29.3, 29.75, 0.1, 0.5, -23.5, -21.0, C.holzHell || C.holz, { art: 'innen', stoss: true }); for (let i = 0; i < 4; i++) box(29.68, 29.8, 1.5, 1.56, -23.3 + i * 0.7, -23.24 + i * 0.7, C.metall, I);
     bild(23.4, -18.13, 's', 1.0, 0.7, 1.7, ['#3f8fb5', '#9fd0e6', '#2fb8a8', '#f2d49b']); }
 
   // ---------- Neubau-Flur: Sitzwürfel und Pflanzen ----------
   P('mk/pottedPlant', 43.45, -47.6, 0, { h: 1.2, fest: 0.2 });
-  for (const [z, f] of [[-57, '#d9693f'], [-51.5, '#2fb8a8'], [-44, '#e9b949']]) { box(43.2, 43.7, 0.1, 0.52, z, z + 0.5, hex(f), { art: 'innen', stoss: true }); }
+  neubauFlur(box, B); lehrerzimmer(box, B, C, DECKE, bild); musikraum(box, B, C, teppich); informatik(box); aulaWaende(box, B, C);
 }

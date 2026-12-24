@@ -338,14 +338,15 @@ export function glasShader(sh) {
     if (camDrin && abs(N.y) > 0.6) outgoingLight = mix(vec3(0.5, 0.56, 0.57), vec3(0.92, 0.95, 0.96), pow(1.0 - abs(dot(V, N)), 2.0)) * (0.55 + 0.45 * hell);   // liegendes Glas (Theke): spiegelt nur die helle Decke
     else if (camDrin) outgoingLight = himmel * hell * 1.05;
     else {
-      float q = abs(N.z) > 0.5 ? vWP.x : vWP.z, stock = vWP.y > 4.0 ? 4.7 : 1.0, u = fract(q / 4.0) * 4.0 - 2.0, zuf = fract(sin(floor(q / 4.0) * 12.99 + stock * 7.3 + N.z * 3.1) * 43758.5);
+      vec3 M = floor(N + 0.5);   // gerundet: sonst rauscht der Zufallswert an den Seitenwänden
+      float q = abs(N.z) > 0.5 ? vWP.x : vWP.z, stock = vWP.y > 4.0 ? 4.7 : 1.0, u = fract(q / 4.0) * 4.0 - 2.0, zuf = fract(sin(floor(q / 4.0) * 12.99 + stock * 7.3 + M.z * 3.1) * 43758.5);
       vec3 raum = mix(vec3(0.05, 0.07, 0.09), vec3(0.15, 0.15, 0.15), smoothstep(0.0, 2.2, vWP.y - stock));
       float falte = 0.8 + 0.2 * sin(q * 46.0), weit = 0.32 + 0.4 * zuf, vorhang = smoothstep(weit, weit + 0.05, abs(u) + 0.03 * sin(vWP.y * 3.0));
       raum = mix(raum, mix(vec3(0.62, 0.56, 0.46), vec3(0.42, 0.5, 0.52), step(0.6, zuf)) * falte, vorhang * 0.85);
       float f = 0.3 + 0.7 * pow(1.0 - clamp(abs(dot(V, N)), 0.0, 1.0), 2.0);
       outgoingLight = mix(raum * (0.4 + 0.6 * hell), himmel * hell, f);
       if (uAbendG > 0.01) {   // abends: warmes Licht in den meisten Fenstern, Vorhänge leuchten durch
-        float zuf2 = fract(sin(floor(q / 4.0) * 41.3 + stock * 3.7 + N.x * 5.1 + N.z * 2.3) * 24634.6), an = step(stock > 2.0 ? 0.34 : 0.1, zuf2), hoch = clamp((vWP.y - stock) / 2.2, 0.0, 1.0);
+        float zuf2 = fract(sin(floor(q / 4.0) * 41.3 + stock * 3.7 + M.x * 5.1 + M.z * 2.3) * 24634.6), an = step(stock > 2.0 ? 0.34 : 0.1, zuf2), hoch = clamp((vWP.y - stock) / 2.2, 0.0, 1.0);
         vec3 li = mix(vec3(1.0, 0.62, 0.26), vec3(1.0, 0.86, 0.6), hoch) * (0.55 + 0.6 * hoch) * mix(1.0, 0.72 * falte, vorhang) * (0.85 + 0.3 * zuf);
         outgoingLight = mix(outgoingLight, li + himmel * f * 0.15, uAbendG * an * 0.92);
       }

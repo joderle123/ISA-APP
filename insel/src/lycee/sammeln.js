@@ -9,7 +9,7 @@ export const STICKER = [
   ['west', -90, 47, '🏁', 'Hauptstraße West'], ['markt', 60, 124.5, '🧺', 'Marktplatz'], ['gasse', 32, 68, '🐈', 'Gasse'], ['spielplatz', 68, 78, '🎈', 'Spielplatz'],
   ['park', 92.5, 79.5, '🔥', 'Skatepark'], ['arret', 5, 85.5, '🎨', 'Arrêt Rue du Moulin'], ['moulin', 75, 87, '🍦', 'Rue du Moulin'], ['stade', -80, -8, '⚽', 'Stade Annexe'],
   ['ecke', -101, 15, '🏃', 'Laufbahn'], ['tribuene', -70.5, -10, '📣', 'Tribüne'], ['waldweg', -64, -27, '🌲', 'Waldweg'], ['linde', 2, -33, '🌳', 'Alte Linde'],
-  ['stufen', -16, -44.5, '🎭', 'Sitzstufen'], ['garten', 15, -41.5, '🌻', 'Schulgarten'], ['torost', 32, -40.5, '🗝️', 'Tor Ost'], ['jugendhaus', 22, 121.5, '🎧', 'Jugendhaus'],
+  ['stufen', -21.2, -44.4, '🎭', 'Sitzstufen'], ['garten', 15, -41.5, '🌻', 'Schulgarten'], ['torost', 32, -40.5, '🗝️', 'Tor Ost'], ['jugendhaus', 22, 121.5, '🎧', 'Jugendhaus'],
 ];
 export const STICKER_PREIS = { 8: 'deck', 16: 'helm', 24: 'titel' };
 

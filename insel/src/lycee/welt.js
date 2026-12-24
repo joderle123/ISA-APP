@@ -44,6 +44,7 @@ function baukasten() {
   const teile = { rund: [], rundfest: [], fest: [], innen: [], glas: [], klar: [], licht: [], laub: [] };   // fest: wirft Schatten · innen: Innenausbau (kein Schatten)
   const kasten = [], alle = [], sitze = [];   // sitze: wo man sich hinsetzen kann { x, z, rot }   // alle: jeder Kasten (für die Prüfung „Kann man durchlaufen?“)
   function box(x0, x1, y0, y1, z0, z1, farbe, { art = 'fest', stoss = false, kanten = null, ober = null } = {}) {
+    if (x0 > x1) [x0, x1] = [x1, x0]; if (y0 > y1) [y0, y1] = [y1, y0]; if (z0 > z1) [z0, z1] = [z1, z0];   // vertauschte Grenzen wären unsichtbar (Flächen nach innen)
     if (x1 - x0 < 0.001 || y1 - y0 < 0.001 || z1 - z0 < 0.001) return;
     const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).toNonIndexed();
     g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -192,17 +193,23 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
       box(x - 0.9, x + 0.9, 7.0, 7.15, z + s * 0.15, z + s * 0.28, C.rahmen);
       box(x - 0.04, x + 0.04, 4.7, 7.0, z + s * 0.18, z + s * 0.24, C.rahmen);
     }
-    box(X0 - 0.2, X1 + 0.2, 0, 0.7, z + s * 0.1, z + s * 0.3, C.sockel);        // Sockel
+    for (const [a, b] of s > 0 ? [[X0 - 0.2, -2.4], [2.4, 18], [20.2, X1 + 0.2]] : [[X0 - 0.2, X1 + 0.2]]) box(a, b, 0, 0.7, z + s * 0.1, z + s * 0.3, C.sockel);   // Sockel, Türen frei
     box(X0 - 0.3, X1 + 0.3, 3.9, 4.15, z + s * 0.1, z + s * 0.38, C.gesims);   // Gurtgesims zwischen den Stockwerken
     box(X0 - 0.35, X1 + 0.35, HAUS_H - 0.25, HAUS_H, z + s * 0.1, z + s * 0.45, C.gesims);   // Traufgesims
   }
   for (const [x, s] of [[X0, -1], [X1, 1]]) {
-    box(x + s * 0.1, x + s * 0.3, 0, 0.7, Z0, Z1, C.sockel);
+    for (const [a, b] of [[Z0, -12.6], [-10.4, Z1]]) box(x + s * 0.1, x + s * 0.3, 0, 0.7, a, b, C.sockel);
+    { const v = x + s * 0.02, w = x + s * 0.08, hz = new THREE.Color('#2d4a63'), fe = new THREE.Color('#3f6488');   // Seitentür: zu, zweiflügelig, mit Kassetten und Griffen
+      box(v, w, 0, TUER_H, -12.6, -10.4, hz, { stoss: true }); box(v, x + s * 0.12, 0, TUER_H, -11.52, -11.48, C.metallDunkel);
+      for (const z of [-12.5, -11.42]) { box(w, x + s * 0.1, 0.25, 0.95, z + 0.12, z + 0.86, fe); box(w, x + s * 0.1, 1.15, TUER_H - 0.2, z + 0.12, z + 0.86, C.glas); box(w, x + s * 0.11, 1.68, 1.72, z + 0.12, z + 0.86, hz); }
+      for (const z of [-11.64, -11.39]) box(x + s * 0.1, x + s * 0.17, 1.0, 1.24, z, z + 0.03, C.metall); }
     box(x + s * 0.1, x + s * 0.38, 3.9, 4.15, Z0 - 0.3, Z1 + 0.3, C.gesims);
     for (let z = -26; z <= -6; z += 4) { box(x + s * 0.18, x + s * 0.2, 4.7, 7.0, z - 0.8, z + 0.8, C.glas, { art: 'glas' }); box(x + s * 0.15, x + s * 0.32, 4.55, 4.7, z - 0.9, z + 0.9, C.gesims); }
   }
   // Eingangsportal: Stufen, Säulen, Vordach, Schild
-  box(-4.2, 4.2, 0, 0.16, -2, -0.6, C.beton); box(-3.8, 3.8, 0, 0.32, -2, -1.2, C.beton);
+  box(-4.6, 4.6, 0, 0.05, -2, -0.2, C.beton); box(-4.2, 4.2, 0, 0.1, -2.2, -0.6, C.beton);   // flache Schwelle, bündig mit dem Hallenboden
+  box(17.5, 20.7, 0, 0.1, -2.2, -1.3, C.beton);   // Kantinentür: Schwelle und Holzrahmen
+  for (const x of [18.06, 20.14]) box(x - 0.09, x + 0.09, 0.1, TUER_H, -2.2, -1.7, C.holz); box(17.97, 20.23, TUER_H - 0.12, TUER_H + 0.06, -2.2, -1.7, C.holz);
   for (const x of [-3.6, 3.6]) { box(x - 0.3, x + 0.3, 0, 3.6, -1.6, -1.0, C.gesims, { stoss: true }); }
   box(-4.4, 4.4, 3.6, 3.95, -2.2, -0.4, C.schiefer);
   const hausSchild = schild('ANNEXE JUNGLINSTER', 6.4, 0.75, { bg: '#2d3d5c', rand: '#e9c46a', schrift: 'bold 150px Georgia, serif' });

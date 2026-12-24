@@ -22,7 +22,7 @@ const hellGlas = () => (_hellGlas = _hellGlas || new THREE.MeshLambertMaterial({
 export const ORTE_CAMPUS = {
   innenhof: { x: 0, z: -34, yaw: Math.PI }, linde: { x: 2, z: -36.6, yaw: Math.PI }, aula: { x: -14, z: -57, yaw: Math.PI },
   lesesaal: { x: 14, z: -57, yaw: Math.PI }, gewaechshaus: { x: 15, z: -46.5, yaw: Math.PI }, turm: { x: 34, z: -53.5, yaw: Math.PI },
-  sitzstufen: { x: -16, z: -44.6, yaw: Math.PI }, torWest: { x: -33, z: -40.5, yaw: Math.PI / 2 }, torOst: { x: 33, z: -40.5, yaw: -Math.PI / 2 },
+  sitzstufen: { x: -21.2, z: -44.6, yaw: Math.PI }, torWest: { x: -33, z: -40.5, yaw: Math.PI / 2 }, torOst: { x: 33, z: -40.5, yaw: -Math.PI / 2 },
 };
 
 export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, boden, extra, D, TUER_H }) {
@@ -143,18 +143,25 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   }
   hart(-0.9, 4.9, -42.9, -37.1, 1);
   // Blumenbeete an den Ecken des Hofs
-  for (const [x, z] of [[-20, -34], [20, -34], [-20, -50.5], [10, -33]]) {
+  for (const [x, z] of [[-20, -34], [20, -34], [-7.6, -52.2], [10, -33]]) {
     box(x - 2, x + 2, 0, 0.45, z - 1, z + 1, C.sandsteinDunkel, { stoss: true }); box(x - 1.85, x + 1.85, 0.45, 0.5, z - 0.85, z + 0.85, erde);
     for (const [dx, h] of [[-1.15, 0.62], [0.05, 0.75], [1.2, 0.6]]) P('natur/Bush_Common', x + dx, z + 0.05, dx * 3, { h, y: 0.42 });
     for (let i = 0; i < 10; i++) P('eigen/blumen' + ['Rot', 'Gelb', 'Lila'][(i * 7 + (i % 5)) % 3], x - 1.6 + (i % 5) * 0.8, z + (i < 5 ? 0.62 : -0.62), i * 1.9, { h: 0.4 + (i % 4) * 0.04, y: 0.42, saison: 'blueht' });
   }
-  // Sitzstufen (Unterricht draußen im Sommer)
-  for (let i = 0; i < 4; i++) {
-    box(-22, -10, 0, 0.42 * (i + 1), -46 - 1.5 * (i + 1), -46 - 1.5 * i, C.beton);
-    box(-22, -10, 0.42 * (i + 1), 0.42 * (i + 1) + 0.06, -46 - 1.5 * i - 0.55, -46 - 1.5 * i - 0.05, C.holzHell);
+  // Sitzstufen (Unterricht draußen im Sommer): westlich der Aula-Tür, damit der Weg in den Hof frei bleibt
+  { const X0 = -25.4, X1 = -17.0, M = (X0 + X1) / 2;
+    for (let i = 0; i < 4; i++) { const zv = -46 - 1.5 * i, y = 0.42 * (i + 1);
+      box(X0, X1, 0, y, zv - 1.5, zv, C.beton);
+      for (const [a, b] of [[X0 + 0.15, M - 0.65], [M + 0.65, X1 - 0.15]]) for (let k = 0; k < 3; k++) box(a, b, y, y + 0.06, zv - 0.22 - k * 0.19, zv - 0.06 - k * 0.19, C.holzHell);   // je drei Latten
+      box(M - 0.55, M + 0.55, 0, y - 0.21, zv, zv + 0.4, C.beton);                                                                                   // Zwischenstufe im Mittelgang
+    }
+    box(X0, X1, 0, 0.12, -52.06, -52.0, C.sockel); box(X0, X1, 1.68, 1.76, -52.14, -51.9, C.holz);                                                      // Rückwand: Holzlatten und Abdeckbrett
+    for (let x = X0 + 0.03; x < X1 - 0.1; x += 0.2) box(x, x + 0.14, 0.14, 1.66, -52.06, -52.0, C.holzHell);
+    for (let x = X0 + 0.1; x <= X1; x += 1.64) box(x - 0.025, x + 0.025, 1.76, 2.66, -52.05, -52.0, C.metallDunkel);                                  // Geländer
+    for (const y of [2.18, 2.64]) box(X0 + 0.08, X1 - 0.06, y, y + 0.045, -52.05, -52.0, C.metallDunkel);
+    hart(X0, X1, -52.1, -46, 1.7);
+    for (let i = 0; i < 6; i++) B.sitze.push({ x: X0 + 0.95 + i * 1.2 + (i > 2 ? 0.5 : 0), z: -46.3, rot: 0, bank: true, h: 0.48 });
   }
-  hart(-22, -10, -52, -46, 1.7);
-  for (let x = -21.2; x < -10.5; x += 1.2) B.sitze.push({ x, z: -46.3, rot: 0, bank: true, h: 0.48 });
   // Gewächshaus (Schulgarten-AG): Glas, Metallrahmen, Beete
   { const X0 = 10, X1 = 20, Z0 = -50, Z1 = -43, W = 2.6, F = 3.8;
     for (let x = X0; x <= X1 + 0.01; x += 2.5) for (const z of [Z0, Z1]) box(x - 0.05, x + 0.05, 0, W, z - 0.05, z + 0.05, C.metall);
@@ -195,7 +202,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   for (const x of [N.x0, N.x1]) for (const o of seitF) box(x - 0.04, x + 0.04, o.unten, o.oben, o.von, o.bis, C.glas, { art: 'glas', stoss: true });
   // Fassade: Sockel, Gesimse, Schlusssteine über den Fenstern, Obergeschoss-Fenster, Sprossen
   for (const [z, s, liste] of [[N.z1, 1, sudF], [N.z0, -1, nordF]]) {
-    box(N.x0 - 0.2, N.x1 + 0.2, 0, 0.8, z + s * 0.1, z + s * 0.3, C.sockel);
+    for (const [a, b] of s > 0 ? [[N.x0 - 0.2, -15.5], [-12.5, 12.5], [15.5, N.x1 + 0.2]] : [[N.x0 - 0.2, N.x1 + 0.2]]) box(a, b, 0, 0.8, z + s * 0.1, z + s * 0.3, C.sockel);   // Türen frei
     box(N.x0 - 0.3, N.x1 + 0.3, 5.0, 5.25, z + s * 0.1, z + s * 0.38, C.gesims);
     box(N.x0 - 0.35, N.x1 + 0.35, N.h - 0.25, N.h, z + s * 0.1, z + s * 0.45, C.gesims);
     for (const o of liste) {
@@ -227,7 +234,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   box(N.x0 + D / 2, N.x1 - D / 2, 0.06, 0.1, N.z0 + D / 2, N.z1 - D / 2, C.bodenSaal || C.holz, { art: 'innen' });
   // Innenwände: Holzvertäfelung unten
   for (const [a0, a1] of [[N.x0 + D, -D / 2], [D / 2, N.x1 - D]]) {
-    box(a0, a1, 0.1, 1.3, N.z1 - D / 2 - 0.06, N.z1 - D / 2, C.holz, { art: 'innen' }); box(a0, a1, 0.1, 1.3, N.z0 + D / 2, N.z0 + D / 2 + 0.06, C.holz, { art: 'innen' });
+    for (const [b0, b1] of [[a0, (a0 < -1 ? -14 : 14) - 1.5], [(a0 < -1 ? -14 : 14) + 1.5, a1]]) box(b0, b1, 0.1, 1.3, N.z1 - D / 2 - 0.06, N.z1 - D / 2, C.holz, { art: 'innen' });   // Türen frei box(a0, a1, 0.1, 1.3, N.z0 + D / 2, N.z0 + D / 2 + 0.06, C.holz, { art: 'innen' });
   }
 
   // --- Aula: Bühne, Vorhang, Klavier, Stuhlreihen, Kronleuchter ---
@@ -237,7 +244,6 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     vorhang(-27.6, -25.6, 0.82, 6.7, -70.9, 5, '#b23233', { tiefe: 0.1, schwung: 1 }), vorhang(-4.4, -2.5, 0.82, 6.7, -70.9, 5, '#b23233', { tiefe: 0.1, schwung: 1 }),
     schabracke(-27.6, -2.4, 6.5, 7.25, -70.7, 12, '#8f2426'), fluegel(-7.3, 0.8, -69.0));
   hart(-8.1, -6.5, -70.8, -68.9, 2);
-  { const t = schild('AULA', 2.4, 0.6, { bg: '#2d3d5c', rand: '#e9c46a', schrift: 'bold 140px Georgia, serif' }); t.position.set(-15, 6.95, -70.58); schilder.push(t); }
   // Theaterbestuhlung: zwei Blöcke gepolsterter Klappsitze, Mittelgang mit Läufer, Treppe zur Bühne, Rednerpult
   { 
     for (let r = 0; r < 5; r++) {
@@ -249,7 +255,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
           B.sitze.push({ x, z: z - 0.02, rot: Math.PI, h: 0.5 });
         }
         for (let i = 0; i <= n; i++) { B.teile.rund.push(kinowange(xa - 0.3 + i * 0.6, z)); }
-        B.kasten.push({ x0: xa - 0.33, x1: xa + (n - 1) * 0.6 + 0.33, z0: z - 0.26, z1: z + 0.3, y0: 0, y1: 1.0 });
+        B.kasten.push({ x0: xa - 0.33, x1: xa + (n - 1) * 0.6 + 0.33, z0: z - 0.1, z1: z + 0.28, y0: 0, y1: 1.0 });   // hochgeklappt: 77 cm Gang zwischen den Reihen (Figur: 68)
       }
     }
     box(-15.1, -13.9, 0.1, 0.112, -61.0, -54.2, hex('#7a1f2b'), { art: 'innen' });                                   // Läufer im Mittelgang
@@ -420,7 +426,10 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshLambertMaterial({ map: gemaelde(i * 7 + 3) })); m.position.set(x, 1.25, z + 0.12); m.rotation.x = -0.08; extra(m);
       box(x - 0.45, x + 0.45, 0.7, 0.74, z + 0.02, z + 0.14, C.holz, { art: 'innen' }); hart(x - 0.45, x + 0.45, z - 0.2, z + 0.5, 1.7);
     }
-    for (const z of [-48.6]) { box(47, 61, 0.74, 0.8, z - 0.8, z + 0.8, C.holzHell, { art: 'innen' }); hart(47, 61, z - 0.8, z + 0.8, 0.8); for (const x of [47.3, 60.7]) box(x - 0.05, x + 0.05, 0.1, 0.74, z - 0.7, z + 0.7, C.metall, { art: 'innen' });
+    for (const z of [-48.6]) { for (const [a, b] of [[47, 51.5], [52.2, 55.9], [56.6, 61]]) {   // drei Werktische mit Zarge, vier Beinen und Ablage
+        box(a, b, 0.74, 0.8, z - 0.8, z + 0.8, C.holzHell, { art: 'innen' }); box(a + 0.08, b - 0.08, 0.64, 0.74, z - 0.7, z + 0.7, C.holz, { art: 'innen' }); hart(a, b, z - 0.8, z + 0.8, 0.8);
+        for (const x of [a + 0.16, b - 0.16]) { for (const d of [-0.62, 0.62]) box(x - 0.05, x + 0.05, 0.1, 0.64, z + d - 0.05, z + d + 0.05, C.holz, { art: 'innen' }); box(x - 0.03, x + 0.03, 0.22, 0.28, z - 0.57, z + 0.57, C.holz, { art: 'innen' }); }
+        box(a + 0.19, b - 0.19, 0.23, 0.27, z - 0.05, z + 0.05, C.holz, { art: 'innen' }); }
       for (let i = 0; i < 12; i++) { const g = new THREE.CylinderGeometry(0.08, 0.07, 0.14, 8); g.translate(48 + i * 1.1, 0.87, z + (i % 2 ? 0.3 : -0.3)); geo(g, [lack, hex('#2f6db0'), hex('#e9b949'), hex('#3fa66b'), hex('#6b4e8a')][i % 5], 'innen'); } }
     box(62.6, 63.7, 0.85, 0.95, -53.5, -52, weiss, { art: 'innen', stoss: true }); box(62.6, 63.7, 0.1, 0.85, -53.4, -52.1, hex('#9aa3ad'), { art: 'innen' });
     for (let x = 45.5; x < 62; x += 2.4) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshLambertMaterial({ map: gemaelde(Math.round(x * 13)) })); m.position.set(x, 2.3, -46.16); m.rotation.y = Math.PI; extra(m); }

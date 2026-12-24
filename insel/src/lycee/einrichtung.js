@@ -260,7 +260,7 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       D('kk/jar_A_medium', x, -48.55, { h: 0.17, y: 0.8, rot: 0 });
       for (let k = 0; k < 4; k++) { const bx = x - 0.045 + k * 0.03, bz = -48.57 + (k % 2) * 0.03; box(bx, bx + 0.012, 0.86, 1.09, bz, bz + 0.012, hex('#c9a46a'), { art: 'innen' }); box(bx - 0.003, bx + 0.015, 1.09, 1.12, bz - 0.003, bz + 0.015, hex(FARBEN[k]), { art: 'innen' }); }
     }
-    for (const [x, z] of [[51.2, -48.2], [56.4, -49.0], [60.1, -48.3]]) {   // Paletten mit Farbtupfen
+    for (const [x, z] of [[51.2, -48.2], [57.5, -49.0], [60.1, -48.3]]) {   // Paletten mit Farbtupfen
       box(x - 0.17, x + 0.17, 0.8, 0.81, z - 0.12, z + 0.12, hex('#e9d8b4'), { art: 'innen' });
       FARBEN.forEach((f, k) => box(x - 0.13 + (k % 3) * 0.1, x - 0.09 + (k % 3) * 0.1, 0.81, 0.818, z - 0.07 + Math.floor(k / 3) * 0.1, z - 0.03 + Math.floor(k / 3) * 0.1, hex(f), { art: 'innen' }));
     }

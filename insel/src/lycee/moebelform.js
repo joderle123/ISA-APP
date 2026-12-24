@@ -86,7 +86,7 @@ function schraubstockForm() {
 function haengelampeForm(farbe) {
   const B = bau(), I = '#f6efdc';
   B.dreh([[0.335, 0, farbe], [0.33, 0.045, farbe], [0.285, 0.12, farbe], [0.2, 0.185, farbe], [0.11, 0.225, farbe], [0.06, 0.25, farbe], 0, [0.05, 0.25, '#8d7a4a'], [0.05, 0.3, '#c79a45'], [0.03, 0.325, '#c79a45'], [0, 0.33, '#c79a45']], 32);
-  B.dreh([[0.05, 0.215, I], [0.19, 0.172, I], [0.272, 0.112, I], [0.318, 0.042, I], [0.325, 0, I], 0, [0.335, 0, farbe]], 32);
+  B.dreh([[0.05, 0.19, I], [0.17, 0.15, I], [0.245, 0.095, I], [0.29, 0.036, I], [0.305, 0, I], 0, [0.335, 0, farbe]], 32);
   return B.fertig();
 }
 
@@ -304,7 +304,7 @@ export function terminalBild({ x, z, rot }, y) {
 }
 // Klappsitz der Aula: Sitzpolster, gewölbte Lehne mit Schale dahinter, Seitenwange mit Armauflage aus Holz. Blick nach −z, Sitzmitte z = 0
 export const kinositz = (farbe, x, z) => kopie(einmal('kino' + F(farbe).getHexString(), () => {
-  const B = bau(), H = F(farbe).multiplyScalar(1.1), D = '#2e333d';
+  const B = bau(), H = F(farbe).multiplyScalar(1.1), D = '#6d3b2c';
   polster(B, 0, 0.45, -0.05, 0.245, 0.065, 0.225, farbe, { e: 0.36, n: 12 });
   polster(B, 0, 0.74, 0.2, 0.245, 0.27, 0.06, H, { e: 0.42, n: 12, r: 0.1 }); polster(B, 0, 0.72, 0.25, 0.262, 0.3, 0.036, D, { e: 0.3, n: 12, r: 0.1 });
   return B.fertig();
