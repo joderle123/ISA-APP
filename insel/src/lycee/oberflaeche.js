@@ -111,12 +111,24 @@ const flaecheFrag = (statisch) => (fs) => fs
         float kd = bord ? 1.0 : min(abs(uv.y - 43.74), abs(uv.y - 52.26)) ; c *= 1.0 - 0.42 * (1.0 - smoothstep(0.003, 0.009 + fw, min(d, kd))) * clamp(0.02 / fw, 0.0, 1.0);
         vec2 kz = floor(uv * 1.7), kf = fract(uv * 1.7) - 0.5; float kh = fract(sin(dot(kz, vec2(41.3, 17.9))) * 24634.63); c *= 1.0 - 0.25 * step(0.8, kh) * (1.0 - smoothstep(0.03, 0.045, length(kf - (kh - 0.9) * 3.0)));
         c = mix(c, c * vec3(0.72, 0.74, 0.7), smoothstep(0.56, 0.72, texture2D(uDetail, uv * 0.13).r) * 0.5);
+        if (uSchnee > 0.01 && a.y > 0.6 && !drin) {   // Winter: geräumt, aber Reif und Schneereste auf den Platten
+          float s1 = texture2D(uDetail, uv * 0.085 + 0.13).r, s2 = texture2D(uDetail, uv * 0.6).r, s3 = texture2D(uDetail, uv * 3.7).g; float sw = s1 * 0.7 + s2 * 0.3 + (s3 - 0.5) * 0.12;
+          float grenze = 0.56 - 0.16 * smoothstep(1.2, 2.4, abs(uv.y - 48.0) - 3.0);
+          c = mix(c, mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), vec3(0.8, 0.86, 0.94), 0.55), uSchnee * 0.22 * (0.7 + 0.6 * s3));
+          c = mix(c, vec3(0.86, 0.91, 0.98) * (0.92 + 0.16 * s3), uSchnee * smoothstep(0.0, 0.07, sw - grenze));
+        }
       } else if (art > 5.5) {
         // Sportbelag draußen: feines Gummikorn, matte Laufspuren, leichte Flecken
         float k1 = texture2D(uDetail, uv * 3.1).g, k2 = texture2D(uDetail, uv * 9.7).g, nah = 1.0 - smoothstep(6.0, 26.0, distance(vVeilPos, cameraPosition));
         float spur = smoothstep(0.56, 0.7, texture2D(uDetail, uv * vec2(0.11, 0.17) + 0.37).r), wisch = smoothstep(0.66, 0.8, texture2D(uDetail, uv * vec2(0.9, 0.35)).b);
         c *= (0.86 + 0.24 * n.r) * (1.0 + (k1 - 0.5) * 0.16 * (0.4 + 0.6 * nah) + (k2 - 0.5) * 0.18 * nah);
         c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * vec3(1.12, 1.05, 1.0), spur * 0.12 + wisch * 0.08);
+        if (uSchnee > 0.01 && a.y > 0.6 && !drin) {   // Winter: geräumt, aber Reif und Schneereste, am Rand angeweht
+          float s1 = texture2D(uDetail, uv * 0.085 + 0.13).r, s2 = texture2D(uDetail, uv * 0.6).r, s3 = texture2D(uDetail, uv * 3.7).g; float sw = s1 * 0.7 + s2 * 0.3 + (s3 - 0.5) * 0.12;
+          float rd = uv.x > 0.0 ? min(min(uv.x - 18.0, 40.0 - uv.x), min(uv.y - 8.0, 30.0 - uv.y)) : min(min(uv.x + 104.0, -68.0 - uv.x), min(uv.y + 34.0, 18.0 - uv.y)) * 0.6; float grenze = 0.64 - 0.34 * exp(-max(rd, 0.0) * 1.1);
+          c = mix(c, mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), vec3(0.8, 0.86, 0.94), 0.55), uSchnee * 0.16 * (0.7 + 0.6 * s3));
+          c = mix(c, vec3(0.86, 0.91, 0.98) * (0.92 + 0.16 * s3), uSchnee * smoothstep(0.0, 0.07, sw - grenze));
+        }
       } else if (art > 4.5) {
         // Kunstrasen: gemähte Bahnen (je nach Blickrichtung hell oder dunkel), Halme aus der Nähe, abgespielte Stellen
         vec3 V = normalize(vVeilPos - cameraPosition);
@@ -125,6 +137,12 @@ const flaecheFrag = (statisch) => (fs) => fs
         float halm = texture2D(uDetail, vec2(uv.y * 0.55, uv.x * 1.9)).b, halm2 = texture2D(uDetail, vec2(uv.y * 1.3 + 0.4, uv.x * 4.3)).b, k = texture2D(uDetail, uv * 5.3).g;
         c *= (0.8 + 0.36 * n.r) * mix(1.0, 0.55 + 0.9 * (halm * 0.55 + halm2 * 0.45), nah * 0.85) * (1.0 + (k - 0.5) * 0.22 * nah);
         c = mix(c, c * vec3(1.22, 1.06, 0.8), smoothstep(0.5, 0.68, texture2D(uDetail, uv * 0.07 + 0.2).r) * 0.45);
+        if (uSchnee > 0.01 && a.y > 0.6 && !drin) {   // Winter: geräumt, aber Reif und Schneereste
+          float s1 = texture2D(uDetail, uv * 0.085 + 0.13).r, s2 = texture2D(uDetail, uv * 0.6).r, s3 = texture2D(uDetail, uv * 3.7).g; float sw = s1 * 0.7 + s2 * 0.3 + (s3 - 0.5) * 0.12;
+          float rd = min(min(uv.x + 100.0, -72.0 - uv.x), min(uv.y + 28.0, 12.0 - uv.y)); float grenze = 0.6 - 0.3 * exp(-max(rd, 0.0) * 0.8);
+          c = mix(c, mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), vec3(0.8, 0.86, 0.94), 0.55), uSchnee * 0.3 * (0.7 + 0.6 * s3));
+          c = mix(c, vec3(0.86, 0.91, 0.98) * (0.92 + 0.16 * s3), uSchnee * smoothstep(0.0, 0.07, sw - grenze));
+        }
       } else if (art > 3.5) {
         // Sandsteinquader: Lagen von 45 cm, versetzt, jeder Stein leicht anders
         float lage = floor(uv.y / 0.45), xx = uv.x / 0.95 + mod(lage, 2.0) * 0.5, stein = floor(xx);
@@ -511,11 +529,15 @@ export function belagBild() {
 }
 
 // Rinde: senkrechte Furchen, unten dunkler und leicht bemoost
-export const RINDE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;').replace('#include <color_fragment>', `#include <color_fragment>
+export const RINDE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uSchnee;').replace('#include <color_fragment>', `#include <color_fragment>
   { float rs = vVeilPos.x * 0.8 + vVeilPos.z * 0.66, rr = texture2D(uDetail, vec2(vVeilPos.y * 0.34 + rs * 0.12, rs * 0.85)).b, rm = texture2D(uDetail, vVeilPos.xz * 0.3 + vVeilPos.y * 0.21).r;
     float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     vec3 c = mix(vec3(l) * vec3(1.18, 1.0, 0.8), diffuseColor.rgb, 0.45) * (0.5 + 1.05 * rr);
     c = mix(c, vec3(0.16, 0.2, 0.07), smoothstep(0.52, 0.72, rm) * (1.0 - smoothstep(0.3, 1.6, vVeilPos.y)) * 0.6);
+    if (uSchnee > 0.01) {   // Schnee liegt oben auf den Ästen und weht an eine Seite des Stamms
+      vec3 rn = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float rl = length(rn); rn = rl > 1e-12 && rl < 1e12 ? rn / rl : vec3(0.0);
+      float oben = smoothstep(0.34, 0.72, rn.y + (rr - 0.5) * 0.35), seite = smoothstep(0.55, 0.95, dot(normalize(vec3(rn.x, 0.0001, rn.z)), vec3(-0.6, 0.0, -0.8)) + (rm - 0.5) * 1.1) * 0.12;
+      c = mix(c, vec3(0.86, 0.91, 0.98) * (0.88 + 0.24 * rr), uSchnee * max(oben, seite)); }
     diffuseColor.rgb = c; }`);
 
 // ---------- Brunnen: gedrehte Steinformen, Wasser mit Wellen und Himmelsspiegelung ----------

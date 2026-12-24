@@ -52,7 +52,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     const m = new THREE.MeshLambertMaterial({ map: q.map || null, color: q.color ? q.color.clone() : 0xffffff, alphaTest: q.alphaTest || 0, side: q.alphaTest ? THREE.DoubleSide : THREE.FrontSide });
     if (m.map) { m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 4; }
     const herbst = { value: 0 }, wind = art === 'laub' ? WIND(baum ? 0.022 : 0.05) : null;
-    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit, uDetail: { value: detailTextur() }, uSchnee: SCHNEE, uHerbst: herbst } : baum ? { uDetail: { value: detailTextur() } } : undefined, vertex: wind || undefined, fragment: wind ? LAUBSCHNEE : baum ? RINDE : undefined });
+    veil.patch(m, { key: 'natur-' + key, ramp: art === 'laub' ? 'laub' : 'props', uniforms: wind ? { uWind: windZeit, uDetail: { value: detailTextur() }, uSchnee: SCHNEE, uHerbst: herbst } : baum ? { uDetail: { value: detailTextur() }, uSchnee: SCHNEE } : undefined, vertex: wind || undefined, fragment: wind ? LAUBSCHNEE : baum ? RINDE : undefined });
     matCache.set(key, m);
     if (art === 'laub') laubMats.push({ m, name: q.name + ' ' + modell, herbst, baum, nadel: /Pine/i.test(q.name + ' ' + modell), blume: /Flower/i.test(q.name + ' ' + modell), farbe: m.color.clone() });
     return m;

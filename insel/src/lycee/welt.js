@@ -6,7 +6,7 @@
 import { werkbank, werkstattDecke, schwerlastregal } from './werkstatt.js';
 import { skateWand } from './graffiti.js';
 import * as THREE from 'three';
-import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett, bodenLicht } from './texturen.js';
+import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett, bodenLicht, BODEN_U } from './texturen.js';
 import { baueCampus, baueCampus2, ORTE_CAMPUS, ORTE_CAMPUS2 } from './campus.js';
 import { baueDetails } from './details.js';
 import { baueRaumdeko } from './raumdeko.js';
@@ -888,7 +888,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   }
   for (const x of [-23.2, -22, -20.8]) B.sitze.push({ x, z: 41.85, rot: 0, bank: true });   // Bushaltestelle
   const raumBei = (x, z) => raeume.find((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) || null;
-  return { gruppe, rasenTex: rasenT, kasten: B.kasten, alleKaesten: B.alle, sitze: B.sitze, raeume, raumBei, orte, plaetze, schilder, fern, winterBoden: (an) => { winterBoden(an); SCHNEE.value = an ? 1 : 0; fern.userData.winter(an); } };
+  return { gruppe, rasenTex: rasenT, kasten: B.kasten, alleKaesten: B.alle, sitze: B.sitze, raeume, raumBei, orte, plaetze, schilder, fern, winterBoden: (an) => { winterBoden(an); SCHNEE.value = BODEN_U.uSchneeB.value = an ? 1 : 0; fern.userData.winter(an); } };
 }
 
 // Bücherregal: von a0 bis a1 längs x (achse 1/-1 = Rückwand im Norden/Süden, z = Wandlinie) oder längs z (s = 0: x = a0, z von z bis a2)

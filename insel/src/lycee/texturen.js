@@ -117,17 +117,21 @@ float wolke(vec2 p) { p = p * 0.04 + vec2(uWolken * 0.03, uWolken * 0.012);
 `;
 // Boden draußen am Abend und bei Regen: Licht der Laternen (Positionen setzt abend.js), nasser Glanz mit Himmel, Lampen-Streifen und Tropfenringen
 export const LAMPEN_MAX = 22;
-export const BODEN_U = { uAbendB: { value: 0 }, uWarmB: { value: LAMPEN_MAX }, uLampenB: { value: Array.from({ length: LAMPEN_MAX }, () => new THREE.Vector4(0, -99, 0, 1)) }, uNass: { value: 0 }, uZeitB: { value: 0 }, uHimO: { value: new THREE.Color('#7f93ad') }, uHimU: { value: new THREE.Color('#c3cdd6') } };
+export const BODEN_U = { uAbendB: { value: 0 }, uWarmB: { value: LAMPEN_MAX }, uLampenB: { value: Array.from({ length: LAMPEN_MAX }, () => new THREE.Vector4(0, -99, 0, 1)) }, uNass: { value: 0 }, uZeitB: { value: 0 }, uHimO: { value: new THREE.Color('#7f93ad') }, uHimU: { value: new THREE.Color('#c3cdd6') }, uSchneeB: { value: 0 } };
 export function bodenLicht(m) {
   const vor = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = (sh, r) => {
     if (vor) vor.call(m, sh, r); Object.assign(sh.uniforms, BODEN_U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBdP;').replace('#include <project_vertex>', '#include <project_vertex>\nvBdP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vBdP; uniform float uAbendB, uWarmB, uNass, uZeitB; uniform vec4 uLampenB[${LAMPEN_MAX}]; uniform vec3 uHimO, uHimU;
+varying vec3 vBdP; uniform float uAbendB, uWarmB, uNass, uZeitB; uniform vec4 uLampenB[${LAMPEN_MAX}]; uniform vec3 uHimO, uHimU; uniform float uSchneeB;
 float bdH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float bdN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bdH(i), bdH(i + vec2(1.0, 0.0)), f.x), mix(bdH(i + vec2(0.0, 1.0)), bdH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
-      .replace('#include <opaque_fragment>', `if (uAbendB > 0.01 || uNass > 0.01) {
+      .replace('#include <opaque_fragment>', `if (uSchneeB > 0.01) {   // Schnee im Schatten: kühl und hell statt knallblau
+  float sw = smoothstep(0.35, 0.62, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) * uSchneeB, lu = dot(outgoingLight, vec3(0.3, 0.55, 0.15)), dunkel = 1.0 - smoothstep(0.35, 0.75, lu);
+  outgoingLight = mix(outgoingLight, lu * vec3(0.95, 1.0, 1.12) * (1.0 + 0.8 * dunkel * (1.0 - uAbendB)), sw * dunkel * (0.72 - 0.4 * uAbendB));
+}
+if (uAbendB > 0.01 || uNass > 0.01) {
   vec3 V = normalize(vBdP - cameraPosition); float dist = distance(vBdP, cameraPosition), nah = 1.0 - smoothstep(7.0, 20.0, dist);
   float fl = bdN(vBdP.xz * 0.42) * 0.65 + bdN(vBdP.xz * 1.3) * 0.35, pf = smoothstep(0.46, 0.62, fl);   // wo das Wasser steht
   vec2 n = (vec2(bdN(vBdP.xz * 5.0), bdN(vBdP.zx * 5.0 + 7.0)) - 0.5) * (0.05 + 0.16 * (1.0 - pf));
