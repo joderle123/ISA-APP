@@ -135,6 +135,7 @@ check('Spielstand im Browser gespeichert', gespeichert);
 await page.reload();   // (goto auf dieselbe file://-Adresse verliert im Test-Browser den Speicher; reload nicht)
 await page.waitForSelector('.ly-k-titel', { timeout: 240000 });
 check('Titelbild: Platz mit Robin und „In die Schule“', /Robin/.test(await page.textContent('.ly-k-titel')) && !!(await page.$('.ly-k-titel [data-a="weiter"]')));
+if (!(await page.$('.ly-k-titel [data-a="weiter"]'))) console.log('  Titel:', await page.textContent('.ly-k-titel'), await L(() => Object.entries(localStorage).map(([k, v]) => k + '=' + v.length + ' ' + v.slice(0, 160))));
 await page.click('.ly-k-titel [data-a="weiter"]');
 await page.waitForFunction(() => window.LYCEE && window.LYCEE.zustand && window.LYCEE.zustand.name === 'Robin');
 await page.waitForTimeout(2000);
