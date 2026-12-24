@@ -2,7 +2,7 @@
 // Umbau 3.12.2026: die REAL-TALK-Aktivitäten sind durch den Kompass ersetzt (Dateien im Git-Verlauf).
 import { createKursRahmen, spielResuemeeHtml, spielText } from './rahmen.js';
 import { testFr1Spiel } from './fr1.js';
-import { kompassSpiel } from './kompass.js';
+import { kompassSpiel, kernTeile } from './kompass.js';
 import { KOMPASS, KP_FARBEN, KOMPASS_HEFTE } from './kompass-daten.js';
 import { pruefungSpiel, FAECHER } from './pruefung.js';
 import { PRUEFUNGEN } from './pruefung-daten.js';
@@ -16,7 +16,7 @@ export const KURSSPIELE = {
 for (const [code, d] of Object.entries(KOMPASS)) {
   const f = KP_FARBEN[d.nr];
   KURSSPIELE[code] = { titel: d.titel, kicker: 'Kompass #' + d.heft + ' ' + ((KOMPASS_HEFTE.find((h) => h[0] === d.heft) || [])[1] || '') + ' · Kapitel ' + d.nr, a1: f[0], a2: f[1], runden: d.teile.map((t) => t.t),
-    dauer: 'etwa ' + Math.max(10, d.teile.length * 3) + ' Minuten · ' + d.teile.length + ' Teile, dann Kapitel-Check und dein Blatt', spiel: kompassSpiel({ ...d, code, a1: f[0], a2: f[1], akzent: f[2] }) };
+    dauer: 'etwa 15 Minuten · ' + kernTeile(d).length + ' Teile, dann Kapitel-Check und dein Blatt', spiel: kompassSpiel({ ...d, code, a1: f[0], a2: f[1], akzent: f[2] }) };
 }
 
 // Prüfungs-Trainings (Auftrag 2.12.2026): je Fach und Modul ein Lernweg wie TEST-FR1, Inhalte in pt-*.js
@@ -32,6 +32,7 @@ export function createKurs({ ui, ton, vib, zustand, sichern, api }) {
     const k = KURSSPIELE[code]; if (!k) return null;
     const stand = rahmen.speicher(code);
     const R = rahmen.oeffne({ code, kicker: k.kicker, titel: k.titel, a1: k.a1, a2: k.a2, runden: k.runden });
+    R.training = api.training || null;
     R.spielerName = (zustand() || {}).name || '';
     const andere = (c) => { const km = (((zustand() || {}).merke || {}).km || {}); return (km.spiele || {})[c] || null; };
     const spiel = k.spiel({ R, stand, look: api.look ? api.look() : {}, sichern, fertig, andere, jetons: (n, w) => { if (api.jetons) api.jetons(n, w); } });

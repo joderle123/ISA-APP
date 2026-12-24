@@ -21,7 +21,7 @@ function zusatzClips() {
   return _zusatz;
 }
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { getMaterial } from '../actors/humanoid/base.js';
+import { figurMaterial, ruheAttribut, STOFF } from './figurstoff.js';
 import { baueFrisur } from './frisur.js';
 import { baueRuecken, baueHals, baueHuefte } from './ruecken.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -72,7 +72,7 @@ export const BODEN = { fn: null, szene: null };
 export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', haut, haar, oben, unten, schuhe, hoehe = 1.72, frisur = null, kopf = null, kopfFarbe = null, brille = null, brilleArt = null, ruecken = null, rueckenFarbe = null, hals = null, halsFarbe = null, huefte = null, huefteFarbe = null, winter = null } = {}) {
   if (!cache.has(modell)) cache.set(modell, new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(puffer(DATEN[modell]), '', ok, nein)));
   const gltf = await cache.get(modell);
-  const mat = getMaterial(veil);
+  const mat = figurMaterial(veil);
   const group = skClone(gltf.scene);
   const teile = [];
   group.traverse((o) => {
@@ -104,11 +104,17 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     if (!haupt[k] || n > haupt[k].n) haupt[k] = { name: t.name, n, mesh: t.mesh };
   }
   const ziel = { Body: oben, Legs: unten, Feet: schuhe };
+  group.updateMatrixWorld(true);
+  // Augen heißen je Modell „Eye“ oder „Brown“: kleine Fläche im Kopf (48–56 Eckpunkte)
+  const artVon = (t, n) => (/^Skin/.test(t.name) ? STOFF.haut : t.bau.teil === 'Head' && (t.name === 'Eye' || (t.name === 'Brown' && n < 60)) ? STOFF.auge : t.bau.teil === 'Head' && n <= 80 && HAAR.test(t.name) ? STOFF.braue : HAAR.test(t.name) || (t.bau.teil === 'Head' && n > 2000) ? STOFF.haar : t.bau.teil === 'Body' ? STOFF.jersey : t.bau.teil === 'Legs' ? STOFF.hose : t.bau.teil === 'Feet' ? STOFF.schuh : STOFF.ohne);
   for (const t of teile) {
     const roheForm = t.mesh.geometry, g = t.mesh.geometry = roheForm.clone(), n = g.attributes.position.count;
     if (g.attributes.normal) g.setAttribute('normal', glatteNormalen(roheForm));
+    const art = artVon(t, n);
+    g.setAttribute('aRuhe', ruheAttribut(t.mesh, roheForm, art)); g.setAttribute('aGes', new THREE.BufferAttribute(new Int8Array(n * 4), 4, true));
     let c;
-    if (t.name === 'Skin' && haut) c = new THREE.Color(haut);
+    if (art === STOFF.auge && haut) c = new THREE.Color(haut);
+    else if (t.name === 'Skin' && haut) c = new THREE.Color(haut);
     else if (t.name === 'Skin_Darker' && haut) c = new THREE.Color(haut).multiplyScalar(0.82);
     else if (HAAR.test(t.name) && haar) c = new THREE.Color(haar);
     else if (t.name === 'Eye') c = new THREE.Color('#1b1d26');
@@ -116,26 +122,25 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     else c = t.farbe.clone().multiplyScalar(1.5);
     const col = new Float32Array(n * 3); for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aWind', new THREE.BufferAttribute(new Float32Array(n).fill(FLAGGE[t.name] || 0), 1));
+    g.setAttribute('aWind', new THREE.BufferAttribute(new Float32Array(n).fill(art === STOFF.auge ? 1 : art === STOFF.braue ? 2 : FLAGGE[t.name] || 0), 1));
     t.mesh.material = mat; t.mesh.castShadow = true; t.mesh.receiveShadow = false; t.mesh.frustumCulled = false;
   }
-  // Blinzeln (AAA: Augen leben): Die Augen sind eigene Farbflächen – für 0,12 s nehmen sie die Hautfarbe an (Lid zu).
-  // Die gepackten Modelle haben die Augen als kleine dunkle Farbinsel im Kopf (rund 72 Eckpunkte) – beim ersten Bild suchen.
-  let AUGEN = null;   // [{ attr, idx: [..], auge: [r,g,b], lid: [r,g,b] }]
+  // Gesicht lebt: Lid, Lächeln, Blick und Mund stehen als kleine Werte an den Eckpunkten des Kopfes (figurstoff.js malt danach)
+  let AUGEN = null; const GES = [0, 0, 0, 0], gesAlt = [9, 9, 9, 9];
   const augenSuchen = () => {
     AUGEN = [];
     group.traverse((o) => {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.color) return;
-      const c = o.geometry.attributes.color, gruppen = new Map();
-      for (let i = 0; i < c.count; i++) { const k = c.getX(i).toFixed(2) + ',' + c.getY(i).toFixed(2) + ',' + c.getZ(i).toFixed(2); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(i); }
-      let haut = null, hautN = 0; for (const [k, idx] of gruppen) { const [r, g, b] = k.split(',').map(Number); if (r > g && g > b && r > 0.15 && idx.length > hautN) { haut = [r, g, b]; hautN = idx.length; } }
-      if (!haut) return;
-      // Augen: ungepackt rund 72 Eckpunkte, gepackt (Index) rund 48–56 – Augenbrauen/Haarsträhnen liegen gepackt bei 80+ und sollen nicht blinzeln
-      const bis = o.geometry.index ? 64 : 80;
-      for (const [k, idx] of gruppen) { const [r, g, b] = k.split(',').map(Number); if (r + g + b < 0.2 && idx.length >= 24 && idx.length <= bis) AUGEN.push({ attr: c, idx, auge: [r, g, b], lid: haut.map((v) => v * 0.85) }); }
+      const r = o.isMesh && o.geometry && o.geometry.attributes.aRuhe, a = r && o.geometry.attributes.aGes; if (!a) return;
+      const idx = []; for (let i = 0; i < r.count; i++) { const w = r.getW(i) * 10; if (w > 0.5 && w < 2.5 && r.getY(i) * 2 > 1.5 && Math.abs(r.getX(i)) * 2 < 0.14) idx.push(i); }
+      if (idx.length) AUGEN.push({ attr: a, idx });
     });
   };
-  const augenSetzen = (zu) => { for (const A of AUGEN) { const f = zu ? A.lid : A.auge; for (const i of A.idx) A.attr.setXYZ(i, f[0], f[1], f[2]); A.attr.needsUpdate = true; } };
+  const gesichtSetzen = (lid, lach, blick, mund) => {
+    GES[0] = lid; GES[1] = lach; GES[2] = blick; GES[3] = mund;
+    if (GES.every((v, i) => Math.abs(v - gesAlt[i]) < 0.04)) return;
+    for (let i = 0; i < 4; i++) gesAlt[i] = GES[i];
+    for (const A of AUGEN) { for (const i of A.idx) A.attr.setXYZW(i, lid, lach, blick, mund); A.attr.needsUpdate = true; }
+  };
   group.updateMatrixWorld(true);
   // Größe der Figur: SkinnedMesh.computeBoundingBox rechnet jeden Eckpunkt durch die Knochen – teuer. Das Ergebnis hängt nur vom Modell
   // und den gewählten Teilen ab (nicht von Farben), also je Kombination einmal rechnen und merken.
@@ -217,7 +222,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       }
       if (g) g.teile.push(t); else gruppen.push({ leit: t, idx: new Map(t.mesh.skeleton.bones.map((b, k) => [b, k])), teile: [t] });
     }
-    const NAMEN = ['position', 'normal', 'skinIndex', 'skinWeight', 'color', 'aWind'];
+    const NAMEN = ['position', 'normal', 'skinIndex', 'skinWeight', 'color', 'aWind', 'aRuhe', 'aGes'];
     const va = new THREE.Vector3(), vb = new THREE.Vector3();
     for (const gr of gruppen) {
       if (gr.teile.length < 2) continue;
@@ -273,6 +278,9 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   const winkel = (b, a) => { if (!b) return; _q.setFromAxisAngle(_ax, a); b.quaternion.multiply(_q); };
   const BEINE = ['UpperLegL', 'UpperLegR', 'LowerLegL', 'LowerLegR'].map((n) => knochen[n]).filter(Boolean);
   const ruhe = BEINE.map((b) => b.quaternion.clone());
+  // Grundhaltung der Füße (sie hängen im Skelett an der Wurzel, nicht am Unterschenkel): Drehung und Lage zum Knie
+  const fussRuhe = {}; group.updateMatrixWorld(true);
+  for (const s of ['L', 'R']) if (knochen['Foot' + s] && knochen['LowerLeg' + s]) fussRuhe[s] = { q: knochen['Foot' + s].quaternion.clone(), p: knochen['LowerLeg' + s].worldToLocal(knochen['Foot' + s].getWorldPosition(new THREE.Vector3())) };
   // Blick (wie in großen Story-Spielen): Kopf und Nacken drehen sich weich zu einem Ziel – Grenzen wie beim Menschen
   // (seitlich ±65°, hoch/runter −25°…+20°), Nacken 40 %, Kopf 60 %. Ziel hinter dem Rücken: geradeaus schauen.
   const KOPF = knochen.Head, NACKEN = knochen.Neck;
@@ -283,7 +291,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   let blickZiel = null, bYaw = 0, bPitch = 0, bAktiv = false;
   // Sprechen: leichtes Kopfnicken im Rhythmus der Sätze (statt Mund – die Modelle haben kein Gesicht zum Bewegen)
   let redetZiel = 0, redetW = 0, redeT = Math.random() * 10, redeAn = false; const kopfRedeVor = new THREE.Quaternion();
-  let blinzelIn = 1 + Math.random() * 4, lidZu = 0;
+  let blinzelIn = 1 + Math.random() * 4, lidZu = 0, lachZiel = null, lachW = 0.2, schauIn = 1, schauZu = 0, blickX = 0, blickVor = 0; const grund = 0.35 + Math.random() * 0.35;
   let nickT = 0; const NICK = 0.6;   // Zuhören: einmal kurz nicken
   // Gesten zum Gesagten (prozedural, die Modelle haben keine eigenen Clips): Kopf schütteln, neigen (Frage), lachen, senken
   const GESTE = { schuetteln: 0.95, neigen: 1.5, lachen: 1.0, senken: 1.5, zucken: 1.4, erklaeren: 2.2 };   // zucken: Schulterzucken mit offenen Händen
@@ -377,11 +385,14 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   };
   // ---------- Sitzen (Auftrag 19.11.: „kein natürliches Sitzen“): Hüfte auf der Sitzfläche, Oberschenkel waagrecht,
   // Unterschenkel senkrecht, Füße auf dem Boden – per Bein-IK, passend zur Höhe des Sitzes (Stuhl ≈ 0,47 m, Kübelrand 0,56 m)
-  let sitzH = 0.47;
+  let sitzH = 0.47, sitzTisch = 0;
   const _b1 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _b3 = new THREE.Vector3(), _bz = new THREE.Vector3(), _bp = new THREE.Vector3(), _bg = new THREE.Vector3();
+  const fussVor = { L: null, R: null };
   const beinIK = (s, boden) => {
     const O = knochen['UpperLeg' + s], U = knochen['LowerLeg' + s], F = knochen['Foot' + s]; if (!O || !U || !F) return;
-    wp(O, _b1); wp(U, _b2); wp(F, _b3);
+    // Der Fuß hängt im Skelett an der Wurzel, nicht am Unterschenkel: Lage zum Knie merken und am Ende selbst hinstellen
+    const { q: fussQ, p: zumKnie } = fussRuhe[s];
+    wp(O, _b1); wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
     const a = _b1.distanceTo(_b2), b = _b2.distanceTo(_b3);
     huelle.getWorldQuaternion(_kq); _fw.set(0, 0, 1).applyQuaternion(_kq);
     // Fuß: eine Oberschenkellänge vor der Hüfte, auf dem Boden (Knöchel ≈ 8 cm hoch)
@@ -391,10 +402,11 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), sinA = Math.sqrt(1 - cosA * cosA);
     const knie = _b1.clone().addScaledVector(dir, a * cosA).addScaledVector(pol, a * sinA);
     richte(O, _b2.clone().sub(_b1), knie.clone().sub(_b1), 1);
-    wp(U, _b2); wp(F, _b3);
-    richte(U, _b3.clone().sub(_b2), _b1.clone().addScaledVector(dir, d).sub(_b2), 1);
-    // Fuß flach: Richtung Ferse→Zehen waagrecht nach vorn
-    const Z = knochen['PT' + s]; if (Z) { wp(F, _b3); wp(Z, _b2); const zu = _bp.copy(_fw).setY(-0.15); richte(F, _b2.clone().sub(_b3), zu, 1); }
+    const ziel = _b1.clone().addScaledVector(dir, d);
+    wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
+    richte(U, _b3.clone().sub(_b2), ziel.clone().sub(_b2), 1);
+    if (!fussVor[s]) fussVor[s] = { p: F.position.clone(), q: F.quaternion.clone() };
+    F.parent.updateWorldMatrix(true, false); F.position.copy(F.parent.worldToLocal(ziel)); F.quaternion.copy(fussQ); F.updateMatrixWorld(true);
   };
   const sitzPose = () => {
     if (!knochen.UpperLegL) { group.position.y = SITZ.tief; return; }
@@ -425,7 +437,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   // ---------- Emotes (Emote-Rad, Auftrag 20.11. „wie bei Fortnite“): prozedurale Posen über die Hand-IK ----------
   // Rahmen aus den Schultern: r = zur rechten Schulter, f = vorn, c = Schultermitte, k = Kopf. Gewicht blendet weich ein/aus.
   let schlafZiel = 0, schlafW = 0, schlafAn = false; const kopfSchlafVor = new THREE.Quaternion();
-  const POSEN = { daumen: 2.2, klatschen: 2.6, herz: 2.8, sieger: 2.4, facepalm: 2.4, verbeugen: 2.4, roboter: 4.2, gitarre: 3.4, denken: 3, winken2: 2.6, handy: 4 };
+  const POSEN = { daumen: 2.2, klatschen: 2.6, herz: 2.8, sieger: 2.4, facepalm: 2.4, verbeugen: 2.4, roboter: 4.2, gitarre: 3.4, denken: 3, winken2: 2.6, handy: 4, verschraenkt: 6, finger: 6, faeuste: 6, abwehr: 2.6, zeigen: 2.4, bauch: 6, offen: 3, klein: 6, schubsen: 0.9, ohren: 5 };
   // Handy in beiden Händen (Haltung „handy“): kleines Gerät mit leuchtendem Bildschirm, nur während der Pose sichtbar
   let handyTeil = null; const _hl = new THREE.Vector3(), _hm1 = new THREE.Vector3(), _hm2 = new THREE.Vector3(); const HANDY_KOPF = (typeof window !== 'undefined' && window.__handyKopf) || 0.38;
   const handyZeigen = (an, wo, blick) => {
@@ -499,6 +511,37 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
         handyZeigen(w > 0.3, _hm1, _pk); break; }
       case 'winken2':   // beide Arme hoch, winken
         beide((s, sg, o) => setzeHand(s, w, P(_pz, o, sg * (0.18 + Math.sin(t * 7 + (sg > 0 ? 0 : Math.PI)) * 0.1), 0.48, 0.08), R(_pd, sg * 0.3, 1, 0), f, R(_pp, sg, -0.2, -0.3), 0)); break;
+      // Körpersprache für die Kompass-Szenen (szene.js): ruhig gehalten, mit kleinen Bewegungen, damit man sie lesen kann
+      case 'verschraenkt':   // Arme vor der Brust verschränkt
+        setzeHand('R', w, P(_pz, _pc, -0.055, -0.2, 0.2), R(_pd, -0.8, 0.55, -0.25), R(_pf, 0, 0, -1), R(_pp, 0.9, -0.8, 0.1), 0.55);
+        setzeHand('L', w, P(_pz, _pc, 0.05, -0.27, 0.235), R(_pd, 0.95, 0.1, -0.3), R(_pf, 0, 0, -1), R(_pp, -0.9, -0.8, 0.1), 0.75); break;
+      case 'finger': {   // nervös: Finger kneten vor dem Bauch, Blick nach unten
+        const n = Math.sin(t * 5.2) * 0.018; poseLehn = 0.06;
+        beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.03 + n * sg, -0.4 + n * sg, 0.24), R(_pd, -sg * 0.8, 0.1, 0.7), R(_pf, -sg * 0.4, 0, -1), R(_pp, sg, -0.8, -0.2), 0.7));
+        kopfDreh(r, 0.24); break; }
+      case 'faeuste':   // angespannt: Fäuste neben der Hüfte, Oberkörper leicht vor
+        poseLehn = 0.09;
+        beide((s, sg, o) => setzeHand(s, w, P(_pz, o, sg * 0.13, -0.55 + Math.sin(t * 13) * 0.004, 0.1), R(_pd, 0, -0.9, 0.45), R(_pf, -sg, 0, 0), R(_pp, sg, 0.2, -0.9), 1));
+        kopfDreh(r, 0.06); break;
+      case 'abwehr':   // beide Hände offen vor der Brust: Stopp
+        beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.17, -0.04, 0.42), R(_pd, 0, 1, 0.12), R(_pf, 0, 0, 1), R(_pp, sg * 0.8, -1, 0), 0)); break;
+      case 'zeigen':   // mit dem Finger auf jemanden zeigen
+        poseLehn = 0.05;
+        setzeHand('R', w, P(_pz, oR, -0.06, 0.02 + Math.sin(t * 9) * 0.012, 0.58), R(_pd, -0.1, 0.02, 1), R(_pf, -0.3, -1, 0), R(_pp, 0.7, -1, 0), 1, { zeige: 1 }); break;
+      case 'bauch':   // Hand auf dem Bauch, leicht gekrümmt
+        poseLehn = 0.12;
+        setzeHand('R', w, P(_pz, _pc, -0.02, -0.42, 0.17), R(_pd, -1, 0.1, 0), R(_pf, 0, 0, -1), R(_pp, 1, -0.5, 0), 0.15);
+        kopfDreh(r, 0.16); break;
+      case 'offen':   // offene Hände: einladend, entschuldigend
+        beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.26, -0.33 + Math.sin(t * 3) * 0.01, 0.3), R(_pd, sg * 0.35, 0.05, 1), R(_pf, 0, 1, 0), R(_pp, sg * 0.6, -1, -0.2), 0)); break;
+      case 'klein':   // macht sich klein: ein Arm hält den anderen, Kopf gesenkt
+        poseLehn = 0.1;
+        setzeHand('R', w, P(_pz, oL, 0.05, -0.27, 0.12), R(_pd, -1, 0.1, 0.1), R(_pf, 0, 0, -1), R(_pp, 0.8, -1, 0.3), 0.4);
+        kopfDreh(r, 0.36); break;
+      case 'schubsen':   // kurzer Stoß nach vorn
+        { const h = Math.sin(Math.PI * Math.min(1, t / D * 1.15)); poseLehn = 0.16 * h; beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.14, -0.08, 0.22 + 0.36 * h), R(_pd, 0, 0.9, 0.4), R(_pf, 0, 0, 1), R(_pp, sg * 0.8, -1, 0), 0)); } break;
+      case 'ohren':   // hält sich die Ohren zu
+        beide((s, sg) => setzeHand(s, w, P(_pz, _pk, sg * 0.13, 0.0, 0.02), R(_pd, 0, 1, -0.15), R(_pf, -sg, 0, 0), R(_pp, sg, -0.3, 0.2), 0.1)); kopfDreh(r, 0.2); break;
       default: break;
     }
   };
@@ -520,7 +563,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       const H = HAND[s]; if (H.w && !H.sitz) continue;   // jemand anderes führt die Hand (z. B. Handschlag)
       const O = knochen['UpperLeg' + s], U = knochen['LowerLeg' + s]; if (!O || !U) continue;
       wp(O, _o1); wp(U, _o2);
-      H.ziel = (H.ziel || new THREE.Vector3()).copy(_o1).lerp(_o2, 0.62); H.ziel.y += 0.07;
+      H.ziel = (H.ziel || new THREE.Vector3()); if (sitzTisch) { H.ziel.copy(_o1).addScaledVector(_fw, 0.43); H.ziel.y = huelle.getWorldPosition(_o2).y + sitzTisch; } else { H.ziel.copy(_o1).lerp(_o2, 0.62); H.ziel.y += 0.07; }
       H.richtung = (H.richtung || new THREE.Vector3()).copy(_fw).setY(-0.35).normalize();
       H.flaeche = (H.flaeche || new THREE.Vector3()).set(0, -1, 0); H.pol = (H.pol || new THREE.Vector3()).copy(_fw).multiplyScalar(-0.4).setY(-1);
       H.faust = 0.35; H.zeige = 0; H.daumenHoch = false; H.w = 1; H.sitz = true;
@@ -537,7 +580,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       let a = Math.atan2(dx, dz) - Math.atan2(_fw.x, _fw.z); a = Math.atan2(Math.sin(a), Math.cos(a));
       if (Math.abs(a) < 2.1) { zy = Math.max(-1.13, Math.min(1.13, a)); zp = Math.max(-0.44, Math.min(0.35, Math.atan2(dy, Math.hypot(dx, dz)))); }
     }
-    const k = 1 - Math.exp(-dt * 5); bYaw += (zy - bYaw) * k; bPitch += (zp - bPitch) * k;
+    blickVor = zy - bYaw; const k = 1 - Math.exp(-dt * 5); bYaw += (zy - bYaw) * k; bPitch += (zp - bPitch) * k;
     bAktiv = Math.abs(bYaw) > 0.002 || Math.abs(bPitch) > 0.002;
     if (!bAktiv) return;
     nackenVor.copy(NACKEN ? NACKEN.quaternion : KOPF.quaternion); kopfVor.copy(KOPF.quaternion);
@@ -565,17 +608,20 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     blick(ziel) { blickZiel = ziel || null; },
     redet(v) { redetZiel = v ? 1 : 0; },
     nicken() { nickT = NICK; },
+    laecheln(v) { lachZiel = v === undefined ? null : v; },   // −1 traurig … 1 strahlend, null = von selbst
     geste(art) { if (GESTE[art]) { gesteArt = art; gesteT = GESTE[art]; } },
     pose(art, dauer) { if (poseT > 0 || poseArt) poseEnde(); if (art && POSEN[art] && ARMOK) { poseArt = art; poseT = poseD = dauer || POSEN[art]; } },   // dauer: z. B. lange im Fotomodus
     get poseAktiv() { return poseT > 0 ? poseArt : null; },
-    get augen() { return AUGEN ? AUGEN.map((a) => a.idx.length + '@' + a.idx[0] + '=' + a.attr.getX(a.idx[0]).toFixed(2) + ' n' + blinzelIn.toFixed(1)) : null; },
+    get augen() { return AUGEN ? AUGEN.map((a) => a.idx.length + ' ' + GES.map((v) => v.toFixed(2)).join('/')) : null; },
     hand: HAND, armOk: ARMOK,
     lehnen(w) { lehnW = w || 0; },
     schlafen(v) { schlafZiel = v ? 1 : 0; },   // Kopf zur Seite und nach vorn, Augen zu (Foto „eingeschlafen“, müde Figuren)
     handPos(s, v) { const A = ARM[s]; if (!A || !A.M) return null; return wp(A.M, v); },
     schulter(s, v) { const A = ARM[s]; if (!A || !A.O) return null; return wp(A.O, v); },
-    sitzen(v, h) { sitzt = !!v; if (h) sitzH = h; group.position.y = 0; group.position.z = 0; },
+    // tisch = Höhe der Hände, wenn die Person am Tisch sitzt (sonst liegen sie auf den Oberschenkeln)
+    sitzen(v, h, tisch = 0) { sitzt = !!v; sitzTisch = tisch; if (h) sitzH = h; group.position.y = 0; group.position.z = 0; },
     update(dt) {
+      for (const s of ['L', 'R']) if (fussVor[s]) { const F = knochen['Foot' + s]; F.position.copy(fussVor[s].p); F.quaternion.copy(fussVor[s].q); fussVor[s] = null; }   // Füße zurückgeben: der Mixer schreibt unveränderte Werte nicht neu
       if (sitzt) BEINE.forEach((b, i) => b.quaternion.copy(ruhe[i]));   // nicht aufaddieren, falls Idle die Beine nicht bewegt
       if (atemAn) BRUST.quaternion.copy(brustVor);
       if (ikVor.size) { for (const [b, q] of ikVor) b.quaternion.copy(q); ikVor.clear(); }   // IK nicht aufaddieren
@@ -608,10 +654,16 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       schlafW += (schlafZiel - schlafW) * Math.min(1, dt * 2.5); schlafAn = !!KOPF && schlafW > 0.01;
       if (schlafAn) { kopfSchlafVor.copy(KOPF.quaternion); _q.setFromAxisAngle(_az, 0.42 * schlafW); KOPF.quaternion.multiply(_q); winkel(KOPF, 0.26 * schlafW); }
       if (!AUGEN) augenSuchen();
-      if (AUGEN.length && schlafW > 0.5) augenSetzen(true);
-      else if (AUGEN.length) {
-        if (lidZu > 0) { lidZu -= dt; if (lidZu <= 0) augenSetzen(false); }
-        else if ((blinzelIn -= dt) <= 0) { augenSetzen(true); lidZu = 0.12; blinzelIn = Math.random() < 0.15 ? 0.25 : 2.2 + Math.random() * 4.5; }
+      if (AUGEN.length) {
+        if (lidZu > 0) lidZu -= dt; else if ((blinzelIn -= dt) <= 0) { lidZu = 0.15; blinzelIn = Math.random() < 0.15 ? 0.25 : 2.2 + Math.random() * 4.5; }
+        const lid = Math.max(schlafW > 0.5 ? 1 : 0, lidZu > 0 ? Math.sin(Math.PI * Math.min(1, lidZu / 0.15)) * 1.2 : 0), g = gesteT > 0 ? gesteArt : null;
+        const will = lachZiel !== null ? lachZiel : g === 'lachen' ? 1 : g === 'senken' || g === 'schuetteln' ? -0.45 : poseT > 0 ? 0.9 : blickZiel ? grund + 0.35 : grund;
+        lachW += (will - lachW) * Math.min(1, dt * 5);
+        // die Augen sind schneller als der Kopf; ohne Ziel wandert der Blick ab und zu
+        if ((schauIn -= dt) <= 0) { schauIn = 0.8 + Math.random() * 2.6; schauZu = Math.random() < 0.45 ? 0 : (Math.random() - 0.5) * 1.2; }
+        const bz = blickZiel ? Math.max(-1, Math.min(1, blickVor * 2.2)) : schauZu; blickX += (bz - blickX) * Math.min(1, dt * 14);
+        const mund = redetW > 0.05 ? redetW * Math.max(0, Math.min(1, 0.45 + 0.4 * Math.sin(redeT * 15.3) + 0.35 * Math.sin(redeT * 23.7 + 1))) : g === 'lachen' ? 0.7 : 0;
+        gesichtSetzen(Math.min(1, lid), Math.max(-1, Math.min(1, lachW)), blickX, mund);
       }
       // Sitzen: Hände liegen auf den Oberschenkeln (statt durch Beine und Stuhl zu hängen) – nur, wenn niemand sonst die Hände führt
       zuckW = gesteT > 0 && gesteArt === 'zucken' && !sitzt && ARMOK ? Math.sin(Math.PI * (1 - gesteT / GESTE.zucken)) * 0.9 : 0;

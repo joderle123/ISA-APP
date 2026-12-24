@@ -91,6 +91,10 @@ export function baueFrisur(look = {}, mat) {
       g.add(form(new THREE.ConeGeometry(0.046, 0.085, 4), tuch, mat, [sx * 0.07, K.y + 0.13, K.z + 0.012], [0, Math.PI / 4, sx * -0.38]));
       g.add(form(new THREE.ConeGeometry(0.022, 0.048, 4), '#ffb3c7', mat, [sx * 0.066, K.y + 0.12, K.z + 0.026], [0, Math.PI / 4, sx * -0.38]));
     }
+  } else if (kopf === 'kapuze') {   // Kapuze eines Pullis: Gesicht frei, fällt auf die Schultern
+    g.userData.deckt = true;
+    g.add(form(new THREE.SphereGeometry(K.r * 1.34, 16, 10, Math.PI / 2 + 0.7, Math.PI * 2 - 1.4, 0, 2.3), tuch, mat, [0, K.y + 0.004, K.z - 0.012]));
+    g.add(form(new THREE.CylinderGeometry(0.1, 0.17, 0.12, 12, 1, true), tuch, mat, [0, K.y - 0.15, K.z - 0.02]));
   } else if (kopf === 'dino') {   // Dino-Kapuze: weite Schale (Gesicht frei), Stacheln auf der Mitte, zwei Kulleraugen oben
     g.userData.deckt = true;
     g.add(form(new THREE.SphereGeometry(K.r * 1.32, 14, 9, Math.PI / 2 + 0.72, Math.PI * 2 - 1.44, 0, 2.15), tuch, mat, [0, K.y + 0.004, K.z - 0.008]));

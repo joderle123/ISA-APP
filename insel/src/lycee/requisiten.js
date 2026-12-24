@@ -6,6 +6,7 @@
 // fest: true = Grundriss als Kollisionskasten · Zahl = kleiner Kasten dieser halben Breite (Baumstamm) · id = eigenes Netz.
 import { autoKatalog } from './autos.js';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import lyceeBin from './modelle/lycee.glb';
@@ -90,9 +91,9 @@ export function stelle(geo, p) {
   return g;
 }
 
-export async function baueRequisiten({ welt, material, materialFest = material, scene }) {
+export async function baueRequisiten({ welt, material, materialFest = material, scene, materialAuto = material }) {
   const geo = await ladeRequisiten();
-  const fest = [], eigene = {}, fehlt = [], saisonGeo = {};
+  const fest = [], wagen = [], eigene = {}, fehlt = [], saisonGeo = {};
   for (const p of welt.plaetze) {
     if (p.m.startsWith('natur/')) continue;   // natur.js (Texturen, Instanzen)
     const quelle = geo[p.m];
@@ -106,13 +107,14 @@ export async function baueRequisiten({ welt, material, materialFest = material, 
     if (p.id) {
       // eigenes Netz um den Platz herum (zum Bewegen, z. B. der Bus)
       g.translate(-p.x, 0, -p.z);
-      const mesh = new THREE.Mesh(g, material); mesh.position.set(p.x, 0, p.z); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = p.id;
+      const mesh = new THREE.Mesh(g, p.m.startsWith('auto2/') ? materialAuto : material); mesh.position.set(p.x, 0, p.z); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = p.id;
       scene.add(mesh); eigene[p.id] = mesh;
-    } else fest.push(g);
+    } else if (g.attributes.aLack) wagen.push(g); else fest.push(g);
   }
   // nach Zellen zusammengefasst (Kamera-Ausschnitt schneidet ganze Zellen weg); mesh = Gruppe für Aufrufer
   const mesh = new THREE.Group(); mesh.name = 'requisiten';
   for (const g of zellenMerge(fest, 24)) { const m = new THREE.Mesh(g, materialFest); m.name = 'requisiten-zelle'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
+  if (wagen.length) { const m = new THREE.Mesh(mergeGeometries(wagen, false), materialAuto); m.name = 'geparkte-autos'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
   scene.add(mesh);
   const saison = {};
   for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), material); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }

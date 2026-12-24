@@ -11,7 +11,7 @@ import { baueRaumdeko } from './raumdeko.js';
 import { baueEinrichtung } from './einrichtung.js';
 import { KICKER_TISCH } from './kicker3d.js';
 import { BILLARD_TISCH } from './billard.js';
-import { ART, artVonFarbe, terrazzo, windrose, glanzMaterial, raumMaterial, parkett, fischgraet, kleinFliesen, RAEUME, SCHNEE, lichtbahnen, glasShader, horizont } from './oberflaeche.js';
+import { ART, artVonFarbe, terrazzo, windrose, glanzMaterial, raumMaterial, parkett, estrich, fischgraet, kleinFliesen, RAEUME, SCHNEE, lichtbahnen, glasShader, horizont } from './oberflaeche.js';
 import { PAUSE_ECKE, ARCADE } from './pausenraum.js';
 
 export const DECKE = 3.6;            // Deckenhöhe innen
@@ -120,10 +120,10 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // ================= Gelände: Straße, Gehweg, Schulhof, Rasen =================
   box(-110, 110, -0.3, 0, -120, 80, C.rasen, { art: 'innen' });                 // Grundfläche
   // Straße im Süden (z 44 … 52) mit Mittellinie, Gehwege beidseits
-  box(-110, 110, 0, 0.02, 44, 52, C.asphalt, { art: 'innen' });
+  box(-110, 110, -0.2, -0.01, 44, 52, C.asphalt, { art: 'innen' });
   for (let x = -106; x < 110; x += 6) box(x, x + 3, 0.02, 0.03, 47.9, 48.1, C.streifen, { art: 'innen' });
-  box(-110, 110, 0, 0.14, 40.5, 44, C.bordstein, { art: 'innen', ober: ART.belag });
-  box(-110, 110, 0, 0.14, 52, 55, C.bordstein, { art: 'innen', ober: ART.belag });
+  box(-110, 110, 0, 0.14, 40.5, 44, C.bordstein, { art: 'innen', ober: ART.gehweg });
+  box(-110, 110, 0, 0.14, 52, 55, C.bordstein, { art: 'innen', ober: ART.gehweg });
   // Zebrastreifen vor dem Tor
   for (let i = 0; i < 6; i++) box(-6 + i * 2.2, -6 + i * 2.2 + 1.2, 0.02, 0.035, 44.2, 51.8, C.streifen, { art: 'innen' });
   // Schulhof (gepflastert) zwischen Haus und Straße, mit Muster
@@ -150,7 +150,10 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   // Bushaltestelle (Gehweg Nordseite, westlich vom Tor)
   box(-26, -18, 0.14, 0.24, 41, 43.6, C.beton);
   for (const x of [-25.6, -18.4]) box(x - 0.08, x + 0.08, 0.24, 2.6, 41.2, 41.4, C.metallDunkel, { stoss: true });
-  box(-25.8, -18.2, 0.24, 2.4, 41.15, 41.25, C.glas, { art: 'glas', stoss: true });
+  for (const x of [-22]) box(x - 0.04, x + 0.04, 0.24, 2.6, 41.17, 41.23, C.metallDunkel); box(-25.8, -18.2, 0.24, 0.32, 41.14, 41.26, C.metallDunkel, { stoss: true });
+  { const sg = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.2), new THREE.MeshLambertMaterial({ color: '#cfe6ee', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); sg.position.set(-22, 1.45, 41.2); schilder.push(sg);
+    const streifen = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.12), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); streifen.position.set(-22, 1.5, 41.21); schilder.push(streifen);
+    B.kasten.push({ x0: -25.8, x1: -18.2, z0: 41.15, z1: 41.25, y0: 0.24, y1: 2.4 }); }
   box(-26.1, -17.9, 2.6, 2.75, 40.9, 43.4, C.metallDunkel);
   box(-24, -20, 0.24, 0.7, 41.3, 41.8, C.holz, { stoss: true });
   const busSchild = schild('Arrêt · Annexe', 1.6, 0.5, { bg: '#2fb8a8', schrift: 'bold 110px system-ui' });
@@ -694,6 +697,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     P('lager/box-large', -39.4, -26.6, 0.3, { h: 0.9, fest: true }); P('lager/box-large', -38.2, -26.4, -0.2, { h: 0.7, fest: true });
     P('lager/bucket', -41.2, -26.8, 0, { h: 0.4 }); P('markt/shelf-boxes', -37.2, -16, -Math.PI / 2, { h: 1.9, fest: true });
     P('strasse/construction-cone', -46.5, -9.4, 0, { h: 0.6 });
+    boeden.push({ x0: WX0 + D / 2, x1: WX1 - D / 2, z0: WZ0 + D / 2, z1: WZ1 - D / 2, werk: true });
     R('werkstatt', 'Atelier', WX0, WX1, WZ0, WZ1, { decke: WH - 0.3 }); }
 
   // ================= Schulhof: Korbballfeld, Bänke, Bäume, Fahrradständer, Skate-Ecke =================
@@ -767,7 +771,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   box(58.2, 64, 0.06, 0.1, -26, -9, C.pflaster2, { art: 'innen' });
   P('skate/bench', 61.8, -20.5, -Math.PI / 2, { h: 0.55, fest: true });
   P('strasse/dumpster', 63, -23.5, -Math.PI / 2, { h: 1.3, fest: true });
-  P('verkehr/Bus', -12, 46, Math.PI / 2, { h: 3.2, fest: true, id: 'bus' });
+  P('auto2/linienbus', -12, 45.6, Math.PI / 2, { fest: true, id: 'bus' });
   for (const [x, m] of [[24, 'auto2/limo-weiss'], [32, 'auto2/kompakt-rot'], [52, 'auto2/suv-grau'], [-50, 'auto2/bus-weiss']]) P(m, x, 54.2, -Math.PI / 2, { fest: true });
   // mehr Leben an der Straße (KayKit City Bits): Autos am Parkstreifen in verschiedenen Farben, Richtung gemischt
   for (const [x, m, d] of [[-38, 'auto2/kompakt-blau', 1], [-30, 'auto2/limo-silber', -1], [12, 'auto2/limo-schwarz', 1], [40, 'auto2/kompakt-silber', -1], [64, 'auto2/limo-rot', 1], [-64, 'auto2/suv-sand', 1]])
@@ -807,11 +811,13 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   for (const m of extras) gruppe.add(m);
   // Gemalte Oberflächen: Verbundpflaster auf Hof und Wegen, Rasen, Asphalt (texturen.js)
   const tP = pflaster(), tR = rasen(), tA = asphalt();
-  const rasenM = flaeche(tR, -110, 110, -120, 80, 0.003, 6, { wolken: true }); gruppe.add(rasenM);
-  let schneeT = null, pflasterT = null; const rasenT = rasenM.material.map;
+  const rasenM = flaeche(tR, -110, 110, -120, 80, 0.003, 6, { wolken: true, gras: true }); gruppe.add(rasenM);
+  // Wiesen bis zum Horizont (rund um das Schulgelände), damit am Rand der Welt keine Lücke bleibt
+  const fernRasen = flaeche(tR, -380, 380, -380, 380, -0.32, 14, { gras: true }); gruppe.add(fernRasen); const FERN = '#fff0b4'; fernRasen.material.color.set(FERN);
+  let schneeT = null, pflasterT = null, fernSchnee = null; const fernGras = fernRasen.material.map; const rasenT = rasenM.material.map;
   const winterBoden = (an) => {   // Dezember: Rasen unter Schnee (Jugend-Kritik: „Schneeballschlacht auf grünem Gras“)
-    if (an && !schneeT) { schneeT = schneeDecke(); schneeT.repeat.copy(rasenT.repeat); }
-    const t = an ? schneeT : rasenT; if (rasenM.material.map !== t) { rasenM.material.map = t; rasenM.material.needsUpdate = true; }
+    if (an && !schneeT) { schneeT = schneeDecke(); schneeT.repeat.copy(rasenT.repeat); fernSchnee = schneeT.clone(); fernSchnee.repeat.copy(fernGras.repeat); fernSchnee.needsUpdate = true; }
+    const t = an ? schneeT : rasenT; if (rasenM.material.map !== t) { rasenM.material.map = t; rasenM.material.needsUpdate = true; fernRasen.material.color.set(an ? '#e8eef6' : FERN); fernRasen.material.map = an ? fernSchnee : fernGras; fernRasen.material.needsUpdate = true; }
     for (const m of pflM) {   // Hof und Wege: leicht verschneit
       m.userData.sommer = m.userData.sommer || m.material.map;
       if (an && !m.userData.winter) {   // ein Bild für alle Flächen (spart Speicher), nur die Kachelung ist eigen
@@ -852,13 +858,13 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
     if (b.pflaster) { bl.push({ tex: tP, x0, x1, z0, z1, y: 0.0615, kachel: 8 }); continue; }
     const ra = raeume.find((q) => (x0 + x1) / 2 > q.x0 && (x0 + x1) / 2 < q.x1 && (z0 + z1) / 2 > q.z0 && (z0 + z1) / 2 < q.z1), fein = ra && /cdi|profs|aula|lesesaal/.test(ra.id);
     let tex, kachel;
-    if (b.holz) { tex = fein ? tFi : tDi; kachel = fein ? 1.6 : 3; } else if (b.sport) { tex = tS; kachel = 4; }
+    if (b.werk) { tex = estrich(); kachel = 6; } else if (b.holz) { tex = fein ? tFi : tDi; kachel = fein ? 1.6 : 3; } else if (b.sport) { tex = tS; kachel = 4; }
     else { const k = '#' + b.c1.getHexString() + '#' + b.c2.getHexString(); tex = fl[k] = fl[k] || kleinFliesen('#' + b.c1.getHexString(), '#' + b.c2.getHexString()); kachel = 2.4; }
     if (!ra) { bl.push({ tex, x0, x1, z0, z1, y: 0.1015, kachel }); continue; }
     const haupt = x0 > -30.1 && x1 < 30.1 && z0 > -30.1 && z1 < -2;
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / kachel, uv.getY(i) * (z1 - z0) / kachel);
     g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0.1015, (z0 + z1) / 2);
-    const m = new THREE.Mesh(g, raumMaterial({ map: tex }, { raum: { x0, x1, z0, z1, decke: ra.decke || DECKE }, lampen: raster(ra), fenster: haupt ? [z0 < -29 ? 1 : 0, z1 > -3 ? 1 : 0] : [0, 0], glanz: b.sport ? 0.95 : b.holz ? 0.62 : 0.85, rau: b.holz ? 2.4 : b.sport ? 1.6 : 1.2 }));
+    const m = new THREE.Mesh(g, raumMaterial({ map: tex }, { raum: { x0, x1, z0, z1, decke: ra.decke || DECKE }, lampen: raster(ra), fenster: haupt ? [z0 < -29 ? 1 : 0, z1 > -3 ? 1 : 0] : [0, 0], glanz: b.werk ? 0.8 : b.sport ? 0.95 : b.holz ? 0.62 : 0.85, rau: b.werk ? 2.0 : b.holz ? 2.4 : b.sport ? 1.6 : 1.2 }));
     m.receiveShadow = true; m.name = 'boden'; gruppe.add(m);
   }
   for (const m of boedenMerge(bl)) { gruppe.add(m); if (m.material.map && m.material.map.image === tP.image && !pflM.some((q) => q.material === m.material)) pflM.push(m); }   // Böden je Textur und Zelle ein Netz (vorher eins je Raum)
@@ -871,7 +877,7 @@ export function baueWelt({ material, materialInnen, materialLaub }) {
   }
   for (const x of [-23.2, -22, -20.8]) B.sitze.push({ x, z: 41.85, rot: 0, bank: true });   // Bushaltestelle
   const raumBei = (x, z) => raeume.find((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) || null;
-  return { gruppe, kasten: B.kasten, alleKaesten: B.alle, sitze: B.sitze, raeume, raumBei, orte, plaetze, schilder, fern, winterBoden: (an) => { winterBoden(an); SCHNEE.value = an ? 1 : 0; fern.userData.winter(an); } };
+  return { gruppe, rasenTex: rasenT, kasten: B.kasten, alleKaesten: B.alle, sitze: B.sitze, raeume, raumBei, orte, plaetze, schilder, fern, winterBoden: (an) => { winterBoden(an); SCHNEE.value = an ? 1 : 0; fern.userData.winter(an); } };
 }
 
 // Bücherregal: von a0 bis a1 längs x (achse 1/-1 = Rückwand im Norden/Süden, z = Wandlinie) oder längs z (s = 0: x = a0, z von z bis a2)

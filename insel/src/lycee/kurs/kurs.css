@@ -2075,3 +2075,4 @@
 @media (max-width: 620px) { .pf-duell-b { width: 104px; margin-right: 6px; } .pf-spiel .pf-aufgabe { padding: 16px 14px; } .pf-spiel .pf-optionen:not(.viele) { grid-template-columns: 1fr 1fr; } .pf-spiel .pf-opt { min-height: 58px; font-size: 18px !important; padding: 8px 10px; } .pf-boss-fig { width: 84px; } .pf-boss.klein .pf-boss-fig { width: 74px; } .pf-boss-buehne { width: 140px; } }
 @media (max-height: 560px) { .pf-duell-b { width: 88px; } .pf-boss-buehne { width: 110px; } }
 .pf-duell + .pf-consigne { margin-top: 20px; }
+.kr .ab-extra { margin: 22px 2px 10px; font-size: 1.02rem; font-weight: 900; opacity: .8; }

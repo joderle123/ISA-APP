@@ -1174,6 +1174,14 @@ const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren,
 
 // ---------------------------------------------------------------- Kapitel-Spiel
 // def = { code, heft, nr, titel, frage, a1, a2, emoji, teile: [{ id, art, t, sy, x, …, blatt?: (erg) => [[Titel, Wert]] }], check: [3 Sätze], fragen: [Gesprächsfragen] }
+// Kern eines Kapitels: Verstehen, Ausprobieren, Anwenden, Plan. Alles andere ist freiwillig („Wenn du mehr willst“).
+const ERST = (T, arten, weg) => { for (const a of arten) { const t = T.find((x) => x.art === a && !weg.includes(x)); if (t) return t; } return null; };
+export function kernTeile(def) {
+  const T = def.teile, k = [T[0]]; const dazu = (t) => { if (t && !k.includes(t)) k.push(t); };
+  dazu(T.find((x) => ['experiment', 'kenntest', 'tag', 'spiegel', 'turnier', 'test'].includes(x.art)) || ERST(T, ['quiz', 'raten'], k));
+  dazu(ERST(T, ['faelle', 'ampel', 'sortieren', 'lauf', 'raten', 'ordnen', 'chat', 'quiz'], k)); dazu(T.filter((x) => x.art === 'wahl').pop());
+  return k;
+}
 export function kompassSpiel(def) {
   return function ({ R, stand, fertig }) {
     stand.t0 = stand.t0 || Date.now();
@@ -1197,7 +1205,7 @@ export function kompassSpiel(def) {
       const cv = await blattAuto({ titel: def.titel, unter: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr + (R.spielerName ? ' · ' + R.spielerName : ''), rechts: [new Date().toLocaleDateString('de-LU')], a1: def.a1, a2: def.a2, akzent: def.akzent || '#5a4fcf', abschnitte, fragen: def.fragen, fuss: 'Annexe Junglinster · Kompass · Antworten „nur für mich“ stehen nicht hier · Reden hilft: 116 111' });
       const privat = def.teile.filter((t) => { const e = erg(t.id); return e && e.privat; }).length;
       await blattZeigen(R, { cv, titel: def.titel, datei: 'Kompass-' + def.heft + '-K' + def.nr, text: 'Dein Blatt zu Kapitel ' + def.nr + '.', privatAnzahl: privat, weiter: 'Fertig' });
-      const sterne = def.teile.map((t) => [t.t, erg(t.id) && erg(t.id).ja ? 1 : 0, 1]);
+      const kern = kernTeile(def), sterne = def.teile.filter((t) => kern.includes(t)).map((t) => [t.t, erg(t.id) && erg(t.id).ja ? 1 : 0, 1]);
       const ja = sterne.filter((x) => x[1]).length;
       const lehrer = def.teile.map((t) => { const e = erg(t.id); return e && e.marke ? [t.t, e.marke.replace(/^✓ ?/, '') || 'gespielt'] : null; }).filter(Boolean);
       const blatt = abschnitte.flatMap((a) => a.felder.filter((f) => f.wert && (!Array.isArray(f.wert) || f.wert.length)).map((f) => [a.titel + ' · ' + f.titel + ':', Array.isArray(f.wert) ? f.wert.join(', ') : f.wert]));
@@ -1210,7 +1218,8 @@ export function kompassSpiel(def) {
     }
 
     async function lauf() {
-      const teile = def.teile.map((t) => ({ id: t.id, t: t.t, sy: t.sy, x: t.x, lauf: () => ARTEN[t.art](R, t, stand), marke: (e) => (e && e.marke) || 'gespielt' }));
+      const T = R.training && R.training.fuer(def.code), tr = T ? [{ id: 'training', t: T.titel, sy: T.sy, x: T.x, bonus: true, auftakt: true, lauf: () => R.training.spielen(T.id), marke: (e) => (e && e.marke) || 'gespielt' }] : [];
+      const kern = kernTeile(def), teile = tr.concat(def.teile.slice().sort((a, b) => kern.includes(b) - kern.includes(a)).map((t) => ({ id: t.id, t: t.t, sy: t.sy, x: t.x, lauf: () => ARTEN[t.art](R, t, stand), bonus: !kern.includes(t), marke: (e) => (e && e.marke) || 'gespielt' })));
       return ablauf(R, stand, {
         hero: { emoji: def.emoji, kicker: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr, titel: def.titel, text: def.einstieg, unter: () => 'Die große Frage: ' + esc(def.frage) },
         teile, abschluss, schluss: { sy: '⭐', t: 'Kapitel-Check und Blatt', x: 'Drei Sätze, dann dein Blatt zum Teilen oder Drucken' },

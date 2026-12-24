@@ -5,6 +5,7 @@ import { neuePassAbzeichen, ABZEICHEN } from './pass.js';
 import { wucht } from './wucht.js';
 import { createTiere } from './tiere.js';
 import * as THREE from 'three';
+import { createTraining } from './training/index.js';
 import { createTitelbild } from './titelbild.js';
 import { createEvents } from '../engine/events.js';
 import { createLoop } from '../engine/loop.js';
@@ -43,13 +44,15 @@ import { createBillard, BILLARD_TISCH } from './billard.js';
 import { TANZ, REKORD_TAFEL, POKAL_REGAL } from './pausenraum.js';
 import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
-import { tanzSpiel } from './tanz.js';
+import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
 import { createSchneemann } from './schneemann.js';
 import { createLaubhaufen } from './laubhaufen.js';
 import { createPfuetzen } from './pfuetzen.js';
+import { autoMaterial } from './autos.js';
+import { createWiese, wieseKarte } from './wiese.js';
 import { createPokale } from './pokale.js';
 import { createHaustier } from './haustier.js';
 import { DEUTSCH, deutschBlatt } from './deutsch.js';
@@ -196,7 +199,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const fuellLicht = new THREE.DirectionalLight(0xfff1dc, 0.9); fuellLicht.position.set(-30, 40, -90); scene.add(fuellLicht);
 
   await schritt(0.35, 'Tische und Stühle …');
-  const req = await baueRequisiten({ welt, material, materialFest, scene });
+  const req = await baueRequisiten({ welt, material, materialFest, scene, materialAuto: autoMaterial(veil) });
+  let wiese = null;
+  if (q.name !== 'low') try { wiese = createWiese({ scene, karte: wieseKarte(rr.renderer, welt.gruppe, scene), rasenTex: welt.rasenTex, zahl: q.name === 'high' ? 24000 : 14000 }); } catch (e) { console.warn('Wiese', e); }
   const hofBrunnen = brunnen(materialFest); scene.add(hofBrunnen);
   let natur = null;
   try { natur = await baueNatur({ welt, scene, veil, windZeit, wenig: q.name === 'low' }); } catch (e) { console.warn('Natur', e); }
@@ -453,7 +458,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     weitListe = weitListe || [];
     for (const top of scene.children) {
       let figur = false; top.traverse((o) => { if (o.isSkinnedMesh) figur = true; });
-      if (figur || top.name === 'clouds') continue;
+      if (figur || top.name === 'clouds' || /^buehne-/.test(top.name)) continue;   // Bühnen stehen weit draußen: nie ausblenden
       top.traverse((o) => {
         if (!o.isMesh || o.isSkinnedMesh || !o.geometry || weitBekannt.has(o)) return;
         weitBekannt.add(o);
@@ -842,10 +847,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (j !== 0) return;
         S.jetons -= PREIS_SCHNEE; S.merke.schneeFrei = true; sichern(); ton('melodie2'); ui.toast('<b>❄️ Freigeschaltet!</b><span>Die Schneeballschlacht gehört jetzt dir.</span>', 'ly-t-ent');
       }
-      if (fahrt) absteigen(); ui.hinweis(null);
-      const r = await schneeball.spiel({});
-      if (r) { const M = S.merke; M.schneeSpiele = (M.schneeSpiele || 0) + 1; const alt = M.schneeRekord || 0; M.schneeRekord = Math.max(alt, r.treffer); sichern();
-        ui.toast('<b>❄️ ' + r.treffer + ' Treffer</b><span>' + r.getroffen + '× erwischt · ' + (r.treffer > alt ? 'Neuer Rekord!' : 'Rekord: ' + M.schneeRekord) + '</span>', r.treffer > alt ? 'ly-t-ent' : ''); }
+      await schneeSpiel();
       return;
     }
     if (fahrt) absteigen();
@@ -917,6 +919,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     try { await meinJahrZeigen(); } finally { input.setEnabled(true); steuerung.frei = true; }
   };
   ui.onJournal = () => ui.onMeinJahr();
+  ui.onTraining = () => { if (!S || !laeuft || imGespraech || training.aktiv()) return; training.tafel(); };
   // ---------- Kurz raus (⏸, P), Karte (M), „Was soll ich gerade tun?“, „Ich stecke fest“ ----------
   ui.onRaus = () => { if (!S || !laeuft || imGespraech) return; ui.kurzRaus(); };
   ui.zielJetzt = () => (S && S.merke.auftrag
@@ -1481,7 +1484,19 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   // Elfmeterschießen auf dem Stade: fünf Schüsse, die beste Freundin / der beste Freund steht im Tor
   // Schneeballschlacht im Hof (freischaltbar mit Jetons, 10.12.2026)
-  const schneeball = createSchneeball({ scene, steuerung, input, ui, ton, vib, holeFigur: holeSpielFigur });
+  const schneeball = createSchneeball({ scene, camera, steuerung, input, root, veil, ton, vib, holeFigur: async (t, team, i) => {
+    const k = 'sn-' + team + '-' + t.id; if (!b5Figuren[k]) { b5Figuren[k] = await ladePerson(veil, { ...mitWinter({ ...MITSPIELER[t.id] }), oben: team ? '#c0392b' : '#1f6fc4' }); b5Figuren[k].group.add(fussSchatten()); if (b5Figuren[k].saison) b5Figuren[k].saison(true); } return b5Figuren[k]; } });
+  async function schneeSpiel() {
+    if (fahrt) absteigen(); ui.hinweis(null);
+    const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5).map((x) => ({ id: x.id, name: x.name })), FELD = (p) => p.x > 16 && p.x < 42 && p.z > 4 && p.z < 32;
+    const platz = statisten.filter((x) => !x.weg && x.f.group.visible && FELD(x.f.group.position)); platz.forEach((x) => { x.f.group.visible = false; });
+    if (spieler && spieler.saison) spieler.saison(true); let r = null; try { r = await schneeball.spiel({ team: alle.slice(0, 2), gegner: alle.slice(2, 5), leicht: !!ui.leicht }); } finally { winterKleidung(winterAn); platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
+    if (!r || !r.fertig) return r;
+    const M = S.merke; M.schneeSpiele = (M.schneeSpiele || 0) + 1; const altR = M.schneeRekord || 0; M.schneeRekord = Math.max(altR, r.treffer); sichern();
+    bericht({ titel: 'Schneeballschlacht 3 gegen 3', sieg: r.sieg, remis: r.wir === r.die, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die, plus: r.treffer * 0.16 - r.getroffen * 0.08 + r.best * 0.12, abstand: (r.wir - r.die) * 0.06,
+      rekord: r.treffer > altR && altR > 0 ? 'Neuer Treffer-Rekord!' : '', werte: [['Deine Treffer', r.treffer], ['Abbekommen', r.getroffen], ['Beste Serie', r.best]] });
+    return r;
+  }
   const ballrunde = createBallrunde({ scene, camera, steuerung, input, ui, vib, ton: (a) => (a === 'kick' ? geraeusch('ballschuss') : ton(a)), leute: () => (ballLeute.length === 3 ? ballLeute : (ballLeute = statisten.filter((x) => x.d.ballrunde))),
     tritt: () => geste('Kick_Right', 420), jubel: () => geste('Jubeln', 2200) });
   const elfmeter = createElfmeter({ scene, camera, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('ballschuss') : ton(a)), vib, holeFigur: holeSpielFigur,
@@ -1520,6 +1535,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   };
   function skaten() {
     if (fahrt) absteigen();
+    { const q = steuerung.pos; if (q.x < -44.8 || q.x > -28.8 || q.z < 4 || q.z > 18.2) { steuerung.teleport(-36.5, 5.4, 0); steuerung.kamera(0.016, true); weitsichtAlle(); } }   // immer in der Skate-Ecke starten
     return new Promise((ok) => {
       let m = null;
       const g = req.geo['skate/skateboard'];
@@ -1527,9 +1543,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       const koerper = spieler && spieler.group.children[0], hoch = koerper ? koerper.position.y : 0;
       if (spieler) { m = skateboard(); spieler.group.add(m); }
       if (koerper) koerper.position.y = hoch + 0.128;
-      let punkte = 0, rest = 90, fertig = false, draussen = 0, aussen = 0, combo = 0, letzteLandung = -9, uhr = 0, stuerze = 0;
+      let punkte = 0, rest = 90, fertig = false, draussen = 0, aussen = 0, combo = 0, letzteLandung = -9, uhr = 0, stuerze = 0, tricks = 0, besteKombo = 0, besterTrick = 0, funkT = 0;
       const rekord = (S.merke && S.merke.skateRekord) || 0;
-      const ZIELE = [[10, 'Bronze'], [25, 'Silber'], [45, 'Gold']];
+      const ZIELE = [[20, 'Bronze'], [50, 'Silber'], [100, 'Gold']];
       const zielText = () => { const z = ZIELE.find(([p]) => punkte < p); return z ? 'Nächstes Ziel: ' + z[1] + ' (' + z[0] + ')' : '🥇 Gold geschafft!'; };
       const trickTaste = (e) => { const t = { Digit1: 'kickflip', Digit2: 'shove', Digit3: 'dreh' }[e.code]; if (t && steuerung.brett) { e.preventDefault(); e.stopPropagation(); steuerung.brett.trickWunsch = t; } };
       document.addEventListener('keydown', trickTaste, true);
@@ -1543,15 +1559,20 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (spieler) { spieler.group.rotation.set(0, steuerung.yaw, 0); spieler.lehnen && spieler.lehnen(0); }
         const medaille = ZIELE.filter(([p]) => punkte >= p).pop();
         if (medaille) { S.merke.skateMedaille = Math.max(S.merke.skateMedaille || 0, ZIELE.indexOf(medaille) + 1); }
-        ui.skate(null); input.release('jump'); ok(punkte);
+        ui.skate(null); ui.ansage(''); input.release('jump');
+        const altR = (S.merke && S.merke.skateRekord) || 0;
+        if (rest > 80 && !punkte || imGespraech) { ok(punkte); return; }
+        ui.ergebnis({ titel: 'Skate-Ecke', sterne: medaille ? ZIELE.indexOf(medaille) + 1 : 0, gross: punkte, einheit: punkte === 1 ? 'Punkt' : 'Punkte', rekord: punkte > altR && altR > 0, werte: [['Tricks', tricks], ['Beste Kombo', '×' + Math.max(1, besteKombo)], ['Bester Trick', '+' + besterTrick]] })
+          .then((n) => { if (n) { if (punkte > altR) S.merke.skateRekord = punkte; skaten().then((p2) => ok(Math.max(p2 || 0, punkte))); } else ok(punkte); });
       };
       steuerung.brett = { y: 0, vy: 0, ueber: new Set(), start: 0, bereich: [-45.3, -28.3, 3.5, 18.7], mesh: m, hilfe: skateHilfe(), vmax: 6.8, antrieb: 1.8, lenk: 2.8, crash: 5.6,
-        onKicker: (qp) => { ton('klack'); ui.skate({ trick: qp ? '🛹 Hoch die Pipe!' : '🚀 Air!' }); },
+        onKicker: (qp) => { ton('klack'); wucht.staub(steuerung.pos, 0.5); ui.skate({ trick: qp ? '🛹 Hoch die Pipe!' : '🚀 Air!' }); },
         // Kombo: Tricks kurz nacheinander (innerhalb 1,6 s) zählen mehr – ×2, ×3 …
-        onTrick: (name, p) => { combo = uhr - letzteLandung < 1.6 ? Math.min(5, combo + 1) : 1; letzteLandung = uhr; const g = p * combo; punkte += g; ton('pling'); vib(p >= 3 ? 18 : 8);
-          ui.skate({ punkte, combo, ziel: zielText(), trick: name + ' +' + g + (combo > 1 ? ' (×' + combo + ')' : '') }); },
-        onSturz: (grund) => { combo = 0; stuerze++; ton('klack'); vib([30, 40, 30]); ui.skate({ combo: 0, bal: null, trick: '💥 ' + grund }); },
-        onGrind: (dt, bal) => { ui.skate({ bal }); },
+        onTrick: (name, p) => { combo = uhr - letzteLandung < 1.6 ? Math.min(5, combo + 1) : 1; letzteLandung = uhr; const g = p * combo; punkte += g; tricks++; besteKombo = Math.max(besteKombo, combo); besterTrick = Math.max(besterTrick, g); ton('pling'); geraeusch('landung'); vib(p >= 3 ? 18 : 8);
+          { const k = Math.min(1, 0.25 + g * 0.05); wucht.staub(steuerung.pos, k); if (g >= 8) { wucht.treffer(steuerung.pos, Math.min(0.75, k), { farbe: '#ffd166', n: 20, boden: true }); wucht.glanz(g >= 15 ? '#ff8fd8' : '#ffd166'); } }
+          ui.skate({ punkte, combo, ziel: zielText(), trick: name + ' +' + g + (combo > 1 ? ' (×' + combo + ')' : ''), gross: '+' + g + (combo > 1 ? '  ×' + combo : ''), farbe: combo >= 4 ? '#ff8fd8' : combo >= 2 ? '#ffd166' : '#dff0ff' }); },
+        onSturz: (grund) => { combo = 0; stuerze++; wucht.stoss(0.7); wucht.staub(steuerung.pos, 0.9); ton('klack'); vib([30, 40, 30]); ui.skate({ combo: 0, bal: null, trick: '💥 ' + grund }); },
+        onGrind: (dt, bal) => { ui.skate({ bal }); funkT += dt; if (funkT > 0.03) { funkT = 0; wucht.funken({ x: steuerung.pos.x, y: steuerung.pos.y + 0.05, z: steuerung.pos.z }, 3, ['#ffd166', '#fff2c2', '#ff9d3d'], { tempo: 2.4, hoch: 1.6, groesse: 0.045, leben: 0.35 }); } },
         onWackel: (t) => { combo = 0; ton('klack'); vib(14); ui.skate({ combo: 0, bal: null, trick: t }); },
         onRaus: () => { draussen = performance.now(); } };
       ui.skate({ rest, punkte, weg: ende, hilfe: steuerung.brett.hilfe, ziel: zielText() + (rekord ? ' · Rekord ' + rekord : ''),
@@ -1561,8 +1582,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
         if (steuerung.brett && !steuerung.brett.grind) ui.skate({ bal: null });
         if (rest <= 0 || imGespraech) { ende(); return; }
         if (rest < 59.4 && input.state.action) { ende(); return; }   // E noch einmal = absteigen (nicht das Loslassen vom Start)
-        // aus der Skate-Ecke gerollt: zwei Sekunden Zeit zum Umdrehen, dann erst absteigen
-        if (performance.now() - draussen < 150) { aussen += dt; if (aussen > 2) { ende(); return; } if (aussen < dt * 1.5) ui.skate({ punkte, trick: '↩ Zurück zur Rampe!' }); } else aussen = 0;
+        // Rand der Skate-Ecke: nicht aussteigen, sondern in einem Bogen zurück zur Mitte lenken (24.12.2026; vorher endete die Runde)
+        if (performance.now() - draussen < 150) { const q = steuerung.pos, z = Math.atan2(-36.8 - q.x, 11 - q.z); let d = z - steuerung.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); steuerung.yaw += d * Math.min(1, dt * 5); steuerung.tempo = Math.max(1.6, Math.min(steuerung.tempo, 4)); q.x = Math.max(-45.3, Math.min(-26.8, q.x)); q.z = Math.max(2.2, Math.min(20, q.z)); if (!aussen) ui.skate({ trick: '↩ Zurück zur Rampe!' }); aussen = 1; } else aussen = 0;
         ui.skate({ rest: Math.ceil(rest) });
       };
     });
@@ -1687,11 +1708,17 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ui.skate({ tacho: kmh });
   }
   // ---------- Autos auf der Hauptstraße vor der Schule (Tempo 30, halten vor Menschen) ----------
-  const verkehr = createVerkehr({ scene, geo: req.geo, stelle, material, steuerung,
+  const verkehr = createVerkehr({ scene, geo: req.geo, stelle, material: autoMaterial(veil), steuerung,
     personen: () => { const l = []; for (const x of statisten) if (x.f.group.visible) l.push(x.f.group.position); return l; } });
   // ---------- Lernen im eigenen Fenster (kursmission.js): Prüfungs-Training, Kompass, Codes, Resümees ----------
   const FACH_NAME = { deutsch: 'Deutsch', mathe: 'Mathe', francais: 'Français' };
+  // ---------- Kompass-Training (training/): kurze Spiele, bei denen das Spielen selbst die Fähigkeit übt ----------
+  let saisonAuf = () => {}, trLicht = null;
+  const training = createTraining({ scene, camera, rr, steuerung, input, root, audio, ui, vib, welt, zustand: () => S, sichern: () => sichern(), spieler: () => spieler, statisten: () => statisten,
+    ladeFigur: async (d) => { const f = await ladePerson(veil, { ...d }); f.group.add(fussSchatten()); return f; }, ichDaten: () => ({ ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}), ...garderobeLook() }), figurenDaten: FIGUREN,
+    sicht: () => weitsichtAlle(), saison: (a) => saisonAuf(a), licht: (w) => { if (w) { if (!trLicht) trLicht = abend.art; abend.setze(w, true); } else if (trLicht) { abend.setze(trLicht, true); trLicht = null; } } });
   const kmApi = {
+    training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }) },
     jetons: (n, warum) => jetons(n, warum),   // nur fürs echte Üben (Trainings, Kompass)
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
     belohnung: (info, o = {}) => {   // o: { jetons, item: false = Teil noch nicht (erst mit allen Sternen / bestandenem Probe-Test), titel, text }
@@ -1817,8 +1844,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const tanzFliesen = [];
   { const FARBEN = ['#ff7ac8', '#5ec8ff', '#ffd166', '#7CFC9A', '#b197fc', '#ffa94d'], geo = new THREE.PlaneGeometry(0.86, 0.86); geo.rotateX(-Math.PI / 2);
     for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: FARBEN[i % FARBEN.length], transparent: true, opacity: 0.45, toneMapped: false }));
-      f.position.set(TANZ.x + ((i % 3) - 1) * 0.9, 0.078, TANZ.z + (Math.floor(i / 3) - 1) * 0.9); f.name = 'tanzfliese'; scene.add(f); tanzFliesen.push(f); } }
-  const tanzTakt = (n) => tanzFliesen.forEach((f, i) => { f.material.opacity = (i + n) % 3 === 0 ? 0.95 : 0.3; });
+      f.position.set(TANZ.x + ((i % 3) - 1) * 0.9, 0.106, TANZ.z + (Math.floor(i / 3) - 1) * 0.9); f.name = 'tanzfliese'; scene.add(f); tanzFliesen.push(f); } }
+  const tanzShow = createTanzShow({ scene, camera, mitte: TANZ, fliesen: tanzFliesen, ruhig: () => !!ui.wenigBewegung });
   // Tischtennis an der Platte (auch aus Gesprächen: { tu: 'tt3d', mit: 'ayla' })
   const ttSpiel = welt.orte.tischtennis ? async (pa) => { ui.hinweis(null);
       // Leute direkt an der Platte gehen kurz zur Seite (sie stehen sonst im Spielfeld)
@@ -1841,16 +1868,24 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     schneemann, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
-      if (fahrt) absteigen(); ui.hinweis(null); input.setEnabled(false); kickerAn = true;
-      steuerung.teleport(TANZ.x, TANZ.z, Math.PI / 2); steuerung.frei = false;
+      if (fahrt) absteigen(); ui.hinweis(null);
+      const M = S.merke, SR = M.tanzSongs || {}, w = await ui.waehle(SONGS.map((x) => x.name + ' · ' + x.wie + (SR[x.id] ? ' · ' + SR[x.id] + ' Pkt.' : '')).concat('Doch nicht'), 'Welches Lied?', { fest: true }); ui.dialogZu();
+      const song = SONGS[w]; if (!song) return null;
+      input.setEnabled(false); kickerAn = true; const platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - TANZ.x, x.f.group.position.z - TANZ.z) < 3); platz.forEach((x) => { x.f.group.visible = false; });
+      steuerung.teleport(TANZ.x, TANZ.z, Math.PI / 2); steuerung.frei = false; steuerung.kameraAus = true; root.classList.add('sb-modus');
       const mb = audio.buses && audio.buses.music, alt = mb ? mb.gain.value : 0;
-      if (mb) mb.gain.setTargetAtTime(alt * 0.12, audio.context.currentTime, 0.2);   // Raummusik leiser, der Beat übernimmt
-      steuerung.emote = 'Tanzen'; steuerung.emoteBis = performance.now() + 120000; steuerung.emoteVor = true;
-      try { return await tanzSpiel({ audio, leicht: !!ui.leicht, ton, onSchlag: tanzTakt, onTreffer: (art, combo) => { if (combo === 10 || combo === 25) vib(12); } }); }
-      finally {
+      if (mb) mb.gain.setTargetAtTime(0, audio.context.currentTime, 0.15);   // Raummusik aus, der Song übernimmt
+      steuerung.emote = 'Tanzen'; steuerung.emoteBis = performance.now() + 600000; steuerung.emoteVor = true; tanzShow.an(song.farben); let bester = null;
+      try {
+        for (;;) {
+          const r = await tanzSpiel({ audio, song, rekord: SR[song.id] || 0, leicht: !!ui.leicht, ton, onSchlag: tanzShow.schlag, onFieber: (an) => { tanzShow.fieber(an); if (an) vib([15, 30, 15]); }, onTreffer: () => tanzShow.treffer(), onBild: tanzShow.update });
+          tanzShow.fieber(false); if (!r.abbruch) { SR[song.id] = Math.max(SR[song.id] || 0, r.punkte); M.tanzSongs = SR; if (!bester || r.punkte > bester.punkte) bester = r; }
+          if (!r.nochmal) return bester || r;
+        }
+      } finally {
+        tanzShow.aus(); root.classList.remove('sb-modus'); steuerung.kameraAus = false; steuerung.kamera(0.016, true); platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; });
         steuerung.emoteBis = 0; steuerung.frei = true; kickerAn = false; input.release('jump'); input.setEnabled(true);
         if (mb) mb.gain.setTargetAtTime(alt, audio.context.currentTime, 0.4);
-        tanzFliesen.forEach((f) => { f.material.opacity = 0.45; });
       }
     },
     arcade: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); kickerAn = true; try { return await kevinRennt({ ton, ...o }); } finally { kickerAn = false; } },
@@ -1869,6 +1904,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
   async function aktion(i) {
     if (i.tu === 'sitzen') { await ia.tu(i); sperreBis = performance.now() + 350; return; }
+    if (i.tu === 'training') { training.tafel(); return; }
     if (i.tu === 'hund') { hundBesuch(); return; }
     if (i.tu === 'tier') {   // eigenes Haustier: freut sich, kleiner Satz
   // eigenes Haustier: freut sich, kleiner Satz
@@ -1958,19 +1994,25 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     schild.position.set(-20.4, 2.72, -15.9); schild.rotation.y = Math.PI; scene.add(schild);
     const stab = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.5, 0.02), new THREE.MeshLambertMaterial({ color: '#9aa1ab' })); stab.position.set(-20.4, 3.08, -15.9); scene.add(stab);
   }
-  function saisonTick(dt) {
-    if (!dekoGesetzt && req.saison) {
-      dekoGesetzt = true; const W = SAISON_AN;
+  // Jahreszeit zeigen (für das Schulfest im Sommer auch vorübergehend eine andere)
+  let saisonAlt = null; const SOMMER = { herbst: false, halloween: false, weihnacht: false, winter: false, fruehling: false, sommer: true };
+  function saisonZeigen(W) {
       try { if (natur && natur.saison) natur.saison(W.winter ? 'winter' : W.herbst ? 'herbst' : ''); } catch (e) { /* nur Farbe */ }
       try { winterKleidung(W.winter); } catch (e) { /* nur Kleidung */ }
       try { if (welt.winterBoden) welt.winterBoden(W.winter); } catch (e) { /* nur Boden */ }
+      if (req.saison) for (const [k, m] of Object.entries(req.saison)) m.visible = !!W[k];
+  }
+  saisonAuf = (art) => { if (art && !SAISON_AN.sommer) { saisonAlt = art; saisonZeigen(SOMMER); } else if (saisonAlt) { saisonAlt = null; saisonZeigen(SAISON_AN); } };
+  function saisonTick(dt) {
+    if (!dekoGesetzt && req.saison) {
+      dekoGesetzt = true; const W = SAISON_AN;
+      saisonZeigen(W);
       laubAn = W.herbst; fruehlingAn = W.fruehling;
       if (S && S.merke && S.merke.schneemannBau) schneemann.wiederherstellen(S.merke.schneemannBau);
-      for (const [k, m] of Object.entries(req.saison)) m.visible = !!W[k];
     }
     const art = MONAT_JETZT === 10 || MONAT_JETZT === 11 ? 'laub' : SAISON_AN.winter ? 'schnee' : MONAT_JETZT === 4 ? 'blueten' : null, A = art && SAISON[art];
     const draussen = !welt.raumBei(steuerung.pos.x, steuerung.pos.z);
-    const ziel = laeuft && A && draussen && !(sky.night > 0.5) && regenJetzt < 0.1 ? 0.9 : 0;
+    const ziel = laeuft && A && draussen && !saisonAlt && !(sky.night > 0.5) && regenJetzt < 0.1 ? 0.9 : 0;
     saisonMat.opacity = draussen ? saisonMat.opacity + (ziel - saisonMat.opacity) * Math.min(1, dt * 1.2) : 0;
     saison.visible = saisonMat.opacity > 0.02; if (!saison.visible || !A) return;
     saisonMat.color.setHex(A.farbe); saisonMat.size = A.groesse * (art === 'laub' ? 1.4 : 1.1); const tx = art === 'laub' || art === 'blueten' ? TEX_BLATT : TEX_RUND; if (saisonMat.map !== tx) { saisonMat.map = tx; saisonMat.alphaTest = tx === TEX_BLATT ? 0.4 : 0.05; saisonMat.needsUpdate = true; }
@@ -2056,7 +2098,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let schneeJetzt = 0;
   function schneeTick(dt) {
     if (!sky.snow) return;
-    const ziel = laeuft && SCHNEE_HEUTE ? 1 : 0;
+    if (saisonAlt) { schneeJetzt = 0; sky.snow.visible = false; return; } const ziel = laeuft && SCHNEE_HEUTE ? 1 : 0;
     schneeJetzt += (ziel - schneeJetzt) * Math.min(1, dt * 0.5);
     if (schneeJetzt < 0.01) { sky.snow.visible = false; return; }
     const drin = !!welt.raumBei(steuerung.pos.x, steuerung.pos.z), u = sky.snow.material.uniforms;
@@ -2069,7 +2111,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onUhr = () => { if (!laeuft || foto) return; const z = abend.weiter(); ui.lichtMerken(abend.art); ton('pling'); ui.toast('<b>' + z.sy + ' ' + z.t + '</b><span>Tippe auf die Uhr für die nächste Tageszeit.</span>'); };
   ui.onLicht = (a) => { if (laeuft) abend.setze(a); };
   wucht.start({ scene, camera, root, audio, leicht: q.name === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
-  const loop = createLoop({ render: () => { if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
+  const loop = createLoop({ render: () => { if (training.aktiv() && !training.aktiv3d()) return;   /* 2D-Training deckt alles ab */ if (training.aktiv3d()) { rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); return; } if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night, time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest
@@ -2086,6 +2128,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       camera.lookAt(p.x, 1.15 - Math.min(0.3, foto.dist * 0.04), p.z);
       rr.setDof(foto.dof, foto.dist);
     } else rr.setDof(0);
+    training.tick(dt);
     tt3d.tick(dt);
     if (korbSpiel) korbSpiel.tick(dt);
     streetball.tick(dt); basket5.tick(dt); volley4.tick(dt); darts.tick(dt); rennen.tick(dt);
@@ -2105,6 +2148,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     schneemann.tick(dt, SAISON_AN.winter);
     laub.tick(dt, laubAn);
     pfuetzen.tick(dt, fruehlingAn || regenJetzt > 0.3);
+    if (wiese) wiese.tick(dt, { camera, fuss: steuerung.pos, an: !SAISON_AN.winter && rr.qualityName !== 'low' });
     spur.tick(dt, !!(laeuft && S && spieler && spieler.group.visible && !imGespraech && !steuerung.kameraAus));
     if (blasen.length) blasenTick(dt);
     if (spieler && spieler.poseAktiv && steuerung.tempo > 1.2) spieler.pose(null);   // losgelaufen: Emote endet
@@ -2182,7 +2226,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!imGespraech && !gesperrt() && (input.state.actionTap || input.state.action) && iaNah) aktion(iaNah);
     ui.update();
   }, { order: -10, always: true });
-  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62 - 0.42 * (sky.night || 0); fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); abend.update(dt, t, !welt.raumBei(camera.position.x, camera.position.z)); sky.hemi.intensity *= abend.aufhellen(); { const tag = Math.max(0, Math.min(1, sky.sunDir.y * 3 + 0.1)), f = 0.16 + 0.84 * tag; hofBrunnen.userData.zeit.value = t; DRINNEN.value = welt.raumBei(camera.position.x, camera.position.z) && camera.position.y < 9 ? 1 : 0; SONNE_INNEN.value.w = tag * (1 - 0.75 * regenJetzt); { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; HIMMEL.oben.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear(); HIMMEL.unten.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear(); } welt.fern.material.color.setRGB(f, f, 0.24 + 0.76 * tag); } regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
+  let draussen = 0;   // Tageslicht im Freien: Sonne kräftiger und wärmer, Schatten tiefer und kühler
+  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62 - 0.42 * (sky.night || 0); fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); abend.update(dt, t, !welt.raumBei(camera.position.x, camera.position.z)); sky.hemi.intensity *= abend.aufhellen(); { const tg = Math.max(0, Math.min(1, sky.sunDir.y * 4)), w = tg * (welt.raumBei(camera.position.x, camera.position.z) ? 0 : 1); draussen += (w - draussen) * Math.min(1, dt * 4); const k = [1.27, 0.75, 0.52]; sky.sun.intensity *= 1 + (k[0] - 1) * draussen; sky.hemi.intensity *= 1 + (k[1] - 1) * draussen; fuellLicht.intensity *= 1 + (k[2] - 1) * draussen; if (!SAISON_AN.winter) { sky.sun.color.r *= 1 + 0.05 * draussen; sky.sun.color.b *= 1 - 0.13 * draussen; } } { const tag = Math.max(0, Math.min(1, sky.sunDir.y * 3 + 0.1)), f = 0.16 + 0.84 * tag; hofBrunnen.userData.zeit.value = t; DRINNEN.value = welt.raumBei(camera.position.x, camera.position.z) && camera.position.y < 9 ? 1 : 0; SONNE_INNEN.value.w = tag * (1 - 0.75 * regenJetzt); { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; HIMMEL.oben.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear(); HIMMEL.unten.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear(); } welt.fern.material.color.setRGB(f, f, 0.24 + 0.76 * tag); } regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
   loop.add(() => input.endFrame(), { order: 100, always: true });
   loop.start();
 
@@ -2217,7 +2262,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = { wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
+  window.LYCEE = { training, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
@@ -2227,7 +2272,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
-    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
+    tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, schneeSpiel, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
   };
 
   onProgress(1, '');

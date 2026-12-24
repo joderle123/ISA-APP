@@ -84,7 +84,7 @@ export function createBallrunde({ scene, camera, steuerung, input, ui, leute, to
     L.best = Math.max(L.best, L.punkte);
     tritt(); ton('kick'); vib(genau ? [12, 20, 12] : 12);
     ring.material.color.set(genau ? '#2ecc71' : '#ffb703');
-    ui.skate({ punkte: L.punkte, combo: L.kette, trick: genau ? '🟢 ' + TRICKS[L.kette % TRICKS.length] + ' +2' : '+1' });
+    ui.skate({ punkte: L.punkte, combo: L.kette, trick: genau ? '🟢 ' + TRICKS[L.kette % TRICKS.length] + ' +2' : '+1', gross: genau ? '+2' : '+1', farbe: genau ? '#7CFC9A' : '#dff0ff' });
     kicke(0, waehle(0), dauer());
   }
   function tick(dt, an) {

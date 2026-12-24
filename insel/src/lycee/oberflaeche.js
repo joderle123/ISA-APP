@@ -8,7 +8,7 @@
 // Eckpunkt-Attribut aFl (welt.js, box): u, v auf der Fläche in Metern · halbe Breite + 1000 × Art · halbe Höhe.
 import * as THREE from 'three';
 
-export const ART = { glatt: 0, holz: 1, metall: 2, putz: 3, fassade: 4, rasen: 5, belag: 6 };
+export const ART = { glatt: 0, holz: 1, metall: 2, putz: 3, fassade: 4, rasen: 5, belag: 6, gehweg: 7 };
 
 // Art aus der Farbe: warme Brauntöne sind Holz, kräftiges Blau/Türkis und Grau sind lackiertes Metall
 const _hsl = {};
@@ -93,14 +93,24 @@ const flaecheFrag = (statisch) => (fs) => fs
     if (hw > 0.0005) {
       vec4 n = texture2D(uDetail, uv * 0.23);
       float fein = texture2D(uDetail, uv * 1.7).g;
-      bool haupt = abs(vVeilPos.x) < 29.86 && vVeilPos.z > -29.86 && vVeilPos.z < -2.14 && vVeilPos.y < 3.7, drin = haupt, neben = false;
+      bool haupt = abs(vVeilPos.x) < 29.86 && vVeilPos.z > -29.86 && vVeilPos.z < -2.14 && vVeilPos.y < 3.7, drin = haupt, neben = false; vec4 ofR = vec4(-30.0, 30.0, -18.0, -14.0);
       if (art > 2.5 && art < 4.5 && !haupt) {   // andere Gebäude: zeigt die Wandseite in einen Raum?
         vec3 q = vVeilPos + ofN * 0.3;
-        for (int i = 0; i < 6; i++) { vec4 r = uRaeume[i]; if (q.x > r.x && q.x < r.y && q.z > r.z && q.z < r.w) neben = true; }
+        for (int i = 0; i < 6; i++) { vec4 r = uRaeume[i]; if (q.x > r.x && q.x < r.y && q.z > r.z && q.z < r.w) { neben = true; ofR = r; } }
         if (neben && art > 3.5) { art = 3.0; c = vec3(0.895, 0.845, 0.76); }
       }
       if (art > 3.5 && art < 4.5 && drin) { art = 3.0; c = vec3(0.895, 0.838, 0.747); }      // Innenseite der Außenwand: verputzt wie die anderen Wände
-      if (art > 5.5) {
+      if (art > 6.5) {
+        // Gehweg: Betonplatten 60 × 60 cm, an der Straße ein heller Granitbord, Kaugummi und Flecken
+        bool bord = abs(uv.y - 43.87) < 0.13 || abs(uv.y - 52.13) < 0.13;
+        vec2 q = bord ? vec2(uv.x / 1.0, 0.5) : vec2(uv.x / 0.6 + step(0.5, fract(uv.y / 1.2)) * 0.5, uv.y / 0.6), z = floor(q), f = fract(q); float h = fract(sin(dot(z, vec2(12.9898, 78.233))) * 43758.5453), fw = max(fwidth(uv.x) + fwidth(uv.y), 0.0004);
+        float d = bord ? min(f.x, 1.0 - f.x) : min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) * 0.6;
+        c = mix(vec3(0.44, 0.42, 0.385), vec3(0.58, 0.565, 0.54), bord ? 1.0 : 0.0) * (0.86 + 0.2 * h) * (0.78 + 0.42 * n.r) * (0.95 + 0.1 * fein);
+        if (bord) c *= 0.9 + 0.22 * texture2D(uDetail, uv * 6.0).g;
+        float kd = bord ? 1.0 : min(abs(uv.y - 43.74), abs(uv.y - 52.26)) ; c *= 1.0 - 0.42 * (1.0 - smoothstep(0.003, 0.009 + fw, min(d, kd))) * clamp(0.02 / fw, 0.0, 1.0);
+        vec2 kz = floor(uv * 1.7), kf = fract(uv * 1.7) - 0.5; float kh = fract(sin(dot(kz, vec2(41.3, 17.9))) * 24634.63); c *= 1.0 - 0.25 * step(0.8, kh) * (1.0 - smoothstep(0.03, 0.045, length(kf - (kh - 0.9) * 3.0)));
+        c = mix(c, c * vec3(0.72, 0.74, 0.7), smoothstep(0.56, 0.72, texture2D(uDetail, uv * 0.13).r) * 0.5);
+      } else if (art > 5.5) {
         // Sportbelag draußen: feines Gummikorn, matte Laufspuren, leichte Flecken
         float k1 = texture2D(uDetail, uv * 3.1).g, k2 = texture2D(uDetail, uv * 9.7).g, nah = 1.0 - smoothstep(6.0, 26.0, distance(vVeilPos, cameraPosition));
         float spur = smoothstep(0.56, 0.7, texture2D(uDetail, uv * vec2(0.11, 0.17) + 0.37).r), wisch = smoothstep(0.66, 0.8, texture2D(uDetail, uv * vec2(0.9, 0.35)).b);
@@ -143,6 +153,16 @@ const flaecheFrag = (statisch) => (fs) => fs
           }
           c *= 1.0 - 0.26 * exp(-max(vVeilPos.y - 0.1, 0.0) * 5.0);
           if (!neben) c *= 1.0 - 0.2 * exp(-max(3.6 - vVeilPos.y, 0.0) * 4.0);
+          if (a.y < 0.5) {   // Raumlicht: Ecken dunkler, Lichtkegel der Deckenlampen an der Wand, unten kühler
+            if (!neben) { vec2 q = vVeilPos.xz + ofN.xz * 0.25;
+              if (q.y < -18.0) ofR = q.x < -16.0 ? vec4(-30.0, -16.0, -30.0, -18.0) : q.x < -2.0 ? vec4(-16.0, -2.0, -30.0, -18.0) : q.x < 8.0 ? vec4(-2.0, 8.0, -30.0, -18.0) : q.x < 20.0 ? vec4(8.0, 20.0, -30.0, -18.0) : vec4(20.0, 30.0, -30.0, -18.0);
+              else if (q.y > -14.0) ofR = q.x < -16.0 ? vec4(-30.0, -16.0, -14.0, -2.0) : q.x < -8.0 ? vec4(-16.0, -8.0, -14.0, -2.0) : q.x < 8.0 ? vec4(-8.0, 8.0, -14.0, -2.0) : vec4(8.0, 30.0, -14.0, -2.0); }
+            float u = a.x > a.z ? vVeilPos.z : vVeilPos.x, u0 = a.x > a.z ? ofR.z : ofR.x, u1 = a.x > a.z ? ofR.w : ofR.y, ecke = max(min(u - u0, u1 - u), 0.0);
+            float anz = max(1.0, floor((u1 - u0) / 3.4)), sch = (u1 - u0) / anz, du = (fract((u - u0) / sch) - 0.5) * sch, hoch = clamp(vVeilPos.y / 3.6, 0.0, 1.0);
+            float kegel = exp(-du * du / (0.18 + 1.5 * (1.0 - hoch))) * smoothstep(0.1, 0.95, hoch);
+            c *= 1.0 - 0.3 * exp(-ecke * 2.2);
+            c *= mix(vec3(0.86, 0.88, 0.93), vec3(0.95, 0.94, 0.93), hoch) + vec3(0.24, 0.19, 0.11) * kegel;
+          }
         }
       } else {
         vec2 p = vFl.xy;
@@ -260,6 +280,9 @@ vec3 ofSpiegel(vec3 p, vec3 R) {
     vec3 V = normalize(vGw - cameraPosition);
     vec4 n = texture2D(uDetail, vGw.xz * 0.31);
     vec3 R = normalize(vec3(V.x + (n.r - 0.5) * 0.035, max(-V.y, 0.02), V.z + (n.b - 0.5) * 0.02));
+    { bool hl = vGw.z > -14.0; vec2 dw = hl ? vec2(8.0 - abs(vGw.x), -2.15 - vGw.z) : vec2(8.0, min(vGw.z + 18.0, abs(vGw.x) < 8.0 ? 8.0 : -14.0 - vGw.z)); dw = max(dw, 0.0);
+      vec2 q = hl ? vec2(mod(vGw.x + 4.0, 4.0) - 2.0, mod(vGw.z + 14.0, 4.0) - 2.0) : vec2(mod(vGw.x + 2.0, 4.0) - 2.0, vGw.z + 16.4);
+      outgoingLight *= (1.0 - 0.3 * exp(-dw.x * 2.4)) * (1.0 - 0.3 * exp(-dw.y * 2.4)) * (vec3(0.9, 0.91, 0.94) + vec3(0.2, 0.17, 0.11) * exp(-dot(q, q) / 2.4)); }
     float f = 0.055 + 0.62 * pow(1.0 - clamp(-V.y, 0.0, 1.0), 2.6);
     float fuge = smoothstep(0.25, 0.42, dot(diffuseColor.rgb, vec3(0.333)));
     outgoingLight = mix(outgoingLight, ofSpiegel(vGw, R), f * uGlanz * (0.5 + 0.5 * fuge) * (0.86 + 0.28 * n.r));
@@ -400,6 +423,11 @@ vec3 rmSpiegel(vec3 p, vec3 R) {
 }`).replace('#include <opaque_fragment>', `{
     vec3 V = normalize(vGw - cameraPosition);
     vec4 n = texture2D(uDetail, vGw.xz * 0.31);
+    {   // Raumlicht: unter den Lampen hell, an den Wänden und in den Ecken dunkler
+      vec2 dw = max(min(vGw.xz - uRa.xz, uRa.yw - vGw.xz), 0.0), k = clamp(floor((vGw.xz - uLa.xy) / uLa.zw + 0.5), vec2(0.0), uLb.xy), q = vGw.xz - uLa.xy - k * uLa.zw;
+      float pool = uLb.z > 0.0 ? exp(-dot(q, q) / 2.6) : 0.4;
+      outgoingLight *= (1.0 - 0.34 * exp(-dw.x * 2.4)) * (1.0 - 0.34 * exp(-dw.y * 2.4)) * (vec3(0.87, 0.88, 0.92) + vec3(0.26, 0.22, 0.14) * pool);
+    }
     vec3 R = normalize(vec3(V.x + (n.r - 0.5) * 0.04 * uRd.z, max(-V.y, 0.02), V.z + (n.b - 0.5) * 0.025 * uRd.z));
     float f = 0.05 + 0.55 * pow(1.0 - clamp(-V.y, 0.0, 1.0), 2.8);
     float fuge = smoothstep(0.02, 0.16, dot(diffuseColor.rgb, vec3(0.333)));
@@ -441,6 +469,20 @@ export function kleinFliesen(f1, f2) {   // 4 × 4 Fliesen je Kachel
     for (let k = 0; k < 5; k++) { g.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,0.13)' : 'rgba(90,75,60,0.09)'; g.lineWidth = 1 + r() * 3; const px = x * P + 6 + r() * (P - 12), py = y * P + 6 + r() * (P - 12); g.save(); g.beginPath(); g.rect(x * P + 1.3, y * P + 1.3, P - 2.6, P - 2.6); g.clip(); g.beginPath(); g.moveTo(px, py); g.bezierCurveTo(px + 20, py + r() * 30, px + 40, py - r() * 30, px + 80, py + (r() - 0.5) * 60); g.stroke(); g.restore(); }
   }
   korn(g, N, r, 7); return bildTextur(c);
+}
+
+// Werkstattboden: gestrichener Estrich mit Dehnfugen, Farbrollen-Schlieren, Ölflecken und Reifenspuren
+export function estrich() {   // 6 × 6 m je Kachel
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = zufall(57); g.fillStyle = '#8b9a9b'; g.fillRect(0, 0, N, N);
+  const rund = (x, y, q, f) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, q); gr.addColorStop(0, f); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + dx - q, y + dy - q, q * 2, q * 2); } };
+  for (let i = 0; i < 60; i++) rund(r() * N, r() * N, 60 + r() * 170, r() < 0.5 ? 'rgba(160,176,176,0.2)' : 'rgba(60,74,78,0.13)');
+  for (let i = 0; i < 240; i++) { const x = r() * N, y = r() * N; g.strokeStyle = r() < 0.5 ? 'rgba(220,232,230,0.06)' : 'rgba(30,40,46,0.07)'; g.lineWidth = 3 + r() * 9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 20, y + 60 + r() * 200); g.stroke(); }
+  for (let i = 0; i < 13; i++) { const x = r() * N, y = r() * N; rund(x, y, 10 + r() * 26, 'rgba(24,22,20,0.26)'); for (let k = 0; k < 7; k++) rund(x + (r() - 0.5) * 90, y + (r() - 0.5) * 90, 2 + r() * 5, 'rgba(24,22,20,0.36)'); }
+  for (let i = 0; i < 9; i++) rund(r() * N, r() * N, 5 + r() * 9, ['rgba(217,105,63,0.75)', 'rgba(233,185,73,0.7)', 'rgba(47,109,176,0.65)'][i % 3]);
+  for (let i = 0; i < 6; i++) { const x = r() * N; g.strokeStyle = 'rgba(22,24,28,0.13)'; g.lineWidth = 15; for (const d of [0, 78]) { g.beginPath(); g.moveTo(x + d, 0); g.bezierCurveTo(x + d + 40, N * 0.3, x + d - 40, N * 0.7, x + d, N); g.stroke(); } }
+  for (let i = 0; i < 160; i++) { const x = r() * N, y = r() * N, a = r() * 6.3, l = 6 + r() * 34; g.strokeStyle = 'rgba(232,240,240,' + (0.08 + r() * 0.16) + ')'; g.lineWidth = 0.8 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  g.fillStyle = 'rgba(30,38,44,0.75)'; for (const p of [0, N / 2]) { g.fillRect(p - 2, 0, 4, N); g.fillRect(0, p - 2, N, 4); } g.fillStyle = 'rgba(220,230,230,0.22)'; for (const p of [0, N / 2]) { g.fillRect(p + 2, 0, 2, N); g.fillRect(0, p + 2, N, 2); }
+  korn(g, N, r, 13); return bildTextur(c);
 }
 
 // Hallenbelag: fast weiß, wird mit der Feldfarbe multipliziert (Korn, Schlieren von Sohlen)

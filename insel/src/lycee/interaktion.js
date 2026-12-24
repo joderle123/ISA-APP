@@ -283,7 +283,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         s.merke[key] = Math.max(s.merke[key] || 0, t); sichern(); ui.toast('<b>' + t + ' von 5' + (modus === 'dreier' ? ' Dreier' : '') + '</b><span>Dein Rekord: ' + s.merke[key] + ' von 5.</span>'); return; }
       case 'skate': {
         const p = await skate(); if (p == null) return; s.merke.skateRekord = Math.max(s.merke.skateRekord || 0, p); sichern();
-        ui.toast('<b>' + p + (p === 1 ? ' Punkt' : ' Punkte') + '</b><span>' + (p && p >= s.merke.skateRekord ? 'Neuer Rekord!' : 'Dein Rekord: ' + s.merke.skateRekord + ' Punkte.') + '</span>');
+        // Ergebnis-Karte kommt schon aus spiel.js (skaten)
         return;
       }
       case 'tischtennis': {
@@ -327,15 +327,16 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         const r = await ballrunde({ rekord: s.merke.ballrundeRekord || 0 }); if (!r) return;
         s.merke.ballrundeSpiele = (s.merke.ballrundeSpiele || 0) + 1;
         const neu = r.best > (s.merke.ballrundeRekord || 0); if (neu) s.merke.ballrundeRekord = r.best; sichern();
-        if (r.best) ui.toast('<b>⚽ Ballrunde: ' + r.best + (r.best === 1 ? ' Punkt' : ' Punkte') + '</b><span>' + (neu ? 'Neuer Rekord!' : 'Rekord: ' + s.merke.ballrundeRekord) + '</span>', neu ? 'ly-t-ent' : '');
+        if (r.best && await ui.ergebnis({ titel: 'Ballrunde', sterne: r.best >= 30 ? 3 : r.best >= 15 ? 2 : r.best >= 6 ? 1 : 0, gross: r.best, einheit: r.best === 1 ? 'Punkt' : 'Punkte', rekord: neu && r.best > 3, werte: [['Rekord', s.merke.ballrundeRekord || 0], ['Runden', s.merke.ballrundeSpiele]] })) return tu(i);
         return; }
       case 'elfmeter': {   // fünf Schüsse, die beste Freundin / der beste Freund im Tor (sonst Ben)
         if (elfmeterAktiv()) return;
         const pa = partner();
         const r = await elfmeter({ keeperId: pa ? pa.id : 'ben', keeperName: pa ? pa.name : 'Ben', rekord: s.merke.elfmeterRekord || 0 });
+        if (!r || (r.schuss !== undefined && r.schuss < 5)) return;   // vorher aufgehört
         s.merke.elfmeterSpiele = (s.merke.elfmeterSpiele || 0) + 1;
         const neu = r.tore > (s.merke.elfmeterRekord || 0); if (neu) s.merke.elfmeterRekord = r.tore; sichern();
-        ui.toast('<b>⚽ ' + r.tore + ' von 5</b><span>' + (neu ? 'Neuer Rekord!' : 'Rekord: ' + (s.merke.elfmeterRekord || 0) + ' von 5') + '</span>');
+        if (await ui.ergebnis({ titel: 'Elfmeter gegen ' + (pa ? pa.name : 'Ben'), sterne: r.tore >= 5 ? 3 : r.tore >= 4 ? 2 : r.tore >= 2 ? 1 : 0, gross: r.tore + ' : ' + (5 - r.tore), einheit: 'Tore', rekord: neu && r.tore > 1, werte: [['Rekord', (s.merke.elfmeterRekord || 0) + ' / 5'], ['Runden', s.merke.elfmeterSpiele]] })) return tu(i);
         return;
       }
       case 'volley': {   // Ballwechsel mit der besten Freundin / dem besten Freund (sonst Ben)
@@ -345,7 +346,7 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
         if (!r || r.match) return;   // Spiel 4 gegen 4: Auswertung schon in spiel.js
         s.merke.volleySpiele = (s.merke.volleySpiele || 0) + 1;
         const neu = r.best > (s.merke.volleyRekord || 0); if (neu) s.merke.volleyRekord = r.best; sichern();
-        ui.toast('<b>🏐 ' + r.punkte + ' Punkte</b><span>Längster Ballwechsel: ' + r.best + (neu ? ' – neuer Rekord!' : ' · Rekord ' + (s.merke.volleyRekord || 0)) + '</span>');
+        if (await ui.ergebnis({ titel: 'Volleyball mit ' + (pa ? pa.name : 'Ben'), sterne: r.best >= 20 ? 3 : r.best >= 12 ? 2 : r.best >= 5 ? 1 : 0, gross: r.punkte, einheit: 'Punkte', rekord: neu && r.best > 3, werte: [['Längster Ballwechsel', r.best], ['Rekord', s.merke.volleyRekord || 0]] })) return tu(i);
         return;
       }
       case 'schneemann': {

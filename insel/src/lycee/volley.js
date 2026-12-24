@@ -68,7 +68,7 @@ export function createVolleyball({ scene, steuerung, input, ui, ton = () => {}, 
         const perfekt = h > 0.6 && h < 1.4 && d < 0.75;
         L.ballwechsel++; L.punkte += perfekt ? 2 : 1; L.best = Math.max(L.best, L.ballwechsel);
         ton('klack'); vib(perfekt ? 22 : 12);
-        ui.skate({ punkte: L.punkte, trick: (perfekt ? '✨ Perfekt! +2' : 'Bagger! +1') + ' · Ballwechsel ' + L.ballwechsel });
+        ui.skate({ punkte: L.punkte, trick: (perfekt ? '✨ Perfekt! +2' : 'Bagger! +1') + ' · Ballwechsel ' + L.ballwechsel, gross: perfekt ? 'Perfekt!' : '+1', farbe: perfekt ? '#ffd166' : '#dff0ff' });
         zuPartner(L); return;
       }
       if (L.f.t >= L.f.T) {   // am Boden

@@ -99,7 +99,16 @@ export function asphalt(wdh = [1, 1]) {
 
 // Fläche mit Textur (liegt flach, empfängt Schatten). Kachelgröße in Metern.
 export const WOLKEN = { value: 0 };
-const WOLKEN_GLSL = `
+// Rasenfarbe: wärmeres Grün mit großen helleren, dunkleren und trockenen Flecken (Boden und Halme nehmen dieselbe Formel)
+export const GRAS_GLSL = `
+float grH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float grN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(grH(i), grH(i + vec2(1.0, 0.0)), f.x), mix(grH(i + vec2(0.0, 1.0)), grH(i + vec2(1.0, 1.0)), f.x), f.y); }
+vec3 grasFarbe(vec3 c, vec2 p) {
+  float gr = smoothstep(1.3, 1.8, c.g / max(c.r, 0.02)), a = grN(p * 0.07) * 0.6 + grN(p * 0.21 + 9.0) * 0.4, b = grN(p * 0.13 + 31.0);
+  vec3 z = c * vec3(1.16, 0.98, 0.66) * (0.74 + 0.5 * a); z = mix(z, z * vec3(1.34, 1.1, 0.72), smoothstep(0.6, 0.85, b) * 0.6);
+  return mix(c, z, gr);
+}`;
+export const WOLKEN_GLSL = `
 float wkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wkN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wkH(i), wkH(i + vec2(1.0, 0.0)), f.x), mix(wkH(i + vec2(0.0, 1.0)), wkH(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -109,7 +118,7 @@ float wolke(vec2 p) { p = p * 0.04 + vec2(uWolken * 0.03, uWolken * 0.012);
 // Boden draußen am Abend und bei Regen: Licht der Laternen (Positionen setzt abend.js), nasser Glanz mit Himmel, Lampen-Streifen und Tropfenringen
 export const LAMPEN_MAX = 20;
 export const BODEN_U = { uAbendB: { value: 0 }, uWarmB: { value: LAMPEN_MAX }, uLampenB: { value: Array.from({ length: LAMPEN_MAX }, () => new THREE.Vector4(0, -99, 0, 1)) }, uNass: { value: 0 }, uZeitB: { value: 0 }, uHimO: { value: new THREE.Color('#7f93ad') }, uHimU: { value: new THREE.Color('#c3cdd6') } };
-function bodenLicht(m) {
+export function bodenLicht(m) {
   const vor = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = (sh, r) => {
     if (vor) vor.call(m, sh, r); Object.assign(sh.uniforms, BODEN_U);
@@ -143,16 +152,16 @@ float bdN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   };
   m.customProgramCacheKey = () => key + '|bodenlicht'; return m;
 }
-export function flaeche(tex, x0, x1, z0, z1, y, kachel, { wolken = false } = {}) {
+export function flaeche(tex, x0, x1, z0, z1, y, kachel, { wolken = false, gras = false } = {}) {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / kachel, (z1 - z0) / kachel);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshLambertMaterial({ map: t }));
   if (wolken) {
     m.material.onBeforeCompile = (sh) => {
       sh.uniforms.uWolken = WOLKEN;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWkPos;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWkPos = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWkPos;\nuniform float uWolken;' + WOLKEN_GLSL).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= wolke(vWkPos);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWkPos;\nuniform float uWolken;' + WOLKEN_GLSL + (gras ? GRAS_GLSL : '')).replace('#include <map_fragment>', '#include <map_fragment>\n' + (gras ? 'diffuseColor.rgb = grasFarbe(diffuseColor.rgb, vWkPos);\n' : '') + 'diffuseColor.rgb *= wolke(vWkPos);');
     };
-    m.material.customProgramCacheKey = () => 'boden-wolken';
+    m.material.customProgramCacheKey = () => 'boden-wolken' + (gras ? 'G' : '');
   }
   bodenLicht(m.material);
   m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);

@@ -59,7 +59,7 @@ export function createElfmeter({ scene, camera = null, steuerung, input, ui, ton
       };
       L.ende = () => {
         if (!lauf) return; lauf = null; tafelWeg(); if (camera) { steuerung.kameraAus = false; camera.fov = camera.userData.baseFov || fov0; camera.updateProjectionMatrix(); } ball.visible = false; ziel.visible = false; balken(false); if (k) scene.remove(k.group);
-        versteckeBall(false); steuerung.frei = true; ui.skate(null); input.release('jump'); ok({ tore: L.tore });
+        versteckeBall(false); steuerung.frei = true; ui.skate(null); input.release('jump'); ok({ tore: L.tore, schuss: L.schuss });
       };
       L.neu = () => { neu(); tafelStand(L); }; L.neu(); kamera(L, 0, true);
       ui.skate({ kopf: '⚽ Elfmeter gegen ' + keeperName, punkte: 0, ohneTricks: true, minispiel: 'Schuss (halten)', einheit: ['Tor', 'Tore'], weg: L.ende,

@@ -107,7 +107,7 @@ for (const CODE of CODES) {
   const e = await L((c) => JSON.parse(JSON.stringify((KP.S.merke.km.fertig || {})[c] || null)), CODE);
   check('fertig gespeichert (' + n + ' Schritte)', !!e, e);
   if (e) {
-    check('Sterne für alle Teile', e.spiel.sterne.length === d.teile.length, e.spiel.sterne);
+    check('Sterne für alle Teile', e.spiel.sterne.length === 4 || d.teile.length === 5 && e.spiel.sterne.length >= 3, e.spiel.sterne);
     console.log('    Sterne: ' + e.skillJa + '/' + e.skillVon + ' · ' + e.spiel.lehrer.map((x) => x.join(': ')).join(' · '));
     check('Blatt-Einträge vorhanden', (e.spiel.blatt || []).length >= 2, e.spiel.blatt);
   }

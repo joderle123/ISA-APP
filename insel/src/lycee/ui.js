@@ -1420,6 +1420,23 @@ export function createUI({ root, input, speech }) {
 
   // Skate-Session: oben Zeit, Punkte und der letzte Trick; unten rechts große Knöpfe „Sprung“ und „Absteigen“ (Tablet)
   let skateWeg = null, skateEinheit = null;
+  // Große Ansage im Bild (Trick, Tor, Treffer) – derselbe Look wie in den Sportspielen
+  let ansageEl = null, ansageT = 0;
+  ui.ansage = (text, farbe = '#fff', sek = 1.1) => {
+    if (!ansageEl || !ansageEl.isConnected) { ansageEl = document.createElement('div'); ansageEl.className = 'sb-msg ly-ansage'; skateEl.parentNode.appendChild(ansageEl); }
+    clearTimeout(ansageT); ansageEl.textContent = text || ''; if (!text) return; ansageEl.style.color = farbe; ansageEl.classList.remove('neu'); void ansageEl.offsetWidth; ansageEl.classList.add('neu'); ansageT = setTimeout(() => { if (ansageEl) ansageEl.textContent = ''; }, sek * 1000);
+  };
+  // Ergebnis-Karte nach einem kurzen Spiel: { titel, sterne 0–3, gross, einheit, rekord, werte: [[Text, Wert]] } → true = „Nochmal“
+  ui.ergebnis = (o) => new Promise((ok) => {
+    const d = document.createElement('div'); d.className = 'ly-ergebnis';
+    d.innerHTML = '<div class="tz-ende"><small>' + esc(o.titel) + '</small>' + (o.sterne != null ? '<div class="tz-sterne">' + [1, 2, 3].map((i) => '<span class="' + (i <= o.sterne ? 'an' : '') + '" style="animation-delay:' + (i * 0.22) + 's">★</span>').join('') + '</div>' : '') +
+      '<b class="tz-gross">' + esc(String(o.gross)) + '</b><span class="tz-unter">' + (o.rekord ? '🏆 Neuer Rekord!' : esc(o.einheit || 'Punkte')) + '</span><div class="tz-werte">' + (o.werte || []).map(([t, w]) => '<div><b>' + esc(String(w)) + '</b><small>' + esc(t) + '</small></div>').join('') + '</div>' +
+      '<div class="tz-knoepfe"><button type="button" data-k="nochmal">Nochmal</button><button type="button" class="haupt" data-k="zu">Weiter</button></div></div>';
+    document.body.appendChild(d); input.setEnabled(false); const t0 = performance.now(); if (o.rekord || o.sterne === 3) ui.konfetti(60);
+    const zu = (n) => { document.removeEventListener('keydown', taste, true); d.remove(); input.setEnabled(true); ok(n); };
+    const taste = (e) => { if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (performance.now() - t0 > 700 && !e.repeat) zu(false); } };
+    document.addEventListener('keydown', taste, true); d.querySelector('[data-k="zu"]').onclick = () => zu(false); d.querySelector('[data-k="nochmal"]').onclick = () => zu(true);
+  });
   ui.skate = (z) => {
     skateEl.parentNode.classList.toggle('ly-minispiel', !!z);   // Auftragsbox ausblenden, solange man skatet (Handy: sonst überdeckt)
     if (!z) { skateEl.hidden = true; skateKn.hidden = true; skateEl.innerHTML = ''; skateKn.innerHTML = ''; skateWeg = null; skateEinheit = null; return; }
@@ -1450,6 +1467,7 @@ export function createUI({ root, input, speech }) {
     if (z.combo != null) skateEl.querySelector('[data-s="combo"]').textContent = z.combo > 1 ? '×' + z.combo : '';
     if (z.ziel != null) skateEl.querySelector('[data-s="ziel"]').textContent = z.ziel;
     if (z.bal !== undefined) { const b = skateEl.querySelector('[data-s="bal"]'); b.hidden = z.bal === null; if (z.bal !== null) { b.querySelector('i').style.left = (50 + Math.max(-1, Math.min(1, z.bal)) * 46) + '%'; b.classList.toggle('kritisch', Math.abs(z.bal) > 0.7); } }
+    if (z.gross) ui.ansage(z.gross, z.farbe);
     if (z.trick) { const t = skateEl.querySelector('[data-s="trick"]'); t.textContent = z.trick; t.classList.remove('neu'); void t.offsetWidth; t.classList.add('neu'); }
   };
 
@@ -1555,6 +1573,7 @@ export function createUI({ root, input, speech }) {
         '<button type="button" data-w="einf"><kbd>❔</kbd><span>So funktioniert das Spiel</span></button>' +
         (ui.onKarte ? '<button type="button" data-w="karte"><kbd>🗺️</kbd><span>Karte</span></button>' : '') +
         (ui.onGarderobe ? '<button type="button" data-w="garderobe"><kbd>👕</kbd><span>Garderobe: Belohnungen anziehen (G)</span></button>' : '') +
+        (ui.onTraining ? '<button type="button" data-w="training"><kbd>🎯</kbd><span>Kompass-Training</span></button>' : '') +
         (ui.onMeinJahr ? '<button type="button" data-w="jahr"><kbd>📒</kbd><span>Mein Jahr: Rückblick</span></button>' : '') +
         (VERLAUF.length ? '<button type="button" data-w="verlauf"><kbd>💬</kbd><span>Was wurde gesagt?</span></button>' : '') +
         '<button type="button" data-w="lexikon"><kbd>📖</kbd><span>Was bedeutet …?</span></button>' +
@@ -1590,6 +1609,7 @@ export function createUI({ root, input, speech }) {
       else if (w === 'einf') { await ui.einfuehrung(); if (!zu) start(); }
       else if (w === 'karte') { ende(); ui.onKarte && ui.onKarte(); }
       else if (w === 'garderobe') { ende(); ui.onGarderobe && ui.onGarderobe(); }
+      else if (w === 'training') { ende(); ui.onTraining(); }
       else if (w === 'jahr') { ende(); ui.onMeinJahr && ui.onMeinJahr(); }
       else if (w === 'verlauf') {
         const zeilen = VERLAUF.slice(-30).map((z) => '<p class="ly-vl-z">' + (z.wer ? '<b style="color:' + esc(z.farbe) + '">' + esc(z.wer) + '</b> ' : '<i>') + esc(z.text) + (z.wer ? '' : '</i>') + '</p>').join('');
