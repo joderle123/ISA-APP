@@ -9,6 +9,7 @@ import { KOPF } from './kopf.js';
 import { MENSCHEN } from './menschen.js';
 import { klassenQuiz } from './klasse.js';
 import { vierSchloesser } from './schloss.js';
+import { frisch, marke } from './malen.js';
 import { WEGE, deinWeg, fallFuerAlle } from './weg.js';
 
 const STUFEN = 5;
@@ -50,6 +51,8 @@ export function createTraining(K) {
       schlaf: (ms) => oder(new Promise((ok) => setTimeout(ok, ms * schnell()))),
       je: (f) => { X.lauf.add(f); return () => X.lauf.delete(f); },
       aus: (f) => X.aus.push(f),
+      frisch: (liste, text) => { const s = stand(spiel.id); return frisch(liste, s.da = s.da || [], text); },   // zuerst, was noch nicht dran war
+      dran: (text) => { const s = stand(spiel.id), d = s.da = s.da || []; d.push(marke(text)); if (d.length > 120) d.splice(0, d.length - 120); },
       zeig: (o) => { X.z = o; },   // Zustand für Prüfskripte
       warte: (promise) => oder(promise),
       seite: (html, klasse = '') => { X.feld.className = 'tr-feld ' + klasse; X.feld.innerHTML = html; return X.feld; },

@@ -2,6 +2,7 @@
 // Wissen: Fragen aus den Kompass-Kapiteln, jedes Team setzt 1 bis 3 Punkte (Wie sicher sind wir?).
 // Klassen-Tipp: eine Situation ohne richtige Lösung. Die Teams schätzen, wie die Klasse entscheidet. Abgestimmt wird mit geschlossenen Augen.
 import { esc } from '../kurs/rahmen.js';
+import { frisch, marke } from './malen.js';
 import { KOMPASS, KOMPASS_HEFTE } from '../kurs/kompass-daten.js';
 
 const TEAMS = [['Blau', '#3f8be0'], ['Orange', '#e8883a'], ['Grün', '#3fae72'], ['Violett', '#9a6be0']];
@@ -105,9 +106,6 @@ export function wissen(heft) {
   }
   return aus.filter((f) => f.richtig >= 0 && f.x);
 }
-// Was schon dran war, kommt erst wieder, wenn alles andere durch ist (die ältesten zuerst)
-const marke = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
-const frisch = (liste, da, text) => misch(liste).map((x) => [da.lastIndexOf(marke(text(x))), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
 function waehle(heft, da) {   // vier Fragen, möglichst verschiedene Arten
   const P = frisch(wissen(heft), da, (f) => f.t), w = []; for (const a of misch(['quiz', 'sortieren', 'faelle'])) { const f = P.find((x) => x.art === a); if (f) w.push(f); }
   for (const f of P) if (w.length < 4 && !w.includes(f)) w.push(f); return misch(w.slice(0, 4));
