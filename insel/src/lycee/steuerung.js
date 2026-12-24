@@ -218,8 +218,8 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   s.teleport = (x, z, yaw) => { if (s.sitzt) { s.sitzt = false; if (s.figur && s.figur.sitzen) s.figur.sitzen(false); } pos.set(x, 0, z); if (yaw !== undefined) { s.yaw = yaw; s.cam.yaw = yaw; } s.tempo = 0; if (s.figur) { s.figur.group.position.copy(pos); s.figur.group.rotation.set(0, s.yaw, 0); } yawAlt = null; kamera(1, true); };
 
   // Strahl gegen Kästen (für die Kamera): kleinster Treffer-Abstand t in [0, maxT]
-  // auch dünne Dächer zählen (Haltestelle, Vordach, Pergola): sonst schaut man von oben auf das Dach statt auf die Figur
-  const alle = welt.kasten.filter((k) => k.y1 - k.y0 > 0.5).concat((welt.alleKaesten || []).filter((k) => k.y1 - k.y0 <= 0.5 && k.y0 > 1.9 && k.y1 < 3.55 && k.x1 - k.x0 > 1.1 && k.z1 - k.z0 > 1.1 && k.art !== 'licht'));
+  // auch dünne Dächer zählen (Haltestelle, Vordach, Pergola) und große Hängeschilder: sonst schaut man von oben auf das Dach statt auf die Figur
+  const alle = welt.kasten.filter((k) => k.y1 - k.y0 > 0.5).concat((welt.alleKaesten || []).filter((k) => k.y1 - k.y0 <= 0.5 && k.y0 > 1.9 && k.y1 < 3.55 && k.x1 - k.x0 > 1.1 && k.z1 - k.z0 > 1.1 && k.art !== 'licht'), (welt.alleKaesten || []).filter((k) => k.y0 > 1.9 && k.y1 < 3.55 && k.y1 - k.y0 > 0.5 && Math.max(k.x1 - k.x0, k.z1 - k.z0) > 1.1 && Math.max(k.x1 - k.x0, k.z1 - k.z0) < 6 && k.art !== 'licht' && k.art !== 'glas'));
   function strahl(o, d, maxT) {
     let best = maxT;
     for (const k of alle) {

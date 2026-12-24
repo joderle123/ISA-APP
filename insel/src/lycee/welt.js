@@ -6,7 +6,7 @@
 import { werkbank, werkstattDecke, schwerlastregal } from './werkstatt.js';
 import { skateWand } from './graffiti.js';
 import * as THREE from 'three';
-import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett } from './texturen.js';
+import { pflaster, rasen, schneeDecke, verschneit, asphalt, flaeche, sportParkett, bodenLicht } from './texturen.js';
 import { baueCampus, baueCampus2, ORTE_CAMPUS, ORTE_CAMPUS2 } from './campus.js';
 import { baueDetails } from './details.js';
 import { baueRaumdeko } from './raumdeko.js';
@@ -779,7 +779,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) box(-7.3, -7.05, 0.8 + r * 0.24, 0.95 + r * 0.24, -3.4 + c * 0.25, -3.25 + c * 0.25, [C.rot, C.gelb, C.blau, C.gruen][(r + c) % 4], { art: 'innen' });
 
   // ---- Hinter der Turnhalle (Osten): gepflasterter Platz mit Bank und Container ----
-  box(58.2, 64, 0.06, 0.1, -26, -9, C.pflaster2, { art: 'innen' });
+  box(58.2, 64, 0, 0.035, -26, -9, C.pflaster2, { art: 'innen' }); box(63.94, 64, 0, 0.1, -26, -9, C.bordstein, { art: 'innen' });
   P('eigen/parkbank', 61.8, -20.5, -Math.PI / 2, { fest: true });
   P('strasse/dumpster', 63, -23.5, -Math.PI / 2, { h: 1.3, fest: true });
   P('auto2/linienbus', -12, 45.6, Math.PI / 2, { fest: true, id: 'bus' });
@@ -838,7 +838,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     }
   };
   gruppe.add(flaeche(tA, -110, 110, 44, 52, 0.021, 4, { wolken: true }));
-  const pflM = [flaeche(tP, -46, 46, -2, 40.5, 0.0615, 8, { wolken: true }), flaeche(tP, 46, 62, -4, 2, 0.0615, 8), flaeche(tP, -62, -46, -4, 2, 0.0615, 8), ...WEGE.map(([x0, x1, z0, z1]) => flaeche(tP, x0, x1, z0, z1, 0.0615, 8))];
+  const pflM = [flaeche(tP, -46, 46, -2, 40.5, 0.0615, 8, { wolken: true }), flaeche(tP, 46, 62, -4, 2, 0.0615, 8), flaeche(tP, -62, -46, -4, 2, 0.0615, 8), ...[...WEGE, [58.2, 63.94, -26, -9]].map(([x0, x1, z0, z1]) => flaeche(tP, x0, x1, z0, z1, 0.0615, 8))];
   for (const m of pflM) gruppe.add(m);
   // Halle und Gang: Terrazzo, in dem sich der Raum spiegelt, mit Randstreifen und Windrose
   {
@@ -878,7 +878,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     const m = new THREE.Mesh(g, raumMaterial({ map: tex }, { raum: { x0, x1, z0, z1, decke: ra.decke || DECKE }, lampen: raster(ra), fenster: haupt ? [z0 < -29 ? 1 : 0, z1 > -3 ? 1 : 0] : [0, 0], glanz: b.werk ? 0.8 : b.sport ? 0.95 : b.holz ? 0.62 : 0.85, rau: b.werk ? 2.0 : b.holz ? 2.4 : b.sport ? 1.6 : 1.2 }));
     m.receiveShadow = true; m.name = 'boden'; gruppe.add(m);
   }
-  for (const m of boedenMerge(bl)) { gruppe.add(m); if (m.material.map && m.material.map.image === tP.image && !pflM.some((q) => q.material === m.material)) pflM.push(m); }   // Böden je Textur und Zelle ein Netz (vorher eins je Raum)
+  const imFreien = new Set(); for (const m of boedenMerge(bl)) { gruppe.add(m); if (m.material.map && m.material.map.image === tP.image && !imFreien.has(m.material)) { imFreien.add(m.material); bodenLicht(m.material); } if (m.material.map && m.material.map.image === tP.image && !pflM.some((q) => q.material === m.material)) pflM.push(m); }   // Böden je Textur und Zelle ein Netz (vorher eins je Raum)
 
   Object.assign(orte, ORTE_CAMPUS, ORTE_CAMPUS2);
   // Bänke (Modelle): zwei Plätze je Bank, Blick weg von der Lehne

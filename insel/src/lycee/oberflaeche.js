@@ -50,9 +50,10 @@ export const HIMMEL = { oben: { value: new THREE.Color('#5fa3ec') }, unten: { va
 // Räume der anderen Gebäude (x0, x1, z0, z1), damit deren Innenwände verputzt statt gemauert aussehen (setzt welt.js)
 export const RAEUME = { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) };
 export const ABEND = { value: 0 };     // 1 = Abend/Nacht: hinter den Fenstern brennt Licht (setzt abend.js)
+export const RAUMGLUT = { value: 0 };   // abends von draußen gesehen: in den Räumen brennt Licht (setzt spiel.js; drinnen übernimmt das Raumlicht)
 export const DRINNEN = { value: 0 };   // 1 = Kamera in einem Raum (setzt spiel.js): Fenster zeigen dann den Blick nach draußen
 export const SCHNEE = { value: 0 };   // 1 = Winter: auf allem, was draußen nach oben zeigt, liegt Schnee
-export const OF_UNIFORMS = { uRaeume: RAEUME, uSchnee: SCHNEE, uDetail: { get value() { return detailTextur(); } }, uSonneI: SONNE_INNEN };
+export const OF_UNIFORMS = { uRaumGlut: RAUMGLUT, uRaeume: RAEUME, uSchnee: SCHNEE, uDetail: { get value() { return detailTextur(); } }, uSonneI: SONNE_INNEN };
 
 const HALLE_GLSL = /* glsl */`
 uniform vec4 uSonneI;
@@ -82,7 +83,7 @@ const FLAECHE_VERT = (vs) => vs.replace('#include <common>', '#include <common>\
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = aFl;');
 
 const flaecheFrag = (statisch) => (fs) => fs
-  .replace('#include <common>', '#include <common>\nvarying vec4 vFl;\nuniform sampler2D uDetail;\nuniform vec4 uRaeume[8];\nuniform float uSchnee;' + HALLE_GLSL)
+  .replace('#include <common>', '#include <common>\nvarying vec4 vFl;\nuniform sampler2D uDetail;\nuniform vec4 uRaeume[8];\nuniform float uSchnee;\nuniform float uRaumGlut;' + HALLE_GLSL)
   .replace('#include <color_fragment>', `#include <color_fragment>
   vec3 ofN = cross(dFdx(vVeilPos), dFdy(vVeilPos)); { float l = length(ofN); ofN = l > 1e-12 && l < 1e12 ? ofN / l : vec3(0.0, 1.0, 0.0); }
   {
@@ -201,7 +202,12 @@ const flaecheFrag = (statisch) => (fs) => fs
     if (ofS >= 0.0 && ofS < 20.0) diffuseColor.rgb = c;
   }`)
   .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-  reflectedLight.directDiffuse += diffuseColor.rgb * ofSonne(vVeilPos, ofN);`)
+  reflectedLight.directDiffuse += diffuseColor.rgb * ofSonne(vVeilPos, ofN);
+  if (uRaumGlut > 0.01) {
+    vec3 q = vVeilPos + ofN * 0.05; bool im = abs(q.x) < 29.86 && q.z > -29.86 && q.z < -2.14 && q.y < 3.7;
+    for (int i = 0; i < 6; i++) { vec4 r = uRaeume[i]; if (q.x > r.x + 0.16 && q.x < r.y - 0.16 && q.z > r.z + 0.16 && q.z < r.w - 0.16 && q.y < 7.3) im = true; }
+    if (im) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(0.92, 0.74, 0.5) * (0.75 + 0.25 * abs(ofN.y)) * uRaumGlut;
+  }`)
   // Weiß bleibt weiß: ganz helle Flächen laufen weich aus, statt zu überstrahlen
   .replace('#include <opaque_fragment>', '{ float hm = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (hm > 0.86) outgoingLight *= (0.86 + (1.0 - exp(-(hm - 0.86) * 2.2)) * 0.13) / hm; }\n#include <opaque_fragment>');
 
@@ -250,10 +256,10 @@ export function glanzMaterial(opt, glanz = 1) {
   const m = new THREE.MeshLambertMaterial(opt);
   const u = { value: glanz };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlanz: u });
+    Object.assign(sh.uniforms, { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uGlanz: u, uRaumGlut: RAUMGLUT });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;\nuniform sampler2D uDetail;\nuniform float uGlanz;' + HALLE_GLSL + /* glsl */`
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;\nuniform sampler2D uDetail;\nuniform float uGlanz;\nuniform float uRaumGlut;' + HALLE_GLSL + /* glsl */`
 vec3 ofSpiegel(vec3 p, vec3 R) {
   bool halle = p.z > -14.0;
   float tD = (3.6 - p.y) / max(R.y, 0.001);
@@ -277,6 +283,7 @@ vec3 ofSpiegel(vec3 p, vec3 R) {
 }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directDiffuse += diffuseColor.rgb * ofSonne(vGw, vec3(0.0, 1.0, 0.0));')
       .replace('#include <opaque_fragment>', `{
+    outgoingLight += diffuseColor.rgb * vec3(0.92, 0.74, 0.5) * uRaumGlut;
     vec3 V = normalize(vGw - cameraPosition);
     vec4 n = texture2D(uDetail, vGw.xz * 0.31);
     vec3 R = normalize(vec3(V.x + (n.r - 0.5) * 0.035, max(-V.y, 0.02), V.z + (n.b - 0.5) * 0.02));
@@ -335,7 +342,8 @@ export function glasShader(sh) {
       himmel += vec3(0.05, 0.06, 0.07) * smoothstep(0.35, 0.5, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55)) * smoothstep(0.9, 0.7, fract((vWP.x + vWP.z + vWP.y * 0.6) * 0.55));
     }
     float hell = 0.25 + 0.75 * min(uSonneI.w, 1.0);
-    if (camDrin && abs(N.y) > 0.6) outgoingLight = mix(vec3(0.5, 0.56, 0.57), vec3(0.92, 0.95, 0.96), pow(1.0 - abs(dot(V, N)), 2.0)) * (0.55 + 0.45 * hell);   // liegendes Glas (Theke): spiegelt nur die helle Decke
+    bool theke = vWP.x > 25.0 && vWP.x < 26.4 && vWP.z > -13.6 && vWP.z < -4.0 && vWP.y < 1.6;
+    if (camDrin && (abs(N.y) > 0.6 || theke)) outgoingLight = mix(vec3(0.5, 0.56, 0.57), vec3(0.92, 0.95, 0.96), pow(1.0 - abs(dot(V, N)), 2.0)) * (0.55 + 0.45 * hell);   // liegendes Glas (Theke): spiegelt nur die helle Decke
     else if (camDrin) outgoingLight = himmel * hell * 1.05;
     else {
       vec3 M = floor(N + 0.5);   // gerundet: sonst rauscht der Zufallswert an den Seitenwänden
@@ -404,12 +412,12 @@ export function horizont() {
 export function raumMaterial(opt, { raum, lampen, fenster = [0, 0], glanz = 0.6, rau = 1 }) {
   const m = new THREE.MeshLambertMaterial(opt), L = lampen || { x: 0, z: 0, sx: 1, sz: 1, nx: 1, nz: 1, hx: 0, hz: 0 };
   const U = { uDetail: { value: detailTextur() }, uSonneI: SONNE_INNEN, uRa: { value: new THREE.Vector4(raum.x0, raum.x1, raum.z0, raum.z1) }, uRd: { value: new THREE.Vector4(raum.decke, glanz, rau, 0) },
-    uLa: { value: new THREE.Vector4(L.x, L.z, L.sx, L.sz) }, uLb: { value: new THREE.Vector4(L.nx - 1, L.nz - 1, L.hx, L.hz) }, uFe: { value: new THREE.Vector2(...fenster) } };
+    uLa: { value: new THREE.Vector4(L.x, L.z, L.sx, L.sz) }, uLb: { value: new THREE.Vector4(L.nx - 1, L.nz - 1, L.hx, L.hz) }, uFe: { value: new THREE.Vector2(...fenster) }, uRaumGlut: RAUMGLUT };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec4 uRa;\nuniform vec4 uRd;\nuniform vec4 uLa;\nuniform vec4 uLb;\nuniform vec2 uFe;' + /* glsl */`
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;\nuniform sampler2D uDetail;\nuniform vec4 uSonneI;\nuniform vec4 uRa;\nuniform vec4 uRd;\nuniform vec4 uLa;\nuniform vec4 uLb;\nuniform vec2 uFe;\nuniform float uRaumGlut;' + /* glsl */`
 float rmR(vec2 p, vec2 a, vec2 b, float w) { vec2 m = smoothstep(a - w, a + w, p) * (1.0 - smoothstep(b - w, b + w, p)); return m.x * m.y; }
 vec3 rmSpiegel(vec3 p, vec3 R) {
   float tD = (uRd.x - p.y) / max(R.y, 0.001);
@@ -427,6 +435,7 @@ vec3 rmSpiegel(vec3 p, vec3 R) {
   }
   return wand;
 }`).replace('#include <opaque_fragment>', `{
+    outgoingLight += diffuseColor.rgb * vec3(0.92, 0.74, 0.5) * uRaumGlut;
     vec3 V = normalize(vGw - cameraPosition);
     vec4 n = texture2D(uDetail, vGw.xz * 0.31);
     {   // Raumlicht: unter den Lampen hell, an den Wänden und in den Ecken dunkler
@@ -545,7 +554,7 @@ export function brunnen(material) {
 }
 // Schnee auf Laub und Nadeln: liegt auf den Blättern, die nach oben zeigen, darunter bleibt das Grün sichtbar
 export const LAUBSCHNEE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uSchnee;\nuniform float uHerbst;\nvarying float vStamm;').replace('#include <color_fragment>', `#include <color_fragment>
-  { float kd = distance(vVeilPos, cameraPosition); if (kd < 2.6 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(0.9, 2.6, kd)) discard; }   // Laub direkt vor der Kamera löst sich auf
+  { float kd = distance(vVeilPos, cameraPosition); if (kd < 2.8 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(2.2, 2.8, kd)) discard; }   // Laub direkt vor der Kamera löst sich auf
   // Herbst: jeder Baum hat seine eigene Farbe (Gold, Orange, Rot, noch grünlich), einzelne Blattbüschel weichen ab
   if (uHerbst > 0.01) { float hl = clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 3.4, 0.0, 1.35), hn = texture2D(uDetail, vVeilPos.xz * 0.21 + vVeilPos.y * 0.17).r, hk = clamp(vStamm + (hn - 0.5) * 0.9, 0.0, 1.0);
     vec3 hf = mix(vec3(0.45, 0.47, 0.06), vec3(0.86, 0.5, 0.035), smoothstep(0.0, 0.28, hk)); hf = mix(hf, vec3(0.84, 0.25, 0.025), smoothstep(0.4, 0.72, hk)); hf = mix(hf, vec3(0.55, 0.065, 0.03), smoothstep(0.78, 1.0, hk));

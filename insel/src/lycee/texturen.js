@@ -116,7 +116,7 @@ float wolke(vec2 p) { p = p * 0.04 + vec2(uWolken * 0.03, uWolken * 0.012);
   float n = wkN(p) * 0.65 + wkN(p * 2.3 + 7.1) * 0.35; return mix(1.0, 0.8, smoothstep(0.455, 0.53, n)); }
 `;
 // Boden draußen am Abend und bei Regen: Licht der Laternen (Positionen setzt abend.js), nasser Glanz mit Himmel, Lampen-Streifen und Tropfenringen
-export const LAMPEN_MAX = 20;
+export const LAMPEN_MAX = 22;
 export const BODEN_U = { uAbendB: { value: 0 }, uWarmB: { value: LAMPEN_MAX }, uLampenB: { value: Array.from({ length: LAMPEN_MAX }, () => new THREE.Vector4(0, -99, 0, 1)) }, uNass: { value: 0 }, uZeitB: { value: 0 }, uHimO: { value: new THREE.Color('#7f93ad') }, uHimU: { value: new THREE.Color('#c3cdd6') } };
 export function bodenLicht(m) {
   const vor = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';

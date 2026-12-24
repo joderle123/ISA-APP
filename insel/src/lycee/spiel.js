@@ -16,7 +16,7 @@ import { createSpeech } from '../engine/speech.js';
 import { createRenderer, detectQuality } from '../engine/renderer.js';
 import { createVeil } from '../world/veil.js';
 import { createSky } from '../world/sky.js';
-import { createAbend, LAMPEN_N } from './abend.js';
+import { createAbend, LAMPEN_N, MASTEN } from './abend.js';
 import { lambertVC } from '../world/landmarks.js';
 import { baueWelt } from './welt.js';
 import { baueRequisiten, stelle } from './requisiten.js';
@@ -24,7 +24,7 @@ import { baueNatur } from './natur.js';
 import { createHund } from './hund.js';
 import { ladePerson, BODEN, SITZ } from './figuren.js';
 import { fussSchatten, WOLKEN, BODEN_U } from './texturen.js';
-import { ABEND, oberflaeche, brunnen, DRINNEN, SONNE_INNEN, HIMMEL } from './oberflaeche.js';
+import { ABEND, oberflaeche, brunnen, DRINNEN, RAUMGLUT, SONNE_INNEN, HIMMEL } from './oberflaeche.js';
 import { createTischtennis } from './tt3d.js';
 import { createFussball } from './ball.js';
 import { createVolleyball } from './volley.js';
@@ -256,6 +256,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const tiere = createTiere({ scene, steuerung });
   // Bonbon, der Schulhund der SePAS (hund.js): Körbchen neben dem Regal
   const hund = createHund({ scene, x: -13.6, z: -9.6, rot: 0.6 });
+  for (const [x, z] of MASTEN) welt.kasten.push({ x0: x - 0.1, x1: x + 0.1, z0: z - 0.1, z1: z + 0.1, y0: 0, y1: 3 });   // Laternenmasten
   welt.kasten.push({ x0: -14.25, x1: -12.95, z0: -10.25, z1: -8.95, y0: 0, y1: 0.5 });
   rr.attachPost({ scene, camera, veil });
 
@@ -2201,7 +2202,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const raum = welt.raumBei(p.x, p.z);
     const rid = raum ? raum.id : null;
     if (rid !== raumAlt) { if (raumAlt !== undefined) ui.raum(raum ? raum.name : 'Schulhof'); raumAlt = rid; raumHall(rid); if (!wegTick) auftragZeigen(rid); }   // Wegsuche: Anweisung bleibt stehen
-    raumLicht.intensity += ((raum ? 1.15 : 0) - raumLicht.intensity) * Math.min(1, dt * 3);
+    raumLicht.intensity += ((raum ? 1.15 + 0.8 * ABEND.value : 0) - raumLicht.intensity) * Math.min(1, dt * 3); RAUMGLUT.value = ABEND.value * Math.max(0.3, 1 - raumLicht.intensity / 1.15);
     // Geräusche: draußen Wind und Vögel (am Tag), auf dem Hof Stimmen; drinnen leise, in der Kantine Geschirr. Kein Meer.
     // Stimmengewirr: je mehr Leute in der Nähe, desto lauter (Kantine, Gang, Hof in der Pause)
     let nah = 0; { const sp = steuerung.pos; for (const x of statisten) { if (x.weg) continue; const g = x.f.group.position; if (Math.abs(g.x - sp.x) < 14 && Math.abs(g.z - sp.z) < 14) nah++; } }
@@ -2233,7 +2234,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ui.update();
   }, { order: -10, always: true });
   let draussen = 0;   // Tageslicht im Freien: Sonne kräftiger und wärmer, Schatten tiefer und kühler
-  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62 - 0.42 * (sky.night || 0); fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); abend.update(dt, t, !welt.raumBei(camera.position.x, camera.position.z)); sky.hemi.intensity *= abend.aufhellen(); { const tg = Math.max(0, Math.min(1, sky.sunDir.y * 4)), w = tg * (welt.raumBei(camera.position.x, camera.position.z) ? 0 : 1); draussen += (w - draussen) * Math.min(1, dt * 4); const k = [1.27, 0.75, 0.52]; sky.sun.intensity *= 1 + (k[0] - 1) * draussen; sky.hemi.intensity *= 1 + (k[1] - 1) * draussen; fuellLicht.intensity *= 1 + (k[2] - 1) * draussen; if (!SAISON_AN.winter) { sky.sun.color.r *= 1 + 0.05 * draussen; sky.sun.color.b *= 1 - 0.13 * draussen; } } { const tag = Math.max(0, Math.min(1, sky.sunDir.y * 3 + 0.1)), f = 0.16 + 0.84 * tag; hofBrunnen.userData.zeit.value = t; DRINNEN.value = welt.raumBei(camera.position.x, camera.position.z) && camera.position.y < 9 ? 1 : 0; SONNE_INNEN.value.w = tag * (1 - 0.75 * regenJetzt); { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; HIMMEL.oben.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear(); HIMMEL.unten.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear(); } welt.fern.material.color.setRGB(f, f, 0.24 + 0.76 * tag); } regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
+  loop.add((dt, t) => { camera.updateMatrixWorld(); sky.update(dt, t, camera, steuerung.pos, veil); sky.cloudMat.emissiveIntensity = 0.62 - 0.42 * (sky.night || 0); fuellLicht.intensity = 0.95 * Math.max(0, Math.min(1, sky.sunDir.y * 3)); abend.zone(steuerung.pos.z); abend.update(dt, t, !welt.raumBei(camera.position.x, camera.position.z)); sky.hemi.intensity *= abend.aufhellen(); { const tg = Math.max(0, Math.min(1, sky.sunDir.y * 4)), w = tg * (welt.raumBei(camera.position.x, camera.position.z) ? 0 : 1); draussen += (w - draussen) * Math.min(1, dt * 4); const k = [1.27, 0.75, 0.52]; sky.sun.intensity *= 1 + (k[0] - 1) * draussen; sky.hemi.intensity *= 1 + (k[1] - 1) * draussen; fuellLicht.intensity *= 1 + (k[2] - 1) * draussen; if (!SAISON_AN.winter) { sky.sun.color.r *= 1 + 0.05 * draussen; sky.sun.color.b *= 1 - 0.13 * draussen; } } { const tag = Math.max(0, Math.min(1, sky.sunDir.y * 3 + 0.1)), f = 0.16 + 0.84 * tag; hofBrunnen.userData.zeit.value = t; DRINNEN.value = welt.raumBei(camera.position.x, camera.position.z) && camera.position.y < 9 ? 1 : 0; SONNE_INNEN.value.w = tag * (1 - 0.75 * regenJetzt); { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; HIMMEL.oben.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear(); HIMMEL.unten.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear(); } welt.fern.material.color.setRGB(f, f, 0.24 + 0.76 * tag); } regenTick(dt); schneeTick(dt); veil.update(dt, t); }, { order: 0, always: true });   // Wolken heller: keine dunklen Unterseiten
   loop.add(() => input.endFrame(), { order: 100, always: true });
   loop.start();
 

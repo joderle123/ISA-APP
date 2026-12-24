@@ -279,7 +279,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     const tuffs = ['natur/Grass_Common_Short', 'natur/Grass_Wispy_Tall', 'natur/Clover_1', 'natur/Flower_3_Group', 'natur/Flower_4_Group', 'natur/Grass_Common_Short'];
     for (let i = 0; i < 420; i++) {
       const x = -108 + rnd() * 216, z = -84 + rnd() * 160;
-      if (!(x < -47 || x > 47 || z < -76 || z > 57) || !leer(x, z, 0.5) || (x > -52 && x < -44 && z > -9 && z < 3)) continue;   // nur auf Rasen außen herum
+      if (!(x < -47 || x > 47 || z < -76 || z > 57) || !leer(x, z, 0.5) || (x > -52 && x < -44 && z > -9 && z < 3) || (x > 57 && x < 65 && z > -27 && z < -8)) continue;   // nur auf Rasen außen herum
       const m = tuffs[(rnd() * tuffs.length) | 0];
       setze(m, x, z, /Flower/.test(m) ? 0.55 + rnd() * 0.3 : 0.4 + rnd() * 0.35);
     }
