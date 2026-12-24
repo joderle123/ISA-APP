@@ -8,7 +8,7 @@
 //   node tools/kompass/zukunft.mjs [<zielordner>]        (Standard: offline/kompass)
 // Luxemburg-Bezug: Praktikum (Stage), Lehre mit CCP oder DAP, Beratung in der Schule (SePAS). Keine Behördenangaben, die sich ändern.
 import { join } from 'node:path';
-import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
+import { HIER, esc, kapitel, kv, peepsLaden, ic, meta, wissen, ueb, teil, aktion, ankreuzen, sprecher, vorhersage, fall, regel, tickliste, check, feld, rahmen, HEFT_CSS, ausgeben, karte, leerkarte,
   mat, MPILL_CSS, MATERIAL_CSS, mseite, mraster, LEHRERHEFT_CSS, lehrerRahmen, lablauf, lsag, lbox, mcode } from './basis.mjs';
 import { IPAD_BOX } from './zwickmuehlen.mjs';
 
@@ -95,7 +95,7 @@ const ZIEL_WANN = ['bis Freitag', 'in zwei Wochen', 'bis Monatsende', 'bis zu de
 const HINDERNISSE = [['😴', 'Nach der Schule bin ich müde.'], ['📱', 'Das Handy piept.'], ['😰', 'Ich habe Angst anzurufen.'], ['❌', 'Ich bekomme eine Absage.'], ['🤷', 'Ich komme nicht weiter.'], ['🎮', 'Freunde fragen: „Spielst du mit?“']];
 const DANN = ['… dann fange ich mit nur 10 Minuten an.', '… dann lege ich es in ein anderes Zimmer.', '… dann schreibe ich mir drei Sätze auf.', '… dann frage ich beim nächsten Betrieb.', '… dann frage ich nach 5 Minuten jemanden.', '… dann sage ich: „Um 17 Uhr komme ich.“'];
 const DANN_REIHE = [3, 0, 5, 2, 4, 1];
-const RUECKSCHLAEGE = [['❌', 'Du bekommst eine Absage für ein Praktikum.'], ['📉', 'Die Probe ist schlecht ausgefallen.'], ['⚽', 'Dein Team hat 0 : 4 verloren.'], ['🔥', 'Dein Kuchen ist angebrannt.']];
+const RUECKSCHLAEGE = [['❌', 'Du bekommst eine Absage für ein Praktikum.'], ['📉', 'Die Probe ist schlecht ausgefallen.'], ['⚽', 'Dein Team hat 0 : 4 verloren.'], ['📅', 'Dein Ziel für diese Woche hat nicht geklappt.']];
 
 // ---------------------------------------------------------------- Inhalte Kapitel 3
 const BERUFSFELDER = [['🧱', 'Bau und Handwerk'], ['🔧', 'Auto, Strom und Technik'], ['🍳', 'Küche und Restaurant'], ['🛒', 'Verkauf und Handel'], ['🩺', 'Gesundheit und Pflege'], ['🧸', 'Kinder und Soziales'], ['💇', 'Friseur und Kosmetik'], ['🌳', 'Natur, Garten und Tiere'], ['🖥️', 'Büro und Computer'], ['📦', 'Lager und Logistik']];
@@ -141,6 +141,7 @@ const ABLAUF_MIX = [2, 4, 0, 3, 1];
 const HELFER = [['🧑‍🏫', 'Klassenlehrer/in'], ['🧡', 'SePAS'], ['👨‍👩‍👧', 'Familie'], ['⚽', 'Trainer/in'], ['👫', 'Freunde'], ['🧑‍🔧', 'jemand aus dem Beruf']];
 
 const ZUK_CSS = `
+.rueckschlag { width: 100%; border-collapse: collapse; flex: none; } .rueckschlag th { text-align: left; font-size: 9pt; color: var(--k); padding: 0 2mm 1mm 0; } .rueckschlag td { height: 10.8mm; border-bottom: .3mm solid var(--linie); font-size: 10.4pt; vertical-align: middle; } .rueckschlag td:first-child { width: 80mm; } .rueckschlag td:first-child .e { margin-right: 2mm; } .rueckschlag td:nth-child(2) { width: 18mm; } .rueckschlag i { display: block; width: 12mm; height: 8mm; border: .4mm solid var(--k); border-radius: 2mm; }
 table.tab { width: 100%; border-collapse: collapse; flex: none; }
 table.tab th { font: 700 8pt 'Bricolage'; color: var(--k); padding: 0 1mm 1mm; text-align: center; }
 table.tab th .e { display: block; font-size: 12pt; }
@@ -339,7 +340,7 @@ function heft() {
     ['2.1', 'Die Ball-Staffel', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['2.2', 'Die Ziel-Treppe', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['2.3', 'Der Hindernis-Parcours', meta(['uhr', '25 Min'], ['paar', 'zu zweit'], ['raum', 'Raum'])],
-    ['2.4', 'Ein Schritt zur Seite', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe'])],
+    ['2.4', 'Absage. Und jetzt?', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe'])],
   ], 'Wie erreiche ich ein Ziel, Schritt für Schritt?', 'i:k4-ziel'));
 
   s.push(seite(2, `${merk('staffel')}
@@ -389,17 +390,15 @@ function heft() {
   `));
 
   s.push(seite(2, `
-    ${ueb('2.4', 'Ein Schritt zur Seite', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe']))}
-    <p class="lead">Rückschläge sind normal, auch bei Profis. Diese Übung macht mit dem Körper spürbar: Es geht weiter.</p>
-    <div class="zwei" style="grid-template-columns:1fr 44mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Alle stehen in einer Reihe, auch eure Lehrerin oder euer Lehrer. Eine Person liest einen Rückschlag vor.', 'Mach einen großen Schritt zur Seite, nicht nach hinten.', 'Atme lang aus, wie durch einen Strohhalm. Sag leise: „Das ist ärgerlich. Aber es ist nicht das Ende.“', 'Frag laut: „Was ist mein nächster kleiner Schritt?“ Dann mach einen Schritt nach vorn.'])}
-      ${peep('i:k3-nochnicht', 54)}
+    ${ueb('2.4', 'Absage. Und jetzt?', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Rückschläge gehören dazu, auch bei Profis. Wichtig ist, was du danach tust. Wie viele Ideen findet ihr in einer Minute?</p>
+    ${vorhersage('Wie viele Schritte findet ihr pro Rückschlag?', ['1 bis 3', '4 bis 6', 'mehr als 6'])}
+    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
+      ${aktion('uhr', 'So geht es', ['Eine Person liest einen Rückschlag vor. Die Uhr läuft eine Minute.', 'Ruft nächste Schritte. Es zählt nur, was man heute oder morgen wirklich tun kann.', 'Tragt die Zahl ein. Wählt zusammen den besten Schritt.'])}
+      ${peep('i:k3-nochnicht', 44)}
     </div>
-    <div class="ideen"><span class="lab">Rückschläge</span>${RUECKSCHLAEGE.map(([e, t]) => `<span><span class="e">${e}</span>${esc(t)}</span>`).join('')}</div>
-    ${ankreuzen('Nach der Übung fühle ich mich:', ['stärker', 'gleich', 'schwächer'])}
-    ${teil('!', 'Was hilft mir nach einem Rückschlag? Kreuz zwei an.')}
-    ${tickliste([['🌬️', 'lang ausatmen'], ['👣', 'den nächsten kleinen Schritt suchen'], ['🗣️', 'mit jemandem reden'], ['🔁', 'es noch einmal versuchen'], ['🚶', 'kurz rausgehen, dann weiter'], ['💪', 'an etwas denken, das ich geschafft habe']], 2)}
-    ${merksatz('Ein Rückschlag ist ein Schritt zur Seite, nicht das Ende.')}
+    <table class="rueckschlag"><thead><tr><th>Rückschlag</th><th>Zahl</th><th>Unser bester Schritt</th></tr></thead><tbody>${RUECKSCHLAEGE.map(([e, t]) => `<tr><td><span class="e">${e}</span><span>${esc(t)}</span></td><td><i></i></td><td class="l"></td></tr>`).join('')}</tbody></table>
+    ${fall('Du willst in eine Autowerkstatt. Heute kam die dritte Absage.', 'Was tust du?', ['weitere Werkstätten fragen', 'einen anderen Beruf suchen', 'erst jemanden fragen'])}
     <div style="flex:1"></div>
     ${check(['Ich kann ein Ziel klar sagen: was genau und bis wann.', 'Ich kann ein großes Ziel in kleine Schritte teilen.', 'Ich kann für ein Hindernis einen Wenn-dann-Plan machen.'])}
   `));
@@ -618,7 +617,7 @@ function lehrerheft() {
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Was kann ich gut?</b>Stärken-Ecken · Stärken-Parcours mit sechs Stationen · Berufe-Netz mit Rekord · Mein Stolz-Moment</div>
-      <div style="${kv(2)}"><b>2 · Ziele erreichen</b>Ball-Staffel in drei Runden (mit und ohne Ziel) · Ziel-Treppe und eigene Treppe · Hindernis-Parcours mit Wenn-dann · Ein Schritt zur Seite</div>
+      <div style="${kv(2)}"><b>2 · Ziele erreichen</b>Ball-Staffel in drei Runden (mit und ohne Ziel) · Ziel-Treppe und eigene Treppe · Hindernis-Parcours mit Wenn-dann · Absage. Und jetzt?</div>
       <div style="${kv(3)}"><b>3 · Berufe entdecken</b>Berufe zeigen mit dem Darstellungs-Würfel · Name oder Alltag? · Erster Tag im Praktikum mit Zwickmühle · Arbeits-Postkarte</div>
       <div style="${kv(4)}"><b>4 · Mich vorstellen</b>Fünf Sekunden an der Tür (Welcher Fehler kostet am meisten?) · Vorstellungs-Runde zu dritt · Telefon Rücken an Rücken · Wartezimmer · Zukunfts-Pass</div>
     </div>
@@ -626,7 +625,7 @@ function lehrerheft() {
       <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
     <div class="l-zwei">
       ${lbox('Damit sich alle trauen', ['Alles ist freiwillig. Niemand muss heute wissen, was er werden will: „Eine Richtung reicht.“', 'Keine Berufe abwerten und keine Noten vergleichen. Jeder Beruf braucht Stärken.', 'Familie und Herkunft nicht ausfragen. Wer über die Arbeit der Eltern erzählen will, darf es.', 'Wer Angst vor der Zukunft zeigt oder schon viele Absagen hatte: allein ansprechen, Beratung in der Schule (SePAS, Orientierung) einbeziehen.'], 'warn')}
-      ${lbox('Kleine Gruppe (3 Personen)', ['Sie machen mit: Stärken-Ecken, Ball-Staffel, Schritt zur Seite.', 'Parcours: Jede Person startet an einer anderen Station.', 'Praktikum, Vorstellungs-Runde und Telefon sind für drei gebaut (A, B, C beobachtet oder schreibt mit).', 'Berufe-Netz und Ball-Staffel spielen gegen den eigenen Rekord, nicht gegen andere Gruppen.'])}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Sie machen mit: Stärken-Ecken, Ball-Staffel, „Absage. Und jetzt?“.', 'Parcours: Jede Person startet an einer anderen Station.', 'Praktikum, Vorstellungs-Runde und Telefon sind für drei gebaut (A, B, C beobachtet oder schreibt mit).', 'Berufe-Netz und Ball-Staffel spielen gegen den eigenen Rekord, nicht gegen andere Gruppen.'])}
     </div>`));
 
   // Kapitel 1
@@ -653,7 +652,7 @@ function lehrerheft() {
       ['3–23', `<b>2.1 Ball-Staffel.</b> Reihenfolge festlegen (nie zum Nachbarn). Runde 1 und 2 „Gebt euer Bestes“, Runde 3 mit Ziel: beste Zeit minus drei Sekunden. Gewinne vergleichen. ${lsag('Ohne Ziel wird man beim Üben immer langsamer besser. Hat das Ziel noch etwas gebracht?')}`, `S. ${S('staffel')}`],
       ['23–53', `<b>2.2 Ziel-Treppe.</b> Zwei bis drei Treppen auf den Boden legen und hinaufgehen. Dann die eigene Treppe im Heft, Stufe 1 so klein, dass sie heute oder morgen geht.`, `S. ${S('treppe')}`],
       ['53–78', `<b>2.3 Hindernis-Parcours.</b> Paare (zu dritt prüfen zwei) gehen durch die sechs Hindernisse. Danach verbinden und eigenen Wenn-dann-Plan schreiben. Lösung: ${HINDERNISSE.map((x, i) => `${i + 1} → ${DANN_REIHE.indexOf(i) + 1}`).join(', ')}.`, `S. ${S('hindernis')}`],
-      ['78–90', `<b>2.4 Ein Schritt zur Seite.</b> Sie lesen die Rückschläge vor, alle machen den Schritt mit.`, `S. ${S('hindernis') + 1}`],
+      ['78–90', `<b>2.4 Absage. Und jetzt?</b> Vier Runden je eine Minute, Sie machen die Striche. „Nicht aufgeben“ zählt nicht: Was genau tust du, und wann? Dann die Zwickmühle. Wechsel-Frage: Eine Werkstatt sagt: „In einem halben Jahr vielleicht.“ Bleibst du dabei?`, `S. ${S('hindernis') + 1}`],
       ['90–100', `<b>Kapitel-Check.</b>`, `S. ${S('hindernis') + 1}`],
     ])}
     ${lbox('Lösung Ziel-Treppe (Heft)', `<p class="l-loes">${TREPPEN.slice(0, 2).map(([, z, st], j) => `<b>${esc(z)}</b> ${MISCHUNG[j].map((kk) => kk + 1).join(' · ')}`).join('<br>')}</p>`, 'weiss')}

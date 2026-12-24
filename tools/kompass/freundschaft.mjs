@@ -101,8 +101,11 @@ const KRISEN = [
   ['🏆', 'Neid', 'Dein Freund sagt: „Deine gute Note war nur Glück.“'],
 ];
 const VERZEIHEN = ['„Danke. Dann ist es okay.“', '„Danke. Ich brauche noch etwas Zeit.“', '„Danke, dass du es gesagt hast.“'];
-const KRISEL_TRICKS = [['🧊', 'abkühlen, bevor ich rede'], ['❓', 'fragen: „Wie hast du das gemeint?“'], ['🗣️', 'mit „Ich …“ anfangen'], ['👂', 'die andere Seite anhören'], ['🙏', 'Sorry sagen, ohne „aber“'], ['🕊️', 'mir Zeit zum Verzeihen nehmen']];
-const SEIFENBLASE_TEXT = ['Setz dich bequem hin. Beide Füße stehen auf dem Boden. …', 'Stell dir vor, du hältst einen Seifenblasen-Ring vor deinen Mund. …', 'Atme durch die Nase ein. … Ganz ruhig. …', 'Und jetzt puste ganz langsam aus, mit runden Lippen. Die Blase wird größer. … Nicht zu fest, sonst platzt sie. …', 'Mal im Heft die erste Blase aus. …', 'Noch einmal: einatmen durch die Nase … und ganz langsam auspusten. Die Blase wird noch größer. …', 'Mal die zweite Blase aus. …', 'Dritte Blase: einatmen … langsam auspusten. … Spür, wie deine Schultern sinken. …', 'Vierte Blase: einatmen … auspusten, so langsam wie noch nie. …', 'Letzte Blase: einatmen … auspusten. … Stell dir vor, wie sie davonfliegt, über das Dach, in den Himmel. Mit ihr fliegt ein Stück Ärger weg. …', 'Schau ihr nach, bis du sie nicht mehr siehst. … Kreuz im Heft an, wie du dich jetzt fühlst.'];
+// 1.4 Zwickmühlen: zwei Beine gegeneinander, keine Antwort ist die richtige. w = Wechsel-Frage (nur Lehrerheft)
+const ZIEHEN = [
+  { t: 'Dein bester Freund schwänzt seit einer Woche. Du hast versprochen, nichts zu sagen. Seine Mutter fragt dich: „Ist in der Schule alles gut?“', f: 'Was tust du?', o: ['1 nichts sagen', '2 es ihr sagen', '3 erst mit ihm reden'], b: 'Vertrauen gegen Sorge', w: 'Er schreibt dir: „Mir geht es gerade echt schlecht.“ Bleibst du dabei?' },
+  { t: 'Deine Freundin zeigt dir ihr Lied. Du findest es nicht gut. Morgen singt sie es vor der ganzen Schule und freut sich darauf.', f: 'Was tust du?', o: ['1 ehrlich sagen', '2 nur das Gute sagen', '3 nichts sagen'], b: 'Ehrlichkeit gegen Mitfreuen', w: 'Sie fragt dich direkt: „Soll ich es wirklich singen?“ Bleibst du dabei?' },
+];
 
 const SIGNALE = [['👁️', 'Kontrolle', 'Jemand überwacht dich und bestimmt, was du tust.'], ['💶', 'Ausnutzen', 'Jemand nimmt immer nur und gibt nichts zurück.'], ['🗜️', 'Druck', 'Jemand droht: „Sonst bist du nicht mehr mein Freund.“'], ['🤐', 'Schweigen müssen', 'Jemand verlangt ein Geheimnis, das dir Angst macht.']];
 const SIGNAL_FARBEN = ['#5a4fcf', '#e08a0b', '#d4446c', '#2f7fbf'];
@@ -184,8 +187,8 @@ table.beob.fett td { font-weight: 700; }
 .bruecke > div { border-radius: 3mm; padding: 2mm 2.2mm; display: grid; gap: .8mm; color: #fff; align-content: start; }
 .bruecke .sn { font: 700 14pt/1 'Bricolage'; opacity: .85; } .bruecke .e { font-size: 14pt; } .bruecke b { font: 700 10.5pt/1.1 'Bricolage'; } .bruecke span.t { font-size: 8.6pt; }
 .bruecke .ende { display: grid; place-items: center; font: 700 11pt 'Bricolage'; color: var(--k); background: var(--kz); border-radius: 3mm; }
-.blasen { display: flex; justify-content: space-around; align-items: flex-end; flex: none; }
-.blasen svg { height: 30mm; width: auto; }
+.entwurf { display: grid; gap: 3mm; flex: none; } .entwurf small { display: block; font-size: 8.5pt; color: var(--leise); margin-bottom: 1mm; } .entwurf .ein { justify-self: start; } .entwurf .ein span { display: inline-block; background: #eceef4; border-radius: 4mm 4mm 4mm 1mm; padding: 2.6mm 4mm; font-size: 11pt; }
+.entwurf .aus { justify-self: end; width: 82%; border: 0.4mm solid var(--km); border-radius: 4mm 4mm 1mm 4mm; padding: 2.4mm 4mm 2.8mm; } .entwurf .aus i { display: block; height: 7.4mm; border-bottom: 0.3mm solid var(--linie); } .entwurf .wut { display: flex; align-items: center; gap: 2mm; margin-top: 2.4mm; font-size: 9.6pt; } .entwurf .wut b { width: 6.4mm; height: 6.4mm; border: 0.35mm solid var(--k); border-radius: 50%; display: grid; place-items: center; font-size: 9pt; color: var(--k); }
 .atemtakt { display: grid; grid-template-columns: 4fr 6fr; gap: 2mm; flex: none; }
 .atemtakt > div { border-radius: 3mm; padding: 2mm 3mm; display: grid; gap: 1.2mm; }
 .atemtakt b { font: 700 11pt 'Bricolage'; }
@@ -218,10 +221,6 @@ function tischSvg(wackelig = false) {
   const ball = wackelig ? `<circle cx="168" cy="104" r="7" fill="#e08a0b"/>` : `<circle cx="88" cy="22" r="7" fill="#e08a0b"/>`;
   const inhalt = wackelig ? `<g transform="rotate(8 26 90)">${tisch}</g>${ball}` : tisch + ball;
   return `<svg viewBox="0 -6 182 120">${inhalt}</svg>`;
-}
-// Fünf Seifenblasen, die größer werden: nach jedem Atemzug eine ausmalen
-function blasenSvg() {
-  return [9, 12, 15, 18, 22].map((r, i) => `<svg viewBox="0 0 ${2 * r + 4} ${2 * r + 16}" style="height:${10 + i * 5}mm"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="#fff" stroke="#e08a0b" stroke-width="1" stroke-dasharray="2.5 1.8"/><path d="M${r - r * 0.45} ${r - r * 0.35} a${r * 0.6} ${r * 0.6} 0 0 1 ${r * 0.5} -${r * 0.3}" stroke="#f6d39a" stroke-width="1.4" fill="none" stroke-linecap="round"/><text x="${r + 2}" y="${2 * r + 13}" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="8" fill="#a35f00">${i + 1}</text></svg>`).join('');
 }
 
 // ---------------------------------------------------------------- kleine Bausteine
@@ -258,7 +257,7 @@ function heft() {
     ['1.1', 'Das Tablett-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['1.2', 'Vier Ecken, vier Beine', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['1.3', 'Drei Proben für gute Freunde', meta(['uhr', '40 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
-    ['1.4', 'Rücken an Rücken und mein Freundschafts-Tisch', meta(['uhr', '15 Min'], ['paar', 'zu zweit'], ['allein', 'allein'])],
+    ['1.4', 'Zwickmühle unter Freunden und mein Freundschafts-Tisch', meta(['uhr', '15 Min'], ['gruppe', 'Gruppe'], ['allein', 'allein'])],
   ], 'Worauf steht eine gute Freundschaft?', 'n:k3-kopf'));
 
   s.push(seite(1, `${merk('tablett')}
@@ -309,13 +308,9 @@ function heft() {
 
   // 1.4 Fassung 6: Freundschafts-Tisch mit kleinem Schritt statt Einkreis-Quiz
   s.push(seite(1, `${merk('tisch')}
-    ${ueb('1.4', 'Rücken an Rücken atmen', meta(['uhr', '8 Min'], ['paar', 'zu zweit']))}
-    <p class="lead">Freunde merken oft, wie es dem anderen geht, auch ohne Worte. In dieser Übung spürt ihr nur den Atem.</p>
-    <div class="zwei" style="grid-template-columns:1fr 36mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Setzt euch Rücken an Rücken auf den Boden. Zu dritt geht es im Dreieck. Wer das nicht mag, sitzt Schulter an Schulter.', 'Schließt die Augen oder schaut auf den Boden. Atmet ruhig.', 'Spür den Rücken der anderen. Merkst du, wann sie einatmen?', 'Versucht, ohne Worte im gleichen Takt zu atmen. Eine Minute lang.'])}
-      ${peep('u:k4-still', 42)}
-    </div>
-    ${ankreuzen('Habt ihr im gleichen Takt geatmet?', ['ja', 'manchmal', 'nein'])}
+    ${ueb('1.4', 'Zwickmühle unter Freunden', meta(['uhr', '8 Min'], ['gruppe', 'Gruppe']))}
+    <p class="lead">Manchmal passen zwei Beine nicht zusammen, und du musst dich entscheiden. Kreuz erst allein an. Dann zeigen alle gleichzeitig 1, 2 oder 3 Finger. Jeder sagt einen Satz: Warum?</p>
+    <div class="zwei">${ZIEHEN.map((x) => fall(x.t, x.f, x.o, '')).join('')}</div>
     <div class="box voll"><p style="font-weight:700;color:var(--k)">${ic('schloss')} Mein Freundschafts-Tisch <span style="font-weight:400;color:var(--leise)">· nur für dich</span></p>
       <p>Denk an eine Freundschaft. Den Namen schreibst du nicht auf. Wie stark ist jedes Bein gerade? Kreis 1 bis 5 ein.</p>
       <div class="ftisch">${BEINE.map(([e, t]) => `<div><span class="e">${e}</span><span class="t">${t}</span><span class="r">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</span></div>`).join('')}</div>
@@ -332,7 +327,7 @@ function heft() {
     ['2.1', 'Das Fragen-Experiment', meta(['uhr', '15 Min'], ['gruppe', 'zu dritt'])],
     ['2.2', 'Das Gesprächs-Karussell', meta(['uhr', '30 Min'], ['gruppe', 'Gruppe'])],
     ['2.3', 'Die Ansprech-Treppe', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'])],
-    ['2.4', 'Boden, Atem, Lächeln', meta(['uhr', '10 Min'], ['allein', 'allein'])],
+    ['2.4', 'Erst ruhig, dann Hallo', meta(['uhr', '10 Min'], ['allein', 'allein'])],
   ], 'Wie wird aus einem Hallo eine Freundschaft?', 'u:k3-kopf'));
 
   s.push(seite(2, `${merk('fragen')}
@@ -388,10 +383,10 @@ function heft() {
   `));
 
   s.push(seite(2, `${merk('boden')}
-    ${ueb('2.4', 'Boden, Atem, Lächeln', meta(['uhr', '10 Min'], ['allein', 'allein']))}
+    ${ueb('2.4', 'Erst ruhig, dann Hallo', meta(['uhr', '10 Min'], ['allein', 'allein']))}
     <p class="lead">Vor einem Hallo klopft bei vielen das Herz. Das ist normal. Diese Übung macht dich ruhiger. Du kannst sie überall machen, auch im Bus.</p>
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Stell beide Füße fest auf den Boden. Spür, wie der Boden dich trägt.', 'Atme durch die Nase ein und zähl bis 4. Atme durch den Mund aus und zähl bis 6. Dreimal.', 'Lächle ein kleines bisschen. Spür, wie sich dein Gesicht verändert.', 'Denk an eine Person, mit der du gern reden würdest. Stell dir vor, wie du „Hallo“ sagst und sie zurücklächelt.'])}
+      ${aktion('herz', 'So geht es', ['Stell beide Füße fest auf den Boden. Spür, wie der Boden dich trägt.', 'Atme durch die Nase ein und zähl bis 4. Atme durch den Mund aus und zähl bis 6. Dreimal.', 'Denk an eine Person, mit der du gern reden würdest. Den Namen behältst du für dich.', 'Such dir einen ersten Satz aus und sag ihn leise: „Hallo, bist du auch in …?“ oder „Was hörst du gerade?“'])}
       ${peep('d:k1-ruhig', 46)}
     </div>
     ${atemtakt()}
@@ -408,7 +403,7 @@ function heft() {
     ['3.1', 'Das Hände-Experiment', meta(['uhr', '20 Min'], ['paar', 'zu zweit'])],
     ['3.2', 'Der Ich-Botschafts-Weg', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['3.3', 'Die Klärungs-Brücke', meta(['uhr', '40 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
-    ['3.4', 'Die Seifenblase', meta(['uhr', '8 Min'], ['allein', 'allein'])],
+    ['3.4', 'Der Entwurf', meta(['uhr', '8 Min'], ['allein', 'allein'])],
   ], 'Wie klären wir einen Streit, ohne die Freundschaft zu verlieren?', 'a:k3-kopf'));
 
   s.push(seite(3, `${merk('haende')}
@@ -460,17 +455,13 @@ function heft() {
   `));
 
   s.push(seite(3, `${merk('blase')}
-    ${ueb('3.4', 'Die Seifenblase', meta(['uhr', '8 Min'], ['allein', 'allein']))}
-    <p class="lead">Im Ärger ist der Atem schnell und kurz. Ein Gespräch klappt besser, wenn du ruhig bist. Stell dir vor, du pustest eine Seifenblase. Ganz langsam, damit sie nicht platzt.</p>
-    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Setz dich bequem hin. Stell dir vor, du hältst einen Seifenblasen-Ring vor den Mund.', 'Atme durch die Nase ein.', 'Puste ganz langsam aus, mit runden Lippen. Die Blase wird größer und größer.', 'Mach das fünfmal. Jede Blase darf größer werden.', 'Lass die letzte Blase in Gedanken davonfliegen. Mit ihr fliegt ein Stück Ärger weg.'])}
-      ${peep('a:k2-atmen', 46)}
-    </div>
-    ${teil('!', 'Mal nach jedem Atemzug eine Blase aus.')}
-    <div class="blasen">${blasenSvg()}</div>
-    ${ankreuzen('Nach dem Pusten fühle ich mich:', ['ruhiger', 'gleich', 'noch wütend'])}
-    ${teil('!', 'Wenn es mit einem Freund kriselt, probiere ich … Kreuz eins oder zwei an.')}
-    ${tickliste(KRISEL_TRICKS, 3)}
+    ${ueb('3.4', 'Der Entwurf', meta(['uhr', '8 Min'], ['allein', 'allein']))}
+    <p class="lead">Im Ärger schreibt man schnell. Hat der andere die Nachricht gelesen, ist sie nicht mehr zurückzuholen. Testet, was anderthalb ruhige Minuten ändern.</p>
+    ${vorhersage('Klingt deine zweite Antwort anders?', ['ja, deutlich', 'ein bisschen', 'nein'])}
+    ${aktion('herz', 'So geht es', ['Lies die Nachricht. Schreib sofort zurück, so wie es dir einfällt.', 'Leg den Stift weg. Atme ein und zähl bis 4. Atme langsam aus und zähl bis 6. Achtmal.', 'Schreib deine Antwort neu. Dann kreis bei beiden ein: Wie wütend klingt sie?'])}
+    <div class="entwurf"><div class="ein"><small>Nico, 15:42</small><span>Wir gehen heute ohne dich ins Kino. War Bens Idee.</span></div>
+      ${['Sofort', 'Nach dem Atmen'].map((t) => `<div class="aus"><small>${t}</small><i></i><i></i><div class="wut"><span>Wie wütend?</span>${[1, 2, 3, 4, 5].map((n) => `<b>${n}</b>`).join('')}</div></div>`).join('')}</div>
+    ${ankreuzen('Abschicken würde ich:', ['die erste', 'die zweite', 'keine, ich rede direkt mit ihm']).replace('class="ankreuzen"', 'class="ankreuzen umbruch"')}
     <div style="flex:1"></div>
     ${check(['Ich kann eine Ich-Botschaft in drei Teilen sagen.', 'Ich kenne die fünf Schritte der Klärungs-Brücke.', 'Ich weiß: Erst nachfragen, dann urteilen.'])}
   `));
@@ -641,16 +632,16 @@ function lehrerheft() {
     <div class="l-deckel"><span class="kicker">Kompass · Heft #09 · Lehrerheft · Fassung 7</span><h1>Freundschaft · vier Doppelstunden</h1>
       <p>Vier Kapitel, je 100 Minuten. Gebaut für Gruppen von 3 bis 5 Jugendlichen, geht auch mit bis zu 12. Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung. Die Online-Kapitel KP09-1 bis KP09-4 vertiefen danach allein.</p></div>
     <div class="l-kap">
-      <div style="${kv(1)}"><b>1 · Was ist ein guter Freund?</b>Tablett-Experiment · Vier Ecken, vier Beine · Drei Proben: Zuhören, Wort halten, Mitfreuen · Rücken an Rücken · Mein Freundschafts-Tisch</div>
-      <div style="${kv(2)}"><b>2 · Freunde finden</b>Fragen-Experiment · Gesprächs-Karussell mit Sympathie-Lücke · Ansprech-Treppe mit Antwort-Karten · Boden, Atem, Lächeln</div>
-      <div style="${kv(3)}"><b>3 · Wenn es kriselt</b>Hände-Experiment und Gründe-Rennen · Ich-Botschafts-Weg und Vorwurf oder Ich-Botschaft? · Klärungs-Brücke · Seifenblase</div>
+      <div style="${kv(1)}"><b>1 · Was ist ein guter Freund?</b>Tablett-Experiment · Vier Ecken, vier Beine · Drei Proben: Zuhören, Wort halten, Mitfreuen · Zwickmühle unter Freunden · Mein Freundschafts-Tisch</div>
+      <div style="${kv(2)}"><b>2 · Freunde finden</b>Fragen-Experiment · Gesprächs-Karussell mit Sympathie-Lücke · Ansprech-Treppe mit Antwort-Karten · Erst ruhig, dann Hallo</div>
+      <div style="${kv(3)}"><b>3 · Wenn es kriselt</b>Hände-Experiment und Gründe-Rennen · Ich-Botschafts-Weg und Vorwurf oder Ich-Botschaft? · Klärungs-Brücke · Der Entwurf</div>
       <div style="${kv(4)}"><b>4 · Freundschaft oder Druck?</b>Folge meiner Hand · Warnsignal-Linie mit Wechsel-Fragen · Nein sagen, Freund bleiben · Rucksack abstellen · auf einen Blick</div>
     </div>
     <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 3 bis 5)</h3>
       <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
     <div class="l-zwei">
       ${lbox('Damit sich alle trauen', ['Keine echten Namen, keine echten Fälle. Alle Szenen und Karten sind erfunden. Wer einen echten Namen nennt: „Wir reden heute nicht über echte Personen. Komm danach zu mir.“', 'Paare und Gruppen bilden Sie (abzählen, Karten ziehen), damit niemand übrig bleibt.', 'Berührung nur mit Erlaubnis; jede Übung hat eine Variante ohne Berührung.', 'In Kapitel 4 kann jemand merken: „Das passiert mir.“ Sagen Sie, wann Sie ansprechbar sind, nennen Sie den SePAS. Bei Gefahr gilt das Schutzkonzept der Schule.'], 'warn')}
-      ${lbox('Kleine Gruppe (3 Personen)', ['Tablett: Sie halten die vierte Ecke.', 'Ecken, Linie und Gesprächs-Karussell: Sie machen mit. Zu dritt plus Sie sind es drei Karussell-Runden.', 'Paarübungen (Rücken an Rücken, Hände, Folge meiner Hand): die dritte Person beobachtet und passt auf, dann wird getauscht.', 'Rollenspiele zu dritt (Proben, Treppe, Brücke, Nein sagen) passen genau.'])}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Tablett: Sie halten die vierte Ecke.', 'Ecken, Linie und Gesprächs-Karussell: Sie machen mit. Zu dritt plus Sie sind es drei Karussell-Runden.', 'Paarübungen (Hände, Folge meiner Hand): die dritte Person beobachtet und passt auf, dann wird getauscht.', 'Rollenspiele zu dritt (Proben, Treppe, Brücke, Nein sagen) passen genau.'])}
     </div>`));
 
   p.push(lseite(1, `${lband(1, `Doppelstunde · 100 Min<br>Heft S. 2–${S('tisch')}`)}
@@ -661,10 +652,11 @@ function lehrerheft() {
       ['5–25', `<b>1.1 Tablett-Experiment.</b> Vier Beine vorstellen, Vorhersage. Runde 1 mit vier Händen (zu dritt halten Sie die vierte Ecke), Runde 2 lässt ein genanntes Bein los. ${lsag('Fehlt ein Bein, wackelt der Tisch. Bei einer Freundschaft ist es genauso.')}`, `S. ${S('tablett')}`],
       ['25–40', `<b>1.2 Vier Ecken.</b> Sie lesen die Szenen einzeln vor, alle gehen in eine Ecke, Sie auch. Jede Ecke sagt einen Satz. Lösung unten.`, `S. ${S('ecken')}`],
       ['40–80', `<b>1.3 Drei Proben.</b> Jede Probe kurz vorzeigen (bei Mitfreuen beide Antworten). Je Probe etwa 12 Minuten, Rollen tauschen. ${lsag('Zuhören, Wort halten, mitfreuen: Das kann man üben.')}`, `S. ${S('proben')}`],
-      ['80–95', `<b>1.4 Rücken an Rücken</b> (zu dritt im Dreieck), dann still der Freundschafts-Tisch und ein kleiner Schritt. Nächste Stunde kurz nachfragen.`, `S. ${S('tisch')}`],
+      ['80–95', `<b>1.4 Zwickmühle unter Freunden.</b> Allein ankreuzen, gleichzeitig zeigen, ein Satz pro Person. Dann die Wechsel-Frage (unten). Danach still der Freundschafts-Tisch und ein kleiner Schritt. Nächste Stunde kurz nachfragen.`, `S. ${S('tisch')}`],
       ['95–100', `<b>Kapitel-Check.</b>`, `S. ${S('tisch')}`],
     ])}
     ${lbox('Lösung Vier Ecken (andere Begründungen sind erlaubt, wenn sie passen)', ECKEN_SZENEN.map(([, b2], i) => `${i + 1} ${beinName(b2)}`).join(' · '), 'weiss')}
+    ${lbox('Zwickmühle unter Freunden: Wechsel-Fragen (keine Antwort ist die richtige). Aber: Geht es jemandem schlecht, ist Hilfe holen immer erlaubt.', `<ol class="l-liste wechsel">${ZIEHEN.map((x) => `<li><b>${x.b}.</b> <i>${esc(x.w)}</i></li>`).join('')}</ol>`, 'weiss')}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Bei den Ecken nur fünf Szenen. Bei den Proben nur Zuhören und Mitfreuen.')}${lbox('Darauf achten', 'Tablett: ruhig gehen, nicht rennen. Beim Wort-halten-Gang führt B nur mit Worten. Das „Aha.“ ist eine gespielte Rolle: vorher sagen. Der Freundschafts-Tisch ist privat und wird nicht eingesammelt.', 'warn')}</div>`));
 
   p.push(lseite(2, `${lband(2, `Doppelstunde · 100 Min<br>Heft S. ${S('fragen') - 1}–${S('boden')}`)}
@@ -675,7 +667,7 @@ function lehrerheft() {
       ['3–18', `<b>2.1 Fragen-Experiment.</b> Zu- und offene Fragen erklären, Vorhersage. A fragt, B antwortet, C zählt. Zwei Runden je eine Minute, tauschen. Offene Fragen in der Kreisaufgabe: 2, 4, 6.`, `S. ${S('fragen')}`],
       ['18–48', `<b>2.2 Gesprächs-Karussell.</b> Paare, Sie machen mit. Pro Runde eine Frage-Karte, 90 Sekunden, dann Zettel ausfüllen und Ihnen geben. Neue Paare, bis jeder mit jedem geredet hat. Auswertung unten, nur als Zahl. ${lsag('Die meisten unterschätzen, wie gut sie beim anderen ankommen.')}`, `S. ${S('karussell')}`],
       ['48–83', `<b>2.3 Ansprech-Treppe.</b> Einmal mit „Ja, gern!“, einmal mit „Heute nicht“ vorspielen. Dann zu dritt, drei Runden. ${lsag('Ein Nein ist kein Urteil über dich. Freundlich bleiben und später noch einmal versuchen.')}`, `S. ${S('treppe')}`],
-      ['83–95', `<b>2.4 Boden, Atem, Lächeln.</b> Sie leiten an (4 ein, 6 aus, dreimal), dann den kleinen Schritt wählen.`, `S. ${S('boden')}`],
+      ['83–95', `<b>2.4 Erst ruhig, dann Hallo.</b> Sie leiten an (4 ein, 6 aus, dreimal), dann den kleinen Schritt wählen.`, `S. ${S('boden')}`],
       ['95–100', `<b>Kapitel-Check.</b>`, `S. ${S('boden')}`],
     ])}
     ${lbox('Gesprächs-Zettel auswerten (2–3 Minuten, still)', 'Legen Sie die zwei Zettel jedes Gesprächs nebeneinander. Vergleichen Sie, was A über B geglaubt hat („mein Partner, glaube ich“), mit dem, was B selbst angekreuzt hat („ich“), und umgekehrt. Zählen Sie: In wie vielen Fällen war die echte Zahl höher als die vermutete? Nennen Sie nur das Ergebnis, zum Beispiel „In 7 von 10 Fällen hat der andere das Gespräch besser gefunden, als ihr dachtet.“ Einzelne Zettel nie vorlesen, danach vernichten.', 'weiss')}
@@ -689,7 +681,7 @@ function lehrerheft() {
       ['3–23', `<b>3.1 Hände-Experiment.</b> Vorhersage, dann Paare: sanft drücken, dann offene Hände, tauschen. Vorwurf und Ich-Botschaft gegenüberstellen. Gründe-Rennen: zwei Runden je eine Minute, Sie zählen mit. ${lsag('Der erste Gedanke ist oft der schlimmste. Erst nachfragen, dann urteilen.')}`, `S. ${S('haende')}`],
       ['23–48', `<b>3.2 Ich-Botschafts-Weg.</b> Sie gehen den Weg einmal vor. Jede Person zweimal. Dann Teile zuordnen und Vorwurf oder Ich-Botschaft (Lösung unten). ${lsag('Was ist passiert? Wie geht es mir? Was wünsche ich mir?')}`, `S. ${S('weg')}`],
       ['48–88', `<b>3.3 Klärungs-Brücke.</b> Die fünf Boden-Karten legen. Sie spielen einmal mit einer freiwilligen Person vor. Dann zu dritt, drei Runden. ${lsag('Eine Entschuldigung ohne „aber“. Und Verzeihen darf Zeit brauchen.')}`, `S. ${S('bruecke')}`],
-      ['88–96', `<b>3.4 Seifenblase.</b> Langsam vorlesen (Lehrerheft S. 6).`, `S. ${S('blase')}`],
+      ['88–96', `<b>3.4 Der Entwurf.</b> Nachricht vorlesen, eine Minute schreiben. Dann zählen Sie den Atem laut mit (4 ein, 6 aus, achtmal). Neu schreiben, vergleichen. Vorlesen ist freiwillig.`, `S. ${S('blase')}`],
       ['96–100', `<b>Kapitel-Check.</b>`, `S. ${S('blase')}`],
     ])}
     ${lbox('Lösungen', [`<b>Welcher Teil:</b> ${TEILE.map(([, n]) => n).join(', ')}.`, `<b>Vorwurf oder Ich-Botschaft:</b> ${VORWURF_ICH.map(([, x], i) => `${i + 1} ${x === 'V' ? 'Vorwurf' : 'Ich-Botschaft'}`).join(', ')}. Satz 1 und 4 beginnen mit „Ich“, bewerten aber den anderen („egoistisch“, „nie“).`], 'weiss')}
@@ -703,19 +695,17 @@ function lehrerheft() {
       ['3–23', `<b>4.1 Folge meiner Hand.</b> Vorhersage, drei Runden je eine Minute, eintragen. ${lsag('Wenn einer immer bestimmt, ist das Kontrolle. Gute Freunde lassen dir Luft.')}`, `S. ${S('hand')}`],
       ['23–45', `<b>4.2 Warnsignal-Linie.</b> Warnsignale vorstellen. Szenen vorlesen, alle stellen sich auf, Sie auch. Bei Szene 2 und 6 die Wechsel-Frage (unten). Lösung unten.`, `S. ${S('linie')}`],
       ['45–78', `<b>4.3 Nein sagen, Freund bleiben.</b> Einmal mit „Okay“, einmal mit mehr Druck und Weggehen vorspielen. Dann zu dritt, drei Runden. ${lsag('Ein echter Freund hält dein Nein aus.')}`, `S. ${S('nein')}`],
-      ['78–90', `<b>4.4 Rucksack abstellen.</b> Langsam vorlesen (Lehrerheft S. 7). Geheimnisse: schlecht sind 2, 4 und 6. ${lsag('Schlechte Geheimnisse darfst du erzählen. Das ist Hilfe holen, kein Petzen.')}`, `S. ${S('rucksack')}`],
+      ['78–90', `<b>4.4 Rucksack abstellen.</b> Langsam vorlesen (Lehrerheft S. 6). Geheimnisse: schlecht sind 2, 4 und 6. ${lsag('Schlechte Geheimnisse darfst du erzählen. Das ist Hilfe holen, kein Petzen.')}`, `S. ${S('rucksack')}`],
       ['90–100', `<b>Kapitel-Check und „auf einen Blick“.</b> SePAS-Raum eintragen. Sagen Sie, wann Sie ansprechbar sind.`, `S. ${S('blick')}`],
     ])}
     ${lbox('Warnsignal-Linie: Lösung und Wechsel-Fragen (nur Sie lesen sie vor)', `<ol class="l-liste wechsel">${LINIE.map(([t, n, w]) => `<li>${sigName(n)}${n < 0 ? ' (Grauzone, eher okay)' : ''}${w ? `. <i>Wechsel-Frage: ${esc(w)}</i> → ${n < 0 ? 'jetzt Druck' : ''}` : ''}</li>`).join('')}</ol>`, 'weiss')}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Folge meiner Hand nur Runde 1 und 3. Auf der Linie fünf Szenen.')}${lbox('Darauf achten', 'Bleiben Sie bei den erfundenen Karten. Wer etwas Persönliches andeutet, wird nach der Stunde allein angesprochen. Keine Verschwiegenheit versprechen. Bei Gewalt, Erpressung oder Gefahr: Schutzkonzept (SePAS, Direktion). Ein Warnsignal heißt „hinschauen und reden“, nicht „sofort beenden“.', 'warn')}</div>`));
 
-  p.push(lseite(3, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Die Seifenblase</h1><span class="unter">Kapitel 3 · Übung 3.4 · Heft S. ${S('blase')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
-    <div class="l-text">${SEIFENBLASE_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>`));
   p.push(lseite(4, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Den Rucksack abstellen</h1><span class="unter">Kapitel 4 · Übung 4.4 · Heft S. ${S('rucksack')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <div class="l-text">${RUCKSACK_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${IPAD_BOX}
-    ${lbox('Hintergrund', 'Vier Beine: Dimensionen der Friendship Qualities Scale (Bukowski, Hoza, Boivin 1994); Freundschaft im Jugendalter: Hartup 1996. Mitfreuen: active-constructive responding (Gable u. a. 2004). Fragen und Nachfragen machen sympathischer (Huang u. a. 2017). Sympathie-Lücke: Boothby u. a. 2018. Freundschaft braucht Zeit: etwa 50 Stunden bis zu einer lockeren, über 200 bis zu einer engen Freundschaft (Hall 2019). Ich-Botschaften: Thomas Gordon. Hände-Experiment und Tablett: Übungen, keine Studien. Folge meiner Hand: Kolumbianische Hypnose (Augusto Boal). Gute und schlechte Geheimnisse: aus Präventionsprogrammen. Hilfe in Luxemburg: Kanner-Jugendtelefon 116 111, BEE SECURE Helpline 8002 1234, Notruf 112.', 'leise')}`));
+    ${lbox('Hintergrund', 'Vier Beine: Dimensionen der Friendship Qualities Scale (Bukowski, Hoza, Boivin 1994); Freundschaft im Jugendalter: Hartup 1996. Mitfreuen: active-constructive responding (Gable u. a. 2004). Fragen und Nachfragen machen sympathischer (Huang u. a. 2017). Sympathie-Lücke: Boothby u. a. 2018. Freundschaft braucht Zeit: etwa 50 Stunden bis zu einer lockeren, über 200 bis zu einer engen Freundschaft (Hall 2019). Ich-Botschaften: Thomas Gordon. Der Entwurf: Ruhiges Atmen senkt Ärger, Dampf ablassen nicht (Kjærvik, Bushman 2024, 154 Studien). Hände-Experiment und Tablett: Übungen, keine Studien. Folge meiner Hand: Kolumbianische Hypnose (Augusto Boal). Gute und schlechte Geheimnisse: aus Präventionsprogrammen. Hilfe in Luxemburg: Kanner-Jugendtelefon 116 111, BEE SECURE Helpline 8002 1234, Notruf 112.', 'leise')}`));
   return p.join('\n');
 }
 

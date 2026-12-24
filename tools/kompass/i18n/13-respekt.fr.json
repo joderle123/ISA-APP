@@ -957,5 +957,21 @@
  "Wechselt ihr die Sprache?": "Vous changez de langue ?",
  "{1} eine Person übersetzt": "{1} une personne traduit",
  "Weil": "Parce que",
- "{1} weiter weg": "{1} plus loin"
+ "{1} weiter weg": "{1} plus loin",
+ "Zeichnen nach Gehör": "Dessiner à l’oreille",
+ "Du weißt genau, was du meinst. Weiß es der andere auch? Testet es mit einer Zeichnung, die nur einer von euch sieht.": "Tu sais ce que tu veux dire. Et l’autre, le sait-il aussi ? Testez-le avec un dessin secret.",
+ "<1>Deine Vorhersage:</1> Welche Zeichnung wird ähnlicher?<2>{3} ohne Fragen</2><4>{5} mit Fragen</4><6>{7} beide gleich</6>": "<1>Ta prédiction :</1> Quel dessin sera le plus ressemblant ?<2>{3} sans questions</2><4>{5} avec questions</4><6>{7} les deux pareil</6>",
+ "Zeichne links heimlich eine Figur aus vier Formen: Kreis, Dreieck, Viereck, Strich.": "Dessine à gauche, en secret, une figure avec quatre formes : cercle, triangle, carré, trait.",
+ "Setzt euch so, dass ihr eure Hefte nicht seht. A beschreibt die Figur, B zeichnet rechts. B darf <1>nichts fragen</1>.": "Asseyez-vous sans voir le cahier de l’autre. A décrit sa figure, B dessine à droite. B ne peut <1>rien demander</1>.",
+ "Tauscht. B beschreibt, A zeichnet. A darf jetzt <1>alles fragen</1>. Zu dritt zeichnen immer zwei.": "Changez. B décrit, A dessine. Maintenant, A peut <1>tout demander</1>. À trois, deux dessinent.",
+ "Vergleicht eure Figuren.": "Comparez vos figures.",
+ "Meine geheime Figur": "Ma figure secrète",
+ "Das habe ich gehört": "Ce que j’ai entendu",
+ "Ohne Fragen: So ähnlich": "Sans questions : ressemblance",
+ "Mit Fragen: So ähnlich": "Avec questions : ressemblance",
+ "<1>Gut zu wissen.</1> Wer die Figur kennt, denkt: Das ist doch klar! Der andere hört aber nur Worte. So entstehen viele Missverständnisse. Nachfragen hilft.": "<1>Bon à savoir.</1> Quand on connaît la figure, on pense : c’est évident ! Mais l’autre n’entend que des mots. C’est ainsi que naissent beaucoup de malentendus. Poser des questions aide.",
+ "<1>3.4 Zeichnen nach Gehör.</1> Eine Minute zeichnen, dann je drei Minuten beschreiben. In Runde 1 sind auch Nicken und Kopfschütteln verboten. Danach vergleichen. <2>„Für dich war es klar. Beim anderen kam etwas anderes an. Das passiert im Streit ständig.“</2>": "<1>3.4 Dessiner à l’oreille.</1> Une minute pour dessiner, puis trois minutes de description chacun. Dans la manche 1, hocher ou secouer la tête est aussi interdit. Comparer ensuite. <2>« Pour toi, c’était clair. L’autre a compris autre chose. Dans une dispute, cela arrive sans cesse. »</2>",
+ "<1>3 · Mich hineinversetzen</1>Mitte-Experiment (6 oder 9) mit Geschmack, Fakt, Sicht · Standbild mit Geheimnis · Platz tauschen zu dritt · Zeichnen nach Gehör": "<1>3 · Me mettre à la place</1>Expérience du milieu (6 ou 9) avec goût, fait, point de vue · Statue avec secret · Changer de place à trois · Dessiner à l’oreille",
+ "Sie spielen mit: Gemeinsamkeiten-Rennen, Ecken-Wirbel, stiller Kreis, Mitte-Experiment. Beim Zeichnen nach Gehör beschreibt eine Person, zwei zeichnen.": "Vous jouez avec : course aux points communs, tourbillon des coins, cercle silencieux, expérience du milieu. Pour « Dessiner à l’oreille », une personne décrit, deux dessinent.",
+ "Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Wer spricht, überschätzt, wie klar es beim anderen ankommt: Keysar, Henly 2002. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.": "Ressemblance : Byrne 1971. Méthode du puzzle : Aronson 1978. Groupes minimaux : Tajfel, Billig, Bundy, Flament 1971. Échelle du préjugé : Allport 1954. Perspective : Piaget, Inhelder 1956 ; erreur d’attribution : Ross 1977. Quand on parle, on surestime ce que l’autre comprend : Keysar, Henly 2002. Message en « je » : Gordon 1970. Écho : écoute active selon Rogers. La règle « 7 % de mots, 93 % de corps » (Mehrabian) ne vaut que pour une situation d’essai très étroite ; dites seulement : le ton et le corps parlent aussi."
 }

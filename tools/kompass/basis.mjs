@@ -337,7 +337,7 @@ table.dd td.tipp i { display: inline-block; width: 6.5mm; height: 6.5mm; border:
 .ideen .lab { font: 700 9pt 'Bricolage'; color: var(--k); text-transform: uppercase; letter-spacing: .06em; }
 .ideen > span:not(.lab) { background: var(--sanft); border-radius: 99px; padding: .7mm 2.6mm .7mm 1.6mm; font-size: 9.5pt; font-weight: 700; display: inline-flex; gap: 1mm; align-items: center; }
 .ideen .e, .marker .e { font-family: 'Noto Color Emoji'; font-size: 11pt; }
-.marker { background: var(--kz); border-radius: 3mm; padding: 2mm 3mm; gap: 2mm 6mm; }
+.marker { background: var(--kz); border-radius: 3mm; padding: 2mm 3mm; gap: 2mm 5mm; }
 .marker > span { display: inline-flex; gap: 1.5mm; align-items: center; font-size: 10.5pt; font-weight: 700; color: var(--k); }
 .regel { display: flex; gap: 2mm; align-items: flex-start; border: 0.45mm solid var(--k); border-radius: 3mm; padding: 2.5mm 3.5mm; font-size: 10.5pt; flex: none; }
 .regel .ic { color: var(--k); }
@@ -354,6 +354,8 @@ table.dd td.tipp i { display: inline-block; width: 6.5mm; height: 6.5mm; border:
 .reise { display: flex; gap: 2.5mm; align-items: flex-start; background: #fdf0d8; border-radius: 3.5mm; padding: 3mm 4mm; font-size: 10.5pt; flex: none; }
 .reise .ic { color: #b36b00; }
 .vorhersage { display: flex; align-items: center; gap: 5mm; flex-wrap: wrap; background: #fdf0d8; border-radius: 3.5mm; padding: 3mm 4mm; font-size: 11pt; flex: none; }
+.vorhersage { row-gap: 2mm; }
+.vorhersage .vo { display: flex; flex-wrap: wrap; gap: 2mm 5mm; }
 .vorhersage b { color: #a35f00; }
 .vorhersage span { display: inline-flex; align-items: center; gap: 1.6mm; }
 .vorhersage i { width: 5mm; height: 5mm; border: 0.45mm solid #a35f00; border-radius: 1.2mm; display: inline-block; }
@@ -666,6 +668,13 @@ export async function ausgeben(ziel, teile, opt = {}) {
         fehlt.forEach(([k, seite]) => fehltAlle.push([k, datei + ' S.' + seite]));
         await p.evaluate(() => document.fonts.ready);
       }
+      // Antworten der Vorhersage bleiben zusammen: entweder alle neben der Frage oder alle in der Zeile darunter
+      await p.evaluate(() => document.querySelectorAll('.vorhersage').forEach((v) => {
+        const o = [...v.children].filter((c) => c.matches('span') && c.querySelector('i'));
+        if (o.length < 2) return;
+        const g = document.createElement('div'); g.className = 'vo';
+        o[0].before(g); g.append(...o);
+      }));
       // Überlauf prüfen: Inhalt, der unten aus einer festen Seite herausragt
       const ueber = await p.evaluate(() => [...document.querySelectorAll('body > section')].map((sec, i) => {
         const unten = sec.getBoundingClientRect().bottom - (sec.classList.contains('seite') ? (12 / 25.4) * 96 : sec.classList.contains('lseite') ? (9 / 25.4) * 96 : 0);

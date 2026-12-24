@@ -749,5 +749,9 @@
  "{1} ja": "{1} yes",
  "{1} nein": "{1} no",
  "{1} ja, aber anders": "{1} yes, but differently",
- "Weil": "Because"
+ "Weil": "Because",
+ "{1} Zum Schluss: der Motto-Test": "{1} To finish: the motto test",
+ "Passt das Motto wirklich zu euch? Zeigt alle gleichzeitig 0 bis 5 Finger. Zeigt jemand weniger als 3, fragt nach: Was müsste anders sein? Ändert ein Wort und stimmt noch einmal ab.": "Does the motto really fit you? Everyone shows 0 to 5 fingers at the same time. If someone shows fewer than 3, ask: what would need to change? Change one word and vote again.",
+ "<1>2 · Wie wollen wir sein?</1>Schlimmste Klasse der Welt mit Szene · Klassenvertrag mit Faust bis Fünf · Helium-Stab mit Brücke zum Vertrag · Klassen-Wappen mit Motto-Test": "<1>2 · How do we want to be?</1>Worst class in the world with scene · class contract with fist to five · helium stick with link to the contract · coat of arms with motto test",
+ "<1>Motto-Test.</1> Gleichzeitig Finger zeigen, wie beim Klassenvertrag. Bei weniger als 3: nachfragen, ein Wort ändern, neu abstimmen.": "<1>Motto test.</1> Show fingers at the same time, as with the class contract. Fewer than 3: ask, change one word, vote again."
 }

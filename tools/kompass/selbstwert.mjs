@@ -129,17 +129,6 @@ const POSTS = [
   ['🛥️', 'Eine Familie auf einer Yacht: „Mein ganz normaler Dienstag.“'], ['🎸', 'Ein Junge spielt sein erstes Lied auf der Gitarre.'], ['🥗', '„Iss nur noch das, dann bist du endlich schlank!“'],
   ['🐕', 'Ein Hund spielt mit seinem Spiegelbild.'], ['📊', '„Wer ist schöner? Stimm ab!“ Zwei Fotos von Mädchen.'], ['🧑‍🏫', 'Eine Lehrerin erklärt einen Mathe-Trick in einer Minute.'],
 ];
-const KOERPER = [['🙆', 'Streck dich ganz hoch zur Decke.'], ['🤸', 'Schüttel Arme und Beine aus.'], ['🦩', 'Steh 10 Sekunden auf einem Bein.'], ['🐇', 'Mach fünf kleine Hüpfer.'], ['🌬️', 'Steh still und spür deinen Atem.']];
-const KOERPER_TEXT = [
-  'Stellt euch hin, mit etwas Platz um euch. …',
-  'Eins: Streck dich ganz hoch zur Decke. … Und lass los. Wo spürst du etwas? …',
-  'Zwei: Schüttel Arme und Beine aus. … Und still. …',
-  'Drei: Steh 10 Sekunden auf einem Bein. … Und wechseln. …',
-  'Vier: fünf kleine Hüpfer. … Spür dein Herz. …',
-  'Fünf: Steh ganz still. Spür deinen Atem. …',
-  'Leg eine Hand auf den Bauch. Drei ruhige Atemzüge. …',
-  'Sag deinem Körper in Gedanken: „Danke. Das hast du heute für mich getan.“',
-];
 const HILFE = [['🧑‍🏫', 'Klassenlehrerin oder Klassenlehrer', 'jeden Schultag'], ['🧡', 'SePAS in deiner Schule', 'Raum:'], ['👨‍👩‍👧', 'Jemand aus deiner Familie', 'oder eine andere Person, der du vertraust'], ['📞', 'Kinder- und Jugendtelefon 116 111', 'kostenlos und anonym'], ['💻', 'BEE SECURE Helpline 8002 1234', 'bei Problemen im Netz, kostenlos und anonym'], ['🚨', 'Notruf 112', 'bei Gefahr, sofort']];
 
 // Fassung 6: zusätzliche Bausteine
@@ -242,9 +231,9 @@ table.beob.fett td { font-weight: 700; }
 .post6 > div { display: grid; grid-template-columns: 8mm 1fr 8mm 8mm; gap: 1.5mm; align-items: center; border-bottom: 0.3mm solid var(--linie); padding: 1mm 0; font-size: 9.4pt; }
 .post6 .e { font-size: 13pt; } .post6 i { width: 5.5mm; height: 5.5mm; border: 0.45mm solid var(--k); border-radius: 1.2mm; justify-self: center; }
 .post6 .kopf { font: 700 8pt 'Bricolage'; color: var(--k); text-align: center; border: 0; }
-.koerper5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; flex: none; }
-.koerper5 > div { border-radius: 3.5mm; padding: 2.5mm 2mm; display: grid; justify-items: center; text-align: center; gap: .8mm; background: var(--kz); font-size: 9.3pt; }
-.koerper5 .e { font-size: 18pt; } .koerper5 .n { font: 700 14pt/1 'Bricolage'; color: var(--k); }
+.kkann { display: grid; grid-template-columns: 34mm 1fr; gap: 5mm; flex: none; } .kkann b { color: var(--k); font-size: 10.6pt; }
+.kkann .zahl { display: grid; justify-items: center; align-content: center; gap: 2mm; background: var(--kz); border-radius: 4mm; } .kkann .zahl i { width: 22mm; height: 15mm; background: #fff; border: .45mm solid var(--k); border-radius: 3mm; }
+.kkann p { margin: 0; height: 8.6mm; border-bottom: .3mm solid var(--linie); display: flex; align-items: flex-end; color: var(--k); font-weight: 700; padding-bottom: .8mm; }
 .hilfe-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5mm 4mm; border: 0.45mm solid var(--k); border-radius: 3mm; padding: 2mm 3.5mm; font-size: 9.8pt; flex: none; }
 .hilfe-leiste b { color: var(--k); font-family: 'Bricolage'; }
 .hilfe-leiste span { display: inline-flex; gap: 1.2mm; align-items: center; font-weight: 700; }
@@ -618,13 +607,13 @@ function heft() {
 
   s.push(seite(4, `${merk('koerper')}
     ${ueb('4.4', 'Mein Körper kann …', meta(['uhr', '10 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum']))}
-    <p class="lead">Im Netz schauen wir oft von außen auf Körper. Hier spürst du deinen Körper von innen: Was kann er alles?</p>
-    <div class="koerper5">${KOERPER.map(([e, t], i) => `<div><span class="n">${i + 1}</span><span class="e" style="font-family:'Noto Color Emoji'">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>
+    <p class="lead">Im Netz geht es oft darum, wie ein Körper aussieht. Hier geht es darum, was er alles kann.</p>
+    ${vorhersage('Wie viele Dinge findet ihr zusammen in zwei Minuten?', ['weniger als 15', '15 bis 30', 'mehr als 30'])}
     <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Alle stehen mit etwas Platz. Eure Lehrerin oder euer Lehrer sagt die fünf Bewegungen an.', 'Nach jeder Bewegung: kurz still stehen und spüren. Wo merkst du etwas?', 'Zum Schluss: Hand auf den Bauch. Drei ruhige Atemzüge.', 'Sag deinem Körper in Gedanken: „Danke. Das hast du heute für mich getan.“'])}
-      ${peep('k:k4-stolz', 50)}
+      ${aktion('uhr', 'So geht es', ['Die Uhr läuft zwei Minuten. Ruft reihum, was ein Körper kann: gähnen, lachen, heilen, frieren …', 'Eine Person macht für jedes Wort einen Strich.', 'Wörter über das Aussehen zählen nicht.', 'Danach schreibt jeder für sich.'])}
+      ${peep('k:k4-stolz', 46)}
     </div>
-    ${ankreuzen('Mein Körper fühlt sich jetzt an:', ['gut', 'gleich', 'komisch'])}
+    <div class="kkann"><span class="zahl"><b>Unsere Zahl</b><i></i></span><div><b>Das hat mein Körper heute schon für mich getan:</b><p>1</p><p>2</p><p>3</p></div></div>
     ${teil('!', 'Mein Netz-Plan. Kreuz zwei Dinge an.')}
     ${tickliste([['❓', 'nach dem Scrollen fragen: Wie geht es mir?'], ['🔕', 'einen Account stummschalten'], ['➕', 'einem Account folgen, der mir guttut'], ['🍽️', 'beim Essen kein Handy'], ['🖼️', 'mir sagen: Das ist nur ein Ausschnitt.'], ['🗣️', 'mit jemandem reden, wenn es mir schlecht geht']], 3)}
     ${regel('Fühlst du dich mit deinem Körper oft schlecht? Isst du weniger, um anders auszusehen? Dann sprich mit jemandem, dem du vertraust.')}
@@ -774,19 +763,17 @@ function lehrerheft() {
       ['3–23', `<b>4.1 Stern-Experiment.</b> 30 Sekunden malen, Punkte. Profi-Stern zeigen, Punkte. Streifen aufklappen und vorlesen, Punkte. Dann allein: Wo vergleichst du dich? ${lsag('Dein Stern hat sich nicht verändert. Nur der Vergleich.')}`, `S. ${S('stern')}`],
       ['23–43', `<b>4.2 Rahmen-Trick.</b> Foto im Fenster, Vorhersage, Papier weg. Finger-Rahmen im Raum. Lösung: 6 von 20 Feldern; außerhalb Regen, Müll, Mücken, Stau, Langeweile.`, `S. ${S('rahmen')}`],
       ['43–78', `<b>4.3 Papier-Feed.</b> Karten legen, stiller Daumen, umdrehen, neue Posts malen. Gespräch: Warum zeigt die App mehr von dem, was man lange anschaut? ${lsag('Merken, aufräumen, Pause machen.')}`, `S. ${S('feed')}`],
-      ['78–88', `<b>4.4 Mein Körper kann …</b> Ansage langsam vorlesen (Lehrerheft S. 6), dann den Netz-Plan.`, `S. ${S('koerper')}`],
+      ['78–88', `<b>4.4 Mein Körper kann …</b> Zwei Minuten sammeln, Sie machen die Striche. Stockt es, geben Sie Bereiche vor: im Schlaf, beim Sport, beim Essen, bei Kälte. Jeder Körper kann etwas anderes: nicht vergleichen. Drei Dinge schreiben, niemand liest vor. Dann der Netz-Plan.`, `S. ${S('koerper')}`],
       ['88–100', `<b>Kapitel-Check und „auf einen Blick“.</b> Gemeinsam lesen, Raum des SePAS eintragen.`, `S. ${S('blick')}`],
     ])}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Rahmen-Trick ohne Finger-Rahmen. Papier-Feed nur aufräumen, ohne neue Posts.')}${lbox('Darauf achten', 'Beim Stern-Experiment sinken die Punkte bei vielen: sofort auflösen. Die Post-Karten enthalten Diät- und Körperbotschaften; sachlich besprechen, nie Körper in der Gruppe bewerten. Niemand zeigt eigene Fotos oder Accounts. Hinweise auf Essstörungen: allein ansprechen, SePAS einbeziehen.', 'warn')}</div>`));
 
-  p.push(lseite(1, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Wie ein Berg · Mein Körper kann …</h1><span class="unter">Übung 1.4 · Heft S. ${S('berg')} · Übung 4.4 · Heft S. ${S('koerper')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
+  p.push(lseite(1, `<div class="l-band"><span class="nr">♡</span><div><h1>Zum Vorlesen: Wie ein Berg</h1><span class="unter">Übung 1.4 · Heft S. ${S('berg')}</span></div><span class="info">langsam lesen<br>bei … 4–5 Sekunden Pause</span></div>
     <h3 style="color:var(--k)">Wie ein Berg</h3>
     <div class="l-text">${BERG.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
-    <h3 style="color:var(--k)">Mein Körper kann …</h3>
-    <div class="l-text">${KOERPER_TEXT.map((z) => `<p>${esc(z)}</p>`).join('')}</div>
     <div style="flex:1"></div>
     ${IPAD_BOX}
-    ${lbox('Hintergrund', 'Bedingter Selbstwert schwankt stärker (Crocker und Wolfe 2001). Leise Stärken: VIA-Charakterstärken (Peterson und Seligman 2004). Freund-Frage: Selbstmitgefühl (Neff 2003). Berg-Meditation: nach Kabat-Zinn (1994). Angst sinkt mit Wiederholung, Vermeiden hält sie aufrecht: Prinzip der Exposition; Mut-Leiter als Angst-Hierarchie (Wolpe 1958). Challenge by Choice: Erlebnispädagogik. Lernen aus Fehlern mit Rückmeldung (Metcalfe 2017); Rückmeldung zur Aufgabe statt zur Person (Hattie und Timperley 2007). Sozialer Vergleich (Festinger 1954); soziale Medien und Körperbild (Fardouly und Vartanian 2016). Wackel-, Labyrinth- und Stern-Experiment sind Bilder, keine Studien.', 'leise')}`));
+    ${lbox('Hintergrund', 'Bedingter Selbstwert schwankt stärker (Crocker und Wolfe 2001). Leise Stärken: VIA-Charakterstärken (Peterson und Seligman 2004). Freund-Frage: Selbstmitgefühl (Neff 2003). Berg-Meditation: nach Kabat-Zinn (1994). Angst sinkt mit Wiederholung, Vermeiden hält sie aufrecht: Prinzip der Exposition; Mut-Leiter als Angst-Hierarchie (Wolpe 1958). Challenge by Choice: Erlebnispädagogik. Lernen aus Fehlern mit Rückmeldung (Metcalfe 2017); Rückmeldung zur Aufgabe statt zur Person (Hattie und Timperley 2007). Sozialer Vergleich (Festinger 1954); soziale Medien und Körperbild (Fardouly und Vartanian 2016). Blick auf das, was der Körper kann, stärkt das Körperbild (Alleva u. a. 2015, Studie mit jungen Frauen). Wackel-, Labyrinth- und Stern-Experiment sind Bilder, keine Studien.', 'leise')}`));
   return p.join('\n');
 }
 

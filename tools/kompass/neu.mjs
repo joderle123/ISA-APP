@@ -352,7 +352,7 @@ function heft() {
     ['2.1', 'Die schlimmste Klasse der Welt', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'])],
     ['2.2', 'Unser Klassenvertrag', meta(['uhr', '22 Min'], ['gruppe', 'Gruppe'])],
     ['2.3', 'Der Helium-Stab', meta(['uhr', '23 Min'], ['gruppe', 'Team'], ['raum', 'Raum'])],
-    ['2.4', 'Unser Klassen-Wappen und die Atem-Welle', meta(['uhr', '26 Min'], ['gruppe', 'Gruppe'], ['stift', 'zeichnen'])],
+    ['2.4', 'Unser Klassen-Wappen', meta(['uhr', '26 Min'], ['gruppe', 'Gruppe'], ['stift', 'zeichnen'])],
   ], 'Wie wollen wir miteinander umgehen?', 'k2-kopf'));
 
   s.push(seite(2, `${merk('albtraum')}
@@ -406,7 +406,7 @@ function heft() {
     <div class="wappen">${wappenSvg()}</div>
     <div class="wappen-felder">${WAPPEN.map(([e, t], i) => `<span><span class="e">${e}</span>${i + 1} · ${t}<i></i></span>`).join('')}</div>
     <p class="klein">Kreuz an, welches Feld du machst.</p>
-    ${aktion('herz', 'Zum Schluss: die Atem-Welle', 'Alle stehen auf. Eure Lehrerin oder euer Lehrer hebt langsam den Arm: Alle atmen ein. Der Arm geht runter: Alle atmen aus. Fünf Wellen, ganz ruhig, alle zusammen.')}
+    ${aktion('gruppe', 'Zum Schluss: der Motto-Test', 'Passt das Motto wirklich zu euch? Zeigt alle gleichzeitig 0 bis 5 Finger. Zeigt jemand weniger als 3, fragt nach: Was müsste anders sein? Ändert ein Wort und stimmt noch einmal ab.')}
     ${check(['Ich kenne die Regeln unserer Klasse.', 'Ich habe bei einer Team-Aufgabe mitgemacht.', 'Ich weiß, wozu Regeln gut sind.'])}
   `));
 
@@ -648,7 +648,7 @@ function lehrerheft() {
       <p>Das erste Heft des Jahres: Die Gruppe lernt sich kennen, gibt sich Regeln, findet sich in der Schule zurecht und wird ein Team. Vier Kapitel, je 100 Minuten, gebaut für 3 bis 5 Jugendliche (geht bis 12). Alles, was Sie drucken, steht im Material-Heft: jede Vorlage auf einer eigenen Seite mit Nummer (M1, M2 …). Dieselbe Nummer steht im Schülerheft bei der Übung.</p></div>
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Wer ist hier?</b>Kennen-Experiment vorher und nachher · Name und Bewegung · Ball-Runde auf Rekord · Stummes Zahlenspiel · Wahr oder erfunden? · Schilder raten · 5-4-3-2-1</div>
-      <div style="${kv(2)}"><b>2 · Wie wollen wir sein?</b>Schlimmste Klasse der Welt mit Szene · Klassenvertrag mit Faust bis Fünf · Helium-Stab mit Brücke zum Vertrag · Klassen-Wappen · Atem-Welle</div>
+      <div style="${kv(2)}"><b>2 · Wie wollen wir sein?</b>Schlimmste Klasse der Welt mit Szene · Klassenvertrag mit Faust bis Fünf · Helium-Stab mit Brücke zum Vertrag · Klassen-Wappen mit Motto-Test</div>
       <div style="${kv(3)}"><b>3 · Wer hilft mir?</b>Schul-Rallye mit Ruhe-Ort · Wer hilft mir bei …? · Hilfe holen in drei Schritten mit Beobachterkarte · Mein Netz</div>
       <div style="${kv(4)}"><b>4 · Wir als Klasse</b>Vier Team-Stationen mit Rekord und Zeichen-Experiment · Stille-Challenge · Erster Klassenrat · Faltheft „Willkommen bei uns“</div>
     </div>
@@ -683,7 +683,7 @@ function lehrerheft() {
       ['23–45', `<b>2.2 Klassenvertrag.</b> Kreuze setzen, Streifen an die Tafel, Ähnliches zusammenlegen. Jede Regel mit Faust bis Fünf; bei 0 oder 1 besseren Vorschlag einholen. Höchstens sechs Regeln, alle unterschreiben, auch Sie.`, `S. ${S('vertrag')}`],
       ['45–68', `<b>2.3 Helium-Stab.</b> Vorhersage, Versuch 1 ohne Absprache: Der Stab steigt fast immer. 2 Min beraten, Versuch 2 und 3 mit Zeit. Dann die Brücke: Welche Regel hätte geholfen? ${lsag('Niemand ist schuld. Der Stab zeigt, dass Regeln nur helfen, wenn alle mitmachen.')}`, `S. ${S('stab')}`],
       ['68–88', `<b>2.4 Klassen-Wappen.</b> Felder verteilen, 12 Min zeichnen, Motto gemeinsam finden. Aufhängen neben dem Vertrag.`, `S. ${S('wappen')}`],
-      ['88–94', `<b>Atem-Welle.</b> Alle stehen; Sie führen mit dem Arm fünf ruhige Atemzüge.`, `S. ${S('wappen')}`],
+      ['88–94', `<b>Motto-Test.</b> Gleichzeitig Finger zeigen, wie beim Klassenvertrag. Bei weniger als 3: nachfragen, ein Wort ändern, neu abstimmen.`, `S. ${S('wappen')}`],
       ['94–100', `<b>Kapitel-Check.</b>`, `S. ${S('wappen')}`],
     ])}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Die Szene in 2.1 weglassen. Das Wappen in der nächsten Stunde fertig zeichnen.')}${lbox('Darauf achten', 'Beim Albtraum-Plakat kippt der Spaß manchmal in Beleidigungen über echte Personen: sofort stoppen. Regeln, die Sie aus Sicherheitsgründen brauchen (z. B. Handys), dürfen Sie ergänzen und offen sagen, dass sie nicht abgestimmt werden. Beim Stab: Wer keine Nähe möchte, stoppt die Zeit.', 'warn')}</div>

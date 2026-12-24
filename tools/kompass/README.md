@@ -77,6 +77,7 @@ Begriffe und Regeln stehen in `i18n/GLOSSAR.md` (u. a. „plutôt animé / plut�
 **Fassung 7 (24.12.2026), alle 16 Hefte:**
 
 - **iPad-Phase:** Jeder Kapitel-Check nennt das passende Kapitel im Spiel („Jetzt am iPad“); das Lehrerheft erklärt den Ablauf (Kasten `IPAD_BOX` in `zwickmuehlen.mjs`).
+- **Keine Rituale mehr am Kapitelende** (24.12.2026): Atem- und Mitsprech-Übungen, die nichts mit dem Thema zu tun hatten, sind durch kurze Übungen mit Vorhersage oder Zwickmühle ersetzt: #00 2.4 Motto-Test, #09 1.4 Zwickmühle unter Freunden, 2.4 Erst ruhig, dann Hallo, 3.4 Der Entwurf, #11 4.4 Mein Körper kann (sammeln statt vorlesen), #13 3.4 Zeichnen nach Gehör, #15 2.4 Absage. Und jetzt?
 - **Zwickmühlen-Ecken** (`zwickmuehlen.mjs`): Zusatzseite im Heft, Seite im Lehrerheft und vier Schilder A–D als Material für #00, #02, #03, #04, #05, #08, #12. Die übrigen Hefte hatten schon Zwickmühlen mit Wechsel-Fragen.
 - **Offene Fälle und kurze Transfer-Aufgaben** auf vorher halb leeren Seiten (`fall`, `matrix`, `satzzeile` in `basis.mjs`), in #00–#05, #07, #08.
 - **#04:** Pendel-Experiment statt Zitrone (die Zitrone gibt es schon in #02). **#06:** ganz neu überarbeitet, fünf Wege im Streit statt Tiere.

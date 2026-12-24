@@ -147,7 +147,6 @@ const STREIT = [
   ['📋', 'Bei der Gruppenarbeit will einer alles allein bestimmen.'], ['🍪', 'Dein Bruder hat deine Kekse gegessen.'], ['📺', 'Du willst Fußball schauen. Deine Mutter will die Nachrichten sehen.'],
 ];
 const BLICK = [['👀', 'Sehen', 'Was ist wirklich passiert? Nur die Fakten.'], ['🔄', 'Wechseln', 'Stell dich auf den Platz des anderen. Was weiß, will und fühlt er?'], ['❓', 'Fragen', '„Wie siehst du das?“']];
-const TAKT_HILFE = [['🤫', 'still werden'], ['🫁', 'auf den Atem achten'], ['⏳', 'Geduld haben'], ['🔄', 'mich anpassen']];
 const PLAN3 = [['👀', 'erst klären: Was ist wirklich passiert?'], ['🔄', 'bei Streit an den Platz des anderen denken'], ['❓', 'fragen: „Wie siehst du das?“'], ['🤝', 'verstehen, auch wenn ich anders denke'], ['🧩', 'mir einen zweiten Grund überlegen'], ['🎨', 'Geschmack, Fakt oder Sicht? erst prüfen']];
 
 // Kapitel 4
@@ -184,6 +183,8 @@ const WERKZEUGE = [
 
 // ---------------------------------------------------------------- Stil nur für dieses Heft
 const RES_CSS = `
+.gehoer { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; } .gehoer .zeichnen { height: 39mm; min-height: 0; }
+.gehoer.kreise > div { display: flex; align-items: center; gap: 1.6mm; font-size: 9.8pt; } .gehoer.kreise b { margin-right: auto; color: var(--k); } .gehoer.kreise span { width: 6.2mm; height: 6.2mm; border: .35mm solid var(--k); border-radius: 50%; display: grid; place-items: center; color: var(--k); font-weight: 700; font-size: 9pt; }
 .ai { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; flex: none; }
 .ai > div { border-radius: 4mm; padding: 2.6mm 4mm; display: grid; grid-template-columns: 12mm 1fr; gap: 0 2.5mm; align-items: center; }
 .ai .e { font-size: 22pt; grid-row: span 2; text-align: center; } .ai b { font: 700 13pt 'Bricolage'; } .ai span.t { font-size: 9.8pt; }
@@ -521,7 +522,7 @@ function heft() {
     ['3.1', 'Das Mitte-Experiment', meta(['uhr', '20 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['3.2', 'Standbild mit Geheimnis', meta(['uhr', '25 Min'], ['gruppe', 'Gruppe'], ['raum', 'Raum'])],
     ['3.3', 'Platz tauschen', meta(['uhr', '35 Min'], ['gruppe', 'zu dritt'], ['raum', 'Raum'])],
-    ['3.4', 'Rücken an Rücken', meta(['uhr', '12 Min'], ['paar', 'zu zweit'])],
+    ['3.4', 'Zeichnen nach Gehör', meta(['uhr', '12 Min'], ['paar', 'zu zweit'])],
   ], 'Wie sieht es die andere Person?', 'f:k4-kopf'));
 
   s.push(seite(3, `${merk('mitte')}
@@ -573,18 +574,15 @@ function heft() {
   `));
 
   s.push(seite(3, `
-    ${ueb('3.4', 'Rücken an Rücken', meta(['uhr', '12 Min'], ['paar', 'zu zweit']))}
-    <p class="lead">Beim Platz-Tauschen hast du mit dem Kopf gewechselt. Jetzt spürst du ohne Worte, was bei einem anderen Menschen gerade los ist.</p>
-    <div class="zwei" style="grid-template-columns:1fr 40mm;align-items:center">
-      ${aktion('herz', 'So geht es', ['Setzt euch zu zweit Rücken an Rücken auf den Boden. Zu dritt macht eure Lehrerin oder euer Lehrer mit.', 'Schließt die Augen. Spür zuerst deinen eigenen Atem.', 'Jetzt spür den Rücken hinter dir. Wann atmet die andere Person ein? Wann aus?', 'Versucht, ohne Worte im selben Takt zu atmen. Zwei Minuten.', 'Zum Schluss: Augen auf, umdrehen, ein kurzes „Danke“.'])}
-      ${peep('ak:k1-ruhe', 46)}
-    </div>
-    ${regel('Ohne Berührung geht es auch: Setzt euch gegenüber. Eine Person hebt und senkt langsam die Hand im Atem-Takt. Die andere atmet mit.')}
-    ${ankreuzen('Habt ihr einen gemeinsamen Takt gefunden?', ['ja', 'ein bisschen', 'nein'])}
-    ${teil('?', 'Was hat geholfen? Kreuz an. Genau das hilft auch im Streit.')}
-    ${tickliste(TAKT_HILFE, 4)}
+    ${ueb('3.4', 'Zeichnen nach Gehör', meta(['uhr', '12 Min'], ['paar', 'zu zweit']))}
+    <p class="lead">Du weißt genau, was du meinst. Weiß es der andere auch? Testet es mit einer Zeichnung, die nur einer von euch sieht.</p>
+    ${vorhersage('Welche Zeichnung wird ähnlicher?', ['ohne Fragen', 'mit Fragen', 'beide gleich'])}
+    ${aktion('stift', 'So geht es', ['Zeichne links heimlich eine Figur aus vier Formen: Kreis, Dreieck, Viereck, Strich.', 'Setzt euch so, dass ihr eure Hefte nicht seht. A beschreibt die Figur, B zeichnet rechts. B darf <b>nichts fragen</b>.', 'Tauscht. B beschreibt, A zeichnet. A darf jetzt <b>alles fragen</b>. Zu dritt zeichnen immer zwei.', 'Vergleicht eure Figuren.'])}
+    <div class="gehoer"><div class="zeichnen"><span class="lab">Meine geheime Figur</span></div><div class="zeichnen"><span class="lab">Das habe ich gehört</span></div></div>
+    <div class="gehoer kreise">${['Ohne Fragen: So ähnlich', 'Mit Fragen: So ähnlich'].map((t) => `<div><b>${t}</b>${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</div>`).join('')}</div>
+    ${wissen('Wer die Figur kennt, denkt: Das ist doch klar! Der andere hört aber nur Worte. So entstehen viele Missverständnisse. Nachfragen hilft.')}
     ${teil('!', 'Mein Plan. Kreuz eins oder zwei an.')}
-    ${tickliste(PLAN3, 2)}
+    ${tickliste(PLAN3.slice(0, 4), 2)}
     <div style="flex:1"></div>
     ${check(['Ich weiß: Von jedem Platz sieht man etwas anderes.', 'Ich kann mir mehrere Gründe für ein Verhalten denken.', 'Ich kann den Blick wechseln: sehen, wechseln, fragen.'])}
   `));
@@ -771,14 +769,14 @@ function lehrerheft() {
     <div class="l-kap">
       <div style="${kv(1)}"><b>1 · Alle anders</b>Gemeinsamkeiten-Rennen mit Rekord · Ecken-Wirbel · Rätsel in Teilen mit Spielbericht · Der stille Kreis</div>
       <div style="${kv(2)}"><b>2 · Vorurteile erkennen</b>Schubladen-Raten mit Steckbriefen · Tajfel-Frage · Zwei-Fragen-Probe an drei Wänden · Schubladen-Treppe · Zwickmühlen-Ecken</div>
-      <div style="${kv(3)}"><b>3 · Mich hineinversetzen</b>Mitte-Experiment (6 oder 9) mit Geschmack, Fakt, Sicht · Standbild mit Geheimnis · Platz tauschen zu dritt · Rücken an Rücken</div>
+      <div style="${kv(3)}"><b>3 · Mich hineinversetzen</b>Mitte-Experiment (6 oder 9) mit Geschmack, Fakt, Sicht · Standbild mit Geheimnis · Platz tauschen zu dritt · Zeichnen nach Gehör</div>
       <div style="${kv(4)}"><b>4 · Respektvoll reden</b>Ton-Spiel mit drei Kanälen · Echo-Gespräch mit Echo-Prüfer · Umbau-Werkstatt (Ich-Botschaft) · Chat-Pause mit Wechsel-Frage · Hilfe-Seite</div>
     </div>
     <div class="l-box weiss"><h3>Drucken (für eine Gruppe von 4 bis 5)</h3>
       <div class="l-druck2">${MATERIAL.map(([key, titel, ub, , , info]) => `<div>${mc(key)} <b>${titel}</b> <span>· ${ub} · ${info.split(' · ')[0]}</span></div>`).join('')}</div></div>
     <div class="l-zwei">
       ${lbox('Damit sich alle trauen', ['Alles ist freiwillig. „Weiter“ ist immer eine gute Antwort. Die Hefte werden nicht eingesammelt.', 'Keine Gruppe vorführen: nie „Wer ist hier Muslim?“ oder „Erzähl mal, wie das bei euch ist“. Niemand spricht für eine Gruppe.', 'Keine Vorurteile über echte Gruppen an der Tafel sammeln. Geübt wird an erfundenen Personen und harmlosen Gruppen.', 'Fällt ein abwertender Spruch: ruhig und kurz stoppen („Das ist abwertend. Das sagen wir hier nicht.“), Gespräch danach allein.', 'Meldet sich jemand als betroffen: zuhören, ernst nehmen, nicht relativieren, SePAS einbeziehen.'], 'warn')}
-      ${lbox('Kleine Gruppe (3 Personen)', ['Sie spielen mit: Gemeinsamkeiten-Rennen, Ecken-Wirbel, stiller Kreis, Mitte-Experiment, Rücken an Rücken.', 'Rätsel in Teilen: Eine Person nimmt zwei Hinweis-Karten.', 'Standbild: Eine Person baut, zwei raten. Oder Sie bauen mit.', 'Platz tauschen und Echo-Gespräch sind für genau drei Personen gebaut (A, B und Beobachter).'])}
+      ${lbox('Kleine Gruppe (3 Personen)', ['Sie spielen mit: Gemeinsamkeiten-Rennen, Ecken-Wirbel, stiller Kreis, Mitte-Experiment. Beim Zeichnen nach Gehör beschreibt eine Person, zwei zeichnen.', 'Rätsel in Teilen: Eine Person nimmt zwei Hinweis-Karten.', 'Standbild: Eine Person baut, zwei raten. Oder Sie bauen mit.', 'Platz tauschen und Echo-Gespräch sind für genau drei Personen gebaut (A, B und Beobachter).'])}
     </div>`));
 
   // Kapitel 1
@@ -823,7 +821,7 @@ function lehrerheft() {
       ['3–23', `<b>3.1 Mitte-Experiment.</b> Vorhersage, still ankreuzen, vergleichen, Platz tauschen. Dann die fünf Streits zuordnen. ${lsag('Beide hatten recht. Aber nicht bei jedem Streit: Manchmal kann man nachschauen.')}`, `S. ${S('mitte')}`],
       ['23–48', `<b>3.2 Standbild mit Geheimnis.</b> Reihum bauen ein oder zwei Personen, die anderen sammeln Gründe (Striche). Vier bis sechs Karten. ${lsag('Was ich sehe, ist nicht immer der Grund.')}`, `S. ${S('standbild')}`],
       ['48–83', `<b>3.3 Platz tauschen.</b> Einmal vorspielen (Sie sind B). Dann zu dritt mit Streit-Karten und Platz-Schildern, drei Runden, Rollen wechseln. ${lsag('Ich kann dich verstehen und trotzdem anders denken.')}`, `S. ${S('platz')}`],
-      ['83–95', `<b>3.4 Rücken an Rücken.</b> Paare wählen selbst: Rücken an Rücken oder gegenüber ohne Berührung. Zwei Minuten still, Sie geben Anfang und Ende.`, `S. ${S('platz') + 1}`],
+      ['83–95', `<b>3.4 Zeichnen nach Gehör.</b> Eine Minute zeichnen, dann je drei Minuten beschreiben. In Runde 1 sind auch Nicken und Kopfschütteln verboten. Danach vergleichen. ${lsag('Für dich war es klar. Beim anderen kam etwas anderes an. Das passiert im Streit ständig.')}`, `S. ${S('platz') + 1}`],
       ['95–100', `<b>Plan und Kapitel-Check.</b>`, `S. ${S('platz') + 1}`],
     ])}
     ${lbox('Lösung „Wer hat recht?“', `<p class="l-loes">${WER_RECHT.map(([, x], i) => `${i + 1} ${x === 'G' ? 'Geschmack' : x === 'F' ? 'Fakt' : 'Sicht'}`).join(' · ')}. Zu 4: ein Fakt, aber oft nicht mehr prüfbar. Dann hilft fragen und eine Regel finden. Zu 3 und 5: Beide Sichten sind echt, darum fragen.</p>`, 'weiss')}
@@ -844,7 +842,7 @@ function lehrerheft() {
     ${lbox('Wechsel-Fragen zur Chat-Pause (nur Sie lesen sie vor)', `<ol class="l-liste wechsel">${CHATS.map(([m, , w]) => `<li><b>${esc(m)}</b> <i>${esc(w)}</i></li>`).join('')}</ol>`, 'weiss')}
     <div class="l-zwei">${lbox('Wenn die Zeit knapp ist', 'Ton-Spiel mit vier Runden. Echo-Gespräch nur mit der Echo-Runde. In der Werkstatt drei Karten.')}${lbox('Darauf achten', 'Angriffe nur von den Karten, nie gegen eine Person im Raum. Wer Deutsch als Zweitsprache spricht, darf beim Echo mit wenigen Wörtern wiederholen. Keine Meinungs-Sätze zu Religion, Politik oder Herkunft.', 'warn')}</div>
     <div style="zoom:.93">${IPAD_BOX}</div>
-    <div style="zoom:.93">${lbox('Quellen', 'Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.', 'leise')}</div>`));
+    <div style="zoom:.93">${lbox('Quellen', 'Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Wer spricht, überschätzt, wie klar es beim anderen ankommt: Keysar, Henly 2002. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.', 'leise')}</div>`));
   return p.join('\n');
 }
 

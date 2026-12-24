@@ -957,5 +957,21 @@
  "Wechselt ihr die Sprache?": "Do you switch languages?",
  "{1} eine Person übersetzt": "{1} one person translates",
  "Weil": "Because",
- "{1} weiter weg": "{1} further away"
+ "{1} weiter weg": "{1} further away",
+ "Zeichnen nach Gehör": "Draw what you hear",
+ "Du weißt genau, was du meinst. Weiß es der andere auch? Testet es mit einer Zeichnung, die nur einer von euch sieht.": "You know exactly what you mean. Does the other person know too? Test it with a drawing that only one of you can see.",
+ "<1>Deine Vorhersage:</1> Welche Zeichnung wird ähnlicher?<2>{3} ohne Fragen</2><4>{5} mit Fragen</4><6>{7} beide gleich</6>": "<1>Your prediction:</1> Which drawing will be more alike?<2>{3} without questions</2><4>{5} with questions</4><6>{7} both the same</6>",
+ "Zeichne links heimlich eine Figur aus vier Formen: Kreis, Dreieck, Viereck, Strich.": "On the left, secretly draw a figure made of four shapes: circle, triangle, square, line.",
+ "Setzt euch so, dass ihr eure Hefte nicht seht. A beschreibt die Figur, B zeichnet rechts. B darf <1>nichts fragen</1>.": "Sit so that you can’t see each other’s booklets. A describes the figure, B draws on the right. B may <1>not ask anything</1>.",
+ "Tauscht. B beschreibt, A zeichnet. A darf jetzt <1>alles fragen</1>. Zu dritt zeichnen immer zwei.": "Swap. B describes, A draws. Now A may <1>ask anything</1>. In threes, two always draw.",
+ "Vergleicht eure Figuren.": "Compare your figures.",
+ "Meine geheime Figur": "My secret figure",
+ "Das habe ich gehört": "What I heard",
+ "Ohne Fragen: So ähnlich": "Without questions: how alike",
+ "Mit Fragen: So ähnlich": "With questions: how alike",
+ "<1>Gut zu wissen.</1> Wer die Figur kennt, denkt: Das ist doch klar! Der andere hört aber nur Worte. So entstehen viele Missverständnisse. Nachfragen hilft.": "<1>Good to know.</1> If you know the figure, you think: it’s obvious! But the other person only hears words. That’s how many misunderstandings start. Asking helps.",
+ "<1>3.4 Zeichnen nach Gehör.</1> Eine Minute zeichnen, dann je drei Minuten beschreiben. In Runde 1 sind auch Nicken und Kopfschütteln verboten. Danach vergleichen. <2>„Für dich war es klar. Beim anderen kam etwas anderes an. Das passiert im Streit ständig.“</2>": "<1>3.4 Draw what you hear.</1> One minute to draw, then three minutes each to describe. In round 1, nodding and shaking your head are also not allowed. Then compare. <2>“It was clear to you. Something else arrived at the other end. That happens all the time in arguments.”</2>",
+ "<1>3 · Mich hineinversetzen</1>Mitte-Experiment (6 oder 9) mit Geschmack, Fakt, Sicht · Standbild mit Geheimnis · Platz tauschen zu dritt · Zeichnen nach Gehör": "<1>3 · Putting myself in their place</1>Middle experiment (6 or 9) with taste, fact, view · Freeze frame with a secret · Swapping places in threes · Draw what you hear",
+ "Sie spielen mit: Gemeinsamkeiten-Rennen, Ecken-Wirbel, stiller Kreis, Mitte-Experiment. Beim Zeichnen nach Gehör beschreibt eine Person, zwei zeichnen.": "You join in: common-ground race, corner whirl, silent circle, middle experiment. In “Draw what you hear”, one person describes and two draw.",
+ "Ähnlichkeit: Byrne 1971. Puzzle-Methode: Aronson 1978. Minimale Gruppen: Tajfel, Billig, Bundy, Flament 1971. Stufen des Vorurteils: Allport 1954. Perspektive: Piaget, Inhelder 1956; Attributionsfehler: Ross 1977. Wer spricht, überschätzt, wie klar es beim anderen ankommt: Keysar, Henly 2002. Ich-Botschaft: Gordon 1970. Echo: aktives Zuhören nach Rogers. Die Regel „7 % Worte, 93 % Körper“ (Mehrabian) gilt nur für eine sehr enge Versuchslage; sagen Sie nur: Ton und Körper reden mit.": "Similarity: Byrne 1971. Jigsaw method: Aronson 1978. Minimal groups: Tajfel, Billig, Bundy, Flament 1971. Scale of prejudice: Allport 1954. Perspective: Piaget, Inhelder 1956; attribution error: Ross 1977. Speakers overestimate how clearly they come across: Keysar, Henly 2002. I-message: Gordon 1970. Echo: active listening after Rogers. The rule “7 % words, 93 % body” (Mehrabian) only holds for a very narrow experiment; just say: tone and body talk too."
 }

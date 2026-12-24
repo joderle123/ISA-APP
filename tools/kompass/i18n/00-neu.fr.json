@@ -749,5 +749,9 @@
  "{1} ja": "{1} oui",
  "{1} nein": "{1} non",
  "{1} ja, aber anders": "{1} oui, mais autrement",
- "Weil": "Parce que"
+ "Weil": "Parce que",
+ "{1} Zum Schluss: der Motto-Test": "{1} Pour finir : le test de la devise",
+ "Passt das Motto wirklich zu euch? Zeigt alle gleichzeitig 0 bis 5 Finger. Zeigt jemand weniger als 3, fragt nach: Was müsste anders sein? Ändert ein Wort und stimmt noch einmal ab.": "La devise vous correspond-elle vraiment ? Montrez tous en même temps 0 à 5 doigts. Si quelqu’un montre moins de 3, demandez : que faudrait-il changer ? Changez un mot et votez encore une fois.",
+ "<1>2 · Wie wollen wir sein?</1>Schlimmste Klasse der Welt mit Szene · Klassenvertrag mit Faust bis Fünf · Helium-Stab mit Brücke zum Vertrag · Klassen-Wappen mit Motto-Test": "<1>2 · Comment voulons-nous être ?</1>Pire classe du monde avec scène · contrat de classe avec « du poing à cinq » · bâton à hélium et lien au contrat · blason avec test de la devise",
+ "<1>Motto-Test.</1> Gleichzeitig Finger zeigen, wie beim Klassenvertrag. Bei weniger als 3: nachfragen, ein Wort ändern, neu abstimmen.": "<1>Test de la devise.</1> Montrer les doigts en même temps, comme pour le contrat de classe. Moins de 3 : demander, changer un mot, revoter."
 }
