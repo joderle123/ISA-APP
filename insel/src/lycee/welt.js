@@ -74,20 +74,19 @@ function baukasten() {
   // senkrechte Wand längs x (z fest) oder längs z (x fest) mit Öffnungen {von, bis, unten, oben}
   function wand(achse, fest, a0, a1, y0, y1, dicke, farbe, oeffnungen = [], opt = {}) {
     if (opt.ober === undefined) opt = { ...opt, ober: opt.art === 'innen' ? ART.putz : ART.fassade };
-    const ls = [...oeffnungen].sort((p, q) => p.von - q.von);
-    let pos = a0;
     const stueck = (b0, b1, u, o) => {
       if (b1 - b0 < 0.01 || o - u < 0.01) return;
       if (achse === 'x') box(b0, b1, u, o, fest - dicke / 2, fest + dicke / 2, farbe, opt);
       else box(fest - dicke / 2, fest + dicke / 2, u, o, b0, b1, farbe, opt);
     };
-    for (const o of ls) {
-      stueck(pos, o.von, y0, y1);
-      stueck(o.von, o.bis, y0, Math.max(y0, o.unten || y0));           // Brüstung
-      if ((o.oben || TUER_H) < y1) stueck(o.von, o.bis, o.oben || TUER_H, y1);   // Sturz
-      pos = o.bis;
+    // Spalten zwischen allen Kanten: so dürfen Öffnungen auch übereinander liegen (Tür unter einem Fensterband)
+    const ls = oeffnungen.map((o) => ({ von: Math.max(a0, o.von), bis: Math.min(a1, o.bis), u: Math.max(y0, o.unten || y0), o: Math.min(y1, o.oben || TUER_H) })).filter((o) => o.bis > o.von);
+    const x = [...new Set([a0, a1, ...ls.flatMap((o) => [o.von, o.bis])])].sort((p, q) => p - q);
+    for (let i = 0; i < x.length - 1; i++) {
+      const m = (x[i] + x[i + 1]) / 2; let y = y0;
+      for (const o of ls.filter((q) => q.von < m && q.bis > m).sort((p, q) => p.u - q.u)) { stueck(x[i], x[i + 1], y, o.u); y = Math.max(y, o.o); }
+      stueck(x[i], x[i + 1], y, y1);
     }
-    stueck(pos, a1, y0, y1);
   }
   return { teile, kasten, alle, sitze, box, wand };
 }
@@ -122,7 +121,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   const R = (id, name, x0, x1, z0, z1, opt = {}) => raeume.push({ id, name, x0, x1, z0, z1, innen: true, ...opt });
 
   // ================= Gelände: Straße, Gehweg, Schulhof, Rasen =================
-  box(-110, 110, -0.3, 0, -120, 80, C.rasen, { art: 'innen' });                 // Grundfläche
+  box(-110, 110, -0.3, -0.03, -120, 80, C.rasen, { art: 'innen' });                 // Grundfläche
   // Straße im Süden (z 44 … 52) mit Mittellinie, Gehwege beidseits
   box(-110, 110, -0.2, -0.01, 44, 52, C.asphalt, { art: 'innen' });
   for (let x = -106; x < 110; x += 6) box(x, x + 3, 0.02, 0.03, 47.9, 48.1, C.streifen, { art: 'innen' });
@@ -131,10 +130,12 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   // Zebrastreifen vor dem Tor
   for (let i = 0; i < 6; i++) box(-6 + i * 2.2, -6 + i * 2.2 + 1.2, 0.02, 0.035, 44.2, 51.8, C.streifen, { art: 'innen' });
   // Schulhof (gepflastert) zwischen Haus und Straße, mit Muster
-  box(-46, 46, 0, 0.06, -2, 40.5, C.pflaster, { art: 'innen' });   // Unterbau; die Steine liegen als Textur darauf (unten)
+  box(-46, 46, 0, 0.035, -2, 40.5, C.pflaster, { art: 'innen' });   // Unterbau; die Steine liegen als Textur darauf (unten)
   // Weg zur Turnhalle (Osten) und zur Werkstatt (Westen)
-  box(46, 62, 0, 0.06, -4, 2, C.pflaster, { art: 'innen' });
-  box(-62, -46, 0, 0.06, -4, 2, C.pflaster, { art: 'innen' });
+  box(46, 62, 0, 0.035, -4, 2, C.pflaster, { art: 'innen' });
+  box(-62, -46, 0, 0.035, -4, 2, C.pflaster, { art: 'innen' });
+  const WEGE = [[43.6, 46, -6.1, -2], [46, 48.4, -6.1, -4], [-51, -46, -8.1, -4], [-46, -45, -8.1, -2]];   // bis an die Türen von Sporthalle und Atelier
+  for (const [x0, x1, z0, z1] of WEGE) box(x0, x1, 0, 0.035, z0, z1, C.pflaster, { art: 'innen' });
   // Mauer mit Tor zur Straße (Tor bei x -8 … 8)
   for (const [a, b] of [[-46, -8], [8, 46]]) {
     box(a, b, 0, 0.9, 39.6, 40.2, C.sockel, { stoss: true });
@@ -248,16 +249,16 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   // Halle x −8 … 8, z −14 … −2 · Gang z −18 … −14 (x −29.8 … 29.8) · Räume nördlich (z −30 … −18) und südlich (z −14 … −2)
   // Böden: Unterbau als Kasten, Fliesen bzw. Dielen als Textur darauf (texturen.js, unten beim Zusammenbau)
   const boeden = [];
-  const fliesen = (x0, x1, z0, z1, c1, c2, s = 1.2) => { box(x0, x1, 0.06, 0.1, z0, z1, c1, { art: 'innen' }); boeden.push({ x0, x1, z0, z1, c1, c2, s }); };
+  const fliesen = (x0, x1, z0, z1, c1, c2, s = 1.2) => { box(x0, x1, 0.06, 0.085, z0, z1, c1, { art: 'innen' }); boeden.push({ x0, x1, z0, z1, c1, c2, s }); };
   const dielenBoden = (x0, x1, z0, z1) => boeden.push({ x0, x1, z0, z1, holz: true });
-  box(-8, 8, 0.06, 0.1, -14, -2.2, C.bodenHalle, { art: 'innen' }); box(-29.8, 29.8, 0.06, 0.1, -18, -14, C.bodenGang, { art: 'innen' });   // Terrazzo mit Spiegelung: unten (glanzBoden)
-  box(-29.8, -16, 0.06, 0.1, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-29.8, -16, -29.8, -18);     // Saal 1.04
-  box(-16, -2, 0.06, 0.1, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-16, -2, -29.8, -18);        // Bibliothek
-  box(-2, 8, 0.06, 0.1, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-2, 8, -29.8, -18);          // Lehrerzimmer
-  box(8, 20, 0.06, 0.1, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(8, 20, -29.8, -18);          // Saal 1.06
+  box(-8, 8, 0.06, 0.085, -14, -2.2, C.bodenHalle, { art: 'innen' }); box(-29.8, 29.8, 0.06, 0.085, -18, -14, C.bodenGang, { art: 'innen' });   // Terrazzo mit Spiegelung: unten (glanzBoden)
+  box(-29.8, -16, 0.06, 0.085, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-29.8, -16, -29.8, -18);     // Saal 1.04
+  box(-16, -2, 0.06, 0.085, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-16, -2, -29.8, -18);        // Bibliothek
+  box(-2, 8, 0.06, 0.085, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(-2, 8, -29.8, -18);          // Lehrerzimmer
+  box(8, 20, 0.06, 0.085, -29.8, -18, C.bodenSaal, { art: 'innen' }); dielenBoden(8, 20, -29.8, -18);          // Saal 1.06
   fliesen(20, 29.8, -29.8, -18, C.bodenGang, C.bodenGang2, 0.8);              // WC
-  box(-29.8, -16, 0.06, 0.1, -14, -2.2, C.bodenHalle2, { art: 'innen' });     // Sekretariat
-  box(-16, -8, 0.06, 0.1, -14, -2.2, C.bodenSaal, { art: 'innen' }); dielenBoden(-16, -8, -14, -2.2);          // SePAS
+  box(-29.8, -16, 0.06, 0.085, -14, -2.2, C.bodenHalle2, { art: 'innen' });     // Sekretariat
+  box(-16, -8, 0.06, 0.085, -14, -2.2, C.bodenSaal, { art: 'innen' }); dielenBoden(-16, -8, -14, -2.2);          // SePAS
   fliesen(8, 29.8, -14, -2.2, C.bodenKantine, C.bodenKantine2, 1.4);          // Kantine
   // Innenwände (3,6 m), Türen 1,3 m breit
   const IW = 0.2, ih = Y;
@@ -532,12 +533,13 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     wand('z', GX1, GZ0, GZ1, 0, GH, D, C.modern, [], { stoss: true });
     for (const o of band) { box(o.von, o.bis, o.unten, o.oben, GZ1 - 0.04, GZ1 + 0.04, C.glas, { art: 'glas' }); box(o.von, o.bis, o.unten, o.oben, GZ0 - 0.04, GZ0 + 0.04, C.glas, { art: 'glas' }); }
     box(GX0 - 0.4, GX1 + 0.4, GH, GH + 0.5, GZ0 - 0.4, GZ1 + 0.4, C.metallDunkel);
-    box(GX0 - 0.2, GX1 + 0.2, 0, 1.0, GZ1 + 0.1, GZ1 + 0.25, C.holz);
+    box(GX0 - 0.2, 44.72, 0, 1.0, GZ1 + 0.1, GZ1 + 0.25, C.holz); box(47.28, GX1 + 0.2, 0, 1.0, GZ1 + 0.1, GZ1 + 0.25, C.holz);   // Holzsockel, an der Tür unterbrochen
+    for (const x of [44.72, 47.2]) box(x, x + 0.08, 0, 2.8, GZ1 - 0.2, GZ1 + 0.27, C.metallDunkel); box(44.72, 47.28, 2.72, 2.8, GZ1 - 0.2, GZ1 + 0.27, C.metallDunkel); box(44.8, 47.2, 0, 0.075, GZ1 - D, GZ1 + D, C.beton, { art: 'innen' });   // Türrahmen
     box(44, 48, 2.8, 3.1, -6, -4.6, C.metallDunkel);
     const st = schild('Hall des sports', 3.2, 0.6, { bg: '#2b3a55', schrift: 'bold 110px system-ui' }); st.position.set(46, 3.6, -5.8); schilder.push(st);
     // --- Boden: helles Sportparkett, darauf drei Spielfelder in eigenen Farben (wie in echten Schulhallen)
     const I0 = GX0 + D / 2, I1 = GX1 - D / 2, J0 = GZ0 + D / 2, J1 = GZ1 - D / 2;
-    box(I0, I1, 0.06, 0.1, J0, J1, C.bodenSport, { art: 'innen' });
+    box(I0, I1, 0.06, 0.085, J0, J1, C.bodenSport, { art: 'innen' });
     boeden.push({ x0: I0, x1: I1, z0: J0, z1: J1, sport: true });
     // Spielfeldlinien als gemalte Folie über dem Parkett (glatte Kreise statt Klötzchen)
     const MZ = -18;
@@ -689,7 +691,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     const tor = [{ von: -50.5, bis: -45.5, unten: 0, oben: 3.6 }];
     const f = []; for (let x = -58; x < -38; x += 4) if (x < -51 || x > -45) f.push({ von: x, bis: x + 2.4, unten: 1.2, oben: 3.4 });
     wand('x', WZ1, WX0, WX1, 0, WH, D, C.beton, [...tor, ...f], { stoss: true });
-    wand('x', WZ0, WX0, WX1, 0, WH, D, C.beton, [], { stoss: true });
+    wand('x', WZ0, WX0, WX1, 0, WH, D, C.beton, [], { stoss: true }); box(-50.5, -45.5, 0, 0.075, WZ1 - D, WZ1 + D, C.beton, { art: 'innen' });
     wand('z', WX0, WZ0, WZ1, 0, WH, D, C.beton, [], { stoss: true }); wand('z', WX1, WZ0, WZ1, 0, WH, D, C.beton, [], { stoss: true });
     for (const o of f) box(o.von, o.bis, o.unten, o.oben, WZ1 - 0.04, WZ1 + 0.04, C.glas, { art: 'glas' });
     // Sheddach
@@ -836,7 +838,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     }
   };
   gruppe.add(flaeche(tA, -110, 110, 44, 52, 0.021, 4, { wolken: true }));
-  const pflM = [flaeche(tP, -46, 46, -2, 40.5, 0.0615, 8, { wolken: true }), flaeche(tP, 46, 62, -4, 2, 0.0615, 8), flaeche(tP, -62, -46, -4, 2, 0.0615, 8)];
+  const pflM = [flaeche(tP, -46, 46, -2, 40.5, 0.0615, 8, { wolken: true }), flaeche(tP, 46, 62, -4, 2, 0.0615, 8), flaeche(tP, -62, -46, -4, 2, 0.0615, 8), ...WEGE.map(([x0, x1, z0, z1]) => flaeche(tP, x0, x1, z0, z1, 0.0615, 8))];
   for (const m of pflM) gruppe.add(m);
   // Halle und Gang: Terrazzo, in dem sich der Raum spiegelt, mit Randstreifen und Windrose
   {

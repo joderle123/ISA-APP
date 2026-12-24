@@ -39,9 +39,9 @@ export function wcSpiegelwand(box, B, C) {
 // Lehrerzimmer: Pendelleuchten über dem Tisch, Vorhänge, Jahresplaner und gerahmte Bilder
 export function lehrerzimmer(box, B, C, DECKE, bild) {
   for (const x of [1.4, 3.0, 4.6]) {
-    B.teile.rund.push(haengelampe('#d9a03a', x, 2.25, -24));
-    const g = new THREE.CircleGeometry(0.2, 24).toNonIndexed(); g.rotateX(Math.PI / 2); g.translate(x, 2.35, -24); B.teile.rund.push(einfaerben(g, C.licht));
-    box(x - 0.006, x + 0.006, 2.57, DECKE, -24.006, -23.994, h('#2b2b33'), I);
+    B.teile.rund.push(haengelampe('#d9a03a', x, 2.92, -24));
+    const g = new THREE.CircleGeometry(0.2, 24).toNonIndexed(); g.rotateX(Math.PI / 2); g.translate(x, 3.02, -24); B.teile.rund.push(einfaerben(g, C.licht));
+    box(x - 0.006, x + 0.006, 3.24, DECKE, -24.006, -23.994, h('#2b2b33'), I);
   }
   for (const k of B.alle.filter((q) => q.art === 'glas' && q.x0 > -2 && q.x1 < 8 && q.z1 < -29.5 && q.z0 > -30.2 && q.y0 > 0.5 && q.y1 < DECKE)) {   // Stoffbahnen links und rechts jedes Fensters
     const z = -29.62, o = k.y1 + 0.16, u = k.y0 - 0.32;

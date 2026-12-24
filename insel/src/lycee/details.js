@@ -182,9 +182,9 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
     const x = 11.5 + r * 4.4, z = -10.6 + c * 5.2;
     for (const dz of [-0.6, 0.6]) {
-      B.teile.rund.push(haengelampe('#2f4f45', x, 2.4, z + dz));
-      const lampe = new THREE.CircleGeometry(0.2, 24); lampe.rotateX(Math.PI / 2); lampe.translate(x, 2.5, z + dz); geo(lampe, C.licht, 'licht');
-      box(x - 0.006, x + 0.006, 2.72, DECKE, z + dz - 0.006, z + dz + 0.006, hex('#2b2b33'), { art: 'innen' });
+      B.teile.rund.push(haengelampe('#2f4f45', x, 2.92, z + dz));
+      const lampe = new THREE.CircleGeometry(0.2, 24); lampe.rotateX(Math.PI / 2); lampe.translate(x, 3.02, z + dz); geo(lampe, C.licht, 'licht');
+      box(x - 0.006, x + 0.006, 3.24, DECKE, z + dz - 0.006, z + dz + 0.006, hex('#2b2b33'), { art: 'innen' });
     }
     if ((r + c) % 2 === 0 && !PAUSE_ECKE(r, c)) for (const [dx, dz] of [[-0.25, -0.5], [0.25, 0.5]]) {
       box(x + dx - 0.17, x + dx + 0.17, 0.77, 0.79, z + dz - 0.24, z + dz + 0.24, [hex('#e9b949'), hex('#4f88c8'), hex('#e85d75')][(r + (dx > 0 ? 1 : 0)) % 3], { art: 'innen' });
@@ -279,7 +279,7 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
     const tuffs = ['natur/Grass_Common_Short', 'natur/Grass_Wispy_Tall', 'natur/Clover_1', 'natur/Flower_3_Group', 'natur/Flower_4_Group', 'natur/Grass_Common_Short'];
     for (let i = 0; i < 420; i++) {
       const x = -108 + rnd() * 216, z = -84 + rnd() * 160;
-      if (!(x < -47 || x > 47 || z < -76 || z > 57) || !leer(x, z, 0.5)) continue;   // nur auf Rasen außen herum
+      if (!(x < -47 || x > 47 || z < -76 || z > 57) || !leer(x, z, 0.5) || (x > -52 && x < -44 && z > -9 && z < 3)) continue;   // nur auf Rasen außen herum
       const m = tuffs[(rnd() * tuffs.length) | 0];
       setze(m, x, z, /Flower/.test(m) ? 0.55 + rnd() * 0.3 : 0.4 + rnd() * 0.35);
     }

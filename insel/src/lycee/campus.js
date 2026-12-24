@@ -109,10 +109,10 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
 
   // ================= Innenhof mit Bogengängen =================
   const H = CAMPUS.hof;
-  box(H.x0, H.x1, 0, 0.06, H.z0, H.z1, C.pflaster, { art: 'innen' }); boden(H.x0, H.x1, H.z0, H.z1, 'pflaster');
+  box(H.x0, H.x1, 0, 0.035, H.z0, H.z1, C.pflaster, { art: 'innen' }); boden(H.x0, H.x1, H.z0, H.z1, 'pflaster');
   // Wege seitlich am Haupthaus vorbei nach hinten
-  box(-36, -30, 0, 0.06, -46, -2, C.pflaster, { art: 'innen' }); boden(-36, -30, -46, -2, 'pflaster');
-  box(30, 34, 0, 0.06, -46, -2, C.pflaster, { art: 'innen' }); boden(30, 34, -46, -2, 'pflaster');
+  box(-36, -30, 0, 0.035, -46, -2, C.pflaster, { art: 'innen' }); boden(-36, -30, -46, -2, 'pflaster');
+  box(30, 34, 0, 0.035, -46, -2, C.pflaster, { art: 'innen' }); boden(30, 34, -46, -2, 'pflaster');
   for (const [xa, xo, s] of [[-26, -30, -1], [26, 30, 1]]) {
     // innen: Bögen zum Hof · außen: Mauer mit Tor und kleinen Fenstern · oben: flaches Dach mit Schiefer
     bogenWand('z', xa, H.z0, H.z1, 4.2, 8, 0.5, C.sandstein);
@@ -176,7 +176,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     box(X0 - 0.1, X1 + 0.1, F - 0.05, F + 0.06, zc - 0.06, zc + 0.06, C.metall);
     for (const z of [-48.6, -45.6]) { box(11, 19, 0, 0.5, z - 0.6, z + 0.6, C.holz, { art: 'innen', stoss: true }); box(11.1, 18.9, 0.5, 0.55, z - 0.5, z + 0.5, erde, { art: 'innen' });
       box(10.98, 19.02, 0.5, 0.56, z - 0.62, z - 0.5, C.holzHell, { art: 'innen' }); box(10.98, 19.02, 0.5, 0.56, z + 0.5, z + 0.62, C.holzHell, { art: 'innen' }); }
-    boden(X0 + 0.08, X1 - 0.08, Z0 + 0.08, Z1 - 0.08, { c1: '#b98463', c2: '#a87252', s: 0.6 }); box(X0 + 0.08, X1 - 0.08, 0.06, 0.09, Z0 + 0.08, Z1 - 0.08, hex('#a7a9a6'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
+    boden(X0 + 0.08, X1 - 0.08, Z0 + 0.08, Z1 - 0.08, { c1: '#b98463', c2: '#a87252', s: 0.6 }); box(X0 + 0.08, X1 - 0.08, 0.06, 0.08, Z0 + 0.08, Z1 - 0.08, hex('#a7a9a6'), { art: 'innen' });   // trockener Boden: hier liegt nie Schnee
     // hinteres Beet: Tomaten an Stäben · vorderes Beet: Salat, Kräuter, Blumen
     for (let i = 0; i < 9; i++) P('eigen/tomate', 11.6 + i * 0.85, -48.6 + (i % 2 ? 0.18 : -0.18), i * 1.3, { h: 1.25 + (i % 3) * 0.12, y: 0.47 });
     for (let i = 0; i < 6; i++) for (const d of [-0.24, 0.24]) P('eigen/salat', 11.5 + i * 0.52 + (d > 0 ? 0.2 : 0), -45.6 + d, i * 2.1 + d, { s: 0.46, y: 0.47 });
@@ -217,7 +217,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   for (const x of [N.x0, N.x1]) { const s = x < 0 ? -1 : 1; box(x + s * 0.1, x + s * 0.3, 0, 0.8, N.z0, N.z1, C.sockel); box(x + s * 0.1, x + s * 0.38, 5.0, 5.25, N.z0 - 0.3, N.z1 + 0.3, C.gesims); }
   // Portale: Stufen, Säulen, Rundbogen-Giebel
   for (const xm of [-14, 14]) {
-    box(xm - 2.4, xm + 2.4, 0, 0.16, N.z1, N.z1 + 1.4, C.beton);
+    box(xm - 2.4, xm + 2.4, 0, 0.16, N.z1 + D / 2 - 0.02, N.z1 + 1.4, C.beton); box(xm - 1.5, xm + 1.5, 0, 0.13, N.z1 - D / 2 - 0.06, N.z1 + D / 2, C.beton, { art: 'innen' });
     for (const x of [xm - 2.1, xm + 2.1]) box(x - 0.25, x + 0.25, 0, 3.8, N.z1 + 0.2, N.z1 + 0.7, C.gesims, { stoss: true });
     box(xm - 2.6, xm + 2.6, 3.8, 4.1, N.z1, N.z1 + 0.95, C.gesims);
     const sh = new THREE.Shape(); sh.absarc(0, 0, 2.5, 0, Math.PI, false); sh.closePath();
@@ -231,10 +231,11 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
   box(N.x0 + D / 2, N.x1 - D / 2, Y, Y + 0.12, N.z0 + D / 2, N.z1 - D / 2, C.decke, { art: 'innen' });
   wand('z', 0, N.z0, N.z1, 0, Y, D, C.innenWand, [{ von: -64.2, bis: -61.8, unten: 0, oben: TUER_H + 0.3 }], { stoss: true, art: 'innen' });
   boden(N.x0 + D / 2, -D / 2, N.z0 + D / 2, N.z1 - D / 2, 'holz'); boden(D / 2, N.x1 - D / 2, N.z0 + D / 2, N.z1 - D / 2, 'holz');
-  box(N.x0 + D / 2, N.x1 - D / 2, 0.06, 0.1, N.z0 + D / 2, N.z1 - D / 2, C.bodenSaal || C.holz, { art: 'innen' });
+  box(N.x0 + D / 2, N.x1 - D / 2, 0.06, 0.085, N.z0 + D / 2, N.z1 - D / 2, C.bodenSaal || C.holz, { art: 'innen' });
   // Innenwände: Holzvertäfelung unten
   for (const [a0, a1] of [[N.x0 + D, -D / 2], [D / 2, N.x1 - D]]) {
-    for (const [b0, b1] of [[a0, (a0 < -1 ? -14 : 14) - 1.5], [(a0 < -1 ? -14 : 14) + 1.5, a1]]) box(b0, b1, 0.1, 1.3, N.z1 - D / 2 - 0.06, N.z1 - D / 2, C.holz, { art: 'innen' });   // Türen frei box(a0, a1, 0.1, 1.3, N.z0 + D / 2, N.z0 + D / 2 + 0.06, C.holz, { art: 'innen' });
+    for (const [b0, b1] of [[a0, (a0 < -1 ? -14 : 14) - 1.5], [(a0 < -1 ? -14 : 14) + 1.5, a1]]) box(b0, b1, 0.1, 1.3, N.z1 - D / 2 - 0.06, N.z1 - D / 2, C.holz, { art: 'innen' });   // Türen frei
+    box(a0, a1, 0.1, 1.3, N.z0 + D / 2, N.z0 + D / 2 + 0.06, C.holz, { art: 'innen' });
   }
 
   // --- Aula: Bühne, Vorhang, Klavier, Stuhlreihen, Kronleuchter ---
@@ -374,8 +375,8 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
 
   // ---------- Neubau: Holz und Glas, Flachdach mit Solarzellen ----------
   const X0 = 40, X1 = 64, Z0 = -62, Z1 = -38, H = 4.4, Y = 3.9;
-  box(30, 40, 0, 0.06, -52, -48, C.pflaster, { art: 'innen' }); boden(30, 40, -52, -48, 'pflaster');
-  box(30, 34, 0, 0.06, -60, -46, C.pflaster, { art: 'innen' }); boden(30, 34, -60, -46, 'pflaster');
+  box(30, 40, 0, 0.035, -52, -48, C.pflaster, { art: 'innen' }); boden(30, 40, -52, -48, 'pflaster');
+  box(30, 34, 0, 0.035, -60, -46, C.pflaster, { art: 'innen' }); boden(30, 34, -60, -46, 'pflaster');
   const glas = (achse, fest, a0, a1) => { const l = []; for (let a = a0; a < a1 - 1; a += 3) l.push({ von: a + 0.2, bis: a + 2.8, unten: 0.6, oben: 3.6 }); return l; };
   const westF = glas('z', X0, Z0 + 1, Z1 - 1).filter((o) => o.bis < -51.4 || o.von > -48.6);
   wand('z', X0, Z0, Z1, 0, H, D, C.modern, [{ von: -51.2, bis: -48.8, unten: 0, oben: 2.9 }, ...westF], { stoss: true });
@@ -394,7 +395,7 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
   for (let x = X0 + 2; x < X1 - 2; x += 3.2) for (let z = Z0 + 2; z < Z1 - 2; z += 4) { const g = new THREE.BoxGeometry(2.8, 0.08, 1.7); g.rotateX(-0.35); g.translate(x + 1.4, H + 0.75, z + 0.9); geo(g, hex('#24345c')); }
   { const t = schild('Neubau · Musik · Kunst · Informatik', 5.6, 0.5, { bg: '#2b3a55', schrift: 'bold 96px system-ui' }); t.position.set(X0 - 0.36, 3.3, -50); t.rotation.y = -Math.PI / 2; schilder.push(t); }
   box(X0 + D / 2, X1 - D / 2, Y, Y + 0.1, Z0 + D / 2, Z1 - D / 2, C.deckeHell, { art: 'licht' });   // Rasterdecke wie im Haupthaus
-  box(X0 + D / 2, X1 - D / 2, 0.06, 0.1, Z0 + D / 2, Z1 - D / 2, hex('#cfd6d9'), { art: 'innen' });
+  box(X0 + D / 2, X1 - D / 2, 0.06, 0.085, Z0 + D / 2, Z1 - D / 2, hex('#cfd6d9'), { art: 'innen' });
   boden(X0 + D / 2, 44, Z0 + D / 2, Z1 - D / 2, { c1: '#d6dcdf', c2: '#c9d0d3', s: 1.2 });
   boden(44, X1 - D / 2, Z0 + D / 2, Z1 - D / 2, 'holz');
   // Flur (Westen) und drei Räume
@@ -498,6 +499,6 @@ export function baueCampus2({ B, P, R, schilder, C, schild, stuhl, boden, extra,
   box(SX1 - 0.4, SX1 + 5.2, 4.4, 4.6, -22.3, 6.3, C.metallDunkel);
   { const t = schild('Stade Annexe', 3.6, 0.6, { bg: '#2fb8a8', schrift: 'bold 110px system-ui' }); t.position.set(SX1 + 5.0, 3.6, -8); t.rotation.y = -Math.PI / 2; schilder.push(t); const t2 = t.clone(); t2.rotation.y = Math.PI / 2; t2.position.x = SX1 + 4.38; schilder.push(t2); }
   // Weg vom Hof zum Sportplatz (Durchgang in der Hofmauer bei z 4 … 8)
-  box(-68, -46, 0, 0.06, 4, 8, C.pflaster, { art: 'innen' }); boden(-68, -46, 4, 8, 'pflaster');
+  box(-68, -46, 0, 0.035, 4, 8, C.pflaster, { art: 'innen' }); boden(-68, -46, 4, 8, 'pflaster');
   for (const z of [-30, -18, -6, 10]) P('platz/lantern', SX1 + 6.2, z, 0, { h: 2.6 });
 }
