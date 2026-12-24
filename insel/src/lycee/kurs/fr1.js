@@ -5,6 +5,7 @@
 // Aufbau wie der Test: Ex. 1 Les jours · Ex. 2 L’heure + Emploi du temps · Ex. 3 Être/avoir · Ex. 4 Aller · Ex. 5 Texte · Ex. 6 Production.
 // Lernkarten mit Kästen 0–3: richtig → +1 (Kasten 3 „sicher“ erst an einem anderen Tag), falsch → −1 und gleich nochmal.
 // Erst erkennen (antippen), dann bauen (Kacheln), dann selbst schreiben (wie im Test).
+import { bossBild } from './boss.js';
 import { esc, schriftBereit, blattNeu, schrift, rund, umbruch, kopfband, fuss, blattZeigen, BLATT_B, BLATT_H } from './rahmen.js';
 import * as D from './fr1-daten.js';
 import { FR1_TON } from './fr1-ton.js';   // Aufnahmen (tools/fr1-ton/aufnehmen.py)
@@ -722,7 +723,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
         '<span class="pf-ez-t"><b>' + esc(s.t) + '</b><small>' + s.ex + ' · ' + s.punkte + ' Punkte im Test</small></span>' +
         '<span class="pf-ez-r"><span class="pf-ez-s">' + [w.l, w.u, ok].map((x, j) => '<i class="' + (x ? 'ok' : '') + '" title="' + SCHRITT[['lernen', 'ueben', 'test'][j]][2] + '">' + (j + 1) + '</i>').join('') + '</span><span class="pf-ez-st">' + stat + '</span></span></button>';
     };
-    const el = R.seite('<div class="pf-boss klein"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Dein Gegner</span><h2>LE TEST · Module 1</h2><p>Les jours, l’heure et les verbes · 60 Punkte</p></div>' +
+    const el = R.seite('<div class="pf-boss klein"><div class="pf-boss-kopf"><span class="pf-boss-fig">' + bossBild({ fach: 'fr', nr: 1 }) + '</span><div><span class="kr-kicker">Dein Gegner</span><h2>LE TEST · Module 1</h2><p>Les jours, l’heure et les verbes · 60 Punkte</p></div>' +
       '<div class="pf-serie"><b>🔥 ' + sr + '</b><small>' + (sr === 1 ? 'Tag' : 'Tage') + ' in Folge</small></div></div>' +
       '<div class="pf-hp"><i style="width:' + Math.round(hp / 60 * 100) + '%"></i><span>❤️ ' + hp + ' / 60 PV</span></div>' +
       '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + prog + ' / 60</b>' + (stand.prog0 != null && prog > stand.prog0 ? ' <span class="pf-plus">▲ +' + (prog - stand.prog0) + ' seit dem Start</span>' : '') + (beste ? ' · Test blanc: <b>' + fmt(beste) + '</b>' : '') + '</p></div>' +
@@ -836,7 +837,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
     return schrittEnde({ kicker: (s ? s.sy + ' ' + s.t + ' · ② Üben' : '🔁 Wiederholen'), titel: 'Runde geschafft',
       inhalt: '<div class="pf-gross">' + richtig + ' / ' + gezaehlt + '</div><p class="kr-lead">richtig' + (maxCombo >= 3 ? ' · beste Combo: 🔥 ' + maxCombo : '') + '</p>' +
         '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + nachher + ' / 60</b>' + (nachher > vorher ? ' <span class="pf-plus">▲ +' + (nachher - vorher) + '</span>' : '') + '</p>' +
-        (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((x) => x.sy + ' ' + esc(x.t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">🪙 +' + j + ' Jetons für den Shop</p>' : '') +
+        (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((x) => x.sy + ' ' + esc(x.t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">💰 +' + j + ' Jetons für den Shop</p>' : '') +
         (fehlerHeute.length ? fehlerHtml(fehlerHeute, 'Das übst du nochmal – es kommt wieder:') : '<p class="pf-neu">Keine Fehler. Stark!</p>') });
   }
 
@@ -1095,7 +1096,7 @@ export function testFr1Spiel({ R, stand, sichern, fertig, jetons = () => {} }) {
   }
   async function probe() {
     if (!stand.probe) {
-      const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Bosskampf</span><h2>Test blanc – der ganze Probe-Test</h2><p>Genau wie der echte Test: alle Teile, 60 Punkte, neue Aufgaben.</p></div></div>' +
+      const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">' + bossBild({ fach: 'fr', nr: 1 }) + '</span><div><span class="kr-kicker">Bosskampf</span><h2>Test blanc – der ganze Probe-Test</h2><p>Genau wie der echte Test: alle Teile, 60 Punkte, neue Aufgaben.</p></div></div>' +
         '<ul class="pf-regelliste"><li>Keine Tipps, keine Lösungen zwischendurch – wie im Test.</li><li>Nach jedem Teil siehst du deine Punkte und deine Fehler – mit Erklärung.</li><li>Du kannst nach jedem Teil Pause machen und später weiter.</li><li>Ab <b>45 Punkten</b> ist der Boss besiegt: 👑 Krone „Bien joué“.</li></ul>' +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">⚔️ Bosskampf starten</button><button type="button" class="kr-btn" data-w="zurueck">← Lieber noch üben</button></div></div>', { schmal: true, aufgabe: 'Starte den Probe-Test – oder üb noch.' });
       const { w } = await R.warte(el, '[data-w]'); if (w !== 'los') return null;

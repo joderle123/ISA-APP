@@ -2045,3 +2045,33 @@
 }
 .kp-opt.kurz .kr-wahl { min-height: 0; padding: 14px 18px; }
 .kp-opt.kurz .kr-wahl b { font-size: 17px; }
+
+/* Gegner der Prüfungs-Trainings (boss.js) und Übungsrunde als Duell */
+.boss { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); }
+.boss .b-ganz { transform-origin: 120px 216px; animation: bossAtmen 2.6s ease-in-out infinite; } .boss .b-arm { animation: bossArm 2.6s ease-in-out infinite; } .boss .b-arm.l { transform-origin: 50px 138px; } .boss .b-arm.r { transform-origin: 190px 138px; animation-direction: reverse; }
+.boss .b-auge { animation: bossBlinzeln 4.6s infinite; } .boss .b-pup { animation: bossSchauen 6s ease-in-out infinite; } .boss .b-aua, .boss .b-oh, .boss .b-sterne { display: none; }
+.boss.hit .b-ganz { animation: bossTreffer .55s cubic-bezier(.3, 1.4, .5, 1) 1, bossAtmen 2.6s .6s ease-in-out infinite; } .boss.hit .b-grins { display: none; } .boss.hit .b-oh { display: block; }
+.boss.lacht .b-ganz { animation: bossLachen .38s ease-in-out 3, bossAtmen 2.6s 1.2s ease-in-out infinite; }
+.boss.ko .b-ganz { animation: bossKo 2.4s ease-in-out infinite; } .boss.ko .b-augen, .boss.ko .b-braue, .boss.ko .b-grins { display: none; } .boss.ko .b-aua, .boss.ko .b-oh, .boss.ko .b-sterne { display: block; } .boss.ko .b-arm { animation: none; transform: rotate(0); } .boss .b-sterne { transform-origin: 120px 34px; animation: bossSterne 2.4s ease-in-out infinite; }
+@keyframes bossAtmen { 50% { transform: scale(1.025, .965); } }
+@keyframes bossArm { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+@keyframes bossBlinzeln { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes bossSchauen { 0%, 30%, 100% { transform: translate(0, 0); } 40%, 60% { transform: translate(-4px, 3px); } 70%, 90% { transform: translate(4px, 1px); } }
+@keyframes bossTreffer { 0% { transform: none; filter: brightness(2.6); } 25% { transform: translateX(20px) rotate(13deg) scale(.88, 1.06); filter: brightness(1.7); } 60% { transform: translateX(-6px) rotate(-5deg) scale(1.06, .95); } 100% { transform: none; filter: none; } }
+@keyframes bossLachen { 50% { transform: translateY(-9px) scale(1.03, .98); } }
+@keyframes bossKo { 0%, 100% { transform: rotate(-9deg) scale(1.03, .93); } 50% { transform: rotate(9deg) scale(1.03, .93); } }
+@keyframes bossSterne { 0%, 100% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
+.pf-boss-fig { width: 128px; flex: none; animation: none; filter: none; } .pf-boss.klein .pf-boss-fig { width: 112px; margin: -8px 0; }
+.pf-duell { display: flex; align-items: flex-end; gap: 14px; margin-bottom: -14px; } .pf-duell-l { flex: 1; min-width: 0; padding-bottom: 26px; } .pf-duell-b { position: relative; flex: none; width: 150px; margin-right: 18px; }
+.pf-hp.duell { height: 24px; margin: 6px 0 0; max-width: 420px; } .pf-hp.duell > span { font-size: 13px; padding: 0 10px; } .pf-hp.duell > i { transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.pf-schaden { position: absolute; left: 50%; top: 4%; opacity: 0; font-size: 34px; font-weight: 1000; color: #ffd166; text-shadow: 0 3px 0 rgba(0, 0, 0, .5), 0 0 16px rgba(255, 160, 60, .6); white-space: nowrap; pointer-events: none; } .pf-schaden.an { animation: pfSchaden 1.1s ease-out both; }
+@keyframes pfSchaden { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -4px) scale(1.25); } 70% { opacity: 1; transform: translate(-50%, -18px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -38px); } }
+.pf-funke { position: absolute; z-index: 5; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: radial-gradient(circle, #fff 20%, #ffd166 45%, rgba(255, 159, 67, 0) 72%); pointer-events: none; }
+.pf-boss-buehne { position: relative; width: 190px; margin: 4px auto 2px; } .pf-boss-buehne.sieg { width: 230px; } .pf-krone { position: absolute; top: -34px; right: -30px; font-size: 62px; transform: rotate(16deg); animation: kr-pop .7s .3s both; } .pf-gross.klein { font-size: clamp(42px, 8vw, 66px); }
+/* Aufgabenseite: große Flächen zum Antippen, nichts klebt am oberen Rand */
+.kr-seite.pf-spiel { position: relative; padding-top: 2vh; } .pf-spiel .pf-aufgabe { position: relative; padding: 24px 24px 22px; background: linear-gradient(165deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), #151d3a; border-width: 2px; box-shadow: 0 22px 50px -26px #000, inset 0 1px 0 rgba(255, 255, 255, .09); }
+.pf-spiel .pf-optionen:not(.viele) { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; } .pf-spiel .pf-opt { min-height: 68px; padding: 10px 18px; font-size: 21px !important; background: linear-gradient(180deg, #2a3560, #212a4e); border: 2px solid rgba(255, 255, 255, .14); box-shadow: 0 5px 0 rgba(0, 0, 0, .35); } .pf-spiel .pf-opt:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); } .pf-spiel .pf-optionen.viele .pf-opt { min-height: 56px; font-size: 18px !important; }
+.pf-spiel .pf-opt.richtig { background: linear-gradient(180deg, #4fe8a8, #2fc583); border-color: #9dffd3; box-shadow: 0 0 26px rgba(61, 220, 151, .45); } .pf-spiel .pf-opt.falsch { background: linear-gradient(180deg, #ff6d81, #e2465d); } .pf-spiel .pf-opt.an { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+@media (max-width: 620px) { .pf-duell-b { width: 104px; margin-right: 6px; } .pf-spiel .pf-aufgabe { padding: 16px 14px; } .pf-spiel .pf-optionen:not(.viele) { grid-template-columns: 1fr 1fr; } .pf-spiel .pf-opt { min-height: 58px; font-size: 18px !important; padding: 8px 10px; } .pf-boss-fig { width: 84px; } .pf-boss.klein .pf-boss-fig { width: 74px; } .pf-boss-buehne { width: 140px; } }
+@media (max-height: 560px) { .pf-duell-b { width: 88px; } .pf-boss-buehne { width: 110px; } }
+.pf-duell + .pf-consigne { margin-top: 20px; }

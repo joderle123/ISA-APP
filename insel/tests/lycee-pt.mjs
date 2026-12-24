@@ -17,7 +17,7 @@ const fehler = [];
 page.on('pageerror', (e) => fehler.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
 const L = (f, a) => page.evaluate(f, a);
-let nr = 0;
+let nr = 0, duellNr = 0;
 const bild = (n) => (process.env.BILDER ? page.screenshot({ path: join(process.env.SHOTS || SHOTS, 'pt-' + KURZ + '-' + String(++nr).padStart(2, '0') + '-' + n + '.png') }) : null);
 
 await page.goto('file://' + DIST + '?test&start=1&figur=1');
@@ -111,6 +111,7 @@ async function bisEnde(falsch = 0, max = 300) {
   const arten = {};
   for (let i = 0; i < max; i++) {
     const r = await schritt(falsch); arten[r] = (arten[r] || 0) + 1;
+    if (process.env.BILDER && /^(wahl|kacheln|tippen|zahl)/.test(r) && await L(() => !!document.querySelector('.pf-duell')) && ++duellNr <= 6) { await page.waitForTimeout(480); await bild('duell-' + r); }
     if (r === 'ende' || r === 'karte') return arten;
     await page.waitForTimeout(r === 'warte' ? 250 : 90);
   }

@@ -14,6 +14,7 @@
 import { esc, schriftBereit, blattNeu, schrift, umbruch, kopfband, fuss, blattZeigen, BLATT_B } from './rahmen.js';
 import { sprich as frSprich, tonStopp as frStopp } from './fr1.js';
 import { zufall, mischen, pruefe, aehnlich, normT } from './pruefung-hilfe.js';
+import { bossBild, duellHtml, bossReaktion } from './boss.js';
 
 const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fmt = (x) => String(x).replace('.', ',');
@@ -102,7 +103,7 @@ export function pruefungSpiel(def) {
 
     // ---------- eine Aufgabe zeigen und auswerten ----------
     const aufgabeText = (A) => ({ wahl: A.mehrfach ? 'Tipp alle passenden an, dann „Prüfen“.' : 'Tipp die richtige Antwort an.', tippen: 'Schreib die Antwort ins Feld, dann „Prüfen“.', kacheln: 'Tipp die Kacheln der Reihe nach an, dann „Prüfen“.' }[A.typ] || '');
-    async function stelle(A, { kopf = '', pruefung = false } = {}) {
+    async function stelle(A, { kopf = '', pruefung = false, nach = null } = {}) {
       const E = ETAPPE[A.st], frageT = String(A.frage).replace(/<[^>]+>/g, '').trim();
       let c = A.consigne || (pruefung && E && E.imTest ? E.imTest[0] : null);
       if (c && SPR !== 'fr' && (!pruefung || frageT.startsWith(c[0].replace(/[.?!]$/, '')))) c = null;   // Deutsch/Mathe: Aufgabe nur im Test zeigen und nie doppelt
@@ -115,7 +116,7 @@ export function pruefungSpiel(def) {
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button>' + (pruefung ? '' : '<button type="button" class="kr-btn" data-w="tipp">💡 Tipp</button>') + '</div>';
       else if (A.typ === 'kacheln') eingabe = '<div class="pf-zeile" aria-label="Deine Antwort"></div><div class="pf-kacheln">' + A.kacheln.map((t, i) => '<button type="button" class="pf-kachel" data-k="' + i + '">' + esc(t) + '</button>').join('') + '</div><div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="pruefen">Prüfen ✓</button><button type="button" class="kr-btn" data-w="leer">↺ Neu</button></div>';
       const el = R.seite(kopf + consigne + '<div class="pf-aufgabe" style="--st:' + (E ? E.farbe : '#5ec8ff') + '">' + (A.text ? A.text : '') + (A.bild ? '<div class="pf-bild">' + A.bild + '</div>' : '') +
-        '<div class="pf-frage" data-vor>' + A.frage + (A.hoer ? ' ' + hoer(A.hoer) : '') + '</div>' + eingabe + '<div class="pf-rueck"></div></div>', { schmal: true, aufgabe: (c && c[1] && SPR === 'fr' ? esc(c[1]) + ' ' : '') + aufgabeText(A) });
+        '<div class="pf-frage" data-vor>' + A.frage + (A.hoer ? ' ' + hoer(A.hoer) : '') + '</div>' + eingabe + '<div class="pf-rueck"></div></div>', { schmal: true, klasse: 'pf-spiel', aufgabe: (c && c[1] && SPR === 'fr' ? esc(c[1]) + ' ' : '') + aufgabeText(A) });
       const rueck = el.querySelector('.pf-rueck');
       let erg = 'falsch', antwort = '', hilfe = false;
       loesungZeigen({ typ: A.typ, loesung: A.typ === 'wahl' ? A.richtig : A.typ === 'kacheln' ? A.folge : (A.loesungen || [])[0] });
@@ -162,6 +163,7 @@ export function pruefungSpiel(def) {
       }
       if (hilfe && erg !== 'falsch') erg = 'hilfe';
       const muster = String(A.muster != null ? A.muster : A.typ === 'wahl' ? [].concat(A.richtig).join(', ') : A.typ === 'kacheln' ? (A.loesungen || [A.folge.join(' ')])[0] : (A.loesungen || [''])[0]);
+      if (nach) nach(erg, el, el.querySelector('.pf-opt.richtig, .pf-ein.richtig, .pf-zeile.richtig'));
       if (!pruefung) {
         const kopfT = erg === 'ok' ? zufall(SPR === 'fr' ? ['✓ Richtig!', '✓ Parfait !', '✓ Bien joué !', '✓ Genau!'] : ['✓ Richtig!', '✓ Genau!', '✓ Super!', '✓ Stark!']) : erg === 'fast' ? '≈ Fast!' : erg === 'hilfe' ? '✓ Richtig – mit Tipp.' : '✗ Noch nicht.';
         rueck.innerHTML = '<div class="kr-hinweis ' + (erg === 'falsch' ? 'schlecht' : 'gut') + '" data-vor><b>' + kopfT + '</b> ' + (erg === 'fast' && A.grund ? A.grund + ' ' : '') +
@@ -248,7 +250,7 @@ export function pruefungSpiel(def) {
           '<span class="pf-ez-t"><b>' + esc(E.t) + '</b><small>' + esc(E.ex) + ' · ' + E.punkte + ' Punkte im Test</small></span>' +
           '<span class="pf-ez-r"><span class="pf-ez-s">' + [w.l, w.u, ok].map((x, j) => '<i class="' + (x ? 'ok' : '') + '" title="' + SCHRITT[['lernen', 'ueben', 'test'][j]][2] + '">' + (j + 1) + '</i>').join('') + '</span><span class="pf-ez-st">' + stat + '</span></span></button>';
       };
-      const el = R.seite('<div class="pf-boss klein"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Dein Gegner</span><h2>' + esc(gegner) + '</h2><p>' + esc(def.thema) + ' · ' + MAX + ' Punkte</p></div>' +
+      const el = R.seite('<div class="pf-boss klein"><div class="pf-boss-kopf"><span class="pf-boss-fig">' + bossBild(def) + '</span><div><span class="kr-kicker">Dein Gegner</span><h2>' + esc(gegner) + '</h2><p>' + esc(def.thema) + ' · ' + MAX + ' Punkte</p></div>' +
         '<div class="pf-serie"><b>🔥 ' + sr + '</b><small>' + (sr === 1 ? 'Tag' : 'Tage') + ' in Folge</small></div></div>' +
         '<div class="pf-hp"><i style="width:' + Math.round(hp / MAX * 100) + '%"></i><span>❤️ ' + hp + ' / ' + MAX + ' PV</span></div>' +
         '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + prog + ' / ' + MAX + '</b>' + (stand.prog0 != null && prog > stand.prog0 ? ' <span class="pf-plus">▲ +' + (prog - stand.prog0) + ' seit dem Start</span>' : '') + (beste ? ' · Probe-Test: <b>' + fmt(beste) + '</b>' : '') + '</p></div>' +
@@ -382,11 +384,12 @@ export function pruefungSpiel(def) {
       const liste = warteschlange(station, n), nochmal = {}, fehlerHeute = [], E = station && ETAPPE[station];
       if (!liste.length) { R.meldung('Hier gibt es noch nichts zu wiederholen. Fang mit Etappe 1 an.'); return null; }
       const name = E ? E.sy + ' ' + esc(E.t) + ' · ② Üben' : '🔁 Wiederholen';
-      let richtig = 0, combo = 0, maxCombo = 0, gezaehlt = 0;
+      let richtig = 0, combo = 0, maxCombo = 0, gezaehlt = 0, leben = liste.length; const lebenMax = liste.length, ruhig = !!document.querySelector('.ly-wenig-bewegung') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       for (let i = 0; i < liste.length; i++) {
         const id = liste[i], A = aufgabeFuer(id); if (!A) continue;
         const kopf = '<div class="pf-runde"><span class="kr-kicker">' + name + ' · ' + (i + 1) + ' / ' + liste.length + '</span><span class="pf-punkte">' + liste.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</span>' + (combo >= 2 ? '<span class="pf-combo">🔥 ' + combo + 'er-Combo</span>' : '') + '</div>';
-        const r = await stelle(A, { kopf }), ok = r.erg !== 'falsch';
+        const nach = (erg, el, von) => { if (erg === 'falsch') bossReaktion(el, 'lacht'); else { leben = Math.max(0, leben - 1); bossReaktion(el, 'hit', { text: combo >= 2 ? '🔥 −1' : '−1', hp: leben, max: lebenMax, von, ruhig }); } };
+        const r = await stelle(A, { kopf: duellHtml(def, leben, lebenMax, kopf), nach }), ok = r.erg !== 'falsch';
         lernen(id, r.erg === 'hilfe' ? 'hilfe' : ok, r.antwort, r.muster); gezaehlt++;
         if (ok) { richtig++; combo++; maxCombo = Math.max(maxCombo, combo); if (combo === 5 || combo === 10) R.meldung('🔥 <b>' + combo + ' richtig hintereinander!</b>'); }
         else { combo = 0; fehlerHeute.push({ t: KARTE[id].t, a: r.antwort, r: r.muster, w: A.warum }); nochmal[id] = (nochmal[id] || 0) + 1; if (nochmal[id] <= 2 && liste.length < n + 6) liste.splice(Math.min(liste.length, i + 3), 0, id); }
@@ -399,9 +402,9 @@ export function pruefungSpiel(def) {
       if (j) jetons(j, F.name + '-Training');
       sichern(); eintrag(); R.ton(nachher > vorher ? 'melodie2' : 'pling');
       return schrittEnde({ kicker: E ? E.sy + ' ' + E.t + ' · ② Üben' : '🔁 Wiederholen', titel: 'Runde geschafft',
-        inhalt: '<div class="pf-gross">' + richtig + ' / ' + gezaehlt + '</div><p class="kr-lead">richtig' + (maxCombo >= 3 ? ' · beste Combo: 🔥 ' + maxCombo : '') + '</p>' +
+        inhalt: '<div class="pf-boss-buehne">' + bossBild(def, leben <= 0 ? 'ko' : '') + '</div><div class="pf-gross">' + richtig + ' / ' + gezaehlt + '</div><p class="kr-lead">richtig' + (maxCombo >= 3 ? ' · beste Combo: 🔥 ' + maxCombo : '') + '</p>' +
           '<p class="pf-prog">Wenn heute Test wäre: <b>ca. ' + nachher + ' / ' + MAX + '</b>' + (nachher > vorher ? ' <span class="pf-plus">▲ +' + (nachher - vorher) + '</span>' : '') + '</p>' +
-          (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((s) => ETAPPE[s].sy + ' ' + esc(ETAPPE[s].t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">🪙 +' + j + ' Jetons für den Shop</p>' : '') +
+          (neuSterne.length ? '<p class="pf-neu">⭐ Neuer Stern: ' + neuSterne.map((s) => ETAPPE[s].sy + ' ' + esc(ETAPPE[s].t)).join(' · ') + '</p>' : '') + (j ? '<p class="pf-neu">💰 +' + j + ' Jetons für den Shop</p>' : '') +
           (fehlerHeute.length ? fehlerHtml(fehlerHeute, 'Das übst du nochmal – es kommt wieder:') : '<p class="pf-neu">Keine Fehler. Stark!</p>') });
     }
 
@@ -461,7 +464,7 @@ export function pruefungSpiel(def) {
     // ---------- Bosskampf: der ganze Probe-Test ----------
     async function probe() {
       if (!stand.probe) {
-        const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">👾</span><div><span class="kr-kicker">Bosskampf</span><h2>Probe-Test – der ganze Test</h2><p>Alle ' + REIHE.length + ' Teile, ' + MAX + ' Punkte, neue Aufgaben.</p></div></div>' +
+        const el = R.seite('<div class="pf-boss gross"><div class="pf-boss-kopf"><span class="pf-boss-fig">' + bossBild(def) + '</span><div><span class="kr-kicker">Bosskampf</span><h2>Probe-Test – der ganze Test</h2><p>Alle ' + REIHE.length + ' Teile, ' + MAX + ' Punkte, neue Aufgaben.</p></div></div>' +
           '<ul class="pf-regelliste"><li>Keine Tipps, keine Lösungen zwischendurch – wie im Test.</li><li>Nach jedem Teil siehst du deine Punkte und deine Fehler – mit Erklärung.</li><li>Du kannst nach jedem Teil Pause machen und später weiter.</li><li>Ab <b>' + ZIEL + ' Punkten</b> ist der Boss besiegt' + (def.belohnung ? ': ' + esc(def.belohnung[0]) + ' für die Garderobe.' : '.') + '</li></ul>' +
           '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="los">⚔️ Bosskampf starten</button><button type="button" class="kr-btn" data-w="zurueck">← Lieber noch üben</button></div></div>', { schmal: true, aufgabe: 'Starte den Probe-Test – oder üb noch.' });
         const { w } = await R.warte(el, '[data-w]'); if (w !== 'los') return null;
@@ -476,8 +479,8 @@ export function pruefungSpiel(def) {
         P.p[P.teil] = pkt; P.teil++; sichern();
         const sum = P.p.reduce((a, x) => a + x, 0);
         R.ton(pkt >= max * 0.75 ? 'melodie2' : 'pling');
-        const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">' + esc(name) + '</span><div class="pf-gross">' + fmt(pkt) + ' / ' + max + '</div><p class="kr-lead">' + (pkt >= max * 0.9 ? '💥 Volltreffer!' : pkt >= max * 0.6 ? '💥 Treffer!' : 'Der Boss hält noch. Weiter!') + '</p>' +
-          '<div class="pf-hp gross"><i style="width:' + Math.round(Math.max(0, MAX - sum) / MAX * 100) + '%"></i><span>👾 ' + fmt(Math.max(0, MAX - sum)) + ' PV übrig · du hast ' + fmt(sum) + ' Punkte</span></div>' +
+        const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">' + esc(name) + '</span><div class="pf-boss-buehne">' + bossBild(def, MAX - sum <= 0 ? 'ko' : pkt > 0 ? 'hit' : 'lacht') + '<b class="pf-schaden an">−' + fmt(pkt) + '</b></div><div class="pf-gross klein">' + fmt(pkt) + ' / ' + max + '</div><p class="kr-lead">' + (pkt >= max * 0.9 ? '💥 Volltreffer!' : pkt >= max * 0.6 ? '💥 Treffer!' : 'Der Boss hält noch. Weiter!') + '</p>' +
+          '<div class="pf-hp gross"><i style="width:' + Math.round(Math.max(0, MAX - sum) / MAX * 100) + '%"></i><span>❤️ ' + fmt(Math.max(0, MAX - sum)) + ' PV übrig · du hast ' + fmt(sum) + ' Punkte</span></div>' +
           (ETAPPE[st].schreiben ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : '') + fehlerHtml(Fs, 'Richtig wäre:') +
           '<div class="kr-knoepfe">' + (P.teil < REIHE.length ? '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter: ' + esc(ETAPPE[REIHE[P.teil]].t) + ' ➜</button><button type="button" class="kr-btn" data-w="pause">⏸ Pause – später weiter</button>' : '<button type="button" class="kr-btn haupt" data-w="weiter">Zum Ergebnis ➜</button>') + '</div></div>', { schmal: true, aufgabe: 'Schau dir deine Punkte und Fehler an. Dann weiter – oder Pause.' });
         const { w } = await R.warte(el, '[data-w]');
@@ -489,7 +492,7 @@ export function pruefungSpiel(def) {
       jetons(5 + (besiegt && !warBesiegt ? 10 : 0), besiegt ? 'Boss besiegt!' : 'Probe-Test');
       eintrag(); R.ton(besiegt ? 'melodie2' : 'pling');
       const schwach = REIHE.filter((st, i) => P.p[i] < ETAPPE[st].punkte * 0.75).map((st) => ETAPPE[st].sy + ' ' + ETAPPE[st].t);
-      const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">Probe-Test · Ergebnis</span>' + (besiegt ? '<div class="pf-sieg">👑</div><h2 class="kr-h2">Boss besiegt!</h2>' : '<h2 class="kr-h2">Der Boss lebt noch – aber er wackelt.</h2>') +
+      const el = R.seite('<div class="kr-mitte"><span class="kr-kicker">Probe-Test · Ergebnis</span>' + (besiegt ? '<div class="pf-boss-buehne sieg">' + bossBild(def, 'ko') + '<span class="pf-krone">👑</span></div><h2 class="kr-h2">Boss besiegt!</h2>' : '<div class="pf-boss-buehne">' + bossBild(def, 'hit') + '</div><h2 class="kr-h2">Der Boss lebt noch – aber er wackelt.</h2>') +
         '<div class="pf-deckblatt">' + REIHE.map((st, i) => '<div class="' + (P.p[i] < ETAPPE[st].punkte * 0.75 ? 'schwach' : '') + '"><small>' + esc(ETAPPE[st].ex + ' ' + ETAPPE[st].t) + '</small><b>' + fmt(P.p[i]) + ' / ' + ETAPPE[st].punkte + '</b></div>').join('') + '<div class="total"><small>TOTAL</small><b>' + fmt(sum) + ' / ' + MAX + '</b></div></div>' +
         '<p class="kr-lead">' + (besiegt ? 'Mit diesem Ergebnis kannst du ruhig in den Test gehen.' + (def.belohnung ? ' ' + esc(def.belohnung[0]) + ' wartet in der Garderobe.' : '') : 'Ab ' + ZIEL + ' ist der Boss besiegt.') + '</p>' +
         (schwach.length ? '<p class="pf-neu">Hier holst du noch Punkte: ' + schwach.map(esc).join(' · ') + '</p><p class="kr-leise">In der Übersicht: Etappe antippen ➜ ② Üben und ③ Wie im Test.</p>' : '') +
