@@ -1,0 +1,23 @@
+// Beat-Studio: Fenster, Malen, Stimmung, Zurück, Plätze, Tanzfläche, Klang (im Offline-Rechner gemessen)
+import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+let ok = 0, rot = 0; const pruefe = (n, x, z) => { if (x) { ok++; console.log('✓ ' + n); } else { rot++; console.log('✗ ' + n, JSON.stringify(z)); } };
+const DIST = process.env.DIST || new URL('../dist/lycee.html', import.meta.url).pathname;
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: +(process.env.B || 1024), height: +(process.env.H || 768) } }); const fehler = []; p.on('pageerror', (e) => fehler.push(String(e)));
+await p.goto(pathToFileURL(DIST) + '?test&start=1&figur=1&q=low'); await p.waitForFunction(() => window.LYCEE && LYCEE.ia && LYCEE.zustand && LYCEE.steuerung.figur, null, { timeout: 120000 }); await p.waitForTimeout(1500);
+await p.mouse.click(5, 300);
+const auf = () => p.evaluate(() => { LYCEE.ui.ebeneZu(); LYCEE.schritte.ende(false); const e = LYCEE.ia.liste.find((i) => i.tu === 'keyboard'); LYCEE.steuerung.teleport(e.x, e.z, 0); LYCEE.ia.tu(e); });
+await auf(); await p.waitForSelector('.ly-k-beat'); const bild = async (n) => { if (process.env.BILD) await p.screenshot({ path: process.env.BILD + n + '.png' }); };
+const stand = () => p.evaluate(() => JSON.parse(JSON.stringify(LYCEE.zustand.merke.beats))); let s = await stand();
+pruefe('drei Plätze mit fertigen Ideen', s.liste.length === 3 && s.liste.every((x) => x.m.some(Boolean)), s);
+await p.waitForTimeout(1500); await bild(0); pruefe('spielt sofort, Spalte läuft mit', await p.evaluate(() => /Stop/.test(document.querySelector('.bs-play').textContent) && document.querySelectorAll('[data-z].j').length === 10));
+const z = (q) => p.evaluate((q) => { const r = document.querySelector('[data-z="' + q + '"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
+const v = s.liste[0].m[3], A = await z('3-0'), E = await z('3-7'); await p.mouse.move(...A); await p.mouse.down(); await p.mouse.move(...E, { steps: 20 }); await p.mouse.up(); s = await stand(); pruefe('Ziehen malt acht Felder', (s.liste[0].m[3] & 255) === 255, s.liste[0].m);
+await p.click('[data-a="undo"]'); s = await stand(); pruefe('Zurück nimmt den Strich zurück', s.liste[0].m[3] === v, s.liste[0].m);
+await p.click('[data-s="ruhig"]'); s = await stand(); pruefe('Stimmung wechselt Tempo und Idee', s.liste[0].a === 'ruhig' && s.liste[0].bpm === 74, s.liste[0]); await bild(1);
+await p.click('[data-a="leer"]'); s = await stand(); pruefe('Leeren', s.liste[0].m.every((x) => !x)); await p.click('[data-a="idee"]'); await p.click('[data-t="4"]'); s = await stand(); pruefe('Andere Idee und Tempo', s.liste[0].m.some(Boolean) && s.liste[0].bpm === 78, s.liste[0]);
+await p.click('[data-b="2"]'); await p.click('[data-a="hof"]'); s = await stand(); pruefe('Beat 3 auf die Tanzfläche', s.hof === 2 && s.platz === 2, s);
+await p.click('.ly-k-beat .ly-zu'); await p.waitForTimeout(400); pruefe('Schließen, danach frei', await p.evaluate(() => !document.querySelector('.ly-k-beat') && LYCEE.steuerung.frei));
+const t = await p.evaluate(async () => { LYCEE.zustand.merke.hofbau = ['tanz']; LYCEE.hofbau.alles && LYCEE.hofbau.alles(); await new Promise((r) => setTimeout(r, 600)); LYCEE.steuerung.teleport(-29.5, 27, 3.14); LYCEE.hofbau.musik(); const T = LYCEE.hofbau.stand().tanz; return { an: LYCEE.hofbau.musikAn, bpm: T && T.bpm, eigen: T && T.eigen }; });
+pruefe('Tanzfläche spielt den eigenen Beat', t.an && t.eigen && t.bpm === 126, t); pruefe('keine Seitenfehler', !fehler.length, fehler.slice(0, 3));
+await b.close(); console.log(ok + ' grün, ' + rot + ' rot'); process.exit(rot ? 1 : 0);

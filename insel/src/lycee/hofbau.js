@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { wucht } from './wucht.js';
 import { createRennBeat } from './rennfx.js';
+import { createBeatSpieler, hofBeat } from './beat.js';
 
 export const HOFBAU = [
   { id: 'ball', sy: '🏐', name: 'Riesenball', preis: 4, text: 'So groß wie du. Dagegenlaufen oder draufspringen.', ort: { x: 2.6, z: 15.6, yaw: 0 }, blick: { x: 2.6, z: 19 }, tipp: 'Lauf dagegen. Wer in der Nähe steht, schießt ihn zurück.' },
@@ -117,9 +118,9 @@ export function createHofbau({ laternen = () => null, scene, steuerung, ui, inpu
   }
   const FARBEN = ['#ff5fc4', '#38c6ff', '#ffd23f', '#5dfc9a', '#8f7bff', '#ff8a3d'];
   function musikAn(an) { const t = tanz; if (!t || t.an === an) return; t.an = an; t.t = 0; t.rufT = 0.8;
-    if (an) { try { t.beat = createRennBeat(audio, { bpm: 112, grundtoene: [45, 41, 48, 43] }); t.beat.setStufe(2); t.beat.start(); } catch (e) { t.beat = null; } } else { if (t.beat) t.beat.stop(); t.beat = null; entlassen('tanz'); } }
+    if (an) { try { const eig = hofBeat(zustand()); t.bpm = eig ? eig.bpm : 112; t.eigen = !!eig; if (eig) ui.toast('<b>🎹 Das ist dein Beat</b><span>Mal sehen, wer mittanzt.</span>', 'ly-t-ent'); t.beat = eig ? createBeatSpieler(audio, eig) : createRennBeat(audio, { bpm: 112, grundtoene: [45, 41, 48, 43] }); t.beat.setStufe(2); t.beat.start(); } catch (e) { t.beat = null; } } else { if (t.beat) t.beat.stop(); t.beat = null; entlassen('tanz'); } }
   function tanzTick(dt) {
-    const t = tanz, p = steuerung.pos, N = TANZ.n, d = Math.hypot(p.x - t.mx, p.z - t.mz); if (d > 45 && !t.an) return; t.t += dt; const S = 60 / 112;
+    const t = tanz, p = steuerung.pos, N = TANZ.n, d = Math.hypot(p.x - t.mx, p.z - t.mz); if (d > 45 && !t.an) return; t.t += dt; const S = 60 / (t.bpm || 112);
     if (t.an) { if (d > 30 || !raumFrei()) t.leer += dt; else t.leer = 0; if (t.leer > 4) { musikAn(false); return; } if (t.beat && t.beat.setLaut) t.beat.setLaut(0.3 * Math.max(0.05, 1 - d / 28));
       if (t.rufT > 0 && (t.rufT -= dt) <= 0) naechste(t.mx, t.mz, 4).forEach((q, i) => ruf(q, t.mx + [-1.7, 1.7, -1, 1.2][i], t.mz + [-1.4, -1.2, 1.6, 1.8][i], 'tanz', Math.random() * 6)); }
     const fx = Math.floor(p.x - TANZ.x0), fz = Math.floor(p.z - TANZ.z0), auf = fx >= 0 && fx < N && fz >= 0 && fz < N && p.y < 0.35 && !steuerung.fremd, feld = auf ? fz * N + fx : -1;
