@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { i18nPlugin, woerterbuch, uebersetzeCss } from './tools/i18n/einsetzen.mjs';
+import { mitErsatz } from './tools/css-alt.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 // Sprache (Auftrag 30.11.2026): LYCEE_SPRACHE=fr → dist/lycee-fr.html (Texte aus tools/i18n/fr.json), en → lycee-en.html
@@ -24,7 +25,7 @@ const css = (readFileSync(join(root, 'src/lycee/stil.css'), 'utf8') + kursCss).r
   const p = join(root, 'src/ui/fonts', file);
   return existsSync(p) ? `url(data:font/woff2;base64,${readFileSync(p).toString('base64')})` : m;
 });
-const cssSprache = SPRACHE === 'de' ? css : uebersetzeCss(css, woerterbuch(SPRACHE));
+const cssSprache = mitErsatz(SPRACHE === 'de' ? css : uebersetzeCss(css, woerterbuch(SPRACHE)));
 // shell.html: die drei Texte des Hinweises „Neue Version“
 const shell = SPRACHE === 'de' ? readFileSync(join(root, 'src/lycee/shell.html'), 'utf8') : ['Neue Version ist da. Dein Spielstand bleibt.', 'Neu starten', 'Später'].reduce((h, t) => h.split("'" + t + "'").join("'" + (woerterbuch(SPRACHE)[t] || t).replace(/'/g, '\\\'') + "'").split('>' + t + '<').join('>' + (woerterbuch(SPRACHE)[t] || t) + '<'), readFileSync(join(root, 'src/lycee/shell.html'), 'utf8'));
 const html = shell.replace('<html lang="de">', '<html lang="' + SPRACHE + '">').replace("l.href = 'lycee.webmanifest'", "l.href = '" + (SPRACHE === 'de' ? 'lycee' : 'lycee-' + SPRACHE) + ".webmanifest'").replace('/*__STYLE__*/', () => cssSprache).replace('/*__SCRIPT__*/', () => js);

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
+import { mitErsatz } from './tools/css-alt.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const r = await build({
@@ -15,7 +16,7 @@ const r = await build({
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const css = (readFileSync(join(root, 'src/lernen/stil.css'), 'utf8') + '\n' + readFileSync(join(root, 'src/lycee/kurs/kurs.css'), 'utf8'))
   .replace(/url\((["']?)fonts\/([\w.-]+\.woff2)\1\)/g, (m, q, file) => { const p = join(root, 'src/ui/fonts', file); return existsSync(p) ? `url(data:font/woff2;base64,${readFileSync(p).toString('base64')})` : m; });
-const html = readFileSync(join(root, 'src/lernen/shell.html'), 'utf8').replace('/*__STYLE__*/', () => css).replace('/*__SCRIPT__*/', () => js);
+const html = readFileSync(join(root, 'src/lernen/shell.html'), 'utf8').replace('/*__STYLE__*/', () => mitErsatz(css)).replace('/*__SCRIPT__*/', () => js);
 const out = process.env.LERNEN_OUT || join(root, 'dist/lernen.html');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
