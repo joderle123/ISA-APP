@@ -1077,6 +1077,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '🧭', titel: 'Kompass', wert: kp.length + ' von ' + Object.keys(KOMPASS).length, text: 'Kapitel vertieft (Aula)', farbe: '#7a4fd0' },
       { sy: '📝', titel: 'Arbeitsblätter', wert: String(blaetter), text: 'am eigenen Platz geübt', farbe: '#2fb8a8' },
       { sy: '🎓', titel: 'Lektionen', wert: String(Object.keys(S.lektionen || {}).length), text: 'Deutsch, Mathe, Français', farbe: '#d9693f' },
+      { sy: '🛠️', titel: 'Gebaut und gestaltet', wert: String(['bruecke', 'robo'].reduce((n, k) => n + Object.keys((M[k] || {}).st || {}).length, 0) + ((M.muster || {}).bilder || []).length + (M.hofbau || []).length), text: 'Brücken, Roboter, Muster, Hof', farbe: '#5c7a3a' },
+      { sy: '🌱', titel: 'Mein Beet', wert: Object.values((M.beet || {}).ernte || {}).reduce((a, b) => a + b, 0) + '× geerntet', text: 'Gewächshaus: wächst durchs Lernen', farbe: '#3fa66b' },
       { sy: '⭐', titel: 'Level', wert: 'Level ' + st.level, text: (S.jetonsGesamt || 0) + ' Jetons verdient – nur durchs Lernen', farbe: '#e0a12e' },
       { sy: '👕', titel: 'Garderobe', wert: freigeschaltet(S).length + ' von ' + GARDEROBE.length, text: 'Teile freigeschaltet', farbe: '#e85d75' },
       { sy: '🎮', titel: 'Lieblingsspiel', wert: SPIELE[0] ? SPIELE[0][0] : 'noch keins', text: SPIELE[0] ? SPIELE[0][1] + '× gespielt' : 'Pausenraum (Kantine), Hof, Turnhalle', farbe: '#8a6a4a' },

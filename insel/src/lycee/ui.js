@@ -353,7 +353,7 @@ export function createUI({ root, input, speech }) {
   ui.meinJahr = ({ titel, unter, karten, pass = [] }) => new Promise((ok) => {
     const k = ebeneAuf('jahr', '<button type="button" class="ly-zu" data-a="w" aria-label="Schließen">✕</button><div class="ly-t-kicker">' + esc(unter) + '</div><h2>' + esc(titel) + '</h2><div class="ly-jahr">' +
       karten.map((x, i) => '<div class="ly-jahr-k" style="--f:' + esc(x.farbe || '#2f6db0') + ';animation-delay:' + (i * 0.06).toFixed(2) + 's"><span class="ly-jahr-sy">' + x.sy + '</span><small>' + esc(x.titel) + '</small><b>' + esc(x.wert) + '</b>' + (x.text ? '<i>' + esc(x.text) + '</i>' : '') + '</div>').join('') +
-      '</div>' + (pass.length ? '<h3 class="ly-jahr-h">🏅 Abzeichen ' + pass.filter((x) => x.hat).length + ' von ' + pass.length + '</h3><ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + (x.hat ? x.sy : '❔') + '</i><b>' + esc(x.hat ? x.t : '???') + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>' : ''));
+      '</div>' + (pass.length ? '<h3 class="ly-jahr-h">🏅 Abzeichen ' + pass.filter((x) => x.hat).length + ' von ' + pass.length + '</h3><ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + x.sy + '</i><b>' + esc(x.t) + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>' : ''));
     beimZu = ok;
     k.querySelector('[data-a="w"]').onclick = () => ebeneZu();
   });
@@ -667,7 +667,7 @@ export function createUI({ root, input, speech }) {
    const zeigeTitel = () => {
     if (buehne) buehne.ab();
     const k = ebeneAuf('titel', '<div class="ly-t-kicker">Lernen und Pause in der Annexe</div><h1 class="ly-t-name">Annexe<br><span>Junglinster</span></h1>' +
-      '<p class="ly-t-sub">Prüfungs-Training, Kompass und Arbeitsblätter – und in der Pause Kicker, Billard und Basketball.</p>' +
+      '<p class="ly-t-sub">Prüfungs-Training, Kompass und Arbeitsblätter – und in der Pause Sport, Bauen und Musik.</p>' +
       (plaetze ? '<div class="ly-t-plaetze">' + plaetze().map((x, i) => '<button type="button" data-p="' + (i + 1) + '" class="' + (i + 1 === platz ? 'an' : '') + '"><b>' + (i + 1) + '</b><span>' + (x ? esc(x.name) + ' · ' + (x.jetons || 0) + ' Jetons' : 'Frei') + '</span></button>').join('') + '</div>' : '') +
       '<div class="ly-t-knoepfe">' +
       (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">In die Schule</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +

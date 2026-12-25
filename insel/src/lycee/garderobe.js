@@ -98,7 +98,7 @@ export const GARDEROBE = [
   { id: 'e_jubeln', art: 'emote', wert: 'jubeln', sy: '🎉', name: 'Jubeln', hinweis: 'Von Anfang an (auch Taste J)', test: () => true },
   { id: 'e_tanzen', art: 'emote', wert: 'tanzen', sy: '🕺', name: 'Tanzen', hinweis: 'Von Anfang an (auch Taste K)', test: () => true },
   { id: 'e_zucken', art: 'emote', wert: 'zucken', sy: '🤷', name: 'Schulterzucken', hinweis: 'Von Anfang an', test: () => true },
-  { id: 'e_daumen', art: 'emote', wert: 'daumen', sy: '👍', name: 'Daumen hoch', hinweis: '5 Leuten zuwinken (Taste H)', test: (S) => (m(S).gewunken || 0) >= 5 },
+  { id: 'e_daumen', art: 'emote', wert: 'daumen', sy: '👍', name: 'Daumen hoch', hinweis: '5 Leuten zuwinken (Smiley-Knopf)', test: (S) => (m(S).gewunken || 0) >= 5 },
   { id: 'e_klatschen', art: 'emote', wert: 'klatschen', sy: '👏', name: 'Klatschen', hinweis: 'Das erste Arbeitsblatt bearbeiten', test: (S) => lernen(S) >= 1 },
   { id: 'e_denken', art: 'emote', wert: 'denken', sy: '🤔', name: 'Nachdenken', hinweis: '5× lernen (Arbeitsblatt oder Lektion)', test: (S) => (m(S).lernen || 0) >= 5 },
   { id: 'e_herz', art: 'emote', wert: 'herz', sy: '💞', name: 'Herz-Hände', hinweis: 'Kompass: 6 Kapitel vertiefen', test: (S) => kpZahl(S) >= 6 },
