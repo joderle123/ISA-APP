@@ -160,7 +160,8 @@ function BlattKarte({ b, bew, gewaehlt, sprache, onOeffnen, onWaehlen, onLaden, 
             {b.de.titel}
           </button>
         </h3>
-        {b.de.untertitel ? <p className="clamp-2 text-sm leading-[1.5] text-muted">{b.de.untertitel}</p> : null}
+        {/* Blätter für die Kleinsten haben keinen Untertitel: dann die Anleitung für Erwachsene, sonst bliebe die Karte leer */}
+        {b.de.untertitel || b.de.anleitung ? <p className="clamp-2 text-sm leading-[1.5] text-muted">{b.de.untertitel || b.de.anleitung}</p> : null}
         {/* ruhige Metazeile: Alter und Dauer; Thema und Sprache grau darunter (Stufe C3 usw. im Tooltip) */}
         <div className="bl-meta mt-auto pt-1">
           <p className="bl-meta-eins" title={`Stufe ${stufenKurz(b.stufen)}`}>

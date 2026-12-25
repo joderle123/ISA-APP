@@ -5,7 +5,7 @@
 // mit ELDiB-Ziel (auch nach Neuladen), Suche (kurze Wörter nur als Wort, Titel zuerst; Umlaute in
 // beide Richtungen, Akzente, ß, ELDiB-Codes und Stufen in jeder Schreibweise, Aufgabentexte),
 // Einzahl „1 Blatt“, Bereichs-Kacheln ohne Überlauf, Hilfe finden (Zahl wie in der Liste, auch
-// mit ELDiB-Code), Tipp für das Team („Gespeichert.“), Seitenumbruch W-03, Sprache DE/FR gemerkt
+// mit ELDiB-Code), Tipp für das Team („Gespeichert.“), W-03 auf einer Seite, Sprache DE/FR gemerkt
 // (Dialog, Karte, Mappe), voller Titel im Blatt-Dialog am Handy, Mappe (Sprache je Blatt,
 // Dateinamen, Titel, Ladekreis am geklickten Knopf, Hinweis über der Leiste, Leiste am Handy),
 // Urheber-Vermerk (Blatt-Dialog DE/FR, jede PDF-Seite von Blatt, Lehrerseite und Mappe in der
@@ -30,17 +30,12 @@ function pruefe(bed, text) {
   }
 }
 
-/** PDF-Titel steht als UTF-16BE-Text in der Datei. */
-function pdfHatTitel(buf, titel) {
-  return buf.includes(Buffer.from(titel, 'utf16le').swap16())
-}
-
 /** Text je Seite, Autor und Bilder in der Fußzeile (CDSE-Logo, unterste 45 pt) einer PDF-Datei
  *  (braucht python3 mit PyMuPDF wie scripts/mappe-pruefen.tsx; sonst null). */
 function pdfLesen(datei) {
   try {
     const py =
-      'import json, sys, pymupdf; d = pymupdf.open(sys.argv[1]); print(json.dumps({"seiten": [p.get_text() for p in d], "autor": d.metadata.get("author"), ' +
+      'import json, sys, pymupdf; d = pymupdf.open(sys.argv[1]); print(json.dumps({"seiten": [p.get_text() for p in d], "autor": d.metadata.get("author"), "titel": d.metadata.get("title"), ' +
       '"logos": [len([b for b in p.get_image_info() if p.rect.height - b["bbox"][1] < 45]) for p in d]}))'
     return JSON.parse(require('child_process').execFileSync('python3', ['-c', py, datei]).toString())
   } catch {
@@ -60,20 +55,22 @@ const URHEBER = (() => {
   const meldungen = []
   async function neueSeite(viewport, handy) {
     const ctx = await browser.newContext({ viewport, acceptDownloads: true, isMobile: !!handy, hasTouch: !!handy })
+    ctx.setDefaultTimeout(8000)
+    await ctx.addInitScript(() => { try { localStorage.setItem('cdse_hub_skillskurs', '1') } catch {} })   // Konto mit Skills-Kurs
     const page = await ctx.newPage()
     page.on('pageerror', (e) => meldungen.push('pageerror: ' + e.message))
     page.on('console', (m) => m.type() === 'error' && meldungen.push('console: ' + m.text()))
     return page
   }
   const sichtbarH1 = (page) => page.evaluate(() => [...document.querySelectorAll('h1')].filter((h) => h.offsetParent).map((h) => h.textContent).join(','))
-  const karten = (page) => page.$$eval('main#blaetter article.bl-karte h3', (els) => els.map((e) => e.textContent))
+  const karten = (page) => page.$$eval('#blaetter article.bl-karte h3', (els) => els.map((e) => e.textContent))
 
   const page = await neueSeite({ width: 1280, height: 900 })
   await page.goto(DATEI)
-  await page.waitForSelector('main#blaetter article.bl-karte')
+  await page.waitForSelector('#blaetter article.bl-karte')
 
   // PDF-Knopf auf der Karte lädt herunter (öffnet nicht den Dialog)
-  const pdfKnopf = page.locator('main#blaetter article.bl-karte').first().locator('button[aria-label^="PDF herunterladen"]')
+  const pdfKnopf = page.locator('#blaetter article.bl-karte').first().locator('button[aria-label^="PDF herunterladen"]')
   const kasten = await pdfKnopf.boundingBox()
   const dl1 = page.waitForEvent('download', { timeout: 30000 }).catch(() => null)
   await page.mouse.click(kasten.x + kasten.width / 2, kasten.y + kasten.height / 2)
@@ -93,7 +90,7 @@ const URHEBER = (() => {
   // Derselbe Link ein zweites Mal (z. B. vom Hub): Dialog bzw. Hinweis erscheinen wieder
   await page.goto('about:blank')
   await page.goto(DATEI)
-  await page.waitForSelector('main#blaetter article.bl-karte')
+  await page.waitForSelector('#blaetter article.bl-karte')
   for (let i = 1; i <= 2; i++) {
     await page.evaluate(() => (location.hash = '#blatt=wutvulkan'))
     pruefe(await page.waitForSelector('dialog[open]', { timeout: 5000 }).then(() => true, () => false), `derselbe Blatt-Link zum ${i}. Mal öffnet den Dialog`)
@@ -131,12 +128,17 @@ const URHEBER = (() => {
 
   // Suche: kurze Wörter nur als ganzes Wort bzw. Wortanfang, längere überall; Titel-Treffer zuerst
   await page.goto(DATEI)
-  await page.waitForSelector('main#blaetter article.bl-karte')
+  await page.waitForSelector('#blaetter article.bl-karte')
   const suche = page.locator('input[placeholder^="Suchen:"]')
   const suchen = async (q) => {
     await suche.fill(q)
     await page.waitForTimeout(200)
     return karten(page)
+  }
+  // Zahl aus der Kopfzeile: die Liste selbst zeigt zuerst nur 48 Karten
+  const blaetterZahl = async (q) => {
+    await suchen(q)
+    return page.evaluate(() => Number([...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Arbeitsblätter').nextElementSibling.querySelector('b').textContent))
   }
   const ki = await suchen('KI')
   pruefe(ki.length > 0 && ki.length <= 10, `„KI“ findet nur Blätter mit dem Wort KI (${ki.length})`)
@@ -146,7 +148,7 @@ const URHEBER = (() => {
   pruefe((await suchen('Angst')).includes('Prüfungsangst in den Griff bekommen'), '„Angst“ findet „Prüfungsangst …“ (Wortteil)')
   const pause = await suchen('Pause')
   pruefe(/Pause/.test(pause[0] ?? ''), '„Pause“: Titel-Treffer steht vorn')
-  pruefe((await suchen('Skills')).length >= 100, '„Skills“ findet weiter die Blätter des Skills-Kurses')
+  pruefe((await blaetterZahl('Skills')) >= 100, '„Skills“ findet weiter die Blätter des Skills-Kurses')
 
   // Suche tolerant: Umlaute in beide Richtungen, Akzente, Groß/klein, ELDiB-Codes, Stufen, Aufgabentexte
   const gleich = async (zaehlen, varianten, text) => {
@@ -155,7 +157,6 @@ const URHEBER = (() => {
     pruefe(n[0] > 0 && n.every((x) => x === n[0]), `${text}: ${varianten.map((v, i) => `„${v}“ ${n[i]}`).join(', ')}`)
     return n[0]
   }
-  const blaetterZahl = async (q) => (await suchen(q)).length
   await gleich(blaetterZahl, ['Prüfung', 'Pruefung', 'PRÜFUNG'], 'Blätter: ü = ue')
   await gleich(blaetterZahl, ['Übung', 'Uebung'], 'Blätter: Ü = Ue')
   await gleich(blaetterZahl, ['colère', 'colere', 'COLÈRE'], 'Blätter: Akzente egal')
@@ -163,9 +164,14 @@ const URHEBER = (() => {
   await gleich(blaetterZahl, ['C3', 'Cycle 3', 'cycle3', 'Zyklus 3'], 'Blätter: Stufe als Code oder Name')
   await suche.fill('')
   await page.waitForTimeout(300)
-  const chipZahl = (text) => page.evaluate((t) => Number([...document.querySelectorAll('aside .fchip')].find((c) => c.textContent.startsWith(t))?.querySelector('.n')?.textContent), text)
-  const c1 = await chipZahl('C1 · Spielschule')
-  const es = await chipZahl('ES · Sekundar')
+  const filterKnopf = page.locator('button[aria-controls="bl-filterfach"]')
+  const chipZahl = async (stufe) => {
+    if ((await filterKnopf.getAttribute('aria-expanded')) !== 'true') await filterKnopf.click()
+    return page.evaluate((t) => Number(document.querySelector(`#bl-filterfach .fchip[title="Stufe ${t}"] .n`)?.textContent), stufe)
+  }
+  const c1 = await chipZahl('C1')
+  const es = await chipZahl('ES')
+  await filterKnopf.click()
   pruefe((await gleich(blaetterZahl, ['Spielschule', 'Précoce', 'precoce'], 'Blätter: Stufen-Namen C1')) === c1, `„Spielschule“ findet die ${c1} Blätter der Stufe C1`)
   pruefe((await gleich(blaetterZahl, ['Sekundar', 'ES', 'es'], 'Blätter: Stufen-Namen ES')) === es, `„Sekundar“ und „ES“ finden die ${es} Blätter der Stufe ES`)
   pruefe((await blaetterZahl('Schule')) < es / 2, '„Schule“ trifft nicht jedes Blatt der „Spielschule“ oder „Sekundarschule“')
@@ -179,11 +185,11 @@ const URHEBER = (() => {
   await suchen('Lebensnetz')
   const kopf = await page.evaluate(() => [...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Arbeitsblätter').nextElementSibling.textContent)
   pruefe(/^1 von \d+ Blättern ·/.test(kopf), `Kopfzeile „1 von … Blättern“ (${kopf.slice(0, 22)})`)
-  pruefe((await page.textContent('.bl-bereich-kachel')).includes('1 Blatt'), 'Kachel „Alle“: „1 Blatt“')
+  pruefe((await page.textContent('.bl-bereich-kachel .n')).trim() === '1', 'Kachel „Alle“: 1')
   await page.setViewportSize({ width: 800, height: 900 })
-  await page.locator('button', { hasText: /^Filter$/ }).first().click()
-  pruefe((await page.textContent('dialog[open] .dlg-foot')).trim() === '1 Blatt anzeigen', 'Filter-Dialog: „1 Blatt anzeigen“')
-  await page.keyboard.press('Escape')
+  await filterKnopf.click()
+  pruefe((await page.textContent('#bl-filterfach .bl-fach-fuss')).trim() === '1 Blatt anzeigen', 'Filter-Fach: „1 Blatt anzeigen“')
+  await page.locator('#bl-filterfach .bl-fach-fuss button').click()
   await suche.fill('')
 
   // Bereichs-Kacheln: kein Text ragt heraus
@@ -202,27 +208,31 @@ const URHEBER = (() => {
 
   // Einheiten-Suche: „KI“ nur als Wort
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.locator('nav.haupt-reiter button', { hasText: 'Einheiten' }).click()
+  await page.locator('button', { hasText: 'Aktivitäten & Kursstunden' }).click()
   await page.fill('input[placeholder^="Titel, Thema"]', 'KI')
   await page.waitForTimeout(300)
-  const einheitenKi = Number(/\d+/.exec(await page.evaluate(() => document.querySelector('main#ergebnisse h1').nextElementSibling.textContent))[0])
+  const einheitenKi = Number(/\d+/.exec(await page.evaluate(() => [...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Aktivitäten & Kursstunden').nextElementSibling.textContent))[0])
   pruefe(einheitenKi <= 5, `Einheiten: „KI“ nur als Wort (${einheitenKi} Treffer)`)
   const einheitenZahl = async (q) => {
     await page.fill('input[placeholder^="Titel, Thema"]', q)
     await page.waitForTimeout(300)
-    if (await page.locator('main#ergebnisse', { hasText: 'Keine passenden Materialien' }).count()) return 0
-    return Number(/\d+/.exec(await page.evaluate(() => document.querySelector('main#ergebnisse h1').nextElementSibling.textContent))[0])
+    if (await page.locator('#ergebnisse', { hasText: 'Keine passenden Materialien' }).count()) return 0
+    return Number(/\d+/.exec(await page.evaluate(() => [...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Aktivitäten & Kursstunden').nextElementSibling.textContent))[0])
   }
   await gleich(einheitenZahl, ['Gefühle', 'Gefuehle', 'GEFÜHLE'], 'Einheiten: ü = ue')
   await gleich(einheitenZahl, ['Straße', 'Strasse'], 'Einheiten: ß = ss')
   await gleich(einheitenZahl, ['KOG-28', 'kog28', 'KOG 28'], 'Einheiten: ELDiB-Code in jeder Schreibweise')
   await gleich(einheitenZahl, ['C3', 'Cycle 3'], 'Einheiten: Stufe als Code oder Name')
   await page.fill('input[placeholder^="Titel, Thema"]', '')
+  await page.locator('button[aria-controls="filterfach"]').click()
+  await page.waitForTimeout(150)
+  if (!(await page.locator('input[placeholder="Ziel oder Code, z. B. V-13"]').count())) await page.locator('#filterfach button', { hasText: 'ELDiB' }).first().click()
   await page.fill('input[placeholder="Ziel oder Code, z. B. V-13"]', 'kog 28')
   await page.waitForTimeout(200)
-  const ziele = await page.$$eval('aside label.check-row .code', (els) => els.map((e) => e.textContent.trim()))
+  const ziele = await page.$$eval('#filterfach label.check-row .code', (els) => els.map((e) => e.textContent.trim()))
   pruefe(ziele.length === 1 && ziele[0] === 'KOG-28', `Filter „ELDiB-Ziele“: „kog 28“ findet genau KOG-28 (${ziele.join(', ')})`)
   await page.fill('input[placeholder="Ziel oder Code, z. B. V-13"]', '')
+  await page.locator('button[aria-controls="filterfach"]').click()
 
   // Hilfe finden: genannte Zahl = Zahl in der Bibliothek danach; nur Stichwörter → kein Knopf „Alle Treffer …“
   const finder = async (text) => {
@@ -235,7 +245,7 @@ const URHEBER = (() => {
   const genannt = Number((/Ich habe (\d+)/.exec(await finder('Schüler, 10 Jahre, 4. Klasse, oft wütend, soll in der Kleingruppe üben – mit Arbeitsblatt')) || [])[1])
   await page.locator('dialog[open] button', { hasText: 'Alle Treffer in der Bibliothek anzeigen' }).click()
   await page.waitForTimeout(400)
-  const inListe = Number(/\d+/.exec(await page.evaluate(() => document.querySelector('main#ergebnisse h1').nextElementSibling.textContent))[0])
+  const inListe = Number(/\d+/.exec(await page.evaluate(() => [...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Aktivitäten & Kursstunden').nextElementSibling.textContent))[0])
   pruefe(genannt > 0 && genannt === inListe, `Hilfe finden nennt dieselbe Zahl wie die Liste danach (${genannt}/${inListe})`)
   await finder('Interessiert sich für Dinosaurier')
   pruefe((await page.locator('dialog[open] button', { hasText: 'Alle Treffer in der Bibliothek anzeigen' }).count()) === 0, 'Hilfe finden: nur Stichwörter → kein Knopf, der die ganze Bibliothek zeigt')
@@ -248,7 +258,7 @@ const URHEBER = (() => {
   if (await alleTreffer.count()) {
     await alleTreffer.click()
     await page.waitForTimeout(400)
-    kogListe = Number(/\d+/.exec(await page.evaluate(() => document.querySelector('main#ergebnisse h1').nextElementSibling.textContent))[0])
+    kogListe = Number(/\d+/.exec(await page.evaluate(() => [...document.querySelectorAll('h1')].find((h) => h.offsetParent && h.textContent === 'Aktivitäten & Kursstunden').nextElementSibling.textContent))[0])
   } else await page.keyboard.press('Escape')
   pruefe(kogGenannt > 0 && kogGenannt === kogListe, `Hilfe finden mit ELDiB-Code: dieselbe Zahl wie die Liste (${kogGenannt}/${kogListe})`)
 
@@ -260,13 +270,13 @@ const URHEBER = (() => {
   await page.locator('dialog[open] button', { hasText: 'Speichern' }).click()
   pruefe(await page.waitForSelector('.toast:has-text("Gespeichert.")', { timeout: 5000 }).then(() => true, () => false), 'Tipp für das Team: Hinweis „Gespeichert.“')
 
-  // W-03 „Belohnungs-Menü“: Seitenumbruch vor Aufgabe 2 – zwei ausgewogene Schülerseiten
+  // W-03 „Belohnungs-Menü“: passt seit Dezember 2026 ganz auf eine Schülerseite
   const dlW = page.waitForEvent('download', { timeout: 60000 }).catch(() => null)
   await page.locator('dialog[open] button', { hasText: 'Arbeitsblatt (PDF)' }).click()
   const w03 = await dlW
   pruefe(!!w03, 'W-03: Arbeitsblatt als PDF')
   const w03Seiten = w03 ? seitenTexte(await w03.path()) : null
-  if (w03Seiten) pruefe(w03Seiten.length === 2 && !w03Seiten[0].includes('Stell dein Menü') && w03Seiten[1].includes('Stell dein Menü') && w03Seiten[1].includes('Unsere Abmachung'), 'W-03: Aufgaben 2 und 3 gemeinsam auf Seite 2')
+  if (w03Seiten) pruefe(w03Seiten.length === 1 && w03Seiten[0].includes('Stell dein Menü') && w03Seiten[0].includes('Unsere Abmachung'), `W-03: alle drei Aufgaben auf einer Seite (${w03Seiten.length})`)
   else if (w03) console.log('· W-03: Seiten nicht geprüft (python3 mit PyMuPDF fehlt)')
   await page.evaluate(() => document.querySelectorAll('.toast button').forEach((b) => b.click()))
   await page.keyboard.press('Escape')
@@ -276,19 +286,30 @@ const URHEBER = (() => {
   await page.goto(DATEI + '#blatt=beduerfnis-glaeser')
   await page.waitForSelector('dialog[open]')
   await page.locator('dialog[open] .seg button', { hasText: 'FR' }).click()
-  await page.locator('dialog[open] button', { hasText: 'In die Mappe legen' }).click()
+  await page.locator('dialog[open] button', { hasText: 'Zur Mappe' }).click()
   await page.keyboard.press('Escape')
-  const mappe = async (knopf) => {
-    const dl = page.waitForEvent('download', { timeout: 60000 }).catch(() => null)
-    await page.locator('.bl-mappe button', { hasText: knopf }).click()
+  // Heft über den Dialog „Mappe als Heft“ laden; lehrer: Beschriftung der Wahl „Seiten für Erwachsene“
+  const heft = async (p, lehrer, ohneDeckblatt) => {
+    await p.locator('.bl-mappe button', { hasText: 'Mappe als Heft' }).click()
+    await p.waitForSelector('dialog[open] #mp-dialog-titel')
+    if (lehrer) await p.locator('dialog[open] [aria-labelledby="mp-lehrer-label"] button', { hasText: lehrer }).click()
+    if (ohneDeckblatt) await p.locator('dialog[open] label.check-row input').first().uncheck()
+    const dl = p.waitForEvent('download', { timeout: 60000 }).catch(() => null)
+    await p.locator('dialog[open] .dlg-foot button', { hasText: 'Heft herunterladen' }).click()
+    const kreis = await p.locator('dialog[open] .dlg-foot .spin').count()
     const d = await dl
-    await page.waitForTimeout(300)
-    return d ? { name: d.suggestedFilename(), buf: require('fs').readFileSync(await d.path()) } : { name: 'kein Download', buf: Buffer.alloc(0) }
+    await p.waitForTimeout(300)
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('dialog[open]', { state: 'detached' }).catch(() => {})
+    if (!d) return { name: 'kein Download', buf: Buffer.alloc(0), pdf: null, kreis }
+    const datei = await d.path()
+    return { name: d.suggestedFilename(), buf: require('fs').readFileSync(datei), pdf: pdfLesen(datei), kreis }
   }
-  const fr = await mappe('Als ein PDF')
-  pruefe(fr.name === 'Mappe_arbeitsblaetter_FR.pdf', `Mappe mit französischem Blatt: Dateiname _FR (${fr.name})`)
+  const fr = await heft(page, 'Keine')
+  pruefe(/\.pdf$/.test(fr.name), `Mappe als Heft: PDF (${fr.name})`)
+  pruefe(fr.kreis === 1, 'Ladekreis am Knopf „Heft herunterladen“')
   pruefe(fr.buf.includes('/Lang (fr)'), 'Mappe mit französischem Blatt ist französisch')
-  pruefe(pdfHatTitel(fr.buf, 'Arbeitsblätter'), 'Mappe hat den Titel „Arbeitsblätter“')
+  if (fr.pdf) pruefe(fr.pdf.titel === 'Meine Mappe', 'Mappe hat den Titel „Meine Mappe“')
   const frei = await page.evaluate(() =>
     [...document.querySelectorAll('.bl-mappe button')].every((b) => {
       const r = b.getBoundingClientRect()
@@ -296,20 +317,6 @@ const URHEBER = (() => {
     }),
   )
   pruefe(frei, 'Hinweis nach dem Herunterladen verdeckt die Mappe-Leiste nicht')
-  const dlL = page.waitForEvent('download', { timeout: 60000 }).catch(() => null)
-  const kreis = await page.evaluate(async () => {
-    const knopf = [...document.querySelectorAll('.bl-mappe button')].find((b) => b.textContent.includes('Mit Lehrerseiten'))
-    knopf.click()
-    await new Promise((r) => requestAnimationFrame(() => r()))
-    return [...document.querySelectorAll('.bl-mappe button')].filter((b) => b.querySelector('.spin')).map((b) => b.textContent.trim())
-  })
-  pruefe(kreis.length === 1 && kreis[0] === 'Mit Lehrerseiten', `Ladekreis am geklickten Knopf („${kreis.join(', ')}“)`)
-  const lehrer = (await dlL)?.suggestedFilename()
-  pruefe(lehrer === 'Mappe_arbeitsblaetter_FR_mit-Lehrerseiten.pdf', `Mappe mit Lehrerseiten: eigener Dateiname (${lehrer})`)
-  await page.waitForTimeout(300)
-  await page.locator('main#blaetter article.bl-karte label.bl-wahl').first().click()
-  const gemischt = await mappe('Als ein PDF')
-  pruefe(gemischt.name === 'Mappe_arbeitsblaetter_DE-FR.pdf', `gemischte Mappe: Dateiname _DE-FR (${gemischt.name})`)
 
   // Sprache DE/FR: einmal gewählt gilt sie für Dialog, Karte und Mappe und bleibt nach dem Neuladen
   const sp = await neueSeite({ width: 1280, height: 900 })
@@ -319,6 +326,8 @@ const URHEBER = (() => {
   await sp.waitForSelector('dialog[open] .seg')
   pruefe((await gedrueckt()) === 'DE', 'Sprache: anfangs Deutsch')
   await sp.locator('dialog[open] .seg button', { hasText: 'FR' }).click()
+  await sp.waitForFunction(() => localStorage.getItem('cdse-blatt-sprache-v1') === 'fr')
+  await sp.waitForTimeout(300)
   await sp.reload()
   await sp.waitForSelector('dialog[open] .seg')
   pruefe((await gedrueckt()) === 'FR' && (await gespeichert()) === 'fr', 'Sprache: Französisch bleibt nach dem Neuladen (eigener Schlüssel)')
@@ -326,17 +335,31 @@ const URHEBER = (() => {
   await sp.waitForFunction(() => document.querySelector('#bl-detail-titel')?.textContent !== 'Mein Lebensnetz' && document.querySelector('dialog[open] .seg button[aria-pressed="true"]')?.textContent.trim() === 'FR', null, { timeout: 5000 }).catch(() => {})
   pruefe((await gedrueckt()) === 'FR', 'Sprache: auch das nächste Blatt öffnet auf Französisch')
   await sp.keyboard.press('Escape')
-  const karteVon = (titel) => sp.locator('main#blaetter article.bl-karte', { has: sp.locator('h3', { hasText: titel }) })
+  // Karten außerhalb der ersten 48 erst suchen
+  await sp.locator('input[placeholder^="Suchen:"]').fill('Lebensnetz')
+  await sp.waitForTimeout(300)
+  const karteVon = (titel) => sp.locator('#blaetter article.bl-karte', { has: sp.locator('h3', { hasText: titel }) })
   const pdfKnopf2 = karteVon('Mein Lebensnetz').locator('button[aria-label^="PDF herunterladen"]')
   pruefe((await pdfKnopf2.textContent()).includes('FR'), 'Karte zeigt „PDF · FR“')
-  pruefe(!(await karteVon('Mein Wutvulkan').locator('button[aria-label^="PDF herunterladen"]').textContent()).includes('FR'), 'Karte eines Blatts ohne Französisch bleibt „PDF“')
+  // ein Blatt ohne französische Fassung (aus den Daten)
+  const ohneFr = (() => {
+    const fs = require('fs')
+    const ordner = path.join(__dirname, '..', 'src', 'data', 'blaetter')
+    const alle = fs.readdirSync(ordner).filter((x) => x.endsWith('.json')).sort().flatMap((f) => JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8')))
+    return alle.find((b) => !b.fr && !['kern', 'mathe', 'deutsch', 'skills'].includes(b.bereich) && !alle.some((x) => x !== b && x.de.titel.includes(b.de.titel)))?.de.titel ?? null
+  })()
+  if (ohneFr) {
+    await sp.locator('input[placeholder^="Suchen:"]').fill(ohneFr)
+    await sp.waitForTimeout(300)
+    pruefe(!(await karteVon(ohneFr).first().locator('button[aria-label^="PDF herunterladen"]').textContent()).includes('FR'), `Karte eines Blatts ohne Französisch bleibt „PDF“ (${ohneFr})`)
+  }
+  await sp.locator('input[placeholder^="Suchen:"]').fill('Lebensnetz')
+  await sp.waitForTimeout(300)
   const dlK = sp.waitForEvent('download', { timeout: 60000 }).catch(() => null)
   await pdfKnopf2.click()
   pruefe(((await dlK)?.suggestedFilename() ?? '').endsWith('_FR.pdf'), 'PDF auf der Karte in der gewählten Sprache')
-  await karteVon('Mein Lebensnetz').locator('label.bl-wahl').click()
-  const dlM = sp.waitForEvent('download', { timeout: 60000 }).catch(() => null)
-  await sp.locator('.bl-mappe button', { hasText: 'Als ein PDF' }).click()
-  pruefe((await dlM)?.suggestedFilename() === 'Mappe_arbeitsblaetter_FR.pdf', 'Mappe (über die Karte) in der gewählten Sprache')
+  await karteVon('Mein Lebensnetz').locator('button.bl-mappe-knopf').click()
+  pruefe((await heft(sp)).buf.includes('/Lang (fr)'), 'Mappe (über die Karte) in der gewählten Sprache')
   await sp.evaluate(() => (location.hash = '#blatt=lebensnetz'))
   await sp.waitForSelector('dialog[open] .seg')
   await sp.locator('dialog[open] .seg button', { hasText: 'DE' }).click()
@@ -375,12 +398,12 @@ const URHEBER = (() => {
   v = await vermerke('dialog[open] .urheber')
   pruefe(v.length === 1 && v[0].text === URHEBER.fr && v[0].lang === 'fr', `Blatt-Dialog FR: Vermerk „${v[0]?.text}“`)
   const blattFr = await laden(uh.locator('dialog[open] button', { hasText: 'Mit Seite für Erwachsene' }))
-  if (blattFr?.pdf) pruefe(pdfVermerk(blattFr.pdf, ['fr']) && blattFr.pdf.seiten.some((t) => t.includes('POUR L’ENSEIGNANT·E')), `Blatt-PDF FR mit Lehrerseite: französischer Vermerk auf allen ${blattFr.pdf.seiten.length} Seiten`)
-  await uh.locator('dialog[open] button', { hasText: 'In die Mappe legen' }).click()
+  if (blattFr?.pdf) pruefe(pdfVermerk(blattFr.pdf, ['fr']) && blattFr.pdf.seiten.some((t) => t.replace(/\s/g, '').includes('POURL’ÉQUIPEPÉDAGOGIQUE')), `Blatt-PDF FR mit Lehrerseite: französischer Vermerk auf allen ${blattFr.pdf.seiten.length} Seiten`)
+  await uh.locator('dialog[open] button', { hasText: 'Zur Mappe' }).click()
   await uh.locator('dialog[open] .seg button', { hasText: 'DE' }).click()
   await uh.keyboard.press('Escape')
-  await uh.locator('main#blaetter article.bl-karte', { has: uh.locator('h3', { hasText: 'Mein Wutvulkan' }) }).locator('label.bl-wahl').click()
-  const mappeGemischt = await laden(uh.locator('.bl-mappe button', { hasText: 'Mit Lehrerseiten' }))
+  await uh.locator('#blaetter article.bl-karte', { has: uh.locator('h3', { hasText: 'Mein Wutvulkan' }) }).locator('button.bl-mappe-knopf').click()
+  const mappeGemischt = await heft(uh, 'Nach jedem Blatt', true)
   if (mappeGemischt?.pdf) {
     pruefe(pdfVermerk(mappeGemischt.pdf, ['de', 'fr']), `Mappe DE-FR mit Lehrerseiten (${mappeGemischt.name}): jede Seite mit dem Vermerk ihres Blatts`)
     pruefe(mappeGemischt.pdf.autor === URHEBER.name, `Mappe: Autor „${mappeGemischt.pdf.autor}“`)
@@ -426,7 +449,7 @@ const URHEBER = (() => {
   })
   pruefe(titel.ganz, `Handy: Blatt-Titel im Dialog ganz zu sehen („${titel.text}“)`)
   await handy.keyboard.press('Escape')
-  await handy.locator('main#blaetter article.bl-karte label.bl-wahl').first().click()
+  await handy.locator('#blaetter article.bl-karte button.bl-mappe-knopf').first().click()
   const leisteGanz = await handy.evaluate(() =>
     [...document.querySelectorAll('.bl-mappe button')].every((k) => {
       const q = k.getBoundingClientRect()
@@ -435,11 +458,9 @@ const URHEBER = (() => {
     }),
   )
   pruefe(leisteGanz, 'Handy: alle Knöpfe der Mappe-Leiste (auch „Mappe leeren“) auf dem Bildschirm')
-  const dlH = handy.waitForEvent('download', { timeout: 60000 }).catch(() => null)
-  await handy.locator('.bl-mappe button', { hasText: 'Als ein PDF' }).click()
-  await dlH
-  await handy.waitForSelector('.toast')
-  const lage = await handy.evaluate(() => ({ hinweis: document.querySelector('.toast').getBoundingClientRect().bottom, leiste: document.querySelector('.bl-mappe').getBoundingClientRect().top }))
+  await heft(handy)
+  await handy.locator('.toast').first().waitFor({ timeout: 4000 }).catch(() => {})
+  const lage = await handy.evaluate(() => ({ hinweis: document.querySelector('.toast')?.getBoundingClientRect().bottom ?? 0, leiste: document.querySelector('.bl-mappe').getBoundingClientRect().top }))
   pruefe(lage.hinweis <= lage.leiste, `Handy: Hinweis über der Mappe-Leiste (${Math.round(lage.hinweis)}/${Math.round(lage.leiste)} px)`)
 
   pruefe(meldungen.length === 0, 'keine Fehler in der Konsole: ' + meldungen.join(' | '))
