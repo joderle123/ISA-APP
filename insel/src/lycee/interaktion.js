@@ -199,6 +199,14 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
     try { await tuEinmal(i); } finally { revancheGegner = null; }
     return SIEG_IN(i.tu, letztesErgebnis);
   }
+  // 🏅 Klassen-Turnier: zwei Menschen an diesem Gerät, kürzere Spiele. 'blau' | 'rot' | null (nicht zu Ende gespielt)
+  async function spielZuZweit(i, namen) {
+    const kurz = { tischtennis: { bis: 7 }, kicker: { bis: 3 }, darts: { ab: 101 }, billard: {} }[i.tu], fn = { tischtennis: tt3d, kicker, darts, billard }[i.tu]; if (!fn) return null;
+    const r = await fn(Object.assign({ id: null, name: 'Rot', zuZweit: true, namen }, kurz)); if (!r || r.abbruch) return null;
+    if (i.tu === 'billard') return r.blau ? 'blau' : 'rot';
+    if (i.tu === 'darts') return r.ich === 0 ? 'blau' : r.er === 0 ? 'rot' : null;
+    return Math.max(r.ich || 0, r.er || 0) >= kurz.bis && r.ich !== r.er ? (r.ich > r.er ? 'blau' : 'rot') : null;
+  }
   async function tuEinmal(i) {
     const s = S(); s.merke = s.merke || {};
     aktuellesTu = i.tu;
@@ -431,5 +439,5 @@ export function createInteraktionen({ welt, steuerung, ui, zustand, sichern, ton
       case 'computer': ui.toast('<b>Anmelden</b><span>Passwort vergessen. Das Passwort für „Passwort vergessen“ auch.</span>'); return;
     }
   }
-  return { liste, naechste, tu, rivaleHeute, spielGegen };
+  return { liste, naechste, tu, rivaleHeute, spielGegen, spielZuZweit };
 }

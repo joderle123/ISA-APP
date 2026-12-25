@@ -155,12 +155,12 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
   const passt = (Sx, x, z) => x > -L / 2 + r && x < L / 2 - r && z > -B / 2 + r && z < B / 2 - r && !imMaul(x, z, r * 0.4) && kugeln.every((k) => k === weisse || k.drin || Math.hypot(k.x - x, k.z - z) > 2 * r + 0.002);
 
   let lauf = null;
-  function spiel({ gegner = 'Kim', gegnerId = null, leicht = false, figur = null, zuZweit = false } = {}) {
+  function spiel({ gegner = 'Kim', gegnerId = null, leicht = false, figur = null, zuZweit = false, namen = ['Blau', 'Rot'] } = {}) {
     return new Promise(async (ok) => {
       aufstellen(); demoLauf = null;
       const zwei = !!zuZweit;
       const S0 = lauf = { dran: 'ich', sorte: { ich: null, er: null }, ri: 0, kraft: 0, lade: false, phase: 'zielen', spin: { x: 0, y: 0 }, oben: false, t: 0, tasten: {}, gegner, leicht, zwei,
-        namen: zwei ? { ich: 'Blau', er: 'Rot' } : { ich: 'Du', er: gegner }, versenkt: [], ersterKontakt: null, weisseDrin: false, ende: null, aus: 0, kiWarte: 0, ergebnis: null, anstoss: true, frei: false, stats: { ich: 0, er: 0 } };
+        namen: zwei ? { ich: namen[0], er: namen[1] } : { ich: 'Du', er: gegner }, versenkt: [], ersterKontakt: null, weisseDrin: false, ende: null, aus: 0, kiWarte: 0, ergebnis: null, anstoss: true, frei: false, stats: { ich: 0, er: 0 } };
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw || 0;
       steuerung.teleport(TX - L / 2 - 0.6, TZ, Math.PI / 2); steuerung.frei = false; steuerung.kameraAus = true;
       if (steuerung.figur && steuerung.figur.group) steuerung.figur.group.visible = false;
@@ -282,7 +282,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); if (rr && rr.setDof) rr.setDof(0);
         ok(S0.ergebnis || { gewonnen: false, abbruch: true, zuZweit: zwei });
       };
-      S0.msg(zwei ? 'Blau hat den Anstoß' : 'Du hast den Anstoß', S0.farbe('ich'), 2.4);
+      S0.msg(zwei ? namen[0] + ' hat den Anstoß' : 'Du hast den Anstoß', S0.farbe('ich'), 2.4);
       zielAuf(S0);
     });
   }

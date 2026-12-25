@@ -97,23 +97,23 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
   kreuz.renderOrder = 20;
 
   let lauf = null;
-  function spiel({ gegnerId = 'dario', gegnerName = 'Dario', staerke = 1, leicht = false, zuZweit = false } = {}) {
+  function spiel({ gegnerId = 'dario', gegnerName = 'Dario', staerke = 1, leicht = false, zuZweit = false, ab = 301, namen = ['Blau', 'Rot'] } = {}) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       const p0 = steuerung.pos.clone(), yaw0 = steuerung.yaw;
       steuerung.teleport(DARTS.x - 0.5, DARTS.linieZ + 0.3, Math.PI); steuerung.frei = false; steuerung.kameraAus = true;
-      const N = zuZweit ? ['Blau', 'Rot'] : ['Du', gegnerName], mensch = (k) => k === 0 || zuZweit, FARBE = zuZweit ? ['#4f8fe0', '#e05555'] : ['#ffd166', '#5fa0d0'];
+      const N = zuZweit ? namen : ['Du', gegnerName], mensch = (k) => k === 0 || zuZweit, FARBE = zuZweit ? ['#4f8fe0', '#e05555'] : ['#ffd166', '#5fa0d0'];
       const gegner = holeFigur && !zuZweit ? await holeFigur(gegnerId) : null;
       if (gegner) { scene.add(gegner.group); gegner.group.position.set(DARTS.x + 1.3, 0, DARTS.linieZ + 0.9); gegner.group.rotation.set(0, Math.PI * 0.85, 0); gegner.spiele('Idle'); }
       scene.add(kreuz);
       const steckt = [];
       // Später (in Spielzeit, nicht in Echtzeit – läuft auch auf langsamen Geräten und im Test gleich)
       const spaeter = []; const nach = (sek, f) => spaeter.push({ t: sek, f });
-      const rest = [301, 301]; let dran = 0, wurf = 0, rundeStart = 301, zeit = 0, flug = null, ziel = { u: 0, v: 0.04 }, pause = 0, msgT = 0, ende = false, kiPlan = null;
+      const rest = [ab, ab]; let dran = 0, wurf = 0, rundeStart = ab, zeit = 0, flug = null, ziel = { u: 0, v: 0.04 }, pause = 0, msgT = 0, ende = false, kiPlan = null;
       const runden = [[], []];
       // ---------- Anzeige ----------
       const hud = document.createElement('div'); hud.className = 'sb dt';
-      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b data-t="name0"></b><span data-t="ich">301</span></div><div class="sb-mitte"><i data-t="wurf">🎯</i><small>301</small></div><div class="sb-t die"><span data-t="er">301</span><b data-t="name"></b></div></div>' +
+      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b data-t="name0"></b><span data-t="ich">' + ab + '</span></div><div class="sb-mitte"><i data-t="wurf">🎯</i><small>' + ab + '</small></div><div class="sb-t die"><span data-t="er">' + ab + '</span><b data-t="name"></b></div></div>' +
         '<div class="sb-msg" data-t="msg"></div><div class="dt-runde" data-t="runde"></div><div class="dt-weg" data-t="weg"></div>' +
         '<div class="sb-tipp"><span class="pc"><kbd>WASD</kbd> zielen · <kbd>E</kbd> halten = ruhige Hand, loslassen = Wurf · Ziel: genau 0</span><span class="touch">Ziehen = zielen · „Werfen“ halten = ruhige Hand, loslassen = Wurf · Ziel: genau 0</span></div>' +
         '<div class="sb-knoepfe"><button type="button" class="sb-k gross hud-interactive" data-k="wurf">Werfen</button></div><button type="button" class="sb-weg hud-interactive" data-k="weg">Aufhören</button>';
@@ -121,7 +121,7 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
       const $ = (n) => hud.querySelector('[data-t="' + n + '"]');
       $('name0').textContent = N[0]; $('name').textContent = N[1];
       const msg = (t, farbe = '#fff', sek = 1.4) => { const m = $('msg'); m.textContent = t; m.classList.toggle('rn-tipp', t.length > 34); m.style.color = farbe; m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); msgT = sek; };
-      const verlauf = [[301], [301]];
+      const verlauf = [[ab], [ab]];
       const tafel = () => { for (let i = 0; i < 2; i++) { const v = verlauf[i]; if (dran !== i && v[v.length - 1] !== rest[i]) v.push(rest[i]); schreib(i, N[i], dran === i && v[v.length - 1] !== rest[i] ? [...v, rest[i]] : v, rest[i], dran === i); } $('ich').textContent = rest[0]; $('er').textContent = rest[1]; $('wurf').textContent = N[dran] + ' · Pfeil ' + (wurf + 1); $('runde').textContent = runden[dran].map((x) => x.text).join(' · ');
         const weg = mensch(dran) && !ende && rest[dran] <= 180 ? wegZuNull(rest[dran], 3 - wurf) : null; $('weg').textContent = weg ? 'Weg: ' + weg.join(' · ') : '';
         hud.querySelector('.sb-t.wir').classList.toggle('dt-dran', dran === 0); hud.querySelector('.sb-t.die').classList.toggle('dt-dran', dran === 1); };
@@ -208,13 +208,13 @@ export function createDarts({ scene, camera, steuerung, input, root, audio, hole
         camera.fov = camera.userData.baseFov || fov0; camera.updateProjectionMatrix();
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0);
         if (dran === 0 && rest[0] === 0) st.beste = Math.max(st.beste, runden[0].reduce((x, y) => x + y.punkte, 0));
-        fertig({ sieg: !zuZweit && rest[0] === 0, ich: rest[0], er: rest[1], zuZweit, blau: rest[0] === 0, st: { ...st, schnitt: st.pfeile ? Math.round(((301 - rest[0]) / st.pfeile) * 3) : 0 } });
+        fertig({ sieg: !zuZweit && rest[0] === 0, ich: rest[0], er: rest[1], zuZweit, blau: rest[0] === 0, st: { ...st, schnitt: st.pfeile ? Math.round(((ab - rest[0]) / st.pfeile) * 3) : 0 } });
       };
       // ---------- Jedes Bild ----------
       const wackel = { u: 0, v: 0 };
       camera.position.set(DARTS.x + 0.05, 1.62, DARTS.linieZ + 0.45);
       const fov0 = camera.fov; camera.fov = camera.aspect < 1 ? 34 : 24; camera.updateProjectionMatrix();   // herangezoomt: die Scheibe füllt die Mitte
-      tafel(); msg(zuZweit ? '301 – auf genau 0. Blau fängt an.' : '301 – auf genau 0. Du fängst an.', '#fff', 1.8);
+      tafel(); msg(zuZweit ? ab + ' – auf genau 0. ' + N[0] + ' fängt an.' : '301 – auf genau 0. Du fängst an.', '#fff', 1.8);
       lauf = {
         stand: () => ({ ich: rest[0], er: rest[1], dran, wurf, flug: !!flug }),
         werfen, ziel, tick: (dt) => {

@@ -63,7 +63,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
   const teile = [ball, schatten, spur, ...rackets, ...marken];
 
   let lauf = null;
-  function spiel({ tisch, gegnerId = '', gegnerName = 'Gegner', staerke = 1, leicht = false, zuZweit = false }) {
+  function spiel({ tisch, gegnerId = '', gegnerName = 'Gegner', staerke = 1, leicht = false, zuZweit = false, bis = 11, namen = ['Blau', 'Rot'] }) {
     if (lauf) return Promise.resolve(null);
     return new Promise(async (fertig) => {
       // Rahmen: Mitte der Platte, Längsachse z. Seite 0 ist das Ende, das näher an dir ist.
@@ -82,7 +82,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
       steuerung.frei = false; steuerung.kameraAus = true;
       // Zwei gleich gebaute Spielende: Seite 0 (du bzw. Blau) und Seite 1 (Gegenüber bzw. Rot)
       const neu = (k) => ({ k, dir: k ? -1 : 1, basis: k ? LO : LP, hit: k ? LO - 0.3 : LP + 0.3, s: 0, l: k ? LO : LP, v: 0, zielS: 0,
-        schwung: -1, smash: false, mensch: k === 0 || zuZweit, name: zuZweit ? (k ? 'Rot' : 'Blau') : (k ? gegnerName : 'Du'), p: 0,
+        schwung: -1, smash: false, mensch: k === 0 || zuZweit, name: zuZweit ? namen[k] : (k ? gegnerName : 'Du'), p: 0,
         ziel: { s: 0, t: 0.7 }, druckZ: null, druckArt: 'top', druecke: 0, fenster: null, anflug: null, reagiert: 0, fehlS: 0, kontaktZ: -9 });
       const S = [neu(0), neu(1)];
       // Ball (lokal: x = s, y = Höhe, z = l); art = Schlagart des letzten Schlags
@@ -304,14 +304,14 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         S.forEach((X) => { X.fenster = null; X.druckZ = null; X.anflug = null; X.druecke = 0; });
         S[k].p++; dbg.gruende[grund] = (dbg.gruende[grund] || 0) + 1; dbg.ballwechsel.push(ballwechsel);
         laengster = Math.max(laengster, ballwechsel);
-        const pa = S[0].p, pc = S[1].p, mball = Math.max(pa, pc) >= 10 && Math.abs(pa - pc) === 1 && !((pa >= 11 || pc >= 11) && Math.abs(pa - pc) >= 2);
-        msg((ballwechsel >= 8 ? '🔥 ' + ballwechsel + ' Schläge! ' : '') + grund + (zuZweit ? ' – Punkt für ' + S[k].name : k === 0 ? ' – Punkt für dich' : ' – Punkt für ' + S[1].name) + (mball ? ' · Matchball!' : pa === pc && pa >= 10 ? ' · Verlängerung!' : ''), zuZweit ? FARBE[k] : k === 0 ? '#7CFC9A' : '#ffd166', mball ? 2 : 1.5);
+        const pa = S[0].p, pc = S[1].p, mball = Math.max(pa, pc) >= bis - 1 && Math.abs(pa - pc) === 1 && !((pa >= bis || pc >= bis) && Math.abs(pa - pc) >= 2);
+        msg((ballwechsel >= 8 ? '🔥 ' + ballwechsel + ' Schläge! ' : '') + grund + (zuZweit ? ' – Punkt für ' + S[k].name : k === 0 ? ' – Punkt für dich' : ' – Punkt für ' + S[1].name) + (mball ? ' · Matchball!' : pa === pc && pa >= bis - 1 ? ' · Verlängerung!' : ''), zuZweit ? FARBE[k] : k === 0 ? '#7CFC9A' : '#ffd166', mball ? 2 : 1.5);
         if (ballwechsel >= 8 && vib) vib([15, 25, 15]);
         ballwechsel = 0;
         const a = S[0].p, c = S[1].p;
-        if ((a + c) % 2 === 0 || (a >= 10 && c >= 10)) aufschlaeger = 1 - aufschlaeger;
+        if ((a + c) % 2 === 0 || (a >= bis - 1 && c >= bis - 1)) aufschlaeger = 1 - aufschlaeger;
         tafel();
-        if ((a >= 11 || c >= 11) && Math.abs(a - c) >= 2) {
+        if ((a >= bis || c >= bis) && Math.abs(a - c) >= 2) {
           zustand = 'ende'; const w = a > c ? 0 : 1;
           nach(0.9, () => { msg(zuZweit ? S[w].name + ' gewinnt ' + Math.max(a, c) + ':' + Math.min(a, c) : w === 0 ? 'Gewonnen! 🏓 ' + a + ':' + c : S[1].name + ' gewinnt ' + c + ':' + a, '#f2b134', 2.5); });
           nach(3.4, ende);
@@ -405,7 +405,7 @@ export function createTischtennis({ scene, camera, steuerung, root, audio, rr, h
         fertig({ ich: S[0].p, er: S[1].p, sieg: !zuZweit && S[0].p > S[1].p && S[0].p >= 11, laengster, zuZweit, st: { schlaege: dbg.schlaege[0], perfekt: dbg.perfekt[0], smash: dbg.smash[0], schnitt: dbg.schnitt[0] } });
       };
       tafel();
-      msg(zuZweit ? 'Blau schlägt auf: Ziel wählen, dann Topspin oder Schnitt' : 'Dein Aufschlag: Ziel wählen, dann Topspin oder Schnitt', '#fff', 2.6);
+      msg(zuZweit ? namen[0] + ' schlägt auf: Ziel wählen, dann Topspin oder Schnitt' : 'Dein Aufschlag: Ziel wählen, dann Topspin oder Schnitt', '#fff', 2.6);
       // ---------- Jedes Bild ----------
       const _q = new THREE.Quaternion(), _sl = new THREE.Vector3(), _w = new THREE.Vector3();
       const figuren = () => [steuerung.figur, gegner];

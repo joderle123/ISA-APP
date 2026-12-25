@@ -5,6 +5,7 @@ import { neuePassAbzeichen, ABZEICHEN } from './pass.js';
 import { wucht } from './wucht.js';
 import { createTiere } from './tiere.js';
 import * as THREE from 'three';
+import { createKlassenTurnier } from './turnier.js';
 import { createTraining } from './training/index.js';
 import { createTitelbild } from './titelbild.js';
 import { createEvents } from '../engine/events.js';
@@ -810,6 +811,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     setTimeout(() => { try { garderobePruefen(5); } catch (e) { /* egal */ } }, 3800);   // 👑 Spur „Kronen“ gleich zeigen
     ui.toast('<b>🏆 TURNIERSIEG! ' + name + '</b><span>Drei Siege, drei Runden – du hast den Pokal! Turniersiege: ' + M.turnierSiege + '</span>', 'ly-t-ent');
   }
+  // 🏅 Klassen-Turnier (25.12.2026): echte Personen an einem Gerät, wer wartet, tippt mit
+  const klassenTurnier = createKlassenTurnier({ root, ui, audio, ton, vib, input, steuerung,
+    spiele: () => [['kicker', '⚽', 'Tischkicker'], ['tischtennis', '🏓', 'Tischtennis'], ['darts', '🎯', 'Darts'], ['billard', '🎱', 'Billard']].map(([tu, sy, name]) => ({ tu, sy, name, e: ia.liste.find((x) => x.tu === tu) })).filter((x) => x.e),
+    spiel: async (e, namen) => { if (fahrt) absteigen(); steuerung.teleport(e.x, e.z, e.yaw !== undefined ? e.yaw : steuerung.yaw || 0); steuerung.kamera(0.016, true); weitsichtAlle(); ui.hinweis(null); await new Promise((ok) => setTimeout(ok, 250)); return ia.spielZuZweit(e, namen); } });
   // 🃏 Spielerkarte (10.12.2026): sechs Werte (40–99) aus den eigenen Sport-Ergebnissen, Gesamtwertung, Rolle und Tipp
   function spielerkarteDaten() {
     const M = (S && S.merke) || {}, n = (k) => +M[k] || 0;
@@ -849,6 +854,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
     liste.push({ sy: '🏆', t: 'Pausen-Turnier', x: (S.merke.turnierSiege ? '🏆 ' + S.merke.turnierSiege + ' · ' : '') + 'Viertelfinale bis Finale', spezial: 'turnier' });
+    liste.push({ sy: '🏅', t: 'Klassen-Turnier', x: '2 bis 8 Personen an diesem Gerät', spezial: 'klasse' });
     liste.push({ sy: '🏂', t: 'Snowboard: Gipfel-Piste', x: S.merke.snowFrei ? 'Rennen und Tricks' : '🔒 ' + PREIS_SNOW + ' Jetons', spezial: 'snow' });
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
@@ -863,6 +869,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
     if (w.spezial === 'turnier') { await turnier(); return; }
+    if (w.spezial === 'klasse') { await klassenTurnier.start(); return; }
     if (w.spezial === 'snow') { await snowSpiel(); return; }
     if (w.spezial === 'schnee') {
       if (!S.merke.schneeFrei) {
@@ -1277,7 +1284,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function dartsSpiel(pa) {
     if (fahrt) absteigen(); ui.hinweis(null);
     const g = pa || { id: 'dario', name: 'Dario' };
-    return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht, zuZweit: !!g.zuZweit });
+    return darts.spiel({ gegnerId: g.id, gegnerName: g.name, staerke: (MITSPIELER[g.id] || {}).staerke || 1, leicht: !!ui.leicht, zuZweit: !!g.zuZweit, ab: g.ab || 301, namen: g.namen });
   }
   // Basketball 5 gegen 5 in der Hall des sports (10.12.2026): dein Team in Blau (vier aus den Mitspielenden), Gäste in Rot
   // Spielnote 1–10 für den Spielbericht: Grundwert + eigene Werte + Sieg + Abstand (gedeckelt)
@@ -1905,14 +1912,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       const T = welt.orte.tischtennis, platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - T.x, x.f.group.position.z - T.z) < 5);
       platz.forEach((x) => { x.f.group.visible = false; });
       const g = pa || { id: 'ben', name: 'Ben' };
-      try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht, zuZweit: !!g.zuZweit }); }
+      try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht, zuZweit: !!g.zuZweit, bis: g.bis || 11, namen: g.namen }); }
       finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); } } : null;
   // Kicker und Billard im Pausenraum: Leute am Tisch machen Platz; Gegnerin oder Gegner aus MITSPIELER (Standard: Dario)
   async function amTisch(art, pa, fn) {
     if (fahrt) absteigen(); ui.hinweis(null); input.setEnabled(false); kickerAn = true;
     const weg = statisten.filter((x) => x.d[art + 'Seite']); weg.forEach((x) => { x.f.group.visible = false; x.h.x = 1e5; });
     const g = pa || { id: 'dario', name: 'Dario' }, M = S.merke;
-    try { return await fn({ gegner: g.name, gegnerId: g.id, zuZweit: !!g.zuZweit, figur: null, leicht: !!ui.leicht || (M[art] || 0) - (M[art + 'Siege'] || 0) >= 3 }); }
+    try { return await fn({ gegner: g.name, gegnerId: g.id, zuZweit: !!g.zuZweit, bis: g.bis || 5, namen: g.namen, figur: null, leicht: !!ui.leicht || (M[art] || 0) - (M[art + 'Siege'] || 0) >= 3 }); }
     finally { kickerAn = false; weg.forEach((x) => { x.f.group.visible = true; x.h.x = x.p.x; x.h.z = x.p.z; }); input.release('jump'); input.setEnabled(true); }
   }
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
@@ -2329,7 +2336,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = { training, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
+  window.LYCEE = { training, klassenTurnier, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen

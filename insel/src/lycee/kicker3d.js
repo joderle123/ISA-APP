@@ -130,7 +130,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
 
   let lauf = null;
   // o.zuZweit: zwei Menschen an einem Gerät (Blau links, Rot rechts)
-  function spiel({ gegner = 'Kim', leicht = false, gegnerId = null, figur = null, zuZweit = false, bis = 5 } = {}) {
+  function spiel({ gegner = 'Kim', leicht = false, gegnerId = null, figur = null, zuZweit = false, bis = 5, namen = ['Blau', 'Rot'] } = {}) {
     return new Promise(async (ok) => {
       const L0 = { st: { schuesse: 0, hammer: 0, serie: 0, maxSerie: 0, torwart: 0 }, ich: 0, er: 0, pause: 1.0, t: 0, leicht, gegner, zuZweit, bis, ende: null, aus: 0, tasten: {}, team: { b: neuesTeam(true), r: neuesTeam(zuZweit) }, zeiger: {} };
       lauf = L0; demoLauf = null;
@@ -143,7 +143,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
       L0.gf = gf; L0.hf = gf || figur;
       for (const st of stangen) { st.pos = 0; st.schwung = 0; st.kick = null; }
       zaehlwerk(0, 0); einwurf(L0, Math.random() < 0.5 ? 1 : -1);
-      const nameB = zuZweit ? 'Blau' : 'Du', nameR = zuZweit ? 'Rot' : gegner;
+      const nameB = zuZweit ? namen[0] : 'Du', nameR = zuZweit ? namen[1] : gegner;
       L0.nameB = nameB; L0.nameR = nameR;
       // ---------- Anzeige ----------
       const hud = document.createElement('div'); hud.className = 'sb kk' + (zuZweit ? ' kk-zwei' : '');
