@@ -5,6 +5,7 @@
 // welt.plaetze mit m: 'natur/<Modell>' werden hier aufgestellt (requisiten.js überspringt sie).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RINDE, LAUBSCHNEE, SCHNEE, detailTextur } from './oberflaeche.js';
 import naturBin from './modelle/natur.glb';
 
@@ -28,7 +29,7 @@ const WIND = (staerke) => (vs) => vs.replace('void main() {', 'uniform float uWi
 export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) {
   const plaetze = welt.plaetze.filter((p) => p.m && p.m.startsWith('natur/'));
   if (!plaetze.length) return null;
-  const gltf = await new Promise((ok, nein) => new GLTFLoader().parse(puffer(naturBin), '', ok, nein));
+  const gltf = await new Promise((ok, nein) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(puffer(naturBin), '', ok, nein));
   gltf.scene.updateMatrixWorld(true);
   // Modell → [{ geo, mat }] (eine Primitive je Material) und Höhe
   const modelle = {};
@@ -38,7 +39,10 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     if (!k) return;
     const name = k.userData.name;
     const m = modelle[name] || (modelle[name] = { teile: [], box: new THREE.Box3() });
-    const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+    const g = o.geometry.clone();
+    // gepackte Ganzzahlen zuerst in Kommazahlen umrechnen (sonst läuft es beim Vergrößern über)
+    for (const [k, at] of Object.entries(g.attributes)) { if (at.array instanceof Float32Array && !at.isInterleavedBufferAttribute) continue; const w = at.itemSize, f = new Float32Array(at.count * w); for (let i = 0; i < at.count; i++) for (let c = 0; c < w; c++) f[i * w + c] = at.getComponent(i, c); g.setAttribute(k, new THREE.BufferAttribute(f, w)); }
+    g.applyMatrix4(o.matrixWorld);
     g.computeBoundingBox(); m.box.union(g.boundingBox);
     m.teile.push({ geo: g, quelle: o.material });
   });

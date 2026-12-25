@@ -235,7 +235,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const hofBrunnen = brunnen(materialFest); scene.add(hofBrunnen);
   let natur = null;
   try { natur = await baueNatur({ welt, scene, veil, windZeit, wenig: q.name === 'low' }); } catch (e) { console.warn('Natur', e); }
-  let reqSichtTakt = 0;
+  let reqOrt = null, reqSichtTakt = 0;
 
   await schritt(0.6, 'Die Klasse kommt …');
   const ui = createUI({ root, input, speech });
@@ -2361,7 +2361,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     hund.tick(dt, Math.hypot(steuerung.pos.x - hund.pos.x, steuerung.pos.z - hund.pos.z) < 3.2);
     if (natur) natur.sicht(camera, !!welt.raumBei(camera.position.x, camera.position.z));
     // Requisiten-Zellen nach Entfernung: drinnen nur die Nähe (Wände verdecken den Rest), draußen bis 150 m
-    if ((reqSichtTakt = (reqSichtTakt + 1) % 12) === 0 && req.mesh) {
+    const sprung = !reqOrt || reqOrt.distanceTo(camera.position) > 5;   // nach einem Ortswechsel sofort, nicht erst nach 12 Bildern
+    if (((reqSichtTakt = (reqSichtTakt + 1) % 12) === 0 || sprung) && req.mesh) { reqOrt = (reqOrt || new THREE.Vector3()).copy(camera.position);
       const drin = !!welt.raumBei(camera.position.x, camera.position.z), max = drin ? 45 : 150;
       for (const m of req.mesh.children) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < (m.name === 'requisiten-innen' ? 26 : max); }
       // runde Innenteile (Stühle, Lampen, Instrumente): draußen nur, was nah hinter den Fenstern steht

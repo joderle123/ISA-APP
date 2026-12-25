@@ -1,0 +1,7 @@
+// Packt kaykit.glb und natur.glb kleiner (Meshopt, 14-Bit-Positionen, WebP-Texturen). Einmalig am 25.12.2026 gelaufen; braucht @gltf-transform/{core,extensions,functions}, meshoptimizer und sharp in einem Arbeitsordner.
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dedup, prune, reorder, quantize, meshopt, textureCompress, listTextureSlots } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'node:fs'; import zlib from 'node:zlib';
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+for (const f of ['kaykit', 'natur']) { const d = await io.read('/home/user/isa-app/insel/src/lycee/modelle/' + f + '.glb');
+ for (const t of d.getRoot().listTextures()) console.log(t.getName(), t.getMimeType(), t.getSize(), t.getImage().length, listTextureSlots(t).join());
+ await d.transform(...(f === 'natur' ? [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88 })] : []), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }));
+ const b = await io.writeBinary(d); fs.writeFileSync(f + '.glb', b); console.log(f, b.length, 'gz', zlib.gzipSync(b).length); for (const t of d.getRoot().listTextures()) console.log(' ', t.getImage().length); }
