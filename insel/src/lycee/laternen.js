@@ -29,7 +29,7 @@ export function createLaternen({ scene, zustand, ui, ton, ABEND, steuerung, came
   const uG = { value: 0 }, mat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   mat.onBeforeCompile = (s) => { s.uniforms.uG = uG; s.vertexShader = 'attribute float aF; varying float vF;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF;');
     s.fragmentShader = 'uniform float uG; varying float vF;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lF = diffuseColor.rgb; diffuseColor.rgb = mix(vec3(0.16, 0.13, 0.12), lF, vF);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lF * vF * (0.12 + (0.28 + 0.62 * pow(abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.6)) * uG);'); };
-  const m = new THREE.InstancedMesh(geo, mat, PLAETZE.length); m.count = 0; m.frustumCulled = false; m.name = 'laternen'; m.castShadow = false; scene.add(m);
+  const m = new THREE.InstancedMesh(geo, mat, PLAETZE.length); m.count = 0; m.frustumCulled = false; m.name = 'laternen'; m.castShadow = false; m.userData.immer = true; scene.add(m);
   const o = new THREE.Object3D(), f = new THREE.Color(); let n = -1, zeit = 0, pruef = 0, neu = [], wind = 0;
   const setz = (i, gr = 1, dz = 0) => { const p = PLAETZE[i]; gr *= Math.max(1e-4, Math.min(1, (Math.hypot(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z) - 1.4) / 3)); o.position.set(p[0], p[1] + dz, p[2]); o.rotation.set(Math.sin(zeit * 1.3 + i * 1.7) * 0.07, i, Math.cos(zeit * 1.1 + i * 2.3) * 0.07); o.scale.setScalar(gr); o.updateMatrix(); m.setMatrixAt(i, o.matrix); };
   function abgleich() {

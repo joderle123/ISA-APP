@@ -12,7 +12,7 @@ export const PORTAL = { x: -18.5, z: 11.5 };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton, vib, zustand, sichern, statisten, jetons, modulVon = () => 1, belohnung, blase }) {
-  const G = new THREE.Group(); G.name = 'bodenweg'; scene.add(G);
+  const G = new THREE.Group(); G.name = 'bodenweg'; G.userData.immer = true; scene.add(G);
   const rahmen = new THREE.MeshLambertMaterial({ color: '#f3f5fb' }), dunkel = new THREE.MeshLambertMaterial({ color: '#28325a' });
   const box = (b, h, t, m, x, y, z, ziel = G) => { const k = new THREE.Mesh(new THREE.BoxGeometry(b, h, t), m); k.position.set(x, y, z); k.receiveShadow = true; ziel.add(k); return k; };
   const streifen = new THREE.Group(); G.add(streifen); box(20.8, 0.5, 3.6, new THREE.MeshLambertMaterial({ color: '#c9d3ea' }), X, Y - 0.25, Z + 0.6, streifen); for (let i = -4; i <= 4; i++) box(0.08, 0.02, 3.6, new THREE.MeshLambertMaterial({ color: '#9fb0d4' }), X + i * 2.3, Y + 0.005, Z + 0.6, streifen); box(20.8, 0.03, 0.22, new THREE.MeshLambertMaterial({ color: '#ffd23f' }), X, Y + 0.008, Z - 1.09, streifen); box(21.1, 0.16, 3.9, rahmen, X, Y - 0.36, Z + 0.6, streifen);
@@ -37,7 +37,7 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
   { const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200; const g = cv.getContext('2d'); g.fillStyle = '#1b2440'; g.fillRect(0, 0, 640, 200); g.strokeStyle = '#7fd4ff'; g.lineWidth = 12; g.strokeRect(6, 6, 628, 188); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 88px Nunito, system-ui, sans-serif'; g.fillText('BODEN WEG!', 320, 78, 580); g.fillStyle = '#ffd65a'; g.font = '800 38px Nunito, system-ui, sans-serif'; g.fillText('Quiz über dem Schulhof', 320, 150, 580);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; for (const r of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.84), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(0, 2.75, r ? -0.01 : 0.01); m.rotation.y = r; P.add(m); } }
 
-  const pfeil = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), new THREE.MeshBasicMaterial({ color: '#ffd23f', toneMapped: false })); pfeil.rotation.x = Math.PI; pfeil.visible = false; scene.add(pfeil);   // Pfeil über der eigenen Figur
+  const pfeil = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), new THREE.MeshBasicMaterial({ color: '#ffd23f', toneMapped: false })); pfeil.rotation.x = Math.PI; pfeil.visible = false; pfeil.userData.immer = true; scene.add(pfeil);   // Pfeil über der eigenen Figur
   let A = null;   // laufende Runde
   const an = () => !!A;
   function tafelMalen(p, text, zustandT = '') {

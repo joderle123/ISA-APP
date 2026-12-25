@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ bodenweg = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ bodenweg = null, fangen = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -117,6 +117,7 @@ export function createInteraktionen({ bodenweg = null, hofbau = null, hofTafel =
     dazu(-10, -45.4, 7, '⛸️ Pirouette', 'pirouette', { prio: -1, wenn: () => eisbahn.aufEis() && !eisbahn.aktiv() });
   }
   if (bodenweg) dazu(bodenweg.x, bodenweg.z, 2, '🕳️ Boden weg! Quiz über dem Hof', 'bodenweg', { prio: 2 });
+  if (fangen) dazu(fangen.x, fangen.z, 1.7, '🏃 Kettenfangen spielen', 'fangen', { prio: 1 });
   if (hofbau) for (const o of hofbau.orte) dazu(o.x, o.z, o.r, o.text, o.tu, { prio: 2, wenn: o.wenn });   // Unser Hof (hofbau.js)
   // Winter: Schneemann auf dem Schulhof (schneemann.js) – starten am Stock, beim Bauen dort absetzen
   if (schneemann) {
@@ -380,6 +381,7 @@ export function createInteraktionen({ bodenweg = null, hofbau = null, hofTafel =
         return;
       }
       case 'bodenweg': bodenweg.start(); return;
+      case 'fangen': fangen.start(); return;
       case 'hofbau': hofTafel(); return;
       case 'hofmusik': hofbau.musik(); return;
       case 'hoffeuer': hofbau.zuenden(); return;
