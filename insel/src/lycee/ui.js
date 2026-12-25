@@ -259,12 +259,13 @@ export function createUI({ root, input, speech }) {
     if (!titel) { auftrag.hidden = true; return; }
     const erledigt = !ort && letztesZiel && ziel && ziel !== letztesZiel && !auftrag.hidden;
     auftrag.hidden = false; auftrag.classList.remove('ruhe');
-    auftrag.innerHTML = '<div class="ly-a-kap">' + esc(kapitel) + ' <button type="button" class="ly-a-vor" aria-label="Ziel vorlesen">🔊</button></div><div class="ly-a-titel">' + esc(titel) + '</div>' +
+    auftrag.innerHTML = '<div class="ly-a-kap">' + esc(kapitel) + ' <button type="button" class="ly-a-vor" aria-label="Ziel vorlesen">🔊</button>' + (ui.onKarte ? '<button type="button" class="ly-a-vor ly-a-karte" aria-label="Karte">🗺️</button>' : '') + '</div><div class="ly-a-titel">' + esc(titel) + '</div>' +
       (erledigt ? '<div class="ly-a-alt" aria-hidden="true"><span class="ly-a-haken">✓</span>' + esc(letztesZiel) + '</div>' : '') +
       '<div class="ly-a-ziel' + (erledigt ? ' neu' : '') + (ort ? ' ort' : '') + '">' + (ort ? '' : '<span class="ly-a-punkt"></span>') + esc(ziel) +
       (dist != null ? ' <span class="ly-a-dist">' + Math.round(dist) + ' m</span>' : '') + '</div>';
     if (erledigt) { const alt = auftrag.querySelector('.ly-a-alt'); setTimeout(() => alt && alt.remove(), ui.wenigBewegung ? 0 : 1500); }
     auftrag.querySelector('.ly-a-vor').onclick = (e) => { e.stopPropagation(); vorlesen(titel + '. ' + ziel); };
+    const kk = auftrag.querySelector('.ly-a-karte'); if (kk) kk.onclick = (e) => { e.stopPropagation(); ui.onKarte(); };
     if (ui.autoVorlesen && !ort && ziel && ziel !== letztesZiel) vorlesen(ziel);
     letztesZiel = ziel;
     if (nebenHtml) auftrag.insertAdjacentHTML('beforeend', '<div class="ly-a-neben">' + nebenHtml + '</div>');
@@ -1507,19 +1508,20 @@ export function createUI({ root, input, speech }) {
     ['BEE SECURE 8002 1234', 'Hilfe bei Problemen im Internet. Gratis. Echt, nicht im Spiel.'],
   ];
   // Karte (AAA: Orientierung): alle Räume mit Namen, die eigene Position mit Blickrichtung, das Ziel als Stern
-  ui.karte = ({ raeume, ich, ziele = [], titel = '', marken = [] }) => {
+  ui.karte = ({ raeume, ich, ziele = [], titel = '', marken = [], hin = null }) => {   // hin(id): Raum antippen = dorthin
     const alle = raeume.concat(ziele.concat(marken).map((z) => ({ x0: z.x, x1: z.x, z0: z.z, z1: z.z })), [{ x0: ich.x, x1: ich.x, z0: ich.z, z1: ich.z }]);
     let x0 = Math.min(...alle.map((r) => r.x0)) - 8, x1 = Math.max(...alle.map((r) => r.x1)) + 8, z0 = Math.min(...alle.map((r) => r.z0)) - 8, z1 = Math.max(...alle.map((r) => r.z1)) + 8;
     const w = x1 - x0, h = z1 - z0;
-    const rect = (r) => '<rect x="' + (r.x0 - x0) + '" y="' + (r.z0 - z0) + '" width="' + (r.x1 - r.x0) + '" height="' + (r.z1 - r.z0) + '" rx="0.8"/>';
+    const rect = (r) => '<rect' + (hin && r.id ? ' class="k-tipp" data-hin="' + r.id + '" role="button" tabindex="0" aria-label="' + esc(r.name || r.id) + '"' : '') + ' x="' + (r.x0 - x0) + '" y="' + (r.z0 - z0) + '" width="' + (r.x1 - r.x0) + '" height="' + (r.z1 - r.z0) + '" rx="0.8"/>';
     const name = (r) => { const bw = r.x1 - r.x0, bh = r.z1 - r.z0; if (bw < 6 || bh < 3.5) return ''; const fs = Math.min(3.2, bw / Math.max(4, r.name.length) * 1.6); return '<text x="' + ((r.x0 + r.x1) / 2 - x0) + '" y="' + ((r.z0 + r.z1) / 2 - z0 + fs * 0.35) + '" font-size="' + fs.toFixed(2) + '">' + esc(r.name) + '</text>'; };
     const ichSvg = '<g transform="translate(' + (ich.x - x0) + ',' + (ich.z - z0) + ') rotate(' + (180 - ich.yaw * 180 / Math.PI) + ')"><circle r="3.2" class="k-ich-hof"/><path d="M0,-3.6 L2.4,2.6 L0,1.4 L-2.4,2.6 Z" class="k-ich"/></g>';
-    const markeSvg = marken.map((m) => '<g transform="translate(' + (m.x - x0) + ',' + (m.z - z0) + ')"><circle r="1.1" class="k-marke"/><text y="-2" font-size="2.6" class="k-marke-t">' + esc(m.t) + '</text></g>').join('');
+    const markeSvg = marken.map((m) => '<g transform="translate(' + (m.x - x0) + ',' + (m.z - z0) + ')">' + (hin && m.hin ? '<rect x="-7" y="-5.4" width="14" height="8" rx="2" class="k-tipp k-tipp-m" data-hin="' + m.hin + '" role="button" tabindex="0" aria-label="' + esc(m.t) + '"/>' : '') + '<circle r="1.1" class="k-marke"/><text y="-2" font-size="2.6" class="k-marke-t">' + esc(m.t) + '</text></g>').join('');
     const zielSvg = ziele.map((z) => '<g transform="translate(' + (z.x - x0) + ',' + (z.z - z0) + ')"><circle r="3.4" class="k-ziel-ring"/><text y="1.6" font-size="4.6" class="k-ziel">★</text></g>').join('');
     const k = ebeneAuf('karte', '<div class="ly-t-kicker">Karte · Annexe Junglinster</div><h2>' + esc(titel || 'Wo bin ich?') + '</h2>' +
       '<svg class="ly-karte-svg" viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="Karte der Schule">' +
       '<rect width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" class="k-hof"/><g class="k-raum">' + raeume.map(rect).join('') + '</g><g class="k-name">' + raeume.map(name).join('') + '</g>' + markeSvg + zielSvg + ichSvg + '</svg>' +
-      '<p class="ly-leer">➤ Du · ★ Dein Ziel · Taste M oder Esc schließt die Karte.</p><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button>');
+      '<p class="ly-leer">' + (hin ? '👆 Tipp auf einen Raum, und du bist da.' : '➤ Du · ★ Dein Ziel · Taste M oder Esc schließt die Karte.') + '</p><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button>');
+    if (hin) k.querySelectorAll('[data-hin]').forEach((b) => { b.addEventListener('click', () => hin(b.dataset.hin)); b.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); hin(b.dataset.hin); } }); });
     k.querySelector('[data-a="w"]').onclick = ebeneZu;
   };
   // Erklärung am Anfang (Auftrag 8.12.2026): Lektionen, Kompass, Jetons und was man damit macht – sechs Karten, überspringbar.

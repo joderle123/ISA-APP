@@ -954,13 +954,33 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const h = welt.orte.halle; steuerung.teleport(h.x, h.z, h.yaw); steuerung.kamera(0.016, true); weitsichtAlle();
     ui.toast('<b>Zurück in der Halle</b><span>Nichts ist verloren. Das Brett ist gleich links.</span>');
   };
-  const KARTE_MARKEN = [[-6.8, -9, '📌 Brett'], [-22, -24, '📚 Saal 1.04'], [-15, -62, '🧭 Aula'], [3, -23.5, '💻 Lehrerzimmer'], [13, -9.5, '🎮 Pausenraum'], [-25.3, -17.2, '👕 Spind']];
+  // Schnell hin (25.12.2026): Kacheln am Brett und Räume auf der Karte – antippen, und man steht dort. Kennung, Zeichen, Name, was es dort gibt, x, z, Blick
+  const REISEZIELE = [['saal104', '📚', 'Saal 1.04', 'Lernen', -22, -23, -Math.PI / 2], ['aula', '🧭', 'Aula', 'Kompass', -15, -58.5, Math.PI], ['kantine', '🎮', 'Kantine', 'Kicker, Billard, Darts', 16, -8, Math.PI / 2], ['hof', '🏀', 'Schulhof', 'Basketball, Tischtennis', 8, 16, Math.PI / 2],
+    ['turnhalle', '🏐', 'Sporthalle', 'Volleyball, 5 gegen 5', 41.5, -8.6, 2.75], ['skate', '🛹', 'Skate-Ecke', 'Rampen und Tricks', -34, 16, -2.4], ['spind', '👕', 'Dein Spind', 'Kleidung und Shop', -24.6, -15.4, -2.15], ['lesesaal', '📖', 'Lesesaal', 'Comics und Ruhe', 15, -62, Math.PI]];
+  // Freie Stelle: am Punkt selbst, sonst in Ringen darum herum (nicht in Möbeln, nicht in Wänden, im selben Raum)
+  function freieStelle(x, z) {
+    const r0 = welt.raumBei(x, z), ok = (a, b) => (welt.raumBei(a, b) || null) === (r0 || null) && !welt.kasten.some((q) => q.y0 < 1.5 && q.y1 > 0.35 && a > q.x0 - 0.55 && a < q.x1 + 0.55 && b > q.z0 - 0.55 && b < q.z1 + 0.55);
+    if (ok(x, z)) return { x, z };
+    for (let r = 0.5; r < 9; r += 0.5) for (let w = 0; w < 16; w++) { const a = x + Math.cos(w * 0.3927) * r, b = z + Math.sin(w * 0.3927) * r; if (ok(a, b)) return { x: a, z: b }; }
+    return null;
+  }
+  let reist = false;
+  async function hin(ziel) {
+    if (!S || !laeuft || reist) return false;
+    let o = null;
+    if (typeof ziel === 'string') { const z = REISEZIELE.find((q) => q[0] === ziel); if (z) o = { name: z[2], x: z[4], z: z[5], yaw: z[6] }; else { const r = welt.raeume.find((q) => q.id === ziel); if (r) o = { name: r.name, x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, yaw: Math.PI }; else if (welt.orte[ziel]) o = { name: 'Schulhof', ...welt.orte[ziel] }; } } else o = ziel;
+    const p = o && freieStelle(o.x, o.z); if (!p) return false;
+    reist = true;
+    try { if (fahrt) absteigen(); ui.ebeneZu(); await ui.blende(o.name); steuerung.teleport(p.x, p.z, o.yaw !== undefined ? o.yaw : steuerung.yaw || 0); steuerung.kamera(0.016, true); weitsichtAlle(); ui.hinweis(null); } finally { ui.blendeAus(350); reist = false; }
+    return true;
+  }
+  const KARTE_NAME = { saal104: '📚 1.04', saal106: '📚 1.06', cdi: '📖 CDI', profs: '💻 Profs', aula: '🧭 Aula · Kompass', kantine: '🎮 Kantine', turnhalle: '🏐 Sporthalle', lesesaal: '📖 Lesesaal', werkstatt: '🔧 Atelier', gewaechshaus: '🌿', halle: '📌 Halle', gang: '👕 Gang mit Spinden', bogenW: '', bogenO: '', neubauFlur: '' };
   ui.onKarte = () => {
     if (!S || imGespraech || !laeuft) return;
     const p = steuerung.pos, o = welt.orte;
-    const marken = KARTE_MARKEN.map(([x, z, t]) => ({ x, z, t })).concat([['hof', 'Schulhof'], ['korbfeld', '🏀 Korb'], ['skateEcke', '🛹 Skate-Ecke'], ['tischtennis', '🏓 Tischtennis'], ['turnhalle', '🏐 Turnhalle']]
-      .filter(([id]) => o[id]).map(([id, t]) => ({ x: o[id].x, z: o[id].z, t })));
-    ui.karte({ titel: 'Annexe Junglinster', marken, raeume: welt.raeume.filter((r) => r.x1 - r.x0 < 120), ich: { x: p.x, z: p.z, yaw: steuerung.yaw }, ziele: [] });
+    const marken = [['hof', '🌳 Schulhof', 'hof'], ['korbfeld', '🏀 Korb'], ['skateEcke', '🛹 Skate-Ecke', 'skate'], ['tischtennis', '🏓 Tischtennis']]
+      .filter(([id]) => o[id]).map(([id, t, h]) => ({ x: o[id].x, z: o[id].z, t, hin: h || id }));
+    ui.karte({ titel: 'Annexe Junglinster', marken, raeume: welt.raeume.filter((r) => r.x1 - r.x0 < 120).map((r) => ({ id: r.id, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, name: KARTE_NAME[r.id] !== undefined ? KARTE_NAME[r.id] : r.name })), ich: { x: p.x, z: p.z, yaw: steuerung.yaw }, ziele: [], hin });
   };
   async function meinJahrZeigen() {
     const M = S.merke || {}, st = levelVon(S.jetonsGesamt || 0), km = (M.km && M.km.fertig) || {};
@@ -1062,9 +1082,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       (auf ? '<p class="km-leer">Dein Auftrag: <b>' + esc(auf.titel) + '</b> <button type="button" class="ly-btn" data-a="auftrag">Weitermachen</button></p>' : '') +
       (letzt && (!auf || letzt !== auf.code) ? '<h3 class="km-h3">Weiter, wo ich aufgehört habe</h3><p class="km-leer"><b>' + esc(infoTitel(letzt)) + '</b> <button type="button" class="ly-btn" data-a="weiter">Weiter</button></p>' : '') +
       '<h3 class="km-h3">📒 Mein Jahr</h3><p class="km-leer">Was du schon geschafft hast: Trainings, Kompass, Blätter, Lektionen. <button type="button" class="ly-btn" data-a="jahr">Ansehen</button></p>' +
-      '<h3 class="km-h3">🗺️ Wo ist was?</h3><ul class="br-wo"><li>📚 <b>Saal 1.04</b> (Gang links): Prüfungs-Training an der Tafel, Arbeitsblätter und Lektionen an deinem Platz</li><li>🧭 <b>Aula</b> (hinter dem Innenhof): Kompass-Kapitel vor der Bühne</li>' +
-      '<li>🎮 <b>Kantine</b> (Gang rechts): Pausenraum mit Kicker, Billard, Spielautomat, Tanzfläche</li><li>🏀 <b>Hof, Turnhalle, Stade</b>: Basketball, Tischtennis, Skaten, Volleyball, Fußball</li>' +
-      '<li>👕 <b>Dein Spind</b> (Gang): Garderobe und Shop</li><li>📖 <b>CDI und Lesesaal</b>: ruhig üben und lesen</li><li>💻 <b>Lehrerzimmer</b>: Ergebnisse für Lehrpersonen</li></ul></div>');
+      '<h3 class="km-h3">🗺️ Wo ist was? Tipp drauf, und du bist da.</h3><div class="br-wo">' + REISEZIELE.map((z) => '<button type="button" data-hin="' + z[0] + '"><i>' + z[1] + '</i><b>' + z[2] + '</b><small>' + z[3] + '</small></button>').join('') + '</div></div>');
+    k.querySelectorAll('[data-hin]').forEach((b) => { b.onclick = () => hin(b.dataset.hin); });
     const f = k.querySelector('form.br-code'), inp = f.querySelector('input');
     inp.addEventListener('keydown', (e) => e.stopPropagation());
     f.onsubmit = (e) => { e.preventDefault(); const m = auftragStarten(inp.value); if (m) brettZeigen(m); };
@@ -2316,7 +2335,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
-    schritte, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
+    schritte, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },

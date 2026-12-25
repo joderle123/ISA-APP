@@ -2494,3 +2494,12 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 @media (max-width:760px){.ly-schritte{min-width:0;width:calc(100vw - 24px);max-width:none;bottom:calc(150px + env(safe-area-inset-bottom));gap:10px}.ly-schritte>button{max-width:76px}}
 @media (max-height:480px){.ly-schritte{bottom:12px;padding:16px 12px 10px;max-width:calc(100vw - 300px)}}
 .ly-wenig-bewegung .ly-schritte,.ly-wenig-bewegung .ly-schritte *{animation:none!important}
+
+/* Brett: Kacheln „Wo ist was?“; Karte: Räume antippen */
+.br-wo{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin:8px 0 4px}
+.br-wo button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;min-height:64px;padding:9px 12px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;font-family:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.br-wo button:hover,.br-wo button:focus-visible{background:rgba(168,120,255,.25);border-color:#a878ff}.br-wo button:active{transform:scale(.97)}
+.br-wo i{grid-row:1/3;font-style:normal;font-size:26px}.br-wo b{font-size:15.5px;line-height:1.2}.br-wo small{font-size:13px;opacity:.78;line-height:1.25}
+.ly-karte-svg .k-tipp{cursor:pointer;transition:fill .15s}.ly-karte-svg .k-tipp:hover,.ly-karte-svg .k-tipp:focus-visible{fill:#ffd98a;outline:none}.ly-karte-svg .k-name text,.ly-karte-svg .k-marke,.ly-karte-svg .k-marke-t{pointer-events:none}
+.ly-karte-svg .k-tipp-m{fill:transparent;stroke:none}
+.ly-a-kap .ly-a-karte { margin-left: 16px; }
