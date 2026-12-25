@@ -3,11 +3,11 @@
 import { readdirSync } from 'node:fs';
 import { pruefe } from '../src/lycee/kurs/pruefung-hilfe.js';
 const dir = new URL('../src/lycee/kurs/', import.meta.url);
-const namen = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(dir).filter((f) => /^pt-[a-z]+\d\.js$/.test(f)).map((f) => f.replace('.js', ''));
+const namen = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(dir).filter((f) => /^pt-(?!t-kern)[a-z]+(-[a-z]+)?\d?e?\.js$/.test(f)).map((f) => f.replace('.js', ''));
 let fehler = 0; const F = (m) => { fehler++; if (fehler < 60) console.log('  ✗ ' + m); };
 const text = (x) => String(x == null ? '' : x).replace(/<[^>]+>/g, '');
-for (const n of namen) {
-  const def = (await import(new URL(n + '.js', dir))).default;
+const alle = []; for (const n of namen) { const m = await import(new URL(n + '.js', dir)); alle.push(...(n === 'pt-t-fr' ? [m.FR7E, m.FR6E, m.FR5E] : [m.default]).map((d) => [n, d])); }
+for (const [n, def] of alle) {
   console.log('■ ' + n + ' (' + def.code + ')');
   const summe = def.etappen.reduce((a, e) => a + e.punkte, 0); if (summe !== 60) F(n + ': Punkte zusammen ' + summe + ' statt 60');
   for (const E of def.etappen) {

@@ -2,6 +2,7 @@
 // Prüfungs-Training oder dem Kompass, vor dir liegen zwei bis vier Plattformen mit Antworten. Lauf auf deine Antwort – dann
 // verschwindet der Boden unter allen falschen. Mitschüler laufen mit und irren sich auch: Der Menge folgen hilft nicht immer.
 // Wer fällt, ist gleich wieder oben und liest, warum. Falsche Fragen kommen später noch einmal. Niemand scheidet aus.
+import { stufeKurz } from './stufen.js';
 import * as THREE from 'three';
 import { wucht } from './wucht.js';
 import { createRennBeat } from './rennfx.js';
@@ -58,7 +59,7 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
       const S = zustand(), M = S.merke.bodenweg = S.merke.bodenweg || { best: {} }; let f = M.f || 'ma', code = M.code || '', uhr = M.uhr !== false, duo = false;
       const eigen = ausPaket(paket(), 99).length >= 4 ? [{ id: 'eigen', name: '📝 Eure Klasse', themen: [{ code: 'EIGEN', kurz: '★', t: paket().titel }] }] : [], offen = Object.values(M.wieder || {}).reduce((a, l) => a + l.length, 0), meine = offen >= 4 ? [{ id: 'meine', name: '🔁 Meine Fragen', themen: [{ code: 'MEINE', kurz: String(offen), t: 'Was beim letzten Mal noch nicht saß' }] }] : [], FL = [...eigen, ...FAECHER_BW, ...meine];
       const zeig = () => {
-        const F = FL.find((x) => x.id === f) || FL[0]; if (!F.themen.some((t) => t.code === code)) { const m = f === 'kp' ? null : F.themen.find((t) => t.kurz === 'M' + modulVon(f)); code = (m || F.themen[0]).code; } const T = F.themen.find((t) => t.code === code), best = M.best[code];
+        const F = FL.find((x) => x.id === f) || FL[0]; if (!F.themen.some((t) => t.code === code)) { const m = f === 'kp' ? null : F.themen.find((t) => t.kurz === (modulVon(f) > 9 ? stufeKurz(modulVon(f)) : 'M' + modulVon(f))); code = (m || F.themen[0]).code; } const T = F.themen.find((t) => t.code === code), best = M.best[code];
         const k = ui.ebeneAuf('bw', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><h2>Boden weg!</h2><p class="bw-regel">Lauf auf die richtige Antwort. Unter den falschen verschwindet der Boden.</p>' +
           '<div class="bw-fach">' + FL.map((x) => '<button type="button" data-f="' + x.id + '" class="' + (x.id === f ? 'an' : '') + '">' + x.name + '</button>').join('') + '</div><div class="bw-modul">' + (F.themen.length < 2 ? [] : F.themen).map((t) => '<button type="button" data-c="' + t.code + '" class="' + (t.code === code ? 'an' : '') + '">' + t.kurz + (M.best[t.code] ? '<i>⭐</i>' : '') + '</button>').join('') + '</div>' +
           '<p class="bw-thema"><b>' + esc(T.t) + (T.code === 'MEINE' ? ' · ' + T.kurz : '') + '</b>' + (best ? ' · Rekord ' + best + ' Punkte' : '') + '</p><div class="bw-uhr"><button type="button" data-u="1" class="' + (uhr ? 'an' : '') + '">⏱ Mit Uhr</button><button type="button" data-u="0" class="' + (uhr ? '' : 'an') + '">🧘 Ohne Uhr</button></div><div class="bw-uhr"><button type="button" data-d="0" class="' + (duo ? '' : 'an') + '">Allein</button><button type="button" data-d="1" class="' + (duo ? 'an' : '') + '">👥 Zu zweit an diesem iPad</button></div><button type="button" class="ly-btn ly-primaer bw-los">Los</button>');

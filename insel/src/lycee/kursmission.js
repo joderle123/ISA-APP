@@ -6,7 +6,8 @@
 import { createKurs } from './kurs/index.js';
 import INFO from './kurs-missionen.json';
 import { KOMPASS, KOMPASS_HEFTE, KOMPASS_BEREICHE, kpCode } from './kurs/kompass-daten.js';
-import { PRUEFUNGEN, PT_FAECHER, ptCode, ptDa } from './kurs/pruefung-daten.js';
+import { PRUEFUNGEN, PT_FAECHER, PT_TECHNIK, TECHNIK_KLASSEN, ptCode, ptDa } from './kurs/pruefung-daten.js';
+import { stufeText } from './kurs/pruefung-hilfe.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Infos zu allen Codes: TEST-FR1 (kurs-missionen.json), Kompass, Prüfungs-Trainings. Frühere REAL-TALK-Missionen nur für alte Resümees.
@@ -18,8 +19,8 @@ function kompassInfo() {
 }
 function pruefungInfo() {
   const FN = { de: 'Deutsch', ma: 'Mathe', fr: 'Français' };
-  return Object.entries(PRUEFUNGEN).map(([code, d]) => ({ code, titel: d.titel, ort: 'Eigenes Fenster', reihe: FN[d.fach] + ' · Prüfungs-Training', badge: d.fach.toUpperCase() + '·' + d.nr,
-    kurz: 'Training für den ' + FN[d.fach] + '-Test Modul ' + d.nr + ' (' + d.thema + '). ' + d.etappen.length + ' Etappen wie die Teile des Tests: Lernen, Üben, Wie im Test. Fehler kommen wieder – und am Ende der Bosskampf: ein Probe-Test über 60 Punkte.',
+  return Object.entries(PRUEFUNGEN).map(([code, d]) => ({ code, titel: d.titel, ort: 'Eigenes Fenster', reihe: FN[d.fach] + ' · Prüfungs-Training', badge: d.fach.toUpperCase() + '·' + (d.klasse || d.nr),
+    kurz: 'Training für den ' + FN[d.fach] + '-Test ' + stufeText(d) + ' (' + d.thema + '). ' + d.etappen.length + ' Etappen wie die Teile des Tests: Lernen, Üben, Wie im Test. Fehler kommen wieder – und am Ende der Bosskampf: ein Probe-Test über 60 Punkte.',
     belohnung: d.belohnung[0], skill: 'Für den Test lernen', item: d.belohnung[1], heft: d.fach.toUpperCase(), nr: d.nr }));
 }
 const infoVon = (code) => INFO_LISTE.find((m) => m.code === code) || REIHE_ALT.find((m) => m.code === code);
@@ -117,11 +118,11 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
   }
   // Prüfungs-Training: Fächer × Module 1–9 auf einen Blick, ohne Code (gebaute Module lassen sich starten)
   function pruefungHtml(fertig) {
-    return '<section class="km-pt"><h3>📚 Prüfungs-Training</h3><p class="km-leer">Üb für den Test eures Moduls – jeden Tag 10 Minuten.</p>' + (api.bodenweg && !api.titelModus ? '<div class="km-tr km-tr1"><button type="button" data-bw="ma"><span>🕳️</span><b>Boden weg!</b><small>Quiz über dem Schulhof: Lauf auf die richtige Antwort</small></button></div>' : '') +
-      PT_FAECHER.map(([f, name, themen]) => '<div class="km-pt-zeile"><b>' + esc(name) + '</b><div>' + themen.map((t, i) => {
-        const c = ptCode(f, i + 1), da = ptDa(c), e = fertig[c];
-        return '<button type="button" class="km-pt-m' + (e ? ' fertig' : '') + '" title="' + esc('Modul ' + (i + 1) + ': ' + t) + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '>M' + (i + 1) + (e ? ' ✓' : '') + '<small>' + (da ? '' : 'folgt') + '</small></button>';
-      }).join('') + '</div></div>').join('') + '</section>';
+    return '<section class="km-pt"><h3>📚 Prüfungs-Training</h3><p class="km-leer">Üb für den nächsten Test – jeden Tag 10 Minuten.</p>' + (api.bodenweg && !api.titelModus ? '<div class="km-tr km-tr1"><button type="button" data-bw="ma"><span>🕳️</span><b>Boden weg!</b><small>Quiz über dem Schulhof: Lauf auf die richtige Antwort</small></button></div>' : '') +
+      ['', 'te'].map((art) => '<h4 class="km-pt-art">' + (art ? 'Technique <small>7e · 6e · 5e</small>' : 'Voie de préparation <small>Modul 1–9</small>') + '</h4>' + PT_FAECHER.map(([f, name, themen]) => '<div class="km-pt-zeile"><b>' + esc(name) + '</b><div>' + (art ? PT_TECHNIK[f] : themen).map((t, i) => {
+        const c = ptCode(f, art ? TECHNIK_KLASSEN[i] : i + 1), da = ptDa(c), e = fertig[c], kurz = art ? TECHNIK_KLASSEN[i].toLowerCase() : 'M' + (i + 1);
+        return '<button type="button" class="km-pt-m' + (e ? ' fertig' : '') + (art ? ' te' : '') + '" title="' + esc((art ? 'Technique ' + kurz : 'Modul ' + (i + 1)) + ': ' + t) + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '>' + kurz + (e ? ' ✓' : '') + '<small>' + (da ? (art ? esc(t) : '') : 'folgt') + '</small></button>';
+      }).join('') + '</div></div>').join('')).join('') + '</section>';
   }
   // Kompass: alle Kapitel der Hefte #00–#08 auf einen Blick, ohne Code (gebaute Kapitel lassen sich starten)
   function kompassHtml(fertig, nurKompass = false) {

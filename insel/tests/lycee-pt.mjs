@@ -47,7 +47,7 @@ const jetonsVor = await L(() => LYCEE.zustand.jetons || 0);
 
 // ---------- 🎟-Fenster: Prüfungs-Training ----------
 await page.click('[data-k="mission"]'); await page.waitForTimeout(300);
-check('🎟-Fenster: Abschnitt „📚 Prüfungs-Training“ mit Deutsch, Mathe, Français × M1–M9', await L(() => { const s = document.querySelector('.km-pt'); return !!s && s.querySelectorAll('.km-pt-zeile').length === 3 && s.querySelectorAll('.km-pt-m').length === 27 && !!s.querySelector('[data-start="TEST-FR1"]'); }));
+check('🎟-Fenster: Abschnitt „📚 Prüfungs-Training“ mit Deutsch, Mathe, Français × M1–M9 und Technique', await L(() => { const s = document.querySelector('.km-pt'); return !!s && s.querySelectorAll('.km-pt-zeile').length === 6 && s.querySelectorAll('.km-pt-m').length === 36 && !!s.querySelector('[data-start="TEST-FR1"]'); }));
 check(CODE + ' lässt sich im Fenster starten', await L((c) => !!document.querySelector('.km-pt [data-start="' + c + '"]'), CODE));
 await bild('fenster');
 await page.click('.km-pt [data-start="' + CODE + '"]'); await page.waitForTimeout(300);

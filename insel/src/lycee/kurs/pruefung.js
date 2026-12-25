@@ -13,7 +13,7 @@
 //               bild?, text?, vor?, nach?, zahl?, gross?, breit?, hoer?, consigne? }
 import { esc, schriftBereit, blattNeu, schrift, umbruch, kopfband, fuss, blattZeigen, BLATT_B } from './rahmen.js';
 import { sprich as frSprich, tonStopp as frStopp } from './fr1.js';
-import { zufall, mischen, pruefe, aehnlich, normT } from './pruefung-hilfe.js';
+import { zufall, mischen, pruefe, aehnlich, normT, stufeText } from './pruefung-hilfe.js';
 import { bossBild, duellHtml, bossReaktion } from './boss.js';
 
 const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -42,7 +42,7 @@ export function pruefungSpiel(def) {
     : Object.entries(e.karten).map(([k, v]) => ({ id: e.id + ':' + k, st: e.id, t: v.t }))));
   const KARTE = Object.fromEntries(KARTEN.map((k) => [k.id, k]));
   const TASTEN = def.tasten || (SPR === 'fr' ? ['é', 'è', 'ê', 'à', 'ç', 'â', 'ô', '’'] : def.fach === 'ma' ? [] : ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü']);
-  const gegner = F.test + ' · ' + F.modul + ' ' + def.nr;
+  const gegner = F.test + ' · ' + stufeText(def, F.modul);
   const hoer = (t) => '<button type="button" class="pf-hoer" data-hoer="' + esc(String(t).replace(/<[^>]+>/g, '')) + '" aria-label="Anhören">🔊</button>';
   const sprich = (t) => (SPR === 'fr' ? frSprich(t) : deStimme(t));
 
@@ -545,7 +545,7 @@ export function pruefungSpiel(def) {
     async function lernblatt() {
       await schriftBereit();
       const { cv, c } = blattNeu();
-      kopfband(c, { titel: def.blattTitel || 'Mein Lernblatt', unter: F.name + ' · ' + F.modul + ' ' + def.nr + ' · Prüfungs-Training', rechts: [def.code], a1: def.a1, a2: def.a2 });
+      kopfband(c, { titel: def.blattTitel || 'Mein Lernblatt', unter: F.name + ' · ' + stufeText(def, F.modul) + ' · Prüfungs-Training', rechts: [def.code], a1: def.a1, a2: def.a2 });
       schrift(c, 22, 800, '#5b6472'); umbruch(c, def.thema, 70, 228, BLATT_B - 140, 28, 1);
       const L = 70, B = BLATT_B - 140, halb = (B - 40) / 2; let y = 280;
       const abschnitt = (titel, zeilen, x, yy) => {
@@ -576,8 +576,8 @@ export function pruefungSpiel(def) {
           const w2 = c.measureText('du: ' + du + '   ').width; schrift(c, 18, 900, '#2f8a5a'); c.fillText('→ ' + ri, L + w + w2, y); y += 28;
         }
       }
-      fuss(c, 'Annexe Junglinster · Prüfungs-Training ' + F.name + ' ' + F.modul + ' ' + def.nr + ' · Code ' + def.code + ' · 10 Minuten am Tag reichen');
-      await blattZeigen(R, { cv, titel: (def.blattTitel || 'Mein Lernblatt') + ' – ' + F.name + ' ' + def.nr, datei: 'lernblatt-' + def.code.toLowerCase(), text: 'Zum Lernen: aufhängen, ins Heft legen, vor dem Test lesen.', weiter: 'Zur Übersicht' });
+      fuss(c, 'Annexe Junglinster · Prüfungs-Training ' + F.name + ' ' + stufeText(def, F.modul) + ' · Code ' + def.code + ' · 10 Minuten am Tag reichen');
+      await blattZeigen(R, { cv, titel: (def.blattTitel || 'Mein Lernblatt') + ' – ' + F.name + ' ' + (def.klasse || def.nr), datei: 'lernblatt-' + def.code.toLowerCase(), text: 'Zum Lernen: aufhängen, ins Heft legen, vor dem Test lesen.', weiter: 'Zur Übersicht' });
     }
 
     async function tricks() {
@@ -615,7 +615,7 @@ export function pruefungSpiel(def) {
     async function lauf() {
       R.wurzel.addEventListener('click', (e) => { const b = e.target.closest('[data-hoer]'); if (b) { e.stopPropagation(); sprich(b.dataset.hoer); } }, true);
       if (SPR === 'fr') R.vorleser = () => { const b = [...R.buehne.querySelectorAll('.pf-hoer')].find((x) => !x.closest('[hidden]')); if (b) sprich(b.dataset.hoer); else R.vorlesen(); };
-      R.hilfe('Dein Weg zum ' + F.name + '-Test (' + F.modul + ' ' + def.nr + '): ' + REIHE.length + ' Etappen – die Teile des Tests. Jede Etappe hat drei Schritte: ① Lernen (Regel für Regel, mit Beispielen), ② Üben (mit Tipp und Erklärung) und ③ Wie im Test (ohne Hilfe, mit Punkten). Der große Knopf „Los geht’s“ zeigt immer den nächsten Schritt. Am Ende wartet der Probe-Test.');
+      R.hilfe('Dein Weg zum ' + F.name + '-Test (' + stufeText(def, F.modul) + '): ' + REIHE.length + ' Etappen – die Teile des Tests. Jede Etappe hat drei Schritte: ① Lernen (Regel für Regel, mit Beispielen), ② Üben (mit Tipp und Erklärung) und ③ Wie im Test (ohne Hilfe, mit Punkten). Der große Knopf „Los geht’s“ zeigt immer den nächsten Schritt. Am Ende wartet der Probe-Test.');
       await R.einmal('pt-weg', { emoji: '🗺', titel: 'Dein Weg zum Test', punkte: ['Dein Weg hat <b>Etappen</b> – genau die Teile des Tests.', 'Jede Etappe hat drei Schritte: <b>① Lernen</b> · <b>② Üben</b> · <b>③ Wie im Test</b>.', 'Was falsch war, kommt wieder – bis es sitzt. Am Ende kämpfst du gegen den Boss: den ganzen <b>Probe-Test</b>.'] });
       const teil = async (fn) => {
         R.zurueckZu = 'Zur Übersicht';

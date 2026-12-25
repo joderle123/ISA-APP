@@ -4,6 +4,8 @@ import { esc } from './rahmen.js';
 export { esc };
 
 // ---------- Zufall ----------
+// „Modul 4“ (Voie de préparation) oder „Technique 7e“
+export const stufeText = (d, wort = 'Modul') => (d.klasse ? 'Technique ' + d.klasse : wort + ' ' + d.nr);
 export const zufall = (a) => a[Math.floor(Math.random() * a.length)];
 export const mischen = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const ganz = (a, b) => a + Math.floor(Math.random() * (b - a + 1));            // ganze Zahl von a bis b

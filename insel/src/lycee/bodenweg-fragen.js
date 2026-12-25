@@ -1,6 +1,6 @@
 // Fragen für „Boden weg!“: dieselben wie im Prüfungs-Training (pt-*.js, Stufe 0 = antippen) und in den Kompass-Heften.
 // Nur kurze Fragen mit 2 bis 4 kurzen Antworten, damit man sie im Laufen lesen kann. Reine Funktionen (Tests).
-import { PRUEFUNGEN, PT_FAECHER, ptCode } from './kurs/pruefung-daten.js';
+import { PRUEFUNGEN, PT_FAECHER, PT_TECHNIK, TECHNIK_KLASSEN, ptCode } from './kurs/pruefung-daten.js';
 import { KOMPASS_HEFTE } from './kurs/kompass-daten.js';
 import { wissen } from './training/klasse.js';
 
@@ -9,7 +9,7 @@ export const roh = (h) => String(h == null ? '' : h).replace(/<br\s*\/?>/g, ' ')
 const schlicht = (h) => !(String(h).match(/<\/?([a-z0-9]+)([^>]*)>/gi) || []).some((t) => !/^<\/?(b|strong|i|em|br|small)\b/i.test(t) && !/^<span class="(pf-luecke|pf-leise)">$/i.test(t) && !/^<\/span>$/i.test(t));
 const misch = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-export const FAECHER_BW = [...PT_FAECHER.map(([f, name, themen]) => ({ id: f, name, themen: themen.map((t, i) => ({ code: ptCode(f, i + 1), kurz: 'M' + (i + 1), t })).filter((x) => PRUEFUNGEN[x.code]) })),
+export const FAECHER_BW = [...PT_FAECHER.map(([f, name, themen]) => ({ id: f, name, themen: themen.map((t, i) => ({ code: ptCode(f, i + 1), kurz: 'M' + (i + 1), t })).concat(PT_TECHNIK[f].map((t, i) => ({ code: ptCode(f, TECHNIK_KLASSEN[i]), kurz: TECHNIK_KLASSEN[i].toLowerCase(), t }))).filter((x) => PRUEFUNGEN[x.code]) })),
   { id: 'kp', name: '🧭 Kompass', themen: KOMPASS_HEFTE.map(([h, name]) => ({ code: 'KP' + h, kurz: '#' + h, t: name })) }];
 
 function ausPt(code, n, da) {

@@ -1,10 +1,11 @@
-// Annexe Junglinster – Mathe-Pilot (Auftrag 17.11.2026): Module zum Bearbeiten am eigenen Platz.
-// VORLÄUFIGE Einteilung in sechs Module (Voie de préparation, angelehnt an den üblichen Aufbau: Zahlen, Rechnen,
-// Geld, Messen, Brüche/Prozent). Sobald die offiziellen Modulbeschreibungen (Descripteurs, eduDocs) vorliegen,
-// werden Nummern und Inhalte angepasst. Alle Aufgaben sind selbst geschrieben, nichts ist aus Büchern kopiert.
+// Annexe Junglinster – Mathe am eigenen Platz: Modul 1–9 (Voie de préparation) und Technique 7e, 6e, 5e (Voie d’orientation).
+// Einteilung nach dem Mathe-Programm der Modulhefte (tools/hefte/daten/mathe-programm.json, 25.12.2026: neun statt sechs Module);
+// Technique nach den Compétences disciplinaires des Ministeriums (siehe mathe-mehr.js). Alle Aufgaben sind selbst geschrieben.
 // Jedes Blatt hat eine kurze Erklärung („So geht's“: Idee, Schritte, Beispiel) und einen Aufgaben-Erzeuger:
 // jedes Mal neue Zahlen, damit man üben kann, so oft man will. Aufgaben: { t: 'Text mit ___', a: ['Lösung'] } oder
-// { t: 'a ◻ b', wahl: ['<', '=', '>'], a: '<' }, optional tipp.
+// { t: 'a ◻ b', wahl: ['<', '=', '>'], a: '<' }, optional tipp. Blatt-Kennungen (m4-…) sind Speicher-Schlüssel: nie umbenennen,
+// auch wenn das Blatt jetzt in einem anderen Modul steht.
+import { MEHR } from './mathe-mehr.js';
 
 const fmt = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toFixed(2).replace('.', ','));
 const euro = (ct) => (ct / 100).toFixed(2).replace('.', ',');
@@ -12,7 +13,7 @@ function zufall(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 16645
 const zw = (r, a, b) => a + Math.floor(r() * (b - a + 1));   // ganze Zahl a … b
 const viele = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
-export const MATHE = [
+const GRUND = [
   { nr: 1, titel: 'Zahlen bis 1000', ziele: ['Zahlen in Hunderter, Zehner, Einer zerlegen', 'Nachbarzahlen und Nachbarzehner finden', 'Zahlen vergleichen und runden'], blaetter: [
     { id: 'm1-stellen', titel: 'Hunderter, Zehner, Einer',
       erkl: { idee: 'Jede Ziffer hat ihren Platz. Der Platz sagt, wie viel sie wert ist.', schritte: ['H = Hunderter (100er)', 'Z = Zehner (10er)', 'E = Einer (1er)'], beispiel: '472 = 4 H + 7 Z + 2 E = 400 + 70 + 2' },
@@ -109,10 +110,31 @@ export const MATHE = [
   ] },
 ];
 
+const B = Object.fromEntries(GRUND.flatMap((m) => m.blaetter).concat(MEHR).map((b) => [b.id, b]));
+const modul = (nr, titel, ziele, ids) => ({ nr, titel, ziele, blaetter: ids.split(' ').map((id) => B[id]) });
+// Technique: nr 17, 16, 15 = 7e, 6e, 5e (Speicherwert, nie ändern); kurz = Anzeige
+export const TECHNIK = { 17: '7e', 16: '6e', 15: '5e' };
+const klasse = (nr, titel, ziele, ids) => ({ ...modul(nr, titel, ziele, ids), kurz: TECHNIK[nr] });
+export const MATHE = [
+  modul(1, 'Zahlen, Rechnen, Größen', ['Zahlen bis 1.000.000', 'Plus, minus, mal, geteilt', 'Längen und Zeit'], 'm1-stellen m1-million m1-nachbarn m1-vergleichen m1-runden m2-plus m2-minus m2-ergaenzen m2-schriftlich m3-einmaleins m3-geteilt m3-zehner m1-mal10 m3-sach m5-laengen m5-zeit m5-stunden'),
+  modul(2, 'Dezimalzahlen, Geld, Liter und Kilo', ['Mit dem Komma rechnen', 'Einkaufen und Rückgeld', 'Hälfte, Drittel, Viertel'], 'm2-dezimal m2-dezplus m2-komma m4-euro m4-einkaufen m4-rueckgeld m6-brueche m2-liter'),
+  modul(3, 'Fläche, Temperatur, Mittelwert', ['Runden und mit dem Komma malnehmen', 'Umfang und Fläche', 'Mittelwert berechnen'], 'm3-dezrunden m3-dezmal m6-flaeche m3-einheiten m3-temperatur m3-mittelwert'),
+  modul(4, 'Teilbarkeit, Brüche, Prozente, Dreiecke', ['Teilbar oder nicht?', 'Kürzen und erweitern', 'Prozente, Rabatt, Dreiecke'], 'm4-teilbar m4-kuerzen m4-dezbruch m6-prozent m4-rabatt m4-dreieck'),
+  modul(5, 'Negative Zahlen, Dreisatz, Flächen', ['Zahlen unter null', 'Der Dreisatz im Alltag', 'Parallelogramm, Trapez, Kreis'], 'm5-negativ m5-dreisatz m5-vierecke m5-kreis'),
+  modul(6, 'Vorzeichen und Terme', ['Rechnen mit Vorzeichen', 'Punkt vor Strich', 'Terme berechnen und zusammenfassen'], 'm6-plusminus m6-maldurch m6-punkt m6-einsetzen m6-zusammen m6-klammer'),
+  modul(7, 'Gleichungen, Geld, Volumen', ['Gleichungen lösen', 'Zinsen berechnen', 'Volumen von Körpern'], 'm7-gleich1 m7-gleich2 m7-zinsen m7-volumen m7-koerper'),
+  modul(8, 'Teiler, Potenzen, Brüche', ['kgV und ggT', 'Potenzen und Wurzeln', 'Mit allen Brüchen rechnen'], 'm8-kgv m8-potenz m8-bruchplus m8-bruchmal m4-dezbruch'),
+  modul(9, 'Polynome und Pythagoras', ['Rechenregeln sicher anwenden', 'Ausmultiplizieren und ausklammern', 'Der Satz des Pythagoras'], 'm9-regeln m9-polynom m9-ausmult m9-ausklammern m9-pythagoras'),
+  klasse(17, 'Zahlen, Brüche, Winkel, Daten', ['Schlau rechnen, Teiler und Potenzen', 'Brüche und Dezimalzahlen', 'Dreiecke, Mittelwert und Median'], 't-vorteil m6-punkt m2-komma m3-dezmal m4-teilbar m8-kgv m8-potenz m4-kuerzen m4-dezbruch m4-dreieck m3-einheiten t-median'),
+  klasse(16, 'Prozente, Dreisatz, Terme, Körper', ['Alle drei Prozent-Fragen', 'Negative Zahlen und Terme', 'Kreis und Volumen'], 'm8-bruchplus m8-bruchmal t-prozent3 m5-dreisatz m6-plusminus m6-maldurch m6-einsetzen m6-zusammen m9-ausmult m9-ausklammern m5-vierecke m5-kreis m7-volumen m7-koerper'),
+  klasse(15, 'Gleichungen, Pythagoras, Zufall', ['Gleichungen und binomische Formeln', 'Pythagoras und Winkel', 'Wahrscheinlichkeit'], 'm7-gleich2 t-beide t-antiprop m9-regeln m9-polynom t-binom t-potenz m9-pythagoras t-winkel t-wahrsch t-median'),
+];
+
 // Ein Blatt mit frischen Zahlen (Startwert: z. B. Zeit). Gibt das Format für ui.arbeitsblatt zurück.
 export function matheBlatt(modul, blattId, seed = Date.now()) {
   const m = MATHE.find((x) => x.nr === modul), b = m && m.blaetter.find((x) => x.id === blattId);
   if (!b) return null;
-  const r = zufall(seed);
-  return { id: b.id, modul: 'Mathe · Modul ' + m.nr, titel: b.titel, untertitel: m.titel, erkl: b.erkl, info: [], aufgaben: b.gen(r) };
+  const r = zufall(seed), aufgaben = b.gen(r), da = new Set();
+  aufgaben.forEach((a, i) => { for (let v = 0; v < 8 && da.has(aufgaben[i].t); v++) aufgaben[i] = b.gen(r)[i]; da.add(aufgaben[i].t); });   // keine Aufgabe zweimal
+  return { id: b.id, modul: 'Mathe · ' + (m.kurz ? 'Technique ' + m.kurz : 'Modul ' + m.nr), titel: b.titel, untertitel: m.titel, erkl: b.erkl, info: [], aufgaben };
 }

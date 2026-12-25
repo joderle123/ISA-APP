@@ -159,8 +159,16 @@ export const DEUTSCH = [
   ] },
 ];
 
+// Technique 7e, 6e, 5e (nr 17/16/15, siehe stufen.js): dieselben Blätter, nach den Deutschstandards des Ministeriums (Ende 8e EST) zugeordnet
+{
+  const B = Object.fromEntries(DEUTSCH.flatMap((m) => m.blaetter).map((b) => [b.id, b])), te = (nr, kurz, titel, ziele, ids) => DEUTSCH.push({ nr, kurz, titel, ziele, blaetter: ids.split(' ').map((id) => B[id]) });
+  te(17, '7e', 'Wortarten, Fälle, Erzählen', ['Artikel und Fälle', 'Perfekt und Präteritum', 'Vergleichen und begründen'], 'd3-artikel d5-pronomen d4-possessiv d2-perfekt d5-praeteritum d3-steigerung d4-weil');
+  te(16, '6e', 'Satzbau, Zeiten, Inhaltsangabe', ['Nebensätze bauen', 'Aktiv und Passiv', 'Zeitformen sicher benutzen'], 'd4-weil d7-relativ d6-passiv d5-praeteritum d8-futur');
+  te(15, '5e', 'Indirekte Rede, Argumente', ['Vermuten und vorschlagen', 'Zeitfolge mit nachdem', 'Indirekte Fragen'], 'd8-wuerde d9-nachdem d7-indirekt d7-relativ');
+}
+
 export function deutschBlatt(modul, blattId, seed = Date.now()) {
   const m = DEUTSCH.find((x) => x.nr === modul), b = m && m.blaetter.find((x) => x.id === blattId);
   if (!b) return null;
-  return { id: b.id, modul: 'Deutsch · Modul ' + m.nr, titel: b.titel, untertitel: m.titel, erkl: b.erkl, info: [], aufgaben: b.gen(zufall(seed)) };
+  return { id: b.id, modul: 'Deutsch · ' + (m.kurz ? 'Technique ' + m.kurz : 'Modul ' + m.nr), titel: b.titel, untertitel: m.titel, erkl: b.erkl, info: [], aufgaben: b.gen(zufall(seed)) };
 }

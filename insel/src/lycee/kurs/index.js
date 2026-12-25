@@ -5,6 +5,7 @@ import { testFr1Spiel } from './fr1.js';
 import { kompassSpiel, kernTeile } from './kompass.js';
 import { KOMPASS, KP_FARBEN, KOMPASS_HEFTE } from './kompass-daten.js';
 import { pruefungSpiel, FAECHER } from './pruefung.js';
+import { stufeText } from './pruefung-hilfe.js';
 import { PRUEFUNGEN } from './pruefung-daten.js';
 
 export const KURSSPIELE = {
@@ -21,7 +22,7 @@ for (const [code, d] of Object.entries(KOMPASS)) {
 
 // Prüfungs-Trainings (Auftrag 2.12.2026): je Fach und Modul ein Lernweg wie TEST-FR1, Inhalte in pt-*.js
 for (const [code, d] of Object.entries(PRUEFUNGEN)) {
-  KURSSPIELE[code] = { titel: d.titel, kicker: FAECHER[d.fach].name + ' · ' + FAECHER[d.fach].modul + ' ' + d.nr + ' · Prüfungs-Training', a1: d.a1, a2: d.a2, runden: d.etappen.map((e) => e.t).concat('Probe-Test'),
+  KURSSPIELE[code] = { titel: d.titel, kicker: FAECHER[d.fach].name + ' · ' + stufeText(d, FAECHER[d.fach].modul) + ' · Prüfungs-Training', a1: d.a1, a2: d.a2, runden: d.etappen.map((e) => e.t).concat('Probe-Test'),
     dauer: 'jeden Tag etwa 10 Minuten · so oft du willst', spiel: pruefungSpiel(d) };
 }
 

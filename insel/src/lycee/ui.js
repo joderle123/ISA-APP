@@ -1,6 +1,7 @@
 // Lycée-Simulator – Oberfläche: Auftrag oben links, Raumname, Hinweis „E – reden“, Gespräche mit Auswahl, Stärken-Abzeichen,
 // Bingo-Karte, Journal (Tab), Titelbild mit Figur und Name, Kapitel-Ende, Freiwurf-Spiel. Alles im DOM über der 3D-Ansicht.
 // Bedienung: Maus/Tastatur (E, Enter, Leertaste = weiter; 1–3 = Antwort) und Finger (Joystick links, Knopf rechts).
+import { TE_NR, stufeKurz, stufeName, testCode } from './stufen.js';
 import { BAER_SVG } from './anhaenger.js';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -561,7 +562,7 @@ export function createUI({ root, input, speech }) {
     const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';
     const r = o.rang, pz = r && r.naechster ? Math.round(100 * (r.siege - r.von) / Math.max(1, r.bis - r.von)) : 100;
     const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
-    const GRUPPEN = [['Auf dem Platz', ['streetball', 'basket5', 'fussball5', 'volley', 'korb', 'elfmeter', 'tischtennis', 'ballrunde']], ['Bauen und gestalten', ['bruecke', 'computer', 'keyboard', 'muster']], ['Kurz und schnell', ['globus', 'tresor', 'bodenweg', 'fangen', 'schnee']], ['Tempo und Tricks', ['downhill', 'snow', 'skate', 'eisSlalom']], ['Pausenraum', ['kicker', 'billard', 'darts', 'tanzen']], ['Für die Gruppe', ['zeigs', 'turnier', 'klasse']]];
+    const GRUPPEN = [['Auf dem Platz', ['streetball', 'basket5', 'fussball5', 'volley', 'korb', 'elfmeter', 'tischtennis', 'ballrunde']], ['Bauen und gestalten', ['bruecke', 'computer', 'keyboard', 'muster']], ['Kurz und schnell', ['globus', 'tresor', 'bodenweg', 'fangen', 'schnee']], ['Tempo und Tricks', ['downhill', 'snow', 'skate', 'eisSlalom']], ['Pausenraum', ['kicker', 'billard', 'darts', 'tanzen']], ['Für die Gruppe', ['zeigs', 'ansage', 'turnier', 'klasse']]];
     const id = (x) => (x.e && x.e.tu) || x.spezial, zu = (x) => /^🔒/.test(x.x || '');
     const kachel = (x) => { const b = SPORTBILD[id(x)]; return '<button type="button" data-i="' + liste.indexOf(x) + '" class="' + (x.ch ? 'ch ' : '') + (zu(x) ? 'zu ' : '') + (b ? '' : 'ohne') + '"' + (b ? ' style="background-image:url(' + b + ')"' : '') + '>' + (b ? '' : '<span class="sy">' + x.sy + '</span>') + '<span class="t"><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></span>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>'; };
     const k = ebeneAuf('sport', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="ly-sport-kopf"><h2>Spiele</h2><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button></div><div class="ly-sport-oben">' + rang + ch + '</div>' +
@@ -641,7 +642,7 @@ export function createUI({ root, input, speech }) {
       if (r === 'leute') inhalt.innerHTML = freundesKreis(freunde) + (leute.length ? menschenListe(leute) : '<p class="ly-leer">Noch niemanden kennengelernt.</p>') + (zaehler.length ? '<ul class="ly-j-zaehler">' + zaehler.map((z) => '<li><span>' + esc(z.t) + '</span><b>' + esc(z.w) + '</b></li>').join('') + '</ul>' : '');
       if (r === 'staerken') inhalt.innerHTML = staerken.length ? '<ul class="ly-j-staerken">' + staerken.map((s) => '<li><b>' + esc(s.name) + (s.n > 1 ? ' <span>×' + s.n + '</span>' : '') + '</b><small>' + esc(s.text) + '</small></li>').join('') + '</ul>' : '<p class="ly-leer">Stärken erscheinen hier, sobald du sie zeigst.</p>';
       if (r === 'plan') inhalt.innerHTML = stundenplan ? '<table class="ly-plan"><tr><th></th><th>Mo</th><th>Di</th><th>Mi</th></tr><tr><td>8:00</td><td>Klassenstunde<br><small>Mme Tidderich</small></td><td>Sport<br><small>Frau Sommer</small></td><td>Français<br><small>Mme Sabli</small></td></tr><tr><td>9:00</td><td>Deutsch<br><small>Mme Nouvelle</small></td><td>Mathe<br><small>Mme Lenning</small></td><td>Skills<br><small>Herr Kuedes</small></td></tr><tr><td>10:15</td><td>Mathe<br><small>Mme Lenning</small></td><td>Kunst<br><small>Mme Kiesser</small></td><td>Atelier</td></tr><tr><td>13:30</td><td>Projekt</td><td>Englisch</td><td>–</td></tr></table><p class="ly-leer">Saal 1.04 · Klassenlehrerin Mme Tidderich</p>' +
-        (module ? '<p class="ly-leer">Deine Module: Deutsch ' + module.deutsch + ' · Mathe ' + module.mathe + ' · Français ' + module.francais + ' (ändern am eigenen Platz)</p>' : '') +
+        (module ? '<p class="ly-leer">Du lernst: Deutsch ' + stufeKurz(module.deutsch) + ' · Mathe ' + stufeKurz(module.mathe) + ' · Français ' + stufeKurz(module.francais) + ' (ändern am eigenen Platz)</p>' : '') +
         (regeln.length ? '<h3>📌 Klassenregeln der 7P2</h3><ul class="ly-j-staerken">' + regeln.map((r) => '<li><b>' + esc(r) + '</b></li>').join('') + '</ul>' : '') + (lernkarten.length ? '<h3>Gelernt</h3><ul class="ly-j-staerken">' + lernkarten.map((l) => '<li><b>' + esc(l) + '</b></li>').join('') + '</ul>' : '') : '<p class="ly-leer">Den Stundenplan gibt es im Sekretariat.</p>';
       if (r === 'leiter' && leiter) inhalt.innerHTML = '<ol class="ly-leiter">' + leiter.stufen.slice().reverse().map((l) => '<li class="' + (l.status || '') + '"><b>' + esc(l.t) + '</b><small>' + esc(l.notiz || '') + '</small></li>').join('') + '</ol><p class="ly-leer">Oben das Schwerste. ✓ = geschafft, ◐ = probiert. Probiert zählt.</p>';
       if (r === 'pass') inhalt.innerHTML = '<ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + (x.hat ? x.sy : '❔') + '</i><b>' + esc(x.hat ? x.t : '???') + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>';
@@ -710,9 +711,12 @@ export function createUI({ root, input, speech }) {
       if (buehne) { buehne.auf(); buehne.waehle(0); }
       const k2 = ebeneAuf('wer', '<button type="button" class="ly-link ly-w-zurueck" data-a="zurueck">‹ Zurück</button><h2>Wer bist du?</h2><div class="ly-w-figuren">' + figuren.map((f, i) => '<button type="button" data-f="' + i + '" class="' + (i === 0 ? 'an' : '') + '"><span class="ly-w-bild" style="--o:' + f.oben + ';--h:' + f.haut + ';--r:' + f.haar + '"><i></i></span>' + esc(f.titel) + '</button>').join('') + '</div>' +
         '<label class="ly-w-name">Dein Name im Spiel<input maxlength="16" value="Sam" autocomplete="off"></label><p class="ly-leer">Du kannst einen ausgedachten Namen nehmen.</p>' +
+        // Stufe beim Start: Module (Voie de préparation) oder Technique 7e/6e/5e (Auftrag 25.12.2026)
         // Modul-Anzeige beim Start (Rückmeldung der Schüler 24.11.): Die Fachstunden im Spiel kommen aus dem eigenen Modul.
-        '<div class="ly-w-module"><b>Deine Module</b><small>In welchem Modul bist du gerade? Nicht sicher: frag deine Lehrperson. Ändern geht später an deinem Platz in Saal 1.04.</small>' +
-        [['deutsch', 'Deutsch', 9], ['mathe', 'Mathe', 6], ['francais', 'Français', 9]].map(([id, n, max]) => '<div class="ly-w-mreihe" data-m="' + id + '"><span>' + n + '</span>' + Array.from({ length: max }, (_, i) => '<button type="button" data-n="' + (i + 1) + '" class="' + (i ? '' : 'an') + '" aria-label="' + n + ' Modul ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>').join('') + '</div>' +
+        '<div class="ly-w-module"><b>Wo lernst du?</b><div class="ly-w-weg"><button type="button" data-weg="mo" class="an"><b>Module</b><small>Voie de préparation · 1 bis 9</small></button><button type="button" data-weg="te"><b>Technique</b><small>7e, 6e oder 5e</small></button></div>' +
+        '<small>Nicht sicher? Frag deine Lehrperson. Ändern geht später an deinem Platz in Saal 1.04.</small>' +
+        '<div class="ly-w-mreihe ly-w-te" hidden><span>Klasse</span>' + TE_NR.map((n, i) => '<button type="button" data-te="' + n + '" class="' + (i ? '' : 'an') + '">' + stufeKurz(n) + '</button>').join('') + '</div><div class="ly-w-mo">' +
+        [['deutsch', 'Deutsch', 9], ['mathe', 'Mathe', 9], ['francais', 'Français', 9]].map(([id, n, max]) => '<div class="ly-w-mreihe" data-m="' + id + '"><span>' + n + '</span>' + Array.from({ length: max }, (_, i) => '<button type="button" data-n="' + (i + 1) + '" class="' + (i ? '' : 'an') + '" aria-label="' + n + ' Modul ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>').join('') + '</div></div>' +
         '<button type="button" class="ly-btn ly-primaer" data-a="start">Starten</button>');
       let wahl = 0;
       const nimm = (i) => { wahl = i; k2.querySelectorAll('[data-f]').forEach((y) => y.classList.toggle('an', +y.dataset.f === i)); if (buehne) buehne.waehle(i); };
@@ -720,9 +724,12 @@ export function createUI({ root, input, speech }) {
       k2.querySelector('[data-a="zurueck"]').onclick = zeigeTitel;
       ebene.onpointerdown = (e) => { if (ebene.dataset.art !== 'wer' || e.target !== ebene || !buehne) return; const i = buehne.beiX(e.clientX / innerWidth); if (i >= 0) nimm(i); };   // Figur direkt antippen
       const module = { deutsch: 1, mathe: 1, francais: 1 };
-      k2.querySelectorAll('.ly-w-mreihe').forEach((r) => r.querySelectorAll('[data-n]').forEach((x) => { x.onclick = () => { module[r.dataset.m] = +x.dataset.n; r.querySelectorAll('[data-n]').forEach((y) => y.classList.toggle('an', y === x)); }; }));
+      let weg = 'mo', te = TE_NR[0];
+      k2.querySelectorAll('[data-weg]').forEach((x) => { x.onclick = () => { weg = x.dataset.weg; k2.querySelectorAll('[data-weg]').forEach((y) => y.classList.toggle('an', y === x)); k2.querySelector('.ly-w-te').hidden = weg !== 'te'; k2.querySelector('.ly-w-mo').hidden = weg !== 'mo'; }; });
+      k2.querySelectorAll('[data-te]').forEach((x) => { x.onclick = () => { te = +x.dataset.te; k2.querySelectorAll('[data-te]').forEach((y) => y.classList.toggle('an', y === x)); }; });
+      k2.querySelectorAll('.ly-w-mo .ly-w-mreihe').forEach((r) => r.querySelectorAll('[data-n]').forEach((x) => { x.onclick = () => { module[r.dataset.m] = +x.dataset.n; r.querySelectorAll('[data-n]').forEach((y) => y.classList.toggle('an', y === x)); }; }));
       const inp = k2.querySelector('input');
-      k2.querySelector('[data-a="start"]').onclick = () => { const name = inp.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); ok({ neu: true, figur: wahl, name, module }); };
+      k2.querySelector('[data-a="start"]').onclick = () => { const name = inp.value.replace(/[<>]/g, '').trim().slice(0, 16) || 'Sam'; ebeneZu(); ok({ neu: true, figur: wahl, name, module: weg === 'te' ? { deutsch: te, mathe: te, francais: te } : module }); };
       inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') k2.querySelector('[data-a="start"]').click(); });
     }; });
    };
@@ -1684,10 +1691,11 @@ export function createUI({ root, input, speech }) {
       if (f) {
         const m = f.module.find((x) => x.nr === modul) || f.module[0];
         h += '<div class="ly-bw-faecher">' + faecher.map((x) => '<button type="button" data-fach="' + x.id + '" class="' + (x === f ? 'an' : '') + '">' + esc(x.name) + '</button>').join('') + '</div>' +
-          '<h3 class="ly-bw-h">' + esc(f.name) + ' – in welchem Modul bist du?</h3><div class="ly-bw-module">' + f.module.map((x) => '<button type="button" data-m="' + x.nr + '" class="' + (x.nr === m.nr ? 'an' : '') + '">' + x.nr + '</button>').join('') + '</div>' +
-          '<p class="ly-bw-ziel"><b>Modul ' + m.nr + ': ' + esc(m.titel) + '</b> · ' + esc(m.ziele.join(' · ')) + '</p>' +
+          '<h3 class="ly-bw-h">' + esc(f.name) + ' – in welchem Modul bist du?</h3><div class="ly-bw-module">' + f.module.map((x) => (x.nr === TE_NR[0] ? '<span class="ly-bw-te">Technique</span>' : '') + '<button type="button" data-m="' + x.nr + '" class="' + (x.nr === m.nr ? 'an' : '') + '">' + stufeKurz(x.nr) + '</button>').join('') + '</div>' +
+          '<p class="ly-bw-ziel"><b>' + esc(stufeName(m.nr)) + ': ' + esc(m.titel) + '</b>' + (m.ziele.length ? ' · ' + esc(m.ziele.join(' · ')) : '') + '</p>' +
+          (testCode(f.id, m.nr) ? knopf('test:' + f.id + ':' + m.nr, '📚 Prüfungs-Training', 'Lernen, üben, Probe-Test. 10 Minuten am Tag reichen.', null) : '') +
           ((f.lektionen || []).find((x) => x.nr === m.nr) ? '<h3 class="ly-bw-h">Unterricht – Lektionen</h3>' + (f.lektionen.find((x) => x.nr === m.nr).lektionen.map((l, i) => { const st = (f.lstand || {})[l.id];
-            return knopf('lektion:' + f.id + ':' + m.nr + ':' + l.id, 'Lektion ' + (i + 1) + ': ' + l.titel, l.ziel, st ? { richtig: st.richtig, gesamt: st.gesamt } : null); }).join('')) + '<h3 class="ly-bw-h">Training</h3>' : '') +
+            return knopf('lektion:' + f.id + ':' + m.nr + ':' + l.id, 'Lektion ' + (i + 1) + ': ' + l.titel, l.ziel, st ? { richtig: st.richtig, gesamt: st.gesamt } : null); }).join('')) + '<h3 class="ly-bw-h">Training</h3>' : m.blaetter.length ? '<h3 class="ly-bw-h">Kurze Blätter</h3>' : '') +
           m.blaetter.map((b) => knopf(f.id + ':' + m.nr + ':' + b.id, b.titel, f.id === 'mathe' ? 'Mit Erklärung · neue Zahlen bei jedem Mal' : 'Mit Erklärung · neue Aufgaben bei jedem Mal', (f.stand || {})[b.id])).join('');
       }
       h += '<h3 class="ly-bw-h">Kernkompetenzen (Toolbox)</h3>' + blaetter.map((b) => knopf(b.id, b.modul + ' · ' + b.titel, b.aufgaben.length + ' Aufgaben', stand[b.id])).join('');
@@ -1840,7 +1848,7 @@ export function createUI({ root, input, speech }) {
     const zeile = (a, i) => {
       if (a.wahl) return '<li data-i="' + i + '"><span class="ly-ab-nr">' + (i + 1) + '</span><span class="ly-ab-t">' + esc(a.t).replace('◻', '<span class="ly-ab-zeichen" data-z="">' + (a.wahl.includes('?') ? '…' : '?') + '</span>') + '</span><span class="ly-ab-wahl">' + a.wahl.map((w) => '<button type="button" data-w="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</span><span class="ly-ab-ok"></span></li>';
       let n = 0;
-      const t = esc(a.t).replace(/_{2,}/g, () => '<input type="text" inputmode="decimal" autocomplete="off" data-l="' + (n++) + '" aria-label="Lücke">');
+      const t = esc(a.t).replace(/_{2,}/g, () => '<input type="text" inputmode="' + (a.a.every((x) => /^[\d,]+$/.test(x)) ? 'decimal' : 'text') + '" autocapitalize="off" autocomplete="off" data-l="' + (n++) + '" aria-label="Lücke">');
       return '<li data-i="' + i + '"><span class="ly-ab-nr">' + (i + 1) + '</span><span class="ly-ab-t">' + t + '</span><span class="ly-ab-ok"></span>' + (a.tipp ? '<small class="ly-ab-tipp" hidden>💡 ' + esc(a.tipp) + '</small>' : '') + '</li>';
     };
     const fragen = []; aufg.forEach((a) => { if (a.frage && !fragen.includes(a.frage)) fragen.push(a.frage); });
@@ -1853,7 +1861,7 @@ export function createUI({ root, input, speech }) {
       '<div class="ly-ab-fuss"><span class="ly-ab-stand"></span><button type="button" class="ly-btn" data-a="weg">Weglegen</button>' + (neu ? '<button type="button" class="ly-btn" data-a="neu">' + (/^Mathe/.test(blatt.modul || '') ? 'Neue Zahlen' : 'Neue Aufgaben') + '</button>' : '') + '<button type="button" class="ly-btn ly-primaer" data-a="pruefen">Prüfen</button></div></div>');
     const stand = k.querySelector('.ly-ab-stand');
     k.querySelectorAll('.ly-ab-wahl').forEach((w) => w.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { const z = w.parentNode.querySelector('.ly-ab-zeichen'); z.textContent = b.dataset.w; z.dataset.z = b.dataset.w; w.querySelectorAll('[data-w]').forEach((x) => x.classList.toggle('an', x === b)); }; }));
-    const norm = (v) => String(v || '').trim().replace(/\s/g, '').replace('.', ',');
+    const norm = (v) => { const t = String(v || '').trim().replace(/\s/g, '').replace(/^[−–]/, '-'); return (/^-?\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t).replace('.', ','); };   // 45.000 = 45000
     const gleich = (v, soll) => { const a = norm(v), b = norm(soll); if (a === b) return true; const x = parseFloat(a.replace(',', '.')), y = parseFloat(b.replace(',', '.')); return a !== '' && /^-?[\d,]+$/.test(a) && !isNaN(x) && x === y; };
     let richtig = 0;
     const pruefen = () => {

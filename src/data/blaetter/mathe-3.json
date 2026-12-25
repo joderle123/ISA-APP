@@ -15,13 +15,13 @@
       "Annexe Junglinster",
       "Mathe-Training",
       "Modul 1",
-      "Zahlen bis 1000",
+      "Zahlen, Rechnen, Größen",
       "Hunderter, Zehner, Einer"
     ],
     "bild": "icon:abacus",
     "de": {
       "titel": "Hunderter, Zehner, Einer",
-      "untertitel": "Mathe-Training Modul 1 „Zahlen bis 1000“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -97,14 +97,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Zahlen in Hunderter, Zehner, Einer zerlegen, Nachbarzahlen und Nachbarzehner finden, Zahlen vergleichen und runden. Dieses Blatt: „Hunderter, Zehner, Einer“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Hunderter, Zehner, Einer“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -117,7 +117,7 @@
     },
     "fr": {
       "titel": "Centaines, dizaines, unités",
-      "untertitel": "Entraînement maths module 1 « Les nombres jusqu’à 1000 » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -193,14 +193,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : décomposer les nombres en centaines, dizaines et unités, trouver le nombre et la dizaine voisins, comparer et arrondir les nombres. Cette fiche : « Centaines, dizaines, unités ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Centaines, dizaines, unités ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -228,13 +228,13 @@
       "Annexe Junglinster",
       "Mathe-Training",
       "Modul 1",
-      "Zahlen bis 1000",
+      "Zahlen, Rechnen, Größen",
       "Nachbarzahlen und Nachbarzehner"
     ],
     "bild": "icon:abacus",
     "de": {
       "titel": "Nachbarzahlen und Nachbarzehner",
-      "untertitel": "Mathe-Training Modul 1 „Zahlen bis 1000“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -310,14 +310,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Zahlen in Hunderter, Zehner, Einer zerlegen, Nachbarzahlen und Nachbarzehner finden, Zahlen vergleichen und runden. Dieses Blatt: „Nachbarzahlen und Nachbarzehner“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Nachbarzahlen und Nachbarzehner“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -330,7 +330,7 @@
     },
     "fr": {
       "titel": "Nombres voisins et dizaines voisines",
-      "untertitel": "Entraînement maths module 1 « Les nombres jusqu’à 1000 » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -406,14 +406,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : décomposer les nombres en centaines, dizaines et unités, trouver le nombre et la dizaine voisins, comparer et arrondir les nombres. Cette fiche : « Nombres voisins et dizaines voisines ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Nombres voisins et dizaines voisines ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -441,13 +441,13 @@
       "Annexe Junglinster",
       "Mathe-Training",
       "Modul 1",
-      "Zahlen bis 1000",
+      "Zahlen, Rechnen, Größen",
       "Größer, kleiner, gleich"
     ],
     "bild": "icon:abacus",
     "de": {
       "titel": "Größer, kleiner, gleich",
-      "untertitel": "Mathe-Training Modul 1 „Zahlen bis 1000“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -523,14 +523,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Zahlen in Hunderter, Zehner, Einer zerlegen, Nachbarzahlen und Nachbarzehner finden, Zahlen vergleichen und runden. Dieses Blatt: „Größer, kleiner, gleich“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Größer, kleiner, gleich“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -543,7 +543,7 @@
     },
     "fr": {
       "titel": "Plus grand, plus petit, égal",
-      "untertitel": "Entraînement maths module 1 « Les nombres jusqu’à 1000 » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -619,14 +619,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : décomposer les nombres en centaines, dizaines et unités, trouver le nombre et la dizaine voisins, comparer et arrondir les nombres. Cette fiche : « Plus grand, plus petit, égal ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Plus grand, plus petit, égal ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -654,13 +654,13 @@
       "Annexe Junglinster",
       "Mathe-Training",
       "Modul 1",
-      "Zahlen bis 1000",
+      "Zahlen, Rechnen, Größen",
       "Runden auf Zehner und Hunderter"
     ],
     "bild": "icon:abacus",
     "de": {
       "titel": "Runden auf Zehner und Hunderter",
-      "untertitel": "Mathe-Training Modul 1 „Zahlen bis 1000“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -736,14 +736,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Zahlen in Hunderter, Zehner, Einer zerlegen, Nachbarzahlen und Nachbarzehner finden, Zahlen vergleichen und runden. Dieses Blatt: „Runden auf Zehner und Hunderter“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Runden auf Zehner und Hunderter“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -756,7 +756,7 @@
     },
     "fr": {
       "titel": "Arrondir à la dizaine et à la centaine",
-      "untertitel": "Entraînement maths module 1 « Les nombres jusqu’à 1000 » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -832,14 +832,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : décomposer les nombres en centaines, dizaines et unités, trouver le nombre et la dizaine voisins, comparer et arrondir les nombres. Cette fiche : « Arrondir à la dizaine et à la centaine ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Arrondir à la dizaine et à la centaine ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -866,14 +866,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 2",
-      "Plus und Minus",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Plus über den Zehner"
     ],
     "bild": "icon:math-symbols",
     "de": {
       "titel": "Plus über den Zehner",
-      "untertitel": "Mathe-Training Modul 2 „Plus und Minus“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -949,14 +949,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Im Kopf über den Zehner rechnen, Zum Hunderter und Tausender ergänzen, Schriftlich addieren und subtrahieren. Dieses Blatt: „Plus über den Zehner“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Plus über den Zehner“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -969,7 +969,7 @@
     },
     "fr": {
       "titel": "Plus en passant la dizaine",
-      "untertitel": "Entraînement maths module 2 « Plus et moins » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1045,14 +1045,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : calculer de tête en passant la dizaine, compléter jusqu’à la centaine et au millier, additionner et soustraire en colonnes. Cette fiche : « Plus en passant la dizaine ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Plus en passant la dizaine ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -1079,14 +1079,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 2",
-      "Plus und Minus",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Minus über den Zehner"
     ],
     "bild": "icon:math-symbols",
     "de": {
       "titel": "Minus über den Zehner",
-      "untertitel": "Mathe-Training Modul 2 „Plus und Minus“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1161,14 +1161,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Im Kopf über den Zehner rechnen, Zum Hunderter und Tausender ergänzen, Schriftlich addieren und subtrahieren. Dieses Blatt: „Minus über den Zehner“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Minus über den Zehner“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -1181,7 +1181,7 @@
     },
     "fr": {
       "titel": "Moins en passant la dizaine",
-      "untertitel": "Entraînement maths module 2 « Plus et moins » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1256,14 +1256,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : calculer de tête en passant la dizaine, compléter jusqu’à la centaine et au millier, additionner et soustraire en colonnes. Cette fiche : « Moins en passant la dizaine ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Moins en passant la dizaine ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -1290,14 +1290,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 2",
-      "Plus und Minus",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Ergänzen bis 100 und 1000"
     ],
     "bild": "icon:math-symbols",
     "de": {
       "titel": "Ergänzen bis 100 und 1000",
-      "untertitel": "Mathe-Training Modul 2 „Plus und Minus“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1373,14 +1373,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Im Kopf über den Zehner rechnen, Zum Hunderter und Tausender ergänzen, Schriftlich addieren und subtrahieren. Dieses Blatt: „Ergänzen bis 100 und 1000“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Ergänzen bis 100 und 1000“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -1393,7 +1393,7 @@
     },
     "fr": {
       "titel": "Compléter jusqu’à 100 et 1000",
-      "untertitel": "Entraînement maths module 2 « Plus et moins » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1469,14 +1469,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : calculer de tête en passant la dizaine, compléter jusqu’à la centaine et au millier, additionner et soustraire en colonnes. Cette fiche : « Compléter jusqu’à 100 et 1000 ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Compléter jusqu’à 100 et 1000 ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -1503,14 +1503,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 2",
-      "Plus und Minus",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Schriftlich rechnen"
     ],
     "bild": "icon:math-symbols",
     "de": {
       "titel": "Schriftlich rechnen",
-      "untertitel": "Mathe-Training Modul 2 „Plus und Minus“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1584,14 +1584,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Im Kopf über den Zehner rechnen, Zum Hunderter und Tausender ergänzen, Schriftlich addieren und subtrahieren. Dieses Blatt: „Schriftlich rechnen“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Schriftlich rechnen“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -1604,7 +1604,7 @@
     },
     "fr": {
       "titel": "Calculer en colonnes",
-      "untertitel": "Entraînement maths module 2 « Plus et moins » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1678,14 +1678,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : calculer de tête en passant la dizaine, compléter jusqu’à la centaine et au millier, additionner et soustraire en colonnes. Cette fiche : « Calculer en colonnes ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Calculer en colonnes ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -1712,14 +1712,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 3",
-      "Mal und Geteilt",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Das kleine Einmaleins"
     ],
     "bild": "icon:math",
     "de": {
       "titel": "Das kleine Einmaleins",
-      "untertitel": "Mathe-Training Modul 3 „Mal und Geteilt“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1797,14 +1797,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Das kleine Einmaleins sicher können, Teilen als Umkehraufgabe, Mit Zehnern und Hundertern malnehmen, Kleine Sachaufgaben lösen. Dieses Blatt: „Das kleine Einmaleins“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Das kleine Einmaleins“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -1817,7 +1817,7 @@
     },
     "fr": {
       "titel": "Les tables de multiplication",
-      "untertitel": "Entraînement maths module 3 « Fois et divisé » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1895,14 +1895,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : connaître les tables de multiplication, diviser comme opération inverse, multiplier avec des dizaines et des centaines, résoudre de petits problèmes. Cette fiche : « Les tables de multiplication ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Les tables de multiplication ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -1929,14 +1929,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 3",
-      "Mal und Geteilt",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Geteilt durch"
     ],
     "bild": "icon:math",
     "de": {
       "titel": "Geteilt durch",
-      "untertitel": "Mathe-Training Modul 3 „Mal und Geteilt“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -1980,7 +1980,7 @@
             "20 : 10 = ___",
             "20 : 2 = ___",
             "45 : 5 = ___",
-            "63 : 9 = ___",
+            "18 : 2 = ___",
             "30 : 6 = ___"
           ],
           "spalten": 3,
@@ -2013,27 +2013,27 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Das kleine Einmaleins sicher können, Teilen als Umkehraufgabe, Mit Zehnern und Hundertern malnehmen, Kleine Sachaufgaben lösen. Dieses Blatt: „Geteilt durch“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Geteilt durch“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
         },
         "loesungen": [
-          "1) a) 8 · b) 7 · c) 6 · d) 3 · e) 5 · f) 2 · g) 6 · h) 2 · i) 10 · j) 9 · k) 7 · l) 5",
+          "1) a) 8 · b) 7 · c) 6 · d) 3 · e) 5 · f) 2 · g) 6 · h) 2 · i) 10 · j) 9 · k) 9 · l) 5",
           "2) a) 4 · b) 4 · c) 4 · d) 10 · e) 10 · f) 7 · g) 3 · h) 4"
         ]
       }
     },
     "fr": {
       "titel": "Divisé par",
-      "untertitel": "Entraînement maths module 3 « Fois et divisé » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2077,7 +2077,7 @@
             "20 : 10 = ___",
             "20 : 2 = ___",
             "45 : 5 = ___",
-            "63 : 9 = ___",
+            "18 : 2 = ___",
             "30 : 6 = ___"
           ],
           "spalten": 3,
@@ -2110,20 +2110,20 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : connaître les tables de multiplication, diviser comme opération inverse, multiplier avec des dizaines et des centaines, résoudre de petits problèmes. Cette fiche : « Divisé par ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Divisé par ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
         },
         "loesungen": [
-          "1) a) 8 · b) 7 · c) 6 · d) 3 · e) 5 · f) 2 · g) 6 · h) 2 · i) 10 · j) 9 · k) 7 · l) 5",
+          "1) a) 8 · b) 7 · c) 6 · d) 3 · e) 5 · f) 2 · g) 6 · h) 2 · i) 10 · j) 9 · k) 9 · l) 5",
           "2) a) 4 · b) 4 · c) 4 · d) 10 · e) 10 · f) 7 · g) 3 · h) 4"
         ]
       }
@@ -2144,14 +2144,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 3",
-      "Mal und Geteilt",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Mal mit Zehnern und Hundertern"
     ],
     "bild": "icon:math",
     "de": {
       "titel": "Mal mit Zehnern und Hundertern",
-      "untertitel": "Mathe-Training Modul 3 „Mal und Geteilt“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2226,14 +2226,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Das kleine Einmaleins sicher können, Teilen als Umkehraufgabe, Mit Zehnern und Hundertern malnehmen, Kleine Sachaufgaben lösen. Dieses Blatt: „Mal mit Zehnern und Hundertern“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Mal mit Zehnern und Hundertern“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -2246,7 +2246,7 @@
     },
     "fr": {
       "titel": "Multiplier avec des dizaines et des centaines",
-      "untertitel": "Entraînement maths module 3 « Fois et divisé » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2321,14 +2321,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : connaître les tables de multiplication, diviser comme opération inverse, multiplier avec des dizaines et des centaines, résoudre de petits problèmes. Cette fiche : « Multiplier avec des dizaines et des centaines ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Multiplier avec des dizaines et des centaines ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -2355,14 +2355,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 3",
-      "Mal und Geteilt",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Kleine Sachaufgaben"
     ],
     "bild": "icon:math",
     "de": {
       "titel": "Kleine Sachaufgaben",
-      "untertitel": "Mathe-Training Modul 3 „Mal und Geteilt“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2432,14 +2432,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Das kleine Einmaleins sicher können, Teilen als Umkehraufgabe, Mit Zehnern und Hundertern malnehmen, Kleine Sachaufgaben lösen. Dieses Blatt: „Kleine Sachaufgaben“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Kleine Sachaufgaben“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -2452,7 +2452,7 @@
     },
     "fr": {
       "titel": "Petits problèmes",
-      "untertitel": "Entraînement maths module 3 « Fois et divisé » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2522,14 +2522,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : connaître les tables de multiplication, diviser comme opération inverse, multiplier avec des dizaines et des centaines, résoudre de petits problèmes. Cette fiche : « Petits problèmes ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Petits problèmes ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -2556,14 +2556,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 4",
-      "Geld und Komma",
+      "Modul 2",
+      "Dezimalzahlen, Geld, Liter und Kilo",
       "Euro und Cent"
     ],
     "bild": "icon:coin-euro",
     "de": {
       "titel": "Euro und Cent",
-      "untertitel": "Mathe-Training Modul 4 „Geld und Komma“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 2 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2639,14 +2639,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Euro und Cent umrechnen, Preise zusammenzählen, Rückgeld berechnen. Dieses Blatt: „Euro und Cent“.",
+        "ziel": "Die Jugendlichen üben: Mit dem Komma rechnen, Einkaufen und Rückgeld, Hälfte, Drittel, Viertel. Dieses Blatt: „Euro und Cent“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 2. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -2659,7 +2659,7 @@
     },
     "fr": {
       "titel": "Euros et centimes",
-      "untertitel": "Entraînement maths module 4 « L’argent et la virgule » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 2 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2735,14 +2735,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir euros et centimes, additionner des prix, calculer la monnaie à rendre. Cette fiche : « Euros et centimes ».",
+        "ziel": "Les jeunes s’entraînent : Calculer avec la virgule, Achats et monnaie rendue, Moitié, tiers, quart. Cette fiche : « Euros et centimes ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 2. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -2769,14 +2769,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 4",
-      "Geld und Komma",
+      "Modul 2",
+      "Dezimalzahlen, Geld, Liter und Kilo",
       "Einkaufen: zusammenzählen"
     ],
     "bild": "icon:coin-euro",
     "de": {
       "titel": "Einkaufen: zusammenzählen",
-      "untertitel": "Mathe-Training Modul 4 „Geld und Komma“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 2 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2850,14 +2850,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Euro und Cent umrechnen, Preise zusammenzählen, Rückgeld berechnen. Dieses Blatt: „Einkaufen: zusammenzählen“.",
+        "ziel": "Die Jugendlichen üben: Mit dem Komma rechnen, Einkaufen und Rückgeld, Hälfte, Drittel, Viertel. Dieses Blatt: „Einkaufen: zusammenzählen“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 2. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -2870,7 +2870,7 @@
     },
     "fr": {
       "titel": "Faire les courses : additionner",
-      "untertitel": "Entraînement maths module 4 « L’argent et la virgule » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 2 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -2944,14 +2944,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir euros et centimes, additionner des prix, calculer la monnaie à rendre. Cette fiche : « Faire les courses : additionner ».",
+        "ziel": "Les jeunes s’entraînent : Calculer avec la virgule, Achats et monnaie rendue, Moitié, tiers, quart. Cette fiche : « Faire les courses : additionner ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 2. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -2978,14 +2978,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 4",
-      "Geld und Komma",
+      "Modul 2",
+      "Dezimalzahlen, Geld, Liter und Kilo",
       "Rückgeld"
     ],
     "bild": "icon:coin-euro",
     "de": {
       "titel": "Rückgeld",
-      "untertitel": "Mathe-Training Modul 4 „Geld und Komma“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 2 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3059,14 +3059,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Euro und Cent umrechnen, Preise zusammenzählen, Rückgeld berechnen. Dieses Blatt: „Rückgeld“.",
+        "ziel": "Die Jugendlichen üben: Mit dem Komma rechnen, Einkaufen und Rückgeld, Hälfte, Drittel, Viertel. Dieses Blatt: „Rückgeld“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 2. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -3079,7 +3079,7 @@
     },
     "fr": {
       "titel": "La monnaie à rendre",
-      "untertitel": "Entraînement maths module 4 « L’argent et la virgule » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 2 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3153,14 +3153,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir euros et centimes, additionner des prix, calculer la monnaie à rendre. Cette fiche : « La monnaie à rendre ».",
+        "ziel": "Les jeunes s’entraînent : Calculer avec la virgule, Achats et monnaie rendue, Moitié, tiers, quart. Cette fiche : « La monnaie à rendre ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 2. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -3187,14 +3187,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 5",
-      "Messen und Zeit",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Längen: km, m, cm"
     ],
     "bild": "icon:ruler",
     "de": {
       "titel": "Längen: km, m, cm",
-      "untertitel": "Mathe-Training Modul 5 „Messen und Zeit“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3271,14 +3271,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Längen und Gewichte umrechnen, Zeitspannen berechnen, Uhrzeiten lesen. Dieses Blatt: „Längen: km, m, cm“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Längen: km, m, cm“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -3291,7 +3291,7 @@
     },
     "fr": {
       "titel": "Longueurs : km, m, cm",
-      "untertitel": "Entraînement maths module 5 « Mesures et temps » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3368,14 +3368,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir longueurs et masses, calculer des durées, lire l’heure. Cette fiche : « Longueurs : km, m, cm ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Longueurs : km, m, cm ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -3402,14 +3402,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 5",
-      "Messen und Zeit",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Zeitspannen"
     ],
     "bild": "icon:ruler",
     "de": {
       "titel": "Zeitspannen",
-      "untertitel": "Mathe-Training Modul 5 „Messen und Zeit“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3483,14 +3483,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Längen und Gewichte umrechnen, Zeitspannen berechnen, Uhrzeiten lesen. Dieses Blatt: „Zeitspannen“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Zeitspannen“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -3503,7 +3503,7 @@
     },
     "fr": {
       "titel": "Durées",
-      "untertitel": "Entraînement maths module 5 « Mesures et temps » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3577,14 +3577,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir longueurs et masses, calculer des durées, lire l’heure. Cette fiche : « Durées ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Durées ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -3611,14 +3611,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 5",
-      "Messen und Zeit",
+      "Modul 1",
+      "Zahlen, Rechnen, Größen",
       "Stunden und Minuten"
     ],
     "bild": "icon:ruler",
     "de": {
       "titel": "Stunden und Minuten",
-      "untertitel": "Mathe-Training Modul 5 „Messen und Zeit“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 1 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3660,7 +3660,7 @@
             "3 h = ___ min",
             "2 h 20 min = ___ min",
             "270 min = ___ h ___ min",
-            "4 min = ___ s"
+            "2 min = ___ s"
           ],
           "spalten": 2,
           "buchstaben": true
@@ -3677,7 +3677,7 @@
             "1 h 20 min = ___ min",
             "150 min = ___ h ___ min",
             "4 min = ___ s",
-            "2 h = ___ min",
+            "4 h = ___ min",
             "1 h 35 min = ___ min",
             "165 min = ___ h ___ min",
             "2 min = ___ s"
@@ -3692,27 +3692,27 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Längen und Gewichte umrechnen, Zeitspannen berechnen, Uhrzeiten lesen. Dieses Blatt: „Stunden und Minuten“.",
+        "ziel": "Die Jugendlichen üben: Zahlen bis 1.000.000, Plus, minus, mal, geteilt, Längen und Zeit. Dieses Blatt: „Stunden und Minuten“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 1. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
         },
         "loesungen": [
-          "1) a) 240 · b) 135 · c) 2 | 40 · d) 240 · e) 180 · f) 140 · g) 4 | 30 · h) 240",
-          "2) a) 120 · b) 80 · c) 2 | 30 · d) 240 · e) 120 · f) 95 · g) 2 | 45 · h) 120"
+          "1) a) 240 · b) 135 · c) 2 | 40 · d) 240 · e) 180 · f) 140 · g) 4 | 30 · h) 120",
+          "2) a) 120 · b) 80 · c) 2 | 30 · d) 240 · e) 240 · f) 95 · g) 2 | 45 · h) 120"
         ]
       }
     },
     "fr": {
       "titel": "Heures et minutes",
-      "untertitel": "Entraînement maths module 5 « Mesures et temps » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 1 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3754,7 +3754,7 @@
             "3 h = ___ min",
             "2 h 20 min = ___ min",
             "270 min = ___ h ___ min",
-            "4 min = ___ s"
+            "2 min = ___ s"
           ],
           "spalten": 2,
           "buchstaben": true
@@ -3771,7 +3771,7 @@
             "1 h 20 min = ___ min",
             "150 min = ___ h ___ min",
             "4 min = ___ s",
-            "2 h = ___ min",
+            "4 h = ___ min",
             "1 h 35 min = ___ min",
             "165 min = ___ h ___ min",
             "2 min = ___ s"
@@ -3786,21 +3786,21 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : convertir longueurs et masses, calculer des durées, lire l’heure. Cette fiche : « Heures et minutes ».",
+        "ziel": "Les jeunes s’entraînent : Les nombres jusqu’à 1 000 000, Plus, moins, fois, divisé, Longueurs et durées. Cette fiche : « Heures et minutes ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 1. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
         },
         "loesungen": [
-          "1) a) 240 · b) 135 · c) 2 | 40 · d) 240 · e) 180 · f) 140 · g) 4 | 30 · h) 240",
-          "2) a) 120 · b) 80 · c) 2 | 30 · d) 240 · e) 120 · f) 95 · g) 2 | 45 · h) 120"
+          "1) a) 240 · b) 135 · c) 2 | 40 · d) 240 · e) 180 · f) 140 · g) 4 | 30 · h) 120",
+          "2) a) 120 · b) 80 · c) 2 | 30 · d) 240 · e) 240 · f) 95 · g) 2 | 45 · h) 120"
         ]
       }
     }
@@ -3820,14 +3820,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 6",
-      "Brüche, Prozent, Fläche",
+      "Modul 2",
+      "Dezimalzahlen, Geld, Liter und Kilo",
       "Bruchteile von Mengen"
     ],
     "bild": "icon:pizza",
     "de": {
       "titel": "Bruchteile von Mengen",
-      "untertitel": "Mathe-Training Modul 6 „Brüche, Prozent, Fläche“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 2 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3867,7 +3867,7 @@
             "#1/5# von 55 = ___",
             "#1/10# von 100 = ___",
             "#1/2# von 4 = ___",
-            "#1/3# von 18 = ___",
+            "#2/3# von 36 = ___",
             "#2/4# von 40 = ___",
             "#2/5# von 40 = ___",
             "#8/10# von 50 = ___"
@@ -3890,7 +3890,7 @@
             "#1/2# von 6 = ___",
             "#1/3# von 15 = ___",
             "#3/5# von 10 = ___",
-            "#1/10# von 80 = ___"
+            "#6/10# von 20 = ___"
           ],
           "spalten": 3,
           "buchstaben": true
@@ -3902,27 +3902,27 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Halbe, Viertel, Drittel von Mengen, Einfache Prozente (10 %, 25 %, 50 %), Umfang und Fläche vom Rechteck. Dieses Blatt: „Bruchteile von Mengen“.",
+        "ziel": "Die Jugendlichen üben: Mit dem Komma rechnen, Einkaufen und Rückgeld, Hälfte, Drittel, Viertel. Dieses Blatt: „Bruchteile von Mengen“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 2. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
         },
         "loesungen": [
-          "1) a) 11 · b) 6 · c) 5 · d) 11 · e) 10 · f) 2 · g) 6 · h) 20 · i) 16 · j) 40",
-          "2) a) 6 · b) 4 · c) 12 · d) 8 · e) 3 · f) 5 · g) 6 · h) 8"
+          "1) a) 11 · b) 6 · c) 5 · d) 11 · e) 10 · f) 2 · g) 24 · h) 20 · i) 16 · j) 40",
+          "2) a) 6 · b) 4 · c) 12 · d) 8 · e) 3 · f) 5 · g) 6 · h) 12"
         ]
       }
     },
     "fr": {
       "titel": "Fraction d’une quantité",
-      "untertitel": "Entraînement maths module 6 « Fractions, pourcentages, aire » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 2 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -3962,7 +3962,7 @@
             "#1/5# de 55 = ___",
             "#1/10# de 100 = ___",
             "#1/2# de 4 = ___",
-            "#1/3# de 18 = ___",
+            "#2/3# de 36 = ___",
             "#2/4# de 40 = ___",
             "#2/5# de 40 = ___",
             "#8/10# de 50 = ___"
@@ -3985,7 +3985,7 @@
             "#1/2# de 6 = ___",
             "#1/3# de 15 = ___",
             "#3/5# de 10 = ___",
-            "#1/10# de 80 = ___"
+            "#6/10# de 20 = ___"
           ],
           "spalten": 3,
           "buchstaben": true
@@ -3997,21 +3997,21 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : la moitié, le quart, le tiers d’une quantité, pourcentages simples (10 %, 25 %, 50 %), périmètre et aire du rectangle. Cette fiche : « Fraction d’une quantité ».",
+        "ziel": "Les jeunes s’entraînent : Calculer avec la virgule, Achats et monnaie rendue, Moitié, tiers, quart. Cette fiche : « Fraction d’une quantité ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 2. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
         },
         "loesungen": [
-          "1) a) 11 · b) 6 · c) 5 · d) 11 · e) 10 · f) 2 · g) 6 · h) 20 · i) 16 · j) 40",
-          "2) a) 6 · b) 4 · c) 12 · d) 8 · e) 3 · f) 5 · g) 6 · h) 8"
+          "1) a) 11 · b) 6 · c) 5 · d) 11 · e) 10 · f) 2 · g) 24 · h) 20 · i) 16 · j) 40",
+          "2) a) 6 · b) 4 · c) 12 · d) 8 · e) 3 · f) 5 · g) 6 · h) 12"
         ]
       }
     }
@@ -4031,14 +4031,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 6",
-      "Brüche, Prozent, Fläche",
+      "Modul 4",
+      "Teilbarkeit, Brüche, Prozente, Dreiecke",
       "Prozente: 10 %, 25 %, 50 %"
     ],
     "bild": "icon:pizza",
     "de": {
       "titel": "Prozente: 10 %, 25 %, 50 %",
-      "untertitel": "Mathe-Training Modul 6 „Brüche, Prozent, Fläche“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 4 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -4112,14 +4112,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Halbe, Viertel, Drittel von Mengen, Einfache Prozente (10 %, 25 %, 50 %), Umfang und Fläche vom Rechteck. Dieses Blatt: „Prozente: 10 %, 25 %, 50 %“.",
+        "ziel": "Die Jugendlichen üben: Teilbar oder nicht?, Kürzen und erweitern, Prozente, Rabatt, Dreiecke. Dieses Blatt: „Prozente: 10 %, 25 %, 50 %“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 4. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
@@ -4132,7 +4132,7 @@
     },
     "fr": {
       "titel": "Pourcentages : 10 %, 25 %, 50 %",
-      "untertitel": "Entraînement maths module 6 « Fractions, pourcentages, aire » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 4 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -4206,14 +4206,14 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : la moitié, le quart, le tiers d’une quantité, pourcentages simples (10 %, 25 %, 50 %), périmètre et aire du rectangle. Cette fiche : « Pourcentages : 10 %, 25 %, 50 % ».",
+        "ziel": "Les jeunes s’entraînent : Divisible ou non ?, Simplifier et amplifier, Pourcentages, remises, triangles. Cette fiche : « Pourcentages : 10 %, 25 %, 50 % ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 4. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
@@ -4240,14 +4240,14 @@
     "schlagworte": [
       "Annexe Junglinster",
       "Mathe-Training",
-      "Modul 6",
-      "Brüche, Prozent, Fläche",
+      "Modul 3",
+      "Fläche, Temperatur, Mittelwert",
       "Umfang und Fläche (Rechteck)"
     ],
     "bild": "icon:pizza",
     "de": {
       "titel": "Umfang und Fläche (Rechteck)",
-      "untertitel": "Mathe-Training Modul 6 „Brüche, Prozent, Fläche“ – auch im Spiel Annexe Junglinster",
+      "untertitel": "Mathe-Training Modul 3 – auch im Spiel Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -4307,9 +4307,9 @@
             "Rechteck 12 m × 4 m: Umfang = ___ m",
             "Rechteck 3 m × 3 m: Fläche = ___ m²",
             "Rechteck 6 m × 4 m: Umfang = ___ m",
-            "Rechteck 8 m × 2 m: Fläche = ___ m²",
+            "Rechteck 7 m × 6 m: Fläche = ___ m²",
             "Rechteck 12 m × 9 m: Umfang = ___ m",
-            "Rechteck 3 m × 3 m: Fläche = ___ m²"
+            "Rechteck 9 m × 7 m: Fläche = ___ m²"
           ],
           "spalten": 2,
           "buchstaben": true
@@ -4321,27 +4321,27 @@
         }
       ],
       "lehrer": {
-        "ziel": "Die Jugendlichen üben: Halbe, Viertel, Drittel von Mengen, Einfache Prozente (10 %, 25 %, 50 %), Umfang und Fläche vom Rechteck. Dieses Blatt: „Umfang und Fläche (Rechteck)“.",
+        "ziel": "Die Jugendlichen üben: Runden und mit dem Komma malnehmen, Umfang und Fläche, Mittelwert berechnen. Dieses Blatt: „Umfang und Fläche (Rechteck)“.",
         "ablauf": [
           "Merkkasten „So geht’s“ gemeinsam lesen und das Beispiel an der Tafel vorrechnen.",
           "Reihe 1 allein oder zu zweit. Wer nicht weiterkommt, schaut in den Merkkasten.",
           "Reihe 2 ohne Hilfe. Danach selbst mit der Lösung vergleichen.",
           "Mehr Übung: Im Spiel „Annexe Junglinster“ am eigenen Platz dasselbe Blatt mit immer neuen Zahlen."
         ],
-        "hintergrund": "Vorläufige Einteilung des Mathe-Trainings in sechs Module; sie wird an die offiziellen Modulbeschreibungen angepasst, sobald diese vorliegen. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
+        "hintergrund": "Dieses Blatt gehört zu: Modul 3. Vor dem Rechnen kurz schätzen lassen: So fällt ein falsches Ergebnis sofort auf. Kurze Erklärung, ein Beispiel, viele gleichartige Aufgaben: Wiederholung mit kleinen Schritten gibt Sicherheit. Im Spiel erscheint bei einer falschen Antwort ein Tipp; auf Papier übernimmt das die Lehrperson.",
         "differenzierung": {
           "leichter": "Nur Reihe 1; das Beispiel daneben abschreiben lassen.",
           "schwerer": "Eigene Aufgaben in derselben Art erfinden und tauschen."
         },
         "loesungen": [
           "1) a) 34 · b) 90 · c) 10 · d) 44 · e) 24 · f) 72 · g) 28 · h) 30",
-          "2) a) 22 · b) 16 · c) 32 · d) 9 · e) 20 · f) 16 · g) 42 · h) 9"
+          "2) a) 22 · b) 16 · c) 32 · d) 9 · e) 20 · f) 42 · g) 42 · h) 63"
         ]
       }
     },
     "fr": {
       "titel": "Périmètre et aire (rectangle)",
-      "untertitel": "Entraînement maths module 6 « Fractions, pourcentages, aire » – aussi dans le jeu Annexe Junglinster",
+      "untertitel": "Entraînement maths module 3 – aussi dans le jeu Annexe Junglinster",
       "bausteine": [
         {
           "art": "spalten",
@@ -4401,9 +4401,9 @@
             "Rectangle 12 m × 4 m : périmètre = ___ m",
             "Rectangle 3 m × 3 m : aire = ___ m²",
             "Rectangle 6 m × 4 m : périmètre = ___ m",
-            "Rectangle 8 m × 2 m : aire = ___ m²",
+            "Rectangle 7 m × 6 m : aire = ___ m²",
             "Rectangle 12 m × 9 m : périmètre = ___ m",
-            "Rectangle 3 m × 3 m : aire = ___ m²"
+            "Rectangle 9 m × 7 m : aire = ___ m²"
           ],
           "spalten": 2,
           "buchstaben": true
@@ -4415,21 +4415,21 @@
         }
       ],
       "lehrer": {
-        "ziel": "Les jeunes s’entraînent : la moitié, le quart, le tiers d’une quantité, pourcentages simples (10 %, 25 %, 50 %), périmètre et aire du rectangle. Cette fiche : « Périmètre et aire (rectangle) ».",
+        "ziel": "Les jeunes s’entraînent : Arrondir et multiplier avec la virgule, Périmètre et aire, Calculer la moyenne. Cette fiche : « Périmètre et aire (rectangle) ».",
         "ablauf": [
           "Lire ensemble l’encadré « Comment faire » et calculer l’exemple au tableau.",
           "Série 1 seul ou à deux. En cas de blocage, regarder l’encadré.",
           "Série 2 sans aide. Ensuite, comparer soi-même avec la solution.",
           "Pour s’entraîner davantage : dans le jeu « Annexe Junglinster », la même fiche à sa place, avec toujours de nouveaux nombres."
         ],
-        "hintergrund": "Répartition provisoire de l’entraînement en six modules ; elle sera adaptée aux descriptifs officiels des modules dès qu’ils seront disponibles. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
+        "hintergrund": "Cette fiche fait partie de : module 3. Faire estimer le résultat avant de calculer : une erreur se voit alors tout de suite. Une courte explication, un exemple, beaucoup d’exercices du même type : répéter à petits pas donne de l’assurance. Dans le jeu, une astuce apparaît après une mauvaise réponse ; sur papier, c’est l’enseignant qui prend ce rôle.",
         "differenzierung": {
           "leichter": "Seulement la série 1 ; recopier l’exemple à côté.",
           "schwerer": "Inventer ses propres exercices du même type et les échanger."
         },
         "loesungen": [
           "1) a) 34 · b) 90 · c) 10 · d) 44 · e) 24 · f) 72 · g) 28 · h) 30",
-          "2) a) 22 · b) 16 · c) 32 · d) 9 · e) 20 · f) 16 · g) 42 · h) 9"
+          "2) a) 22 · b) 16 · c) 32 · d) 9 · e) 20 · f) 42 · g) 42 · h) 63"
         ]
       }
     }

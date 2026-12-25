@@ -26,8 +26,15 @@ import MA6 from './pt-ma6.js';
 import MA7 from './pt-ma7.js';
 import MA8 from './pt-ma8.js';
 import MA9 from './pt-ma9.js';
+import TMA7 from './pt-t-ma7e.js';
+import TMA6 from './pt-t-ma6e.js';
+import TMA5 from './pt-t-ma5e.js';
+import TDE7 from './pt-t-de7e.js';
+import TDE6 from './pt-t-de6e.js';
+import TDE5 from './pt-t-de5e.js';
+import { FR7E, FR6E, FR5E } from './pt-t-fr.js';
 
-const LISTE = [DE1, DE2, DE3, DE4, DE5, DE6, DE7, DE8, DE9, FR2, FR3, FR4, FR5, FR6, FR7, FR8, FR9, MA1, MA2, MA3, MA4, MA5, MA6, MA7, MA8, MA9];
+const LISTE = [DE1, DE2, DE3, DE4, DE5, DE6, DE7, DE8, DE9, FR2, FR3, FR4, FR5, FR6, FR7, FR8, FR9, MA1, MA2, MA3, MA4, MA5, MA6, MA7, MA8, MA9, TDE7, TDE6, TDE5, TMA7, TMA6, TMA5, FR7E, FR6E, FR5E];
 export const PRUEFUNGEN = Object.fromEntries(LISTE.map((d) => [d.code, d]));
 export const ptCode = (fach, nr) => 'TEST-' + fach.toUpperCase() + nr;
 // Zeilen im 🎟-Fenster: Fach, Name, Modul-Themen 1–9 (kurz, wie in den Modulheften)
@@ -36,4 +43,11 @@ export const PT_FAECHER = [
   ['ma', '📐 Mathe', ['Zahlen, Rechnen, Größen', 'Dezimalzahlen, Geometrie', 'Fläche, Statistik', 'Brüche, Prozente', 'Negative Zahlen, Dreisatz', 'Vorzeichen, Terme', 'Gleichungen, Volumen', 'Potenzen, Brüche', 'Polynome, Pythagoras']],
   ['fr', '📗 Français', ['Moi et mon école', 'Moi et les autres', 'Bien-être, vacances', 'Médias et stars', 'Hier et aujourd’hui', 'Nature et avenir', 'Voyages, émotions', 'Famille et santé', 'La vie culturelle']],
 ];
+// Technique (Voie d’orientation): 7e, 6e, 5e – Themen in dieser Reihenfolge, Codes TEST-MA7E, TEST-DE6E, TEST-FR5E …
+export const TECHNIK_KLASSEN = ['7E', '6E', '5E'];
+export const PT_TECHNIK = {
+  de: ['Wortarten, Fälle, Erzählen', 'Satzbau, Zeiten, Inhaltsangabe', 'Indirekte Rede, Argumente'],
+  ma: ['Zahlen, Brüche, Daten', 'Prozente, Terme, Körper', 'Gleichungen, Pythagoras, Zufall'],
+  fr: ['Présent, passé, projets', 'Récit, pronoms, futur', 'Hypothèses, subjonctif, débat'],
+};
 export const ptDa = (code) => !!PRUEFUNGEN[code] || code === 'TEST-FR1';
