@@ -18,6 +18,7 @@ import KP12 from './kp12.js';
 import KP13 from './kp13.js';
 import KP14 from './kp14.js';
 import KP15 from './kp15.js';
+import { ZWICK } from './zwick-daten.js';
 
 // Alle Kapitel (für die Übersicht im 🎟-Fenster). Gebaut ist, was in KOMPASS steht.
 export const KOMPASS_HEFTE = [
@@ -52,3 +53,11 @@ export const KP_FARBEN = { 1: ['#a99cff', '#6f63e0', '#5a4fcf'], 2: ['#5fd6b8', 
 export const kpCode = (heft, nr) => 'KP' + heft + '-' + nr;
 
 export const KOMPASS = { ...KP00, ...KP01, ...KP02, ...KP03, ...KP04, ...KP05, ...KP06, ...KP07, ...KP08, ...KP09, ...KP10, ...KP11, ...KP12, ...KP13, ...KP14, ...KP15 };
+
+// Zwickmühle je Kapitel: steht vor dem letzten „Mein Plan“
+for (const [code, z] of Object.entries(ZWICK)) {
+  const T = KOMPASS[code] && KOMPASS[code].teile; if (!T) continue;
+  let i = T.length - 1; while (i > 0 && T[i].art !== 'wahl') i--;
+  T.splice(i, 0, { id: 'zwick', art: 'zwick', t: 'Zwickmühle', sy: '⚖️', x: z.kurz, z,
+    blatt: (e) => [['Zwickmühle „' + z.kurz + '“', z.o[e.a][0] + (e.a === e.b ? '' : ' → ' + z.o[e.b][0])], ['Wichtiger war mir', z.w[e.wert].join(' ')]] });
+}

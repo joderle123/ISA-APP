@@ -699,6 +699,14 @@ async function erklaeren(R, t) {
       '<div class="kp-erkl-punkte">' + t.karten.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</div>' +
       weiter(zurueck ? 'Zurück zur Frage ➜' : letzte && !t.check ? 'Verstanden ➜' : 'Weiter ➜'), { schmal: true, aufgabe: 'Lies die Karte. Mit 🔊 oben wird sie vorgelesen. Dann „Weiter“.' });
   };
+  // Erst eine Situation, dann die Karten: Wer schon getippt hat, liest danach mit einer Frage im Kopf (25.12.2026)
+  let tipp = null;
+  if (t.check) {
+    const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Dein erster Tipp</span><div class="kp-aussage klein" data-vor>' + esc(t.check.frage) + '</div>' +
+      '<div class="kp-ab">' + misch(t.check.optionen.map((o, j) => j)).map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(t.check.optionen[j]) + '</b></button>').join('') + '</div>',
+      { schmal: true, aufgabe: 'Was glaubst du? Tipp eine Antwort. Ob sie stimmt, siehst du nach den Karten.' });
+    tipp = +(await R.warte(el, '.kp-mf')).w; R.ton('pling');
+  }
   for (let i = 0; i < n; i++) { const el = kartenSeite(i); await R.warte(el, '[data-w="weiter"]'); }
   let versuche = 0, ok = true;
   if (t.check) {
@@ -706,13 +714,13 @@ async function erklaeren(R, t) {
     for (;;) {
       versuche++;
       const reihe = misch(c.optionen.map((o, j) => j));
-      const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Hast du es verstanden?</span><div class="kp-aussage klein" data-vor>' + esc(c.frage) + '</div>' +
-        '<div class="kp-ab">' + reihe.map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(c.optionen[j]) + '</b></button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>',
-        { schmal: true, aufgabe: 'Tipp die richtige Antwort.' });
+      const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Und jetzt?</span><div class="kp-aussage klein" data-vor>' + esc(c.frage) + '</div>' +
+        '<div class="kp-ab">' + reihe.map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(c.optionen[j]) + '</b>' + (j === tipp ? '<small>Dein erster Tipp</small>' : '') + '</button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>',
+        { schmal: true, aufgabe: 'Bleibst du dabei, oder denkst du jetzt anders? Tipp deine Antwort.' });
       const { w } = await R.warte(el, '.kp-mf');
       ok = +w === c.richtig;
       el.querySelectorAll('.kp-mf').forEach((b) => { b.disabled = true; b.classList.add(+b.dataset.w === c.richtig ? 'kp-ok' : b.dataset.w === w ? 'kp-falsch' : 'kp-aus'); });
-      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '" data-vor>' + (ok ? '✓ <b>Richtig.</b> ' : '✗ <b>Noch nicht.</b> ') + esc(c.x || '') + '</div>';
+      el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis ' + (ok ? 'gut' : 'schlecht') + '" data-vor>' + (ok ? (versuche === 1 && +w !== tipp ? '✓ <b>Umgedacht – und richtig.</b> ' : '✓ <b>Richtig.</b> ') : '✗ <b>Noch nicht.</b> ') + esc(c.x || '') + '</div>';
       el.querySelector('.tk-knoepfe').innerHTML = ok || versuche >= 2 ? '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>'
         : '<button type="button" class="kr-btn" data-w="lesen">📖 Karte noch einmal lesen</button><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>';
       R.ton(ok ? 'pling' : 'falsch'); sichtbar(el);
@@ -1170,23 +1178,49 @@ async function lauf(R, t) {
   return { ja: true, ohne: l1.treffer + '/' + l1.von, mit: l2.treffer + '/' + l2.von, marke: '🏃 ' + l1.treffer + ' → ' + l2.treffer + ' von ' + l1.von };
 }
 
-const ARTEN = { erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel, kenntest, spielerkarte, tag, chat, spiegel, turnier, lauf };
+// Zwickmühle (zwick-daten.js): keine richtige Antwort. Erst entscheiden und sehen, was es kostet, dann die Wechsel-Frage, dann: Was war dir wichtiger?
+async function zwick(R, t) {
+  const Z = t.z, kopf = '<span class="kr-kicker">' + esc(t.t) + ' · ' + esc(Z.kurz) + '</span>';
+  const frage = async (oben, mein, aufgabe) => {
+    const el = R.seite(kopf + oben + '<div class="kp-zw">' + Z.o.map(([x], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(x) + '</b>' + (j === mein ? '<small>Deine erste Wahl</small>' : '') + '</button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe });
+    const w = +(await R.warte(el, '.kp-zw .kr-wahl')).w;
+    el.querySelectorAll('.kp-zw .kr-wahl').forEach((b) => { b.disabled = true; b.classList.add(+b.dataset.w === w ? 'gewaehlt' : 'kp-aus'); });
+    el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis kp-preis"><b>Was es kostet</b><span data-vor>' + esc(Z.o[w][1]) + '</span></div>';
+    el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>';
+    R.ton('klick'); sichtbar(el);
+    await R.warte(el, '[data-w="weiter"]');
+    return w;
+  };
+  const a = await frage('<div class="kp-aussage klein" data-vor>' + esc(Z.text) + '</div>', -1, 'Hier gibt es keine richtige Antwort. Was würdest du tun?');
+  const b = await frage('<div class="kp-aussage klein kp-wenn" data-vor>' + esc(Z.wechsel) + '</div>', a, 'Bleibst du dabei, oder entscheidest du jetzt anders?');
+  const el = R.seite(kopf + '<h2 class="kr-h2" data-vor>Was war dir wichtiger?</h2><div class="kp-ab">' + Z.w.map(([sy, x], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><span class="sy">' + sy + '</span><b>' + esc(x) + '</b></button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Beides ist wichtig. Tipp, was für dich gerade schwerer wiegt.' });
+  const w = +(await R.warte(el, '.kp-ab .kr-wahl')).w;
+  el.querySelectorAll('.kp-ab .kr-wahl').forEach((x) => { x.disabled = true; x.classList.toggle('gewaehlt', +x.dataset.w === w); });
+  el.querySelector('.tk-rueck').innerHTML = '<div class="kr-hinweis" data-vor><b>' + (a === b ? 'Du bist bei deiner Wahl geblieben.' : 'Du hast deine Wahl geändert.') + '</b> Andere entscheiden hier anders. Frag jemanden aus der Klasse: Was war dir wichtiger, und warum?</div>';
+  el.querySelector('.tk-knoepfe').innerHTML = '<button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button>';
+  R.ton('pling'); sichtbar(el);
+  await R.warte(el, '[data-w="weiter"]');
+  return { ja: true, a, b, wert: w, marke: '✓ entschieden' };
+}
+
+const ARTEN = { zwick, erklaeren, karte, paare, molekuel, test, quiz, raten, sortieren, faelle, ordnen, experiment, achtsam, wahl, ampel, kenntest, spielerkarte, tag, chat, spiegel, turnier, lauf };
 
 // ---------------------------------------------------------------- Kapitel-Spiel
 // def = { code, heft, nr, titel, frage, a1, a2, emoji, teile: [{ id, art, t, sy, x, …, blatt?: (erg) => [[Titel, Wert]] }], check: [3 Sätze], fragen: [Gesprächsfragen] }
 // Kern eines Kapitels: Verstehen, Ausprobieren, Anwenden, Plan. Alles andere ist freiwillig („Wenn du mehr willst“).
 const ERST = (T, arten, weg) => { for (const a of arten) { const t = T.find((x) => x.art === a && !weg.includes(x)); if (t) return t; } return null; };
-export function kernTeile(def) {
+// ohneZwick: wer das Kapitel schon vor der neuen Zwickmühle fertig hatte, behält alle Sterne; sie steht dann unter „Wenn du mehr willst“
+export function kernTeile(def, ohneZwick) {
   const T = def.teile, k = [T[0]]; const dazu = (t) => { if (t && !k.includes(t)) k.push(t); };
   dazu(T.find((x) => ['experiment', 'kenntest', 'tag', 'spiegel', 'turnier', 'test'].includes(x.art)) || ERST(T, ['quiz', 'raten'], k));
-  dazu(ERST(T, ['faelle', 'ampel', 'sortieren', 'lauf', 'raten', 'ordnen', 'chat', 'quiz'], k)); dazu(T.filter((x) => x.art === 'wahl').pop());
+  dazu(ERST(T, ['faelle', 'ampel', 'sortieren', 'lauf', 'raten', 'ordnen', 'chat', 'quiz'], k)); if (!ohneZwick) dazu(T.find((x) => x.art === 'zwick')); dazu(T.filter((x) => x.art === 'wahl').pop());
   return k;
 }
 export function kompassSpiel(def) {
   return function ({ R, stand, fertig }) {
     stand.t0 = stand.t0 || Date.now();
     R.hilfe(def.hilfe || 'Spiel die Teile der Reihe nach. Nach jedem Teil kannst du aufhören, dein Stand bleibt gespeichert. Am Ende kommen der Kapitel-Check und dein Blatt.');
-    const erg = (id) => ((stand.teile || {})[id] || {}).erg || null;
+    const erg = (id) => ((stand.teile || {})[id] || {}).erg || null, alt = () => !!stand.profil && !erg('zwick');
 
     async function abschluss() {
       const S = (stand.check = stand.check || {});
@@ -1205,7 +1239,7 @@ export function kompassSpiel(def) {
       const cv = await blattAuto({ titel: def.titel, unter: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr + (R.spielerName ? ' · ' + R.spielerName : ''), rechts: [new Date().toLocaleDateString('de-LU')], a1: def.a1, a2: def.a2, akzent: def.akzent || '#5a4fcf', abschnitte, fragen: def.fragen, fuss: 'Annexe Junglinster · Kompass · Antworten „nur für mich“ stehen nicht hier · Reden hilft: 116 111' });
       const privat = def.teile.filter((t) => { const e = erg(t.id); return e && e.privat; }).length;
       await blattZeigen(R, { cv, titel: def.titel, datei: 'Kompass-' + def.heft + '-K' + def.nr, text: 'Dein Blatt zu Kapitel ' + def.nr + '.', privatAnzahl: privat, weiter: 'Fertig' });
-      const kern = kernTeile(def), sterne = def.teile.filter((t) => kern.includes(t)).map((t) => [t.t, erg(t.id) && erg(t.id).ja ? 1 : 0, 1]);
+      const kern = kernTeile(def, alt()), sterne = def.teile.filter((t) => kern.includes(t)).map((t) => [t.t, erg(t.id) && erg(t.id).ja ? 1 : 0, 1]);
       const ja = sterne.filter((x) => x[1]).length;
       const lehrer = def.teile.map((t) => { const e = erg(t.id); return e && e.marke ? [t.t, e.marke.replace(/^✓ ?/, '') || 'gespielt'] : null; }).filter(Boolean);
       const blatt = abschnitte.flatMap((a) => a.felder.filter((f) => f.wert && (!Array.isArray(f.wert) || f.wert.length)).map((f) => [a.titel + ' · ' + f.titel + ':', Array.isArray(f.wert) ? f.wert.join(', ') : f.wert]));
@@ -1219,9 +1253,10 @@ export function kompassSpiel(def) {
 
     async function lauf() {
       const T = R.training && R.training.fuer(def.code), tr = T ? [{ id: 'training', t: T.titel, sy: T.sy, x: T.x, bonus: true, auftakt: true, lauf: () => R.training.spielen(T.id), marke: (e) => (e && e.marke) || 'gespielt' }] : [];
-      const kern = kernTeile(def), teile = tr.concat(def.teile.slice().sort((a, b) => kern.includes(b) - kern.includes(a)).map((t) => ({ id: t.id, t: t.t, sy: t.sy, x: t.x, lauf: () => ARTEN[t.art](R, t, stand), bonus: !kern.includes(t), marke: (e) => (e && e.marke) || 'gespielt' })));
+      const kern = kernTeile(def, alt()), teile = tr.concat(def.teile.slice().sort((a, b) => kern.includes(b) - kern.includes(a)).map((t) => ({ id: t.id, t: t.t, sy: t.sy, x: t.x, lauf: () => ARTEN[t.art](R, t, stand), bonus: !kern.includes(t), marke: (e) => (e && e.marke) || 'gespielt' })));
       return ablauf(R, stand, {
-        hero: { emoji: def.emoji, kicker: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr, titel: def.titel, text: def.einstieg, unter: () => 'Die große Frage: ' + esc(def.frage) },
+        direkt: true,
+        hero: { emoji: def.emoji, kicker: 'Kompass #' + def.heft + ' · Kapitel ' + def.nr, titel: def.titel, text: esc(def.frage) },
         teile, abschluss, schluss: { sy: '⭐', t: 'Kapitel-Check und Blatt', x: 'Drei Sätze, dann dein Blatt zum Teilen oder Drucken' },
       });
     }

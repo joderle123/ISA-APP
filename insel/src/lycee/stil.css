@@ -2440,14 +2440,15 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .km-tr button { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #2f6db0, #274a8f); color: #fff; cursor: pointer; }
 .km-tr button + button { background: linear-gradient(135deg, #b0602f, #8f3f3a); }
 
-.km-tr button:nth-child(3) { background: linear-gradient(135deg, #2f8f78, #1f6157); grid-column: 1 / -1; }
+.km-tr button:nth-child(3) { background: linear-gradient(135deg, #2f8f78, #1f6157); }
+.km-tr button:nth-child(4) { background: linear-gradient(135deg, #a77a24, #74511a); }
 .km-tr span { grid-row: 1 / 3; font-size: 28px; }
 .km-tr b { font-size: 17px; }
 .km-tr small { font-size: 13px; line-height: 1.3; }
 @media (max-width: 620px) { .km-tr { grid-template-columns: 1fr; } }
 
 /* Vier Schlösser (training/schloss.js) */
-.vs-karte { --f: #3f9d86; }
+.vs-karte { --f: #3f9d86; } .ze-karte { --f: #c78a2c; }
 .vs-start { width: min(720px, 100%) !important; } .vs-wahl { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; } .vs-wahl button { min-width: 84px; min-height: 64px; padding: 8px 20px; border-radius: 18px; font-size: 24px; font-weight: 900; background: rgba(255, 255, 255, .14); } .vs-wahl button.an { background: #ffd65a; color: #2c2207; }
 .vs-code { display: flex; gap: 10px; justify-content: center; } .vs-code i { font-style: normal; width: 74px; height: 92px; display: grid; place-items: center; border-radius: 18px; background: #fff; color: #16264a; font-size: 58px; font-weight: 1000; } .vs-code.gruen i { background: #2f9d66; color: #fff; } .vs-code.klein i { width: 56px; height: 66px; font-size: 40px; }
 .vs-tipp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } .vs-tipp button { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 18px; border-radius: 20px; background: rgba(255, 255, 255, .13); font-size: 21px; font-weight: 800; text-align: left; } .vs-tipp em { font-style: normal; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: #16264a; font-weight: 1000; }
@@ -2503,3 +2504,17 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-karte-svg .k-tipp{cursor:pointer;transition:fill .15s}.ly-karte-svg .k-tipp:hover,.ly-karte-svg .k-tipp:focus-visible{fill:#ffd98a;outline:none}.ly-karte-svg .k-name text,.ly-karte-svg .k-marke,.ly-karte-svg .k-marke-t{pointer-events:none}
 .ly-karte-svg .k-tipp-m{fill:transparent;stroke:none}
 .ly-a-kap .ly-a-karte { margin-left: 16px; }
+/* Zwickmühlen-Ecken (training/ecken.js) */
+.ze { gap: 16px; } .ze .kq-f { font-size: clamp(23px, 2.7vw, 34px); max-width: 26em; justify-self: center; } .ze-wenn { padding: 14px 24px; border-radius: 20px; background: rgba(255, 214, 90, .16); box-shadow: inset 0 0 0 2px #ffd65a; }
+.ze-wahl, .ze-ecken { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ze-wahl button { text-align: left; padding: 18px 20px; border-radius: 20px; background: rgba(255, 255, 255, .13); display: grid; gap: 4px; } .ze-wahl b { font-size: 22px; font-weight: 900; } .ze-wahl small { font-size: 15px; opacity: .75; }
+.ze-ecken > div { position: relative; } .ze-ecke { width: 100%; height: 100%; min-height: 104px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; text-align: left; padding: 14px 76px 14px 18px; border-radius: 22px; background: color-mix(in srgb, var(--e) 62%, #131a30); font-size: clamp(18px, 1.9vw, 24px); font-weight: 800; line-height: 1.25; }
+.ze-ecke:active { transform: scale(.985); } .ze i { font-style: normal; } .ze-ecke i, .ze-z > i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: #1b2748; font-weight: 1000; font-size: 24px; } .ze-ecke strong { font-size: 46px; font-weight: 1000; line-height: 1; }
+.ze-minus { position: absolute; right: 12px; top: 50%; width: 52px; height: 52px; margin-top: -26px; border-radius: 15px; background: rgba(0, 0, 0, .28); font-size: 26px; font-weight: 900; }
+.ze-tab { display: grid; gap: 8px; } .ze-leg { display: flex; gap: 20px; justify-content: flex-end; font-size: 15px; font-weight: 800; } .ze-leg span::before { content: ''; display: inline-block; width: 22px; height: 11px; border-radius: 6px; margin-right: 8px; background: rgba(255, 255, 255, .38); } .ze-leg .nach::before { background: #ffd65a; }
+.ze-z { display: grid; grid-template-columns: auto 1.15fr 1fr; gap: 16px; align-items: center; padding: 11px 16px; border-radius: 18px; background: rgba(255, 255, 255, .1); } .ze-z > i { background: var(--e); color: #fff; } .ze-z b { font-size: 19px; display: block; } .ze-z small { font-size: 16px; opacity: .85; }
+.ze-bs { display: grid; gap: 5px; } .ze-b { display: flex; align-items: center; gap: 9px; } .ze-b i { display: block; height: 15px; min-width: 4px; border-radius: 8px; background: rgba(255, 255, 255, .38); } .ze-b.nach i { background: #ffd65a; animation: ze-wachs .7s ease-out; transform-origin: left; } .ze-b em { font-style: normal; font-weight: 900; font-size: 17px; }
+@keyframes ze-wachs { from { transform: scaleX(0); } }
+.ze-werte { display: flex; gap: 16px; justify-content: center; align-items: center; font-size: 22px; font-weight: 900; flex-wrap: wrap; } .ze-werte span { padding: 10px 20px; border-radius: 99px; background: rgba(255, 255, 255, .15); } .ze-werte b { font-size: 17px; opacity: .8; }
+.ze-fragen { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 19px; font-weight: 800; line-height: 1.3; } .ze-fragen li { padding: 14px 18px; border-radius: 18px; background: rgba(255, 214, 90, .13); border-left: 5px solid #ffd65a; }
+@media (max-width: 760px) { .ze-ecken, .ze-wahl, .ze-fragen { grid-template-columns: 1fr; } .ze-z { grid-template-columns: auto 1fr; } .ze-bs { grid-column: 1 / -1; } .ze-ecke { min-height: 76px; padding: 10px 74px 10px 12px; } .ze-ecke strong { font-size: 34px; } }

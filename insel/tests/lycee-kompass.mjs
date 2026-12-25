@@ -79,6 +79,7 @@ async function schritt() {
     const ding = s.querySelector('.kr-stapel[data-start] .kr-ding'); if (ding) { ding.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); ding.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); const e = s.querySelector('.kr-eimer'); e.click(); return 'sortieren'; }
     const seite = s.querySelector('.kp-seite:not(.an)'); if (seite && !s.querySelector('.kp-seite.an')) return klick(seite, 'paar');
     const mf = s.querySelector('.kp-mf:not(:disabled)'); if (mf) return klick(mf, 'quiz');
+    const zw = s.querySelector('.kp-zw .kr-wahl:not(:disabled)'); if (zw) return klick(zw, 'zwick');
     const ab = s.querySelector('.kp-ab .kr-wahl:not(:disabled)'); if (ab && !s.querySelector('.kp-ab .kr-wahl.gewaehlt')) return klick(ab, 'ab');
     const ord = s.querySelector('.kp-reihe'); if (ord) { const n = ord.children.length; const b = s.querySelector('.kp-opt [data-s="' + n + '"]:not(:disabled)'); if (b) return klick(b, 'ordnen'); }
     const opt = s.querySelector('.kp-opt .kr-wahl:not(:disabled):not(.kp-ok)'); if (opt && !s.querySelector('.kp-opt .kp-ok, .kp-opt .kp-falsch')) return klick(opt, 'fall');
@@ -107,7 +108,7 @@ for (const CODE of CODES) {
   const e = await L((c) => JSON.parse(JSON.stringify((KP.S.merke.km.fertig || {})[c] || null)), CODE);
   check('fertig gespeichert (' + n + ' Schritte)', !!e, e);
   if (e) {
-    check('Sterne für alle Teile', e.spiel.sterne.length === 4 || d.teile.length === 5 && e.spiel.sterne.length >= 3, e.spiel.sterne);
+    check('Sterne für alle Teile', e.spiel.sterne.length === 5 || d.teile.length === 6 && e.spiel.sterne.length >= 4, e.spiel.sterne);
     console.log('    Sterne: ' + e.skillJa + '/' + e.skillVon + ' · ' + e.spiel.lehrer.map((x) => x.join(': ')).join(' · '));
     check('Blatt-Einträge vorhanden', (e.spiel.blatt || []).length >= 2, e.spiel.blatt);
   }

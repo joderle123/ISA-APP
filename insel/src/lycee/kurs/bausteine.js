@@ -136,7 +136,7 @@ export async function karteZeigen(R, { kicker, titel, text, emoji, knopf = 'Weit
 
 // ---------- Ablauf einer Aktivität: Übersicht mit Teilen, Teile nacheinander, Stand bleibt ----------
 // teile: [{ id, t, sy, x, lauf: async () => ergebnis }] · abschluss: async () => ('fertig' beim ersten Mal)
-export async function ablauf(R, stand, { hero, teile, abschluss, schluss, nachTeil }) {
+export async function ablauf(R, stand, { hero, teile, abschluss, schluss, nachTeil, direkt }) {
   stand.teile = stand.teile || {};
   // bonus: freiwilliger Teil (eigene Gruppe unten) · auftakt: Spiel zum Einstieg, nur solange noch nichts gespielt ist
   const pflicht = teile.filter((t) => !t.bonus), fertigAlle = () => pflicht.every((t) => stand.teile[t.id]);
@@ -157,6 +157,8 @@ export async function ablauf(R, stand, { hero, teile, abschluss, schluss, nachTe
     const i = teile.indexOf(t), fertig = !!stand.teile[t.id], n = nr(t), frei = t.bonus || n === 1 || !!stand.teile[pflicht[n - 2].id];
     return '<button type="button" class="kr-wahl' + (frei ? '' : ' zu') + '" data-w="t' + i + '" data-zu-text="Erst der Teil davor."><span class="preis">' + (fertig ? '✓ ' + (t.marke ? t.marke(stand.teile[t.id].erg) : 'gespielt') : t.auftakt ? 'Einstieg' : t.bonus ? 'Extra' : 'Teil ' + n) + '</span><span class="sy">' + t.sy + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.x) + '</small></button>';
   };
+  // direkt: beim allerersten Mal gleich in den ersten Teil (die Karte davor hat schon „Starten“ gefragt), die Übersicht kommt danach
+  if (direkt && !stand.direkt && !Object.keys(stand.teile).length) { stand.direkt = true; R.sichern(); await teilSpielen(0); }
   for (;;) {
     const naechst = teile.findIndex(offen), extra = teile.filter((t) => t.bonus && !t.auftakt), nT = naechst >= 0 ? teile[naechst] : null, start = nT && (nT.auftakt || (nr(nT) === 1));
     R.fortschritt(naechst < 0 ? teile.length : naechst);
@@ -164,7 +166,7 @@ export async function ablauf(R, stand, { hero, teile, abschluss, schluss, nachTe
       '<p class="kr-lead" style="margin-top:10px" data-vor>' + hero.text + '</p>' + (hero.unter ? '<p class="kr-leise" style="margin-top:8px">' + hero.unter() + '</p>' : '') +
       (nT ? '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="t' + naechst + '">' + (start ? 'Starten' : 'Weiter mit Teil ' + nr(nT)) + ' ➜</button></div>' : '') + '</div>' +
       '<div class="kr-raster zwei ab-teile" style="margin-top:16px">' + teile.filter((t) => !t.bonus || t.auftakt).map(kachel).join('') +
-      '<button type="button" class="kr-wahl tk-check-karte' + (fertigAlle() ? '' : ' zu') + '" data-w="schluss" data-zu-text="Erst alle Teile."><span class="preis">' + (stand.profil ? '✓ fertig' : '≈ 6 Min') + '</span><span class="sy">' + schluss.sy + '</span><b>' + esc(schluss.t) + '</b><small>' + esc(schluss.x) + '</small></button>' +
+      '<button type="button" class="kr-wahl tk-check-karte' + (fertigAlle() ? '' : ' zu') + '" data-w="schluss" data-zu-text="Erst alle Teile."><span class="preis">' + (stand.profil ? '✓ fertig' : '≈ 1 Min') + '</span><span class="sy">' + schluss.sy + '</span><b>' + esc(schluss.t) + '</b><small>' + esc(schluss.x) + '</small></button>' +
       '</div>' + (extra.length ? '<h3 class="kr-h3 ab-extra">Wenn du mehr willst</h3><div class="kr-raster zwei ab-teile">' + extra.map(kachel).join('') + '</div>' : ''), { aufgabe: start ? 'Tipp „Starten“. Nach jedem Teil kannst du aufhören – dein Stand bleibt gespeichert.' : nT ? 'Tipp „Weiter mit Teil ' + nr(nT) + '“. Oder spiel einen Teil nochmal.' : 'Alle Teile gespielt. Tipp auf „' + esc(schluss.t) + '“ für dein Blatt – oder spiel einen Teil nochmal.' });
     const { w } = await R.warte(el);
     if (w === 'schluss') { const r = await abschluss(); if (r === 'fertig') return 'fertig'; continue; }

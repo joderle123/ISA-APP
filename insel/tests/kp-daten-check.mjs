@@ -4,7 +4,7 @@
 // Aufruf: node tests/kp-daten-check.mjs [KP09 KP10-2 …]   (ohne Argument: alle Kapitel)   · STRENG=0 → Bauplan nur als Hinweis
 import { KOMPASS, KOMPASS_HEFTE } from '../src/lycee/kurs/kompass-daten.js';
 
-const ARTEN = ['erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel', 'kenntest', 'spielerkarte', 'tag', 'chat', 'spiegel', 'turnier', 'lauf'];
+const ARTEN = ['zwick', 'erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel', 'kenntest', 'spielerkarte', 'tag', 'chat', 'spiegel', 'turnier', 'lauf'];
 const VERSUCHE = ['zahlen', 'reaktion', 'zaehlen', 'zeit', 'puls', 'merken', 'wurf', 'urteil', 'stopp', 'teilen', 'naehe', 'skala'];
 const UEBEN = ['quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'ampel', 'paare', 'test', 'molekuel', 'experiment', 'kenntest', 'spielerkarte', 'tag', 'chat', 'spiegel', 'turnier', 'lauf'];
 const STRENG = process.env.STRENG !== '0';
@@ -43,12 +43,15 @@ for (const [heft, name, kapitel] of KOMPASS_HEFTE) {
     if (!Array.isArray(d.fragen) || d.fragen.length < 2) F(code, 'fragen: mindestens 2 Gesprächsfragen');
     if (/im kurs habt ihr|in der stunde habt ihr|im heft habt ihr|habt ihr im kurs/i.test(d.einstieg || '')) B(code, 'Einstieg setzt die Stunde voraus – muss auch allein verständlich sein');
     const T = d.teile || [], ids = new Set();
-    if (T.length < 5 || T.length > 8) B(code, T.length + ' Teile (Bauplan: 5–8)');
+    if (T.length < 5 || T.length > 9) B(code, T.length + ' Teile (Bauplan: 5–8 und die Zwickmühle)');
     if (!T.length || T[0].art !== 'erklaeren') B(code, 'erster Teil muss „erklaeren“ sein (Selbstlernen)');
     if (!T.some((t) => t.art === 'achtsam')) B(code, 'keine Achtsamkeitsübung');
     if (!T.some((t) => t.art === 'wahl')) B(code, 'kein „wahl“-Teil (Mein Plan fürs Blatt)');
     if (!T.some((t) => t.art === 'experiment' || t.art === 'kenntest' || t.art === 'spiegel' || t.art === 'lauf' || (t.vorhersage && (t.art === 'quiz' || t.art === 'raten')))) B(code, 'kein Experiment und keine Vorhersage');
     if (T.filter((t) => UEBEN.includes(t.art)).length < 2) B(code, 'weniger als 2 Übungsteile');
+    { const z = T.filter((t) => t.art === 'zwick'); if (z.length !== 1) F(code, 'genau eine Zwickmühle je Kapitel (zwick-daten.js)');
+      for (const { z: q } of z) { if (!q.kurz || !q.text || !/^Und wenn .*\?$/.test(q.wechsel || '')) F(code, 'Zwickmühle: kurz, text und Wechsel-Frage „Und wenn …?“'); if ((q.o || []).length !== 3 || q.o.some((o) => !o[0] || !o[1])) F(code, 'Zwickmühle: 3 Antworten, jede mit ihrem Preis'); if ((q.w || []).length !== 2 || q.w.some((w) => !w[0] || !w[1])) F(code, 'Zwickmühle: zwei Werte mit Zeichen');
+        const n = q.text.split(/\s+/).length; if (n > 34) B(code, 'Zwickmühle: ' + n + ' Wörter (höchstens 34)'); } }
     for (const t of T) {
       const c = code + '/' + (t.id || '?');
       if (!t.id) F(c, 'id fehlt'); else if (ids.has(t.id)) F(c, 'id doppelt'); else ids.add(t.id);
