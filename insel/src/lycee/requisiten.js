@@ -96,6 +96,11 @@ export function glaetten(g) {
     for (const j of l) { const r = j * 3; if (F[q] * F[r] + F[q + 1] * F[r + 1] + F[q + 2] * F[r + 2] >= KNICK) { x += F[r] * fn[j]; y += F[r + 1] * fn[j]; z += F[r + 2] * fn[j]; } }
     const m = Math.hypot(x, y, z) || 1; N[q] = x / m; N[q + 1] = y / m; N[q + 2] = z / m;
   }
+  // Farbverläufe je Fläche (Schachbrett auf Rundungen) ebenfalls verbinden, wenn die Töne nah beieinander liegen
+  const C = g.attributes.color && g.attributes.color.array; if (C && g.attributes.color.itemSize === 3) { const alt = C.slice();
+    for (const l of ecken.values()) if (l.length > 1) for (const i of l) { const q = i * 3; let r = 0, gg = 0, b = 0, w = 0;
+      for (const j of l) { const s = j * 3; if (F[q] * F[s] + F[q + 1] * F[s + 1] + F[q + 2] * F[s + 2] >= KNICK && Math.abs(alt[q] - alt[s]) + Math.abs(alt[q + 1] - alt[s + 1]) + Math.abs(alt[q + 2] - alt[s + 2]) < 0.42) { r += alt[s]; gg += alt[s + 1]; b += alt[s + 2]; w++; } }
+      C[q] = r / w; C[q + 1] = gg / w; C[q + 2] = b / w; } }
   return g;
 }
 
@@ -146,7 +151,7 @@ export async function baueRequisiten({ welt, material, materialFest = material, 
   if (wagen.length) { const m = new THREE.Mesh(mergeGeometries(wagen, false), materialAuto); m.name = 'geparkte-autos'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
   scene.add(mesh);
   const saison = {};
-  for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), k === 'blueht' ? materialFest : material); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }
+  for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), materialFest); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }
   if (fehlt.length) console.warn('Lycée: Modelle fehlen', [...new Set(fehlt)]);
   return { mesh, eigene, fehlt, geo, saison };
 }

@@ -53,7 +53,7 @@ varying vec3 vDir;
 void main() {
   vDir = position;
   vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_Position = p.xyww;
+  gl_Position = vec4(p.xy, p.w * 0.99996, p.w);   // knapp vor der Ferngrenze: genau 1,0 wird je nach Grafikchip weggeschnitten (Himmel fehlte dann ganz)
 }`;
 // Gemalter Himmel (§5.1): Zenit · Mitte (35°) · Horizontband (4°) · Dunst unter dem Horizont; Horizontband 3° hoch und
 // 8 % heller mit warmer Kante; breiter Sonnenhof pow 3 und enger pow 48; Sonnenscheibe mit weichem Saum; Blue-Noise-Dithering.

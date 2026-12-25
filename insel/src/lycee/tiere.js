@@ -2,30 +2,10 @@
 // und Wolken, die langsam über den Himmel ziehen. Alles selbst gebaut, keine Dateien.
 import * as THREE from 'three';
 import { KABEL } from './interaktion.js';
+import { taube } from './taube.js';
 
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-const GRAU = mat('#8d939c'), DUNKEL = mat('#5f6873'), HALS = mat('#4f8f7a'), SCHNABEL = mat('#e9b949'), BEIN = mat('#d9523c'), AUGE = mat('#1b1b1f');
-const HUT = mat('#e85d75'), PUNKT = mat('#ffffff');
-
-function taube(gerd) {
-  const g = new THREE.Group();
-  const k = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), GRAU); k.scale.set(0.11, 0.1, 0.17); k.position.y = 0.16; g.add(k);
-  const hals = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), HALS); hals.position.set(0, 0.24, 0.1); g.add(hals);
-  const kopf = new THREE.Group(); kopf.position.set(0, 0.29, 0.13); g.add(kopf);
-  kopf.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), DUNKEL));
-  const sn = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.05, 6), SCHNABEL); sn.rotation.x = Math.PI / 2; sn.position.z = 0.065; kopf.add(sn);
-  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 4), AUGE); a.position.set(s * 0.04, 0.012, 0.03); kopf.add(a); }
-  if (gerd) {
-    const h = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 10), HUT); h.position.y = 0.09; h.rotation.z = 0.25; kopf.add(h);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), PUNKT); p.position.set(0.012, 0.135, 0); kopf.add(p);
-  }
-  const fl = [];
-  for (const s of [-1, 1]) { const w = new THREE.Group(); w.position.set(s * 0.08, 0.2, -0.01); const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.015, 0.2), DUNKEL); m.position.x = s * 0.07; w.add(m); g.add(w); fl.push(w); }
-  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.015, 0.12), DUNKEL); sw.position.set(0, 0.17, -0.2); sw.rotation.x = 0.3; g.add(sw);
-  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.08, 4), BEIN); b.position.set(s * 0.03, 0.04, 0.01); g.add(b); }
-  if (gerd) g.scale.setScalar(1.12);
-  return { g, kopf, fl };
-}
+const AUGE = mat('#1b1b1f');
 
 function wolkenTextur() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
@@ -34,21 +14,21 @@ function wolkenTextur() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createTiere({ scene, steuerung }) {
+export function createTiere({ scene, steuerung, wolken3d = true }) {
   // ---- Tauben: kleine Gruppe auf dem Hof, Gerd immer dabei ----
   const HOF = [[2, 26], [-4, 12], [12, 22], [-20, 18], [8, 34]];
   const tauben = [];
   const neueLandung = () => { const [x, z] = HOF[Math.floor(Math.random() * HOF.length)]; return { x: x + (Math.random() - 0.5) * 3, z: z + (Math.random() - 0.5) * 3 }; };
   for (let i = 0; i < 9; i++) {
     const gerd = i === 0;
-    const t = taube(gerd); const ziel = neueLandung();
+    const t = taube(i, gerd); const ziel = neueLandung();
     t.g.position.set(ziel.x, 0.06, ziel.z); scene.add(t.g);
     tauben.push({ ...t, gerd, zustand: 'boden', ziel, warte: Math.random() * 2, pick: Math.random() * 3, v: new THREE.Vector3(), flugZeit: 0 });
   }
   // ---- Wolken ----
   const tex = wolkenTextur();
   const wolken = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < (wolken3d ? 12 : 0); i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: 0.92 }));
     const gr = 40 + Math.random() * 45; s.scale.set(gr, gr * 0.5, 1);
     s.position.set(-180 + Math.random() * 360, 60 + Math.random() * 30, -180 + Math.random() * 360);
@@ -146,7 +126,7 @@ export function createTiere({ scene, steuerung }) {
           const s = d.sitz; s.t = Math.min(1, s.t + dt / 1.5);
           g.position.lerpVectors(s.von, s.nach, 1 - (1 - s.t) * (1 - s.t)); g.position.y += Math.sin(s.t * Math.PI) * 0.8;
           g.rotation.y = s.t < 1 ? Math.atan2(s.nach.x - s.von.x, s.nach.z - s.von.z) : g.rotation.y;
-          d.fl.forEach((f, i) => { f.rotation.z = s.t < 1 ? Math.sin(t * 22) * 0.9 * (i ? -1 : 1) : 0; });
+          d.fl.forEach((f, i) => { f.rotation.z = s.t < 1 ? Math.sin(t * 22) * 0.9 * (i ? -1 : 1) : 0; f.userData.lage(s.t < 1); });
           d.pick += dt; d.kopf.rotation.x = s.t < 1 ? 0 : Math.max(0, Math.sin(d.pick * 5)) * 0.7 * (Math.sin(d.pick * 0.6) > 0.2 ? 1 : 0);
           continue;
         }
@@ -160,7 +140,7 @@ export function createTiere({ scene, steuerung }) {
           if (d.gerd && abst > 4) gerdGemeldet = false;
           // picken und trippeln
           d.pick += dt; d.kopf.rotation.x = Math.max(0, Math.sin(d.pick * 6)) * 0.9 * (Math.sin(d.pick * 0.7) > 0.3 ? 1 : 0);
-          d.fl.forEach((f, i) => { f.rotation.z = 0; });
+          d.fl.forEach((f) => { f.rotation.z = 0; f.userData.lage(false); });
           if (d.warte > 0) { d.warte -= dt; continue; }
           const tx = d.ziel.x - g.position.x, tz = d.ziel.z - g.position.z, td = Math.hypot(tx, tz);
           if (td < 0.15) { d.warte = 1 + Math.random() * 4; d.ziel = { x: g.position.x + (Math.random() - 0.5) * 2.4, z: g.position.z + (Math.random() - 0.5) * 2.4 }; continue; }
@@ -168,7 +148,7 @@ export function createTiere({ scene, steuerung }) {
           g.rotation.y = Math.atan2(tx, tz); g.position.y = 0.06 + Math.abs(Math.sin(t * 14)) * 0.012;
         } else {
           d.flugZeit += dt;
-          d.fl.forEach((f, i) => { f.rotation.z = Math.sin(t * 22) * 0.9 * (i ? -1 : 1); });
+          d.fl.forEach((f, i) => { f.rotation.z = Math.sin(t * 22) * 0.9 * (i ? -1 : 1); f.userData.lage(true); });
           if (d.flugZeit < 2.2) { d.v.y -= 0.6 * dt; }
           else if (d.flugZeit < 2.4) { d.ziel = neueLandung(); }
           else { // zum Landeplatz gleiten

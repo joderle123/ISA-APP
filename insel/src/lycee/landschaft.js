@@ -50,6 +50,9 @@ export function landschaft({ niedrig = false, herbst = { value: 0 } } = {}) {
         float sr = sin((h2 > 0.5 ? f.x : f.y) * 3.6), nah = 1.0 - smoothstep(60.0, 230.0, dist);
         c *= 1.0 + sr * 0.11 * reihe * nah; c *= (0.72 + 0.5 * n1) * (0.8 + 0.4 * n2) * mix(1.0, 0.75 + 0.5 * n3, nah);
         float rd = min(min(f.x, ${CB}.0 - f.x), min(f.y, ${CT}.0 - f.y)); c = mix(vec3(0.12, 0.2, 0.06), c, smoothstep(0.4, 2.2, rd));   // Feldrain
+        float ra = length(vec2(max(max(${X0}.0 - p.x, p.x - ${X1}.0), 0.0), max(max(${Z0}.0 - p.y, p.y - ${Z1}.0), 0.0)));   // Übergang vom Schulgelände: Wiese läuft unregelmäßig aus
+        float ru = 9.0 + 8.0 * sin(p.x * 0.05 + 0.7) * sin(p.y * 0.043) + 9.0 * (n1 - 0.3);
+        c = mix(vec3(0.17, 0.275, 0.055) * (0.74 + 0.45 * n1) * (0.8 + 0.4 * n2) * mix(vec3(1.0), vec3(1.12, 0.96, 0.8), uHerbst * 0.75), c, smoothstep(ru - 1.6, ru + 1.2, ra)); c *= 1.0 - 0.45 * smoothstep(1.6, 0.0, abs(ra - ru - 0.6));
         float sd = abs(p.y - ${ZS}.0), st = abs(p.x) > 100.0 ? 1.0 : 0.0;                                       // Landstraße nach beiden Seiten
         c = mix(c, wiese * (0.8 + 0.4 * n2), st * (1.0 - smoothstep(8.0, 13.0, sd)));
         c = mix(c, vec3(0.115, 0.12, 0.135) * (0.85 + 0.3 * n3), st * (1.0 - smoothstep(3.9, 4.1, sd)));

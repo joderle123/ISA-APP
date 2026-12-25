@@ -825,7 +825,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund, 
   const tP = pflaster(), tR = rasen(), tA = asphalt();
   const rasenM = flaeche(tR, -110, 110, -120, 80, 0.003, 6, { wolken: true, gras: true }); gruppe.add(rasenM);
   // Wiesen bis zum Horizont (rund um das Schulgelände), damit am Rand der Welt keine Lücke bleibt
-  const fernRasen = flaeche(tR, -121, 121, -127, 91, -0.32, 14, { gras: true }); gruppe.add(fernRasen); const FERN = '#fff0b4'; fernRasen.material.color.set(FERN);
+  const fernRasen = flaeche(tR, -121, 121, -127, 91, -0.32, 14, { gras: true }); gruppe.add(fernRasen); const FERN = '#d6d2a0'; fernRasen.material.color.set(FERN);
   let schneeT = null, pflasterT = null, fernSchnee = null; const fernGras = fernRasen.material.map; const rasenT = rasenM.material.map;
   const winterBoden = (an) => {   // Dezember: Rasen unter Schnee (Jugend-Kritik: „Schneeballschlacht auf grünem Gras“)
     if (an && !schneeT) { schneeT = schneeDecke(); schneeT.repeat.copy(rasenT.repeat); fernSchnee = schneeT.clone(); fernSchnee.repeat.copy(fernGras.repeat); fernSchnee.needsUpdate = true; }

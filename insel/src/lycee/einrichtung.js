@@ -304,14 +304,14 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       (g, w, h) => { PAPIER('#dfeaf2')(g, w, h); const P = ['....YY....', '...YYYY...', '..YKYYKY..', '..YYYYYY..', '..YRRRRY..', '...YYYY...']; P.forEach((r, j) => [...r].forEach((c, i) => { if (c === '.') return; g.fillStyle = { Y: '#e9b949', K: '#2b2b33', R: '#d9523c' }[c]; g.fillRect(70 + i * 24, 20 + j * 24, 23, 23); })); text(g, 'mein Pixel-Ich', w / 2, 194, 'bold 26px system-ui', '#2b3a55'); },
       (g, w, h) => { PAPIER('#ffffff')(g, w, h); g.fillStyle = '#2fb8a8'; g.fillRect(0, 0, w, 44); text(g, 'Annexe · Lernplattform', 20, 31, 'bold 24px system-ui', '#ffffff', 'left'); ['✓ Aufgabe 1', '✓ Aufgabe 2', '○ Aufgabe 3'].forEach((t, i) => text(g, t, 30, 90 + i * 40, '26px system-ui', i < 2 ? '#3fa66b' : '#8d96a3', 'left')); },
     ];
-    let bi = 0;
+    const SCHIRM = [];
     for (let r = 0; r < 3; r++) { const z = -44.6 + r * 2.2;
       for (let i = 0; i < 6; i++) { const x = 47.4 + i * 2.6;
         box(x + 0.36, x + 0.44, 0.8, 0.825, z + 0.0, z + 0.12, SW, { art: 'innen' });   // Maus
         if (rnd() < 0.3) D('kk/cat_headphones_B', x - 0.6, z + 0.12, { s: 0.18, y: 0.8 });
         if (rnd() < 0.2) D('kk/waterbottle_B', x + 0.75, z - 0.1, { h: 0.22, y: 0.8 });
         if (rnd() < 0.35) box(x + 0.26, x + 0.36, 1.32, 1.42, z - 0.28, z - 0.275, hex(['#fff59d', '#f48fb1', '#a5d6a7'][i % 3]), { art: 'innen' });   // Klebezettel am Bildschirm
-        if ((r * 6 + i) % 3 === 1) { const s = plakat(0.74, 0.4, BILD[bi++ % BILD.length], { px: 384 }); s.position.set(x, 1.2, z - 0.275); }
+        { const k = (r * 2 + i * 3 + (i >> 1)) % BILD.length, s = SCHIRM[k] ? SCHIRM[k].clone() : (SCHIRM[k] = plakat(0.74, 0.4, BILD[k], { px: 384 })); s.position.set(x, 1.2, z - 0.275); if (s !== SCHIRM[k]) schilders(s); }
       } }
     // 3D-Drucker auf eigenem Tisch, druckt gerade einen kleinen Hund
     box(62.3, 63.7, 0.74, 0.8, -45.4, -44.2, hex('#f4f4f2'), { art: 'innen', stoss: true }); for (const [x, z] of [[62.35, -45.35], [63.6, -45.35], [62.35, -44.3], [63.6, -44.3]]) box(x, x + 0.05, 0.06, 0.74, z, z + 0.05, STAHL, { art: 'innen' });

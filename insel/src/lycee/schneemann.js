@@ -19,9 +19,9 @@ export function kugelPasst(stapel, r) {
 }
 
 export function createSchneemann({ scene, steuerung, ui, ton = () => {}, vib = () => {} }) {
-  const schnee = new THREE.MeshStandardMaterial({ color: '#f7fbff', roughness: 0.95 });
+  const schnee = new THREE.MeshLambertMaterial({ color: '#cfd8e4' });
   const kohle = new THREE.MeshLambertMaterial({ color: '#1b1b1f' }), karotte = new THREE.MeshLambertMaterial({ color: '#f08a24' }), holz = new THREE.MeshLambertMaterial({ color: '#6b4a2e' });
-  const kugelGeo = new THREE.SphereGeometry(1, 20, 14);
+  const kugelGeo = new THREE.SphereGeometry(1, 36, 26);
   const gruppe = new THREE.Group(); gruppe.name = 'schneemann'; gruppe.position.set(BAUPLATZ.x, 0, BAUPLATZ.z); scene.add(gruppe);
   // Bauplatz: kleiner Schneehaufen mit Stock als Markierung (immer im Winter sichtbar, solange noch kein Schneemann steht)
   const marke = new THREE.Group(); marke.position.set(BAUPLATZ.x, 0, BAUPLATZ.z); scene.add(marke);

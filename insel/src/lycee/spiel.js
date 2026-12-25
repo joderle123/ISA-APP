@@ -267,7 +267,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const pflaster = (Math.abs(p.x) < 46 && p.z > -2 && p.z < 40.5) || (Math.abs(p.x) < 62 && p.z > -4 && p.z < 2) || (p.z > 44 && p.z < 52);
     try { audio.footstep(holz ? 'wood' : r ? 'tile' : pflaster ? 'rock' : 'grass', rennt ? 0.55 : 0.38); } catch (e) { /* Ton noch nicht bereit */ }
   };
-  const tiere = createTiere({ scene, steuerung });
+  const tiere = createTiere({ scene, steuerung, wolken3d: q.name === "low" });
   // Bonbon, der Schulhund der SePAS (hund.js): Körbchen neben dem Regal
   const hund = createHund({ scene, x: -13.6, z: -9.6, rot: 0.6 });
   for (const [x, z] of MASTEN) welt.kasten.push({ x0: x - 0.1, x1: x + 0.1, z0: z - 0.1, z1: z + 0.1, y0: 0, y1: 3 });   // Laternenmasten
@@ -478,7 +478,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     weitListe = weitListe || [];
     for (const top of scene.children) {
       let figur = false; top.traverse((o) => { if (o.isSkinnedMesh) figur = true; });
-      if (figur || top.name === 'clouds' || /^buehne-/.test(top.name)) continue;   // Bühnen stehen weit draußen: nie ausblenden
+      if (figur || top.name === 'clouds' || top.name === 'sky' || /^buehne-/.test(top.name)) continue;   // Bühnen stehen weit draußen: nie ausblenden
       top.traverse((o) => {
         if (!o.isMesh || o.isSkinnedMesh || !o.geometry || weitBekannt.has(o)) return;
         weitBekannt.add(o);
@@ -1881,7 +1881,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Tischtennis an der Platte (auch aus Gesprächen: { tu: 'tt3d', mit: 'ayla' })
   const ttSpiel = welt.orte.tischtennis ? async (pa) => { ui.hinweis(null);
       // Leute direkt an der Platte gehen kurz zur Seite (sie stehen sonst im Spielfeld)
-      const T = welt.orte.tischtennis, platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - T.x, x.f.group.position.z - T.z) < 3.6);
+      const T = welt.orte.tischtennis, platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - T.x, x.f.group.position.z - T.z) < 5);
       platz.forEach((x) => { x.f.group.visible = false; });
       const g = pa || { id: 'ben', name: 'Ben' };
       try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht, zuZweit: !!g.zuZweit }); }
