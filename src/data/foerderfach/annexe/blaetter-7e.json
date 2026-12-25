@@ -857,7 +857,7 @@
         {
           "art": "karten",
           "spalten": 3,
-          "hoehe": 128,
+          "hoehe": 120,
           "karten": [
             {
               "titel": "1 Körper",
@@ -898,7 +898,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 44,
+          "hoehe": 41,
           "karten": [
             {
               "text": "ausschlafen"
@@ -3920,7 +3920,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 184,
+          "hoehe": 182,
           "karten": [
             {
               "titel": "Fallakte 1 · Dario, 13",
@@ -6255,7 +6255,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 98,
+          "hoehe": 88,
           "karten": [
             {
               "titel": "1 · Der Wal im Hafen",
@@ -6286,7 +6286,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 66,
+          "hoehe": 62,
           "karten": [
             {
               "titel": "KI 1",

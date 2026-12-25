@@ -4932,7 +4932,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 190,
+          "hoehe": 178,
           "karten": [
             {
               "titel": "Station 1 · Tasten",
@@ -4994,7 +4994,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 190,
+          "hoehe": 178,
           "karten": [
             {
               "titel": "Atelier 1 · Toucher",
@@ -11168,7 +11168,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 104,
+          "hoehe": 94,
           "karten": [
             {
               "titel": "1 · Der Hai im Bahnhof",
@@ -11256,7 +11256,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 104,
+          "hoehe": 94,
           "karten": [
             {
               "titel": "1 · Le requin dans la gare",
@@ -12259,7 +12259,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 196,
+          "hoehe": 186,
           "karten": [
             {
               "titel": "Fallakte 1 · Tiago, 13",
@@ -12314,7 +12314,7 @@
         {
           "art": "karten",
           "spalten": 2,
-          "hoehe": 196,
+          "hoehe": 186,
           "karten": [
             {
               "titel": "Dossier 1 · Tiago, 13 ans",

@@ -2185,8 +2185,17 @@ function Karten({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'karten' }
   }
   const bildHoehe = (k: { titel?: string; text?: string }) => (c.design ? Math.max(kh * 0.36, Math.min(kh * 0.62, kh - 18 - 7 - textHoehe(k))) : kh * 0.42)
   const kante = NEUTRAL.sehrLeise
+  // Karten mit viel Text (Fallakten, Rollentexte): Eine feste Höhe schnitt den Text unten ab. Erst wird die Schrift etwas
+  // kleiner (7 %), dann wächst die ganze Reihe (minHeight, der Satz misst selbst). Aufzählungen (ab vier Zeilen) stehen linksbündig.
+  const zeilenZahl = (s: string, gr: number) => s.split('\n').reduce((n, z) => n + Math.max(1, Math.ceil((z.length * gr * 0.535) / (kb - 20))), 0)
+  const braucht = (k: { titel?: string; text?: string; bild?: unknown }, gr: number) =>
+    20 + (k.bild ? kh * 0.36 + 5 : 0) + (k.titel ? zeilenZahl(t(c, k.titel), titelGr * 1.08) * titelGr * 1.3 : 0) + (k.text ? zeilenZahl(t(c, k.text), gr) * gr * c.m.lh + 2 : 0)
+  const voll = (k: { titel?: string; text?: string; bild?: unknown }) => braucht(k, textGr) > kh
+  const eng = b.karten.some(voll) // ein Bogen, eine Schriftgröße
+  const schrift = () => (eng && textGr <= 9.5 ? textGr * 0.93 : textGr)
+  const liste = (k: { text?: string }) => (k.text?.split('\n').length ?? 0) >= 4
   const karte = (k: (typeof b.karten)[number], i: number, r: number) => {
-    const bildH = bildHoehe(k)
+    const bildH = voll(k) ? Math.max(kh * 0.24, Math.min(kh * 0.36, kh * 0.36 - (braucht(k, schrift()) - kh))) : bildHoehe(k)
     const stil = schneiden
       ? { borderRightWidth: 1, borderBottomWidth: 1, borderColor: kante, borderStyle: 'dashed' as const, borderTopWidth: r === 0 ? 1 : 0 }
       : { borderWidth: 1, borderColor: aufhellen(c.p.mittel, 0.6), borderRadius: 10, marginRight: i < sp - 1 ? luecke : 0, marginBottom: luecke }
@@ -2202,13 +2211,13 @@ function Karten({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'karten' }
           <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: titelGr, color: c.p.tief, textAlign: 'center', ...(k.nummer !== undefined && !k.bild ? { paddingHorizontal: 13 } : {}) }}>{t(c, k.titel)}</Text>
         ) : null}
         {k.text ? (
-          <Fliess c={c} klein groesse={textGr} zentriert style={{ marginTop: 2 }}>
+          <Fliess c={c} klein groesse={schrift()} zentriert={!liste(k)} style={{ marginTop: 2, ...(voll(k) ? { lineHeight: c.m.lh * 0.91 } : {}), ...(liste(k) ? { alignSelf: 'stretch' } : {}) }}>
             {t(c, k.text)}
           </Fliess>
         ) : null}
       </>
     )
-    const kasten = { width: kb, ...(grow ? { minHeight: kh } : { height: kh }), ...stil, backgroundColor: c.design ? c.p.zart : undefined }
+    const kasten = { width: kb, ...(grow ? { minHeight: kh } : b.karten.slice(r * sp, r * sp + sp).some(voll) ? { minHeight: kh } : { height: kh }), ...stil, backgroundColor: c.design ? c.p.zart : undefined }
     // wachsende Karten: Bild und Beschriftung liegen frei in der Karte (Bild oben, so groß wie der Platz erlaubt, Text unten) –
     // so wächst das Motiv mit der Karte, ohne dass die Höhe vom Inhalt abhängt
     if (grow)
@@ -2227,10 +2236,10 @@ function Karten({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'karten' }
         </View>
       )
     return (
-      <View key={i} wrap={false} style={{ ...kasten, padding: 9, alignItems: 'center', justifyContent: 'center' }}>
+      <View key={i} wrap={false} style={{ ...kasten, paddingHorizontal: 9, paddingVertical: voll(k) ? 4 : 9, alignItems: 'center', justifyContent: 'center' }}>
         {abzeichen}
         {k.bild ? (
-          <View style={{ height: bildH, justifyContent: 'center', marginBottom: 5 }}>
+          <View style={{ height: bildH, justifyContent: 'center', marginBottom: voll(k) ? 3 : 5 }}>
             <Bild c={c} id={k.bild} hoehe={bildH} breite={kb * (c.design ? 0.74 : 0.6)} />
           </View>
         ) : null}
