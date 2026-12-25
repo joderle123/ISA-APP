@@ -2108,3 +2108,11 @@
   .kp-erkl.zwei .kp-erkl-sy { float: left; font-size: 42px; margin: 0 14px 6px 0; } .kp-erkl.zwei .kr-h2 { min-height: 46px; margin-top: 0; padding-top: 4px; } .kp-erkl.zwei .kr-lead, .kp-erkl.zwei .kp-schritte { clear: both; }
 }
 @media (min-width: 820px) and (min-height: 700px) { .kp-aussage.klein { font-size: 23px; padding: 24px; } .kp-aussage.klein .kp-leute.klein img { width: 96px; height: 96px; } }
+
+/* Experiment: die Runden nebeneinander, bevor man tippt */
+.kp-vgl { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 6px 0 22px; } .kp-vgl > div { flex: 1 1 0; max-width: 270px; display: grid; justify-items: center; gap: 6px; padding: 18px 14px; border-radius: 20px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); text-align: center; }
+.kp-vgl small { font-size: 14px; font-weight: 800; letter-spacing: .04em; opacity: .75; } .kp-vgl span { font-size: 46px; line-height: 1.1; } .kp-vgl b { font-size: 18px; line-height: 1.25; } .kp-vgl > i { font-style: normal; font-size: 26px; opacity: .6; }
+@media (max-width: 620px) { .kp-vgl { gap: 8px; } .kp-vgl > div { padding: 12px 8px; } .kp-vgl span { font-size: 34px; } .kp-vgl b { font-size: 15px; } .kp-vgl > i { font-size: 18px; } }
+.kp-vgl { margin-top: 18px; } .kp-flach { padding-top: 18px; padding-bottom: 18px; } .kp-flach .kr-emoji { float: right; font-size: 58px; margin: 0 6px 0 16px; }
+@media (min-width: 621px) { .kp-gleich { display: grid !important; grid-template-columns: repeat(3, 1fr); } .kp-gleich > * { grid-column: auto !important; width: auto !important; max-width: none !important; } }
+.kp-vgl + .kt-frage { font-size: 20px; }

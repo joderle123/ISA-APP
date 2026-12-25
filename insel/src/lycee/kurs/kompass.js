@@ -579,9 +579,10 @@ async function pauseRunde(R, { art = 'ruhe', sek = 60, titel = '', text = '', sy
 }
 const EINHEIT = { zahlen: 'Zahlen', reaktion: 'ms', zaehlen: 'mal', zeit: 's', puls: 'pro Minute', merken: 'Namen', wurf: 'Punkte', urteil: 'richtig', stopp: 'Fehler', teilen: 'Punkte', naehe: 'cm', skala: 'von 10' };
 async function experiment(R, t, stand) {
-  await R.einmal('kp-experiment', { emoji: '🧪', titel: 'Ein Experiment', punkte: ['Zuerst sagst du voraus, was passiert.', 'Dann machst du zwei Runden, einmal unter dieser, einmal unter jener Bedingung.', 'Am Ende vergleichst du: Hattest du recht?'] });
-  const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🧪</span><span class="kr-kicker">Experiment</span><h2 class="kr-h2" data-vor>' + esc(t.titel || t.t) + '</h2><p class="kr-lead" data-vor>' + t.text + '</p></div>' +
-    '<h3 class="kt-frage" data-vor>Deine Vorhersage: ' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], i) => '<button type="button" class="kr-wahl" data-w="' + i + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage.' });
+  await R.einmal('kp-experiment', { emoji: '🧪', titel: 'Ein Experiment', punkte: ['Zuerst sagst du voraus, was passiert.', 'Dann machst du die Runden. Jede läuft ein bisschen anders.', 'Am Ende vergleichst du: Hattest du recht?'] });
+  const el = R.seite('<div class="kr-hero kp-flach"><span class="kr-emoji">🧪</span><span class="kr-kicker">Experiment</span><h2 class="kr-h2" data-vor>' + esc(t.titel || t.t) + '</h2><p class="kr-lead" data-vor>' + t.text + '</p></div>' +
+    '<div class="kp-vgl" data-n="' + t.runden.length + '">' + t.runden.map((r, i) => '<div><small>Runde ' + (i + 1) + '</small><span>' + (r.sy || '▶️') + '</span><b>' + esc(r.kurz || r.name) + '</b></div>').join('<i>↔</i>') + '</div>' +
+    '<h3 class="kt-frage" data-vor>Deine Vorhersage: ' + esc(t.vorhersage) + '</h3><div class="kp-ab drei kp-gleich">' + t.optionen.map(([o], i) => '<button type="button" class="kr-wahl" data-w="' + i + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage.' });
   const vorher = +(await R.warte(el, '.kr-wahl')).w;
   const werte = [];
   for (let i = 0; i < t.runden.length; i++) {
@@ -1049,7 +1050,7 @@ function kurveSvg(werte, von) {
 async function spiegel(R, t) {
   await R.einmal('kp-spiegel', { emoji: '🪞', titel: 'Spiegel-Parcours', punkte: ['Du steuerst einen Punkt durch einen Weg.', 'Aber: Ziehst du nach links, geht er nach rechts.', t.versuche + ' Versuche. Schau, was mit deiner Zeit passiert.'] });
   const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🪞</span><span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Links ist rechts</h2><p class="kr-lead" data-vor>' + esc(t.text) + '</p></div>' +
-    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage. Dann geht es los.' });
+    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei kp-gleich">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage. Dann geht es los.' });
   const vor = t.optionen[+(await R.warte(el, '.kp-ab .kr-wahl')).w];
   const werte = [];
   for (let i = 0; i < t.versuche; i++) {
@@ -1155,7 +1156,7 @@ async function laufRunde(R, t, { folge, plan, nr }) {
 async function lauf(R, t) {
   await R.einmal('kp-lauf', { emoji: '🏃', titel: 'Der Wenn-dann-Lauf', punkte: ['Dein Ziel: ' + esc(t.ziel) + '.', 'Auf dem Weg kommen Hindernisse. Du hast nur wenige Sekunden.', 'Du läufst zweimal: ohne Plan und mit Wenn-dann-Plan.'] });
   const el = R.seite('<div class="kr-hero"><span class="kr-emoji">🏁</span><span class="kr-kicker">' + esc(t.t) + '</span><h2 class="kr-h2" data-vor>Ziel: ' + esc(t.ziel) + '</h2><p class="kr-lead" data-vor>Handy, Freunde, Müdigkeit: Auf dem Weg zum Ziel lauert viel. Hilft es, wenn du vorher weißt, was du dann tust?</p></div>' +
-    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage.' });
+    '<h3 class="kt-frage" data-vor>' + esc(t.vorhersage) + '</h3><div class="kp-ab drei kp-gleich">' + t.optionen.map(([o], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><b>' + esc(o) + '</b></button>').join('') + '</div>', { schmal: true, aufgabe: 'Tipp deine Vorhersage.' });
   const vor = t.optionen[+(await R.warte(el, '.kp-ab .kr-wahl')).w];
   const folge = (seed) => misch(t.hindernisse.concat(misch(t.hindernisse, zufall(seed)).slice(0, 2)), zufall(seed + 1));
   const l1 = await laufRunde(R, t, { folge: folge(11), plan: null, nr: 1 });

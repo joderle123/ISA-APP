@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { wucht } from './wucht.js';
 import { createRennBeat } from './rennfx.js';
-import { FAECHER_BW, fragenBW, nochmalBW, zeitBW, ausPaket, mitAlten, merkeAlte } from './bodenweg-fragen.js';
+import { FAECHER_BW, fragenBW, nochmalBW, zeitBW, ausPaket, mitAlten, merkeAlte, meineFragen } from './bodenweg-fragen.js';
 
 const X = 1, Y = 25, Z = 21, B = 4.7, ABST = 5.3, FARBEN = ['#2f7fe6', '#f0a321', '#22a56b', '#d9467e'], ANZAHL = 8, STREIFEN = { x0: X - 10.4, x1: X + 10.4, z0: Z - 1.2, z1: Z + 2.4 }, TZ = Z - 3.8;
 export const PORTAL = { x: -18.5, z: 11.5 };
@@ -55,12 +55,12 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
   function wahl() {
     return new Promise((ok) => {
       const S = zustand(), M = S.merke.bodenweg = S.merke.bodenweg || { best: {} }; let f = M.f || 'ma', code = M.code || '', uhr = M.uhr !== false;
-      const eigen = ausPaket(paket(), 99).length >= 4 ? [{ id: 'eigen', name: '📝 Eure Klasse', themen: [{ code: 'EIGEN', kurz: '★', t: paket().titel }] }] : [], FL = [...eigen, ...FAECHER_BW];
+      const eigen = ausPaket(paket(), 99).length >= 4 ? [{ id: 'eigen', name: '📝 Eure Klasse', themen: [{ code: 'EIGEN', kurz: '★', t: paket().titel }] }] : [], offen = Object.values(M.wieder || {}).reduce((a, l) => a + l.length, 0), meine = offen >= 4 ? [{ id: 'meine', name: '🔁 Meine Fragen', themen: [{ code: 'MEINE', kurz: String(offen), t: 'Was beim letzten Mal noch nicht saß' }] }] : [], FL = [...eigen, ...FAECHER_BW, ...meine];
       const zeig = () => {
         const F = FL.find((x) => x.id === f) || FL[0]; if (!F.themen.some((t) => t.code === code)) { const m = f === 'kp' ? null : F.themen.find((t) => t.kurz === 'M' + modulVon(f)); code = (m || F.themen[0]).code; } const T = F.themen.find((t) => t.code === code), best = M.best[code];
         const k = ui.ebeneAuf('bw', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><h2>Boden weg!</h2><p class="bw-regel">Lauf auf die richtige Antwort. Unter den falschen verschwindet der Boden.</p>' +
-          '<div class="bw-fach">' + FL.map((x) => '<button type="button" data-f="' + x.id + '" class="' + (x.id === f ? 'an' : '') + '">' + x.name + '</button>').join('') + '</div><div class="bw-modul">' + F.themen.map((t) => '<button type="button" data-c="' + t.code + '" class="' + (t.code === code ? 'an' : '') + '">' + t.kurz + (M.best[t.code] ? '<i>⭐</i>' : '') + '</button>').join('') + '</div>' +
-          '<p class="bw-thema"><b>' + esc(T.t) + '</b>' + (best ? ' · Rekord ' + best + ' Punkte' : '') + '</p><div class="bw-uhr"><button type="button" data-u="1" class="' + (uhr ? 'an' : '') + '">⏱ Mit Uhr</button><button type="button" data-u="0" class="' + (uhr ? '' : 'an') + '">🧘 Ohne Uhr</button></div><button type="button" class="ly-btn ly-primaer bw-los">Los</button>');
+          '<div class="bw-fach">' + FL.map((x) => '<button type="button" data-f="' + x.id + '" class="' + (x.id === f ? 'an' : '') + '">' + x.name + '</button>').join('') + '</div><div class="bw-modul">' + (F.themen.length < 2 ? [] : F.themen).map((t) => '<button type="button" data-c="' + t.code + '" class="' + (t.code === code ? 'an' : '') + '">' + t.kurz + (M.best[t.code] ? '<i>⭐</i>' : '') + '</button>').join('') + '</div>' +
+          '<p class="bw-thema"><b>' + esc(T.t) + (T.code === 'MEINE' ? ' · ' + T.kurz : '') + '</b>' + (best ? ' · Rekord ' + best + ' Punkte' : '') + '</p><div class="bw-uhr"><button type="button" data-u="1" class="' + (uhr ? 'an' : '') + '">⏱ Mit Uhr</button><button type="button" data-u="0" class="' + (uhr ? '' : 'an') + '">🧘 Ohne Uhr</button></div><button type="button" class="ly-btn ly-primaer bw-los">Los</button>');
         k.querySelector('.ly-zu').onclick = () => { ui.ebeneZu(); ok(null); };
         k.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { f = b.dataset.f; code = ''; ton('click'); zeig(); }; }); k.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { code = b.dataset.c; ton('click'); zeig(); }; }); k.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { uhr = b.dataset.u === '1'; ton('click'); zeig(); }; });
         k.querySelector('.bw-los').onclick = () => { M.f = f; M.code = code; M.uhr = uhr; sichern(); ui.ebeneZu(); ok({ code, uhr, thema: T.t }); };
@@ -146,7 +146,7 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
   }
   async function start(code0 = null, fach = null) {
     if (A) return; if (fach) { const M = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }; if (M.f !== fach && (fach === 'kp' || M.f === 'kp')) { M.f = fach; M.code = ''; } } const w = code0 ? { code: code0, uhr: true, thema: '' } : await wahl(); if (!w) return;
-    const MB = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }, fr = mitAlten(w.code === 'EIGEN' ? ausPaket(paket(), ANZAHL) : fragenBW(w.code, ANZAHL), (MB.wieder || {})[w.code], ANZAHL); if (fr.length < 4) { ui.toast('Dazu gibt es noch zu wenige kurze Fragen.'); return; }
+    const MB = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }, fr = w.code === 'MEINE' ? meineFragen(MB.wieder, ANZAHL) : mitAlten(w.code === 'EIGEN' ? ausPaket(paket(), ANZAHL) : fragenBW(w.code, ANZAHL), (MB.wieder || {})[w.code], ANZAHL); if (fr.length < 4) { ui.toast('Dazu gibt es noch zu wenige kurze Fragen.'); return; }
     A = { ...w, schlange: fr, nr: 0, f: null, phase: 'start', t: 0, punkte: 0, serie: 0, richtig: 0, gesamt: fr.length, falsch: [], runde: [], leute: leuteHolen(), weit: 22, woher: steuerung.pos.clone(), leicht: !!ui.leicht };
     steuerung.sprungAus(); steuerung.kameraAus = true; steuerung.teleport(X, Z + 0.6, Math.PI); steuerung.pos.y = Y + 6; steuerung.sprung.luft = true; steuerung.sprung.vy = 0; plattenStellen(4); platten.forEach((p) => { p.g.visible = false; podWeg(p.pod); p.pod = null; }); hudBau(); $('.bw-nr').textContent = w.thema; $('.bw-frage').textContent = 'Lauf auf die richtige Antwort!'; wucht.glanz('#7fd4ff'); ton('melodie2');
     try { A.beat = createRennBeat(audio, { bpm: 118, grundtoene: [45, 41, 48, 43] }); A.beat.setStufe(1); A.beat.start(); if (A.beat.setLaut) A.beat.setLaut(0.16); } catch (e) { A.beat = null; }
@@ -154,7 +154,7 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
   function aufraeumen() { const R = A; A = null; pfeil.visible = false; if (R.beat) R.beat.stop(); if (hud) { hud.remove(); hud = null; } document.body.classList.remove('bw-an'); leuteZurueck(R.leute); plattenStellen(4); platten.forEach((p) => { podWeg(p.pod); p.pod = null; tafelMalen(p, ['A', 'B', 'C', 'D'][p.i]); }); podWeg(sPod); steuerung.kameraAus = false; steuerung.teleport(PORTAL.x + 2.4, PORTAL.z + 1.4, 0.4); steuerung.kamera(0.016, true); return R; }
   function ende(abbruch) {
     if (!A) return; const R = aufraeumen(); if (abbruch && R.nr < 3) return;
-    const S = zustand(), M = S.merke.bodenweg, alt = M.best[R.code] || 0, neu = R.punkte > alt; const erst = R.gesamt - R.falsch.filter((f) => !f.nochmal).length; if (neu && !abbruch) M.best[R.code] = R.punkte; M.runden = (M.runden || 0) + (abbruch ? 0 : 1); M.wieder = M.wieder || {}; M.wieder[R.code] = merkeAlte(M.wieder[R.code], R.runde); sichern();
+    const S = zustand(), M = S.merke.bodenweg, alt = M.best[R.code] || 0, neu = R.punkte > alt && R.code !== 'MEINE'; const erst = R.gesamt - R.falsch.filter((f) => !f.nochmal).length; if (neu && !abbruch) M.best[R.code] = R.punkte; M.runden = (M.runden || 0) + (abbruch ? 0 : 1); M.wieder = M.wieder || {}; for (const x of R.runde) { const c = x.f.von || R.code; M.wieder[c] = merkeAlte(M.wieder[c], [x]); if (!M.wieder[c].length) delete M.wieder[c]; } sichern();
     const platz = 1 + R.leute.filter((n) => n.punkte > R.punkte).length, d = new Date(), tag = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (M.tag !== tag) { M.tag = tag; M.heute = 0; }
     const j = abbruch ? 0 : belohnung(erst, R.gesamt), zahlt = j && M.heute < 4; if (zahlt) M.heute++;
     const offen = R.falsch.filter((f, i, l) => l.findIndex((g) => g.frage === f.frage) === i);
