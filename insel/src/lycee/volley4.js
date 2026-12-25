@@ -118,7 +118,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
     g.fillStyle = '#f7f5ee'; g.fillRect(0, 0, 512, 6); g.fillRect(0, 59, 512, 5);
     const tex = new THREE.CanvasTexture(cv);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(NETZ_B * 2, 1.0), new THREE.MeshLambertMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-    m.rotation.y = Math.PI / 2; m.position.set(NX, NETZ_Y - 0.5, MZ); m.name = 'v4netz'; feld.add(m);
+    m.rotation.y = Math.PI / 2; m.position.set(NX, NETZ_Y - 0.5, MZ); m.name = 'v4netz'; m.renderOrder = 6; feld.add(m);
   }
   const netzMesh = feld.getObjectByName('v4netz');
   const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 14), new THREE.MeshLambertMaterial({ map: ballTextur(), emissive: '#000000' }));

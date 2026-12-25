@@ -115,7 +115,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     let c;
     if (art === STOFF.auge && haut) c = new THREE.Color(haut);
     else if (t.name === 'Skin' && haut) c = new THREE.Color(haut);
-    else if (t.name === 'Skin_Darker' && haut) c = new THREE.Color(haut).multiplyScalar(0.82);
+    else if (t.name === 'Skin_Darker' && haut) c = new THREE.Color(haut).multiplyScalar(0.9);
     else if (HAAR.test(t.name) && haar) c = new THREE.Color(haar);
     else if (t.name === 'Eye') c = new THREE.Color('#1b1d26');
     else if (ziel[t.bau.teil] && haupt[(t.alt ? 'w|' : '') + t.bau.teil] && haupt[(t.alt ? 'w|' : '') + t.bau.teil].mesh === t.mesh) c = new THREE.Color(ziel[t.bau.teil]);
