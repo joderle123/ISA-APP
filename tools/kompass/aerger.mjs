@@ -708,7 +708,7 @@ function lehrerheft() {
 
   // iPad: persönlicher Weg und die Brücke zurück in die Klasse
   p.push(lseite(3, `<div class="l-band"><span class="nr">📱</span><div><h1>Am iPad: jeder auf seinem Weg</h1><span class="unter">Annexe Junglinster · Kompass · #06 Ärger</span></div><span class="info">etwa 20 Min<br>am Ende jeder Doppelstunde</span></div>
-    <p class="l-ziel"><b>Probe.</b> „Dein Weg“ ist im Spiel noch nicht für die Klasse freigeschaltet. Die Heftseite „Ein Fall für alle“ geht auch ohne iPad.</p>
+    <p class="l-ziel"><b>Probe.</b> „Dein Weg“ ist im Spiel noch nicht für die Klasse freigeschaltet. Die Heftseite „Ein Fall für alle“ geht auch ohne iPad. Bis dahin spielt jeder das Kapitel der Stunde. Danach öffnen Sie an der Tafel die „Zwickmühlen-Ecken“ (10 Minuten).</p>
     <p class="l-ziel"><b>Idee.</b> In der Klasse machen alle dasselbe Kapitel. Am iPad beginnt jeder dort, wo er es gerade am meisten braucht. „Dein Weg“ schlägt die Reihenfolge der vier Kapitel vor. „Ein Fall für alle“ bringt die Wege wieder zusammen.</p>
     ${lablauf([
       ['1. Stunde', `<b>Dein Weg.</b> Acht kurze Situationen und vier Fragen zu den letzten zwei Wochen (5 Min). Das Spiel schlägt ein erstes Kapitel vor. Wer ein anderes will, tippt es an. ${lsag('Tippt an, was ihr wahrscheinlich tut, nicht was gut klingt.')}`, 'iPad'],
