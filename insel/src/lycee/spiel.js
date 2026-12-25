@@ -1932,7 +1932,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   })();
   eisbahn = createEisbahn({ scene, camera, steuerung, ui, ton, vib, wucht, spieler: () => spieler });
   hofbau = createHofbau({ laternen: () => laternen, scene, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), welt, statisten, blase: (sy, g) => emoteBlase(sy, g), zumBrett: () => brettZeigen(), raumFrei: () => !imGespraech && !ui.ebeneArt() && !welt.raumBei(steuerung.pos.x, steuerung.pos.z) });
-  bodenweg = createBodenweg({ scene, camera, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), statisten, jetons: (n, w) => jetons(n, w), modulVon: (f) => { try { return fachStand({ de: 'deutsch', ma: 'mathe', fr: 'francais' }[f]).modul || 1; } catch (e) { return 1; } },
+  bodenweg = createBodenweg({ scene, camera, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), statisten, jetons: (n, w) => jetons(n, w), paket: () => paket, modulVon: (f) => { try { return fachStand({ de: 'deutsch', ma: 'mathe', fr: 'francais' }[f]).modul || 1; } catch (e) { return 1; } },
     belohnung: (n, von) => (n >= von * 0.75 ? JETON.runde : n >= von * 0.4 ? JETON.blatt : 0) });
   fangen = createFangen({ scene, steuerung, ui, audio, ton, vib, zustand: () => S, sichern: () => sichern(), statisten, frei: () => laeuft && !imGespraech && !quizLauf() });
   steuerung.onTanzTon = (h) => tanzTon(h);

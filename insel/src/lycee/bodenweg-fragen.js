@@ -35,6 +35,13 @@ function ausKompass(heft, n, da) {
   return alle.filter((f) => !da.has(f.t) && da.add(f.t)).slice(0, n).map((f) => ({ frage: roh(f.t), hinweis: f.art === 'faelle' ? '' : roh(f.kopf), antworten: f.antworten.map(roh), richtig: f.richtig, warum: f.x }));
 }
 export function fragenBW(code, n = 8) { const da = new Set(); return /^KP/.test(code) ? ausKompass(code.slice(2), n, da) : ausPt(code, n, da); }
+// eigene Aufgaben der Lehrperson (lernen.js): nur, was auf Tafel und Schilder passt
+const esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+export function ausPaket(paket, n = 8) { return misch((paket && paket.eigen && paket.aufgaben) || []).filter((a) => a.frage.length <= 150 && a.antworten.length >= 2 && a.antworten.length <= 4 && a.antworten.every((x) => x.length <= 62)).slice(0, n)
+  .map((a) => { const m = misch(a.antworten.map((_, i) => i)); return { frage: a.frage, hinweis: '', antworten: m.map((i) => a.antworten[i]), richtig: m.indexOf(a.richtig), warum: esc(a.erklaerung) }; }); }
+// Gedächtnis: Was beim ersten Versuch falsch war, kommt in der nächsten Runde wieder (höchstens drei), bis es sitzt
+export function mitAlten(neu, alte, n = 8) { const a = misch(alte || []).slice(0, 3).map((f) => ({ ...nochmalBW(f), nochmal: false, alt: true })), f = neu.filter((x) => !a.some((y) => y.frage === x.frage)).slice(0, n - a.length); a.forEach((x, i) => f.splice(Math.min(f.length, 1 + i * 2), 0, x)); return f; }
+export function merkeAlte(liste, runde) { let l = (liste || []).slice(); for (const { f, ok } of runde) { l = l.filter((x) => x.frage !== f.frage); if (!ok) l.push({ frage: f.frage, hinweis: f.hinweis, antworten: f.antworten, richtig: f.richtig, warum: f.warum }); } return l.slice(-12); }
 // dieselbe Frage noch einmal, Antworten neu gemischt
 export function nochmalBW(f) { const m = f.antworten.length === 2 ? f.antworten.slice() : misch(f.antworten); return { ...f, antworten: m, richtig: m.indexOf(f.antworten[f.richtig]), nochmal: true }; }
 // Zeit zum Lesen, Denken und Hinlaufen
