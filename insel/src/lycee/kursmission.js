@@ -91,7 +91,7 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
     const TITEL = { pt: ['Saal 1.04', '📚 Prüfungs-Training'], kompass: ['Aula', '🧭 Kompass'] }[art] || ['Annexe Junglinster', '🎟 Lernen'];
     const k = ui.ebeneAuf('km', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><div class="km-fenster"><span class="km-kicker">' + TITEL[0] + '</span><h2>' + TITEL[1] + '</h2>' +
       (api.titelModus ? '<p class="km-leer">Du spielst als <b>' + esc(zustand().name || '') + '</b> · ' + (zustand().jetons || 0) + ' Jetons.</p>' : '') +
-      (art !== 'kompass' ? pruefungHtml(fertig) : '') + (art !== 'pt' ? kompassHtml(fertig) : '') +
+      (art !== 'kompass' ? pruefungHtml(fertig) : '') + (art !== 'pt' ? kompassHtml(fertig, art === 'kompass') : '') +
       '<p class="km-leer">Einen Code von deiner Lehrperson? Hier eintippen.</p>' +
       '<form class="km-code"><input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. TEST-MA3" maxlength="24" aria-label="Code"><button type="submit" class="ly-btn ly-primaer">Los</button></form>' +
       (meldung ? '<p class="km-meldung">' + meldung + '</p>' : '') +
@@ -103,6 +103,7 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
     k.querySelectorAll('[data-weg]').forEach((b) => { b.onclick = () => weg(b.dataset.weg); });
     k.querySelectorAll('[data-fall]').forEach((b) => { b.onclick = async () => { ui.ebeneZu(); await api.training.fall(b.dataset.fall); }; });
     k.querySelectorAll('[data-tr]').forEach((b) => { b.onclick = () => { ui.ebeneZu(); api.training[b.dataset.tr](); }; });
+    k.querySelectorAll('[data-bw]').forEach((b) => { b.onclick = () => { ui.ebeneZu(); api.bodenweg(b.dataset.bw); }; });
     k.querySelector('[data-a="meine"]').onclick = () => lehrerAnsicht(false);
     const al = k.querySelector('[data-a="alles"]'); if (al) al.onclick = () => fenster();
   }
@@ -116,21 +117,21 @@ export function createKursMissionen({ ui, ton = () => {}, vib = () => {}, zustan
   }
   // Prüfungs-Training: Fächer × Module 1–9 auf einen Blick, ohne Code (gebaute Module lassen sich starten)
   function pruefungHtml(fertig) {
-    return '<section class="km-pt"><h3>📚 Prüfungs-Training</h3><p class="km-leer">Üb für den Test eures Moduls – jeden Tag 10 Minuten.</p>' +
+    return '<section class="km-pt"><h3>📚 Prüfungs-Training</h3><p class="km-leer">Üb für den Test eures Moduls – jeden Tag 10 Minuten.</p>' + (api.bodenweg && !api.titelModus ? '<div class="km-tr km-tr1"><button type="button" data-bw="ma"><span>🕳️</span><b>Boden weg!</b><small>Quiz über dem Schulhof: Lauf auf die richtige Antwort</small></button></div>' : '') +
       PT_FAECHER.map(([f, name, themen]) => '<div class="km-pt-zeile"><b>' + esc(name) + '</b><div>' + themen.map((t, i) => {
         const c = ptCode(f, i + 1), da = ptDa(c), e = fertig[c];
         return '<button type="button" class="km-pt-m' + (e ? ' fertig' : '') + '" title="' + esc('Modul ' + (i + 1) + ': ' + t) + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '>M' + (i + 1) + (e ? ' ✓' : '') + '<small>' + (da ? '' : 'folgt') + '</small></button>';
       }).join('') + '</div></div>').join('') + '</section>';
   }
   // Kompass: alle Kapitel der Hefte #00–#08 auf einen Blick, ohne Code (gebaute Kapitel lassen sich starten)
-  function kompassHtml(fertig) {
+  function kompassHtml(fertig, nurKompass = false) {
     // nach den fünf Bereichen (KOMPASS_BEREICHE); jedes Kapitel erklärt sich selbst und geht auch ohne Unterricht
     const zeile = ([h, name, kap]) => '<div class="km-kp-zeile"><b>#' + h + ' ' + esc(name) + '</b><div>' + kap.map((t, i) => {
         const c = kpCode(h, i + 1), da = !!KOMPASS[c], f = fertig[c];
         return '<button type="button" class="km-kp k' + (i + 1) + (f ? ' fertig' : '') + '"' + (da ? ' data-start="' + c + '"' : ' disabled') + '><small>K' + (i + 1) + (f ? ' ✓' : da ? '' : ' · folgt') + '</small>' + esc(t) + '</button>';
       }).join('') + '</div>' + (api.training && api.training.hatWeg(h) ? '<div class="km-weg"><button type="button" data-weg="' + h + '">🧭 Dein Weg <small>Check, dann der passende Start</small></button><button type="button" data-fall="' + h + '">👥 Ein Fall für alle <small>für die Tafel</small></button></div>' : '') + '</div>';
     return '<section class="km-kompass"><h3>🧭 Kompass</h3><p class="km-leer">16 Themen in 5 Bereichen. Jedes Kapitel erklärt dir alles – du kannst es auch allein spielen.</p>' +
-      (api.training && api.training.offen && api.training.offen() ? '<div class="km-tr"><button type="button" data-tr="tafel"><span>🎯</span><b>Kompass-Training</b><small>16 kurze Spiele, je 1 bis 2 Minuten</small></button><button type="button" data-tr="klasse"><span>🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button><button type="button" data-tr="schloss"><span>🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad</small></button><button type="button" data-tr="ecken"><span>⚖️</span><b>Zwickmühlen-Ecken</b><small>Für die Tafel: ganze Klasse, etwa 10 Minuten</small></button></div>' : '') +
+      (api.training && api.training.offen && api.training.offen() ? '<div class="km-tr">' + (api.bodenweg && !api.titelModus && nurKompass ? '<button type="button" data-bw="kp"><span>🕳️</span><b>Boden weg!</b><small>Quiz über dem Schulhof: Lauf auf die richtige Antwort</small></button>' : '') + '<button type="button" data-tr="tafel"><span>🎯</span><b>Kompass-Training</b><small>16 kurze Spiele, je 1 bis 2 Minuten</small></button><button type="button" data-tr="klasse"><span>🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button><button type="button" data-tr="schloss"><span>🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad</small></button><button type="button" data-tr="ecken"><span>⚖️</span><b>Zwickmühlen-Ecken</b><small>Für die Tafel: ganze Klasse, etwa 10 Minuten</small></button></div>' : '') +
       KOMPASS_BEREICHE.map((B) => '<h4 class="km-kp-bereich">' + B.sy + ' ' + esc(B.name) + '</h4>' + B.hefte.map((h) => KOMPASS_HEFTE.find((x) => x[0] === h)).filter(Boolean).map(zeile).join('')).join('') + '</section>';
   }
   function codeRein(roh) {

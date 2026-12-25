@@ -51,6 +51,7 @@ import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } f
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
 import { createHofbau } from './hofbau.js';
+import { createBodenweg, PORTAL as BW_PORTAL } from './bodenweg.js';
 import { createSchneemann } from './schneemann.js';
 import { createEisbahn, auf as aufEisbahn, EIS as EISBAHN } from './eis.js';
 import { createLaubhaufen } from './laubhaufen.js';
@@ -283,6 +284,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const x = statisten.filter((x) => !x.weg && !x.parkt && x.f.pose && !(x.d.steht && x.d.steht[3] === 'sitzt')).map((x) => [Math.hypot(x.f.group.position.x - p.x, x.f.group.position.z - p.z), x]).filter(([d]) => d < 7).sort((a, b) => a[0] - b[0])[0];
     if (x) { staunT = performance.now(); const y = x[1]; if (y.d.weg) { y.warte = Math.max(y.warte || 0, 2.8); y.f.spiele('Idle'); y.f.group.rotation.y = Math.atan2(p.x - y.f.group.position.x, p.z - y.f.group.position.z); } if (!(y.d.steht && y.d.steht[3] === 'handy')) y.f.pose('klatschen'); emoteBlase(['👏', '🤩', '🔥'][S.merke.saltos % 3], y.f.group); }
   };
+  let bodenweg = null;   // Boden weg! (bodenweg.js): Quiz-Arena über dem Hof
   let hofbau = null;   // Unser Hof (hofbau.js): mit Jetons vom Lernen gebaute Spielgeräte
   const tiere = createTiere({ scene, steuerung, wolken3d: q.name === "low" });
   // Bonbon, der Schulhund der SePAS (hund.js): Körbchen neben dem Regal
@@ -544,6 +546,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   function statistenBewegen(dt) {
     for (const x of statisten) {
       if (x.weg) continue;
+      if (x.quiz) continue;   // spielt gerade „Boden weg!“ (bodenweg.js bewegt sie)
       if (x.hof && !x.parkt && hofbau) { if (hofbau.mensch(x, dt)) { x.f.blick(null); if (imBild(x.f, x.f.group.position)) x.f.update(dt); continue; } }
       if (x.parkt) { x.f.group.position.y = -40; x.h.x = 1e5; continue; }
       if (x.d.ballrunde) { if (imBild(x.f, x.f.group.position)) { x.f.blick(ballrunde && ballrunde.ball); x.f.update(dt); } continue; }
@@ -1711,7 +1714,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (fahrt) { const war = fahrt.art; absteigen(); if (art === war || art === 'aus') return; }
     if (art === 'aus') return;
     const p = steuerung.pos;
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || volley4.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv() || rennen.aktiv()) return;
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || !spieler || steuerung.sitzt || steuerung.brett || skateTick || foto || korbSpiel.aktiv() || streetball.aktiv() || basket5.aktiv() || volley4.aktiv() || fussball5.aktiv() || darts.aktiv() || schneeball.aktiv() || rennen.aktiv() || (bodenweg && bodenweg.aktiv())) return;
     if (drinnen(p.x, p.z)) { ui.toast('<b>Drinnen nicht</b><span>Brett und Trottinette gibt’s draußen.</span>'); return; }
     const koerper = spieler.group.children[0];
     helmAuf(true);
@@ -1800,6 +1803,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladeFigur: async (d) => { const f = await ladePerson(veil, { ...d }); f.group.add(fussSchatten()); return f; }, ichDaten: () => ({ ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}), ...garderobeLook() }), figurenDaten: FIGUREN,
     sicht: () => weitsichtAlle(), saison: (a) => saisonAuf(a), licht: (w) => { if (w) { if (!trLicht) trLicht = abend.art; abend.setze(w, true); } else if (trLicht) { abend.setze(trLicht, true); trLicht = null; } } });
   const kmApi = {
+    bodenweg: (f) => { if (fahrt) absteigen(); bodenweg.start(null, f); },
     training: { fuer: (c) => (laeuft && !kmApi.titelModus ? training.fuer(c) : null), spielen: (id) => training.spielen(id, { fenster: true }), offen: () => laeuft && !kmApi.titelModus, tafel: () => training.tafel(), klasse: () => training.klasse(), schloss: () => training.schloss(), ecken: () => training.ecken(), hatWeg: (h) => laeuft && !kmApi.titelModus && training.hatWeg(h), weg: (h, f) => training.weg(h, f), fall: (h) => training.fall(h) },
     jetons: (n, warum) => jetons(n, warum),   // nur fürs echte Üben (Trainings, Kompass)
     vorlesen: (t) => ui.vorlesen && ui.vorlesen(t),
@@ -1923,6 +1927,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   })();
   eisbahn = createEisbahn({ scene, camera, steuerung, ui, ton, vib, wucht, spieler: () => spieler });
   hofbau = createHofbau({ scene, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), welt, statisten, blase: (sy, g) => emoteBlase(sy, g), zumBrett: () => brettZeigen(), raumFrei: () => !imGespraech && !ui.ebeneArt() && !welt.raumBei(steuerung.pos.x, steuerung.pos.z) });
+  bodenweg = createBodenweg({ scene, camera, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), statisten, jetons: (n, w) => jetons(n, w), modulVon: (f) => { try { return fachStand({ de: 'deutsch', ma: 'mathe', fr: 'francais' }[f]).modul || 1; } catch (e) { return 1; } },
+    belohnung: (n, von) => (n >= von * 0.75 ? JETON.runde : n >= von * 0.4 ? JETON.blatt : 0) });
   steuerung.onTanzTon = (h) => tanzTon(h);
   const schneemann = createSchneemann({ scene, steuerung, ui, ton, vib });   // Winter: Schneemann bauen auf dem Hof
   // ---------- Tanzfläche im Pausenraum (Kantine): 3×3 Leuchtfliesen, blinken beim Tanz-Spiel im Takt ----------
@@ -1951,7 +1957,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
-    hofbau, hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
+    bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, hofbau, hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null);
@@ -2001,7 +2007,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     if (i.tu === 'statist') { gruss(i.st); sperreBis = performance.now() + 1200; return; }
     // Minispiele in der Welt (eigene Steuerung): nicht als Ablauf sperren – sonst enden sie sofort
-    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen', 'eisSlalom', 'pirouette', 'hofbau', 'hofmusik', 'hoffeuer'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
+    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen', 'eisSlalom', 'pirouette', 'bodenweg', 'hofbau', 'hofmusik', 'hoffeuer'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
     imGespraech = true; input.setEnabled(false); steuerung.frei = false; ui.hinweis(null); vib(12);
     try { await ia.tu(i); } finally { imGespraech = false; input.setEnabled(true); steuerung.frei = true; sperreBis = performance.now() + 350; }
   }
@@ -2012,10 +2018,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let freiZeit = 0, spielZeit = 0, pauseErinnert = false;
   const tipp = (id, html) => { if (!S || !S.merke || S.merke['tipp_' + id]) return; S.merke['tipp_' + id] = true; ui.toast('<b>💡 Tipp</b><span>' + html + '</span>'); };
   function tippTick(dt) {
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei || schritte.an) return;   // keine Tipps in Minispielen
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei || schritte.an || (bodenweg && bodenweg.aktiv())) return;   // keine Tipps in Minispielen
     freiZeit += dt;
     if (freiZeit > 25 && (TOUCH ? steuerung.tempo < 3.5 : true) && laufZeit > 6) tipp('rennen', TOUCH ? 'Joystick ganz nach außen schieben = rennen.' : 'Umschalt halten = langsam gehen. Ohne Umschalt rennst du (im Gang lieber nicht vor Lehrkräften 😉).');
     if (freiZeit > 32) tipp('sprung', TOUCH ? 'Der Pfeil-Knopf rechts unten ist Springen. In der Luft noch einmal: Salto.' : 'Leertaste = springen. In der Luft noch einmal: Salto.');
+    if (freiZeit > 45 && !(S.merke.bodenweg && S.merke.bodenweg.runden)) tipp('bodenweg', 'Boden weg! Such den blauen Lichtstrahl auf dem Hof oder tipp oben auf „Lernen“: ein Quiz hoch über der Schule. Es bringt Jetons.');
     if (freiZeit > 70 && S.merke.hofbau && !S.merke.hofbau.length && (S.jetons || 0) >= 4) tipp('hof', 'Du hast genug Jetons, um etwas in den Hof zu bauen. Bautafel vor dem Eingang oder oben „Mehr“: Unser Hof.');
     if (freiZeit > 55) tipp('licht', 'Tippe oben auf die Uhr: Dann wird es Abend auf dem Schulhof.');
     if (freiZeit > 90) tipp('jahr', 'Oben rechts unter „Mehr“: „Mein Jahr“ zeigt, was du schon gelernt hast.');
@@ -2245,6 +2252,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     verkehr.tick(dt, imGespraech || !laeuft);
     haustier.tick(dt, !!(laeuft && S && spieler && spieler.group.visible));
     if (laeuft && hofbau && S) { if (hofStand !== S) { hofStand = S; hofbau.alles(); } hofbau.tick(dt); }
+    if (laeuft && bodenweg && !ui.ebeneArt()) bodenweg.tick(dt);
     schneemann.tick(dt, SAISON_AN.winter);
     if (eisbahn) eisbahn.tick(dt, SAISON_AN.winter && !saisonAlt, statisten);
     laub.tick(dt, laubAn);
@@ -2322,7 +2330,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     trommelT -= dt;
     if (trommelT <= 0) { trommelT = 2.4 + (Math.random() < 0.35 ? 2.4 : 0); if ((rid === 'musik' || rid === 'neubauFlur') && !(sky.night > 0.5)) audio.play(rid === 'musik' ? 'trommel' : 'trommelLeise'); }
     // Ansprechen: Dinge, Mitschüler (winken), Haustier, Bonbon
-    const frei = !imGespraech && !steuerung.brett;
+    const frei = !imGespraech && !steuerung.brett && !(bodenweg && bodenweg.aktiv());
     iaNah = frei ? ia.naechste(p) : null;
     if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
@@ -2375,7 +2383,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
     schritte, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
-    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
+    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, get bodenweg() { return bodenweg; }, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
     tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, schneeSpiel, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,
