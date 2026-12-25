@@ -138,7 +138,7 @@
             "titel": "Der Wut-Eisberg",
             "dauer": 12,
             "phase": "input",
-            "text": "Die Geschichte „Das Heft“ vom Blatt vorlesen, die Klasse liest mit. Zuerst sammeln, was die anderen in der Klasse von Elias gesehen haben, und es oberhalb der Wasserlinie auf das Plakat schreiben (2 Min.). Dann fragen, was Elias gespürt haben könnte, das niemand sieht, und zu jedem passenden Vorschlag die Karte umdrehen und unter die Wasserlinie hängen: Kränkung, Angst, Scham, Ungerechtigkeit, Enttäuschung, Hilflosigkeit, Ausgeschlossen sein, Leerer Tank; am Ende alle aufdecken (3 Min.). Die fünf häufigsten mit dem Tafelbild erklären (3 Min.). Den leeren Tank kennen viele aus dem Glas der Bedürfnisse der 7e – wer dabei war, erklärt ihn den Neuen in einem Satz. Zum Schluss Aufgabe 1 allein lösen und mit der Person daneben vergleichen (3 Min.).",
+            "text": "Die Geschichte „Das Heft“ vom Blatt vorlesen, die Klasse liest mit. Zuerst sammeln, was die anderen in der Klasse von Elias gesehen haben, und es oberhalb der Wasserlinie auf das Plakat schreiben (2 Min.). Dann fragen, was Elias gespürt haben könnte, das niemand sieht, und zu jedem passenden Vorschlag die Karte umdrehen und unter die Wasserlinie hängen: Kränkung, Angst, Scham, Ungerechtigkeit, Enttäuschung, Hilflosigkeit, Ausgeschlossen sein, Erschöpfung; am Ende alle aufdecken (3 Min.). Die fünf häufigsten mit dem Tafelbild erklären (3 Min.). Dass Erschöpfung schnell wütend macht, kennen viele aus dem Thema Bedürfnisse der 7e – wer dabei war, erklärt es den Neuen in einem Satz. Zum Schluss Aufgabe 1 allein lösen und mit der Person daneben vergleichen (3 Min.).",
             "sagen": [
               "Was haben die anderen gesehen? Und was hat Elias gespürt, das keiner gesehen hat?",
               "Wut ist oft wie ein Leibwächter: Sie springt nach vorn, damit niemand merkt, wie sehr etwas getroffen hat.",
@@ -172,7 +172,7 @@
                   "Gehört werden, eine faire Klärung"
                 ],
                 [
-                  "Leerer Tank",
+                  "Erschöpfung",
                   "„Ich kann einfach nicht mehr.“",
                   "Essen, Schlaf, Pause – danach reden"
                 ]
@@ -411,7 +411,7 @@
             "titel": "L’iceberg de la colère",
             "dauer": 12,
             "phase": "input",
-            "text": "Lire à voix haute l’histoire « Le cahier » de la fiche, la classe suit. D’abord rassembler ce que les autres élèves ont vu d’Elias et l’écrire sur l’affiche, au-dessus de la ligne de flottaison (2 min). Puis demander ce qu’Elias a pu ressentir sans que personne le voie et, à chaque proposition qui convient, retourner la carte et l’accrocher sous la ligne : vexation, peur, honte, injustice, déception, impuissance, être mis à l’écart, réservoir vide ; à la fin, tout découvrir (3 min). Expliquer les cinq plus fréquentes avec la grille au tableau (3 min). Beaucoup connaissent le réservoir vide grâce au bocal des besoins de la 7e – un jeune qui était là l’explique en une phrase aux nouveaux. Pour finir, chacun fait seul l’exercice 1 et compare avec la personne d’à côté (3 min).",
+            "text": "Lire à voix haute l’histoire « Le cahier » de la fiche, la classe suit. D’abord rassembler ce que les autres élèves ont vu d’Elias et l’écrire sur l’affiche, au-dessus de la ligne de flottaison (2 min). Puis demander ce qu’Elias a pu ressentir sans que personne le voie et, à chaque proposition qui convient, retourner la carte et l’accrocher sous la ligne : vexation, peur, honte, injustice, déception, impuissance, être mis à l’écart, épuisement ; à la fin, tout découvrir (3 min). Expliquer les cinq plus fréquentes avec la grille au tableau (3 min). Beaucoup savent depuis le thème des besoins en 7e que l’épuisement rend vite irritable – un jeune qui était là l’explique en une phrase aux nouveaux. Pour finir, chacun fait seul l’exercice 1 et compare avec la personne d’à côté (3 min).",
             "sagen": [
               "Qu’est-ce que les autres ont vu ? Et qu’est-ce qu’Elias a ressenti, que personne n’a vu ?",
               "La colère, c’est souvent comme un garde du corps : elle se jette en avant pour que personne ne remarque à quel point quelque chose a fait mal.",
@@ -445,7 +445,7 @@
                   "Être écouté, une explication équitable"
                 ],
                 [
-                  "Réservoir vide",
+                  "Épuisement",
                   "« Je n’en peux plus. »",
                   "Manger, dormir, faire une pause – parler ensuite"
                 ]
@@ -645,7 +645,7 @@
             "rechts": [
               "Ungerechtigkeit",
               "Angst",
-              "Leerer Tank",
+              "Erschöpfung",
               "Kränkung",
               "Scham"
             ]
@@ -659,7 +659,7 @@
               "Kränkung: ernst genommen werden, Respekt einfordern.",
               "Ungerechtigkeit: gehört werden, eine faire Klärung verlangen.",
               "Angst: Sicherheit und Abstand schaffen.",
-              "Leerer Tank: erst essen, trinken, schlafen – dann reden."
+              "Erschöpfung: erst essen, trinken, schlafen – dann reden."
             ]
           },
           {
@@ -693,7 +693,7 @@
               "Enttäuschung",
               "Hilflosigkeit",
               "Ausgeschlossen sein",
-              "Leerer Tank"
+              "Erschöpfung"
             ]
           },
           {
@@ -716,7 +716,7 @@
           }
         ],
         "lehrer": {
-          "ziel": "Die Jugendlichen erkennen, dass unter sichtbarer Wut oft Kränkung, Angst, Scham, Ungerechtigkeit oder ein leerer Tank liegen, und leiten ab, was dann hilft.",
+          "ziel": "Die Jugendlichen erkennen, dass unter sichtbarer Wut oft Kränkung, Angst, Scham, Ungerechtigkeit oder Erschöpfung liegen, und leiten ab, was dann hilft.",
           "ablauf": [
             "Einheit 10, Schritt 3 (12 Min.): Geschichte vorlesen, Eisberg-Plakat füllen, Tafelbild erklären, Aufgabe 1 allein.",
             "Schritt 4 (18 Min.): Eisberg-Detektive in Tischgruppen mit den Fallkarten, dann Aufgaben 2 bis 4 allein.",
@@ -766,7 +766,7 @@
             "rechts": [
               "Injustice",
               "Peur",
-              "Réservoir vide",
+              "Épuisement",
               "Vexation",
               "Honte"
             ]
@@ -780,7 +780,7 @@
               "Vexation : être pris au sérieux, demander du respect.",
               "Injustice : être écouté, demander une explication équitable.",
               "Peur : se mettre en sécurité, prendre de la distance.",
-              "Réservoir vide : d’abord manger, boire, dormir – ensuite parler."
+              "Épuisement : d’abord manger, boire, dormir – ensuite parler."
             ]
           },
           {
@@ -814,7 +814,7 @@
               "Déception",
               "Impuissance",
               "Être mis à l’écart",
-              "Réservoir vide"
+              "Épuisement"
             ]
           },
           {
@@ -837,7 +837,7 @@
           }
         ],
         "lehrer": {
-          "ziel": "Les jeunes reconnaissent que sous une colère visible se cachent souvent vexation, peur, honte, injustice ou réservoir vide, et en déduisent ce qui aide.",
+          "ziel": "Les jeunes reconnaissent que sous une colère visible se cachent souvent vexation, peur, honte, injustice ou épuisement, et en déduisent ce qui aide.",
           "ablauf": [
             "Séance 10, étape 3 (12 min) : lire l’histoire, remplir l’affiche de l’iceberg, expliquer la grille, exercice 1 seul.",
             "Étape 4 (18 min) : détectives de l’iceberg en îlots avec les cartes situations, puis exercices 2 à 4 seul.",
@@ -988,7 +988,7 @@
             "beispiel": [
               "Mo",
               "Bus verpasst, 20 Min. im Regen gewartet",
-              "leerer Tank, Ungerechtigkeit",
+              "Erschöpfung, Ungerechtigkeit",
               "Kiefer fest",
               "60"
             ]
@@ -1026,7 +1026,7 @@
             "Gross, J. J. (1998). The emerging field of emotion regulation: An integrative review. Review of General Psychology, 2(3), 271–299.",
             "Kanfer, F. H., Reinecker, H. & Schmelzer, D. (2012). Selbstmanagement-Therapie (5. Aufl.). Berlin: Springer."
           ],
-          "achtung": "Einträge wie „redet schlecht über meine Familie“ oder ein ständig leerer Tank können auf Belastungen hinweisen. Nicht vor der Klasse nachfragen; bei Sorge den SePAS einbeziehen.",
+          "achtung": "Einträge wie „redet schlecht über meine Familie“ oder ständige Erschöpfung können auf Belastungen hinweisen. Nicht vor der Klasse nachfragen; bei Sorge den SePAS einbeziehen.",
           "material": "Buntstifte in Gelb, Orange und Rot"
         }
       },
@@ -1140,7 +1140,7 @@
             "beispiel": [
               "lun.",
               "Bus raté, 20 min d’attente sous la pluie",
-              "réservoir vide, injustice",
+              "épuisement, injustice",
               "mâchoire serrée",
               "60"
             ]
@@ -1178,7 +1178,7 @@
             "Gross, J. J. (1998). The emerging field of emotion regulation: An integrative review. Review of General Psychology, 2(3), 271–299.",
             "Kanfer, F. H., Reinecker, H. & Schmelzer, D. (2012). Selbstmanagement-Therapie (5. Aufl.). Berlin: Springer."
           ],
-          "achtung": "Des réponses comme « dit du mal de ma famille » ou un réservoir constamment vide peuvent signaler des difficultés. Ne pas poser de questions devant la classe ; en cas d’inquiétude, impliquer le SePAS.",
+          "achtung": "Des réponses comme « dit du mal de ma famille » ou un épuisement constant peuvent signaler des difficultés. Ne pas poser de questions devant la classe ; en cas d’inquiétude, impliquer le SePAS.",
           "material": "Crayons de couleur jaune, orange et rouge"
         }
       }
