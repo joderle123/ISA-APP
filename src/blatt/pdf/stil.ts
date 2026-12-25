@@ -313,6 +313,8 @@ export const TEXTE: Record<Sprache, Texte> = {
 const NBSP = String.fromCharCode(160)
 const NNBSP = String.fromCharCode(0x202f)
 
+const EINHEIT = /(\d) (?=(?:(?:[kcdm]|da|h)?m[²³]?|[km]?g|[cdmh]?l|t|€|ct|Cent|%|°C|°|Min\.?|min|s|h|Uhr)(?![\p{L}\d]))/gu
+
 /** Feinsatz: Gedankenstriche, Auslassungspunkte; im Französischen die
  *  geschützten Leerzeichen vor : ; ! ? und in « » – auch wenn im Text keins
  *  steht („Exemple:“ → „Exemple :“). Uhrzeiten und Adressen bleiben unberührt. */
@@ -320,6 +322,8 @@ export function typo(text: string, sprache: Sprache): string {
   let t = text.replace(/ - /g, ' – ').replace(/\.\.\./g, '…')
   // Hilfe-Nummern nie über zwei Zeilen brechen
   t = t.replace(/\b(116 111|8002 1234)\b/g, (z) => z.replace(' ', NBSP))
+  // Zahl und Einheit bleiben zusammen („2,5 cm“, „8 €“, „10 Min.“)
+  t = t.replace(EINHEIT, '$1' + NBSP)
   if (sprache === 'fr') {
     t = t
       .replace(/\s+:/g, NBSP + ':')

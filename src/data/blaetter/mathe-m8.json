@@ -4571,7 +4571,7 @@
               "items": [
                 {
                   "titel": "Die Höhe",
-                  "text": "Eine Höhe geht von einer Ecke senkrecht auf die gegenüberliegende Seite. Jedes Dreieck hat drei Höhen. Im stumpfwinkligen Dreieck liegen zwei Höhen außerhalb: Du verlängerst die Seite gestrichelt.  Beispiel: Höhe h_c: von C senkrecht auf die Seite c (oder ihre Verlängerung). Geodreieck: Mittellinie auf die Seite, Kante durch C."
+                  "text": "Eine Höhe geht von einer Ecke senkrecht auf die gegenüberliegende Seite. Jedes Dreieck hat drei Höhen. Im stumpfwinkligen Dreieck liegen zwei Höhen außerhalb: Du verlängerst die Seite gestrichelt.  Beispiel: Höhe auf c: von C senkrecht auf die Seite c (oder ihre Verlängerung). Geodreieck: Mittellinie auf die Seite, Kante durch C."
                 },
                 {
                   "titel": "Die Mittelsenkrechte",
@@ -4722,7 +4722,7 @@
                 "Die Seite c über A hinaus gestrichelt verlängern.",
                 "Geodreieck: Mittellinie auf die Verlängerung, Kante durch C.",
                 "Senkrecht von C bis zur Verlängerung zeichnen.",
-                "Ergebnis: Die Höhe h_c liegt außerhalb des Dreiecks (etwa 2,6 cm lang)."
+                "Ergebnis: Die Höhe auf c liegt außerhalb des Dreiecks (etwa 2,6 cm lang)."
               ]
             }
           ]
@@ -4805,11 +4805,11 @@
           "spalten": 1,
           "items": [
             "Konstruiere ein Dreieck mit c = 6 cm, a = 5 cm, b = 4 cm. Zeichne alle drei Höhen. Was fällt dir auf?   ___",
-            "Konstruiere ein stumpfwinkliges Dreieck (c = 6 cm, α = 30°, β = 110°). Zeichne die Höhe h_c.   ___",
+            "Konstruiere ein stumpfwinkliges Dreieck (c = 6 cm, α = 30°, β = 110°). Zeichne die Höhe auf c.   ___",
             "Ein Punkt P liegt auf der Mittelsenkrechten von AB. P ist 4,5 cm von A entfernt. Wie weit ist P von B entfernt?   ___",
             "Die Winkelhalbierende teilt einen Winkel in zwei Teile zu je 71°. Wie groß ist der ganze Winkel?   ___",
             "Im Dreieck sind α = 90° und β = 40°. Die Winkelhalbierende von γ teilt γ in zwei Teile. Wie groß ist jeder Teil?   ___",
-            "Im Dreieck ABC sind α = 101° und β = 43°. Liegt die Höhe h_c innerhalb oder außerhalb des Dreiecks?   ___"
+            "Im Dreieck ABC sind α = 101° und β = 43°. Liegt die Höhe auf c innerhalb oder außerhalb des Dreiecks?   ___"
           ],
           "buchstaben": true
         },
@@ -4958,7 +4958,7 @@
             "Ein Punkt P liegt 3 cm über der Geraden g. Wie lang ist die Senkrechte von P auf g?   ___",
             "P liegt auf der Mittelsenkrechten von AB und ist 5,8 cm von A entfernt. Wie weit ist P von B entfernt?   ___",
             "Eine Strecke AB ist 13 cm lang. Wo schneidet die Mittelsenkrechte die Strecke?   ___",
-            "Im Dreieck ABC sind α = 36° und β = 77°. Liegt die Höhe h_c innerhalb oder außerhalb des Dreiecks?   ___",
+            "Im Dreieck ABC sind α = 36° und β = 77°. Liegt die Höhe auf c innerhalb oder außerhalb des Dreiecks?   ___",
             "P liegt auf der Mittelsenkrechten von AB und ist 4 cm von A entfernt. Wie weit ist P von B entfernt?   ___",
             "Eine Strecke AB ist 6 cm lang. Wo schneidet die Mittelsenkrechte die Strecke?   ___",
             "Im Dreieck sind α = 50° und β = 30°. Die Winkelhalbierende von γ teilt γ in zwei Teile. Wie groß ist jeder Teil?   ___",
@@ -5035,7 +5035,7 @@
           "spalten": 1,
           "items": [
             "Kann man ein Dreieck mit 2 cm, 9 cm und 9 cm zeichnen?   ___",
-            "Im Dreieck ABC sind α = 51° und β = 79°. Liegt die Höhe h_c innerhalb oder außerhalb des Dreiecks?   ___",
+            "Im Dreieck ABC sind α = 51° und β = 79°. Liegt die Höhe auf c innerhalb oder außerhalb des Dreiecks?   ___",
             "Kann man ein Dreieck mit 7 cm, 8 cm und 9 cm zeichnen?   ___",
             "Ein Winkel hat 68°. Wie groß sind die beiden Teile nach der Winkelhalbierenden?   ___",
             "Kann man ein Dreieck mit 6 cm, 3 cm und 4 cm zeichnen?   ___",
@@ -5070,7 +5070,7 @@
           "1) a) drei · b) 40° · c) 7,7 cm · d) in der Mitte, 5 cm von A",
           "2) a) 9 cm · b) je 50° · c) 4 cm · d) 5,3 cm · e) 8,5 cm · f) je 72° · g) 6,9 cm · h) je 27°",
           "3) a) Senkrechte durch die Mitte (bei 3 cm) · b) zwei Winkel zu 30° · c) 90° · d) 2 cm · e) 5,9 cm · f) 7,4 cm",
-          "4) a) Die drei Höhen schneiden sich in einem Punkt · b) h_c liegt außerhalb; die Seite c verlängern · c) 4,5 cm · d) 142° · e) γ = 50°; je 25° · f) außerhalb",
+          "4) a) Die drei Höhen schneiden sich in einem Punkt · b) Die Höhe auf c liegt außerhalb; die Seite c verlängern · c) 4,5 cm · d) 142° · e) γ = 50°; je 25° · f) außerhalb",
           "5) Mittelsenkrechte: durch M (3 cm von A) senkrecht zu AB – jeder Punkt darauf ist ein fairer Treffpunkt – Winkelhalbierende bei C: teilt den Winkel bei C in zwei gleiche Teile",
           "6) gleich weit von A und B entfernt",
           "7) a) gleich · b) Treffpunkt · c) dritte",
