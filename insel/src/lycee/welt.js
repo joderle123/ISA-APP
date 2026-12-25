@@ -3,6 +3,7 @@
 // Toon-Material des Spiels); Möbel, Bäume und Fahrzeuge kommen aus den Modell-Paketen (requisiten.js).
 // Maße in Metern: x nach Osten, z nach Süden, y nach oben. Ein Stockwerk ist innen 3,6 m hoch; begehbar ist das Erdgeschoss.
 // Rückgabe: { gruppe, kasten (Kollision, Liste {x0,x1,z0,z1,y1}), raeume, raumBei(x,z), orte, schilder, plaetze (Möbel) }
+import { baueBaeckerei } from './baeckerei.js';
 import { werkbank, werkstattDecke, schwerlastregal } from './werkstatt.js';
 import { skateWand } from './graffiti.js';
 import * as THREE from 'three';
@@ -753,12 +754,10 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund, 
   // ---- Bäcker gegenüber (Südseite der Straße): Schaufenster, Markise, Schild – in der Pause stehen sie hier an ----
   box(-6, 10, 0, 4.2, 57, 64, C.gesims, { stoss: true });
   box(-6.2, 10.2, 4.2, 4.5, 56.8, 64.2, C.schiefer);
-  box(-5, 2.2, 0.5, 2.6, 56.92, 57.0, C.glas, { art: 'glas' }); box(4.2, 9, 0.5, 2.6, 56.92, 57.0, C.glas, { art: 'glas' });
-  box(2.6, 3.8, 0, 2.4, 56.9, 57.0, C.holz);
-  for (let i = 0; i < 8; i++) box(-6 + i * 2, -4 + i * 2, 2.8, 2.95, 55.8, 57, i % 2 ? C.rot : C.zettel[4]);   // Markise
-  box(-5, 2.2, 0.5, 0.9, 57.0, 57.6, C.holzHell); for (let i = 0; i < 6; i++) box(-4.6 + i * 1.1, -4.0 + i * 1.1, 0.9, 1.05, 57.1, 57.5, i % 2 ? C.gelb : C.holz);   // Auslage
-  { const b = schild('Boulangerie des Collines', 6.2, 0.7, { bg: '#2f4f45', rand: '#e9c46a', schrift: 'bold 120px Georgia, serif' }); b.position.set(2, 3.5, 56.78); b.rotation.y = Math.PI; schilder.push(b); }
-  { const z = schild('Kirsch-Teilchen 1,50 €', 1.6, 0.5, { bg: '#ffffff', fg: '#c0392b', rand: '#c0392b', schrift: 'bold 80px system-ui' }); z.position.set(6.6, 1.7, 56.9); z.rotation.y = Math.PI; schilder.push(z); }
+  schilder.push(baueBaeckerei(box, C));   // Schaufenster, Tür, Markise (baeckerei.js)
+  box(-6, 10, 0, 0.04, 54.9, 57, C.pflaster2, { art: 'innen' });   // Vorplatz statt Wiesenstreifen
+  { const b = schild('Boulangerie des Collines', 6.2, 0.7, { bg: '#2f4f45', rand: '#e9c46a', schrift: 'bold 120px Georgia, serif' }); b.position.set(2, 3.62, 56.9); b.rotation.y = Math.PI; schilder.push(b); }
+  { const z = schild('Kirsch-Teilchen 1,50 €', 1.5, 0.3, { bg: '#ffffff', fg: '#c0392b', rand: '#c0392b', schrift: 'bold 96px system-ui' }); z.position.set(6.6, 2.36, 56.8); z.rotation.y = Math.PI; schilder.push(z); }
 
   // ---- Fundkiste (Gang), Wegweiser (Halle), Lieferkisten (Hinterhof der Kantine) ----
   { const fx = 6.9, fz = -12.9, HOLZ = new THREE.Color('#b9874f');
@@ -783,7 +782,8 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund, 
   box(58.2, 64, 0, 0.035, -26, -9, C.pflaster2, { art: 'innen' }); box(63.94, 64, 0, 0.1, -26, -9, C.bordstein, { art: 'innen' });
   P('eigen/parkbank', 61.8, -20.5, -Math.PI / 2, { fest: true });
   P('strasse/dumpster', 63, -23.5, -Math.PI / 2, { h: 1.3, fest: true });
-  P('auto2/linienbus', -12, 45.6, Math.PI / 2, { fest: true, id: 'bus' });
+  P('auto2/linienbus', -12, 45.6, -Math.PI / 2, { fest: true, id: 'bus' });   // Türen zur Haltestelle, Rechtsverkehr
+  { const d = schild('111  Junglinster Gare', 1.9, 0.26, { bg: '#0b0d10', fg: '#ffb52e', rand: '#0b0d10', schrift: 'bold 132px monospace' }); d.position.set(-17.44, 2.62, 45.6); d.rotation.y = -Math.PI / 2; schilder.push(d); }
   for (const [x, m] of [[24, 'auto2/limo-weiss'], [32, 'auto2/kompakt-rot'], [52, 'auto2/suv-grau'], [-50, 'auto2/bus-weiss']]) P(m, x, 54.2, -Math.PI / 2, { fest: true });
   // mehr Leben an der Straße (KayKit City Bits): Autos am Parkstreifen in verschiedenen Farben, Richtung gemischt
   for (const [x, m, d] of [[-38, 'auto2/kompakt-blau', 1], [-30, 'auto2/limo-silber', -1], [12, 'auto2/limo-schwarz', 1], [40, 'auto2/kompakt-silber', -1], [64, 'auto2/limo-rot', 1], [-64, 'auto2/suv-sand', 1]])

@@ -24,7 +24,13 @@ function tonMaterial({ winkt = false, wind = false, laub = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => { sh.uniforms.uZeit = ZEIT;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTon; attribute float aWink; attribute vec3 aTint; uniform float uZeit;')
-      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aTint * color.rgb, aTon);')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+vColor.rgb = mix(color.rgb, aTint * color.rgb, min(aTon, 1.0));
+if (aTon > 1.5) { float q = fract(sin(instanceMatrix[3].x * 12.99 + instanceMatrix[3].z * 78.23 + instanceMatrix[1].y * 37.7) * 4375.5), q2 = fract(q * 17.3); vec3 f;
+  if (aTon < 2.5) f = q < 0.3 ? vec3(0.83, 0.55, 0.38) : q < 0.55 ? vec3(0.72, 0.42, 0.26) : q < 0.75 ? vec3(0.46, 0.24, 0.13) : q < 0.9 ? vec3(0.24, 0.115, 0.06) : vec3(0.88, 0.62, 0.46);
+  else if (aTon < 3.5) f = q > 0.55 && q < 0.9 ? vec3(0.012, 0.009, 0.008) : q2 < 0.3 ? vec3(0.03, 0.018, 0.012) : q2 < 0.6 ? vec3(0.1, 0.045, 0.02) : q2 < 0.85 ? vec3(0.48, 0.3, 0.1) : vec3(0.3, 0.07, 0.02);
+  else f = q2 < 0.4 ? vec3(0.025, 0.04, 0.09) : q2 < 0.6 ? vec3(0.02, 0.022, 0.028) : q2 < 0.8 ? vec3(0.09, 0.16, 0.28) : vec3(0.3, 0.24, 0.15);
+  vColor.rgb = f * color.rgb; }`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;' + (winkt ? '\ntransformed.y += max(0.0, sin(uZeit * (5.0 + fract(ph) * 3.0) + ph)) * 0.16 * step(0.35, fract(ph * 0.37)); transformed.x += aWink * sin(uZeit * 8.0 + ph) * 0.16;' : '') + (wind ? '\ntransformed.x += sin(uZeit * 1.3 + ph) * 0.02 * transformed.y;' : ''));
     if (laub) {   // Krone: Blattwerk aus Rauschen, helle Spitzen, dunkle Mitte, ausgefranster Rand
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRw = position;');
@@ -51,13 +57,34 @@ export function abschnitte(G, L = 70) {
   return (s) => { for (const x of teile) { x.t.visible = x.b > s - 26 && x.a < s + x.w; x.t.castShadow = x.sch && x.a < s + 40; } };
 }
 
-function mensch(winter) {
-  const B = Bau(), Z = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 7), K = (r) => new THREE.IcosahedronGeometry(r, r > 0.1 ? 1 : 0);
-  for (const s of [-1, 1]) { B.teil(Z(0.085, 0.07, 0.78), winter ? '#2d3850' : '#33405c', { x: s * 0.1, y: 0.42 }); B.teil(new THREE.BoxGeometry(0.11, 0.08, 0.25), '#f1efe9', { x: s * 0.1, y: 0.04, z: 0.04 }); }
-  B.teil(Z(0.2, 0.17, 0.56), '#ffffff', { y: 1.08, sz: 0.72, t: 1 }); B.teil(K(0.19), '#ffffff', { y: 1.33, sy: 0.5, sz: 0.72, t: 1 });
-  B.teil(K(0.125), '#c98d64', { y: 1.57 }); B.teil(K(0.135), winter ? '#ffffff' : '#2a1d18', { y: 1.62, z: -0.03, sy: 0.85, t: winter ? 1 : 0 });
-  for (const s of [-1, 1]) { B.teil(Z(0.055, 0.05, 0.36), '#ffffff', { x: s * 0.3, y: 1.45, rz: -s * 0.55, t: 1, w: 0.5 }); B.teil(Z(0.045, 0.04, 0.3), winter ? '#ffffff' : '#c98d64', { x: s * 0.42, y: 1.74, rz: -s * 0.2, t: winter ? 1 : 0, w: 1 }); B.teil(K(0.055), winter ? '#22283a' : '#c98d64', { x: s * 0.45, y: 1.92, w: 1, sx: 1 }); }
-  return B.fertig();
+// Zuschauer: weiche Körper, Gesicht, vier Haltungen (jubeln, Faust, klatschen, Schal hoch) mit eigener Frisur.
+// aTon: 1 = Oberteil (je Person getönt), 2 = Haut, 3 = Haar, 4 = Hose – die Farben zieht der Shader je Person aus kleinen Paletten.
+const MENSCHEN = new Map();
+function mensch(winter, art = 0) {
+  const key = art + (winter ? 'w' : 's'); if (MENSCHEN.has(key)) return MENSCHEN.get(key);
+  const B = Bau(), K = (r, a = 10, b = 7) => new THREE.SphereGeometry(r, a, b), L = (p, n = 11) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n);
+  const arm = (s, ell, hand) => {   // Schulter → Ellbogen → Hand als weiche Röhren
+    const sch = new THREE.Vector3(s * 0.2, 1.4, 0), rohr = (a, b, r1, r2, f, t, w) => { const d = b.clone().sub(a), l = d.length(), g = new THREE.CylinderGeometry(r2, r1, l, 8, 1, true); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); B.teil(g, f, { t, w }); };
+    const e = new THREE.Vector3(s * ell[0], ell[1], ell[2]), h = new THREE.Vector3(s * hand[0], hand[1], hand[2]), lang = winter;
+    B.teil(K(0.075, 8, 6), '#ffffff', { x: sch.x, y: sch.y, z: sch.z, t: 1 }); rohr(sch, e, 0.07, 0.055, '#ffffff', 1, 0.4); B.teil(K(0.056, 8, 6), '#ffffff', { x: e.x, y: e.y, z: e.z, t: lang ? 1 : 2, w: 0.6 });
+    rohr(e, h, lang ? 0.058 : 0.046, lang ? 0.05 : 0.034, '#ffffff', lang ? 1 : 2, 1); B.teil(K(0.05, 8, 6), winter ? '#2a3148' : '#ffffff', { x: h.x, y: h.y + 0.02, z: h.z, t: winter ? 0 : 2, w: 1, sy: 1.3, sz: 0.8 }); };
+  for (const s of [-1, 1]) { B.teil(L([[0.06, 0.06], [0.062, 0.2], [0.075, 0.42], [0.07, 0.5], [0.095, 0.78], [0.09, 0.9]], 9), '#ffffff', { x: s * 0.095, t: 4 }); B.teil(K(0.075, 8, 6), '#f1efe9', { x: s * 0.1, y: 0.055, z: 0.05, sy: 0.75, sz: 1.75 }); }
+  const W2 = winter ? 1.12 : 1; B.teil(L([[0.001, 0.8], [0.165, 0.81], [0.172, 0.9], [0.158, 1.05], [0.18, 1.22], [0.2, 1.36], [0.165, 1.45], [0.07, 1.49]]), '#ffffff', { sx: W2, sz: 0.68 * W2, t: 1 });
+  if (winter) B.teil(new THREE.TorusGeometry(0.085, 0.045, 6, 12), '#e9d9b0', { y: 1.49, rx: Math.PI / 2 }); else B.teil(new THREE.CylinderGeometry(0.052, 0.058, 0.1, 8, 1, true), '#e8e8e8', { y: 1.5, t: 2 });
+  // Kopf mit Kinn, Nase, Augen, Mund
+  B.teil(K(0.115, 14, 10), '#ffffff', { y: 1.655, sy: 1.18, sx: 0.92, t: 2 }); B.teil(K(0.05, 8, 6), '#ffffff', { y: 1.57, z: 0.05, t: 2 }); B.teil(K(0.018, 6, 5), '#f2e2dc', { y: 1.645, z: 0.115, sy: 1.3, t: 2 });
+  for (const s of [-1, 1]) { B.teil(K(0.019, 8, 6), '#ffffff', { x: s * 0.04, y: 1.675, z: 0.097, sy: 0.8, sz: 0.5 }); B.teil(K(0.011, 6, 5), '#1c1a22', { x: s * 0.04, y: 1.674, z: 0.105, sz: 0.5 }); B.teil(K(0.022, 6, 5), '#ffffff', { x: s * 0.106, y: 1.65, t: 2, sx: 0.5, sy: 1.3 }); B.teil(new THREE.BoxGeometry(0.036, 0.008, 0.01), '#ffffff', { x: s * 0.04, y: 1.704, z: 0.104, t: 3 }); }
+  B.teil(K(0.028, 8, 6), '#7a2226', { y: 1.596, z: 0.098, sy: 0.62, sz: 0.4 }); B.teil(new THREE.BoxGeometry(0.034, 0.008, 0.008), '#ffffff', { y: 1.605, z: 0.108 });   // lachender Mund
+  if (winter) { B.teil(new THREE.SphereGeometry(0.128, 14, 7, 0, 6.3, 0, 1.5), '#ffffff', { y: 1.7, sy: 1.12, t: 1 }); B.teil(new THREE.TorusGeometry(0.118, 0.022, 6, 14), '#f4efe4', { y: 1.712, rx: Math.PI / 2 }); B.teil(K(0.04, 7, 5), '#f4efe4', { y: 1.86 }); }
+  else if (art === 2) { B.teil(new THREE.SphereGeometry(0.124, 14, 7, 0, 6.3, 0, 1.45), '#ffffff', { y: 1.7, sy: 1.05, t: 1 }); B.teil(new THREE.CylinderGeometry(0.075, 0.085, 0.014, 10), '#ffffff', { y: 1.715, z: 0.13, sz: 1.2, rx: 0.12, t: 1 }); }   // Kappe
+  else { B.teil(new THREE.SphereGeometry(0.128, 14, 8, 0, 6.3, 0, 1.55), '#ffffff', { y: 1.69, z: -0.014, sy: 1.14, rx: -0.3, t: 3 }); }
+  if (art === 1) B.teil(L([[0.1, 1.42], [0.125, 1.5], [0.13, 1.66], [0.115, 1.74]], 12), '#ffffff', { z: -0.045, sz: 0.82, t: 3 });   // langes Haar
+  if (art === 3 && !winter) B.teil(K(0.055, 8, 6), '#ffffff', { y: 1.83, z: -0.07, t: 3 });   // Dutt
+  if (art === 0) for (const s of [-1, 1]) arm(s, [0.34, 1.58, 0.02], [0.33, 1.9, 0.04]);
+  else if (art === 1) { arm(1, [0.32, 1.6, 0.05], [0.27, 1.95, 0.08]); arm(-1, [0.32, 1.2, 0.02], [0.19, 1.02, 0.12]); }
+  else if (art === 2) for (const s of [-1, 1]) arm(s, [0.3, 1.2, 0.12], [0.05, 1.36, 0.32]);
+  else { for (const s of [-1, 1]) arm(s, [0.36, 1.56, 0.02], [0.36, 1.88, 0.06]); const n = 9; for (let i = 0; i < n; i++) B.teil(new THREE.BoxGeometry(0.084, 0.13, 0.012), i % 2 ? '#f7f3e8' : '#ffffff', { x: (i - (n - 1) / 2) * 0.08, y: 1.95 - Math.cos((i - 4) / 4 * 1.4) * 0.05, z: 0.07, t: i % 2 ? 0 : 1, w: 1 }); }
+  const g = B.fertig(); MENSCHEN.set(key, g); return g;
 }
 const HEMD = ['#e85d4a', '#f2a53a', '#ffd166', '#3fa66b', '#2fb8a8', '#3b7dd8', '#7a5cc8', '#e86fa0', '#f3efe6', '#28406e'];
 
@@ -150,7 +177,7 @@ export function baueStadt(k) {
   }
   for (const im of [laden, dach, traufe, gaube, kamin]) { im.count = hi; im._weit = 340; } mark.count = mi; G.add(dach, traufe, gaube, kamin, mark);
   // Banden mit Schrift, Handlauf
-  const bT = banner(k, [['ANNEXE CUP', '#1f3f7a', '#ffffff'], ['ALLEZ!', '#f2a53a', '#1a2640'], ['JUNGLINSTER', '#2fb8a8', '#ffffff'], ['SKATE', '#d94f45', '#ffffff'], ['KOMPASS', '#f4efe2', '#1f3f7a'], ['GO GO GO', '#5b48a8', '#ffe08a']]), bM = new THREE.MeshLambertMaterial({ map: bT, side: THREE.DoubleSide });
+  const bT = banner(k, [['ANNEXE CUP', '#1f3f7a', '#ffffff'], ['ALLEZ!', '#f2a53a', '#1a2640'], ['JUNGLINSTER', '#2fb8a8', '#ffffff'], ['SKATE', '#d94f45', '#ffffff'], ['KOMPASS', '#f4efe2', '#1f3f7a'], ['GO GO GO', '#5b48a8', '#ffe08a']]), bM = new THREE.MeshLambertMaterial({ map: bT, color: '#c9c9c9', side: THREE.DoubleSide });
   for (const sg of [-1, 1]) { G.add(bande(k, sg, W + 0.32, 0.16, 1.05, bM, 36)); G.add(bandMesh(T, sg > 0 ? W + 0.26 : -W - 0.38, sg > 0 ? W + 0.38 : -W - 0.26, 1, (s) => basisY(s, sg * W) + 1.08, new THREE.MeshLambertMaterial({ color: '#f3f1ea' }), 10)); }
   // Bäume, Laternen, Wimpelketten
   const baum = (() => { const B = Bau(), K = new THREE.IcosahedronGeometry(1, 1); B.teil(new THREE.CylinderGeometry(0.11, 0.2, 2.6, 8), '#6b4630', { y: 1.3, streu: 0.12 }); for (const [x, y, z, r] of [[0, 3.6, 0, 1.25], [0.75, 3.2, 0.35, 0.85], [-0.7, 3.25, -0.3, 0.9], [0.1, 4.5, -0.15, 0.95], [-0.25, 3.2, 0.8, 0.75], [0.3, 3.3, -0.8, 0.8]]) B.teil(K, '#3b6b2a', { x, y, z, sx: r, sy: r * 0.86, sz: r, oben: '#8fbf4a', streu: 0.16 }); B.teil(new THREE.BoxGeometry(1.2, 0.35, 1.2), '#b9ad98', { y: 0.17 }); return B.fertig(); })();
@@ -178,16 +205,16 @@ function zieltribuene(k, bandeM) {
   for (const q of [-1, 1]) { B.teil(K, '#1f2f52', { x: q * b / 2, y: 2.2, z: z0 - N * 0.475, sx: 0.3, sy: 4.4, sz: N * 0.95 + 0.6 }); for (const zz of [z0 - 0.5, z0 - N * 0.5]) B.teil(new THREE.CylinderGeometry(0.11, 0.11, hD, 8), '#e9e4d8', { x: q * (b / 2 - 0.1), y: hD / 2, z: zz }); }
   const FA = ['#d94f45', '#f7f1e4']; const n = 16; for (let i = 0; i < n; i++) { B.teil(K, FA[i % 2], { x: -b / 2 + (i + 0.5) * b / n, y: hD + 0.35, z: (z0 + zh) / 2 + 0.6, rx: -0.09, sx: b / n, sy: 0.14, sz: N * 0.95 + 3 }); B.teil(K, FA[i % 2], { x: -b / 2 + (i + 0.5) * b / n, y: hD + 0.42, z: z0 + 1.55, sx: b / n, sy: 0.55, sz: 0.06 }); }
   gr.add(new THREE.Mesh(B.fertig(), new THREE.MeshLambertMaterial({ vertexColors: true })));
-  const nP = N * Math.floor((b - 1.4) / 0.72), im = instanzen(mensch(false), tonMaterial({ winkt: true }), nP), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), O = new THREE.Vector3(0, 1, 0); let i = 0;
-  for (let r = 0; r < N; r++) for (let x = -b / 2 + 0.9 + (r % 2) * 0.3; x < b / 2 - 0.7; x += 0.72) { if (i >= nP || rnd() < 0.12) continue; Q.setFromAxisAngle(O, (rnd() - 0.5) * 0.5); M.compose(P.set(x + rnd() * 0.16, 0.7 + r * 0.52, z0 - 0.35 - r * 0.95), Q, S.set(1, 0.9 + rnd() * 0.16, 1)); im.setMatrixAt(i, M); im.ton(i++, F.set(HEMD[Math.floor(rnd() * HEMD.length)])); }
-  im.count = i; im.computeBoundingSphere(); gr.add(im);
+  const nP = N * Math.floor((b - 1.4) / 0.72), mat = tonMaterial({ winkt: true }), ims = [0, 1, 2, 3].map((a) => instanzen(mensch(false, a), mat, nP)), zahl = [0, 0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), O = new THREE.Vector3(0, 1, 0); let i = 0;
+  for (let r = 0; r < N; r++) for (let x = -b / 2 + 0.9 + (r % 2) * 0.3; x < b / 2 - 0.7; x += 0.72) { if (i >= nP || rnd() < 0.12) continue; Q.setFromAxisAngle(O, (rnd() - 0.5) * 0.5); M.compose(P.set(x + rnd() * 0.16, 0.7 + r * 0.52, z0 - 0.35 - r * 0.95), Q, S.set(1, 0.9 + rnd() * 0.16, 1)); const a = Math.floor(rnd() * 4), im = ims[a]; i++; im.setMatrixAt(zahl[a], M); im.ton(zahl[a]++, F.set(HEMD[Math.floor(rnd() * HEMD.length)])); }
+  ims.forEach((im, a) => { im.count = zahl[a]; im.computeBoundingSphere(); gr.add(im); });
   const wand = new THREE.PlaneGeometry(b, 1.1), U = wand.attributes.uv; for (let j = 0; j < U.count; j++) U.setX(j, U.getX(j) * b / 36); const w = new THREE.Mesh(wand, bandeM); w.position.set(0, 0.6, z0 + 0.12); gr.add(w); G.add(gr);
 }
 
 function publikum(k, winter, dichte, abstand, dAb = 0.85) {
-  const { T, W, G, rnd, basisY, setze } = k, n = Math.ceil(T.L / abstand) * 2, F = new THREE.Color(), im = instanzen(mensch(winter), tonMaterial({ winkt: true }), n); let i = 0;
-  for (let s = 2; s < T.L; s += abstand) for (const sg of [-1, 1]) { if (i >= n || rnd() > dichte(s)) continue; const d = W + dAb + rnd() * 1.9; setze(im, i, s + rnd(), sg * d, basisY(s, sg * W) + (winter ? 0.12 + Math.pow((d - W) / 26, 1.6) * 9 : 0.14), 1, 0.9 + rnd() * 0.18, 1, sg * Math.PI / 2 + (rnd() - 0.5) * 0.9); im.ton(i++, F.set(HEMD[Math.floor(rnd() * HEMD.length)])); }
-  im.count = i; im._weit = 120; im.castShadow = true; G.add(im);
+  const { T, W, G, rnd, basisY, setze } = k, n = Math.ceil(T.L / abstand) * 2, F = new THREE.Color(), mat = tonMaterial({ winkt: true }), ims = [0, 1, 2, 3].map((a) => instanzen(mensch(winter, a), mat, n)), zahl = [0, 0, 0, 0]; let i = 0;
+  for (let s = 2; s < T.L; s += abstand) for (const sg of [-1, 1]) { if (i >= n || rnd() > dichte(s)) continue; const d = W + dAb + rnd() * 1.9; const a = Math.floor(rnd() * 4), im = ims[a]; i++; setze(im, zahl[a], s + rnd(), sg * d, basisY(s, sg * W) + (winter ? 0.12 + Math.pow((d - W) / 26, 1.6) * 9 : 0.14), 1, 0.9 + rnd() * 0.18, 1, sg * Math.PI / 2 + (rnd() - 0.5) * 0.9); im.ton(zahl[a]++, F.set(HEMD[Math.floor(rnd() * HEMD.length)])); }
+  ims.forEach((im, a) => { im.count = zahl[a]; im._weit = 120; im.castShadow = true; G.add(im); });
 }
 
 // ---------- Berg ----------
@@ -203,7 +230,8 @@ export function schneeGlanz(m) {   // Glitzern in der Nähe, bläuliche Tiefe
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP;').replace('#include <project_vertex>', '#include <project_vertex>\nvSP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP;\nfloat rwH(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }')
       .replace('#include <opaque_fragment>', `{ vec3 q = vSP - cameraPosition; float w = length(q); vec2 z = floor(mod(vSP.xz, 97.0) * 26.0); float h = rwH(z), s = step(0.985, h) * pow(max(0.0, sin(h * 911.0 + dot(q, vec3(2.1, 1.3, 1.7)))), 12.0); outgoingLight += vec3(1.0, 1.02, 1.1) * s * 0.9 * smoothstep(26.0, 5.0, w);
-      float l = dot(outgoingLight, vec3(0.333)); outgoingLight = mix(outgoingLight * vec3(0.8, 0.9, 1.1), outgoingLight, smoothstep(0.35, 0.8, l)); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'rw-schnee'; return m;
+      float l = dot(outgoingLight, vec3(0.333)); if (l > 0.5) { float z2 = 0.5 + (l - 0.5) / (1.0 + (l - 0.5) * 2.6); outgoingLight *= z2 / l; l = z2; }   // helle Piste läuft weich aus, statt zu überstrahlen
+      outgoingLight = mix(outgoingLight * vec3(0.8, 0.9, 1.1), outgoingLight, smoothstep(0.35, 0.8, l)); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'rw-schnee'; return m;
 }
 export function baueBerg(k) {
   const { T, W, G, rnd, weltPunkt, basisY, bandMesh, setze, leicht } = k, F = new THREE.Color(), hang = (d) => Math.pow(Math.max(0, Math.abs(d) - W) / 26, 1.6) * 9;
@@ -215,7 +243,7 @@ export function baueBerg(k) {
   const nT = Math.floor(T.L / (leicht ? 4 : 2.6)); for (const voll of [false, true]) { const im = instanzen(tanne(voll), tonMaterial({ wind: true }), nT); let i = 0; for (let s = 0; s < T.L && i < nT; s += leicht ? 8 : 5.2) for (const sg of [-1, 1]) { if (i >= nT || rnd() < 0.18) continue; const d = sg * (W + 3 + Math.pow(rnd(), 0.8) * 29), q = 0.7 + rnd() * 1.05, ss = s + rnd() * 5; setze(im, i++, ss, d, basisY(Math.min(ss, T.L - 2), sg * W) + hang(d) - 0.25, q, q * (0.9 + rnd() * 0.3), q, rnd() * 6); } im.count = i; im.castShadow = true; G.add(im); }
   // Fangnetz mit Pfosten, Werbebande an Start, Ziel und Schanzen
   const netzT = (() => { const [c, g] = lein(128, 128); g.strokeStyle = '#ff7a1f'; g.lineWidth = 7; for (let i = -128; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.moveTo(i + 128, 0); g.lineTo(i, 128); g.stroke(); } g.fillStyle = '#ff7a1f'; g.fillRect(0, 0, 128, 12); g.fillRect(0, 116, 128, 12); return alsTextur(c); })();
-  const netzM = new THREE.MeshLambertMaterial({ map: netzT, alphaTest: 0.35, side: THREE.DoubleSide }), bT = banner(k, [['GIPFEL-CUP', '#1f5fae', '#ffffff'], ['ANNEXE', '#f4f7fb', '#1f3f7a'], ['ALLEZ!', '#d94f45', '#ffffff'], ['JUNGLINSTER', '#1a2f57', '#7ce0ff']]), bM = new THREE.MeshLambertMaterial({ map: bT, side: THREE.DoubleSide });
+  const netzM = new THREE.MeshLambertMaterial({ map: netzT, alphaTest: 0.35, side: THREE.DoubleSide }), bT = banner(k, [['GIPFEL-CUP', '#1f5fae', '#ffffff'], ['ANNEXE', '#f4f7fb', '#1f3f7a'], ['ALLEZ!', '#d94f45', '#ffffff'], ['JUNGLINSTER', '#1a2f57', '#7ce0ff']]), bM = new THREE.MeshLambertMaterial({ map: bT, color: '#c9c9c9', side: THREE.DoubleSide });
   for (const sg of [-1, 1]) { G.add(bande(k, sg, W + 0.3, 0.12, 1.2, netzM, 1.2)); for (const [a, b] of [[0, 46], [T.ziel - 70, T.L], ...T.kickers.filter((q, i) => q.finale || i % 2 === 0).map((q) => [Math.max(0, q.s0 - 16), q.s0 + 34])]) G.add(bande(k, sg, W + 0.22, 0.15, 1.08, bM, 32, Math.floor(a), Math.floor(b))); }
   const nP = Math.floor(T.L / 4) * 2 + 2, pf = instanz(new THREE.CylinderGeometry(0.04, 0.04, 1.45, 6), new THREE.MeshLambertMaterial({ color: '#d9480f' }), nP); let pi = 0; for (let s = 0; s < T.L - 2; s += 4) for (const sg of [-1, 1]) if (pi < nP) setze(pf, pi++, s, sg * (W + 0.36), basisY(s, sg * W) + 0.7, 1, 1, 1); pf.count = pi; pf._weit = 110; G.add(pf);
   // Felsen mit Schneehaube

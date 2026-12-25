@@ -123,9 +123,9 @@ export function bauLinienbus() {
   for (const s of [-1, 1]) {
     t.push(kasten(0.05, 1.12, L - 0.9, s * (B / 2 + 0.005), 1.92, -0.1, G));   // durchgehendes Fensterband
     for (let z = -hz + 1.3; z < hz - 1; z += 1.42) t.push(kasten(0.07, 1.14, 0.05, s * (B / 2 + 0.008), 1.92, z, '#2b3642'));
-    for (let z = -hz + 2.0; z < hz - 1.4; z += 1.42) t.push(kasten(0.08, 0.02, 0.9, s * (B / 2 + 0.012), 2.18, z, '#3b4856'), kasten(0.055, 0.34, 0.5, s * (B / 2 + 0.006), 1.58, z, '#2d5668'));   // Klappfenster, Sitzlehnen dahinter
+    for (let z = -hz + 2.0; z < hz - 1.4; z += 1.42) t.push(kasten(0.08, 0.02, 0.9, s * (B / 2 + 0.012), 2.18, z, '#3b4856'), kasten(0.055, 0.34, 0.5, s * (B / 2 + 0.006), 1.58, z, '#1f3a47'));   // Klappfenster, Sitzlehnen dahinter
     for (const z of [hz - 2.35, -hz + 2.6]) {
-      const r = 0.5, h = new THREE.CylinderGeometry(0.64, 0.64, 0.02, 24, 1, false, 0, Math.PI); h.rotateZ(Math.PI / 2); h.translate(s * (B / 2 + 0.02), 0.5, z); t.push(farbig(h, '#0e0f12'), ...rad(s * (B / 2 - 0.09), z, r, '#aab2ba'));
+      const r = 0.5, h = new THREE.CylinderGeometry(0.64, 0.64, 0.02, 40, 1, false, 0, Math.PI); h.rotateZ(Math.PI / 2); h.translate(s * (B / 2 + 0.02), 0.5, z); t.push(farbig(h, '#0e0f12'), ...rad(s * (B / 2 - 0.09), z, r, '#aab2ba'));
     }
     t.push(kasten(0.05, 0.46, 0.24, s * (B / 2 + 0.24), 2.32, hz + 0.02, '#1b1e23'), kasten(0.22, 0.05, 0.05, s * (B / 2 + 0.12), 2.54, hz - 0.03, '#1b1e23'));   // Spiegel
     t.push(kasten(0.4, 0.15, 0.06, s * (B / 2 - 0.38), 0.86, hz + 0.09, '#fbf6dc'), kasten(0.16, 0.42, 0.05, s * (B / 2 - 0.22), 1.0, -hz - 0.09, '#c0262b'));
@@ -134,7 +134,7 @@ export function bauLinienbus() {
     t.push(kasten(0.06, 2.2, 1.24, -(B / 2 + 0.012), 1.5, z, '#2a3540'));
     for (const q of [-0.3, 0.3]) t.push(kasten(0.07, 1.96, 0.5, -(B / 2 + 0.016), 1.52, z + q, '#0f1822'), kasten(0.09, 0.8, 0.03, -(B / 2 + 0.03), 1.4, z + q * 0.35, '#f2b134'));
   }
-  t.push(kasten(B - 0.22, 1.3, 0.05, 0, 1.78, hz + 0.1, G), kasten(B - 0.5, 0.3, 0.06, 0, 2.62, hz + 0.06, '#0b0d10'), kasten(1.25, 0.09, 0.07, 0.12, 2.62, hz + 0.075, '#ffb52e'), kasten(0.3, 0.12, 0.07, -0.78, 2.62, hz + 0.075, '#ffb52e'));   // Frontscheibe, Zielanzeige
+  t.push(kasten(B - 0.22, 1.3, 0.05, 0, 1.78, hz + 0.1, G), kasten(B - 0.5, 0.3, 0.06, 0, 2.62, hz + 0.06, '#0b0d10'));   // Frontscheibe, Zielanzeige
   t.push(kasten(B - 0.4, 0.95, 0.05, 0, 2.05, -hz - 0.1, G), kasten(0.52, 0.12, 0.06, 0, 0.5, hz + 0.11, '#f2f2f2'), kasten(0.52, 0.12, 0.06, 0, 0.62, -hz - 0.11, '#f2f2f2'), kasten(B - 0.3, 0.14, L - 1, 0, 0.3, 0, '#22252a'));
   const g = mergeGeometries(t, false); g.computeBoundingBox(); return g;
 }
