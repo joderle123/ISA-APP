@@ -3988,11 +3988,11 @@
         },
         {
           "art": "paeckchen",
-          "spalten": 1,
+          "spalten": 2,
           "items": [
-            "Zwei Winkel eines Dreiecks: 78° und 36°. Der dritte?   ___",
-            "Zwei Winkel eines Dreiecks: 38° und 110°. Der dritte?   ___",
-            "Zwei Winkel eines Dreiecks: 85° und 44°. Der dritte?   ___",
+            "Zwei Winkel: 78° und 36°. Der dritte?   ___",
+            "Zwei Winkel: 38° und 110°. Der dritte?   ___",
+            "Zwei Winkel: 85° und 44°. Der dritte?   ___",
             "Ein Winkel misst 169°. Spitz, recht oder stumpf?   ___",
             "Ein Winkel misst 113°. Spitz, recht oder stumpf?   ___",
             "Ein Winkel misst 154°. Spitz, recht oder stumpf?   ___"
