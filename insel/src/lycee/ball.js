@@ -80,5 +80,5 @@ export function createFussball({ scene, steuerung, input, ton = () => {}, vib = 
     schatten.position.set(p.x, BODEN + 0.012, p.z); schatten.scale.setScalar(Math.max(0.35, 1 - (p.y - BODEN) * 0.22));
     ruht = vh < 0.02 && Math.abs(v.y) < 0.01 && p.y <= BODEN + R + 1e-3 && imNetz <= 0;
   }
-  return { tick, anstoss, get pos() { return p; } };
+  return { nah: (q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.4, tick, anstoss, get pos() { return p; } };
 }

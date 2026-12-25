@@ -737,6 +737,8 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       if (jetzt) a.crossFadeFrom(jetzt, blende, true);
       a.play(); jetzt = a; jetztName = name;
     },
+    // eine Bewegung an einer Stelle festhalten (0…1) – z. B. weiter Schritt im Sprung
+    standbild(name, u) { const a = aktionen[name]; if (!a) return; if (a !== jetzt) this.spiele(name, { blende: 0.1 }); a.timeScale = 0; const z = u * a.getClip().duration; a.time += (z - a.time) * 0.35; },
     get aktion() { return jetztName; },
     blick(ziel) { blickZiel = ziel || null; },
     redet(v) { redetZiel = v ? 1 : 0; },

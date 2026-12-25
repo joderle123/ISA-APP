@@ -27,6 +27,7 @@ export function createUI({ root, input, speech }) {
     kn('fahrt', 'fahrt', 'Fahren: R = Skateboard, T = Trottinette', 'Fahren') + kn('raus', 'pause', 'Kurz raus (P)', 'Kurz raus') +
     kn('mehr', 'mehr', 'Mehr', 'Mehr', '', '<i class="ly-badge" hidden></i>') +
     '<div class="ly-mehr">' + kn('garderobe', 'kleidung', 'Garderobe (G)', 'Garderobe', 'Garderobe', '<i class="ly-badge" hidden></i>') + kn('journal', 'jahr', 'Mein Jahr (Tab)', 'Mein Jahr', 'Mein Jahr') +
+    kn('hof', 'hof', 'Unser Hof: mit Jetons ausbauen', 'Unser Hof', 'Unser Hof') +
     kn('foto', 'foto', 'Fotomodus (C)', 'Fotomodus', 'Fotomodus') + kn('vollbild', 'voll', 'Vollbild', 'Vollbild', 'Vollbild') + '</div>');
   const mehrKn = knoepfe.querySelector('[data-k="mehr"]'); mehrKn.setAttribute('aria-expanded', 'false');
   const mehr = (an) => { knoepfe.classList.toggle('offen', an); mehrKn.setAttribute('aria-expanded', String(an)); };
@@ -45,6 +46,8 @@ export function createUI({ root, input, speech }) {
   // Touch: Joystick-Bild und Aktionsknopf
   const stick = el('div', 'ly-stick', '<span></span>'); hud.appendChild(stick);
   const akt = el('button', 'ly-akt', 'E'); akt.type = 'button'; akt.setAttribute('aria-label', 'Reden / weiter'); hud.appendChild(akt);
+  const sprKn = el('button', 'ly-spr hud-interactive', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'); sprKn.type = 'button'; sprKn.setAttribute('aria-label', 'Springen'); hud.appendChild(sprKn);
+  sprKn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.press('jump'); }); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) sprKn.addEventListener(t, () => input.release('jump'));
   const emoKn = el('button', 'ly-emo hud-interactive', symbol('gruss')); emoKn.type = 'button'; emoKn.title = 'Emotes (X)'; emoKn.setAttribute('aria-label', 'Emotes'); hud.appendChild(emoKn);
   emoKn.onclick = () => { if (ebene.hidden && !dialogOffen) ui.onEmote && ui.onEmote(); };
   let dialogOffen = false, weiterFn = null, wahlFn = null, wahlReihe = [];
@@ -582,6 +585,7 @@ export function createUI({ root, input, speech }) {
   knoepfe.querySelector('[data-k="garderobe"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onGarderobe && ui.onGarderobe(); };
   ui.garderobeNeu = (n) => { knoepfe.querySelectorAll('[data-k="garderobe"] .ly-badge, [data-k="mehr"] .ly-badge').forEach((b) => { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); }); };
   ui.handyNeu = (n) => { const b = knoepfe.querySelector('[data-k="handy"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };
+  knoepfe.querySelector('[data-k="hof"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onHof && ui.onHof(); };
   knoepfe.querySelector('[data-k="foto"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onFoto && ui.onFoto(); };
   knoepfe.querySelector('[data-k="fahrt"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onFahrt && ui.onFahrt(null); };   // tippen: Brett → Trottinette → absteigen
   knoepfe.querySelector('[data-k="raus"]').onclick = () => { if (ebene.hidden && (!dialogOffen || ui.pauseImDialog)) ui.onRaus && ui.onRaus(); else if (ebene.dataset.art === 'raus' && ui.rausZu) ui.rausZu(); };

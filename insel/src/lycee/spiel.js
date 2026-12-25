@@ -50,6 +50,7 @@ import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
+import { createHofbau } from './hofbau.js';
 import { createSchneemann } from './schneemann.js';
 import { createEisbahn, auf as aufEisbahn, EIS as EISBAHN } from './eis.js';
 import { createLaubhaufen } from './laubhaufen.js';
@@ -269,6 +270,20 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const pflaster = (Math.abs(p.x) < 46 && p.z > -2 && p.z < 40.5) || (Math.abs(p.x) < 62 && p.z > -4 && p.z < 2) || (p.z > 44 && p.z < 52);
     try { audio.footstep(holz ? 'wood' : r ? 'tile' : pflaster ? 'rock' : 'grass', rennt ? 0.55 : 0.38); } catch (e) { /* Ton noch nicht bereit */ }
   };
+  // ---------- Springen zu Fuß: Ton, Staub und Leute, die einen gelungenen Salto bemerken ----------
+  const _sprP = new THREE.Vector3(); let staunT = 0;
+  steuerung.darfSpringen = () => laeuft && !imGespraech && !ui.ebeneArt() && !gesperrt() && !kickerAn && !(ballrunde && ballrunde.aktiv()) && !(volley && volley.aktiv()) && !(elfmeter && elfmeter.aktiv()) && !(fussball && fussball.nah && fussball.nah(steuerung.pos));
+  steuerung.onSprung = (n) => { const p = steuerung.pos; vib(n > 1 ? 14 : 8); ton(n > 1 ? 'salto' : 'sprung'); if (n === 1) wucht.staub(_sprP.set(p.x, p.y, p.z), 0.12, '#dfe3ea'); };
+  steuerung.onLandung = (e) => {
+    const p = steuerung.pos; if (e.wucht > 3) { steuerung.onSchritt(true); wucht.staub(_sprP.set(p.x, p.y, p.z), Math.min(1, e.wucht / 14), '#dfe3ea'); } if (e.wucht > 9.5) { wucht.stoss(0.3); vib(20); }
+    if (!e.saltos || !S) return;
+    S.merke.saltos = (S.merke.saltos || 0) + e.saltos;
+    if (S.merke.saltos === 1) { ui.toastLeise('<b>🤸 Dein erster Salto!</b><span>In der Luft noch einmal drücken – so geht er immer.</span>', 'ly-t-ent'); sichern(); }
+    if (performance.now() - staunT < 7000) return;
+    const x = statisten.filter((x) => !x.weg && !x.parkt && x.f.pose && !(x.d.steht && x.d.steht[3] === 'sitzt')).map((x) => [Math.hypot(x.f.group.position.x - p.x, x.f.group.position.z - p.z), x]).filter(([d]) => d < 7).sort((a, b) => a[0] - b[0])[0];
+    if (x) { staunT = performance.now(); const y = x[1]; if (y.d.weg) { y.warte = Math.max(y.warte || 0, 2.8); y.f.spiele('Idle'); y.f.group.rotation.y = Math.atan2(p.x - y.f.group.position.x, p.z - y.f.group.position.z); } if (!(y.d.steht && y.d.steht[3] === 'handy')) y.f.pose('klatschen'); emoteBlase(['👏', '🤩', '🔥'][S.merke.saltos % 3], y.f.group); }
+  };
+  let hofbau = null;   // Unser Hof (hofbau.js): mit Jetons vom Lernen gebaute Spielgeräte
   const tiere = createTiere({ scene, steuerung, wolken3d: q.name === "low" });
   // Bonbon, der Schulhund der SePAS (hund.js): Körbchen neben dem Regal
   const hund = createHund({ scene, x: -13.6, z: -9.6, rot: 0.6 });
@@ -529,6 +544,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   function statistenBewegen(dt) {
     for (const x of statisten) {
       if (x.weg) continue;
+      if (x.hof && !x.parkt && hofbau) { if (hofbau.mensch(x, dt)) { x.f.blick(null); if (imBild(x.f, x.f.group.position)) x.f.update(dt); continue; } }
       if (x.parkt) { x.f.group.position.y = -40; x.h.x = 1e5; continue; }
       if (x.d.ballrunde) { if (imBild(x.f, x.f.group.position)) { x.f.blick(ballrunde && ballrunde.ball); x.f.update(dt); } continue; }
       if (imBild(x.f, x.f.group.position)) {
@@ -701,7 +717,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (spieler) { scene.remove(spieler.group); }
     spieler = await ladePerson(veil, mitWinter({ ...(FIGUREN[i] || FIGUREN[0]), ...((S && S.aussehen) || {}), ...garderobeLook() }));
     if (spieler.saison && winterAn) spieler.saison(true);   // Aussehen aus dem Spind-Spiegel, darüber Belohnungen aus der Garderobe
-    spieler.group.add(fussSchatten()); scene.add(spieler.group); steuerung.figur = spieler; steuerung.sitzSuche = sitzSuche;
+    { const sch = fussSchatten(); sch.userData.y0 = sch.position.y; spieler.group.add(sch); steuerung.schatten = sch; } scene.add(spieler.group); steuerung.figur = spieler; steuerung.sitzSuche = sitzSuche;
     spieler.spiele('Idle');
     anhaengerDran(); tierDran(); spurDran();
   }
@@ -1038,8 +1054,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   function jetons(n, warum) {
     if (!n) return;
     S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; sichern();
-    ui.toastLeise('<b>+' + n + ' Jeton' + (n > 1 ? 's' : '') + '</b><span>' + warum + ' · Du hast ' + S.jetons + '.</span>', 'ly-t-ent');
-    if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>👕 Dafür sind Jetons</b><span>In der Garderobe (oben unter „Mehr“) kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
+    ui.toastLeise('<b>+' + n + ' Jeton' + (n > 1 ? 's' : '') + '</b><span>' + warum + ' · Du hast ' + S.jetons + '.</span>' + (hofbau && hofbau.naechstes() ? '<span class="hb-ziel">' + hofbau.naechstes() + '</span>' : ''), 'ly-t-ent');
+    if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>🏗️ Dafür sind Jetons</b><span>An der Bautafel vor dem Eingang baust du damit den Hof aus. In der Garderobe (oben unter „Mehr“) kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
   }
 
   // ---------- Lernorte: jeder Raum hat eine Aufgabe (oben links steht, was man hier tun kann) ----------
@@ -1136,9 +1152,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       else if (art === 'falsch') { note(220, 0, 0.12, 'square', 0.07); note(185, 0.1, 0.18, 'square', 0.07); }
       else if (art === 'rueck') [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach((t, i) => note(900 - i * 120, t, 0.06, 'sawtooth', 0.04));   // Rückspulen
       else if (art === 'klick') note(660, 0, 0.08, 'sine', 0.12);
+      else if (art === 'knall') { rausch(0, 0.5, 0.22); note(70, 0, 0.3, 'sine', 0.22); [0.12, 0.2, 0.27].forEach((t) => rausch(t, 0.05, 0.1)); }
+      else if (art === 'sprung') { note(300, 0, 0.09, 'sine', 0.05); note(430, 0.05, 0.1, 'sine', 0.05); rausch(0, 0.09, 0.05); }
+      else if (art === 'salto') { [420, 560, 760].forEach((f, i) => note(f, i * 0.06, 0.12, 'sine', 0.05)); rausch(0.02, 0.28, 0.08); }
+      else if (art === 'feder') { note(150, 0, 0.16, 'sine', 0.13); note(260, 0.05, 0.22, 'triangle', 0.08); note(390, 0.12, 0.2, 'sine', 0.05); }
       else if (art === 'rascheln') [0, 0.07, 0.15, 0.26].forEach((t, i) => rausch(t, 0.14 + i * 0.03, 0.14 - i * 0.025));   // Laub
     } catch (e) { /* kein Ton – egal */ }
   }
+  function tanzTon(h) { try { tonCtx = tonCtx || new (window.AudioContext || window.webkitAudioContext)(); const c = tonCtx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), l = (ui.einstellungen ? ui.einstellungen().laut : 0.8) ?? 0.8; o.type = 'triangle'; o.frequency.value = 330 * Math.pow(2, h / 12); g.gain.setValueAtTime(Math.max(0.0001, 0.12 * l), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.5); } catch (e) { /* egal */ } }
   // ---------- Unterricht (lektionen.js, aus tools/sprachen): eine Lektion als Spiel ----------
   // Lehrperson erklärt kurz → Tafelkarte mit Regel → Rollenspiel mit der Klasse (richtig: Freundschaft wächst; falsch: freundlich
   // korrigiert, nochmal) → Übungsblatt mit wechselnden Aufgaben → Lernkarte ins Journal. Später fragen Freunde „Weißt du noch?“.
@@ -1901,6 +1922,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     };
   })();
   eisbahn = createEisbahn({ scene, camera, steuerung, ui, ton, vib, wucht, spieler: () => spieler });
+  hofbau = createHofbau({ scene, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), welt, statisten, blase: (sy, g) => emoteBlase(sy, g), zumBrett: () => brettZeigen(), raumFrei: () => !imGespraech && !ui.ebeneArt() && !welt.raumBei(steuerung.pos.x, steuerung.pos.z) });
+  steuerung.onTanzTon = (h) => tanzTon(h);
   const schneemann = createSchneemann({ scene, steuerung, ui, ton, vib });   // Winter: Schneemann bauen auf dem Hof
   // ---------- Tanzfläche im Pausenraum (Kantine): 3×3 Leuchtfliesen, blinken beim Tanz-Spiel im Takt ----------
   const tanzFliesen = [];
@@ -1928,7 +1951,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
-    schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
+    hofbau, hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null);
@@ -1978,13 +2001,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     if (i.tu === 'statist') { gruss(i.st); sperreBis = performance.now() + 1200; return; }
     // Minispiele in der Welt (eigene Steuerung): nicht als Ablauf sperren – sonst enden sie sofort
-    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen', 'eisSlalom', 'pirouette'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
+    if (['ballrunde', 'skate', 'volley', 'elfmeter', 'kicker', 'billard', 'schneemann', 'schneeSetzen', 'eisSlalom', 'pirouette', 'hofbau', 'hofmusik', 'hoffeuer'].includes(i.tu)) { ui.hinweis(null); await ia.tu(i); sperreBis = performance.now() + 500; return; }
     imGespraech = true; input.setEnabled(false); steuerung.frei = false; ui.hinweis(null); vib(12);
     try { await ia.tu(i); } finally { imGespraech = false; input.setEnabled(true); steuerung.frei = true; sperreBis = performance.now() + 350; }
   }
 
   // ---------- Schleife ----------
-  let laufZeit = 0, spielerBlickV = null;
+  let laufZeit = 0, spielerBlickV = null, hofStand = null;
   // Steuerung lernen beim Tun (AAA: Hinweise genau dann, wenn sie passen – jeder nur einmal, dann gemerkt)
   let freiZeit = 0, spielZeit = 0, pauseErinnert = false;
   const tipp = (id, html) => { if (!S || !S.merke || S.merke['tipp_' + id]) return; S.merke['tipp_' + id] = true; ui.toast('<b>💡 Tipp</b><span>' + html + '</span>'); };
@@ -1992,6 +2015,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei || schritte.an) return;   // keine Tipps in Minispielen
     freiZeit += dt;
     if (freiZeit > 25 && (TOUCH ? steuerung.tempo < 3.5 : true) && laufZeit > 6) tipp('rennen', TOUCH ? 'Joystick ganz nach außen schieben = rennen.' : 'Umschalt halten = langsam gehen. Ohne Umschalt rennst du (im Gang lieber nicht vor Lehrkräften 😉).');
+    if (freiZeit > 32) tipp('sprung', TOUCH ? 'Der Pfeil-Knopf rechts unten ist Springen. In der Luft noch einmal: Salto.' : 'Leertaste = springen. In der Luft noch einmal: Salto.');
+    if (freiZeit > 70 && S.merke.hofbau && !S.merke.hofbau.length && (S.jetons || 0) >= 4) tipp('hof', 'Du hast genug Jetons, um etwas in den Hof zu bauen. Bautafel vor dem Eingang oder oben „Mehr“: Unser Hof.');
     if (freiZeit > 55) tipp('licht', 'Tippe oben auf die Uhr: Dann wird es Abend auf dem Schulhof.');
     if (freiZeit > 90) tipp('jahr', 'Oben rechts unter „Mehr“: „Mein Jahr“ zeigt, was du schon gelernt hast.');
     spielZeit += dt;
@@ -2114,6 +2139,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // ---------- Fotomodus ----------
   let foto = null;
   const FOTO_FILTER = { warm: 'sepia(.22) saturate(1.25) hue-rotate(-8deg) brightness(1.04)', kalt: 'saturate(.9) hue-rotate(12deg) brightness(1.03) contrast(1.05)', sw: 'grayscale(1) contrast(1.18)', retro: 'sepia(.45) contrast(.9) saturate(1.35) brightness(1.06)' };
+  ui.onHof = () => { if (S && hofbau && !imGespraech && !hofbau.film()) hofbau.tafel(camera); };
   ui.onFoto = () => {
     if (foto || !laeuft || imGespraech || ui.ebeneArt() || !spieler || steuerung.brett || steuerung.kameraAus) return;
     const canvas = rr.renderer.domElement;
@@ -2218,6 +2244,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (laeuft && !ui.ebeneArt() && !billard.aktiv()) { const p = steuerung.pos; billard.demoTick(dt, Math.hypot(p.x - BILLARD_TISCH.x, p.z - BILLARD_TISCH.z) < 9 && statisten.some((x) => x.d.billardSeite && x.f.group.visible)); }   // Gespräch beginnt: Runde endet; Menü offen: Pause
     verkehr.tick(dt, imGespraech || !laeuft);
     haustier.tick(dt, !!(laeuft && S && spieler && spieler.group.visible));
+    if (laeuft && hofbau && S) { if (hofStand !== S) { hofStand = S; hofbau.alles(); } hofbau.tick(dt); }
     schneemann.tick(dt, SAISON_AN.winter);
     if (eisbahn) eisbahn.tick(dt, SAISON_AN.winter && !saisonAlt, statisten);
     laub.tick(dt, laubAn);
@@ -2348,7 +2375,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
     schritte, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
-    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
+    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
     tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, schneeSpiel, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,

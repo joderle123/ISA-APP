@@ -4,7 +4,7 @@
 import { BODEN } from './figuren.js';
 import * as THREE from 'three';
 
-const R = 0.34;            // Radius der Figur
+const R = 0.34;            // Radius der Figur (loese: eigener Wert möglich, z. B. Riesenball)
 const GEHEN = 2.1, RENNEN = 4.6;
 
 export function createSteuerung({ camera, input, welt, figur = null }) {
@@ -26,12 +26,25 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       const kk = key(i, j); if (!gitter.has(kk)) gitter.set(kk, []); gitter.get(kk).push(k);
     }
   }
+  // Worauf man stehen kann (Bänke, Tische, Mauern, Rampen-Kisten): Oberkanten bis 3 m
+  const tritt = new Map();
+  for (const k of wand) { if (k.y1 >= 3 || k.x1 - k.x0 < 0.12 || k.z1 - k.z0 < 0.12) continue;
+    for (let i = Math.floor(k.x0 / RAST); i <= Math.floor(k.x1 / RAST); i++) for (let j = Math.floor(k.z0 / RAST); j <= Math.floor(k.z1 / RAST); j++) { const kk = key(i, j); if (!tritt.has(kk)) tritt.set(kk, []); tritt.get(kk).push(k); } }
+  // höchste Fläche unter den Füßen (nur, was man schon erreicht hat: höchstens 0,25 m über der Fußhöhe)
+  s.podeste = [];   // zusätzliche Flächen (Hof-Ausbau): { x0, x1, z0, z1, y1 } oder { x, z, r, y1 }
+  s.bodenUnter = (x, z, y) => {
+    let b = 0; const q = 0.12, l = tritt.get(key(Math.floor(x / RAST), Math.floor(z / RAST)));
+    if (l) for (const k of l) if (k.y1 <= y + 0.25 && k.y1 > b && x > k.x0 - q && x < k.x1 + q && z > k.z0 - q && z < k.z1 + q) b = k.y1;
+    for (const k of s.extraBoxen) if (k.y1 <= y + 0.25 && k.y1 > b && x > k.x0 - q && x < k.x1 + q && z > k.z0 - q && z < k.z1 + q) b = k.y1;
+    for (const k of s.podeste) if (k.y1 <= y + 0.25 && k.y1 > b && (k.r ? Math.hypot(x - k.x, z - k.z) < k.r + q : x > k.x0 - q && x < k.x1 + q && z > k.z0 - q && z < k.z1 + q)) b = k.y1;
+    return b;
+  };
   const nahe = (x, z) => {
     const out = new Set(), i0 = Math.floor((x - 1) / RAST), i1 = Math.floor((x + 1) / RAST), j0 = Math.floor((z - 1) / RAST), j1 = Math.floor((z + 1) / RAST);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = gitter.get(key(i, j)); if (l) for (const k of l) out.add(k); }
     return out;
   };
-  function loese(x, z, h = 0) {
+  function loese(x, z, h = 0, R = 0.34) {
     for (let iter = 0; iter < 3; iter++) {
       for (const k of s.extraBoxen.length ? [...nahe(x, z), ...s.extraBoxen] : nahe(x, z)) {   // extraBoxen: zeitweise Wände (z. B. Bande der Eisbahn)
         if (h > 0.05 && k.y1 <= h + 0.05) continue;   // im Sprung (Skateboard) darüber hinweg
@@ -224,7 +237,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   s.setzen = (x, z, yaw) => { const sp = s.sitzSuche && s.sitzSuche(x, z); if (sp) { x = sp.x; z = sp.z; yaw = sp.rot; }
     s.teleport(x, z, yaw); s.sitzt = true; if (s.figur && s.figur.sitzen) s.figur.sitzen(true, sp ? sp.h || 0.47 : 0.47); };
   const aufstehen = () => { if (!s.sitzt) return; s.sitzt = false; if (s.figur && s.figur.sitzen) s.figur.sitzen(false); pos.x += Math.sin(s.yaw) * -0.5; pos.z += Math.cos(s.yaw) * -0.5; };
-  s.teleport = (x, z, yaw) => { if (s.sitzt) { s.sitzt = false; if (s.figur && s.figur.sitzen) s.figur.sitzen(false); } pos.set(x, 0, z); if (yaw !== undefined) { s.yaw = yaw; s.cam.yaw = yaw; } s.tempo = 0; if (s.figur) { s.figur.group.position.copy(pos); s.figur.group.rotation.set(0, s.yaw, 0); } yawAlt = null; kamera(1, true); };
+  s.teleport = (x, z, yaw) => { if (s.sitzt) { s.sitzt = false; if (s.figur && s.figur.sitzen) s.figur.sitzen(false); } sprungAus(); pos.set(x, 0, z); if (yaw !== undefined) { s.yaw = yaw; s.cam.yaw = yaw; } s.tempo = 0; if (s.figur) { s.figur.group.position.copy(pos); s.figur.group.rotation.set(0, s.yaw, 0); } yawAlt = null; kamera(1, true); };
 
   // Strahl gegen Kästen (für die Kamera): kleinster Treffer-Abstand t in [0, maxT]
   // auch dünne Dächer zählen (Haltestelle, Vordach, Pergola) und große Hängeschilder: sonst schaut man von oben auf das Dach statt auf die Figur
@@ -254,6 +267,8 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   const seiteFuer = { f: null, sg: 1 };
   s.onSchritt = null;
   function kamera(dt, sofort) {
+    // Höhe weich nachführen: nach oben träge (man sieht den Sprung), nach unten schneller
+    { const zy = s.brett || s.fokus ? 0 : pos.y; camY = sofort ? zy : camY + (zy - camY) * Math.min(1, dt * (L.luft && zy > camY ? 3.2 : 7)); if (Math.abs(camY) < 0.002) camY = 0; }
     if (s.kameraAus) return;   // Minispiel (Basketball) führt die Kamera selbst
     const c = s.cam;
     const raum = welt.raumBei(pos.x, pos.z);
@@ -294,7 +309,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       letzterSchuss = null; seiteFuer.f = null;
       const ziel = innen ? Math.min(c.ziel, 3.6) : c.ziel;
       const pitch = innen ? Math.min(c.pitch, 0.42) : c.pitch;
-      _o.set(pos.x, 1.45, pos.z);
+      _o.set(pos.x, 1.45 + camY, pos.z);
       _d.set(-Math.sin(c.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(c.yaw) * Math.cos(pitch)).normalize();
       const frei = strahl(_o, _d, ziel);
       // Wand oder Regal dicht hinter der Figur: Kamera nicht hineinschieben, sondern näher heran und etwas höher (über die Schulter)
@@ -307,7 +322,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       // ein wenig in Laufrichtung vorausschauen (weich), damit man sieht, wohin man läuft
       const k3 = Math.min(1, dt * 2.5), vz = s.brett ? 0 : Math.min(s.tempo, 5.4) * 0.22;
       vorX += (Math.sin(s.yaw) * vz - vorX) * k3; vorZ += (Math.cos(s.yaw) * vz - vorZ) * k3;
-      _blick.set(pos.x + vorX, 1.3 + (innen ? 0.05 : 0.15), pos.z + vorZ);
+      _blick.set(pos.x + vorX, 1.3 + (innen ? 0.05 : 0.15) + camY - (L.lande > 0 && !s.wenigBewegung ? L.lande * 0.35 : 0), pos.z + vorZ);
       if (camDist < 0.9) { const vor = (0.9 - camDist) * 4; _blick.x -= _d.x * vor; _blick.z -= _d.z * vor; _blick.y = 1.35; }   // dicht an der Wand: nach vorn schauen
     }
     if (sofort || schnitt) camera.position.copy(_ziel); else camera.position.lerp(_ziel, Math.min(1, dt * (s.fokus ? 4 : 12)));
@@ -317,6 +332,42 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     camera.lookAt(_blick);
   }
 
+  // ---------- Springen zu Fuß (25.12.2026): Leertaste / ⤒. In der Luft noch einmal = Doppelsprung mit Salto. ----------
+  // Verzeiht viel: kurz vor der Landung gedrückt zählt, kurz nach der Kante auch. Niedrige Dinge kann man betreten.
+  const SCHWER = 15, L = { vy: 0, luft: false, n: 0, t: 9, puffer: 0, kante: 0, salto: 0, saltoT: 0.52, hoch: 0, lande: 0, wieHoch: 0 };
+  const HOCKE = { art: 'brett', deck: 0, breit: 0.13, hocke: 1, luft: false, lenk: 0 };   // im Salto: Knie angezogen
+  s.sprung = L; s.darfSpringen = () => true; s.onSprung = null; s.onLandung = null; s.federt = null;   // federt(x, z, y, vy) → neue Geschwindigkeit nach oben (Trampolin) oder 0
+  s.abheben = (vy, n = 1) => { L.vy = vy; L.luft = true; L.n = n; L.t = 0; L.kante = 0; L.puffer = 0; L.salto = 0; L.hoch = pos.y; };
+  const sprungAus = () => { L.vy = 0; L.luft = false; L.n = 0; L.salto = 0; L.lande = 0; L.puffer = 0; pos.y = 0; };
+  s.sprungAus = sprungAus;
+  let camY = 0;
+  function sprungTick(dt, st) {
+    L.puffer = Math.max(0, L.puffer - dt); L.lande = Math.max(0, L.lande - dt); L.t += dt;
+    if (st.jump && s.frei && !s.sitzt && s.darfSpringen()) L.puffer = 0.14;
+    const stufe = pos.z > -2 && pos.z < -0.6 && Math.abs(pos.x) < 4.2 ? 0.16 : 0;   // Rampe zum Eingang
+    let boden = Math.max(stufe, s.bodenUnter(pos.x, pos.z, pos.y));
+    if (!L.luft) {
+      if (boden < pos.y - 0.28) { L.luft = true; L.vy = 0; L.n = 0; L.t = 0; L.kante = 0.12; L.hoch = pos.y; }   // über die Kante gelaufen
+      else pos.y += (boden - pos.y) * Math.min(1, dt * 14);
+    }
+    L.kante = Math.max(0, L.kante - dt);
+    if (L.puffer > 0) {
+      if (!L.luft || L.kante > 0) { s.abheben(5.75); if (s.onSprung) s.onSprung(1); }
+      else if (L.viel) { if (!(L.salto > 0) && L.t > 0.08) { L.salto = 1e-4; L.puffer = 0; if (s.onSprung) s.onSprung(2); } }   // Trampolin: Saltos ohne Zusatzhöhe, so viele man schafft
+      else if (L.n < 2 && L.t > 0.1) { L.vy = Math.max(L.vy, 0) * 0.25 + 5; L.n = 2; L.puffer = 0; L.salto = 1e-4; if (s.onSprung) s.onSprung(2); }
+    }
+    if (!L.luft) return;
+    if (L.salto > 0) { L.salto = Math.min(1, L.salto + dt / L.saltoT); if (L.salto >= 1) { L.salto = 0; L.saltos = (L.saltos || 0) + 1; } }
+    L.vy -= (L.vy > 0 ? SCHWER : SCHWER * 1.25) * dt; pos.y += L.vy * dt; L.hoch = Math.max(L.hoch, pos.y);
+    boden = Math.max(stufe, s.bodenUnter(pos.x, pos.z, pos.y + Math.max(0, -L.vy * dt)));
+    if (L.vy <= 0 && pos.y <= boden) {
+      const auf = -L.vy; pos.y = boden;
+      const feder = s.federt ? s.federt(pos.x, pos.z, boden, auf) : 0;
+      if (feder > 0) { const n = L.saltos || 0; s.abheben(feder, 1); L.saltos = 0; if (s.onFeder) s.onFeder(feder, n); return; }
+      const e = { wucht: auf, hoehe: L.hoch - boden, saltos: (L.saltos || 0) + (L.salto > 0.7 ? 1 : 0), y: boden };
+      L.luft = false; L.vy = 0; L.n = 0; L.salto = 0; L.saltos = 0; L.lande = Math.min(0.22, 0.06 + auf * 0.018); if (s.onLandung) s.onLandung(e);
+    }
+  }
   const eisV = { x: 0, z: 0 };
   s.update = (dt) => {
     if (s.fremd) return;   // Minispiel (Streetball, Fußball) bewegt Figur und Kamera selbst
@@ -326,6 +377,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     c.yaw -= st.look.dx * 0.0052; c.pitch = Math.max(c.minPitch, Math.min(c.maxPitch, c.pitch + st.look.dy * 0.0036));
     c.ziel = Math.max(2.4, Math.min(9, c.ziel + st.zoom * 0.6));
     if (s.brett) { brettUpdate(dt, st); kamera(dt, false); return; }
+    if (s.seil) { if (s.figur) { const g = s.figur.group; g.position.copy(pos); g.rotation.set(-0.12, s.yaw, 0); if (s.figur.standbild) s.figur.standbild('Run', 0.34); if (s.schatten) s.schatten.visible = false; } kamera(dt, false); return; }   // Seilbahn (hofbau.js) führt die Figur
     let mx = s.frei ? st.move.x : 0, my = s.frei ? st.move.y : 0;
     if (s.sitzt) { if (Math.hypot(mx, my) > 0.3) aufstehen(); else { mx = 0; my = 0; } }
     const staerke = Math.min(1, Math.hypot(mx, my));
@@ -346,23 +398,22 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       const zx = staerke > 0.05 ? Math.sin(s.yaw) * will * 1.15 : 0, zz = staerke > 0.05 ? Math.cos(s.yaw) * will * 1.15 : 0;
       const reib = staerke > 0.05 ? 0.9 : 0.4;   // ohne Drücken gleitet man lange aus
       eisV.x += (zx - eisV.x) * Math.min(1, dt * reib); eisV.z += (zz - eisV.z) * Math.min(1, dt * reib);
-      const wx = pos.x + eisV.x * dt, wz = pos.z + eisV.z * dt, [x, z] = loese(wx, wz);
+      const wx = pos.x + eisV.x * dt, wz = pos.z + eisV.z * dt, [x, z] = loese(wx, wz, pos.y);
       if (Math.abs(x - wx) > 1e-4) eisV.x *= -0.4; if (Math.abs(z - wz) > 1e-4) eisV.z *= -0.4;   // Bande: abprallen
       pos.x = x; pos.z = z; s.tempo = Math.hypot(eisV.x, eisV.z); s.eis = true;
     } else { eisV.x = eisV.z = 0; s.eis = false; }
     if (s.tempo > 0.01 && !aufEis) {
       const nx = pos.x + Math.sin(s.yaw) * s.tempo * dt, nz = pos.z + Math.cos(s.yaw) * s.tempo * dt;
-      const [x, z] = loese(nx, nz);
+      const [x, z] = loese(nx, nz, pos.y > 0.05 ? pos.y + (L.luft ? 0.2 : 0.1) : 0);   // knapp an die Kante gesprungen reicht
       const weg = Math.hypot(x - pos.x, z - pos.z); schrittWeg += weg; pos.x = x; pos.z = z;
       // gegen eine Wand gelaufen: kein Rennen auf der Stelle – Tempo folgt der echten Bewegung
       if (dt > 0) { const ist = weg / dt; if (ist < s.tempo * 0.6) s.tempo += (ist - s.tempo) * Math.min(1, dt * 14); }
       const schritt = s.tempo > 3.2 ? 1.25 : 0.74;
-      if (schrittWeg > schritt) { schrittWeg = 0; if (s.onSchritt && s.tempo > 0.4) s.onSchritt(s.tempo > 3.2); }
+      if (schrittWeg > schritt) { schrittWeg = 0; if (s.onSchritt && s.tempo > 0.4 && !L.luft) s.onSchritt(s.tempo > 3.2); }
       // Kamera folgt langsam hinter die Laufrichtung
       if (blickPause > 1.2 && staerke > 0.05 && Math.abs(mx) < 0.9) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * (s.tempo > 3.2 ? 1.8 : 1.0)) * Math.min(1, s.tempo / GEHEN); }
     }
-    // Rampe zum Eingang (Stufen): leicht anheben
-    { const zy = (pos.z > -2 && pos.z < -0.6 && Math.abs(pos.x) < 4.2) ? 0.16 : 0; pos.y += (zy - pos.y) * Math.min(1, dt * 12); }
+    sprungTick(dt, st);
     if (s.figur) {
       s.figur.group.position.copy(pos); s.figur.group.rotation.y = s.yaw + (s.eisDreh || 0);
       // Neigung: in die Kurve (seitlich) und beim Anlaufen/Bremsen (vor/zurück) – klein und weich
@@ -375,11 +426,19 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       } else { neigZ = 0; neigX = 0; }
       yawAlt = s.yaw; tempoAlt = s.tempo;
       g.rotation.z = neigZ; g.rotation.x = neigX;
+      if (L.salto > 0) {   // Salto um die Hüfte: weich anlaufend, ganze Drehung vorwärts
+        const u = L.salto, a = (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)) * Math.PI * 2, H = 0.92; g.rotation.x = a;
+        const vor = -Math.sin(a) * H; g.position.set(pos.x + Math.sin(s.yaw) * vor, pos.y + H - Math.cos(a) * H, pos.z + Math.cos(s.yaw) * vor);
+      }
+      if (s.schatten) { s.schatten.position.y = L.luft || pos.y > 0.02 ? s.bodenUnter(pos.x, pos.z, pos.y) - pos.y + s.schatten.userData.y0 : s.schatten.userData.y0; s.schatten.visible = !(L.salto > 0); }
       idleZeit = (s.tempo < 0.3 && !s.sitzt) ? idleZeit + dt : 0;
       const zappel = idleZeit > 8 && ((idleZeit - 8) % 14) < 2.8;   // im Stand: ab und zu umschauen
       const emo = s.emote && performance.now() < s.emoteBis;   // emoteVor: auch im Laufen (Schuss, Jubel)
-      const lauf = s.sitzt ? 'Idle' : emo && s.emoteVor ? s.emote : s.eis && s.tempo > 0.4 ? 'Idle' : s.tempo > 2.9 ? 'Run' : s.tempo > 0.3 ? 'Walk' : emo ? s.emote : zappel ? 'Idle_Neutral' : 'Idle';
+      const lauf = s.sitzt ? 'Idle' : L.luft ? 'Run' : emo && s.emoteVor ? s.emote : s.eis && s.tempo > 0.4 ? 'Idle' : s.tempo > 2.9 ? 'Run' : s.tempo > 0.3 ? 'Walk' : emo ? s.emote : zappel ? 'Idle_Neutral' : 'Idle';
       if (s.figur.fahren) { const E = s.eisF = s.eisF || { art: 'eis', kraft: 0 }; const gleitet = s.eis && (s.tempo > 0.25 || s.eisDreh) && !emo && !s.sitzt; if (gleitet) { E.kraft = staerke > 0.05 && !s.eisDreh ? 1 : 0; E.eng = s.eisEng || 0; s.figur.fahren(E); s.eisAn = true; } else if (s.eisAn) { s.eisAn = false; s.figur.fahren(null); } }   // Eislaufen: gleiten und abdrücken
+      if (L.luft && s.figur.standbild) s.figur.standbild('Run', L.salto > 0 ? 0.32 : L.vy > 0 ? 0.32 : 0.36);
+      if (L.salto > 0.06 && L.salto < 0.9 && s.figur.fahren) { L.hockt = true; s.figur.fahren(HOCKE); } else if (L.hockt) { L.hockt = false; s.figur.fahren(null, !L.luft); }
+      if (!L.luft)
       s.figur.spiele(lauf, { tempo: lauf === 'Walk' ? Math.max(0.7, Math.min(1.3, s.tempo / GEHEN)) : lauf === 'Run' ? Math.max(0.8, Math.min(1.15, s.tempo / RENNEN)) : 1 });
     }
     s.laeuft = s.tempo > 0.3;

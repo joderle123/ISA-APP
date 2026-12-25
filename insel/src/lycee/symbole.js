@@ -2,6 +2,7 @@
 const P = {
   lernen: '<path d="M12 6.6C10.3 5.2 7.9 4.6 4.2 4.6v13.2c3.7 0 6.1.6 7.8 2 1.7-1.4 4.1-2 7.8-2V4.6c-3.7 0-6.1.6-7.8 2z"/><path d="M12 6.6v13.2"/>',
   sport: '<circle cx="12" cy="12" r="8.7"/><path d="M12 3.3v17.4M3.3 12h17.4M5.9 5.8c3.3 3.4 3.3 9 0 12.4M18.1 5.8c-3.3 3.4-3.3 9 0 12.4"/>',
+  hof: '<path d="M4 20V11h5v9M9.500 20V6h5v14M15 20v-6h5v6M3 20.500h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
   kleidung: '<path d="M8.6 4 3.3 7l2 4.2 2-.9V20h9.4v-9.7l2 .9 2-4.2L15.4 4c-.6 1.7-1.8 2.6-3.4 2.6S9.2 5.7 8.6 4z"/>',
   fahrt: '<path d="M2.6 9.4c1 1.9 2.2 2.6 4.2 2.6h10.4c2 0 3.2-.7 4.2-2.6"/><circle cx="7.6" cy="16" r="2"/><circle cx="16.4" cy="16" r="2"/><path d="M7.6 12v2M16.4 12v2"/>',
   foto: '<path d="M4.8 7.6h2.9l1.5-2.4h5.6l1.5 2.4h2.9c.9 0 1.6.7 1.6 1.6v8.2c0 .9-.7 1.6-1.6 1.6H4.8c-.9 0-1.6-.7-1.6-1.6V9.2c0-.9.7-1.6 1.6-1.6z"/><circle cx="12" cy="13" r="3.5"/>',

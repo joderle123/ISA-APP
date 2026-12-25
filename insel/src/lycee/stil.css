@@ -2654,3 +2654,24 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .k-feld { overflow: auto; border-radius: 16px; -webkit-overflow-scrolling: touch; }
 @media (max-width: 620px) { .ly-k-karte { overflow: visible; } .ly-karte-svg { width: 230%; } .k-legende { gap: 12px; font-size: 13px; } .ly-jahr { grid-template-columns: 1fr 1fr; } .ly-k-jahr h2 { font-size: 24px; } }
 @media (max-height: 480px) and (orientation: landscape) { .ly-karte.ly-k-karte { padding: 8px 10px; } .ly-k-karte h2 { font-size: 19px; margin: 6px 56px 8px 6px; } .k-legende { display: none; } .ly-karte-svg { max-height: calc(100vh - 92px); } .ly-ebene[data-art="karte"] { padding: 6px; } .ly-pause-gross button { min-height: 92px; } }
+
+/* Springen (Touch): großer runder Knopf links neben dem Aktionsknopf, mit dem Daumen gut zu treffen */
+.ly-spr { display: none; position: absolute; right: max(112px, calc(env(safe-area-inset-right) + 90px)); bottom: max(22px, env(safe-area-inset-bottom)); width: 68px; height: 68px; border: 0; border-radius: 50%; background: rgba(17, 23, 38, .84); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 6px 18px rgba(10, 14, 24, .28); color: #fff; padding: 0; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.ly-spr svg { width: 36px; height: 36px; } .ly-spr:active { transform: scale(.92); background: #2b3a55; }
+.ly-touch .ly-spr { display: grid; }
+.ly-im-dialog .ly-spr, .ly-kino .ly-spr, .ly-minispiel .ly-spr { display: none; }
+.ly-linkshaendig .ly-spr { right: auto; left: max(112px, calc(env(safe-area-inset-left) + 90px)); }
+
+/* Unser Hof (hofbau.js): Bautafel mit sechs Bauwerken, Parkour-Uhr */
+.ly-k-hofbau { width: min(940px, 96vw) !important; max-width: none !important; }
+.hb-kopf { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin: 0 46px 14px 0; } .hb-kopf h2 { margin: 0 0 4px; font-size: 28px; } .hb-kopf p { margin: 0; font-size: 17px; line-height: 1.35; }
+.hb-jet { flex: none; display: grid; justify-items: center; min-width: 84px; padding: 8px 14px; border-radius: 18px; background: #ffd166; color: #2b2108; line-height: 1; } .hb-jet b { font-size: 30px; font-weight: 1000; } .hb-jet span { font-size: 13px; font-weight: 800; margin-top: 4px; }
+.hb-gitter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hb-karte { display: grid; grid-template-rows: auto auto 1fr auto; gap: 4px; text-align: left; padding: 14px; border: 2px solid var(--rand); border-radius: 18px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; position: relative; }
+.hb-karte i { font-style: normal; font-size: 40px; line-height: 1.1; } .hb-karte b { font-size: 19px; font-weight: 900; } .hb-karte span { font-size: 15px; line-height: 1.35; } .hb-karte em { font-style: normal; font-weight: 900; font-size: 15px; margin-top: 8px; justify-self: start; padding: 6px 12px; border-radius: 999px; background: #e8ecf4; color: #2b3a55; }
+.hb-karte.geht { border-color: #f2b134; box-shadow: 0 0 0 3px rgba(242, 177, 52, .25); } .hb-karte.geht em { background: #f2b134; color: #2b2108; } .hb-karte.da { background: #eaf7ef; border-color: #7cc79a; } .hb-karte.da em { background: #2f8a5a; color: #fff; }
+.hb-karte.zu i { filter: grayscale(.55); opacity: .8; } .hb-karte u { display: block; height: 7px; border-radius: 9px; background: #e3e7ef; overflow: hidden; margin-top: 8px; } .hb-karte s { display: block; height: 100%; background: #f2b134; border-radius: 9px; }
+.hb-karte:active { transform: scale(.98); } .hb-fuss { display: flex; justify-content: center; margin-top: 14px; }
+.hb-uhr { position: fixed; left: 50%; top: max(76px, calc(env(safe-area-inset-top) + 66px)); transform: translateX(-50%); z-index: 20; padding: 8px 18px; border-radius: 999px; background: rgba(17, 23, 38, .84); color: #fff; font: 900 26px/1.1 var(--font, Nunito), system-ui, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (max-width: 720px) { .hb-gitter { grid-template-columns: 1fr 1fr; } .hb-karte { padding: 10px; } .hb-karte i { font-size: 30px; } .hb-karte span { font-size: 13.5px; } }
+.hb-ziel { display: block; margin-top: 4px; font-weight: 800; color: #ffe08a; }
