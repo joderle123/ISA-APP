@@ -65,12 +65,12 @@ export function landschaft({ niedrig = false, herbst = { value: 0 } } = {}) {
   const boden = new THREE.Mesh(g, mat); boden.name = 'landschaft-boden'; boden.frustumCulled = false; gr.add(boden);
 
   // Bäume: weiche Kugelkronen aus mehreren Ballen, ein Zeichenaufruf
-  const baumform = (ballen) => {
-    const p = [], n = [], c = [], r = wuerfel(5), ball = (x, y, z, s, hs) => { const q = new THREE.IcosahedronGeometry(1, 1); const a = q.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), Z = a.getZ(i), k = 1 + 0.2 * Math.sin(X * 5.1 + Y * 3.7 + s * 9) * Math.sin(Z * 4.3 + Y * 2.9); p.push(x + X * s * k, y + Y * s * hs * k, z + Z * s * k); const l = Math.hypot(X * 0.8 + x * 0.5, Y + 0.25, Z * 0.8 + z * 0.5); n.push((X * 0.8 + x * 0.5) / l, (Y + 0.25) / l, (Z * 0.8 + z * 0.5) / l); const v = 0.5 + 0.5 * Math.max(0, Math.min(1, (y + Y * s - 0.25) / 1.3)); c.push(v, v, v); } };
+  const baumform = (ballen, fein = 1) => {
+    const p = [], n = [], c = [], r = wuerfel(5), ball = (x, y, z, s, hs) => { const q = new THREE.IcosahedronGeometry(1, fein); const a = q.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), Z = a.getZ(i), k = 1 + 0.2 * Math.sin(X * 5.1 + Y * 3.7 + s * 9) * Math.sin(Z * 4.3 + Y * 2.9); p.push(x + X * s * k, y + Y * s * hs * k, z + Z * s * k); const l = Math.hypot(X * 0.8 + x * 0.5, Y + 0.25, Z * 0.8 + z * 0.5); n.push((X * 0.8 + x * 0.5) / l, (Y + 0.25) / l, (Z * 0.8 + z * 0.5) / l); const v = 0.5 + 0.5 * Math.max(0, Math.min(1, (y + Y * s - 0.25) / 1.3)); c.push(v, v, v); } };
     ball(0, 0.92, 0, 0.44, 1); for (let i = 0; i < ballen; i++) { const a = i * 1.7 + r(), s = 0.27 + r() * 0.1; ball(Math.cos(a) * 0.33, 0.62 + r() * 0.36, Math.sin(a) * 0.33, s, 0.95); }
     const s = new THREE.CylinderGeometry(0.045, 0.075, 0.55, 5, 1, true).toNonIndexed(); s.translate(0, 0.27, 0); for (let i = 0; i < s.attributes.position.count; i++) { p.push(s.attributes.position.getX(i), s.attributes.position.getY(i), s.attributes.position.getZ(i)); n.push(s.attributes.normal.getX(i), 0.3, s.attributes.normal.getZ(i)); c.push(-1, -1, -1); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('aTon', new THREE.Float32BufferAttribute(c.filter((_, i) => i % 3 === 0), 1)); return q;
-  }, nahForm = baumform(niedrig ? 2 : 4), fernForm = baumform(1);
+  }, nahForm = baumform(niedrig ? 2 : 4), fernForm = baumform(1, 0);
   const orte = [], r = wuerfel(77), frei = (x, z) => { const d = aussen(x, z); return d > 5 && Math.hypot(x, z) < RAND - 6 && Math.abs(z - ZS) > 11; };
   const setz = (x, z, s) => { if (frei(x, z)) orte.push([x, z, s]); };
   const welt = (qx, qz) => [qx * cs - qz * sn, qx * sn + qz * cs];

@@ -147,8 +147,13 @@ export async function baueRequisiten({ welt, material, materialFest = material, 
   }
   // nach Zellen zusammengefasst (Kamera-Ausschnitt schneidet ganze Zellen weg); mesh = Gruppe für Aufrufer
   const mesh = new THREE.Group(); mesh.name = 'requisiten';
-  for (const g of zellenMerge(fest, 24)) { const m = new THREE.Mesh(g, materialFest); m.name = 'requisiten-zelle'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
-  if (wagen.length) { const m = new THREE.Mesh(mergeGeometries(wagen, false), materialAuto); m.name = 'geparkte-autos'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
+  // Möbel unter einem Dach je Raum (Leistung, 25.12.2026): kein Sonnenschatten nötig, und weit entfernte Räume werden ganz weggelassen
+  const draussen = [], drin = new Map();
+  for (const g of fest) { const b = g.boundingBox, r = welt.raumBei && welt.raumBei((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2), innen = r && !/gewaechshaus|bogen/.test(r.id) && b.max.y < (r.decke || 3.6) + 0.3; if (innen) { if (!drin.has(r.id)) drin.set(r.id, []); drin.get(r.id).push(g); } else draussen.push(g); }
+  for (const g of zellenMerge(draussen, 24)) { const m = new THREE.Mesh(g, materialFest); m.name = 'requisiten-zelle'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); }
+  for (const [id, l] of drin) for (const g of zellenMerge(l, 24)) { const m = new THREE.Mesh(g, materialFest); m.name = 'requisiten-innen'; m.userData.raum = id; m.receiveShadow = true; mesh.add(m); }
+  { const z = new Map(); for (const g of wagen) { const b = g.boundingBox, k = Math.floor((b.min.x + b.max.x) / 2 / 20) + ':' + Math.floor((b.min.z + b.max.z) / 2 / 20); if (!z.has(k)) z.set(k, []); z.get(k).push(g); }
+    for (const l of z.values()) { const m = new THREE.Mesh(mergeGeometries(l, false), materialAuto); m.name = 'geparkte-autos'; m.castShadow = true; m.receiveShadow = true; mesh.add(m); } }
   scene.add(mesh);
   const saison = {};
   for (const [k, gs] of Object.entries(saisonGeo)) { const m = new THREE.Mesh(mergeAll(gs), materialFest); m.name = 'saison-' + k; m.visible = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); saison[k] = m; }

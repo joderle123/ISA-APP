@@ -2358,7 +2358,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     // Requisiten-Zellen nach Entfernung: drinnen nur die Nähe (Wände verdecken den Rest), draußen bis 150 m
     if ((reqSichtTakt = (reqSichtTakt + 1) % 12) === 0 && req.mesh) {
       const drin = !!welt.raumBei(camera.position.x, camera.position.z), max = drin ? 45 : 150;
-      for (const m of req.mesh.children) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < max; }
+      for (const m of req.mesh.children) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < (m.name === 'requisiten-innen' ? 26 : max); }
       // runde Innenteile (Stühle, Lampen, Instrumente): draußen nur, was nah hinter den Fenstern steht
       rundZellen = rundZellen || welt.gruppe.children.filter((m) => m.name === 'welt-rund');
       for (const m of rundZellen) { const bs = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = bs.center.distanceTo(camera.position) - bs.radius < 24; }
