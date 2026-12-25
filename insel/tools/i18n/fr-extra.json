@@ -12610,5 +12610,6 @@
 "<h2>Das Spiel wurde nicht beendet.</h2><p class=\"ktu-hin\">Wie geht es weiter?</p><div class=\"ktu-wahl\">": "<h2>Le match n’est pas terminé.</h2><p class=\"ktu-hin\">Comment continuer ?</p><div class=\"ktu-wahl\">",
 " gewinnt</h2><p class=\"ktu-hin\">": " gagne</h2><p class=\"ktu-hin\">",
 " gewinnt das Turnier</h2><div class=\"ktu-podest\"><div class=\"zwei\">": " gagne le tournoi</h2><div class=\"ktu-podest\"><div class=\"zwei\">",
-"<p class=\"ktu-hin\">🔮 Beste Tipps: ": "<p class=\"ktu-hin\">🔮 Meilleurs pronostics : "
+"<p class=\"ktu-hin\">🔮 Beste Tipps: ": "<p class=\"ktu-hin\">🔮 Meilleurs pronostics : ",
+"Partie ": "Match "
 }

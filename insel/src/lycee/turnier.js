@@ -80,7 +80,7 @@ export function createKlassenTurnier({ root, ui, audio, ton, vib, input, steueru
         const art = (i) => (L.wahl === 'mix' ? S[i % S.length] : S.find((x) => x.tu === L.wahl)); if (L.wahl === 'mix') S = misch(S);
         let ab = false;
         for (let i = 0; i < SPIEL.length; i++) {
-          const [x, y] = SPIEL[i], r = await einSpiel(P, P[x], P[y], art(i), 'Spiel ' + (i + 1), i < SPIEL.length - 1 ? 'Danach: ' + P[SPIEL[i + 1][0]].name + ' gegen ' + P[SPIEL[i + 1][1]].name : 'Danach: das Finale');
+          const [x, y] = SPIEL[i], r = await einSpiel(P, P[x], P[y], art(i), 'Partie ' + (i + 1), i < SPIEL.length - 1 ? 'Danach: ' + P[SPIEL[i + 1][0]].name + ' gegen ' + P[SPIEL[i + 1][1]].name : 'Danach: das Finale');
           if (!r) { ab = true; break; }
           ton('melodie2'); const letzte = i === SPIEL.length - 1;
           zeig('<h2>' + r.sieger.sy + ' ' + esc(r.sieger.name) + ' gewinnt</h2><p class="ktu-hin">' + (r.treffer.length ? 'Richtig getippt: ' + r.treffer.map((p) => p.sy + ' ' + esc(p.name)).join(', ') : P.length > 2 ? 'Diesmal lag kein Tipp richtig.' : '') + '</p>' + tabelle(P, 2) + '<div class="ktu-unten">' + knopf('w', letzte ? 'Zum Finale' : 'Nächstes Spiel') + '</div>');
