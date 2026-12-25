@@ -23,7 +23,7 @@ export function createUI({ root, input, speech }) {
 // Leiste oben rechts: fünf Knöpfe, was man selten braucht, liegt unter „Mehr“
   const kn = (k, sy, titel, name, text, zusatz = '') => '<button type="button" data-k="' + k + '" title="' + titel + '" aria-label="' + name + '"' + (k === 'vollbild' ? ' hidden' : '') + '>' + symbol(sy) + (text ? '<b>' + text + '</b>' : '') + zusatz + '</button>';
   const knoepfe = el('div', 'ly-knoepfe',
-    kn('mission', 'lernen', 'Lernen: Prüfungs-Training, Kompass, Codes', 'Lernen') + kn('sport', 'sport', 'Sport: jedes Spiel von überall starten', 'Sport') +
+    kn('mission', 'lernen', 'Lernen: Prüfungs-Training, Kompass, Codes', 'Lernen') + kn('sport', 'sport', 'Spiele: jedes Spiel von überall starten', 'Spiele') +
     kn('fahrt', 'fahrt', 'Fahren: R = Skateboard, T = Trottinette', 'Fahren') + kn('raus', 'pause', 'Kurz raus (P)', 'Kurz raus') +
     kn('mehr', 'mehr', 'Mehr', 'Mehr', '', '<i class="ly-badge" hidden></i>') +
     '<div class="ly-mehr">' + kn('garderobe', 'kleidung', 'Garderobe (G)', 'Garderobe', 'Garderobe', '<i class="ly-badge" hidden></i>') + kn('journal', 'jahr', 'Mein Jahr (Tab)', 'Mein Jahr', 'Mein Jahr') +
@@ -561,10 +561,10 @@ export function createUI({ root, input, speech }) {
     const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';
     const r = o.rang, pz = r && r.naechster ? Math.round(100 * (r.siege - r.von) / Math.max(1, r.bis - r.von)) : 100;
     const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
-    const GRUPPEN = [['Auf dem Platz', ['streetball', 'basket5', 'fussball5', 'volley', 'korb', 'elfmeter', 'tischtennis', 'ballrunde']], ['Tempo und Tricks', ['downhill', 'snow', 'skate', 'eisSlalom', 'schnee']], ['Pausenraum', ['kicker', 'billard', 'darts', 'tanzen']], ['Turniere', ['turnier', 'klasse']]];
+    const GRUPPEN = [['Auf dem Platz', ['streetball', 'basket5', 'fussball5', 'volley', 'korb', 'elfmeter', 'tischtennis', 'ballrunde']], ['Bauen und gestalten', ['bruecke', 'computer', 'keyboard', 'muster']], ['Kurz und schnell', ['bodenweg', 'fangen', 'schnee']], ['Tempo und Tricks', ['downhill', 'snow', 'skate', 'eisSlalom']], ['Pausenraum', ['kicker', 'billard', 'darts', 'tanzen']], ['Turniere', ['turnier', 'klasse']]];
     const id = (x) => (x.e && x.e.tu) || x.spezial, zu = (x) => /^🔒/.test(x.x || '');
     const kachel = (x) => { const b = SPORTBILD[id(x)]; return '<button type="button" data-i="' + liste.indexOf(x) + '" class="' + (x.ch ? 'ch ' : '') + (zu(x) ? 'zu ' : '') + (b ? '' : 'ohne') + '"' + (b ? ' style="background-image:url(' + b + ')"' : '') + '>' + (b ? '' : '<span class="sy">' + x.sy + '</span>') + '<span class="t"><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></span>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>'; };
-    const k = ebeneAuf('sport', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="ly-sport-kopf"><h2>Sport</h2><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button></div><div class="ly-sport-oben">' + rang + ch + '</div>' +
+    const k = ebeneAuf('sport', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="ly-sport-kopf"><h2>Spiele</h2><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button></div><div class="ly-sport-oben">' + rang + ch + '</div>' +
       GRUPPEN.map(([t, ids]) => { const l = ids.map((i) => liste.find((x) => id(x) === i)).filter(Boolean); return l.length ? '<h3>' + t + '</h3><div class="ly-sport">' + l.map(kachel).join('') + '</div>' : ''; }).join(''));
     const fertig = (w) => { ebeneZu(); ok(w); };
     k.querySelector('[data-a="karte"]').onclick = () => fertig({ karte: true });

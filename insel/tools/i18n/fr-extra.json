@@ -13004,5 +13004,12 @@
 "🎨 Muster zeichnen": "🎨 Dessiner un motif",
 "Kunstraum · dein Bild in der Schule": "Salle d’art · ton image dans l’école",
 "Muster-Studio": "Studio de motifs",
-"An der Staffelei: Muster zeichnen und aufhängen": "Au chevalet : dessiner des motifs et les accrocher"
+"An der Staffelei: Muster zeichnen und aufhängen": "Au chevalet : dessiner des motifs et les accrocher",
+"Spiele: jedes Spiel von überall starten": "Jeux : lance n’importe quel jeu, où que tu sois",
+"Spiele": "Jeux",
+"<h2>Spiele</h2>": "<h2>Jeux</h2>",
+"Bauen und gestalten": "Construire et créer",
+"Kurz und schnell": "Court et rapide",
+"Quiz hoch über dem Hof": "Quiz au-dessus de la cour",
+"<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Schließen\">✕</button><div class=\"ly-sport-kopf\"><h2>Spiele</h2><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Meine Spielerkarte</button></div><div class=\"ly-sport-oben\">": "<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Fermer\">✕</button><div class=\"ly-sport-kopf\"><h2>Jeux</h2><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Ma carte de joueur</button></div><div class=\"ly-sport-oben\">"
 }

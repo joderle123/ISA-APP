@@ -13000,5 +13000,12 @@
 "🎨 Muster zeichnen": "🎨 Draw a pattern",
 "Kunstraum · dein Bild in der Schule": "Art room · your picture in the school",
 "Muster-Studio": "Pattern studio",
-"An der Staffelei: Muster zeichnen und aufhängen": "At the easel: draw patterns and hang them up"
+"An der Staffelei: Muster zeichnen und aufhängen": "At the easel: draw patterns and hang them up",
+"Spiele: jedes Spiel von überall starten": "Games: start any game from anywhere",
+"Spiele": "Games",
+"<h2>Spiele</h2>": "<h2>Games</h2>",
+"Bauen und gestalten": "Build and create",
+"Kurz und schnell": "Short and quick",
+"Quiz hoch über dem Hof": "Quiz high above the yard",
+"<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Schließen\">✕</button><div class=\"ly-sport-kopf\"><h2>Spiele</h2><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Meine Spielerkarte</button></div><div class=\"ly-sport-oben\">": "<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Close\">✕</button><div class=\"ly-sport-kopf\"><h2>Games</h2><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 My player card</button></div><div class=\"ly-sport-oben\">"
 }
