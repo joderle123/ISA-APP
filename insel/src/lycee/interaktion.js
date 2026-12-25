@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio = null, bruecke = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio = null, bruecke = null, roboLabor = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -134,7 +134,7 @@ export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio
   if (fussball5) dazu(-70.5, -8, 2.4, '⚽ Straßenfußball im Käfig (5 gegen 5)', 'fussball5', { prio: 2 });
   if (darts) dazu(DARTS.x - 0.3, DARTS.linieZ + 0.35, 0.95, '🎯 Darts: 301', 'darts', { prio: 2 });
   dazu(29, 25.5, 2.2, 'Freiwürfe werfen', 'korb', { prio: 1 });
-  for (const x of [47.4, 52.6, 57.8]) dazu(x, -43.85, 0.9, 'Am Computer', 'computer', { prio: 1 });
+  for (const x of [47.4, 52.6, 57.8]) dazu(x, -43.85, 0.9, '🤖 Roboter programmieren', 'computer', { prio: 1 });
   dazu(61.0, -53.0, 1.0, 'In den Spiegel schauen', 'spiegel', { prio: 1 });   // Kunstraum
   dazu(63.0, -43.7, 1.1, 'Dem 3D-Drucker zuschauen', 'drucker', { prio: 1 });   // Informatik
   dazu(61.5, -39.5, 0.9, 'Roboter einschalten', 'roboter', { prio: 1 });
@@ -446,7 +446,7 @@ export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio
         ui.toast('<b>🎵 ' + LISTE[i][1] + '</b><span>Jemand nickt im Takt.</span>');
         return;
       }
-      case 'computer': ui.toast('<b>Anmelden</b><span>Passwort vergessen. Das Passwort für „Passwort vergessen“ auch.</span>'); return;
+      case 'computer': if (roboLabor) await roboLabor(); return;
     }
   }
   return { liste, naechste, tu, rivaleHeute, spielGegen, spielZuZweit };
