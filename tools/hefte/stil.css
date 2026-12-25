@@ -56,7 +56,7 @@ b, strong { font-weight: 700; }
 .deckblatt .unter { font-size: 13pt; margin-top: 5mm; max-width: 140mm; opacity: 0.95; }
 .deckblatt .figuren { position: absolute; left: 0; right: 0; bottom: 88mm; height: 95mm; display: flex; justify-content: center; align-items: flex-end; gap: 2mm; }
 .deckblatt .figuren svg { height: 95mm; width: auto; }
-.deckblatt .blase { position: absolute; background: #fff; color: var(--f-tief); font-family: 'Lexend'; font-weight: 700; font-size: 15pt; padding: 3mm 5mm; border-radius: 6mm; box-shadow: 0 1.5mm 0 rgba(0,0,0,0.12); }
+.deckblatt .blase { position: absolute; white-space: nowrap; background: #fff; color: var(--f-tief); font-family: 'Lexend'; font-weight: 700; font-size: 15pt; padding: 3mm 5mm; border-radius: 6mm; box-shadow: 0 1.5mm 0 rgba(0,0,0,0.12); }
 .deckblatt .unten { position: absolute; left: 0; right: 0; bottom: 0; height: 88mm; background: #fff; color: var(--tinte); padding: 10mm 18mm; }
 .deckblatt .unten h3 { font-family: 'Lexend'; font-weight: 700; font-size: 10pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--leise); margin: 0 0 4mm; }
 .deckblatt .medien { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
@@ -344,11 +344,11 @@ ol.schritte .si svg { width: 7mm; height: 7mm; }
 .legende i { width: 5.4mm; height: 5.4mm; border-radius: 50%; background: var(--f); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .legende i svg { width: 3.4mm; height: 3.4mm; }
 
-.symbole { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 6mm; }
-.symbole .sym { display: grid; grid-template-columns: 11mm 1fr; gap: 2.5mm; align-items: end; }
+.symbole { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm 6mm; }
+.symbole .sym { display: grid; grid-template-columns: 11mm minmax(0, 1fr); gap: 2.5mm; align-items: end; }
 .symbole .sym i { width: 11mm; height: 11mm; border-radius: 50%; background: var(--f); color: #fff; display: flex; align-items: center; justify-content: center; }
 .symbole .sym i svg { width: 6.5mm; height: 6.5mm; }
-.symbole .uhr-linie .l { font-size: 11.5pt; line-height: 1.05; }
+.symbole .uhr-linie .l { font-size: 11.5pt; line-height: 1.05; overflow-wrap: anywhere; }
 
 .personen { display: flex; justify-content: space-around; gap: 3mm; margin-bottom: 3mm; }
 .personen .pb { text-align: center; }
@@ -880,3 +880,19 @@ section.apercu, section.bilan { break-before: page; }
 .bi-sit:has(.bi-skala) { grid-template-columns: 13mm 1fr 46mm; }
 .bi-skala { display: flex; gap: 1mm; justify-content: flex-end; } .bi-skala i { font-style: normal; width: 6.4mm; height: 6.4mm; border: 0.35mm solid var(--rahmen); border-radius: 1.2mm; display: inline-flex; align-items: center; justify-content: center; font-size: 9pt; color: var(--leise); }
 .lb-tab { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; } .lb-tab th { font-family: 'Lexend'; font-size: 8.5pt; color: var(--leise); background: var(--flaeche); text-align: left; padding: 1.5mm; border: 0.3mm solid var(--rahmen); } .lb-tab td { border: 0.3mm solid var(--rahmen); height: 17mm; padding: 1.5mm; font-size: 10pt; vertical-align: top; } .lb-g { white-space: nowrap; } .lb-g i { font-style: normal; font-size: 13pt; margin-right: 1.5mm; color: var(--leise); }
+
+/* ---------- 25.12.2026: Satz-Ausgleich ---------- */
+.ordnen-zeile { display: grid; grid-template-columns: 10mm minmax(0, 1fr); gap: 3mm; align-items: center; justify-content: start; text-align: left; }
+.ordnen-text { font-size: 12.6pt; text-align: left; }
+.woerter.vorab { display: grid; grid-template-columns: repeat(auto-fill, minmax(39mm, 1fr)); gap: 2mm 4mm; margin: 5mm 0 4mm; padding: 4mm 5mm; break-inside: avoid; hyphens: auto; }
+.woerter.vorab h5 { grid-column: 1 / -1; margin: 0; }
+.woerter.vorab .w { margin: 0; min-width: 0; }
+/* Szene ohne QR-Karte: hoch genug, damit die Köpfe der Figuren nicht abgeschnitten werden */
+.hoerkarte.ohne .szene { min-height: 41mm; }
+.hoerkarte.ohne .szene .bild, .hoerkarte.ohne .szene .bild svg { height: 37mm; }
+/* Bilan mit Wörtern statt Buchstaben („erreicht / teilweise / noch nicht“): eigene Zeile unter dem Text, Kästchen zum Ankreuzen */
+.bi-sit:has(.bi-skala.wort) { grid-template-columns: 13mm 1fr; }
+.bi-sit:has(.bi-skala.wort) .bi-pkt { grid-column: 2; text-align: left; }
+.bi-skala.wort { justify-content: flex-start; gap: 7mm; }
+.bi-skala.wort i { width: auto; height: auto; border: 0; font-size: 10.5pt; gap: 1.8mm; white-space: nowrap; }
+.bi-skala.wort i::before { content: ''; width: 4.6mm; height: 4.6mm; border: 0.4mm solid var(--tinte); border-radius: 1.2mm; background: #fff; }

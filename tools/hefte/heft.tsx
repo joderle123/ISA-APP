@@ -271,7 +271,7 @@ function aufgabeKoerper(a: Aufgabe): string {
     case 'ordnen': {
       const n = a.teile.length, ordnung: number[] = a.ordnung || mischung(n, 2)
       return `<div style="display:grid;gap:2.2mm">${ordnung
-        .map((i) => `<div style="display:flex;gap:3mm;align-items:center"><span class="feld" style="border:0.35mm solid var(--tinte);border-radius:2mm;width:10mm;height:9mm;display:flex;align-items:center;justify-content:center;flex:none"><span class="l lsg-hand">${i + 1}</span></span><span style="font-size:12.6pt">${inl(a.teile[i])}</span></div>`)
+        .map((i) => `<div class="ordnen-zeile"><span class="feld" style="margin:0;border:0.35mm solid var(--tinte);border-radius:2mm;width:10mm;height:9mm;display:flex;align-items:center;justify-content:center;flex:none"><span class="l lsg-hand">${i + 1}</span></span><span class="ordnen-text">${inl(a.teile[i])}</span></div>`)
         .join('')}</div>`
     }
     case 'korrektur': {
@@ -433,12 +433,14 @@ function lesenTeil(L: any, k: Kontext): string {
   if (r.hinweis) text = `<div class="lese-hinweis">${icon('info-circle')}<span>${inl(r.hinweis)}</span></div>` + text
   if (r.info) text += `<div class="infobox"><b>${icon(r.info.icon || 'info-circle')}${inl(r.info.titel)}</b><ul>${r.info.punkte.map((x: string) => `<li>${inl(x)}</li>`).join('')}</ul></div>`
   if (r.bildHtml) text += `<div class="lese-bild">${r.bildHtml}</div>`
-  const woerter = r.woerter?.length ? `<div class="woerter"><h5>${k.sp === 'de' ? 'Wörter' : 'Mots'}</h5>${r.woerter.map(([a, b]: [string, string]) => `<div class="w"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>` : ''
+  // Hefte ohne Hörtexte: Die Wörter stehen VOR dem Text (Wörter klären, dann lesen) – das füllt auch die Auftaktseite sinnvoll
+  const vorab = !!r.ohneAudio && !k.modul.kompakt
+  const woerter = r.woerter?.length ? `<div class="woerter${vorab ? ' vorab' : ''}"><h5>${vorab ? (k.sp === 'de' ? 'Diese Wörter kommen im Text vor' : 'Les mots du texte') : k.sp === 'de' ? 'Wörter' : 'Mots'}</h5>${r.woerter.map(([a, b]: [string, string]) => `<div class="w"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>` : ''
   if (!r.ohneAudio) k.spuren.push({ code, art: 'lesen', lektion: k.nr, titel: r.titel, sprache: k.sp, stimme: r.stimme || 'w', teile: lesenSprechtext(r, k.sp) })
-  let h = '<div class="zusammen">' + teilKopf('lesen', k.sp, r.was || '')
+  let h = (vorab ? woerter : '') + '<div class="zusammen">' + teilKopf('lesen', k.sp, r.was || '')
   if (r.plan) h += `<div class="plan-gross">${plan(r.plan)}</div></div><div>`
   if (r.stadtplan) h += `<div class="plan-gross">${stadtplan(r.stadtplan)}</div></div><div>`
-  h += `<div class="lesetext${r.ohneAudio ? ' breit' : ''}"><div class="blatt">${r.quelle ? `<div class="quelle">${esc(r.quelle)}</div>` : ''}<h4>${inl(r.titel)}</h4>${text}</div><div class="rand">${r.ohneAudio ? '' : audioKarte(code, 'lesen', r.karte?.titel || (k.sp === 'de' ? 'Text anhören' : 'Écouter le texte'), r.karte?.unter || (k.sp === 'de' ? 'Hör zu und lies mit.' : 'Écoute et lis en même temps.'), true)}${woerter}</div></div></div>`
+  h += `<div class="lesetext${r.ohneAudio ? ' breit' : ''}"><div class="blatt">${r.quelle ? `<div class="quelle">${esc(r.quelle)}</div>` : ''}<h4>${inl(r.titel)}</h4>${text}</div>${vorab ? '' : '<div class="rand">'}${r.ohneAudio ? '' : audioKarte(code, 'lesen', r.karte?.titel || (k.sp === 'de' ? 'Text anhören' : 'Écouter le texte'), r.karte?.unter || (k.sp === 'de' ? 'Hör zu und lies mit.' : 'Écoute et lis en même temps.'), true)}${vorab ? '' : woerter + '</div>'}</div></div>`
   for (const a of r.aufgaben || []) h += aufgabe(a, nrFuer(a, k), 'in-lesen')
   return h
 }
@@ -680,7 +682,7 @@ function bilan(m: any, sp: string): string {
   h += `<h2>${esc(b.titel || (de ? 'Modul-Bilan' : 'Bilan du module'))}</h2>`
   if (b.intro) h += `<p class="ap-intro">${inl(b.intro)}</p>`
   const summe = b.situationen.reduce((x: number, s: any) => x + (s.punkte || 0), 0)
-  h += `<div class="bi-liste">${b.situationen.map((s: any, i: number) => `<div class="bi-sit"><div class="bi-nr">${esc(s.kurz || String(i + 1))}</div><div class="bi-txt"><b>${esc(s.name)}</b><div>${inl(s.aufgabe)}</div>${s.material ? `<div class="klein">${inl(s.material)}</div>` : ''}</div><div class="bi-pkt">${s.punkte ? `…… / ${s.punkte}` : s.skala ? `<span class="bi-skala">${s.skala.map((x: string) => `<i>${esc(x)}</i>`).join('')}</span>` : ''}</div></div>`).join('')}</div>`
+  h += `<div class="bi-liste">${b.situationen.map((s: any, i: number) => `<div class="bi-sit"><div class="bi-nr">${esc(s.kurz || String(i + 1))}</div><div class="bi-txt"><b>${esc(s.name)}</b><div>${inl(s.aufgabe)}</div>${s.material ? `<div class="klein">${inl(s.material)}</div>` : ''}</div><div class="bi-pkt">${s.punkte ? `…… / ${s.punkte}` : s.skala ? `<span class="bi-skala${s.skala.some((x: string) => x.length > 2) ? ' wort' : ''}">${s.skala.map((x: string) => `<i>${esc(x)}</i>`).join('')}</span>` : ''}</div></div>`).join('')}</div>`
   if (summe) h += `<div class="bi-summe"><span>${de ? 'Gesamt' : 'Total'}</span><b>…… / ${summe}</b></div>`
   h += `<div class="bi-ergebnis"><div><i></i>${de ? 'Modul erreicht' : 'Module acquis'}</div><div><i></i>${de ? 'Noch nicht erreicht – ich arbeite im Modul weiter (Zwischennote)' : 'En voie d’acquisition – je continue le module (note intermédiaire)'}</div></div>`
   if (b.regel) h += `<p class="klein bi-regel">${inl(b.regel)}</p>`
@@ -713,8 +715,68 @@ d=pymupdf.open(sys.argv[1]); r={}
 for i,p in enumerate(d):
   for m in re.findall(r'§§([A-Z0-9]+)§§', p.get_text()):
     r.setdefault(m, i+1)
+r['ENDE']=len(d)
 print(json.dumps(r))`, pdf]).toString()
   return JSON.parse(out)
+}
+
+// Deckblatt: Sprechblasen dürfen weder Gesichter noch den Titel verdecken noch über den Rand ragen – die nächste freie Stelle zählt.
+async function blasenOrdnen(seite: any) {
+  await seite.evaluate('globalThis.__name = globalThis.__name || ((f) => f)')   // tsx/esbuild benennt Hilfsfunktionen – im Browser fehlt der Helfer
+  await seite.evaluate(() => {
+    const deck = document.querySelector('.deckblatt'); if (!deck) return
+    const MM = 96 / 25.4, D = deck.getBoundingClientRect(), R = (e: Element) => e.getBoundingClientRect()
+    type Box = { l: number; r: number; o: number; u: number }
+    const kasten = (q: DOMRect, rand = 0): Box => ({ l: q.left - rand, r: q.right + rand, o: q.top - rand, u: q.bottom + rand })
+    const oben = Array.from(deck.querySelectorAll('.oben > *')).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return kasten(g.getBoundingClientRect(), 1.5 * MM) })
+    // Kopf = die mittleren 60 % im oberen Viertel der Figur (bei Brustbildern: obere Hälfte)
+    const koepfe = Array.from(deck.querySelectorAll('.figuren svg')).map((e) => { const q = R(e), hoch = q.height / q.width > 1.7; return { l: q.left + q.width * 0.18, r: q.right - q.width * 0.18, o: q.top, u: q.top + q.height * (hoch ? 0.24 : 0.55) } })
+    const fest: Box[] = []
+    const unten = deck.querySelector('.unten'), boden = unten ? R(unten).top : D.bottom
+    deck.querySelectorAll('.blase').forEach((b) => {
+      const e = b as HTMLElement, q = R(e), w = q.width, h = q.height
+      const flaeche = (x: Box, y: Box) => Math.max(0, Math.min(x.r, y.r) - Math.max(x.l, y.l)) * Math.max(0, Math.min(x.u, y.u) - Math.max(x.o, y.o))
+      let beste = { k: Infinity, dx: 0, dy: 0 }
+      for (let dy = -36; dy <= 30; dy += 3) for (let dx = -48; dx <= 48; dx += 3) {
+        const c = { l: q.left + dx * MM, r: q.left + dx * MM + w, o: q.top + dy * MM, u: q.top + dy * MM + h }
+        if (c.l < D.left + 5 * MM || c.r > D.right - 5 * MM || c.u > boden - 3 * MM) continue
+        const stoss = [...oben, ...koepfe, ...fest].reduce((n, x) => n + flaeche(c, x), 0)
+        const k = stoss * 10 + Math.hypot(dx, dy * 1.2)
+        if (k < beste.k) beste = { k, dx, dy }
+      }
+      if (beste.k < Infinity) { e.style.left = `${(q.left - D.left) / MM + beste.dx}mm`; e.style.top = `${(q.top - D.top) / MM + beste.dy}mm` }
+      fest.push(kasten(R(e), 1.5 * MM))
+    })
+  })
+}
+
+// ---------------------------------------------------------------- Satz-Ausgleich (25.12.2026)
+// Große Blöcke (Lesetext, Szene) bleiben auf einer Seite – dadurch blieben viele Seiten halb leer. Deshalb wird jeder Abschnitt
+// (Inhalt, Übersicht, Lektion, Anhang) in mehreren Dichten gesetzt und gezählt. Genommen wird die GRÖSSTE Schrift mit der kleinsten
+// Seitenzahl. Lesetext bleibt immer über 11 pt; nur Übersicht und Anhang dürfen etwas kleiner werden.
+const ABSCHNITTE = 'section.inhalt, section.lektion'
+const DICHTEN = [1, 0.97, 0.94, 0.91, 0.88], DICHTEN_LISTE = [...DICHTEN, 0.85, 0.82, 0.79]
+async function dichteSetzen(seite: any, d: number[]) {
+  await seite.evaluate(([wahl, d]: [string, number[]]) => { document.querySelectorAll(wahl).forEach((e, i) => { (e as HTMLElement).style.setProperty('zoom', d[i] && d[i] !== 1 ? String(d[i]) : '') }) }, [ABSCHNITTE, d])
+}
+async function ausgleich(seite: any, pdf: string): Promise<number[]> {
+  const liste: boolean[] = await seite.evaluate((wahl: string) => Array.from(document.querySelectorAll(wahl)).map((e, i) => {
+    const m = document.createElement('span'); m.className = 'marke-seite zaehl'; m.textContent = '§§Z' + i + '§§'; e.prepend(m)
+    return e.matches('.inhalt, .apercu, .bilan, .anhang')
+  }), ABSCHNITTE)
+  const beste = liste.map(() => ({ z: 1, n: Infinity }))
+  for (const z of DICHTEN_LISTE) {
+    await dichteSetzen(seite, liste.map(() => z))
+    await seite.pdf({ path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true })
+    const start = seitenFinden(pdf)
+    liste.forEach((klein, i) => {
+      if (!klein && !DICHTEN.includes(z)) return
+      const n = (start['Z' + (i + 1)] ?? start.ENDE + 1) - start['Z' + i]
+      if (n < beste[i].n) beste[i] = { z, n }
+    })
+  }
+  await seite.evaluate(() => document.querySelectorAll('.zaehl').forEach((e) => e.remove()))
+  return beste.map((b) => b.z)
 }
 
 async function baue(id: string, browser: any, png: boolean) {
@@ -728,7 +790,7 @@ async function baue(id: string, browser: any, png: boolean) {
   const seite = await browser.newPage()
   for (const loesungen of (MODUL.ohneLoesungen ? [false] : [false, true])) {
     const name = `${MODUL.dateiname}_${loesungen ? (MODUL.sprache === 'de' ? 'Loesungen' : 'Solutions') : (MODUL.sprache === 'de' ? 'Heft' : 'Cahier')}`
-    let seiten: Record<string, number> = {}
+    let seiten: Record<string, number> = {}, dichte: number[] = []
     for (let durchlauf = 0; durchlauf < 2; durchlauf++) {
       const spuren: any[] = []
       const h = html(MODUL, LEKTIONEN, loesungen, seiten, spuren)
@@ -737,6 +799,7 @@ async function baue(id: string, browser: any, png: boolean) {
       await seite.evaluate(() => (document as any).fonts.ready)
       // Prüfen: Nichts darf breiter sein als der Satzspiegel – sonst verkleinert Chromium das ganze Heft.
       await seite.emulateMedia({ media: 'print' }); await seite.setViewportSize({ width: 680, height: 1000 })
+      await blasenOrdnen(seite)
       const zuBreit = await seite.evaluate(() => { const W = document.body.getBoundingClientRect().width, out: string[] = []
         for (const e of Array.from(document.querySelectorAll('body *'))) { if ((e as SVGElement).ownerSVGElement) continue; const q = e.getBoundingClientRect(); if (q.width && q.right > W + 1 && !e.closest('.deckblatt')) out.push(`${e.tagName}.${typeof (e as HTMLElement).className === 'string' ? (e as HTMLElement).className : ''} (${Math.round(q.right - W)} px): ${(e.textContent || (e.closest('section') ? 'in ' + e.closest('section')!.id : '')).slice(0, 50)}`) }
         return out })
@@ -744,6 +807,7 @@ async function baue(id: string, browser: any, png: boolean) {
       if (zuHoch.length) { console.error(`✗ ${name}: Aktion zu lang für eine Seite: ${zuHoch.join(', ')}`); process.exitCode = 1 }
       if (zuBreit.length) { console.error(`✗ ${name}: ${zuBreit.length} Elemente zu breit – das Heft würde verkleinert:`); zuBreit.slice(0, 8).forEach((z: string) => console.error('   ' + z)); process.exitCode = 1 }
       const pdf = join(ziel, name + '.pdf')
+      if (!MODUL.kompakt && !process.env.OHNE_AUSGLEICH) { if (durchlauf === 0) dichte = await ausgleich(seite, pdf); await dichteSetzen(seite, dichte) }
       await seite.pdf({ path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true })
       if (durchlauf === 0) seiten = seitenFinden(pdf)
       else {
