@@ -54,6 +54,7 @@ import { createHofbau } from './hofbau.js';
 import { createFangen } from './fangen.js';
 import { beatStudio } from './beat.js';
 import { roboLabor } from './robo.js';
+import { musterStudio, createGalerie } from './muster.js';
 import { createLieferbot } from './lieferbot.js';
 import { brueckenbau, brueckenModell } from './bruecke.js';
 import { createLaternen } from './laternen.js';
@@ -589,6 +590,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!begruesst) { const x = da.find((y) => y.d.halle); if (x) { begruesst = true; stimmWer = x; zurueckWinken(x); emoteBlase('👋', x.f.group); return; } }
     const x = stimmWer = da[Math.floor(Math.random() * da.length)]; emoteBlase(STIMMUNG[Math.floor(Math.random() * STIMMUNG.length)], x.f.group, x.d.steht[3] === 'sitzt' ? 1.6 : 2.2);
   }
+  const galerie = createGalerie(THREE, scene, [[-7.84, 2.2, -5.7, Math.PI / 2, 1.05, 0], [52.7, 2.35, -53.84, 0, 1, 0], [47.4, 2.35, -53.84, 0, 1, 1], [45.6, 2.35, -53.84, 0, 1, 2]]);
+  function galerieZeigen() { galerie.zeige(S && S.merke && S.merke.muster); }
   const lieferbot = createLieferbot(scene), botAn = () => { const r = S && S.merke && S.merke.robo; return !!r && Object.keys(r.st || {}).length >= 4; };
   function statistenBewegen(dt) {
     lieferbot.update(dt, botAn(), steuerung.pos, statisten.map((x) => x.f.group.position), (g) => emoteBlase('📦', g, 1.1));
@@ -916,7 +919,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onSport = async () => {
     const SPORT = [['korb', '🏀', 'Freiwürfe', 'Hof'], ['streetball', '🏀', 'Streetball 3 gegen 3', 'Hof'], ['basket5', '🏀', 'Basketball 5 gegen 5', 'Hall des sports'], ['fussball5', '⚽', 'Straßenfußball 5 gegen 5', 'Käfig am Stade'],
       ['elfmeter', '🥅', 'Elfmeter', 'Stade'], ['volley', '🏐', 'Volleyball', 'Hall des sports'], ['tischtennis', '🏓', 'Tischtennis', 'Hof'], ['skate', '🛹', 'Skaten', 'Skate-Ecke'],
-      ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum'], ['ballrunde', '⚽', 'Ballrunde', 'Hof · kurz und schnell'], ['fangen', '🏃', 'Kettenfangen', 'Hof · 1 Minute'], ['computer', '🤖', 'Roboter-Labor', 'Informatikraum · 10 Lager'], ['bruecke', '🌉', 'Brücken bauen', 'Atelier · 6 Aufgaben'], ['keyboard', '🎹', 'Beat-Studio', 'Musikraum · eigene Musik']];
+      ['kicker', '⚽', 'Tischkicker', 'Pausenraum'], ['billard', '🎱', 'Billard', 'Pausenraum'], ['darts', '🎯', 'Darts', 'Pausenraum'], ['tanzen', '💃', 'Tanzfläche', 'Pausenraum'], ['ballrunde', '⚽', 'Ballrunde', 'Hof · kurz und schnell'], ['fangen', '🏃', 'Kettenfangen', 'Hof · 1 Minute'], ['muster', '🎨', 'Muster-Studio', 'Kunstraum · dein Bild in der Schule'], ['computer', '🤖', 'Roboter-Labor', 'Informatikraum · 10 Lager'], ['bruecke', '🌉', 'Brücken bauen', 'Atelier · 6 Aufgaben'], ['keyboard', '🎹', 'Beat-Studio', 'Musikraum · eigene Musik']];
     const liste = SPORT.map(([tu, sy, t, x]) => { const e = ia.liste.find((i) => i.tu === tu); return e ? { sy, t, x, e } : null; }).filter(Boolean);
     if (eisbahn && eisbahn.an()) { const e = ia.liste.find((i) => i.tu === 'eisSlalom'); if (e) liste.unshift({ sy: '⛸️', t: 'Eisbahn: Slalom', x: 'Innenhof · nur im Winter', e }); }
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
@@ -1122,12 +1125,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     profs: ['Lehrerzimmer', 'Laptop auf dem Tisch: Ergebnisse auf diesem Gerät (für Lehrpersonen)'],
     kantine: ['Kantine · Pausenraum', 'Tischkicker, Billard, Spielautomat und Tanzfläche'],
     werkstatt: ['Atelier', 'An der Werkbank: Brücken planen, bauen und testen'],
+    kunst: ['Kunstraum', 'An der Staffelei: Muster zeichnen und aufhängen'],
     informatik: ['Informatikraum', 'Am Computer: Lieferroboter programmieren'],
     musik: ['Musikraum', 'Am Keyboard: eigene Beats bauen · Schlagzeug: im Takt bleiben'],
     turnhalle: ['Hall des sports', 'Volleyball'], sepas: ['SePAS', 'Bonbon, der Schulhund, wohnt hier'],
   };
   function auftragZeigen(rid = raumAlt) {
-    if (rid === 'werkstatt') modellSetzen();
+    if (rid === 'werkstatt') modellSetzen(); if (!rid || rid === 'halle' || rid === 'kunst') galerieZeigen();
     const a = ORT_AUFGABE[rid] || (rid ? null : eisbahn && eisbahn.an() && steuerung.pos.z < -30 && Math.abs(steuerung.pos.x) < 30 ? ['Innenhof', 'Eisbahn: frei fahren, Pirouette drehen oder Slalom gegen die Uhr'] : ['Schulhof', 'Basketball, Tischtennis, Skaten · Stade: Fußball und Elfmeter']);
     const r = rid ? welt.raeume && welt.raeume.find && welt.raeume.find((x) => x.id === rid) : null;
     ui.auftrag({ kapitel: 'Annexe Junglinster', titel: a ? a[0] : (r && r.name) || 'Annexe', ziel: a ? a[1] : 'Hier kannst du dich umschauen.', ort: true });
@@ -2012,7 +2016,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
-    bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, hofbau, roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
+    bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, hofbau, musterStudio: () => musterStudio({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, haengt: galerieZeigen }), roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null);
