@@ -20,13 +20,22 @@ function Bau() {
   };
   return B;
 }
-function tonMaterial({ winkt = false, wind = false } = {}) {
+function tonMaterial({ winkt = false, wind = false, laub = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => { sh.uniforms.uZeit = ZEIT;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTon; attribute float aWink; attribute vec3 aTint; uniform float uZeit;')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aTint * color.rgb, aTon);')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;' + (winkt ? '\ntransformed.y += max(0.0, sin(uZeit * (5.0 + fract(ph) * 3.0) + ph)) * 0.16 * step(0.35, fract(ph * 0.37)); transformed.x += aWink * sin(uZeit * 8.0 + ph) * 0.16;' : '') + (wind ? '\ntransformed.x += sin(uZeit * 1.3 + ph) * 0.02 * transformed.y;' : '')); };
-  m.customProgramCacheKey = () => 'rw-ton' + (winkt ? 1 : 0) + (wind ? 1 : 0);
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;' + (winkt ? '\ntransformed.y += max(0.0, sin(uZeit * (5.0 + fract(ph) * 3.0) + ph)) * 0.16 * step(0.35, fract(ph * 0.37)); transformed.x += aWink * sin(uZeit * 8.0 + ph) * 0.16;' : '') + (wind ? '\ntransformed.x += sin(uZeit * 1.3 + ph) * 0.02 * transformed.y;' : ''));
+    if (laub) {   // Krone: Blattwerk aus Rauschen, helle Spitzen, dunkle Mitte, ausgefranster Rand
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRw = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRw; float rwH(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float rwN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(rwH(i), rwH(i + vec3(1, 0, 0)), f.x), mix(rwH(i + vec3(0, 1, 0)), rwH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(rwH(i + vec3(0, 0, 1)), rwH(i + vec3(1, 0, 1)), f.x), mix(rwH(i + vec3(0, 1, 1)), rwH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  if (diffuseColor.g > diffuseColor.r * 1.05) { float n1 = rwN(vRw * 5.0), n2 = rwN(vRw * 13.0), ka = abs(dot(normalize(vNormal), normalize(vViewPosition))); if (ka < (n2 * 0.6 + n1 * 0.4 - 0.3) * 1.1) discard;
+    diffuseColor.rgb *= (0.5 + 0.55 * n1 + 0.35 * n2) * (0.62 + 0.42 * smoothstep(2.3, 4.4, vRw.y)) * vec3(0.92, 0.86, 0.8); }`);
+    } };
+  m.customProgramCacheKey = () => 'rw-ton' + (winkt ? 1 : 0) + (wind ? 1 : 0) + (laub ? 'L' : '');
   return m;
 }
 function instanzen(geo, mat, n, weit = 260) { const im = new THREE.InstancedMesh(geo.clone(), mat, Math.max(1, n)), t = new Float32Array(Math.max(1, n) * 3).fill(1); im.geometry.setAttribute('aTint', new THREE.InstancedBufferAttribute(t, 3)); im.ton = (i, c) => { t[i * 3] = c.r; t[i * 3 + 1] = c.g; t[i * 3 + 2] = c.b; }; im._s = []; im._weit = weit; return im; }
@@ -145,7 +154,7 @@ export function baueStadt(k) {
   for (const sg of [-1, 1]) { G.add(bande(k, sg, W + 0.32, 0.16, 1.05, bM, 36)); G.add(bandMesh(T, sg > 0 ? W + 0.26 : -W - 0.38, sg > 0 ? W + 0.38 : -W - 0.26, 1, (s) => basisY(s, sg * W) + 1.08, new THREE.MeshLambertMaterial({ color: '#f3f1ea' }), 10)); }
   // Bäume, Laternen, Wimpelketten
   const baum = (() => { const B = Bau(), K = new THREE.IcosahedronGeometry(1, 1); B.teil(new THREE.CylinderGeometry(0.11, 0.2, 2.6, 8), '#6b4630', { y: 1.3, streu: 0.12 }); for (const [x, y, z, r] of [[0, 3.6, 0, 1.25], [0.75, 3.2, 0.35, 0.85], [-0.7, 3.25, -0.3, 0.9], [0.1, 4.5, -0.15, 0.95], [-0.25, 3.2, 0.8, 0.75], [0.3, 3.3, -0.8, 0.8]]) B.teil(K, '#3b6b2a', { x, y, z, sx: r, sy: r * 0.86, sz: r, oben: '#8fbf4a', streu: 0.16 }); B.teil(new THREE.BoxGeometry(1.2, 0.35, 1.2), '#b9ad98', { y: 0.17 }); return B.fertig(); })();
-  const nB = Math.ceil(T.L / 17) * 2, bIm = instanzen(baum, tonMaterial({ wind: true }), nB); let bi = 0; for (let s = 8; s < T.L; s += 17) for (const sg of [-1, 1]) { if (bi >= nB || rnd() < 0.12) continue; const q = 0.85 + rnd() * 0.45; setze(bIm, bi++, s + rnd() * 3, sg * (W + 3.7), basisY(s, sg * W) + 0.14, q, q, q, rnd() * 6); } bIm.count = bi; bIm.castShadow = true; G.add(bIm);
+  const nB = Math.ceil(T.L / 17) * 2, bIm = instanzen(baum, tonMaterial({ wind: true, laub: true }), nB); let bi = 0; for (let s = 8; s < T.L; s += 17) for (const sg of [-1, 1]) { if (bi >= nB || rnd() < 0.12) continue; const q = 0.85 + rnd() * 0.45; setze(bIm, bi++, s + rnd() * 3, sg * (W + 3.7), basisY(s, sg * W) + 0.14, q, q, q, rnd() * 6); } bIm.count = bi; bIm.castShadow = true; G.add(bIm);
   const lampe = Bau().teil(new THREE.CylinderGeometry(0.05, 0.09, 4.6, 8), '#26352f', { y: 2.3 }).teil(new THREE.CylinderGeometry(0.16, 0.2, 0.5, 8), '#26352f', { y: 0.25 }).teil(new THREE.CylinderGeometry(0.2, 0.13, 0.5, 6), '#fff0c4', { y: 4.85 }).teil(new THREE.ConeGeometry(0.3, 0.3, 6), '#26352f', { y: 5.24 }).teil(new THREE.BoxGeometry(0.04, 0.04, 1.1), '#26352f', { y: 3.6 }).teil(new THREE.BoxGeometry(0.02, 0.95, 0.42), '#ffffff', { y: 3.08, z: 0.32, t: 1 }).teil(new THREE.BoxGeometry(0.02, 0.95, 0.42), '#ffffff', { y: 3.08, z: -0.32, t: 1 }).fertig();
   const nL = Math.ceil(T.L / 24) * 2, lIm = instanzen(lampe, tonMaterial(), nL); let li = 0; for (let s = 16; s < T.L; s += 24) for (const sg of [-1, 1]) if (li < nL) { setze(lIm, li, s, sg * (W + 1.1), basisY(s, sg * W) + 0.14, 1, 1, 1, Math.PI / 2); lIm.ton(li++, F.set(['#d94f45', '#2f6db0', '#f2a53a', '#2fb8a8'][(li >> 1) % 4])); } lIm.count = li; lIm.castShadow = true; G.add(lIm);
   { const pos = [], col = [], a = new THREE.Vector3(), b = new THREE.Vector3(), P = ['#e85d4a', '#ffd166', '#2fb8a8', '#3b7dd8', '#ffffff', '#e86fa0'].map((x) => new THREE.Color(x)), D = W + 4.9;

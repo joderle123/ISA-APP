@@ -108,6 +108,7 @@ float grN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 vec3 grasFarbe(vec3 c, vec2 p) {
   float gr = smoothstep(1.3, 1.8, c.g / max(c.r, 0.02)), a = grN(p * 0.07) * 0.6 + grN(p * 0.21 + 9.0) * 0.4, b = grN(p * 0.13 + 31.0);
   vec3 z = c * vec3(1.12, 0.9, 0.62) * (0.7 + 0.5 * a); z = mix(z, z * vec3(1.34, 1.1, 0.72), smoothstep(0.6, 0.85, b) * 0.6);
+  z = mix(vec3(dot(z, vec3(0.3, 0.55, 0.15))), z, 0.84) * vec3(1.0, 0.93, 1.0);   // Wiese statt Neon
   return mix(c, z, gr);
 }`;
 export const WOLKEN_GLSL = `

@@ -181,7 +181,7 @@ const flaecheFrag = (statisch) => (fs) => fs
             float u = a.x > a.z ? vVeilPos.z : vVeilPos.x, u0 = a.x > a.z ? ofR.z : ofR.x, u1 = a.x > a.z ? ofR.w : ofR.y, ecke = max(min(u - u0, u1 - u), 0.0);
             float anz = max(1.0, floor((u1 - u0) / 3.4)), sch = (u1 - u0) / anz, du = (fract((u - u0) / sch) - 0.5) * sch, hoch = clamp(vVeilPos.y / 3.6, 0.0, 1.0);
             float kegel = exp(-du * du / (0.18 + 1.5 * (1.0 - hoch))) * smoothstep(0.1, 0.95, hoch);
-            c *= 1.0 - 0.3 * exp(-ecke * 2.2);
+            c *= 1.0 - 0.36 * exp(-ecke * 1.7);
             c *= mix(vec3(0.86, 0.88, 0.93), vec3(0.95, 0.94, 0.93), hoch) + vec3(0.24, 0.19, 0.11) * kegel;
           }
         }
@@ -199,6 +199,10 @@ const flaecheFrag = (statisch) => (fs) => fs
           float faser = texture2D(uDetail, vec2(q.x * 0.28, q.y * 0.9) + vers).b;
           c *= 0.74 + 0.52 * faser; c *= 0.97 + 0.06 * fein;
         } else c *= (0.95 + 0.1 * n.r) * (0.985 + 0.03 * fein);
+        if (a.y > 0.6 && vVeilPos.z > 44.0 && vVeilPos.z < 52.0 && vVeilPos.y < 0.12) {   // Fahrbahnmarkierung: abgefahren, Asphalt schaut durch
+          float ab = texture2D(uDetail, uv * vec2(2.3, 3.1)).r * 0.4 + texture2D(uDetail, uv * 9.0).g * 0.6, rad = exp(-pow(abs(abs(uv.y - 48.0) - 1.9) - 0.75, 2.0) * 5.0);
+          c = mix(c * (0.8 + 0.12 * n.r), vec3(0.2, 0.2, 0.21), smoothstep(0.58 - 0.08 * rad, 0.8, ab) * 0.6);
+        }
         // helle Kante: wirkt wie eine kleine Rundung
         float kl = min(hw, hh);
         if (kl > 0.012) {
@@ -207,6 +211,7 @@ const flaecheFrag = (statisch) => (fs) => fs
           c = mix(c, c * 1.22 + 0.035, k * 0.75);
         }
       }
+      if (drin && art < 2.5) c *= mix(vec3(0.76, 0.78, 0.84), vec3(1.1, 1.07, 1.0), clamp(ofN.y * 0.42 + 0.58, 0.0, 1.0)) * (0.84 + 0.16 * smoothstep(0.0, 0.9, vVeilPos.y));   // Möbel: Licht von oben, Dunkel unten
     }${statisch ? ` else {
       // Dinge aus den Modellpaketen (stehen fest): leichte Flecken und Korn statt glatter Farbflächen
       vec4 n = texture2D(uDetail, uv * 0.42);
@@ -462,7 +467,13 @@ vec3 rmSpiegel(vec3 p, vec3 R) {
     {   // Raumlicht: unter den Lampen hell, an den Wänden und in den Ecken dunkler
       vec2 dw = max(min(vGw.xz - uRa.xz, uRa.yw - vGw.xz), 0.0), k = clamp(floor((vGw.xz - uLa.xy) / uLa.zw + 0.5), vec2(0.0), uLb.xy), q = vGw.xz - uLa.xy - k * uLa.zw;
       float pool = uLb.z > 0.0 ? exp(-dot(q, q) / 2.6) : 0.4;
-      outgoingLight *= (1.0 - 0.34 * exp(-dw.x * 2.4)) * (1.0 - 0.34 * exp(-dw.y * 2.4)) * (vec3(0.87, 0.88, 0.92) + vec3(0.26, 0.22, 0.14) * pool);
+      outgoingLight *= (1.0 - 0.4 * exp(-dw.x * 2.0)) * (1.0 - 0.4 * exp(-dw.y * 2.0)) * (vec3(0.82, 0.835, 0.89) + vec3(0.34, 0.28, 0.17) * pool);
+      if (uSonneI.w > 0.01) {   // Tageslicht: Sonnenflecken unter den Südfenstern, kühler Himmelsschein an jeder Fensterwand
+        float zs = uFe.y * exp(-max(uRa.w - vGw.z, 0.0) * 0.42) + uFe.x * exp(-max(vGw.z - uRa.z, 0.0) * 0.42); outgoingLight += diffuseColor.rgb * vec3(0.78, 0.92, 1.05) * zs * 0.2 * uSonneI.w;
+        if (uFe.y > 0.5) { float t = (uRa.w - vGw.z) / uSonneI.z; vec3 h = vGw + uSonneI.xyz * t; float wx = abs(fract(h.x / 4.0) * 4.0 - 2.0), w = 0.014 + 0.014 * t;
+          float m = rmR(vec2(wx, h.y), vec2(-1.0, 1.0), vec2(0.8, 2.7), w) * smoothstep(0.03 - w, 0.03 + w, wx) * smoothstep(0.03 - w, 0.03 + w, abs(h.y - 2.15));
+          outgoingLight += diffuseColor.rgb * vec3(1.35, 1.08, 0.72) * m * uSonneI.w; }
+      }
     }
     vec3 R = normalize(vec3(V.x + (n.r - 0.5) * 0.04 * uRd.z, max(-V.y, 0.02), V.z + (n.b - 0.5) * 0.025 * uRd.z));
     float f = 0.05 + 0.55 * pow(1.0 - clamp(-V.y, 0.0, 1.0), 2.8);

@@ -13,6 +13,7 @@ import { baueRaumdeko } from './raumdeko.js';
 import { baueEinrichtung } from './einrichtung.js';
 import { KICKER_TISCH } from './kicker3d.js';
 import { BILLARD_TISCH } from './billard.js';
+import { landschaft, HERBST_FERN } from './landschaft.js';
 import { ART, artVonFarbe, terrazzo, windrose, glanzMaterial, raumMaterial, parkett, estrich, fischgraet, kleinFliesen, RAEUME, SCHNEE, lichtbahnen, glasShader, horizont } from './oberflaeche.js';
 import { schulstuhl, schraubstock, tischgestell } from './moebelform.js';
 import { PAUSE_ECKE, ARCADE } from './pausenraum.js';
@@ -110,7 +111,7 @@ export function schild(text, breite, hoehe, opt = {}) {
   return m;
 }
 
-export function baueWelt({ material, materialInnen, materialLaub, materialRund }) {
+export function baueWelt({ material, materialInnen, materialLaub, materialRund, niedrig = false }) {
   const B = baukasten();
   const { box, wand } = B;
   const gruppe = new THREE.Group(); gruppe.name = 'lycee-welt';
@@ -824,7 +825,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
   const tP = pflaster(), tR = rasen(), tA = asphalt();
   const rasenM = flaeche(tR, -110, 110, -120, 80, 0.003, 6, { wolken: true, gras: true }); gruppe.add(rasenM);
   // Wiesen bis zum Horizont (rund um das Schulgelände), damit am Rand der Welt keine Lücke bleibt
-  const fernRasen = flaeche(tR, -380, 380, -380, 380, -0.32, 14, { gras: true }); gruppe.add(fernRasen); const FERN = '#fff0b4'; fernRasen.material.color.set(FERN);
+  const fernRasen = flaeche(tR, -121, 121, -127, 91, -0.32, 14, { gras: true }); gruppe.add(fernRasen); const FERN = '#fff0b4'; fernRasen.material.color.set(FERN);
   let schneeT = null, pflasterT = null, fernSchnee = null; const fernGras = fernRasen.material.map; const rasenT = rasenM.material.map;
   const winterBoden = (an) => {   // Dezember: Rasen unter Schnee (Jugend-Kritik: „Schneeballschlacht auf grünem Gras“)
     if (an && !schneeT) { schneeT = schneeDecke(); schneeT.repeat.copy(rasenT.repeat); fernSchnee = schneeT.clone(); fernSchnee.repeat.copy(fernGras.repeat); fernSchnee.needsUpdate = true; }
@@ -853,7 +854,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund }
     const rose = new THREE.Mesh(new THREE.CircleGeometry(1.75, 48), glanzMaterial({ map: windrose() })); rose.rotation.x = -Math.PI / 2; rose.position.set(0, 0.1026, -9.6); rose.receiveShadow = true; rose.name = 'boden'; gruppe.add(rose);
     gruppe.add(lichtbahnen());
   }
-  const fern = horizont(); gruppe.add(fern);
+  const fern = horizont(); gruppe.add(fern); const land = landschaft({ niedrig, herbst: HERBST_FERN }); gruppe.add(land);
   raeume.filter((r) => /^(turnhalle|werkstatt|aula|lesesaal|musik|kunst|informatik|neubauFlur|gewaechshaus)$/.test(r.id)).reduce((l, r) => { const g = /musik|kunst|informatik|neubau/.test(r.id) && l.find((q) => q.neu); if (g) { g.x0 = Math.min(g.x0, r.x0); g.x1 = Math.max(g.x1, r.x1); g.z0 = Math.min(g.z0, r.z0); g.z1 = Math.max(g.z1, r.z1); } else l.push({ ...r, neu: /musik|kunst|informatik|neubau/.test(r.id) }); return l; }, []).slice(0, 6).forEach((r, i) => RAEUME.value[i].set(r.x0, r.x1, r.z0, r.z1));
   raeume.filter((r) => /^bogen/.test(r.id)).slice(0, 2).forEach((r, i) => RAEUME.value[6 + i].set(r.x0, r.x1, r.z0, r.z1));
   const tS = sportParkett(), tDi = parkett(), tFi = fischgraet(), fl = {}, bl = [];
