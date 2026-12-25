@@ -12780,5 +12780,11 @@
 "<button type=\"button\" data-tr=\"tafel\"><span>🎯</span><b>Kompass-Training</b><small>16 kurze Spiele, je 1 bis 2 Minuten</small></button><button type=\"button\" data-tr=\"klasse\"><span>🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button><button type=\"button\" data-tr=\"schloss\"><span>🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad</small></button><button type=\"button\" data-tr=\"ecken\"><span>⚖️</span><b>Zwickmühlen-Ecken</b><small>Für die Tafel: ganze Klasse, etwa 10 Minuten</small></button></div>": "<button type=\"button\" data-tr=\"tafel\"><span>🎯</span><b>Entraînement Boussole</b><small>16 petits jeux de 1 à 2 minutes</small></button><button type=\"button\" data-tr=\"klasse\"><span>🏆</span><b>Quiz de classe</b><small>Pour le tableau : 2 à 4 équipes, six manches, environ 15 minutes</small></button><button type=\"button\" data-tr=\"schloss\"><span>🔐</span><b>Quatre cadenas</b><small>Escape game pour 2 à 4 personnes, chacune avec son iPad</small></button><button type=\"button\" data-tr=\"ecken\"><span>⚖️</span><b>Les coins du dilemme</b><small>Pour le tableau : toute la classe, environ 10 minutes</small></button></div>",
 "🕳️ Boden weg! Quiz über dem Hof": "🕳️ Le sol s’ouvre ! Quiz au-dessus de la cour",
 "</b> Punkte": "</b> points",
-"Boden weg! Such den blauen Lichtstrahl auf dem Hof oder tipp oben auf „Lernen“: ein Quiz hoch über der Schule. Es bringt Jetons.": "Le sol s’ouvre ! Cherche le rayon bleu dans la cour ou touche « Apprendre » en haut : un quiz au-dessus de l’école. Il rapporte des jetons."
+"Boden weg! Such den blauen Lichtstrahl auf dem Hof oder tipp oben auf „Lernen“: ein Quiz hoch über der Schule. Es bringt Jetons.": "Le sol s’ouvre ! Cherche le rayon bleu dans la cour ou touche « Apprendre » en haut : un quiz au-dessus de l’école. Il rapporte des jetons.",
+" neue Laternen": " nouvelles lanternes",
+"Eine neue Laterne": "Une nouvelle lanterne",
+"</b><span>Für jedes Kapitel und jede Lektion, die du schaffst, hängt eine im Hof.</span>": "</b><span>Il y en a une dans la cour pour chaque chapitre et chaque leçon que tu termines.</span>",
+"Laterne": "lanterne",
+"Laternen": "lanternes",
+" im Hof</b><span>Jedes geschaffte Kapitel und jede Lektion hängt eine auf.</span><div>": " dans la cour</b><span>Chaque chapitre et chaque leçon terminés en ajoutent une.</span><div>"
 }

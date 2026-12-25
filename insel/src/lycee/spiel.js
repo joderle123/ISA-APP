@@ -51,6 +51,8 @@ import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } f
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
 import { createHofbau } from './hofbau.js';
+import { createLaternen } from './laternen.js';
+import { KOMPASS } from './kurs/kompass-daten.js';
 import { createBodenweg, PORTAL as BW_PORTAL } from './bodenweg.js';
 import { createSchneemann } from './schneemann.js';
 import { createEisbahn, auf as aufEisbahn, EIS as EISBAHN } from './eis.js';
@@ -1018,7 +1020,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const SPIELE = [['Tischkicker', M.kicker], ['Billard', M.billard], ['Tanzfläche', M.tanz], ['Kevin rennt', M.kevin], ['Elfmeter', M.elfmeterSpiele], ['Volleyball', M.volleySpiele], ['Basketball 5 gegen 5', M.basket5], ['Straßenfußball 5 gegen 5', M.fussball5], ['Streetball 3 gegen 3', M.streetball], ['Darts', M.darts], ['Skate-Downhill', M.skateCupLaeufe], ['Snowboard: Gipfel-Piste', M.snowCupLaeufe], ['Schneeballschlacht', M.schneeSpiele]].filter((x) => (x[1] || 0) > 0).sort((a, b) => b[1] - a[1]);
     const karten = [
       { sy: '📚', titel: 'Prüfungs-Training', wert: pt.length ? pt.length + ' Module' : 'noch keins', text: pt.length ? besiegt + '× den Probe-Test geschafft' : 'Saal 1.04 oder 🎟', farbe: '#2f6db0' },
-      { sy: '🧭', titel: 'Kompass', wert: kp.length + ' von 36', text: 'Kapitel vertieft (Aula)', farbe: '#7a4fd0' },
+      { sy: '🧭', titel: 'Kompass', wert: kp.length + ' von ' + Object.keys(KOMPASS).length, text: 'Kapitel vertieft (Aula)', farbe: '#7a4fd0' },
       { sy: '📝', titel: 'Arbeitsblätter', wert: String(blaetter), text: 'am eigenen Platz geübt', farbe: '#2fb8a8' },
       { sy: '🎓', titel: 'Lektionen', wert: String(Object.keys(S.lektionen || {}).length), text: 'Deutsch, Mathe, Français', farbe: '#d9693f' },
       { sy: '⭐', titel: 'Level', wert: 'Level ' + st.level, text: (S.jetonsGesamt || 0) + ' Jetons verdient – nur durchs Lernen', farbe: '#e0a12e' },
@@ -1926,10 +1928,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     };
   })();
   eisbahn = createEisbahn({ scene, camera, steuerung, ui, ton, vib, wucht, spieler: () => spieler });
-  hofbau = createHofbau({ scene, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), welt, statisten, blase: (sy, g) => emoteBlase(sy, g), zumBrett: () => brettZeigen(), raumFrei: () => !imGespraech && !ui.ebeneArt() && !welt.raumBei(steuerung.pos.x, steuerung.pos.z) });
+  hofbau = createHofbau({ laternen: () => laternen, scene, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), welt, statisten, blase: (sy, g) => emoteBlase(sy, g), zumBrett: () => brettZeigen(), raumFrei: () => !imGespraech && !ui.ebeneArt() && !welt.raumBei(steuerung.pos.x, steuerung.pos.z) });
   bodenweg = createBodenweg({ scene, camera, steuerung, ui, input, audio, ton, vib, zustand: () => S, sichern: () => sichern(), statisten, jetons: (n, w) => jetons(n, w), modulVon: (f) => { try { return fachStand({ de: 'deutsch', ma: 'mathe', fr: 'francais' }[f]).modul || 1; } catch (e) { return 1; } },
     belohnung: (n, von) => (n >= von * 0.75 ? JETON.runde : n >= von * 0.4 ? JETON.blatt : 0) });
   steuerung.onTanzTon = (h) => tanzTon(h);
+  const laternen = createLaternen({ scene, zustand: () => S, ui, ton, ABEND, steuerung, camera, drinnen: (x, z) => drinnen(x, z) });   // 🏮 eine je Kapitel/Lektion
   const schneemann = createSchneemann({ scene, steuerung, ui, ton, vib });   // Winter: Schneemann bauen auf dem Hof
   // ---------- Tanzfläche im Pausenraum (Kantine): 3×3 Leuchtfliesen, blinken beim Tanz-Spiel im Takt ----------
   const tanzFliesen = [];
@@ -2253,6 +2256,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     haustier.tick(dt, !!(laeuft && S && spieler && spieler.group.visible));
     if (laeuft && hofbau && S) { if (hofStand !== S) { hofStand = S; hofbau.alles(); } hofbau.tick(dt); }
     if (laeuft && bodenweg && !ui.ebeneArt()) bodenweg.tick(dt);
+    if (laeuft) laternen.tick(dt);
     schneemann.tick(dt, SAISON_AN.winter);
     if (eisbahn) eisbahn.tick(dt, SAISON_AN.winter && !saisonAlt, statisten);
     laub.tick(dt, laubAn);
@@ -2383,7 +2387,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
     schritte, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
-    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, get bodenweg() { return bodenweg; }, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
+    daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, get bodenweg() { return bodenweg; }, laternen, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },
     tt3d, fussball, volley, volley4, volleySpiel, verkehr, elfmeter, ballrunde, schneeball, schneeSpiel, streetball, streetballSpiel, basket5, basket5Spiel, korbSpiel, fussball5, fussball5Spiel, darts, dartsSpiel, rennen, rennenSpiel, skateWahl, snowSpiel, get fahrt() { return fahrt; }, get spieler() { return spieler; }, get statisten() { return statisten; }, musik,

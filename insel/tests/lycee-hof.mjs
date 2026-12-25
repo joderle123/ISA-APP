@@ -38,5 +38,8 @@ ok(await L(() => { const s = LYCEE.steuerung; s.teleport(44.2, 12, 0); s.pos.y =
 // Feuerwerk, Leute gehen zurück
 ok(await L(async () => { LYCEE.steuerung.teleport(19.5, 28.8, 0); LYCEE.hofbau.zuenden(); S(300); const f = LYCEE.hofbau.stand().fw.n > 4; S(500); return f && LYCEE.hofbau.stand().fw.t < 0; }), 'Feuerwerk läuft und endet');
 ok(await L(() => LYCEE.zustand.jetons) === 7, 'Geräte geben keine Jetons');
+// Laternen: eine je geschafftes Kapitel, feste Plätze, auf dem Hof steigen neue auf
+ok(await L(() => { const Z = LYCEE.zustand, l = LYCEE.laternen; const vor = l.zahl; Z.merke.km = Z.merke.km || {}; Z.merke.km.fertig = { ...(Z.merke.km.fertig || {}), 'KP05-1': {}, 'TEST-MA3': {} }; l.abgleich(); const a = l.zahl === vor + 2 && l.neue().length === 2, p = Z.merke.laternen.indexOf('KP05-1'); LYCEE.steuerung.teleport(-6, 10, 0); for (let i = 0; i < 400; i++) l.tick(1 / 60);
+  const j = l.je(); Z.merke.km.fertig = { 'KP01-1': {}, ...Z.merke.km.fertig }; l.abgleich(); return a && !l.neue().some((x) => x.i === p) && Z.merke.laternen.indexOf('KP05-1') === p && j[0].n >= 1 && j[2].n >= 1; }), 'Laternen: eine je Kapitel, feste Plätze');
 ok(!fehler.length, 'keine Seitenfehler ' + fehler.slice(0, 2).join(' | '));
 console.log(gut + ' ok, ' + rot + ' rot'); await browser.close(); process.exit(rot ? 1 : 0);

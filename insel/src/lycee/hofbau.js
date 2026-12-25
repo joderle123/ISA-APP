@@ -23,7 +23,7 @@ export const MEDAILLE = [[8, '🥇', 'Gold'], [12, '🥈', 'Silber'], [1e9, '�
 const TANZ = { x0: -32.5, z0: 19.4, n: 6 }, TON = [0, 3, 5, 7, 10, 12, 15, 17];
 const zeitText = (t) => t.toFixed(1).replace('.', ',') + ' s';
 
-export function createHofbau({ scene, steuerung, ui, input, audio, ton, vib, zustand, sichern, welt, statisten, blase, zumBrett, raumFrei, onBau = () => {} }) {
+export function createHofbau({ laternen = () => null, scene, steuerung, ui, input, audio, ton, vib, zustand, sichern, welt, statisten, blase, zumBrett, raumFrei, onBau = () => {} }) {
   const stand = () => { const S = zustand(); if (!S) return null; return (S.merke.hofbau = S.merke.hofbau || []); };
   const hat = (id) => { const l = stand(); return !!l && l.includes(id); };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), teile = {};
@@ -254,7 +254,9 @@ export function createHofbau({ scene, steuerung, ui, input, audio, ton, vib, zus
   }
   function tafel(camera, hinweis = '') {
     const S = zustand(), l = stand(), J = S.jetons || 0, frei = HOFBAU.filter((b) => !l.includes(b.id));
+    const L = laternen(), je = L ? L.je() : [], lz = je.reduce((a, x) => a + x.n, 0);
     const k = ui.ebeneAuf('hofbau', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><div class="hb-kopf"><div><h2>Unser Hof</h2><p>' + (hinweis || (frei.length ? 'Mit Jetons vom Lernen baust du den Hof aus. Was steht, bleibt.' : 'Alles gebaut. Der Hof gehört euch.')) + '</p></div><div class="hb-jet"><b>' + J + '</b><span>' + (J === 1 ? 'Jeton' : 'Jetons') + '</span></div></div>' +
+      (L ? '<div class="hb-lat"><b>🏮 ' + lz + ' ' + (lz === 1 ? 'Laterne' : 'Laternen') + ' im Hof</b><span>Jedes geschaffte Kapitel und jede Lektion hängt eine auf.</span><div>' + je.map((x) => '<i style="--f:' + x.farbe + '">' + x.name + ' ' + x.n + '</i>').join('') + '</div></div>' : '') +
       '<div class="hb-gitter">' + HOFBAU.map((b) => { const da = l.includes(b.id), vor = b.braucht && !l.includes(b.braucht), geht = !da && !vor && J >= b.preis;
         return '<button type="button" class="hb-karte ' + (da ? 'da' : geht ? 'geht' : 'zu') + '" data-b="' + b.id + '"><i>' + b.sy + '</i><b>' + b.name + '</b><span>' + b.text + '</span><em>' + (da ? '✓ Steht · hingehen' : vor ? 'Erst: ' + HOFBAU.find((x) => x.id === b.braucht).name : geht ? 'Bauen · ' + b.preis + ' Jetons' : b.preis + ' Jetons') + '</em>' + (da || geht || vor ? '' : '<u><s style="width:' + Math.round(J / b.preis * 100) + '%"></s></u>') + '</button>'; }).join('') + '</div>' +
       '<div class="hb-fuss"><button type="button" class="ly-btn ly-primaer" data-a="lernen">📚 Jetzt lernen und Jetons sammeln</button></div>');

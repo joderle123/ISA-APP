@@ -12776,5 +12776,11 @@
 "<button type=\"button\" data-tr=\"tafel\"><span>🎯</span><b>Kompass-Training</b><small>16 kurze Spiele, je 1 bis 2 Minuten</small></button><button type=\"button\" data-tr=\"klasse\"><span>🏆</span><b>Klassen-Quiz</b><small>Für die Tafel: 2 bis 4 Teams, sechs Runden, etwa 15 Minuten</small></button><button type=\"button\" data-tr=\"schloss\"><span>🔐</span><b>Vier Schlösser</b><small>Escape-Game für 2 bis 4 Personen, jede mit eigenem iPad</small></button><button type=\"button\" data-tr=\"ecken\"><span>⚖️</span><b>Zwickmühlen-Ecken</b><small>Für die Tafel: ganze Klasse, etwa 10 Minuten</small></button></div>": "<button type=\"button\" data-tr=\"tafel\"><span>🎯</span><b>Compass training</b><small>16 short games, 1 to 2 minutes each</small></button><button type=\"button\" data-tr=\"klasse\"><span>🏆</span><b>Class quiz</b><small>For the board: 2 to 4 teams, six rounds, about 15 minutes</small></button><button type=\"button\" data-tr=\"schloss\"><span>🔐</span><b>Four locks</b><small>Escape game for 2 to 4 people, each with their own iPad</small></button><button type=\"button\" data-tr=\"ecken\"><span>⚖️</span><b>Dilemma corners</b><small>For the board: whole class, about 10 minutes</small></button></div>",
 "🕳️ Boden weg! Quiz über dem Hof": "🕳️ Floor drop! Quiz above the yard",
 "</b> Punkte": "</b> points",
-"Boden weg! Such den blauen Lichtstrahl auf dem Hof oder tipp oben auf „Lernen“: ein Quiz hoch über der Schule. Es bringt Jetons.": "Floor drop! Look for the blue beam in the yard or tap “Learn” at the top: a quiz high above the school. It earns tokens."
+"Boden weg! Such den blauen Lichtstrahl auf dem Hof oder tipp oben auf „Lernen“: ein Quiz hoch über der Schule. Es bringt Jetons.": "Floor drop! Look for the blue beam in the yard or tap “Learn” at the top: a quiz high above the school. It earns tokens.",
+" neue Laternen": " new lanterns",
+"Eine neue Laterne": "A new lantern",
+"</b><span>Für jedes Kapitel und jede Lektion, die du schaffst, hängt eine im Hof.</span>": "</b><span>One hangs in the yard for every chapter and every lesson you finish.</span>",
+"Laterne": "lantern",
+"Laternen": "lanterns",
+" im Hof</b><span>Jedes geschaffte Kapitel und jede Lektion hängt eine auf.</span><div>": " in the yard</b><span>Every chapter and every lesson you finish adds one.</span><div>"
 }
