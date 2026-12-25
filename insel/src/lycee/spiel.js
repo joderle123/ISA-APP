@@ -442,6 +442,27 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'menschen', stil: 'Casual2', haut: '#c99a72', haar: '#2b1d14', oben: '#e85d75', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7, steht: [4.2, -17.2, Math.PI, 'handy'] },
     // Halle: liest an der Pinnwand
     { modell: 'frauen', stil: 'Casual', haut: '#c99a72', haar: '#2b1d14', oben: '#e9c46a', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.62, steht: [-6.7, -12.4, -Math.PI / 2, 'handy'] },
+    // Eingangshalle in der Pause (25.12.2026): drei im Kreis, zwei an den Spinden, zwei kommen und gehen – der erste Eindruck soll leben
+    { modell: 'frauen', stil: 'Casual', haut: '#9b6a45', haar: '#1b1410', oben: '#2fb8a8', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.63, steht: [-3.6, -8.5, -2.86, 'redet'], halle: true },
+    { modell: 'menschen', stil: 'Casual2', haut: '#f1c7a2', haar: '#6b4e3a', oben: '#d9693f', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.72, frisur: 'locken', steht: [-4.55, -9.35, 1.25, 'redet'], halle: true },
+    { modell: 'menschen', stil: 'Casual', haut: '#c68e64', haar: '#1b1410', oben: '#4f88c8', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.69, steht: [-3.2, -9.8, -0.55, 'redet'], halle: true },
+    { modell: 'frauen', stil: 'Adventurer', haut: '#e8bf9a', haar: '#a0522d', oben: '#9b7bc8', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.61, steht: [-2.3, -16.7, 1.9, 'redet'], halle: true },
+    { modell: 'menschen', stil: 'Beach', haut: '#8d5a3b', haar: '#1b1410', oben: '#e9c46a', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.74, steht: [-1.3, -16.9, -1.75, 'handy'], halle: true },
+    { modell: 'frauen', stil: 'Casual', haut: '#f3d2b5', haar: '#d9b36a', oben: '#e0384f', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.65, weg: [[1.3, -7.5], [1.1, -14.6], [12, -14.4], [1.1, -14.6], [1.3, -7.5], [1.2, 2.5]], tempo: 1.2 },
+    { modell: 'menschen', stil: 'Casual2', haut: '#d8a982', haar: '#2b1d14', oben: '#3fa66b', unten: '#4a4f5c', schuhe: '#2b2b2b', hoehe: 1.71, weg: [[-1.6, -13], [-1.4, 2.6], [-1.6, -13], [-14, -14.4]], tempo: 1.3 },
+    // Sporthalle (Bank), Aula, Bibliothek, Musikraum, Saal 1.04: überall ein paar Leute, immer am Rand
+    { modell: 'frauen', stil: 'Casual', haut: '#c68e64', haar: '#1b1410', oben: '#3f78b8', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.62, steht: [39.0, -6.6, 3.14, 'sitzt'] },
+    { modell: 'menschen', stil: 'Casual2', haut: '#e8bf9a', haar: '#3a2a1c', oben: '#e0584f', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.73, steht: [42.2, -6.6, 3.14, 'sitzt'] },
+    { modell: 'menschen', stil: 'Beach', haut: '#8d5a3b', haar: '#1b1410', oben: '#3fa66b', unten: '#4a4f5c', schuhe: '#ffffff', hoehe: 1.75, steht: [34.8, -13.4, 1.57, 'sitzt'] },
+    { modell: 'frauen', stil: 'Adventurer', haut: '#f1c7a2', haar: '#8a5a3a', oben: '#e9c46a', unten: '#2b2b33', schuhe: '#f2f2f2', hoehe: 1.6, steht: [-15.6, -60.4, 3.14, 'sitzt'] },
+    { modell: 'frauen', stil: 'Casual', haut: '#9b6a45', haar: '#1b1410', oben: '#e85d75', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.63, steht: [-16.8, -60.4, 3.14, 'sitzt'] },
+    { modell: 'menschen', stil: 'Casual', haut: '#d8a982', haar: '#6b4e3a', oben: '#5f8fc8', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7, steht: [-11, -22.9, 1.57, 'sitzt'] },
+    { modell: 'frauen', stil: 'Casual', haut: '#e0b48c', haar: '#c9a15a', oben: '#2fb8a8', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.61, steht: [-8, -21.9, -1.57, 'sitzt'] },
+    { modell: 'menschen', stil: 'Casual2', haut: '#c68e64', haar: '#2b1d14', oben: '#9b7bc8', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.68, steht: [-13.7, -19.8, 0, 'sitzt'] },
+    { modell: 'frauen', stil: 'Adventurer', haut: '#8d5a3b', haar: '#1b1410', oben: '#ffd166', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.62, steht: [51.7, -55.8, 2.8, 'sitzt'] },
+    { modell: 'menschen', stil: 'Casual', haut: '#f3d2b5', haar: '#a0522d', oben: '#4f88c8', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.71, steht: [52.8, -56.2, 3, 'sitzt'] },
+    { modell: 'frauen', stil: 'Casual', haut: '#c99a72', haar: '#2b1d14', oben: '#d9693f', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.6, steht: [-20, -21, -1.57, 'sitzt'] },
+    { modell: 'menschen', stil: 'Beach', haut: '#e8bf9a', haar: '#5a3a24', oben: '#3fa6a0', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7, steht: [-17.9, -21, -1.57, 'sitzt'] },
     // Neubau: malt an der Staffelei, sitzt am PC; Lesesaal: zwei lesen
     { modell: 'frauen', stil: 'Casual', haut: '#e0b48c', haar: '#7a4a2a', oben: '#e9b949', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.6, steht: [60.0, -51.3, Math.PI, 'redet'] },
     { modell: 'menschen', stil: 'Casual2', haut: '#c68e64', haar: '#1b1410', oben: '#4f88c8', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.66, steht: [50.0, -43.85, Math.PI, 'sitzt'] },
@@ -454,7 +475,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'menschen', stil: 'Casual', haut: '#f1c7a2', haar: '#7a4a2a', oben: '#e0584f', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.74, kopf: 'muetze', kopfFarbe: '#2d5a8c', schal: '#ffd166', eis: { cx: -10, cz: -45.4, rx: 3.8, rz: 2.35, ph: 2.2, tempo: 0.5 } },
     { modell: 'frauen', stil: 'Adventurer', haut: '#8d5a3b', haar: '#1b1410', oben: '#6b7fd0', unten: '#2b2b33', schuhe: '#ffffff', hoehe: 1.6, kopf: 'muetze', kopfFarbe: '#e9b949', schal: '#3fa6a0', eis: { cx: -10, cz: -45.4, rx: 2.6, rz: 1.4, ph: 4.3, tempo: 0.46 } });
   let brett = null;
-  async function statistenLaden() {
+  async function statistenLaden() { const t0 = performance.now();
     for (const d of STATISTEN) {
       const f = await ladePerson(veil, mitWinter(d));
       if (f.saison && winterAn) f.saison(true);
@@ -477,6 +498,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       } else f.spiele('Walk', { tempo: d.tempo / 1.4 });
       statisten.push(x);
     }
+    statisten.ladeMs = performance.now() - t0;
   }
   const _wp = new THREE.Vector3();
   const _weit = new THREE.Vector3(1e5, 0, 1e5);
@@ -548,7 +570,17 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     }
     zifferblatt(uhrBild.jetzt, h); zifferblatt(uhrBild.halle, h);
   }
+  // Kleine Reaktionen: wer in deiner Nähe steht oder sitzt und redet, lacht oder winkt ab und zu (ein Zeichen über dem Kopf, kein Text)
+  const STIMMUNG = ['😂', '😄', '👍', '🎵', '⚽', '🍕', '🤔', '😮', '😎']; let stimmT = 3, begruesst = false, stimmWer = null;
+  function stimmung(dt) {
+    if (!laeuft || ui.ebeneArt() || imGespraech || (stimmT -= dt) > 0) return; stimmT = 5 + Math.random() * 6;
+    const sp = steuerung.pos, da = statisten.filter((x) => x.d.steht && !x.weg && !x.quiz && !x.hof && !x.parkt && /redet|sitzt/.test(x.d.steht[3]) && x !== stimmWer && x.f.group.children[0] && x.f.group.children[0].visible && Math.hypot(x.f.group.position.x - sp.x, x.f.group.position.z - sp.z) < 9);
+    if (!da.length) return;
+    if (!begruesst) { const x = da.find((y) => y.d.halle); if (x) { begruesst = true; stimmWer = x; zurueckWinken(x); emoteBlase('👋', x.f.group); return; } }
+    const x = stimmWer = da[Math.floor(Math.random() * da.length)]; emoteBlase(STIMMUNG[Math.floor(Math.random() * STIMMUNG.length)], x.f.group, x.d.steht[3] === 'sitzt' ? 1.6 : 2.2);
+  }
   function statistenBewegen(dt) {
+    if (!quizLauf()) stimmung(dt);
     for (const x of statisten) {
       if (x.weg) continue;
       if (x.quiz) continue;   // spielt gerade „Boden weg!“ (bodenweg.js bewegt sie)
