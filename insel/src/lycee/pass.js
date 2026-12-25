@@ -28,6 +28,7 @@ export const ABZEICHEN = [
   { id: 'muster1', sy: '🎨', t: 'Ausgestellt', hinweis: 'Im Kunstraum ein Muster aufhängen', test: (S) => ((m(S).muster || {}).bilder || []).length >= 1 },
   { id: 'beet1', sy: '🌱', t: 'Erste Ernte', hinweis: 'Im Gewächshaus säen, lernen, ernten', test: (S) => Object.keys((m(S).beet || {}).ernte || {}).length >= 1 },
   { id: 'beet6', sy: '🌈', t: 'Alle Sorten', hinweis: 'Jede der 6 Pflanzen einmal ernten', test: (S) => Object.keys((m(S).beet || {}).ernte || {}).length >= 6 },
+  { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },
 ];
 
