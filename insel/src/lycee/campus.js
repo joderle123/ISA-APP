@@ -181,7 +181,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     for (let i = 0; i < 9; i++) P('eigen/tomate', 11.6 + i * 0.85, -48.6 + (i % 2 ? 0.18 : -0.18), i * 1.3, { h: 1.25 + (i % 3) * 0.12, y: 0.47 });
     for (let i = 0; i < 6; i++) for (const d of [-0.24, 0.24]) P('eigen/salat', 11.5 + i * 0.52 + (d > 0 ? 0.2 : 0), -45.6 + d, i * 2.1 + d, { s: 0.46, y: 0.47 });
     for (let i = 0; i < 4; i++) for (const d of [-0.24, 0.24]) P('eigen/kraeuter', 14.95 + i * 0.42, -45.6 + d, i * 1.7 + d, { s: 0.4, y: 0.47 });
-    ['Rot', 'Gelb', 'Lila', 'Rot', 'Gelb'].forEach((f, i) => P('eigen/blumen' + f, 16.95 + i * 0.42, -45.6 + (i % 2 ? 0.2 : -0.2), i, { h: 0.36, y: 0.47 }));
+    // rechts im vorderen Beet: sechs freie Plätze zum Selbersäen (beet.js)
     P('mk/pottedPlant', 10.6, -43.6, 0.4, { h: 1.35, fest: 0.2 }); P('mk/pottedPlant', 19.4, -49.4, 2.1, { h: 1.5, fest: 0.2 });
     { const g = new THREE.CylinderGeometry(0.15, 0.17, 0.3, 16); g.translate(19.35, 0.24, -44.1); geo(g, C.rot, 'innen'); const t = new THREE.CylinderGeometry(0.018, 0.028, 0.42, 8); t.rotateZ(0.95); t.translate(19.08, 0.33, -44.1); geo(t, C.rot, 'innen'); const h = new THREE.TorusGeometry(0.12, 0.016, 6, 16, Math.PI); h.translate(19.35, 0.39, -44.1); geo(h, C.metallDunkel, 'innen'); }   // Gießkanne
     const t = schild('Schulgarten', 1.8, 0.42, { bg: '#3fa66b', schrift: 'bold 110px system-ui' }); t.position.set(15, 2.85, Z1 + 0.06); schilder.push(t);

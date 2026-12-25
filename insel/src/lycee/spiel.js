@@ -54,6 +54,7 @@ import { createHofbau } from './hofbau.js';
 import { createFangen } from './fangen.js';
 import { beatStudio } from './beat.js';
 import { roboLabor } from './robo.js';
+import { createBeet } from './beet.js';
 import { musterStudio, createGalerie } from './muster.js';
 import { createLieferbot } from './lieferbot.js';
 import { brueckenbau, brueckenModell } from './bruecke.js';
@@ -295,6 +296,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const quizLauf = () => !!((bodenweg && bodenweg.aktiv()) || (fangen && fangen.aktiv()));
   let fangen = null;   // Kettenfangen auf dem Hof (fangen.js)
   let bodenweg = null;   // Boden weg! (bodenweg.js): Quiz-Arena über dem Hof
+  let beet = null;     // eigenes Beet im Gewächshaus (beet.js): wächst durch Lernen
   let hofbau = null;   // Unser Hof (hofbau.js): mit Jetons vom Lernen gebaute Spielgeräte
   const tiere = createTiere({ scene, steuerung, wolken3d: q.name === "low" });
   // Bonbon, der Schulhund der SePAS (hund.js): Körbchen neben dem Regal
@@ -595,6 +597,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const lieferbot = createLieferbot(scene), botAn = () => { const r = S && S.merke && S.merke.robo; return !!r && Object.keys(r.st || {}).length >= 4; };
   function statistenBewegen(dt) {
     lieferbot.update(dt, botAn(), steuerung.pos, statisten.map((x) => x.f.group.position), (g) => emoteBlase('📦', g, 1.1));
+    if (beet) beet.update(dt, Math.hypot(steuerung.pos.x - 17.7, steuerung.pos.z + 45.6) < 14);
     if (!quizLauf()) stimmung(dt);
     for (const x of statisten) {
       if (x.weg) continue;
@@ -1109,7 +1112,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Jetons gibt es nur fürs Lernen (Blätter, Lektionen, Trainings, Kompass). Sie werden nie weniger, außer man kauft im Shop.
   function jetons(n, warum) {
     if (!n) return;
-    S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; sichern();
+    S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; S.merke.lernMal = (S.merke.lernMal || 0) + 1; if (beet) beet.gelernt(); sichern();
     ui.toastLeise('<b>+' + n + ' Jeton' + (n > 1 ? 's' : '') + '</b><span>' + warum + ' · Du hast ' + S.jetons + '.</span>' + (hofbau && hofbau.naechstes() ? '<span class="hb-ziel">' + hofbau.naechstes() + '</span>' : ''), 'ly-t-ent');
     if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>🏗️ Dafür sind Jetons</b><span>An der Bautafel vor dem Eingang baust du damit den Hof aus. In der Garderobe (oben unter „Mehr“) kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
   }
@@ -1126,13 +1129,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     profs: ['Lehrerzimmer', 'Laptop auf dem Tisch: Ergebnisse auf diesem Gerät (für Lehrpersonen)'],
     kantine: ['Kantine · Pausenraum', 'Tischkicker, Billard, Spielautomat und Tanzfläche'],
     werkstatt: ['Atelier', 'An der Werkbank: Brücken planen, bauen und testen'],
+    gewaechshaus: ['Gewächshaus', 'Eigene Pflanzen säen: Sie wachsen, wenn du lernst'],
     kunst: ['Kunstraum', 'An der Staffelei: Muster zeichnen und aufhängen'],
     informatik: ['Informatikraum', 'Am Computer: Lieferroboter programmieren'],
     musik: ['Musikraum', 'Am Keyboard: eigene Beats bauen · Schlagzeug: im Takt bleiben'],
     turnhalle: ['Hall des sports', 'Volleyball'], sepas: ['SePAS', 'Bonbon, der Schulhund, wohnt hier'],
   };
   function auftragZeigen(rid = raumAlt) {
-    if (rid === 'werkstatt') modellSetzen(); if (!rid || rid === 'halle' || rid === 'kunst') galerieZeigen();
+    if (rid === 'werkstatt') modellSetzen(); if (!rid || rid === 'halle' || rid === 'kunst') galerieZeigen(); if (beet) beet.zeige();
     const a = ORT_AUFGABE[rid] || (rid ? null : eisbahn && eisbahn.an() && steuerung.pos.z < -30 && Math.abs(steuerung.pos.x) < 30 ? ['Innenhof', 'Eisbahn: frei fahren, Pirouette drehen oder Slalom gegen die Uhr'] : ['Schulhof', 'Basketball, Tischtennis, Skaten · Stade: Fußball und Elfmeter']);
     const r = rid ? welt.raeume && welt.raeume.find && welt.raeume.find((x) => x.id === rid) : null;
     ui.auftrag({ kapitel: 'Annexe Junglinster', titel: a ? a[0] : (r && r.name) || 'Annexe', ziel: a ? a[1] : 'Hier kannst du dich umschauen.', ort: true });
@@ -2017,7 +2021,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
-    bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, hofbau, musterStudio: () => musterStudio({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, haengt: galerieZeigen }), roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
+    bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, hofbau, beet: () => beet, musterStudio: () => musterStudio({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, haengt: galerieZeigen }), roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
       if (fahrt) absteigen(); ui.hinweis(null);
@@ -2046,6 +2050,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     tt3d: ttSpiel,
     bekannte: () => MITSPIELER_LISTE,
     partner: () => null });
+  beet = createBeet({ scene, ui, zustand: () => S, sichern: () => sichern(), ton, vib, ia });
   let iaNah = null;
   // Bonbon, der Schulhund der SePAS: streicheln (ohne Gespräch)
   function hundBesuch() {
@@ -2438,7 +2443,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = { training, klassenTurnier, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
+  window.LYCEE = { training, testJetons: params.has('test') ? (n, w) => jetons(n, w) : undefined, klassenTurnier, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
