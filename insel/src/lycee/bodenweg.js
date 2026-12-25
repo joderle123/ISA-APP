@@ -38,6 +38,7 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; for (const r of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.84), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(0, 2.75, r ? -0.01 : 0.01); m.rotation.y = r; P.add(m); } }
 
   const pfeil = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), new THREE.MeshBasicMaterial({ color: '#ffd23f', toneMapped: false })); pfeil.rotation.x = Math.PI; pfeil.visible = false; pfeil.userData.immer = true; scene.add(pfeil);   // Pfeil über der eigenen Figur
+  const pfeil2 = pfeil.clone(); pfeil2.material = new THREE.MeshBasicMaterial({ color: '#36e0d0', toneMapped: false }); pfeil2.userData.immer = true; scene.add(pfeil2);   // zweite Person am selben Gerät
   let A = null;   // laufende Runde
   const an = () => !!A;
   function tafelMalen(p, text, zustandT = '') {
@@ -54,16 +55,17 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
   // ---------- Auswahl ----------
   function wahl() {
     return new Promise((ok) => {
-      const S = zustand(), M = S.merke.bodenweg = S.merke.bodenweg || { best: {} }; let f = M.f || 'ma', code = M.code || '', uhr = M.uhr !== false;
+      const S = zustand(), M = S.merke.bodenweg = S.merke.bodenweg || { best: {} }; let f = M.f || 'ma', code = M.code || '', uhr = M.uhr !== false, duo = false;
       const eigen = ausPaket(paket(), 99).length >= 4 ? [{ id: 'eigen', name: '📝 Eure Klasse', themen: [{ code: 'EIGEN', kurz: '★', t: paket().titel }] }] : [], offen = Object.values(M.wieder || {}).reduce((a, l) => a + l.length, 0), meine = offen >= 4 ? [{ id: 'meine', name: '🔁 Meine Fragen', themen: [{ code: 'MEINE', kurz: String(offen), t: 'Was beim letzten Mal noch nicht saß' }] }] : [], FL = [...eigen, ...FAECHER_BW, ...meine];
       const zeig = () => {
         const F = FL.find((x) => x.id === f) || FL[0]; if (!F.themen.some((t) => t.code === code)) { const m = f === 'kp' ? null : F.themen.find((t) => t.kurz === 'M' + modulVon(f)); code = (m || F.themen[0]).code; } const T = F.themen.find((t) => t.code === code), best = M.best[code];
         const k = ui.ebeneAuf('bw', '<button type="button" class="ly-zu" aria-label="Schließen">✕</button><h2>Boden weg!</h2><p class="bw-regel">Lauf auf die richtige Antwort. Unter den falschen verschwindet der Boden.</p>' +
           '<div class="bw-fach">' + FL.map((x) => '<button type="button" data-f="' + x.id + '" class="' + (x.id === f ? 'an' : '') + '">' + x.name + '</button>').join('') + '</div><div class="bw-modul">' + (F.themen.length < 2 ? [] : F.themen).map((t) => '<button type="button" data-c="' + t.code + '" class="' + (t.code === code ? 'an' : '') + '">' + t.kurz + (M.best[t.code] ? '<i>⭐</i>' : '') + '</button>').join('') + '</div>' +
-          '<p class="bw-thema"><b>' + esc(T.t) + (T.code === 'MEINE' ? ' · ' + T.kurz : '') + '</b>' + (best ? ' · Rekord ' + best + ' Punkte' : '') + '</p><div class="bw-uhr"><button type="button" data-u="1" class="' + (uhr ? 'an' : '') + '">⏱ Mit Uhr</button><button type="button" data-u="0" class="' + (uhr ? '' : 'an') + '">🧘 Ohne Uhr</button></div><button type="button" class="ly-btn ly-primaer bw-los">Los</button>');
+          '<p class="bw-thema"><b>' + esc(T.t) + (T.code === 'MEINE' ? ' · ' + T.kurz : '') + '</b>' + (best ? ' · Rekord ' + best + ' Punkte' : '') + '</p><div class="bw-uhr"><button type="button" data-u="1" class="' + (uhr ? 'an' : '') + '">⏱ Mit Uhr</button><button type="button" data-u="0" class="' + (uhr ? '' : 'an') + '">🧘 Ohne Uhr</button></div><div class="bw-uhr"><button type="button" data-d="0" class="' + (duo ? '' : 'an') + '">Allein</button><button type="button" data-d="1" class="' + (duo ? 'an' : '') + '">👥 Zu zweit an diesem iPad</button></div><button type="button" class="ly-btn ly-primaer bw-los">Los</button>');
         k.querySelector('.ly-zu').onclick = () => { ui.ebeneZu(); ok(null); };
         k.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { f = b.dataset.f; code = ''; ton('click'); zeig(); }; }); k.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { code = b.dataset.c; ton('click'); zeig(); }; }); k.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { uhr = b.dataset.u === '1'; ton('click'); zeig(); }; });
-        k.querySelector('.bw-los').onclick = () => { M.f = f; M.code = code; M.uhr = uhr; sichern(); ui.ebeneZu(); ok({ code, uhr, thema: T.t }); };
+        k.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { duo = b.dataset.d === '1'; ton('click'); zeig(); }; });
+        k.querySelector('.bw-los').onclick = () => { M.f = f; M.code = code; M.uhr = uhr; sichern(); ui.ebeneZu(); ok({ code, uhr: uhr || duo, duo, thema: T.t }); };
       }; zeig();
     });
   }
@@ -86,21 +88,26 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
       if (n.tut !== tut) { n.tut = tut; if (tut === 'fall') { n.wirbel = (Math.random() - 0.5) * 6; } else n.x.f.spiele(tut === 'jubel' ? 'Tanzen' : tut, tut === 'Run' ? { tempo: 1 } : {}); } if (tut === 'fall' && n.x.f.standbild) n.x.f.standbild('Run', 0.34);
       g.position.copy(n.p); n.x.h.x = 1e5; n.x.f.update(dt); }
   }
-  function leutePlanen() { const F = A.f, n = F.antworten.length; for (const q of A.leute) { q.jubel = 0; const gut = Math.random() < q.koennen; let w = gut ? F.richtig : Math.floor(Math.random() * n); const sp = platten[w]; q.wahl = w; q.ziel = new THREE.Vector3(sp.x + (Math.random() - 0.5) * 3.3, 0, TZ + (Math.random() - 0.35) * 3); q.wann = A.zeit * (0.18 + Math.random() * 0.5); q.um = !gut && Math.random() < 0.25 ? A.zeit * 0.8 : 0; } }
+  function leutePlanen() { const F = A.f, n = F.antworten.length; for (const q of A.leute) { q.jubel = 0; if (A.duo && q === A.duo.n) { q.ziel = null; q.um = 0; continue; } const gut = Math.random() < q.koennen; let w = gut ? F.richtig : Math.floor(Math.random() * n); const sp = platten[w]; q.wahl = w; q.ziel = new THREE.Vector3(sp.x + (Math.random() - 0.5) * 3.3, 0, TZ + (Math.random() - 0.35) * 3); q.wann = A.zeit * (0.18 + Math.random() * 0.5); q.um = !gut && Math.random() < 0.25 ? A.zeit * 0.8 : 0; } }
 
   // ---------- Anzeige ----------
   let hud = null;
   function hudBau() { hud = document.createElement('div'); hud.className = 'bw-hud'; hud.innerHTML = '<button type="button" class="bw-raus" aria-label="Beenden">✕</button><div class="bw-karte"><div class="bw-kopf"><span class="bw-nr"></span><span class="bw-pkt"></span></div><p class="bw-frage"></p><div class="bw-balken"><i></i></div><div class="bw-warum" hidden></div></div>'; document.body.appendChild(hud); document.body.classList.add('bw-an'); hud.querySelector('.bw-raus').onclick = () => ende(true); }
   const $ = (q) => hud.querySelector(q);
   function frageZeigen() { const f = A.f, mit = esc(f.frage).replace(/_{2,}/g, '<u></u>'); $('.bw-nr').textContent = f.nochmal ? '🔁 Noch einmal' : f.alt ? '🔁 Vom letzten Mal' : 'Frage ' + Math.min(ANZAHL, A.nr) + ' von ' + ANZAHL; $('.bw-frage').innerHTML = (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + mit; $('.bw-warum').hidden = true; $('.bw-karte').className = 'bw-karte'; punkteZeigen(); }
-  function punkteZeigen() { $('.bw-pkt').textContent = A.punkte + (A.serie > 1 ? '  🔥 ' + A.serie : ''); }
+  // zu zweit: jede Seite hat ihre Farbknöpfe, die Figur läuft von selbst dorthin; umentscheiden geht bis zum Schluss
+  function tippe(seite, i) { if (!A || !A.duo || A.phase !== 'frage' || i >= A.f.antworten.length) return; const D = A.duo, z = { x: platten[i].x + (seite ? 0.8 : -0.8), z: TZ + 0.4 }; if (D.wahl[seite] === i) return; D.wahl[seite] = i; D.t[seite] = A.t; if (seite) { D.n.ziel = new THREE.Vector3(z.x, 0, z.z); D.n.wann = 0; } else steuerung.fern = z; ton('klick'); knoepfe(); }
+  function knoepfe() { if (!hud || !A.duo) return; hud.querySelectorAll('.bw-seite').forEach((s, k) => s.querySelectorAll('button').forEach((b, i) => { b.hidden = !A.f || i >= A.f.antworten.length; b.classList.toggle('an', A.duo.wahl[k] === i); })); }
+  document.addEventListener('keydown', (e) => { if (!A || !A.duo || e.repeat) return; const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].indexOf(e.code); if (i >= 0) tippe(i > 3 ? 1 : 0, i % 4); });
+  function punkteZeigen() { if (A.duo) { $('.bw-pkt').innerHTML = '<em class="l">' + A.punkte + '</em> : <em class="r">' + A.duo.punkte + '</em>'; return; } $('.bw-pkt').textContent = A.punkte + (A.serie > 1 ? '  🔥 ' + A.serie : ''); }
 
   // ---------- Ablauf ----------
   function naechste() {
     if (!A.schlange.length) { ende(false); return; }
     A.f = A.schlange.shift(); if (!A.f.nochmal) A.nr++; A.phase = 'frage'; A.t = 0; A.zeit = zeitBW(A.f, A.leicht); A.tick = 99; A.fest = 0;
     plattenStellen(A.f.antworten.length); platten.forEach((p) => { if (p.i < A.f.antworten.length) tafelMalen(p, A.f.antworten[p.i]); });
-    frageZeigen(); leutePlanen(); if (A.beat) A.beat.setStufe(A.serie > 2 ? 2 : 1); ton('pling');
+    if (A.duo) { A.duo.wahl = [null, null]; A.duo.t = [99, 99]; steuerung.fern = null; }
+    frageZeigen(); leutePlanen(); knoepfe(); if (A.beat) A.beat.setStufe(A.serie > 2 ? 2 : 1); ton('pling');
   }
   function auf() {   // Boden weg!
     A.phase = 'auf'; A.t = 0; const r = A.f.richtig, ich = stehtAuf(steuerung.pos, steuerung.sprung.luft && steuerung.pos.y > Y ? steuerung.pos.y : Y); A.ok = ich === r; const f = A.f;
@@ -108,13 +115,14 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
     podWeg(sPod); platten.forEach((p) => { if (p.i >= f.antworten.length) return; if (p.i === r) { p.mat.emissiveIntensity = 0.55; tafelMalen(p, '✓ ' + f.antworten[p.i], 'richtig'); } else { podWeg(p.pod); p.pod = null; p.dreh = (Math.random() - 0.5) * 1.6; } });
     ton('klack'); wucht.stoss(0.45); vib(25);
     for (const n of A.leute) if (stehtAuf(n.p) === r) { n.punkte += 100; n.jubel = 2.6; n.wahr = true; } else n.wahr = false;
-    if (A.ok) { A.serie++; A.richtig++; const p = (f.nochmal ? 60 : 100) + Math.min(5, A.serie - 1) * 20; A.punkte += p; ui.ansage('+' + p, '#ffd23f', 0.9); ton(A.serie > 2 ? 'melodie2' : 'pling'); if (A.serie >= 3) wucht.glanz('#ffd166'); wucht.treffer(new THREE.Vector3(platten[r].x, Y + 0.1, TZ), 0.6, { farbe: '#8cf0b4', boden: true, n: 26, gross: 2.4 }); if (A.beat) A.beat.setFlow(A.serie >= 3); }
+    if (A.duo) { const D = A.duo, ok2 = stehtAuf(D.n.p) === r, erster = A.ok && ok2 ? (D.t[0] <= D.t[1] ? 0 : 1) : -1; steuerung.fern = null; D.ok = [A.ok, ok2]; if (A.ok) A.punkte += 100 + (erster === 0 ? 50 : 0); if (ok2) D.punkte += 100 + (erster === 1 ? 50 : 0); if (A.ok || ok2) { A.richtig++; ton('pling'); wucht.treffer(new THREE.Vector3(platten[r].x, Y + 0.1, TZ), 0.6, { farbe: '#8cf0b4', boden: true, n: 26, gross: 2.4 }); if (erster >= 0) ui.ansage(erster ? 'Rechts war schneller' : 'Links war schneller', erster ? '#36e0d0' : '#ffd23f', 1.1); } else if (!f.nochmal) A.schlange.splice(Math.min(2, A.schlange.length), 0, nochmalBW(f)); if (!A.ok || !ok2) A.falsch.push(f); A.runde.length = 0; }
+    else if (A.ok) { A.serie++; A.richtig++; const p = (f.nochmal ? 60 : 100) + Math.min(5, A.serie - 1) * 20; A.punkte += p; ui.ansage('+' + p, '#ffd23f', 0.9); ton(A.serie > 2 ? 'melodie2' : 'pling'); if (A.serie >= 3) wucht.glanz('#ffd166'); wucht.treffer(new THREE.Vector3(platten[r].x, Y + 0.1, TZ), 0.6, { farbe: '#8cf0b4', boden: true, n: 26, gross: 2.4 }); if (A.beat) A.beat.setFlow(A.serie >= 3); }
     else { A.serie = 0; if (A.beat) A.beat.setFlow(false); A.falsch.push(f); if (!f.nochmal) A.schlange.splice(Math.min(2, A.schlange.length), 0, nochmalBW(f)); }
     punkteZeigen();
   }
   function warum() {
-    A.phase = 'warum'; A.t = 0; const f = A.f; $('.bw-karte').className = 'bw-karte ' + (A.ok ? 'gut' : 'schade'); const w = $('.bw-warum'); w.hidden = false;
-    w.innerHTML = '<b>' + (A.ok ? '✓ ' : 'Richtig: ') + esc(f.antworten[f.richtig]) + '</b><span>' + f.warum + '</span>' + '<button type="button">Weiter</button>'; w.querySelector('button').onclick = () => { if (A && A.phase === 'warum') zurueck(); }; A.weiterT = A.ok ? 3.2 : Math.max(6, Math.min(12, 3 + String(f.warum).replace(/<[^>]+>/g, '').length / 14));
+    A.phase = 'warum'; A.t = 0; const f = A.f; $('.bw-karte').className = 'bw-karte ' + (A.ok || (A.duo && A.duo.ok[1]) ? 'gut' : 'schade'); const w = $('.bw-warum'); w.hidden = false;
+    w.innerHTML = '<b>' + (A.ok || (A.duo && A.duo.ok[1]) ? '✓ ' : 'Richtig: ') + esc(f.antworten[f.richtig]) + '</b><span>' + f.warum + '</span>' + '<button type="button">Weiter</button>'; w.querySelector('button').onclick = () => { if (A && A.phase === 'warum') zurueck(); }; A.weiterT = A.ok && !A.duo ? 3.2 : Math.max(6, Math.min(12, 3 + String(f.warum).replace(/<[^>]+>/g, '').length / 14));
   }
   function zurueck() {
     if (!A.schlange.length) { ende(false); return; }
@@ -127,13 +135,14 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
     dt = Math.min(dt, 0.05); saeule.material.uniforms.t.value += dt; glut.opacity = 0.6 + Math.sin(saeule.material.uniforms.t.value * 7) * 0.18;
     if (!A) return; A.t += dt; const p = steuerung.pos;
     // feste Kamera: alle Tafeln und die eigene Figur immer im Bild
-    const asp = camera.aspect || 1.4, breit = (A.f ? A.f.antworten.length : 4) * ABST + 1.5, weit = Math.max(12.2, breit / 2 / Math.tan((camera.fov * Math.PI) / 360) / asp + 4.5); A.weit += (weit - A.weit) * Math.min(1, dt * 3); camera.position.set(X + (p.x - X) * 0.1, Y + 3.2 + A.weit * 0.3, TZ + A.weit); camera.lookAt(X + (p.x - X) * 0.1, Y + 1.7, TZ - 1); steuerung.cam.yaw = Math.PI; pfeil.visible = true; pfeil.position.set(p.x, p.y + 2.25 + Math.sin(A.t * 5) * 0.08, p.z); pfeil.rotation.y += dt * 2;
+    const asp = camera.aspect || 1.4, breit = (A.f ? A.f.antworten.length : 4) * ABST + 1.5, weit = Math.max(12.2, breit / 2 / Math.tan((camera.fov * Math.PI) / 360) / asp + 4.5); A.weit += (weit - A.weit) * Math.min(1, dt * 3); camera.position.set(X + (p.x - X) * 0.1, Y + 3.2 + A.weit * 0.3, TZ + A.weit); camera.lookAt(X + (p.x - X) * 0.1, Y + 1.7, TZ - 1); steuerung.cam.yaw = Math.PI; pfeil.visible = true; pfeil.position.set(p.x, p.y + 2.25 + Math.sin(A.t * 5) * 0.08, p.z); pfeil.rotation.y += dt * 2; if (A.duo) { const q = A.duo.n.p; pfeil2.visible = true; pfeil2.position.set(q.x, q.y + 2.25 + Math.sin(A.t * 5 + 1) * 0.08, q.z); pfeil2.rotation.y += dt * 2; }
     if (steuerung.sitzt) steuerung.sitzt = false;
     if (A.phase === 'start') { if (A.t > 1.3) naechste(); }
     else if (A.phase === 'frage') {
       const ich = stehtAuf(p), F = A.f;
       platten.forEach((q) => { if (q.pod) q.mat.emissiveIntensity = q.i === ich ? 0.38 : 0.12; });
       for (const n of A.leute) if (n.um && A.t > n.um) { n.um = 0; const sp = platten[F.richtig]; n.ziel = new THREE.Vector3(sp.x + (Math.random() - 0.5) * 3, 0, TZ + (Math.random() - 0.3) * 2.6); }
+      if (A.duo) { const D = A.duo; if (D.wahl[0] !== null && D.wahl[1] !== null && stehtAuf(p) === D.wahl[0] && stehtAuf(D.n.p) === D.wahl[1] && A.zeit - A.t > 1.6 && A.t - Math.max(...D.t) > 2) A.t = A.zeit - 1.6; }   // beide stehen: nicht länger warten
       if (A.uhr) { const rest = A.zeit - A.t; $('.bw-balken i').style.width = Math.max(0, rest / A.zeit * 100) + '%'; $('.bw-balken').classList.toggle('knapp', rest < 4); const s = Math.ceil(rest); if (s <= 3 && s > 0 && s !== A.tick) { A.tick = s; ton('klick'); ui.ansage(String(s), '#ffffff', 0.5); } if (rest <= 0) auf(); }
       else { if (ich >= 0 && ich === A.letzte && steuerung.tempo < 0.4 && !steuerung.sprung.luft) A.fest += dt; else A.fest = 0; A.letzte = ich; $('.bw-balken i').style.width = Math.min(100, A.fest / 2.2 * 100) + '%'; if (A.fest > 2.2) auf(); }
       if (p.y < Y - 5) { steuerung.teleport(X, Z + 0.6, Math.PI); p.y = Y + 4; steuerung.sprung.luft = true; steuerung.sprung.vy = 0; }   // danebengetreten: gleich wieder hoch, kostet nichts
@@ -144,22 +153,30 @@ export function createBodenweg({ scene, camera, steuerung, ui, input, audio, ton
     else if (A.phase === 'zurueck') { if (A.t > 1) naechste(); }
     if (A) leuteTick(dt);
   }
-  async function start(code0 = null, fach = null) {
-    if (A) return; if (fach) { const M = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }; if (M.f !== fach && (fach === 'kp' || M.f === 'kp')) { M.f = fach; M.code = ''; } } const w = code0 ? { code: code0, uhr: true, thema: '' } : await wahl(); if (!w) return;
+  async function start(code0 = null, fach = null, fertig = null) {
+    if (A) return; if (fach) { const M = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }; if (M.f !== fach && (fach === 'kp' || M.f === 'kp')) { M.f = fach; M.code = ''; } } const w = fertig || (code0 ? { code: code0, uhr: true, thema: '' } : await wahl()); if (!w) return;
     const MB = zustand().merke.bodenweg = zustand().merke.bodenweg || { best: {} }, fr = w.code === 'MEINE' ? meineFragen(MB.wieder, ANZAHL) : mitAlten(w.code === 'EIGEN' ? ausPaket(paket(), ANZAHL) : fragenBW(w.code, ANZAHL), (MB.wieder || {})[w.code], ANZAHL); if (fr.length < 4) { ui.toast('Dazu gibt es noch zu wenige kurze Fragen.'); return; }
     A = { ...w, schlange: fr, nr: 0, f: null, phase: 'start', t: 0, punkte: 0, serie: 0, richtig: 0, gesamt: fr.length, falsch: [], runde: [], leute: leuteHolen(), weit: 22, woher: steuerung.pos.clone(), leicht: !!ui.leicht };
-    steuerung.sprungAus(); steuerung.kameraAus = true; steuerung.teleport(X, Z + 0.6, Math.PI); steuerung.pos.y = Y + 6; steuerung.sprung.luft = true; steuerung.sprung.vy = 0; plattenStellen(4); platten.forEach((p) => { p.g.visible = false; podWeg(p.pod); p.pod = null; }); hudBau(); $('.bw-nr').textContent = w.thema; $('.bw-frage').textContent = 'Lauf auf die richtige Antwort!'; wucht.glanz('#7fd4ff'); ton('melodie2');
+    if (w.duo) { const n = A.leute[3] || A.leute[0]; if (!n) { A.duo = null; } else { A.leute = [n, ...A.leute.filter((x) => x !== n).slice(0, 4)]; n.koennen = 0; A.duo = { n, wahl: [null, null], t: [99, 99], punkte: 0, ok: [false, false] }; steuerung.frei = false; } }
+    steuerung.sprungAus(); steuerung.kameraAus = true; steuerung.teleport(X, Z + 0.6, Math.PI); steuerung.pos.y = Y + 6; steuerung.sprung.luft = true; steuerung.sprung.vy = 0; plattenStellen(4); platten.forEach((p) => { p.g.visible = false; podWeg(p.pod); p.pod = null; }); hudBau(); if (A.duo) { for (const s of [0, 1]) { const d = document.createElement('div'); d.className = 'bw-seite s' + s; d.innerHTML = '<b>' + (s ? 'Rechts' : 'Links') + '</b>' + FARBEN.map((f, i) => '<button type="button" style="--f:' + f + '" aria-label="' + (i + 1) + '"></button>').join(''); hud.appendChild(d); d.querySelectorAll('button').forEach((b, i) => { b.hidden = true; b.addEventListener('pointerdown', (e) => { e.preventDefault(); tippe(s, i); }); }); } document.body.classList.add('bw-duo'); } $('.bw-nr').textContent = w.thema; $('.bw-frage').textContent = w.duo ? 'Tippt auf eure Farbe!' : 'Lauf auf die richtige Antwort!'; wucht.glanz('#7fd4ff'); ton('melodie2');
     try { A.beat = createRennBeat(audio, { bpm: 118, grundtoene: [45, 41, 48, 43] }); A.beat.setStufe(1); A.beat.start(); if (A.beat.setLaut) A.beat.setLaut(0.16); } catch (e) { A.beat = null; }
   }
-  function aufraeumen() { const R = A; A = null; pfeil.visible = false; if (R.beat) R.beat.stop(); if (hud) { hud.remove(); hud = null; } document.body.classList.remove('bw-an'); leuteZurueck(R.leute); plattenStellen(4); platten.forEach((p) => { podWeg(p.pod); p.pod = null; tafelMalen(p, ['A', 'B', 'C', 'D'][p.i]); }); podWeg(sPod); steuerung.kameraAus = false; steuerung.teleport(PORTAL.x + 2.4, PORTAL.z + 1.4, 0.4); steuerung.kamera(0.016, true); return R; }
+  function aufraeumen() { const R = A; A = null; pfeil.visible = pfeil2.visible = false; steuerung.fern = null; if (R.duo) steuerung.frei = true; document.body.classList.remove('bw-duo'); if (R.beat) R.beat.stop(); if (hud) { hud.remove(); hud = null; } document.body.classList.remove('bw-an'); leuteZurueck(R.leute); plattenStellen(4); platten.forEach((p) => { podWeg(p.pod); p.pod = null; tafelMalen(p, ['A', 'B', 'C', 'D'][p.i]); }); podWeg(sPod); steuerung.kameraAus = false; steuerung.teleport(PORTAL.x + 2.4, PORTAL.z + 1.4, 0.4); steuerung.kamera(0.016, true); return R; }
+  function duoEnde(R, abbruch) {
+    const a = R.punkte, b = R.duo.punkte, j = abbruch ? 0 : belohnung(R.richtig, R.gesamt), M = zustand().merke.bodenweg, d = new Date(), tag = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (M.tag !== tag) { M.tag = tag; M.heute = 0; } const zahlt = j && M.heute < 4; if (zahlt) M.heute++; sichern();
+    const offen = R.falsch.filter((f, i, l) => l.findIndex((g) => g.frage === f.frage) === i);
+    const k = ui.ebeneAuf('bw', '<h2>' + (a === b ? 'Unentschieden!' : a > b ? 'Links gewinnt!' : 'Rechts gewinnt!') + '</h2><p class="bw-erg"><b>' + a + ' : ' + b + '</b></p>' + fragenListe(offen) + '<div class="bw-fuss"><button type="button" class="ly-btn" data-a="fertig">Zurück auf den Hof</button><button type="button" class="ly-btn ly-primaer" data-a="neu">Noch eine Runde</button></div>');
+    if (zahlt) jetons(j, 'Boden weg!'); ui.konfetti(80); ton('melodie2'); k.querySelector('[data-a="fertig"]').onclick = () => ui.ebeneZu(); k.querySelector('[data-a="neu"]').onclick = () => { ui.ebeneZu(); start(null, null, { code: R.code, uhr: true, duo: true, thema: R.thema }); };
+  }
+  const fragenListe = (offen) => (offen.length ? '<h3>Hier lohnt sich ein zweiter Blick</h3><ul class="bw-liste">' + offen.map((f) => '<li><span>' + esc(f.frage).replace(/_{2,}/g, '…') + '</span><b>' + esc(f.antworten[f.richtig]) + '</b><small>' + f.warum + '</small></li>').join('') + '</ul>' : '');
   function ende(abbruch) {
-    if (!A) return; const R = aufraeumen(); if (abbruch && R.nr < 3) return;
+    if (!A) return; const R = aufraeumen(); if (abbruch && R.nr < 3) return; if (R.duo) { duoEnde(R, abbruch); return; }
     const S = zustand(), M = S.merke.bodenweg, alt = M.best[R.code] || 0, neu = R.punkte > alt && R.code !== 'MEINE'; const erst = R.gesamt - R.falsch.filter((f) => !f.nochmal).length; if (neu && !abbruch) M.best[R.code] = R.punkte; M.runden = (M.runden || 0) + (abbruch ? 0 : 1); M.wieder = M.wieder || {}; for (const x of R.runde) { const c = x.f.von || R.code; M.wieder[c] = merkeAlte(M.wieder[c], [x]); if (!M.wieder[c].length) delete M.wieder[c]; } sichern();
     const platz = 1 + R.leute.filter((n) => n.punkte > R.punkte).length, d = new Date(), tag = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (M.tag !== tag) { M.tag = tag; M.heute = 0; }
     const j = abbruch ? 0 : belohnung(erst, R.gesamt), zahlt = j && M.heute < 4; if (zahlt) M.heute++;
     const offen = R.falsch.filter((f, i, l) => l.findIndex((g) => g.frage === f.frage) === i);
     const k = ui.ebeneAuf('bw', '<h2>' + (erst === R.gesamt ? 'Alles richtig!' : erst + ' von ' + R.gesamt + ' richtig') + '</h2><p class="bw-erg"><b>' + R.punkte + '</b> Punkte' + (platz <= 4 ? ' · Platz ' + platz + ' von ' + (R.leute.length + 1) : '') + (neu && alt && !abbruch ? ' · <em>Neuer Rekord!</em>' : '') + '</p>' +
-      (offen.length ? '<h3>Hier lohnt sich ein zweiter Blick</h3><ul class="bw-liste">' + offen.map((f) => '<li><span>' + esc(f.frage).replace(/_{2,}/g, '…') + '</span><b>' + esc(f.antworten[f.richtig]) + '</b><small>' + f.warum + '</small></li>').join('') + '</ul>' : '') +
+      fragenListe(offen) +
       '<div class="bw-fuss"><button type="button" class="ly-btn" data-a="fertig">Zurück auf den Hof</button><button type="button" class="ly-btn ly-primaer" data-a="neu">Noch eine Runde</button></div>');
     if (zahlt) jetons(j, 'Boden weg!'); if (erst === R.gesamt && !abbruch) ui.konfetti(90); ton(erst >= R.gesamt / 2 ? 'melodie2' : 'pling');
     k.querySelector('[data-a="fertig"]').onclick = () => ui.ebeneZu(); k.querySelector('[data-a="neu"]').onclick = () => { ui.ebeneZu(); start(); };

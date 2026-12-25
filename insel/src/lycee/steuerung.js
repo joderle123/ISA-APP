@@ -379,6 +379,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     if (s.brett) { brettUpdate(dt, st); kamera(dt, false); return; }
     if (s.seil) { if (s.figur) { const g = s.figur.group; g.position.copy(pos); g.rotation.set(-0.12, s.yaw, 0); if (s.figur.standbild) s.figur.standbild('Run', 0.34); if (s.schatten) s.schatten.visible = false; } kamera(dt, false); return; }   // Seilbahn (hofbau.js) führt die Figur
     let mx = s.frei ? st.move.x : 0, my = s.frei ? st.move.y : 0;
+    if (s.fern) { const dx = s.fern.x - pos.x, dz = s.fern.z - pos.z, d = Math.hypot(dx, dz), k = d < 0.12 ? 0 : Math.min(1, d * 1.6), fx = Math.sin(c.yaw), fz = Math.cos(c.yaw); my = d ? (dx * fx + dz * fz) / d * k : 0; mx = d ? (dz * fx - dx * fz) / d * k : 0; st.run = true; }   // läuft von selbst zu einem Ziel (Boden weg! zu zweit)
     if (s.sitzt) { if (Math.hypot(mx, my) > 0.3) aufstehen(); else { mx = 0; my = 0; } }
     const staerke = Math.min(1, Math.hypot(mx, my));
     const will = staerke > 0.05 ? (st.run && staerke > 0.6 ? RENNEN : GEHEN * Math.max(0.5, staerke)) : 0;

@@ -12812,5 +12812,15 @@
 "🔁 Vom letzten Mal": "🔁 From last time",
 "Dann machst du die Runden. Jede läuft ein bisschen anders.": "Then you play the rounds. Each one is a little different.",
 "🔁 Meine Fragen": "🔁 My questions",
-"Was beim letzten Mal noch nicht saß": "What did not stick last time"
+"Was beim letzten Mal noch nicht saß": "What did not stick last time",
+"\">🧘 Ohne Uhr</button></div><div class=\"bw-uhr\"><button type=\"button\" data-d=\"0\" class=\"": "\">🧘 No clock</button></div><div class=\"bw-uhr\"><button type=\"button\" data-d=\"0\" class=\"",
+"\">Allein</button><button type=\"button\" data-d=\"1\" class=\"": "\">Alone</button><button type=\"button\" data-d=\"1\" class=\"",
+"\">👥 Zu zweit an diesem iPad</button></div><button type=\"button\" class=\"ly-btn ly-primaer bw-los\">Los</button>": "\">👥 Two players on this iPad</button></div><button type=\"button\" class=\"ly-btn ly-primaer bw-los\">Go</button>",
+"Rechts war schneller": "Right was faster",
+"Links war schneller": "Left was faster",
+"Rechts": "Right",
+"Links": "Left",
+"Tippt auf eure Farbe!": "Tap your colour!",
+"Links gewinnt!": "Left wins!",
+"Rechts gewinnt!": "Right wins!"
 }

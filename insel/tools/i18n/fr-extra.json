@@ -12816,5 +12816,15 @@
 "🔁 Vom letzten Mal": "🔁 De la dernière fois",
 "Dann machst du die Runden. Jede läuft ein bisschen anders.": "Ensuite, tu fais les manches. Chacune est un peu différente.",
 "🔁 Meine Fragen": "🔁 Mes questions",
-"Was beim letzten Mal noch nicht saß": "Ce qui n’était pas encore acquis"
+"Was beim letzten Mal noch nicht saß": "Ce qui n’était pas encore acquis",
+"\">🧘 Ohne Uhr</button></div><div class=\"bw-uhr\"><button type=\"button\" data-d=\"0\" class=\"": "\">🧘 Sans chrono</button></div><div class=\"bw-uhr\"><button type=\"button\" data-d=\"0\" class=\"",
+"\">Allein</button><button type=\"button\" data-d=\"1\" class=\"": "\">Seul</button><button type=\"button\" data-d=\"1\" class=\"",
+"\">👥 Zu zweit an diesem iPad</button></div><button type=\"button\" class=\"ly-btn ly-primaer bw-los\">Los</button>": "\">👥 À deux sur cet iPad</button></div><button type=\"button\" class=\"ly-btn ly-primaer bw-los\">C’est parti</button>",
+"Rechts war schneller": "La droite a été plus rapide",
+"Links war schneller": "La gauche a été plus rapide",
+"Rechts": "Droite",
+"Links": "Gauche",
+"Tippt auf eure Farbe!": "Touchez votre couleur !",
+"Links gewinnt!": "La gauche gagne !",
+"Rechts gewinnt!": "La droite gagne !"
 }
