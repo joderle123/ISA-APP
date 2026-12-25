@@ -38,7 +38,7 @@ export function landschaft({ niedrig = false, herbst = { value: 0 } } = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLa; uniform sampler2D uDetail; uniform float uSchnee; uniform float uHerbst;\nfloat laH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <color_fragment>', /* glsl */`
       { vec2 p = vLa.xz, q = vec2(p.x * ${cs.toFixed(5)} + p.y * ${sn.toFixed(5)}, -p.x * ${sn.toFixed(5)} + p.y * ${cs.toFixed(5)});
-        q += (texture2D(uDetail, p * 0.0021).rg - 0.5) * 16.0;
+        q += vec2(sin(p.y * 0.031 + 1.0), sin(p.x * 0.027)) * 3.2 + vec2(sin(p.x * 0.083), sin(p.y * 0.076 + 2.0)) * 0.9;
         float rh = floor(q.y / ${CT}.0); q.x += rh * 23.0; vec2 id = vec2(floor(q.x / ${CB}.0), rh), f = vec2(fract(q.x / ${CB}.0) * ${CB}.0, fract(q.y / ${CT}.0) * ${CT}.0);
         float h = laH(id), h2 = laH(id + 7.3), n1 = texture2D(uDetail, p * 0.011).r, n2 = texture2D(uDetail, p * 0.07).r, n3 = texture2D(uDetail, p * 0.31).g, dist = distance(vLa, cameraPosition);
         vec3 wiese = mix(vec3(0.19, 0.32, 0.075), vec3(0.30, 0.41, 0.12), h2), c = wiese;
@@ -92,10 +92,11 @@ export function landschaft({ niedrig = false, herbst = { value: 0 } } = {}) {
         if (vTon < 0.0) c = vec3(0.15, 0.1, 0.07);
         else { c = mix(vec3(0.085, 0.175, 0.045), vec3(0.17, 0.27, 0.06), vZu);
           vec3 hf = vZu < 0.35 ? vec3(0.52, 0.29, 0.05) : vZu < 0.65 ? vec3(0.46, 0.15, 0.04) : vec3(0.33, 0.27, 0.07); c = mix(c, hf, uHerbst * 0.9);
-          c = mix(c, vec3(0.24, 0.21, 0.2), uSchnee * 0.8); c *= (0.35 + 0.95 * vTon) * (0.6 + 0.8 * n) * (0.72 + 0.56 * n2);
-          c = mix(c, vec3(0.78, 0.84, 0.92), uSchnee * smoothstep(0.55, 0.95, vTon + (n - 0.5) * 0.5) * 0.75); }
+          c = mix(c, vec3(0.3, 0.23, 0.19), uSchnee * 0.92); c *= (0.35 + 0.95 * vTon) * (0.6 + 0.8 * n) * (0.72 + 0.56 * n2);
+          c = mix(c, vec3(0.78, 0.84, 0.92), uSchnee * smoothstep(0.62, 0.95, vTon + (n - 0.5) * 0.9) * 0.6); }
         diffuseColor.rgb = c;
-        if (vTon > 0.0) { float ka = abs(dot(normalize(vNormal), normalize(vViewPosition))), bl = texture2D(uDetail, vec2(vLa.x + vLa.z, vLa.y) * 0.55).g * 0.55 + texture2D(uDetail, vec2(vLa.x - vLa.z, vLa.y) * 1.25).g * 0.45; if (ka < (bl - 0.34) * 1.35) discard; } }`);   // blättriger Rand statt glatter Kugel
+        if (vTon > 0.0) { float ka = abs(dot(normalize(vNormal), normalize(vViewPosition))), bl = texture2D(uDetail, vec2(vLa.x + vLa.z, vLa.y) * 0.55).g * 0.55 + texture2D(uDetail, vec2(vLa.x - vLa.z, vLa.y) * 1.25).g * 0.45; if (ka < (bl - 0.34) * 1.35) discard;
+          if (uSchnee > 0.5) { float zw = texture2D(uDetail, vec2((vLa.x + vLa.z) * 0.9, vLa.y * 0.35)).b * 0.5 + texture2D(uDetail, vec2((vLa.x - vLa.z) * 0.7, vLa.y * 0.5) + 0.3).b * 0.5; if (zw < 0.5 + 0.1 * (1.0 - ka)) discard; } } }`);   // blättriger Rand statt glatter Kugel
   };
   bm.customProgramCacheKey = () => 'landschaft-baum';
   // Sechs Sektoren, je nah und fern: gezeichnet wird nur, was im Bild liegt

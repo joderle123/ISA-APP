@@ -134,6 +134,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     for (const x of laubMats) {
       x.m.color.copy(x.farbe); x.m.visible = true; x.herbst.value = art === 'herbst' && !x.nadel && !x.blume && !/Grass|Clover|Fern/i.test(x.name) ? (x.baum ? 0.94 : 0.55) : 0;
       if (x.m.emissive) x.m.emissive.setRGB(0, 0, 0);
+      if (art === 'winter' && x.baum && !x.nadel && !x.blume && !wenig) { x.herbst.value = -1; x.m.needsUpdate = true; continue; }   // Laubbäume: Geäst mit Schnee statt nackter Stämme
       if (art === 'winter' && ((x.baum && !x.nadel) || x.blume)) { x.m.visible = false; x.m.needsUpdate = true; continue; }   // Dezember: Laubbäume kahl, keine Blumen (Jugend-Kritik: „Laub im Schnee“)
       if (art === 'herbst' && !x.nadel && !x.baum && !x.herbst.value) x.m.color.multiply(new THREE.Color(0xf2d49a));
       if (art === 'winter') {

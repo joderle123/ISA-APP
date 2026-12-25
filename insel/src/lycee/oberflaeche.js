@@ -551,7 +551,7 @@ export const RINDE = (fs) => fs.replace('#include <common>', '#include <common>\
     if (uSchnee > 0.01) {   // Schnee liegt oben auf den Ästen und weht an eine Seite des Stamms
       vec3 rn = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float rl = length(rn); rn = rl > 1e-12 && rl < 1e12 ? rn / rl : vec3(0.0);
       float oben = smoothstep(0.34, 0.72, rn.y + (rr - 0.5) * 0.35), seite = smoothstep(0.55, 0.95, dot(normalize(vec3(rn.x, 0.0001, rn.z)), vec3(-0.6, 0.0, -0.8)) + (rm - 0.5) * 1.1) * 0.12;
-      c = mix(c, vec3(0.86, 0.91, 0.98) * (0.88 + 0.24 * rr), uSchnee * max(oben, seite)); }
+      c = mix(c, vec3(0.86, 0.91, 0.98) * (0.88 + 0.24 * rr), uSchnee * max(oben * smoothstep(0.5, 1.1, vVeilPos.y), seite)); }
     diffuseColor.rgb = c; }`);
 
 // ---------- Brunnen: gedrehte Steinformen, Wasser mit Wellen und Himmelsspiegelung ----------
@@ -601,5 +601,10 @@ export const LAUBSCHNEE = (fs) => fs.replace('#include <common>', '#include <com
   if (uHerbst > 0.01) { float hl = clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 3.4, 0.0, 1.35), hn = texture2D(uDetail, vVeilPos.xz * 0.21 + vVeilPos.y * 0.17).r, hk = clamp(vStamm + (hn - 0.5) * 0.9, 0.0, 1.0);
     vec3 hf = mix(vec3(0.45, 0.47, 0.06), vec3(0.86, 0.5, 0.035), smoothstep(0.0, 0.28, hk)); hf = mix(hf, vec3(0.84, 0.25, 0.025), smoothstep(0.4, 0.72, hk)); hf = mix(hf, vec3(0.55, 0.065, 0.03), smoothstep(0.78, 1.0, hk));
     diffuseColor.rgb = mix(diffuseColor.rgb, hf * (0.45 + 0.75 * hl), uHerbst); }
-  if (uSchnee > 0.01) { vec3 ln = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float ll = length(ln); float hoch = ll > 1e-12 && ll < 1e12 ? abs(ln.y / ll) : 0.0;
+  if (uHerbst < -0.5) {   // Winter: die Krone wird zu feinem Geäst mit Schnee darauf
+    vec2 qa = vec2(vVeilPos.x + vVeilPos.z * 0.6, vVeilPos.y * 0.62) * 0.62, qb = vec2(vVeilPos.x * 0.6 - vVeilPos.z, vVeilPos.y * 0.55) * 0.74 + 0.37;
+    float za = abs(texture2D(uDetail, qa).r - 0.5), zb = abs(texture2D(uDetail, qb).r - 0.47), wz = 0.013 + 0.0011 * distance(vVeilPos, cameraPosition); float zz = min(za, zb);
+    if (zz > wz) discard; float dick = 1.0 - zz / wz, so2 = texture2D(uDetail, vVeilPos.xz * 1.3).r;
+    diffuseColor.rgb = mix(vec3(0.17, 0.1, 0.065) * (0.6 + 0.7 * dick), vec3(0.84, 0.89, 0.96), smoothstep(0.42, 0.62, so2) * 0.85);
+  } else if (uSchnee > 0.01) { vec3 ln = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float ll = length(ln); float hoch = ll > 1e-12 && ll < 1e12 ? abs(ln.y / ll) : 0.0;
     float sn = texture2D(uDetail, vVeilPos.xz * 0.9 + vVeilPos.y * 0.13).r; diffuseColor.rgb = mix(diffuseColor.rgb * 0.85, vec3(0.84, 0.9, 0.98), uSchnee * (0.3 + 0.62 * smoothstep(0.3, 0.8, hoch + (sn - 0.5) * 0.7))); }`);

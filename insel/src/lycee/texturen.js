@@ -135,6 +135,20 @@ float bdN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   outgoingLight = mix(outgoingLight, lu * vec3(0.95, 1.0, 1.12) * (1.0 + 0.8 * dunkel * (1.0 - uAbendB)), sw * dunkel * (0.72 - 0.4 * uAbendB));
   float hs = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (hs > 0.7) outgoingLight *= (0.7 + (1.0 - exp(-(hs - 0.7) * 1.3)) * 0.2) / hs * vec3(0.97, 0.99, 1.04);   // Schnee blendet nicht: Zeichnung bleibt
 }
+if (uSchneeB > 0.01) {   // Relief der Schneedecke: flache Wehen, Trittspuren, Glitzer in der Sonne
+  float dc = distance(vBdP, cameraPosition), naS = 1.0 - smoothstep(14.0, 60.0, dc), wS = uSchneeB * smoothstep(0.4, 0.62, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)));
+  if (wS > 0.01) {
+    vec2 p = vBdP.xz; vec2 L2 = vec2(0.13, 0.1);
+    float h0 = bdN(p * 0.55) * 0.6 + bdN(p * 1.7) * 0.28 + bdN(p * 5.2) * 0.12, h1 = bdN((p + L2) * 0.55) * 0.6 + bdN((p + L2) * 1.7) * 0.28 + bdN((p + L2) * 5.2) * 0.12;
+    float rel = (h0 - h1) * 2.6; vec3 dk = vec3(0.72, 0.82, 1.0);
+    // Wege, auf denen viele gehen: festgetreten, mit einzelnen Sohlenabdrücken
+    float weg = smoothstep(0.5, 0.62, bdN(p * 0.16 + 3.0) * 0.7 + bdN(p * 0.5) * 0.3) * naS; vec2 c = p * vec2(1.9, 1.35), z = floor(c), f = fract(c) - 0.5; float hz = bdH(z), wi = hz * 6.28; f += (vec2(bdH(z + 3.0), bdH(z + 8.0)) - 0.5) * 0.4; vec2 g = vec2(f.x * cos(wi) + f.y * sin(wi), -f.x * sin(wi) + f.y * cos(wi)) / vec2(1.9, 1.35);
+    float so = length(g * vec2(9.5, 3.9) + vec2(0.0, 0.0)), tr = step(0.42, hz) * weg * (1.0 - smoothstep(0.42, 0.56, so)), kante = step(0.42, hz) * weg * smoothstep(0.44, 0.56, so) * (1.0 - smoothstep(0.56, 0.72, so)) * sign(g.x * L2.x + g.y * L2.y + 0.001);
+    outgoingLight *= mix(vec3(1.0), dk, clamp(max(rel, 0.0) * 0.75 + tr * 0.34 + max(kante, 0.0) * 0.12, 0.0, 0.6) * wS) * (1.0 + 0.1 * clamp(-rel, 0.0, 1.0) * wS);
+    outgoingLight *= 1.0 - 0.045 * weg * wS;
+    vec2 gz = floor(p * 26.0); float gl = bdH(gz + floor(cameraPosition.xz * 3.0) * 0.17); outgoingLight += vec3(0.9, 0.95, 1.0) * step(0.9965, gl) * (1.0 - smoothstep(0.1, 0.4, length(fract(p * 26.0) - 0.5))) * (1.0 - smoothstep(4.0, 16.0, dc)) * wS * (1.0 - 0.7 * uAbendB);
+  }
+}
 { float lu = dot(outgoingLight, vec3(0.3, 0.55, 0.15)), dl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), sch = (1.0 - smoothstep(0.3, 0.8, lu / max(dl, 0.01))) * (1.0 - uAbendB); outgoingLight = mix(outgoingLight, lu * mix(vec3(1.0), diffuseColor.rgb / max(dl, 0.01), 0.8) * vec3(1.16, 1.22, 1.42), sch * 0.62); }
 {   // auch trocken spiegelt der Boden flach gesehen etwas Himmel
   vec3 Vt = normalize(vBdP - cameraPosition); float ft = pow(1.0 - clamp(-Vt.y, 0.0, 1.0), 5.0) * 0.3 * (1.0 - uAbendB) * (1.0 - smoothstep(1.12, 1.35, diffuseColor.g / max(diffuseColor.r, 0.02)));

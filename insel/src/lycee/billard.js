@@ -11,6 +11,7 @@
 // Weg der Objektkugel und der Weißen · Fouls (Weiße versenkt, nichts getroffen, falsche Kugel zuerst) → freie Kugel (Weiße frei hinlegen)
 // · 8 beim Anstoß kommt zurück · offener Tisch nach dem Anstoß · Gegner rechnet Stöße über Geisterkugel und Kraft zur Strecke.
 import * as THREE from 'three';
+import { glanz, lackholz, tuch } from './tischglanz.js';
 import { wucht } from './wucht.js';
 
 export const BILLARD_TISCH = { x: 11.8, z: -10.2, T: 0.8, L: 1.6, B: 0.8 };
@@ -30,7 +31,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); welt(x, y, z, b.position); b.castShadow = b.receiveShadow = true; root.add(b); return b; };
   // ---------- Tisch ----------
-  const filz = std('#1f7a4a', { roughness: 0.95 }), bande = std('#1a6a40', { roughness: 0.9 }), holz = std('#5a3522', { roughness: 0.5 }), dunkel = std('#111111');
+  const filz = tuch('#1c8a52', [TX, TZ, L * 0.5, B * 0.62]), bande = tuch('#1a7447'), holz = lackholz('#7c4427', { rau: 0.28 }), dunkel = std('#111111');
   box(L, 0.04, B, filz, 0, T - 0.02, 0);
   box(L + 2 * RAND + 0.06, 0.14, B + 2 * RAND + 0.06, holz, 0, T - 0.1, 0);   // Korpus
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.1, T - 0.17, 0.1, holz, sx * (L / 2 + 0.02), (T - 0.17) / 2, sz * (B / 2 + 0.02));
@@ -41,7 +42,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
   for (const sx of [-1, 1]) box(0.035, 0.04, B - 2 * 0.07, bande, sx * (L / 2 + 0.0175), T + 0.02, 0);
   for (const sz of [-1, 1]) box(L + 2 * RAND + 0.06, 0.05, RAND, holz, 0, T + 0.025, sz * (B / 2 + 0.035 + RAND / 2));
   for (const sx of [-1, 1]) box(RAND, 0.05, B + 2 * 0.035, holz, sx * (L / 2 + 0.035 + RAND / 2), T + 0.025, 0);
-  for (const t of TASCHEN) { const p = new THREE.Mesh(new THREE.CylinderGeometry(t.rad, t.rad * 0.8, 0.06, 18), dunkel); welt(t.x, T - 0.0, t.z, p.position); root.add(p); }
+  for (const t of TASCHEN) { const p = new THREE.Mesh(new THREE.CylinderGeometry(t.rad, t.rad * 0.8, 0.06, 18), dunkel); welt(t.x, T - 0.0265, t.z, p.position); root.add(p); const kr = new THREE.Mesh(new THREE.TorusGeometry(t.rad, 0.006, 8, 28), glanz(std('#2a1a12', { roughness: 0.4 }), 0.5)); kr.rotation.x = Math.PI / 2; welt(t.x, T + 0.004, t.z, kr.position); root.add(kr); }
   for (let i = 1; i < 4; i++) for (const sz of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 8), std('#f4efe6')); d.rotation.x = -Math.PI / 2; welt(-L / 2 + i * L / 4, T + 0.051, sz * (B / 2 + 0.035 + RAND / 2), d.position); root.add(d); }
   const lampen = [];
   { const lampe = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.28), std('#2b2f3a', { metalness: 0.4 })); welt(0, T + 1.05, 0, lampe.position); root.add(lampe); lampen.push(lampe);
@@ -59,10 +60,10 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
-  const geo = new THREE.SphereGeometry(r, 24, 16);
+  const geo = new THREE.SphereGeometry(r, 32, 22);
   const kugeln = [];
   for (let n = 0; n <= 15; n++) {
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: kugelTextur(n), roughness: 0.18, metalness: 0.0 })); m.castShadow = true; m.name = 'billardkugel'; root.add(m);
+    const m = new THREE.Mesh(geo, glanz(new THREE.MeshStandardMaterial({ map: kugelTextur(n), roughness: 0.12, metalness: 0.0, color: n ? '#ffffff' : '#d9d5c8' }), 0.55)); m.castShadow = true; m.name = 'billardkugel'; root.add(m);
     kugeln.push({ n, x: 0, z: 0, vx: 0, vz: 0, drin: false, m, fall: 0 });
   }
   const weisse = kugeln[0];

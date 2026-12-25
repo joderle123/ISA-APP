@@ -8,6 +8,7 @@
 //   Rollt der Ball beim Ausholen an deine Figur, stoppst du ihn und kannst in Ruhe zielen. Kurz tippen = schneller Schuss.
 // • Zu zweit an einem Gerät: Blau links (W/S + Leertaste, linke Bildschirmhälfte), Rot rechts (↑/↓ + Enter, rechte Hälfte).
 import * as THREE from 'three';
+import { glanz, lackholz, raumbild } from './tischglanz.js';
 import { wucht } from './wucht.js';
 
 export const KICKER_TISCH = { x: 16.2, z: -10.6, T: 0.86, L: 1.36, B: 0.76, TOR: 0.22 };
@@ -22,16 +23,18 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0, ...o });
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; root.add(b); return b; };
   // ---------- Tisch: Feld mit Linien, Holzkasten, Tore, Beine ----------
-  { const cv = document.createElement('canvas'); cv.width = 680; cv.height = 380; const g = cv.getContext('2d');
+  { const cv = document.createElement('canvas'); cv.width = 1360; cv.height = 760; const g = cv.getContext('2d'); g.scale(2, 2);
     g.fillStyle = '#2d8a3e'; g.fillRect(0, 0, 680, 380);
     for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.03)'; g.fillRect(i * 68, 0, 68, 380); }   // Rasenstreifen
+    for (let i = 0; i < 9000; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,30,0,.07)'; g.fillRect(Math.random() * 680, Math.random() * 380, 1.2, 1.2); }
+    { const v = g.createRadialGradient(340, 190, 60, 340, 190, 400); v.addColorStop(0, 'rgba(255,255,220,.12)'); v.addColorStop(1, 'rgba(0,20,0,.34)'); g.fillStyle = v; g.fillRect(0, 0, 680, 380); }
     g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4; g.strokeRect(6, 6, 668, 368); g.beginPath(); g.moveTo(340, 6); g.lineTo(340, 374); g.stroke();
     g.beginPath(); g.arc(340, 190, 52, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(340, 190, 5, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
     for (const x of [6, 674]) { g.strokeRect(x === 6 ? 6 : 594, 110, 80, 160); g.strokeRect(x === 6 ? 6 : 644, 150, 30, 80); }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const feld = new THREE.Mesh(new THREE.PlaneGeometry(L, B), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+    const feld = new THREE.Mesh(new THREE.PlaneGeometry(L, B), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, envMap: raumbild(), envMapIntensity: 0.35 }));
     feld.rotation.x = -Math.PI / 2; feld.rotation.z = Math.PI; feld.position.set(KX, T, KZ); feld.receiveShadow = true; root.add(feld); }
-  const holz = mat('#6b4632'), holzHell = mat('#c89f74'), dunkel = mat('#1b1f27');
+  const holz = lackholz('#8a5232', { rau: 0.3 }), holzHell = lackholz('#dcb384', { rau: 0.26 }), dunkel = mat('#1b1f27');
   const HW = 0.14, D = 0.05;   // Wandhöhe über dem Feld, Wanddicke
   box(L + 2 * D, HW + 0.12, D, holz, KX, T + HW / 2 - 0.06, KZ - B / 2 - D / 2); box(L + 2 * D, HW + 0.12, D, holz, KX, T + HW / 2 - 0.06, KZ + B / 2 + D / 2);   // lange Seiten
   for (const s of [-1, 1]) {   // Stirnseiten mit Toröffnung
@@ -43,8 +46,9 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
   for (const sz of [-1, 1]) box(L + 2 * D + 0.004, 0.014, D + 0.006, holzHell, KX, T + HW + 0.007, KZ + sz * (B / 2 + D / 2));   // helle Kante oben (lange Seiten)
   for (const sx of [-1, 1]) box(D + 0.006, 0.014, B + 2 * D + 0.004, holzHell, KX - sx * (L / 2 + D / 2), T + HW + 0.007, KZ);   // und Stirnseiten
   // ---------- Stangen mit Figuren ----------
-  const chrom = mat('#d6dbe2', { metalness: 0.9, roughness: 0.25 }), griff = mat('#1b1f27', { roughness: 0.8 });
-  const blau = mat('#2f6fd0'), rot = mat('#e0384f'), haut = mat('#f1c7a2'), hose = mat('#f4f4f0');
+  const chrom = glanz(mat('#b9bec6', { metalness: 1, roughness: 0.2 }), 0.62), griff = glanz(mat('#1b1f27', { roughness: 0.42 }), 0.5);
+  const lack = (c) => glanz(mat(c, { roughness: 0.3 }), 0.55), blau = lack('#2f6fd0'), rot = lack('#e0384f'), haut = lack('#e9b98f'), hose = lack('#f4f4f0'), haarK = lack('#3a2417');
+  const rumpf = (() => { const g = new THREE.LatheGeometry([[0, -0.028], [0.0125, -0.027], [0.0145, -0.012], [0.0185, 0.012], [0.0175, 0.022], [0.009, 0.029], [0, 0.03]].map(([a, b]) => new THREE.Vector2(a, b)), 16); g.scale(0.82, 1, 1.05); return g; })(), beinG = new THREE.CylinderGeometry(0.0125, 0.0105, 0.05, 12).scale(0.85, 1, 1.3), armG = new THREE.CapsuleGeometry(0.0048, 0.024, 3, 8), haarG = new THREE.SphereGeometry(0.0168, 12, 8, 0, 6.3, 0, 1.45), fussG = new THREE.BoxGeometry(0.034, 0.016, 0.034, 2, 2, 2);
   const stangen = STANGEN3D.map(([u, f, n, a]) => {
     const g = new THREE.Group(); welt(u, T + 0.075, 0, g.position); root.add(g);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, B + 0.5, 10), chrom); st.rotation.x = Math.PI / 2; g.add(st);
@@ -54,10 +58,10 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     for (let i = 0; i < n; i++) {
       const v = (i - (n - 1) / 2) * a, p = new THREE.Group(); p.position.z = v; dreh.add(p);
       const trikot = f === 'b' ? blau : rot;
-      const k = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.05, 0.03), trikot); k.position.y = 0.005; p.add(k);
+      const k = new THREE.Mesh(rumpf, trikot); for (const sg of [-1, 1]) { const am = new THREE.Mesh(armG, trikot); am.position.set(0, 0.004, sg * 0.0205); am.rotation.x = -sg * 0.16; p.add(am); } { const hr = new THREE.Mesh(haarG, haarK); hr.position.set(f === 'b' ? 0.0015 : -0.0015, 0.0465, 0); p.add(hr); } k.position.y = 0.005; p.add(k);
       const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), haut); kopf.position.y = 0.045; p.add(kopf);
-      const bein = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.05, 0.034), hose); bein.position.y = -0.045; p.add(bein);
-      const fuss = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.014, 0.036), trikot); fuss.position.set(f === 'b' ? -0.005 : 0.005, -0.068, 0); p.add(fuss);
+      const bein = new THREE.Mesh(beinG, hose); bein.position.y = -0.045; p.add(bein);
+      const fuss = new THREE.Mesh(fussG, trikot); fuss.position.set(f === 'b' ? -0.005 : 0.005, -0.068, 0); p.add(fuss);
       p.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       figuren.push(v);
     }
@@ -72,14 +76,14 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
     const dr = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.36, 6), chromEinfach()); dr.rotation.x = Math.PI / 2; welt(s * (L / 2 + 0.02), T + HW + 0.05, 0, dr.position); root.add(dr);
     for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), mat(f === 'b' ? '#2f6fd0' : '#e0384f')); root.add(p); perlen[f].push(p); }
   }
-  function chromEinfach() { return new THREE.MeshStandardMaterial({ color: '#c0c6cf', metalness: 0.8, roughness: 0.3 }); }
+  function chromEinfach() { return glanz(new THREE.MeshStandardMaterial({ color: '#b9bec6', metalness: 1, roughness: 0.22 }), 0.62); }
   const zaehlwerk = (ich, er) => {   // geschobene Perlen = Tore (links das eigene Zählwerk)
     for (const [f, s, n] of [['b', 1, ich], ['r', -1, er]]) perlen[f].forEach((p, i) => welt(s * (L / 2 + 0.02), T + HW + 0.05, (i < n ? 0.14 - i * 0.03 : -0.14 + (4 - i) * 0.03) * s, p.position));
   };
   zaehlwerk(0, 0);
   // ---------- Ball und Schatten ----------
   const _wp = new THREE.Vector3();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 14), mat('#f7f4ea', { roughness: 0.35 })); ball.castShadow = true; root.add(ball);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 14), glanz(mat('#dcd8cb', { roughness: 0.25 }), 0.4)); ball.castShadow = true; root.add(ball);
   const schatten = new THREE.Mesh(new THREE.CircleGeometry(R * 1.1, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
   schatten.rotation.x = -Math.PI / 2; root.add(schatten);
   const torLicht = [-1, 1].map((s) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, TOR), new THREE.MeshBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0, toneMapped: false })); welt(s * (L / 2 + 0.03), T + HW + 0.02, 0, l.position); root.add(l); return l; });
