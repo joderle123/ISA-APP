@@ -917,7 +917,7 @@
         },
         {
           "art": "aufgabe",
-          "text": "Compte : combien de fois as-tu coché « beaucoup » pour les sources fragiles ? Et combien de fois pour les sources solides ? Qu’est-ce que tu remarques ?"
+          "text": "Compte tes « beaucoup » : combien pour les sources fragiles, combien pour les sources solides ?", "hinweis": "Qu’est-ce que tu remarques ?"
         },
         {
           "art": "tabelle",
@@ -1882,7 +1882,7 @@
         },
         {
           "art": "aufgabe",
-          "text": "Die Selbstmitgefühls-Pause: Probier die drei Schritte bei einer kleinen Panne aus. Zum Beispiel im Bus, vor einer Klassenarbeit oder nach einer blöden Nachricht."
+          "text": "Die Selbstmitgefühls-Pause: Probier die drei Schritte bei einer kleinen Panne aus.", "hinweis": "Zum Beispiel im Bus, vor einer Klassenarbeit oder nach einer blöden Nachricht."
         },
         {
           "art": "schritte",
@@ -2074,7 +2074,7 @@
         },
         {
           "art": "aufgabe",
-          "text": "La pause d’auto-compassion : essaie les trois étapes sur un petit raté. Par exemple dans le bus, avant un devoir en classe ou après un message stupide."
+          "text": "La pause d’auto-compassion : essaie les trois étapes sur un petit raté.", "hinweis": "Par exemple dans le bus, avant un devoir en classe ou après un message stupide."
         },
         {
           "art": "schritte",

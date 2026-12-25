@@ -1420,7 +1420,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Plant zu zweit einen eigenen Ausflug (Kino, Bowling, Schwimmbad): festen Preis und Preis pro Person erfinden. Die andere Gruppe stellt die Gleichung auf und löst sie."
+          "text": "Plant zu zweit einen Ausflug: Erfindet einen festen Preis und einen Preis pro Person.", "hinweis": "Zum Beispiel Kino, Bowling oder Schwimmbad. Die andere Gruppe stellt die Gleichung auf und löst sie."
         },
         {
           "art": "info",
@@ -2555,7 +2555,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Werbe-Check: Sucht (oder erfindet) ein Angebot „Jetzt kaufen, später zahlen“. Rechnet aus, wie viel man am Ende wirklich zahlt. Würdet ihr es nehmen? Begründet."
+          "text": "Werbe-Check: Sucht oder erfindet ein Angebot „Jetzt kaufen, später zahlen“. Wie viel zahlt man am Ende wirklich?", "hinweis": "Würdet ihr es nehmen? Begründet."
         },
         {
           "art": "info",

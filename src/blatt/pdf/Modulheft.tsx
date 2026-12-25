@@ -460,9 +460,12 @@ function Leiter() {
   return <View style={{ flex: 1, marginHorizontal: 6, marginBottom: 3.2, borderBottomWidth: 1, borderBottomColor: NEUTRAL.rahmen, borderStyle: 'dotted' }} />
 }
 
-function Zeile({ nr, titel, unter, seite, p }: { nr: string | number; titel: string; unter?: string; seite: number; p: Palette }) {
+/** ab so vielen Lektionen stehen Inhalt und Lernstand enger – beide müssen auf je eine Seite passen, sonst stimmen die Seitenzahlen nicht */
+const ENG_AB = 13
+
+function Zeile({ nr, titel, unter, seite, p, eng }: { nr: string | number; titel: string; unter?: string; seite: number; p: Palette; eng?: boolean }) {
   return (
-    <View wrap={false} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 7 }}>
+    <View wrap={false} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: eng ? 2.4 : 7 }}>
       <View style={{ width: 17, height: 17, borderRadius: 8.5, backgroundColor: p.tief, alignItems: 'center', justifyContent: 'center', marginRight: 9, marginTop: 0.5 }}>
         <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 8.4, color: '#FFFFFF', lineHeight: 1 }}>{String(nr)}</Text>
       </View>
@@ -483,6 +486,7 @@ function InhaltSeite({ modul, blaetter, sprache, p, loesungen }: { modul: Modul;
   const seiten = heftSeiten(modul, loesungen, sprache)
   const lektionen = modulLektionen(modul)
   const c = ctxFuer(p, sprache)
+  const eng = lektionen.length >= ENG_AB
   const ty = (s: string) => typo(s, sprache)
   return (
     <Page size="A4" style={seitenStil}>
@@ -490,7 +494,7 @@ function InhaltSeite({ modul, blaetter, sprache, p, loesungen }: { modul: Modul;
       <View style={{ width: 26, height: 3.5, borderRadius: 2, backgroundColor: p.tief, marginBottom: 7 }} />
       <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 22, color: NEUTRAL.text, letterSpacing: -0.3 }}>{loesungen ? `${t.inhalt} · ${t.loesungen}` : t.inhalt}</Text>
       {modul.themen.map((th, ti) => (
-        <View key={ti} wrap={false} style={{ marginTop: 13 }}>
+        <View key={ti} wrap={false} style={{ marginTop: eng ? 7 : 13 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 3, borderBottomWidth: 0.8, borderBottomColor: p.mittel }}>
             <Plakette c={c} id={th.bild} d={22} />
             <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 11.5, color: p.tief, marginLeft: 7 }}>{ty(th.titel[sprache])}</Text>
@@ -500,18 +504,18 @@ function InhaltSeite({ modul, blaetter, sprache, p, loesungen }: { modul: Modul;
             .map((l) => {
               const b = blaetter.get(l.id)
               if (!b) return null
-              return <Zeile key={l.id} nr={l.nr} titel={ty(blattInhalt(b, sprache).titel)} unter={ty(modul.lernziele[l.id]?.[sprache] ?? '')} seite={seiten.start.get(l.id) ?? 0} p={p} />
+              return <Zeile key={l.id} nr={l.nr} titel={ty(blattInhalt(b, sprache).titel)} unter={ty(modul.lernziele[l.id]?.[sprache] ?? '')} seite={seiten.start.get(l.id) ?? 0} p={p} eng={eng} />
             })}
         </View>
       ))}
       {!loesungen ? (
-        <View wrap={false} style={{ marginTop: 13 }}>
+        <View wrap={false} style={{ marginTop: eng ? 7 : 13 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 3, borderBottomWidth: 0.8, borderBottomColor: p.mittel }}>
             <Plakette c={c} id="icon:bookmark" d={22} />
             <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 11.5, color: p.tief, marginLeft: 7 }}>{t.anhang}</Text>
           </View>
-          <Zeile nr="A" titel={t.wortschatz} seite={seiten.wortschatz} p={p} />
-          <Zeile nr="B" titel={t.lernstand} seite={seiten.lernstand} p={p} />
+          <Zeile nr="A" titel={t.wortschatz} seite={seiten.wortschatz} p={p} eng={eng} />
+          <Zeile nr="B" titel={t.lernstand} seite={seiten.lernstand} p={p} eng={eng} />
         </View>
       ) : null}
       <HeftFuss fuss={`${modul.fach[sprache]} · ${t.modul} ${modul.nr}`} titel={loesungen ? `${t.inhalt} · ${t.loesungen}` : t.inhalt} sprache={sprache} />
@@ -583,9 +587,11 @@ function LernstandSeite({ modul, blaetter, sprache, p }: { modul: Modul; blaette
   const t: Tx = TX[sprache]
   const ty = (s: string) => typo(s, sprache)
   const lektionen = modulLektionen(modul)
-  const spalten = [3.4, 0.9, 0.9, 0.9]
+  const eng = lektionen.length >= ENG_AB
+  // feste Breiten statt flex: Sonst verschiebt der Innenabstand die Spaltentitel gegen die Kreise darunter
+  const spalten = eng ? ['64%', '12%', '12%', '12%'] : ['55%', '15%', '15%', '15%']
   const kopf = (inhalt: ReactNode, i: number) => (
-    <View key={i} style={{ flex: spalten[i], alignItems: i ? 'center' : 'flex-start', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 5 }}>
+    <View key={i} style={{ width: spalten[i], alignItems: i ? 'center' : 'flex-start', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 5 }}>
       {inhalt}
     </View>
   )
@@ -602,8 +608,8 @@ function LernstandSeite({ modul, blaetter, sprache, p }: { modul: Modul; blaette
         {lektionen.map((l, r) => {
           const b = blaetter.get(l.id)
           return (
-            <View key={l.id} wrap={false} style={{ flexDirection: 'row', borderBottomWidth: r < lektionen.length - 1 ? 0.8 : 0, borderBottomColor: NEUTRAL.rahmen, minHeight: 34 }}>
-              <View style={{ flex: spalten[0], flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingVertical: 4 }}>
+            <View key={l.id} wrap={false} style={{ flexDirection: 'row', borderBottomWidth: r < lektionen.length - 1 ? 0.8 : 0, borderBottomColor: NEUTRAL.rahmen, minHeight: eng ? 25.5 : 34 }}>
+              <View style={{ width: spalten[0], flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingVertical: eng ? 1.8 : 4 }}>
                 <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: p.tief, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
                   <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 8, color: '#FFFFFF', lineHeight: 1 }}>{String(l.nr)}</Text>
                 </View>
@@ -613,7 +619,7 @@ function LernstandSeite({ modul, blaetter, sprache, p }: { modul: Modul; blaette
                 </View>
               </View>
               {[1, 2, 3].map((i) => (
-                <View key={i} style={{ flex: spalten[i], alignItems: 'center', justifyContent: 'center', borderLeftWidth: 0.8, borderLeftColor: NEUTRAL.rahmen }}>
+                <View key={i} style={{ width: spalten[i], alignItems: 'center', justifyContent: 'center', borderLeftWidth: 0.8, borderLeftColor: NEUTRAL.rahmen }}>
                   <View style={{ width: 11, height: 11, borderRadius: 5.5, borderWidth: 1.1, borderColor: NEUTRAL.leise }} />
                 </View>
               ))}
@@ -622,7 +628,7 @@ function LernstandSeite({ modul, blaetter, sprache, p }: { modul: Modul; blaette
         })}
       </View>
       {[t.gutKann, t.hilfe].map((frage, i) => (
-        <View key={i} wrap={false} style={{ marginTop: 16 }}>
+        <View key={i} wrap={false} style={{ marginTop: eng ? 11 : 16 }}>
           <Text style={{ fontFamily: SCHRIFT.jugend, fontWeight: 600, fontSize: 10.2, color: NEUTRAL.text }}>{ty(frage)}</Text>
           {[0, 1].map((j) => (
             <View key={j} style={{ height: 23, borderBottomWidth: 0.8, borderBottomColor: NEUTRAL.linie }} />
@@ -636,19 +642,22 @@ function LernstandSeite({ modul, blaetter, sprache, p }: { modul: Modul; blaette
 
 // --- Heft und Lösungsheft ---------------------------------------------------------------------------
 
-function lektionSeiten(modul: Modul, l: { id: string; nr: number; thema: number }, blaetter: Map<string, Blatt>, sprache: Sprache, loesungen: boolean) {
+/** Kopf, Fuß und Lernziel einer Lektion im Heft (auch für scripts/blatt-satz.tsx --modul) */
+export function heftAngaben(modul: Modul, l: { id: string; nr: number; thema: number }, sprache: Sprache): HeftAngaben {
   const t: Tx = TX[sprache]
-  const b = blaetter.get(l.id)
-  if (!b) return null
-  const thema = modul.themen[l.thema].titel[sprache]
-  const heft: HeftAngaben = {
+  return {
     reiter: `${t.lektion} ${l.nr}`,
-    meta: `${modul.fach[sprache]}  ·  ${t.modul} ${modul.nr}  ·  ${typo(thema, sprache)}`,
+    meta: `${modul.fach[sprache]}  ·  ${t.modul} ${modul.nr}  ·  ${typo(modul.themen[l.thema].titel[sprache], sprache)}`,
     fuss: `${modul.fach[sprache]} · ${t.modul} ${modul.nr} · ${t.lektion} ${l.nr}`,
     lernziel: modul.lernziele[l.id]?.[sprache],
     zielWort: t.ziel,
   }
-  return <BlattSeiten key={l.id} blatt={b} opt={{ sprache, schueler: !loesungen, lehrer: loesungen, heft }} />
+}
+
+function lektionSeiten(modul: Modul, l: { id: string; nr: number; thema: number }, blaetter: Map<string, Blatt>, sprache: Sprache, loesungen: boolean) {
+  const b = blaetter.get(l.id)
+  if (!b) return null
+  return <BlattSeiten key={l.id} blatt={b} opt={{ sprache, schueler: !loesungen, lehrer: loesungen, heft: heftAngaben(modul, l, sprache) }} />
 }
 
 /** Eine Lektion allein, genau wie im Heft – zum Zählen ihrer Seiten (scripts/modulheft.tsx). */

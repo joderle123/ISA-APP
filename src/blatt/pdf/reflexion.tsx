@@ -103,8 +103,10 @@ export function Regler({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'regler' 
   const hoch = 16
   const proSpalte = Math.ceil(b.paare.length / sp)
   const spalten = Array.from({ length: sp }, (_, s) => b.paare.slice(s * proSpalte, (s + 1) * proSpalte))
+  // Höhe über den Innenabstand, nicht über minHeight: Damit wurde die Zeile nach einem Seitenumbruch Millionen Punkt hoch und
+  // verschwand aus dem PDF (react-pdf/yoga)
   const zeile = (paar: [string, string], i: number) => (
-    <View key={i} wrap={false} style={{ flexDirection: 'row', alignItems: 'center', minHeight: c.m.zeile * 0.95 }}>
+    <View key={i} wrap={false} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: Math.max(0, (c.m.zeile * 0.95 - hoch) / 2) }}>
       <View style={{ width: labelB, alignItems: 'flex-end' }}>
         <Fliess c={c} klein style={{ textAlign: 'right' }}>
           {t(c, paar[0])}

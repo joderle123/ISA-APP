@@ -10,6 +10,7 @@ import type { Baustein, Bruchbild, FlaecheFeld, GeoElement, GeoFeld, GeoPunkt, T
 import { NEUTRAL } from '../zeichnung'
 import { Fliess, type Ctx } from './bausteine'
 import { SCHRIFT, typo } from './stil'
+import { textBreite as schriftBreite } from './textbreite'
 import { ABAKUS, eintragen, type UmwArt } from '../umwandlung.js'
 
 const t = (c: Ctx, s: string | undefined) => (s ? typo(s, c.sprache) : '')
@@ -75,13 +76,47 @@ export function Bruch({ c, z, n, groesse, farbe }: { c: Ctx; z: string; n: strin
 }
 
 /** Eine Päckchen-Zeile als Reihe aus Text, Linien, Kästchen und Brüchen. */
-export function Zeile({ c, s, klein }: { c: Ctx; s: string; klein?: boolean }) {
+/** Auswahl zum Ankreuzen („3 [] 4 [] 36 []“): Das Kästchen gehört vor seine Antwort und steht dicht dabei – sonst ist
+ *  unklar, zu welcher Zahl es gehört. Ein Vorspann („P: ja [] nein []“) bleibt links stehen. */
+function auswahl(s: string): { vor: string; wahl: string[] } | null {
+  const teile = s.split(/\[ ?\]/)
+  if (teile.length < 3) return null
+  const [erste, letzte] = [teile[0].trim(), teile[teile.length - 1].trim()]
+  if (!erste === !letzte) return null
+  const wahl = (letzte ? teile.slice(1) : teile.slice(0, -1)).map((x) => x.trim())
+  if (wahl.some((x) => !x)) return null
+  let vor = ''
+  if (!letzte) {
+    const m = wahl[0].match(/^(.*?[:?])\s+(\S.*)$/)
+    if (m) [vor, wahl[0]] = [m[1], m[2]]
+  }
+  return { vor, wahl }
+}
+
+export function Zeile({ c, s, klein, linie = 1 }: { c: Ctx; s: string; klein?: boolean; linie?: number }) {
   const g = klein ? c.m.klein : c.m.basis
+  const w = auswahl(s)
+  if (w)
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+        {w.vor ? (
+          <View style={{ marginRight: 10 }}>
+            <Zeile c={c} s={w.vor} klein={klein} />
+          </View>
+        ) : null}
+        {w.wahl.map((x, i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', marginRight: i < w.wahl.length - 1 ? 20 : 0, marginVertical: 1.5 }}>
+            <View style={{ width: g * 1.35, height: g * 1.35, borderWidth: 1, borderColor: NEUTRAL.leise, borderRadius: 2.5, marginRight: 6, backgroundColor: '#FFFFFF' }} />
+            <Zeile c={c} s={x} klein={klein} />
+          </View>
+        ))}
+      </View>
+    )
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' }}>
       {stuecke(s).map((x, i) => {
-        if (x.art === 'text') return <Text key={i} style={{ fontFamily: c.m.schrift, fontSize: g, lineHeight: c.m.lh, color: NEUTRAL.text }}>{t(c, x.s)}</Text>
-        if (x.art === 'linie') return <View key={i} style={{ width: 30 + x.n * 5, height: g * 1.35, borderBottomWidth: 0.8, borderBottomColor: NEUTRAL.linie, marginHorizontal: 2 }} />
+        if (x.art === 'text') return <Text key={i} style={{ fontFamily: c.m.schrift, fontSize: g, lineHeight: c.m.lh, color: NEUTRAL.text }}>{t(c, x.s).replace(/ {2,}$/, ' ')}</Text>
+        if (x.art === 'linie') return <View key={i} style={{ width: (30 + x.n * 5) * linie, height: g * 1.35, borderBottomWidth: 0.8, borderBottomColor: NEUTRAL.linie, marginHorizontal: 2 }} />
         if (x.art === 'kasten') return <View key={i} style={{ width: g * 1.45, height: g * 1.45, borderWidth: 0.9, borderColor: NEUTRAL.linie, borderRadius: 2.5, marginHorizontal: 3, marginBottom: g * 0.12 }} />
         if (x.art === 'loesung')
           return (
@@ -99,10 +134,31 @@ export function Zeile({ c, s, klein }: { c: Ctx; s: string; klein?: boolean }) {
   )
 }
 
+/** Kurze Aufgaben mit einer Linie am Ende sollen in eine Zeile passen: [Spalten, Faktor der Linienlänge] */
+function spaltenFuer(c: Ctx, items: string[], soll: number, marke: boolean): [number, number] {
+  if (soll < 2 || items.some((s) => s.includes('\t') || s.includes('[ ]') || s.includes('[]'))) return [soll, 1]
+  const sorte = c.m.schrift === SCHRIFT.jugend ? 'jugend' : c.m.schrift === SCHRIFT.lesen ? 'lesen' : 'kind'
+  const breite = (s: string, l: number) => stuecke(s).reduce((a, x) => a + (x.art === 'linie' ? (30 + x.n * 5) * l + 4 : x.art === 'kasten' ? c.m.basis * 1.45 + 6 : x.art === 'bruch' ? c.m.basis * 1.6 : schriftBreite(x.s, sorte, c.m.basis)), 0)
+  const passt = (sp: number, l: number) => {
+    const platz = c.breite / sp - 10 - (marke ? 14 : 0)
+    // lange Sätze brechen ohnehin um – es geht nur um die, deren Linie allein in die nächste Zeile rutschen würde
+    return items.every((s) => {
+      const w = breite(s, l)
+      return w <= platz || w > platz * 1.75
+    })
+  }
+  if (passt(soll, 1)) return [soll, 1]
+  for (const l of [0.85, 0.7]) if (passt(soll, l)) return [soll, l]
+  for (const l of [1, 0.85]) if (soll > 2 && passt(soll - 1, l)) return [soll - 1, l]
+  return [soll, 1]
+}
+
 const BUCHSTABEN = 'abcdefghijklmnopqrstuvwxyz'
 
 export function Paeckchen({ c, b, marken }: { c: Ctx; b: Extract<Baustein, { art: 'paeckchen' }>; marken?: string[] }) {
-  const sp = b.spalten ?? 2
+  const soll = b.spalten ?? 2
+  // „Schokolade: ___“ passt nicht in eine Viertelspalte: Linie etwas kürzer, reicht das nicht, eine Spalte weniger
+  const [sp, linie] = spaltenFuer(c, b.items, soll, !!b.buchstaben)
   const reihen: string[][] = []
   b.items.forEach((x, i) => {
     if (i % sp === 0) reihen.push([])
@@ -130,7 +186,7 @@ export function Paeckchen({ c, b, marken }: { c: Ctx; b: Extract<Baustein, { art
                     </View>
                   ) : (
                     <View style={{ flex: 1 }}>
-                      <Zeile c={c} s={reihe[i]} />
+                      <Zeile c={c} s={reihe[i]} linie={linie} />
                     </View>
                   )
                 ) : null}
@@ -253,20 +309,33 @@ export function Stellentafel({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'st
 // 1, 2 oder 3 gestrichelte Unterspalten (Schritt ×10, ×100, ×1000), durchgezogene Linie zwischen den Einheiten.
 // Beispielzeilen zeigen die Ziffern, die ergänzten Nullen (grau) und das rote Komma hinter der neuen Einheit.
 
-export function Umwandlungstabelle({ c, b, marken }: { c: Ctx; b: Extract<Baustein, { art: 'umwandlung' }>; marken?: string[] }) {
+export function Umwandlungstabelle({ c, b, marken, wer = b }: { c: Ctx; b: Extract<Baustein, { art: 'umwandlung' }>; marken?: string[]; wer?: Baustein | null }) {
+  const erste = !c.umwErste || (!!wer && (c.umwErste.b ??= wer) === wer)
   const zeilen = b.zeilen.map((s) => ({ s, e: eintragen(String(s).replace(/\{[^}]*\}/, '___'), b.tabelle), beispiel: /\{[^}]*\}/.test(s) }))
   const art: UmwArt = (b.tabelle ?? zeilen.find((z) => z.e)?.e?.art ?? 'laenge') as UmwArt
   const d = ABAKUS[art]
-  const sp = d.spalten, n = d.einheiten.length * sp
-  const labelB = Math.min(150, c.breite * 0.34)
+  const sp = d.spalten
+  // Schmale Spalte: nur die Einheiten zeigen, die in den Aufgaben vorkommen – sonst stehen die Köpfe übereinander
+  let ab = 0
+  let bis = d.einheiten.length
+  if (c.breite * 0.66 < d.einheiten.length * 30) {
+    const da = d.einheiten.map((u, k) => (zeilen.some((z) => new RegExp(`(^|[^\\p{L}])${u}(?![\\p{L}²³])`, 'u').test(z.s)) ? k : -1)).filter((k) => k >= 0)
+    if (da.length) [ab, bis] = [da[0], da[da.length - 1] + 1]
+  }
+  const einheiten = d.einheiten.slice(ab, bis)
+  const n = einheiten.length * sp
+  // schmale Spalte: die Aufgabe steht über ihrer Zeile statt dreizeilig gequetscht daneben
+  const eng = c.breite < 230
+  const labelB = eng ? 0 : Math.min(150, c.breite * 0.34)
   const zelleB = Math.min(sp === 1 ? 34 : 24, (c.breite - labelB - 2) / n)
-  const H = 21
+  // Satz-Ausgleich: bei freiem Platz höhere Zeilen, damit die Ziffern gut hineinpassen
+  const H = Math.round(21 * Math.max(1, c.m.bild ?? 1))
   const DICK = '#1F2A44', GESTRICHELT = '#9AA3B5', FELD = '#FFFBEA', REITER = '#E6E9EF', ROT = '#D62828'
   const links = (i: number) => (i === 0 ? { borderLeftWidth: 1.3, borderLeftColor: DICK } : i % sp === 0 ? { borderLeftWidth: 1.3, borderLeftColor: DICK } : { borderLeftWidth: 0.6, borderLeftColor: GESTRICHELT, borderLeftStyle: 'dashed' as const })
   const kopf = (
     <View style={{ flexDirection: 'row' }}>
-      <View style={{ width: labelB, height: H + 4 }} />
-      {d.einheiten.map((u, k) => (
+      {eng ? null : <View style={{ width: labelB, height: H + 4 }} />}
+      {einheiten.map((u, k) => (
         <View key={u} style={{ width: zelleB * sp, height: H + 4, alignItems: 'center', justifyContent: 'center', backgroundColor: REITER, borderTopLeftRadius: 4, borderTopRightRadius: 4, borderLeftWidth: 1.3, borderLeftColor: k ? '#FFFFFF' : REITER }}>
           <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: 9.5, color: DICK, lineHeight: 1 }}>{u}</Text>
           {d.neben?.[u] ? <Text style={{ fontFamily: c.m.schrift, fontSize: 6.4, color: NEUTRAL.leise, lineHeight: 1.1 }}>{'= ' + d.neben[u]}</Text> : null}
@@ -278,9 +347,10 @@ export function Umwandlungstabelle({ c, b, marken }: { c: Ctx; b: Extract<Bauste
     const marke = marken?.[zi] ?? (b.buchstaben ? 'abcdefghijklmnopqrstuvwxyz'[zi] : undefined)
     const zellen: ReactNode[] = []
     for (let i = 0; i < n; i++) {
-      const ch = z.beispiel && z.e ? z.e.ziffern[i] : undefined
-      const istNull = !!(z.e && z.e.nullen.includes(i))
-      const komma = z.beispiel && z.e && z.e.kommaNach === i - 1 && i > 0 && Object.keys(z.e.ziffern).some((x) => +x >= i)
+      const j = i + ab * sp // Stelle in der ganzen Tabelle
+      const ch = z.beispiel && z.e ? z.e.ziffern[j] : undefined
+      const istNull = !!(z.e && z.e.nullen.includes(j))
+      const komma = z.beispiel && z.e && z.e.kommaNach === j - 1 && i > 0 && Object.keys(z.e.ziffern).some((x) => +x >= j)
       zellen.push(
         <View key={i} style={{ width: zelleB, minHeight: H, alignItems: 'center', justifyContent: 'center', backgroundColor: FELD, ...links(i), position: 'relative' }}>
           {ch !== undefined ? <Text style={{ fontFamily: SCHRIFT.jugend, fontSize: 11.5, fontWeight: istNull ? 400 : 600, color: istNull ? NEUTRAL.leise : c.p.tief, lineHeight: 1 }}>{ch}</Text> : null}
@@ -288,12 +358,26 @@ export function Umwandlungstabelle({ c, b, marken }: { c: Ctx; b: Extract<Bauste
         </View>,
       )
     }
+    const aufgabe = (
+      <View style={{ width: eng ? c.breite - 4 : labelB, minHeight: H, flexDirection: 'row', alignItems: 'center', paddingHorizontal: eng ? 1 : 5, backgroundColor: '#FFFFFF' }}>
+        {marke ? <Text style={{ fontFamily: c.m.schrift, fontSize: c.m.klein, color: NEUTRAL.leise, width: 13 }}>{marke})</Text> : null}
+        <View style={{ flex: 1 }}><Zeile c={c} s={z.s.replace(/\s*\?\s*$/, '').replace(/\}\s+/, '}\u00a0')} klein /></View>
+      </View>
+    )
+    if (eng)
+      return (
+        <View key={zi} wrap={false} style={{ marginTop: zi ? 5 : 0 }}>
+          {aufgabe}
+          {kopf}
+          <View style={{ flexDirection: 'row', borderBottomWidth: 0.9, borderBottomColor: DICK }}>
+            {zellen}
+            <View style={{ width: 0, borderLeftWidth: 1.3, borderLeftColor: DICK }} />
+          </View>
+        </View>
+      )
     return (
       <View key={zi} wrap={false} style={{ flexDirection: 'row', borderTopWidth: 0.7, borderTopColor: NEUTRAL.rahmen }}>
-        <View style={{ width: labelB, minHeight: H, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, backgroundColor: '#FFFFFF' }}>
-          {marke ? <Text style={{ fontFamily: c.m.schrift, fontSize: c.m.klein, color: NEUTRAL.leise, width: 13 }}>{marke})</Text> : null}
-          <View style={{ flex: 1 }}><Zeile c={c} s={z.s.replace(/\s*\?\s*$/, '').replace(/\}\s+/, '}\u00a0')} klein /></View>
-        </View>
+        {aufgabe}
         {zellen}
         <View style={{ width: 0, borderLeftWidth: 1.3, borderLeftColor: DICK }} />
       </View>
@@ -301,8 +385,8 @@ export function Umwandlungstabelle({ c, b, marken }: { c: Ctx; b: Extract<Bauste
   }
   const tafel = (
     <View style={{ alignSelf: 'flex-start' }}>
-      {kopf}
-      <View style={{ borderBottomWidth: 0.9, borderBottomColor: DICK }}>{zeilen.map(zeile)}</View>
+      {eng ? null : kopf}
+      <View style={eng ? {} : { borderBottomWidth: 0.9, borderBottomColor: DICK }}>{zeilen.map(zeile)}</View>
     </View>
   )
   const hilfe = 'Letzte Ziffer vor dem Komma in die ' + (sp > 1 ? 'letzte Spalte' : 'Spalte') + ' ihrer Einheit · mit Nullen auffüllen · Komma hinter die neue Einheit · ablesen.'
@@ -312,7 +396,7 @@ export function Umwandlungstabelle({ c, b, marken }: { c: Ctx; b: Extract<Bauste
       {(b.punkte ?? []).map((pk, i) => (
         <Text key={i} style={{ fontFamily: c.m.schrift, fontSize: c.m.klein, lineHeight: 1.35, color: NEUTRAL.text, marginBottom: 1.5 }}>{'•  ' + t(c, pk)}</Text>
       ))}
-      {!b.punkte?.length ? <Text style={{ fontFamily: c.m.schrift, fontSize: 7.4, lineHeight: 1.3, color: NEUTRAL.leise, marginBottom: 3 }}>{'Umwandlungstabelle (' + d.titel + '): ' + hilfe}</Text> : null}
+      {!b.punkte?.length && erste ? <Text style={{ fontFamily: c.m.schrift, fontSize: c.m.klein, lineHeight: 1.35, color: NEUTRAL.leise, marginBottom: 4 }}>{hilfe}</Text> : null}
       {tafel}
     </View>
   )

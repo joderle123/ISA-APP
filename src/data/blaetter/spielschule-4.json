@@ -5180,7 +5180,7 @@
               "titel": "die Schnecke"
             },
             {
-              "bild": "icon:home",
+              "bild": "motiv:schneckenhaus",
               "titel": "das Schneckenhaus"
             }
           ],
@@ -8984,7 +8984,7 @@
               },
               {
                 "text": "Netz oder Korb",
-                "bild": "icon:basket"
+                "bild": "motiv:obstnetz"
               },
               {
                 "text": "Kartoffeln, ein Stück je Kind",
@@ -9038,7 +9038,7 @@
                   "text": "der Stoffbeutel"
                 },
                 {
-                  "bild": "icon:basket",
+                  "bild": "motiv:obstnetz",
                   "text": "das Netz"
                 }
               ],

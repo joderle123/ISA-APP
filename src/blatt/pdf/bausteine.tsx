@@ -26,7 +26,7 @@ import { duotone, motivFuerIcon } from '../icon-motiv'
 import { istSzene, szeneMitFiguren } from '../szenen'
 import qrcode from 'qrcode-generator'
 import { HOER_BASIS } from '../hoeren'
-import { textNachZeilen, type SchriftSorte } from './textbreite'
+import { textBreite as schriftBreite, textNachZeilen, type SchriftSorte } from './textbreite'
 
 export interface Ctx {
   m: Masse
@@ -43,7 +43,16 @@ export interface Ctx {
   fuellen?: boolean
   /** Vorlesen: Hör-Code je Baustein (Geschichten mit Hördatei, src/blatt/hoeren.ts) – dann steht ein QR-Code daneben */
   hoeren?: Map<Baustein, string>
+  /** Anleitung zur Umwandlungstabelle nur bei der ersten Tabelle des Blatts (merkt sich deren Baustein) */
+  umwErste?: { b?: Baustein }
+  /** Satz-Ausgleich: Maße je Abschnitt (zwischen zwei Seitenumbrüchen), siehe satz.ts */
+  abschnitt?: (i: number) => Masse
 }
+
+/** Faktor für große Zeichnungen (Satz-Ausgleich) */
+const bf = (c: Ctx) => c.m.bild ?? 1
+/** Grundhöhe für Kästen und Tabellenzeilen (Satz-Ausgleich) */
+const kast = (c: Ctx) => c.m.kasten ?? c.m.zeile
 
 /** QR-Code als Vektor (Module als ein Pfad), Fehlerkorrektur M – scannt auch auf grauer Kopie. */
 export function QrCode({ text, groesse, farbe = '#1F2933' }: { text: string; groesse: number; farbe?: string }) {
@@ -286,7 +295,7 @@ export function Leitbild({ c, id, h, b }: { c: Ctx; id: BildId; h: number; b?: n
   const magazin = !!c.design?.magazin
   const s = Math.min(magazin ? h : h * 0.9, b ?? 999)
   return (
-    <View style={{ width: s, height: s, borderRadius: magazin ? s * 0.26 : s / 2, backgroundColor: magazin ? c.p.zart : '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: s, height: s, borderRadius: magazin ? s * 0.26 : s / 2, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
       <Bild c={c} id={eff} breite={s * 0.58} hoehe={s * 0.58} />
     </View>
   )
@@ -450,6 +459,7 @@ function Info({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'info' }> }) {
   if (c.design?.spiel) return <SpielInfo c={c} b={b} />
   const sym = b.symbol ?? 'wissen'
   const titel = b.titel ?? tx(c)[sym]
+  const nummeriert = !!b.punkte?.length && b.punkte.every((x, i) => x.startsWith(`${i + 1}. `) || x.startsWith(`${i + 1}) `))
   return (
     <View wrap={false} style={{ flexDirection: 'row', backgroundColor: c.p.zart, borderRadius: 9, padding: 11, paddingLeft: 12 }}>
       <View style={{ width: 3, borderRadius: 2, backgroundColor: c.p.tief, marginRight: 10 }} />
@@ -463,9 +473,16 @@ function Info({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'info' }> }) {
         {b.text ? <Fliess c={c}>{t(c, b.text)}</Fliess> : null}
         {(b.punkte ?? []).map((x, i) => (
           <View key={i} style={{ flexDirection: 'row', marginTop: 2 }}>
-            <View style={{ width: 4.5, height: 4.5, borderRadius: 2.25, backgroundColor: c.p.tief, marginTop: c.m.basis * 0.55, marginRight: 7 }} />
+            {/* „1. …“: die Zahl steht statt des Punkts, nicht zusätzlich */}
+            {nummeriert ? (
+              <Fliess c={c} fett farbe={c.p.tief} style={{ width: c.m.basis * 1.35 }}>
+                {`${i + 1}.`}
+              </Fliess>
+            ) : (
+              <View style={{ width: 4.5, height: 4.5, borderRadius: 2.25, backgroundColor: c.p.tief, marginTop: c.m.basis * 0.55, marginRight: 7 }} />
+            )}
             <Fliess c={c} style={{ flex: 1 }}>
-              {t(c, x)}
+              {t(c, nummeriert ? x.replace(/^\d+[.)]\s+/, '') : x)}
             </Fliess>
           </View>
         ))}
@@ -556,7 +573,7 @@ function Geschichte({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'geschichte'
 const BILD_GROESSE = { s: 60, m: 100, l: 160, xl: 240 }
 
 function Einzelbild({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'bild' }> }) {
-  const g = Math.min(BILD_GROESSE[b.groesse ?? 'm'], c.breite)
+  const g = Math.min(BILD_GROESSE[b.groesse ?? 'm'] * bf(c), c.breite)
   const align = b.ausrichtung === 'links' ? 'flex-start' : b.ausrichtung === 'rechts' ? 'flex-end' : 'center'
   return (
     <View wrap={false} style={{ alignItems: align }}>
@@ -628,7 +645,7 @@ function Satzanfaenge({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'satzanfae
 }
 
 function Feld({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'feld' }>; grow?: boolean }) {
-  const h = (b.hoehe ?? 4) * c.m.zeile
+  const h = (b.hoehe ?? 4) * kast(c)
   return (
     <View wrap={false} style={{ ...(grow ? { flexGrow: 1, minHeight: h } : { height: h }), borderWidth: 1, borderColor: b.zeichnen ? c.p.mittel : NEUTRAL.rahmen, borderStyle: b.zeichnen ? 'dashed' : 'solid', borderRadius: 10, padding: 9 }}>
       {b.label ? (
@@ -666,10 +683,12 @@ function LinienBlock({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'lini
     )
   const h = c.m.zeile
   const w = c.breite
+  // Kurzer Schreibanlass („Das nehme ich mit“): höchstens drei Zeilen mehr – eine ganze Seite leerer Linien schreckt ab
+  const hoechst = b.fuellen && b.anzahl > 6 ? undefined : { maxHeight: (b.anzahl + 3) * h }
   return (
     <View wrap={false} style={{ flexGrow: 1 }}>
       {label}
-      <View style={{ flexGrow: 1, minHeight: b.anzahl * h, overflow: 'hidden' }}>
+      <View style={{ flexGrow: 1, minHeight: b.anzahl * h, ...hoechst, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', left: 0, top: 0 }}>
           <Svg width={w} height={MAX_REST + 2} viewBox={`0 0 ${w} ${MAX_REST + 2}`}>
             {Array.from({ length: Math.floor(MAX_REST / h) }, (_, i) => (
@@ -685,6 +704,19 @@ function LinienBlock({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'lini
 /** Höchste Restseite in pt, die gefüllt werden kann (A4 ohne Kopf und Fuß) */
 const MAX_REST = 760
 
+/** Mehrere Lückensätze in einer Zelle („… ___ … · … ___ …“) stehen untereinander, sonst eine Zeile */
+const lueckenSaetze = (s: string) => ((s.match(/_{2,}/g)?.length ?? 0) > 1 && s.includes('. · ') ? s.split(' · ') : [s])
+
+/** Schriftgröße, bei der auch das längste Wort in die Breite passt (höchstens 20 % kleiner) – sonst ragt es in die Nachbarspalte. */
+function wortGroesse(c: Ctx, paare: [text: string, breite: number][], gr: number, fett = false): number {
+  const kind = c.m.schrift === SCHRIFT.kind
+  const sorte = kind ? (fett ? 'kindFett' : 'kind') : c.m.schrift === SCHRIFT.jugend ? (fett ? 'jugendFett' : 'jugend') : 'lesen'
+  const plus = sorte === 'lesen' && fett ? 1.07 : 1.01
+  let k = 1
+  for (const [text, breite] of paare) for (const w of text.split(/[\s/–-]+/)) if (w.length > 3) k = Math.min(k, breite / (schriftBreite(w, sorte, gr) * plus))
+  return gr * Math.max(0.8, k)
+}
+
 function Tabelle({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'tabelle' }> }) {
   const n = b.spalten.length
   const gew = b.breiten && b.breiten.length === n ? b.breiten : Array(n).fill(1)
@@ -692,9 +724,16 @@ function Tabelle({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'tabelle' }> })
   const breite = (i: number) => `${(gew[i] / summe) * 100}%`
   const d = !!c.design
   // Schrift: C3/C4 mindestens 10 pt (vorher 9,4), C1/C2 mindestens 11 pt; Jugendliche wie bisher kompakt
-  const gr = !d ? c.m.klein : c.m.layout === 'mittel' ? 10.5 : c.m.layout === 'jugend' ? c.m.klein : Math.max(c.m.klein, 11)
+  const grSoll = !d ? c.m.klein : c.m.layout === 'mittel' ? c.m.basis * 0.875 : c.m.layout === 'jugend' ? c.m.klein : Math.max(c.m.klein, c.m.basis * 0.765)
+  const innen = (i: number) => (gew[i] / summe) * (c.breite - 1.6) - 13
+  const gr = Math.min(
+    wortGroesse(c, b.spalten.map((s, i) => [s, innen(i) - (b.kopffarben?.[i] ? 11 : 0)]), grSoll, true),
+    wortGroesse(c, [...(b.werte ?? []), b.beispiel ?? []].flatMap((w) => w.slice(0, n).map((s, i): [string, number] => [s ?? '', innen(i)])), grSoll),
+  )
   // Zeilenhöhe: `hoehe` in Schreibzeilen (für Antworten in ganzen Sätzen), sonst wie bisher
-  const zeileH = b.hoehe ? c.m.zeile * b.hoehe : c.m.zeile * (c.m.layout === 'jugend' ? 1.35 : 1.25)
+  const zeileH = b.hoehe ? c.m.zeile * b.hoehe : kast(c) * (c.m.layout === 'jugend' ? 1.35 : 1.25)
+  // Zeile zum Lesen (alle Zellen gefüllt, keine Lücke): braucht keinen Schreibraum
+  const voll = (w: string[]) => b.spalten.every((_, i) => w[i]?.trim() && !/_{2,}/.test(w[i]))
   const kopfTon = d ? mischen(c.p.zart, c.p.mittel, 0.5) : c.p.zart
   const rahmen = d ? aufhellen(c.p.mittel, 0.75) : NEUTRAL.rahmen
   const zelle = (i: number, inhalt: ReactNode, kopf = false, hoehe?: number) => (
@@ -738,8 +777,8 @@ function Tabelle({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'tabelle' }> })
         </View>
       ) : null}
       {(b.werte ?? []).map((w, r) => (
-        <View key={'w' + r} style={{ flexDirection: 'row', minHeight: zeileH, borderBottomWidth: r < (b.werte?.length ?? 0) - 1 || b.zeilen > 0 ? 0.8 : 0, borderBottomColor: rahmen }} wrap={false}>
-          {b.spalten.map((_, i) => zelle(i, <Fliess c={c} klein groesse={gr}>{t(c, w[i] ?? '')}</Fliess>))}
+        <View key={'w' + r} style={{ flexDirection: 'row', minHeight: voll(w) ? Math.min(zeileH, gr * 2.5) : zeileH, borderBottomWidth: r < (b.werte?.length ?? 0) - 1 || b.zeilen > 0 ? 0.8 : 0, borderBottomColor: rahmen }} wrap={false}>
+          {b.spalten.map((_, i) => zelle(i, lueckenSaetze(w[i] ?? '').map((s, k, a) => <Fliess key={k} c={c} klein groesse={gr} style={a.length > 1 ? { marginVertical: 3.5 } : undefined}>{t(c, s)}</Fliess>)))}
         </View>
       ))}
       {Array.from({ length: b.zeilen }, (_, r) => (
@@ -787,7 +826,7 @@ function WennDann({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'wennDann' }> 
       </View>
       {zeilen.map((z, i) => (
         <View key={i} wrap={false} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-          <View style={{ flex: 1, borderRadius: 8, backgroundColor: z.bsp ? NEUTRAL.flaeche : '#FFFFFF', borderWidth: z.bsp ? 0 : 1, borderColor: NEUTRAL.rahmen, minHeight: c.m.zeile * 1.7, padding: 7, justifyContent: 'center' }}>
+          <View style={{ flex: 1, borderRadius: 8, backgroundColor: z.bsp ? NEUTRAL.flaeche : '#FFFFFF', borderWidth: z.bsp ? 0 : 1, borderColor: NEUTRAL.rahmen, minHeight: z.bsp ? c.m.zeile * 1.5 : kast(c) * 1.95, padding: 7, justifyContent: 'center' }}>
             {z.bsp ? (
               <Fliess c={c} klein farbe={NEUTRAL.leise}>
                 {t(c, z.wenn)}
@@ -797,7 +836,7 @@ function WennDann({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'wennDann' }> 
           <View style={{ width: 30, alignItems: 'center' }}>
             <Pfeil c={c} />
           </View>
-          <View style={{ flex: 1, borderRadius: 8, backgroundColor: z.bsp ? NEUTRAL.flaeche : c.p.zart, borderWidth: z.bsp ? 0 : 1, borderColor: z.bsp ? NEUTRAL.rahmen : c.p.mittel, minHeight: c.m.zeile * 1.7, padding: 7, justifyContent: 'center' }}>
+          <View style={{ flex: 1, borderRadius: 8, backgroundColor: z.bsp ? NEUTRAL.flaeche : c.p.zart, borderWidth: z.bsp ? 0 : 1, borderColor: z.bsp ? NEUTRAL.rahmen : c.p.mittel, minHeight: z.bsp ? c.m.zeile * 1.5 : kast(c) * 1.95, padding: 7, justifyContent: 'center' }}>
             {z.bsp ? (
               <Fliess c={c} klein farbe={NEUTRAL.leise}>
                 {t(c, z.dann)}
@@ -1400,6 +1439,9 @@ function Thermometer({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'thermomete
   )
 }
 
+/** Schichten des Vulkans von unten nach oben (wie in motive.ts) */
+const VULKAN_FARBEN = ['#EFCB4A', '#EE9A3E', '#D9523F']
+
 const VULKAN_TEXT: Record<Sprache, [Stufentext, Stufentext, Stufentext]> = {
   de: [
     { titel: 'Das bringt mich zum Kochen', text: 'Situationen, Sätze, Dinge' },
@@ -1415,43 +1457,49 @@ const VULKAN_TEXT: Record<Sprache, [Stufentext, Stufentext, Stufentext]> = {
 
 function Vulkan({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'vulkan' }> }) {
   const stufen = b.stufen ?? VULKAN_TEXT[c.sprache]
-  const bildB = c.breite * 0.4
-  const farben = ['#EFCB4A', '#EE9A3E', '#D9523F']
-  const reihe = [2, 1, 0]
+  const bildB = c.breite * 0.38
+  const farben = VULKAN_FARBEN
+  const k = bildB / VULKAN.vb[2]
+  const d = c.m.nummer * 1.05
   return (
-    <View wrap={false} style={{ flexDirection: 'row', alignItems: 'stretch' }}>
-      <View style={{ width: bildB, justifyContent: 'flex-end' }}>
+    <View wrap={false} style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {/* Der Berg hat drei Schichten in den Farben der Kästen; die Nummern stehen auf den Schichten */}
+      <View style={{ width: bildB, height: VULKAN.vb[3] * k }}>
         <Zeichnen z={motivZeichnung('vulkan')} p={c.p} breite={bildB} />
+        {VULKAN.schicht.map((y, i) => (
+          <View key={i} style={{ position: 'absolute', left: bildB / 2 - d / 2, top: y * k - d / 2, width: d, height: d, borderRadius: d / 2, backgroundColor: '#FFFFFF', borderWidth: 1.6, borderColor: NEUTRAL.tinte, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: d * 0.52, lineHeight: 1, color: NEUTRAL.tinte }}>{String(i + 1)}</Text>
+          </View>
+        ))}
       </View>
       <View style={{ flex: 1, marginLeft: 14 }}>
-        {reihe.map((i, k) => (
-          <View key={i} style={{ flexDirection: 'row', marginBottom: k < 2 ? 8 : 0, flexGrow: 1 }}>
-            <Nummer c={c} n={i + 1} d={c.m.nummer * 0.9} farbe={farben[i]} />
-            <View style={{ flex: 1, marginLeft: 8, borderWidth: 1, borderColor: NEUTRAL.rahmen, borderRadius: 9, padding: 8, paddingBottom: 2 }}>
-              <Fliess c={c} fett>
+        {[2, 1, 0].map((i, n) => (
+          <View key={i} style={{ marginBottom: n < 2 ? 9 : 0, borderWidth: 1, borderColor: farben[i], borderLeftWidth: 5, borderRadius: 9, backgroundColor: aufhellen(farben[i], 0.14), paddingVertical: 8, paddingHorizontal: 10, paddingBottom: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Nummer c={c} n={i + 1} d={c.m.nummer * 0.9} farbe={NEUTRAL.tinte} />
+              <Fliess c={c} fett style={{ marginLeft: 7, flex: 1 }}>
                 {t(c, stufen[i].titel)}
               </Fliess>
-              {stufen[i].text ? (
-                <Fliess c={c} klein farbe={NEUTRAL.leise}>
-                  {t(c, stufen[i].text)}
-                </Fliess>
-              ) : null}
-              <Linien c={c} n={2} hoehe={c.m.zeile * 0.9} />
             </View>
+            {stufen[i].text ? (
+              <Fliess c={c} klein farbe={NEUTRAL.leise} style={{ marginTop: 1 }}>
+                {t(c, stufen[i].text)}
+              </Fliess>
+            ) : null}
+            <Linien c={c} n={2} hoehe={c.m.zeile * 0.9} />
           </View>
         ))}
       </View>
     </View>
   )
 }
-void VULKAN
 
 function Eisberg({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'eisberg' }> }) {
   const bildB = c.breite * 0.42
   const skala = bildB / EISBERG.vb[2]
   const obenH = EISBERG.wasser * skala
-  const box = (titel: string, bsp: string | undefined, zeilen: number, ton: string) => (
-    <View style={{ borderRadius: 9, backgroundColor: ton, padding: 9, paddingBottom: 3 }}>
+  const box = (titel: string, bsp: string | undefined, zeilen: number, ton: string, rand: string) => (
+    <View style={{ borderRadius: 9, backgroundColor: ton, borderWidth: 1, borderColor: rand, padding: 9, paddingBottom: 6 }}>
       <Fliess c={c} fett>
         {t(c, titel)}
       </Fliess>
@@ -1469,15 +1517,15 @@ function Eisberg({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'eisberg' }> })
         <Zeichnen z={motivZeichnung('eisberg')} p={c.p} breite={bildB} />
       </View>
       <View style={{ flex: 1, marginLeft: 14 }}>
-        <View style={{ minHeight: obenH }}>{box(b.oben, b.beispielOben, 2, NEUTRAL.flaeche)}</View>
-        <View style={{ marginTop: 10, flexGrow: 1 }}>{box(b.unten, b.beispielUnten, 6, '#EAF2F8')}</View>
+        <View style={{ minHeight: obenH }}>{box(b.oben, b.beispielOben, 2, '#FFFFFF', NEUTRAL.rahmen)}</View>
+        <View style={{ marginTop: 10, flexGrow: 1 }}>{box(b.unten, b.beispielUnten, 6, '#E8F1F8', '#B9D2E4')}</View>
       </View>
     </View>
   )
 }
 
 function Koerper({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'koerper' }> }) {
-  const h = c.m.layout === 'bild' ? 330 : 290
+  const h = (c.m.layout === 'bild' ? 330 : 290) * bf(c)
   return (
     <View wrap={false}>
       {b.frage ? <Fliess c={c} style={{ marginBottom: 6 }}>{t(c, b.frage)}</Fliess> : null}
@@ -1547,7 +1595,7 @@ function Waage({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'waage' }> }) {
   return (
     <View wrap={false}>
       <View style={{ alignItems: 'center' }}>
-        <Zeichnen z={motivZeichnung('waage')} p={c.p} breite={Math.min(220, c.breite * 0.5)} />
+        <Zeichnen z={motivZeichnung('waage')} p={c.p} breite={Math.min(220, c.breite * 0.5) * bf(c)} />
       </View>
       <View style={{ flexDirection: 'row', marginTop: 6 }}>
         {[b.links, b.rechts].map((s, i) => (
@@ -1602,7 +1650,7 @@ function Zielscheibe({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'zielscheib
   const n = b.ringe.length
   // Viele oder lange Ringnamen passen nicht in die schmalen Ringe: dann stehen nur Nummern auf der Scheibe und die Namen als Liste daneben
   const daneben = b.daneben ?? (n >= 5 || b.ringe.some((r) => r.length > 14))
-  const d = daneben ? Math.min(c.breite * 0.56, 290) : Math.min(c.breite, c.m.layout === 'jugend' ? 330 : 360)
+  const d = daneben ? Math.min(c.breite * 0.56, 290) * Math.min(1.1, bf(c)) : Math.min(c.breite, (c.m.layout === 'jugend' ? 330 : 360) * bf(c))
   const r = d / 2
   const schritt = r / (n + 0.8)
   const toene = [c.p.zart, '#FFFFFF']
@@ -1664,7 +1712,7 @@ function Zielscheibe({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'zielscheib
 }
 
 function Hand({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'hand' }> }) {
-  const h = c.m.layout === 'bild' ? 300 : 250
+  const h = (c.m.layout === 'bild' ? 300 : 250) * Math.min(1.25, bf(c))
   const skala = h / HAND.vb[3]
   const bildB = HAND.vb[2] * skala
   const finger = b.finger ?? ['', '', '', '', '']
@@ -1712,7 +1760,7 @@ function Mindmap({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'mindmap' }> })
   const aeste = b.aeste && b.aeste.length ? b.aeste : Array.from({ length: b.anzahl ?? 6 }, () => '')
   const n = aeste.length
   const W = c.breite
-  const H = c.m.layout === 'jugend' ? 250 : 280
+  const H = (c.m.layout === 'jugend' ? 250 : 280) * bf(c)
   const cx = W / 2
   const cy = H / 2
   const kb = Math.min(150, W * 0.3)
@@ -1755,6 +1803,8 @@ function Schritte({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'schritte' }> 
   if (b.stil === 'kette' || b.stil === 'weg') {
     const n = b.items.length
     // nur der Schritt von heute ist getönt (Kurs-Kritik 16.10.: abwechselnd getönte Kästchen sahen aus wie „schon erledigt“)
+    const innen = (c.breite - 16 * (n - 1)) / n - 18 - c.m.nummer * 0.8 - 6
+    const titelGr = wortGroesse(c, b.items.map((s) => [s.titel, innen]), c.m.basis * (n > 3 ? 0.9 : 1), true)
     const heute = b.items.map((s) => s.heute ?? HEUTE_RE.test(`${s.titel} ${s.text ?? ''}`))
     return (
       <View wrap={false} style={{ flexDirection: 'row', alignItems: 'stretch' }}>
@@ -1763,7 +1813,7 @@ function Schritte({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'schritte' }> 
             <View style={{ flex: 1, alignSelf: 'stretch', borderRadius: 10, borderWidth: heute[i] ? 2 : 1, borderColor: heute[i] ? c.p.tief : c.p.mittel, backgroundColor: heute[i] ? c.p.zart : '#FFFFFF', padding: heute[i] ? 7 : 8, paddingBottom: 3 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 3 }}>
                 <Nummer c={c} n={i + 1} d={c.m.nummer * 0.8} />
-                <Fliess c={c} fett style={{ marginLeft: 6, flex: 1 }} groesse={c.m.basis * (n > 3 ? 0.9 : 1)}>
+                <Fliess c={c} fett style={{ marginLeft: 6, flex: 1 }} groesse={titelGr}>
                   {t(c, s.titel)}
                 </Fliess>
               </View>
@@ -1927,7 +1977,7 @@ const ATEM: Record<Sprache, Record<string, string[]>> = {
 function Atmen({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'atmen' }> }) {
   const texte = ATEM[c.sprache][b.uebung]
   if (b.uebung === 'quadrat') {
-    const s = Math.min(170, c.breite * 0.36)
+    const s = Math.min(170 * bf(c), c.breite * 0.42)
     const pad = 14
     const W = s + pad * 2
     const m = pad
@@ -1995,7 +2045,7 @@ function Atmen({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'atmen' }> }) {
     <View wrap={false} style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ width: c.breite * 0.3, alignItems: 'center' }}>
         {motiv ? (
-          <Zeichnen z={motivZeichnung(motiv)} p={c.p} hoehe={150} />
+          <Zeichnen z={motivZeichnung(motiv)} p={c.p} hoehe={150 * bf(c)} />
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
             <Plakette c={c} id="icon:flower" d={70} />
@@ -2100,7 +2150,7 @@ function Comic({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'comic' }> }) {
   const spMax = Math.max(1, Math.floor((c.breite + luecke) / (118 + luecke)))
   const sp = Math.min(b.spalten ?? (b.felder.length === 3 ? 3 : 2), spMax)
   const fb = (c.breite - luecke * (sp - 1)) / sp
-  const fh = sp === 3 ? Math.max(150, fb * 1.1) : Math.min(210, fb * 0.8)
+  const fh = sp === 3 ? Math.max(150, fb * 1.1) * bf(c) : Math.min(210, fb * 0.8) * bf(c)
   const reihen: ComicFeld[][] = []
   for (let i = 0; i < b.felder.length; i += sp) reihen.push(b.felder.slice(i, i + sp))
   return (
@@ -2123,7 +2173,7 @@ function Karten({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'karten' }
   const schneiden = b.schneiden !== false
   const luecke = schneiden ? 0 : 8
   const kb = (c.breite - 1.5 - luecke * (sp - 1)) / sp
-  const kh = b.hoehe ?? (sp === 2 ? 150 : sp === 3 ? 124 : 104)
+  const kh = b.hoehe ?? (sp === 2 ? 150 : sp === 3 ? 124 : 104) * bf(c)
   const titelGr = c.m.basis * (sp >= 4 ? 0.9 : 1)
   // Beschriftung in C1/C2 mindestens 11 pt (Zweitzeile: „das Kalb“)
   const textGr = c.m.layout === 'bild' || c.m.layout === 'gross' ? Math.max(c.m.klein, 11) : c.m.klein
@@ -2149,7 +2199,7 @@ function Karten({ c, b, grow }: { c: Ctx; b: Extract<Baustein, { art: 'karten' }
     const beschriftung = (
       <>
         {k.titel ? (
-          <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: titelGr, color: c.p.tief, textAlign: 'center' }}>{t(c, k.titel)}</Text>
+          <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: titelGr, color: c.p.tief, textAlign: 'center', ...(k.nummer !== undefined && !k.bild ? { paddingHorizontal: 13 } : {}) }}>{t(c, k.titel)}</Text>
         ) : null}
         {k.text ? (
           <Fliess c={c} klein groesse={textGr} zentriert style={{ marginTop: 2 }}>
@@ -2254,7 +2304,7 @@ function Notfall({ c, b }: { c: Ctx; b: Extract<Baustein, { art: 'notfall' }> })
     <View wrap={false} style={{ borderWidth: 1.2, borderColor: c.p.tief, borderRadius: 12, padding: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
         <Zeichnen z={iconZeichnung('lifebuoy')} p={{ ...c.p, tinte: c.p.tief }} breite={c.m.basis * 1.5} />
-        <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: c.m.basis * 1.1, color: c.p.tief, marginLeft: 7 }}>{t(c, b.text ?? tx(c).notfall)}</Text>
+        <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: c.m.basis * 1.1, color: c.p.tief, marginLeft: 7, flex: 1 }}>{t(c, b.text ?? tx(c).notfall)}</Text>
       </View>
       {liste.map((e, i) => (
         <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: i ? 0.6 : 0, borderTopColor: NEUTRAL.haarlinie, paddingVertical: 3 }}>
@@ -2919,7 +2969,7 @@ function EinBaustein({ c, b, grow }: { c: Ctx; b: Baustein; grow?: boolean }) {
           {z.rest.length ? <Paeckchen c={c} b={{ ...b, items: z.rest.map((r) => r.text) }} marken={b.buchstaben ? z.rest.map((r) => BU[r.nr]) : undefined} /> : null}
           {z.gruppen.map((g, gi) => (
             <View key={g.art} style={{ marginTop: z.rest.length || gi ? 8 : 0 }}>
-              <Umwandlungstabelle c={c} b={{ art: 'umwandlung', tabelle: g.art, zeilen: g.zeilen.map((x) => x.text) }} marken={b.buchstaben ? g.zeilen.map((x) => BU[x.nr]) : undefined} />
+              <Umwandlungstabelle c={c} wer={gi ? null : b} b={{ art: 'umwandlung', tabelle: g.art, zeilen: g.zeilen.map((x) => x.text) }} marken={b.buchstaben ? g.zeilen.map((x) => BU[x.nr]) : undefined} />
             </View>
           ))}
         </View>
@@ -2998,12 +3048,19 @@ function EinBaustein({ c, b, grow }: { c: Ctx; b: Baustein; grow?: boolean }) {
   }
 }
 
+const kleineUeberschrift = (b: Baustein) => b.art === 'text' && !!b.klein && b.text.length <= 60
+
 /** Abstand vor einem Baustein (Aufgaben bringen ihren eigenen mit). */
 function abstandVor(b: Baustein, vorher: Baustein | undefined, c: Ctx): number {
   if (!vorher) return 0
-  if (b.art === 'aufgabe' || b.art === 'seitenumbruch' || b.art === 'abstand') return 0
+  const luft = c.m.luft ?? 0
   if (vorher.art === 'aufgabe') return 0
-  return c.m.abstand * 0.75
+  if (b.art === 'aufgabe') return luft
+  if (b.art === 'seitenumbruch' || b.art === 'abstand') return 0
+  if (ueberleitung(vorher)) return c.m.abstand * 0.5
+  // kleine Überschrift („Kurz-Check: Wie sicher bist du?“) gehört zum Baustein darunter
+  if (kleineUeberschrift(vorher) && b.art !== 'text') return c.m.abstand * 0.4
+  return c.m.abstand * 0.75 + luft + (b.art === 'rueckblick' ? (c.m.rest ?? 0) : 0)
 }
 
 /** Bausteine, die nie über eine Seite umbrechen – eine Aufgabe davor bleibt
@@ -3035,6 +3092,9 @@ function istFest(b: Baustein, layout: string): boolean {
       return b.items.length <= 16
     case 'satzanfaenge':
       return b.items.length * (b.linien ?? 1) <= 8
+    case 'regler':
+      // über einen Seitenumbruch gezogen, setzt react-pdf die Zeilen weit außerhalb der Seite (dann fehlen sie im PDF)
+      return b.paare.length <= 14
     case 'ankreuzen':
       return Math.ceil((b.items.length + (b.frei ?? 0)) / (b.spalten ?? 1)) <= 10
     case 'bilder':
@@ -3099,7 +3159,7 @@ export function Bausteine({ c, liste, inSpalte, oben }: { c: Ctx; liste: Baustei
       <>
         {abschnitte.map((a, i) => (
           <View key={i} break={i > 0} style={a.some((b, k) => waechst(b, c, i === abschnitte.length - 1 && k === a.length - 1)) ? { flexGrow: 1 } : undefined}>
-            {abschnittInhalt(c, a, i === abschnitte.length - 1)}
+            {abschnittInhalt(c.abschnitt ? { ...c, m: c.abschnitt(i) } : c, a, i === abschnitte.length - 1)}
           </View>
         ))}
       </>
@@ -3122,32 +3182,53 @@ export function Bausteine({ c, liste, inSpalte, oben }: { c: Ctx; liste: Baustei
   return <View style={fuell ? { flexGrow: 1 } : undefined}>{abschnittInhalt(c, liste, true, !!oben)}</View>
 }
 
+/** Kurzer Satz mit Doppelpunkt am Ende („Die Regel – Schritt für Schritt:“) gehört zum Baustein danach */
+const ueberleitung = (b: Baustein) => b.art === 'text' && b.text.length < 90 && /:\s*$/.test(b.text)
+
 function abschnittInhalt(c: Ctx, liste: Baustein[], letzterAbschnitt = true, seite = true): ReactNode[] {
   const out: ReactNode[] = []
+  // Marke für scripts/blatt-satz.tsx (bleibt in der gesetzten Seite stehen, ändert nichts an der Ausgabe)
+  const marke = (i: number) => (seite ? ({ baustein: i } as object) : {})
   let umbruch = false
+  // Satz-Ausgleich: jeder Abschnitt der Seite selbst hat eigene Maße (nicht in Spalten und nicht in der Spielschule, dort setzt der Aufrufer sie)
+  const stufig = seite && !!c.abschnitt && c.m.layout !== 'bild'
+  let nr = 0
+  if (stufig) c = { ...c, m: c.abschnitt!(0) }
   for (let i = 0; i < liste.length; i++) {
     const b = liste[i]
     if (b.art === 'seitenumbruch') {
       umbruch = true
+      if (stufig) c = { ...c, m: c.abschnitt!(++nr) }
       continue
     }
-    const naechster = liste[i + 1]
-    const gruppe = b.art === 'aufgabe' && naechster && istFest(naechster, c.m.layout)
+    // Zusammen bleiben: eine Aufgabe (oder eine kurze Überleitung „So geht’s:“) mit dem festen Baustein danach und einem kleinen
+    // Karofeld zum Rechnen – sonst steht die Überschrift unten auf der Seite oder das Karo allein oben auf der nächsten
+    const kopf = b.art === 'aufgabe' || ueberleitung(b)
+    const teile: Baustein[] = [b]
+    if (kopf && liste[i + 1] && istFest(liste[i + 1], c.m.layout) && liste[i + 1].art !== 'aufgabe') {
+      teile.push(liste[i + 1])
+      const k = liste[i + 2]
+      if (b.art === 'aufgabe' && k?.art === 'kaestchen' && k.zeilen <= 8 && liste[i + 1].art === 'paeckchen') teile.push(k)
+    }
+    const letzterTeil = teile[teile.length - 1]
     const style: { marginTop: number; flexGrow?: number } = { marginTop: umbruch ? 0 : abstandVor(b, liste[i - 1], c) }
-    // wächst dieser Baustein (oder bei einer Gruppe der nach der Aufgabe) bis ans Seitenende?
-    const wachs = seite && (gruppe ? waechst(naechster, c, letzterAbschnitt && i + 1 === liste.length - 1) : waechst(b, c, letzterAbschnitt && i === liste.length - 1))
+    // wächst dieser Baustein (oder bei einer Gruppe der letzte) bis ans Seitenende?
+    const wachs = seite && waechst(letzterTeil, c, letzterAbschnitt && i + teile.length === liste.length)
     if (wachs) style.flexGrow = 1
-    if (gruppe) {
+    if (teile.length > 1) {
       out.push(
-        <View key={i} id={c.ids?.get(b)} break={umbruch} wrap={false} style={style}>
-          <EinBaustein c={c} b={b} />
-          <EinBaustein c={c} b={naechster} grow={wachs} />
+        <View key={i} {...marke(i)} id={c.ids?.get(b)} break={umbruch} wrap={false} style={style}>
+          {teile.map((x, k) => (
+            <View key={k} style={{ marginTop: k ? abstandVor(x, teile[k - 1], c) : 0, ...(wachs && x === letzterTeil ? { flexGrow: 1 } : {}) }}>
+              <EinBaustein c={c} b={x} grow={wachs && x === letzterTeil} />
+            </View>
+          ))}
         </View>,
       )
-      i++
+      i += teile.length - 1
     } else {
       out.push(
-        <View key={i} id={c.ids?.get(b)} break={umbruch} wrap={!istFest(b, c.m.layout) && !wachs} style={style} minPresenceAhead={b.art === 'aufgabe' ? c.m.zeile * 4 : b.art === 'text' && b.text.length < 90 && /:\s*$/.test(b.text) ? c.m.zeile * 3 : undefined}>
+        <View key={i} {...marke(i)} id={c.ids?.get(b)} break={umbruch} wrap={!istFest(b, c.m.layout) && !wachs} style={style} minPresenceAhead={b.art === 'aufgabe' ? c.m.zeile * 4 : ueberleitung(b) ? c.m.zeile * 3 : undefined}>
           <EinBaustein c={c} b={b} grow={wachs} />
         </View>,
       )

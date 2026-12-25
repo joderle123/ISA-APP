@@ -207,7 +207,7 @@
           "karten": [
             { "titel": "Stopp", "text": "Wo bin ich? Zurück zur Aufgabe.", "bild": "motiv:stopp" },
             { "titel": "Pause", "text": "Ich brauche kurz eine Pause.", "bild": "icon:player-pause" },
-            { "titel": "Hilfe", "text": "Ich komme nicht weiter.", "bild": "icon:help-circle" }
+            { "titel": "Hilfe", "text": "Ich komme nicht weiter.", "bild": "icon:lifebuoy" }
           ]
         }
       ],
@@ -284,7 +284,7 @@
           "karten": [
             { "titel": "Stop", "text": "Où suis-je ? Retour à la tâche.", "bild": "motiv:stopp" },
             { "titel": "Pause", "text": "J’ai besoin d’une petite pause.", "bild": "icon:player-pause" },
-            { "titel": "Aide", "text": "Je n’arrive pas à avancer.", "bild": "icon:help-circle" }
+            { "titel": "Aide", "text": "Je n’arrive pas à avancer.", "bild": "icon:lifebuoy" }
           ]
         }
       ],
@@ -902,7 +902,7 @@
           "spalten": 4,
           "bilder": [
             { "bild": "icon:notebook", "text": "Aufgabenheft" },
-            { "bild": "icon:pencil", "text": "Mäppchen" },
+            { "bild": "motiv:maeppchen", "text": "Mäppchen" },
             { "bild": "icon:book", "text": "Bücher" },
             { "bild": "icon:bottle", "text": "Trinkflasche" },
             { "bild": "icon:bread", "text": "Pausenbrot" },
@@ -972,7 +972,7 @@
           "spalten": 4,
           "bilder": [
             { "bild": "icon:notebook", "text": "agenda" },
-            { "bild": "icon:pencil", "text": "trousse" },
+            { "bild": "motiv:maeppchen", "text": "trousse" },
             { "bild": "icon:book", "text": "livres" },
             { "bild": "icon:bottle", "text": "gourde" },
             { "bild": "icon:bread", "text": "collation" },

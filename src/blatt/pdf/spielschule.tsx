@@ -804,7 +804,8 @@ const SZENE: Record<string, { himmel: string; boden?: string; linie?: string }> 
 export function Suchbild({ c, b }: { c: Ctx; b: B<'suchbild'> }) {
   const M = suchbildMasse(b, c.breite)
   const B_ = c.breite
-  const H = M.szeneH
+  // Satz-Ausgleich: bei freiem Platz ein höheres Bild (die Dinge liegen lockerer)
+  const H = M.szeneH * Math.max(1, Math.min(1.3, c.m.bild ?? 1))
   const lage = suchbildLage(b, B_, H)
   const sz = b.szene ? SZENE[b.szene] : undefined
   const T = tx(c)

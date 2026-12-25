@@ -13,14 +13,11 @@ import { NEU } from './motive-neu'
 
 const T = 'tinte'
 const WASSER = '#E3EEF7'
-const EIS_UNTEN = '#CFE1EF'
 const GRUEN = '#8DB87C'
 const GRUEN_HELL = '#C4DDB6'
 const ROT = '#D2574B'
 const GELB = '#EFC44A'
 const AMPELGRUEN = '#4FA36C'
-const LAVA = '#DE6A3F'
-const FELS = '#EFE7DE'
 
 /** Umriss-Technik: erst alle Formen dick umranden, dann ohne Rand füllen →
  *  eine saubere Gesamtsilhouette ohne innere Linien. */
@@ -34,44 +31,121 @@ function kapsel(x: number, y: number, breite: number, laenge: number, winkel: nu
   return { t: 'g', tf: `translate(${x} ${y}) rotate(${winkel})`, formen: [{ t: 'rect', x: -breite / 2, y: -laenge, b: breite, h: laenge + breite / 2, rx: breite / 2 }] }
 }
 
+/** Weiche Linie durch Punkte (Catmull-Rom → Bézier). */
+function glatt(pkt: [number, number][], zu = false): string {
+  const n = pkt.length
+  const p = (i: number) => (zu ? pkt[(i + n) % n] : pkt[Math.max(0, Math.min(n - 1, i))])
+  const r = (x: number) => Math.round(x * 10) / 10
+  let d = `M${r(pkt[0][0])} ${r(pkt[0][1])}`
+  for (let i = 0; i < (zu ? n : n - 1); i++) {
+    const [a, b, c, e] = [p(i - 1), p(i), p(i + 1), p(i + 2)]
+    d += ` C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${r(c[0])} ${r(c[1])}`
+  }
+  return zu ? d + ' Z' : d
+}
+
 // --- Vulkan ----------------------------------------------------------------------
-export const VULKAN = { vb: [0, 0, 200, 170] as [number, number, number, number], krater: 50, mitte: 100, fuss: 164 }
+/** `schicht`: Höhe der drei Schichten (Mitte), von unten nach oben – der Baustein setzt die Nummern darauf. */
+export const VULKAN = { vb: [0, 0, 200, 250] as [number, number, number, number], schicht: [212, 164, 120] as [number, number, number] }
 
 function vulkan(): Zeichnung {
+  const OBEN = 82
+  const UNTEN = 238
+  // halbe Breite des Bergs auf der Höhe y: oben steil, unten ausladend
+  const halb = (y: number) => 21 + 73 * Math.pow((y - OBEN) / (UNTEN - OBEN), 1.45)
+  const rand = (y0: number, y1: number, seite: 1 | -1): [number, number][] =>
+    Array.from({ length: 7 }, (_, i) => {
+      const y = y0 + ((y1 - y0) * i) / 6
+      return [100 + seite * halb(y), y]
+    })
+  const linie = (l: [number, number][]) => l.map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+  // Schicht mit gewölbter Ober- und Unterkante
+  const schicht = (y0: number, y1: number, f: string): Form => ({
+    t: 'path',
+    d: `M${(100 - halb(y0)).toFixed(1)} ${y0} ${linie(rand(y0, y1, -1))} Q100 ${y1 + (y1 === UNTEN ? 0 : 13)} ${(100 + halb(y1)).toFixed(1)} ${y1} ${linie(rand(y0, y1, 1).reverse())} Q100 ${y0 + 13} ${(100 - halb(y0)).toFixed(1)} ${y0} Z`,
+    f,
+    s: 'none',
+  })
+  const wolke: Form[] = [
+    { t: 'circle', cx: 100, cy: 42, r: 15 },
+    { t: 'circle', cx: 80, cy: 32, r: 14 },
+    { t: 'circle', cx: 121, cy: 30, r: 15 },
+    { t: 'circle', cx: 101, cy: 20, r: 16 },
+    { t: 'circle', cx: 64, cy: 24, r: 8 },
+    { t: 'circle', cx: 140, cy: 22, r: 8 },
+  ]
   return {
     vb: VULKAN.vb,
     w: 2.4,
     formen: [
-      { t: 'path', d: 'M84 40 Q76 30 84 22 Q82 10 94 9 Q100 0 110 7 Q122 6 120 20 Q128 28 118 40 Z', f: 'hellgrau', s: T, w: 2.2 },
-      { t: 'circle', cx: 72, cy: 22, r: 3.2, f: LAVA, s: 'none' },
-      { t: 'circle', cx: 132, cy: 16, r: 2.6, f: LAVA, s: 'none' },
-      { t: 'circle', cx: 64, cy: 38, r: 2.2, f: LAVA, s: 'none' },
-      { t: 'circle', cx: 140, cy: 34, r: 3, f: LAVA, s: 'none' },
-      { t: 'path', d: 'M14 164 L78 52 Q84 44 92 49 Q100 54 108 49 Q116 44 122 52 L186 164 Z', f: FELS, s: T, w: 2.6 },
-      { t: 'path', d: 'M79 52 Q86 58 92 52 Q100 60 108 52 Q114 58 121 52 Q126 64 118 72 Q113 66 111 80 Q108 92 104 78 Q101 68 97 82 Q93 94 89 76 Q86 66 81 72 Q75 64 79 52 Z', f: LAVA, s: T, w: 1.6 },
-      { t: 'path', d: 'M40 118 Q52 112 58 120', s: T, f: 'none', w: 1.6, o: 0.5 },
-      { t: 'path', d: 'M142 128 Q150 120 160 126', s: T, f: 'none', w: 1.6, o: 0.5 },
-      { t: 'line', x1: 4, y1: 164, x2: 196, y2: 164, s: T, w: 2.6 },
+      { t: 'ellipse', cx: 100, cy: 238, rx: 98, ry: 8, f: '#E4E8EE', s: 'none' },
+      ...silhouette(wolke, '#E9ECF1', 4.4),
+      { t: 'path', d: 'M72 30 Q78 22 87 26 M112 24 Q121 17 129 25 M94 42 Q101 48 109 42', f: 'none', s: '#B9C1CD', w: 2 },
+      // Lava im Krater, springt heraus
+      { t: 'path', d: 'M84 84 Q88 66 94 72 Q98 54 103 70 Q110 62 115 84 Z', f: '#F0803C', s: T, w: 2 },
+      { t: 'path', d: 'M94 84 Q98 70 102 78 Q105 74 107 84 Z', f: '#FFD35C', s: 'none' },
+      ...([[66, 66, 4], [134, 60, 3.6], [56, 84, 2.8], [147, 80, 3.2], [74, 52, 2.4], [128, 74, 2.4]] as const).map(([cx, cy, r]): Form => ({ t: 'circle', cx, cy, r, f: '#F0803C', s: T, w: 1.4 })),
+      // drei Schichten
+      schicht(OBEN, 142, '#EE8A78'),
+      schicht(142, 188, '#F6BE82'),
+      schicht(188, UNTEN, '#F8E19A'),
+      // Schattenseite
+      { t: 'path', d: `M108 ${OBEN + 6} Q112 150 134 ${UNTEN} L${(100 + halb(UNTEN)).toFixed(1)} ${UNTEN} ${linie(rand(OBEN, UNTEN, 1).reverse())} Z`, f: T, s: 'none', o: 0.09 },
+      // Kraterrand mit Lavafluss
+      { t: 'path', d: 'M79 82 Q89 92 100 91 Q111 92 121 82 Q124 94 127 101 Q128 113 121 112 Q115 110 115 100 Q112 99 111 106 Q109 110 106 104 Q103 98 98 99 Q93 100 92 110 Q90 120 84 116 Q79 111 80 101 Q75 95 79 82 Z', f: '#D9523F', s: T, w: 1.8 },
+      { t: 'path', d: 'M84 90 Q83 100 85 106', f: 'none', s: '#F5A08E', w: 2 },
+      // Umriss und Falten
+      { t: 'path', d: `M${100 - halb(OBEN)} ${OBEN} ${linie(rand(OBEN, UNTEN, -1))} L${100 + halb(UNTEN)} ${UNTEN} ${linie(rand(OBEN, UNTEN, 1).reverse())}`, f: 'none', s: T, w: 2.6 },
+      { t: 'path', d: 'M52 206 Q60 212 57 222 M146 200 Q141 208 146 218 M68 164 Q74 170 72 178 M131 152 Q128 160 133 167', f: 'none', s: T, w: 1.5, o: 0.45 },
+      // Gras und Steine am Fuß
+      { t: 'path', d: 'M12 240 Q14 231 19 240 Q22 229 27 240 Z M172 241 Q176 230 180 241 Q184 232 189 241 Z', f: GRUEN, s: T, w: 1.4 },
     ],
   }
 }
 
 // --- Eisberg ------------------------------------------------------------------------
-export const EISBERG = { vb: [0, 0, 200, 210] as [number, number, number, number], wasser: 62 }
+export const EISBERG = { vb: [0, 0, 200, 250] as [number, number, number, number], wasser: 80 }
 
 function eisberg(): Zeichnung {
-  const wellen = Array.from({ length: 10 }, (_, i) => `Q${i * 20 + 5} ${58} ${i * 20 + 10} ${62} T${i * 20 + 20} ${62}`).join(' ')
+  const w = EISBERG.wasser
+  const welle = Array.from({ length: 10 }, (_, i) => `Q${i * 20 + 5} ${w - 3.5} ${i * 20 + 10} ${w} T${i * 20 + 20} ${w}`).join(' ')
+  const fisch = (x: number, y: number, s: number): Form => ({
+    t: 'g',
+    tf: `translate(${x} ${y}) scale(${s} ${Math.abs(s)})`,
+    formen: [
+      { t: 'path', d: 'M9 0 L17 -6 L17 6 Z', f: '#5E93B8', s: 'none' },
+      { t: 'ellipse', cx: 0, cy: 0, rx: 11, ry: 6, f: '#5E93B8', s: 'none' },
+      { t: 'circle', cx: -6, cy: -1.4, r: 1.2, f: 'papier', s: 'none' },
+    ],
+  })
   return {
     vb: EISBERG.vb,
-    w: 2.4,
+    w: 2.2,
     formen: [
-      { t: 'rect', x: 0, y: 62, b: 200, h: 148, f: WASSER, s: 'none' },
-      { t: 'path', d: 'M52 62 L136 62 L166 112 L154 168 L114 202 L62 192 L34 142 Z', f: EIS_UNTEN, s: T, w: 2.2 },
-      { t: 'path', d: 'M70 62 L88 24 L98 32 L110 12 L128 44 L136 62 Z', f: 'papier', s: T, w: 2.4 },
-      { t: 'path', d: 'M96 34 L104 22 L110 30', s: T, f: 'none', w: 1.6, o: 0.6 },
-      { t: 'path', d: `M0 62 ${wellen}`, s: '#7FA6C4', f: 'none', w: 2 },
-      { t: 'path', d: 'M20 96 Q26 92 32 96', s: '#7FA6C4', f: 'none', w: 1.6 },
-      { t: 'path', d: 'M172 150 Q178 146 184 150', s: '#7FA6C4', f: 'none', w: 1.6 },
+      // Himmel und Meer in drei Tiefen
+      { t: 'rect', x: 0, y: 0, b: 200, h: w + 4, rx: 10, f: '#F3F8FC', s: 'none' },
+      { t: 'path', d: `M0 ${w} L200 ${w} L200 240 Q200 250 190 250 L10 250 Q0 250 0 240 Z`, f: '#CFE3F1', s: 'none' },
+      { t: 'path', d: `M0 134 Q50 126 100 134 T200 132 L200 240 Q200 250 190 250 L10 250 Q0 250 0 240 Z`, f: '#B7D4E8', s: 'none' },
+      { t: 'path', d: `M0 194 Q50 186 100 194 T200 192 L200 240 Q200 250 190 250 L10 250 Q0 250 0 240 Z`, f: '#9DC3DD', s: 'none' },
+      // Spitze: helle und schattige Flächen
+      { t: 'polygon', p: `58,${w} 66,58 80,46 92,20 104,12 114,30 126,40 136,62 146,${w}`, f: 'papier', s: 'none' },
+      { t: 'polygon', p: `104,12 114,30 126,40 136,62 146,${w} 110,${w} 116,56 104,40`, f: '#D3E5F1', s: 'none' },
+      { t: 'polygon', p: `92,20 104,40 90,60 96,${w} 78,${w} 80,46`, f: '#EDF5FA', s: 'none' },
+      { t: 'polygon', p: `58,${w} 66,58 80,46 92,20 104,12 114,30 126,40 136,62 146,${w}`, f: 'none', s: T, w: 2.4 },
+      // unter Wasser: groß, in Facetten
+      { t: 'polygon', p: `46,${w} 156,${w} 176,118 168,156 146,196 118,230 98,238 66,212 40,176 24,130`, f: '#EAF4FA', s: 'none' },
+      { t: 'polygon', p: `112,${w} 156,${w} 176,118 168,156 146,196 118,230 98,238 108,190 132,150 122,112`, f: '#BBD8EA', s: 'none' },
+      { t: 'polygon', p: `46,${w} 80,${w} 70,120 88,156 74,186 98,238 66,212 40,176 24,130`, f: '#D5E8F3', s: 'none' },
+      { t: 'path', d: `M80 ${w} L70 120 L88 156 L74 186 L98 238 L108 190 L132 150 L122 112 L112 ${w} M70 120 L24 130 M88 156 L132 150 M122 112 L176 118 M74 186 L40 176 M108 190 L146 196`, f: 'none', s: '#8DB6D2', w: 1.3 },
+      { t: 'polygon', p: `46,${w} 156,${w} 176,118 168,156 146,196 118,230 98,238 66,212 40,176 24,130`, f: 'none', s: T, w: 2.4 },
+      { t: 'path', d: `M0 ${w} ${welle}`, s: '#4F87AE', f: 'none', w: 2.6 },
+      { t: 'path', d: 'M8 100 q5 -4 10 0 t10 0 M168 94 q5 -4 10 0 t10 0', s: '#4F87AE', f: 'none', w: 1.6, o: 0.7 },
+      fisch(24, 214, 0.9),
+      fisch(178, 176, -0.75),
+      { t: 'circle', cx: 14, cy: 200, r: 1.8, f: 'none', s: '#4F87AE', w: 1.1 },
+      { t: 'circle', cx: 10, cy: 192, r: 1.2, f: 'none', s: '#4F87AE', w: 1.1 },
+      // Vögel
+      { t: 'path', d: 'M22 28 q5 -5 9 0 q4 -5 9 0 M156 20 q4 -4 7 0 q3 -4 7 0', f: 'none', s: '#6F7C8F', w: 1.6 },
     ],
   }
 }
@@ -165,20 +239,26 @@ function hand(): Zeichnung {
 export const KOERPER = { vb: [0, 0, 140, 300] as [number, number, number, number] }
 
 function koerper(): Zeichnung {
-  const teile: Form[] = [
-    { t: 'circle', cx: 70, cy: 34, r: 25 },
-    { t: 'rect', x: 62, y: 52, b: 16, h: 18, rx: 4 },
-    { t: 'rect', x: 38, y: 64, b: 64, h: 104, rx: 22 },
-    kapsel(42, 76, 17, 98, 192),
-    kapsel(98, 76, 17, 98, 168),
-    { t: 'circle', cx: 22, cy: 172, r: 10 },
-    { t: 'circle', cx: 118, cy: 172, r: 10 },
-    { t: 'g', tf: 'translate(56 158) rotate(180)', formen: [{ t: 'rect', x: -10.5, y: -120, b: 21, h: 130, rx: 10.5 }] },
-    { t: 'g', tf: 'translate(84 158) rotate(180)', formen: [{ t: 'rect', x: -10.5, y: -120, b: 21, h: 130, rx: 10.5 }] },
-    { t: 'ellipse', cx: 50, cy: 284, rx: 16, ry: 9 },
-    { t: 'ellipse', cx: 90, cy: 284, rx: 16, ry: 9 },
+  // rechte Körperhälfte vom Hals bis zum Schritt, links gespiegelt: ein ruhiger, durchgehender Umriss
+  const rechts: [number, number][] = [
+    [78, 50], [79, 58], [88, 64], [101, 68], [109, 78], [113, 98], [118, 122], [124, 146], [129, 160], [130, 171], [125, 176], [119, 170], [114, 156],
+    [106, 130], [100, 106], [97, 98], [95, 112], [94, 130], [97, 148], [99, 166], [97, 196], [94, 226], [92, 256], [93, 272], [103, 281], [102, 287], [90, 288], [79, 286], [77, 274], [78, 246], [76, 214], [72, 178],
   ]
-  return { vb: KOERPER.vb, formen: silhouette(teile, 'papier', 4.4) }
+  const links = rechts.map(([x, y]): [number, number] => [140 - x, y]).reverse()
+  const umriss = glatt([...rechts, ...links], true)
+  return {
+    vb: KOERPER.vb,
+    formen: [
+      { t: 'path', d: umriss, f: 'papier', s: T, w: 2.6 },
+      { t: 'ellipse', cx: 70, cy: 29, rx: 20, ry: 24, f: 'papier', s: T, w: 2.6 },
+      // Ohren, Gesicht und Kleidung nur angedeutet: der Körper ist zum Anmalen da
+      { t: 'path', d: 'M50 26 Q44 24 45 31 Q46 38 51 36 M90 26 Q96 24 95 31 Q94 38 89 36', f: 'papier', s: T, w: 2 },
+      { t: 'circle', cx: 62, cy: 28, r: 1.7, f: 'grau', s: 'none' },
+      { t: 'circle', cx: 78, cy: 28, r: 1.7, f: 'grau', s: 'none' },
+      { t: 'path', d: 'M64 39 Q70 42 76 39', f: 'none', s: 'grau', w: 1.8 },
+      { t: 'path', d: 'M58 63 Q70 73 82 63 M41 160 Q70 167 99 160', f: 'none', s: 'grau', w: 1.4, dash: '3 3' },
+    ],
+  }
 }
 
 // --- Schildkröte (Schildkröten-Trick) -------------------------------------------------------------

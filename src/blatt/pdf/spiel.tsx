@@ -116,7 +116,7 @@ export function SpielKopf({ blatt, inhalt, sprache, p, m, c }: { blatt: Blatt; i
         <View style={{ width: spalte, paddingRight: 8 }}>
           <View>
             {/* Marker-Strich unter der letzten Titelzeile: liegt hinter der Schrift */}
-            <View style={{ position: 'absolute', left: -3, bottom: gr * 0.08, width: lz.breite + 8, height: gr * 0.36, backgroundColor: p.mittel, borderRadius: 3 }} />
+            <View style={{ position: 'absolute', left: -3, bottom: gr * 0.02, width: lz.breite + 8, height: gr * 0.3, backgroundColor: p.mittel, borderRadius: 3 }} />
             <Text style={{ fontFamily: SCHRIFT.titel, fontWeight: 800, fontSize: gr, lineHeight: 1.1, color: TINTE, letterSpacing: -0.5 }}>{titel}</Text>
           </View>
           {inhalt.untertitel ? <Text style={{ fontFamily: m.schrift, fontSize: m.untertitel, lineHeight: 1.38, color: NEUTRAL.leise, marginTop: 6 }}>{typo(inhalt.untertitel, sprache)}</Text> : null}

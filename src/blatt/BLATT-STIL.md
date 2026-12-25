@@ -133,7 +133,7 @@ weiter nur Inhalt; bestehende Blätter rendern ohne Änderung.
 |---|---|---|---|
 | C1–C2 | zart getöntes Band in der Bereichsfarbe, rechts das Leitbild groß (Motiv, sonst Duotone-Piktogramm auf weißem Kreis) | farbige **Motive statt Piktogramme** überall, wo es eins gibt; Karten mit getöntem Grund, Motiv ca. 62 % der Zelle, Beschriftung mind. 11 pt | getönte Geschichten-Kästen, Figur als Porträt |
 | C3 (und C3–C4) | wie C1–C2 | Motive, wo es eins gibt, sonst Duotone | wie oben; Tabellenschrift mind. 10 pt |
-| C4–ES | ruhiges Magazin: die Kopfzeile liegt auf einem getönten Band, Leitbild als Duotone-Piktogramm im getönten Quadrat | **Duotone-Piktogramme** (Linie in Tinte, geschlossene Formen zart in der Bereichsfarbe), Jugendfiguren statt Kinderfiguren | getönte Tabellenköpfe, Beispielzeile in der Akzentfarbe |
+| C4–ES | ruhiges Magazin: Titelkarte in der zarten Bereichsfarbe, Titel in der kräftigen Farbe, Leitbild als Duotone-Piktogramm (oder QR-Code zum Anhören) auf weißem Quadrat | **Duotone-Piktogramme** (Linie in Tinte, geschlossene Formen zart in der Bereichsfarbe), Jugendfiguren statt Kinderfiguren | getönte Tabellenköpfe, Beispielzeile in der Akzentfarbe |
 
 - **Piktogramm → Motiv:** `icon:book` zeigt in C1–C3 das Motiv `buch`. Die Zuordnung steht in `src/blatt/icon-motiv.ts`
   (`ICON_MOTIV_BESTAND`) und `src/blatt/motive-neu.ts` (`ICON_MOTIV`, neue Motive; sie gehen vor). Ein Motiv ersetzt ein Piktogramm
@@ -145,8 +145,20 @@ weiter nur Inhalt; bestehende Blätter rendern ohne Änderung.
 - **Gefühls-Themen** tragen ihre Farbe (Kopfband, Nummern, Kästen): Wut rot, Angst lila, Trauer blau, Freude gelb, Ruhig werden grün;
   im Skills-Kurs Wut warm, Freundschaft und Liebe ein weiches Rosé. Alle anderen Themen behalten die Bereichsfarbe (`akzentFarben` in `design.ts`).
 - **Druck:** Flächen sind nur zart getönt (in Schwarz-Weiß hellgrau); Linien und Text tragen den Kontrast. Die Seitenhöhe des Kopfes ist nicht größer als zuvor.
+- **Satz-Ausgleich (25.12.2026):** `npm run blaetter:satz` setzt jedes Blatt (Deutsch und Französisch) mehrfach zur Probe und merkt sich in
+  `src/blatt/pdf/satz.json`, wie groß Schrift, Schreibzeilen, Zeichnungen und Abstände sein dürfen, ohne dass eine Seite dazukommt. Bleibt die letzte
+  Seite fast leer, setzt es enger und spart sie ein. **Nach jeder Änderung an einem Blatt neu laufen lassen** (ohne Angabe rechnet es nur geänderte
+  Blätter, `-- G-07` oder `-- gefuehle` nur diese, `--alles` alle, etwa 25 Minuten in drei Teilen). Ohne neuen Lauf gilt für das geänderte Blatt einfach
+  der normale Satz – nichts geht kaputt, es bleibt nur unten mehr frei.
+  Förderfach und Annexe: `-- --foerderfach`. Lektionen der Modulhefte: `-- --modul` (Schlüssel `…|heft`), danach `npm run blaetter:modulheft`
+  (zählt die Seiten für das Inhaltsverzeichnis neu). Wer an Bausteinen, Maßen oder Schrift etwas ändert, rechnet mit `--alles` neu.
+- **Randprüfung:** `npm run blaetter:rand` (auch `-- --teil=0/3`) setzt alle Blätter und meldet Text außerhalb der Seite oder rechts über dem
+  Rand. react-pdf legt Zeilen mit `minHeight` und `alignItems: 'center'` nach einem Umbruch manchmal Millionen Punkt tief ab; im PDF fehlen
+  sie dann. In solchen Zeilen die Höhe über `paddingVertical` geben (siehe `Regler`).
+- **Umwandlungstabelle:** die Anleitung steht nur bei der ersten Tabelle des Blatts; in schmalen Spalten steht die Aufgabe über ihrer Zeile.
+- **Lücken am Satzende:** in mehrspaltigen Päckchen wird die Linie kürzer oder es wird eine Spalte weniger, statt dass die Linie allein in die nächste Zeile rutscht.
 - **Restseite füllen:** der **letzte** Baustein eines Blatts, wenn er `feld`, `linien`, `kaestchen` (bis 14 Zeilen) oder `karten` (ohne `hoehe`, bis 6 Karten) ist,
-  wächst von selbst bis zum Seitenende (die angegebene Größe ist das Minimum – nie mehr Seiten als zuvor). `fuellen: false` schaltet es aus,
+  wächst von selbst bis zum Seitenende (kurze Schreibanlässe mit bis zu 6 Linien höchstens um drei Linien, damit keine Seite voller leerer Linien entsteht; die angegebene Größe ist das Minimum – nie mehr Seiten als zuvor). `fuellen: false` schaltet es aus,
   `fuellen: true` lässt auch einen früheren Baustein wachsen. Ist der letzte Baustein etwas anderes (Tabelle, Skala …), hängt man ein
   `{ "art": "linien", "anzahl": 2, "label": "Das nehme ich mit" }` an: es füllt den Rest. Blätter mit halbleerer letzter Seite findet
   `npx tsx --tsconfig tsconfig.scripts.json scripts/blatt-seiten.tsx` (Hinweis „letzte Seite nur zu … % gefüllt“).

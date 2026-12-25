@@ -21,6 +21,7 @@ import { NEU_BERUFE } from './motive-neu-berufe'
 import { NEU_WACHSEND } from './motive-neu-wachsend'
 import { NEU_WACHSEND2 } from './motive-neu-wachsend2'
 import { NEU_WEITERE } from './motive-neu-weitere'
+import { NEU_KARTEN } from './motive-neu-karten'
 
 export const NEU: Record<string, () => Zeichnung> = {
   ...NEU_DINGE,
@@ -34,6 +35,7 @@ export const NEU: Record<string, () => Zeichnung> = {
   ...NEU_WACHSEND,
   ...NEU_WACHSEND2,
   ...NEU_WEITERE,
+  ...NEU_KARTEN,
 }
 
 /** Piktogramm-Name (ohne „icon:“) → Motiv-Name (ohne „motiv:“) */
@@ -57,7 +59,6 @@ export const ICON_MOTIV: Record<string, string> = {
   star: 'stern',
   stars: 'sterne',
   moon: 'mond',
-  'moon-stars': 'mond',
   music: 'noten',
   headphones: 'kopfhoerer',
   'stairs-up': 'treppe',
@@ -154,6 +155,29 @@ export const ICON_MOTIV: Record<string, string> = {
   tower: 'burgturm',
   flag: 'fahne',
   lifebuoy: 'rettungsring',
+  'alphabet-latin': 'buchstaben',
+  'fence': 'bauzaun',
+  'baby-bottle': 'babyflasche',
+  'file-text': 'papierblatt',
+  'baby-carriage': 'kinderwagen',
+  'moon-stars': 'nacht',
+  'bookmark': 'lesezeichen',
+  'first-aid-kit': 'arztkoffer',
+  'hanger': 'kleiderhaken',
+  'yoga': 'balancieren',
+  'stretching': 'strecken',
+  'user': 'kinderkopf',
+  'question-mark': 'frage',
+  'help-circle': 'frage',
+  'gift-card': 'ausweis',
+  'car-crane': 'kran',
+  'building-cottage': 'stall',
+  'cash': 'kasse',
+  'player-play': 'gehen',
+  'player-pause': 'sanduhr',
+  'mood-smile': 'gesicht-froh',
+  'mood-happy': 'gesicht-froh',
+  'mood-kid': 'gesicht-froh',
   'toilet-paper': 'toilettenpapier',
   friends: 'freunde',
   'users-group': 'gruppe',

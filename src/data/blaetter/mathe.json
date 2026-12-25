@@ -142,9 +142,8 @@
               "titel": "Merksatz",
               "punkte": [
                 "Das Komma trennt Ganze (links) von Teilen (rechts).",
-                "1.",
-                "Stelle nach dem Komma = Zehntel, 2.",
-                "Stelle = Hundertstel.",
+                "Erste Stelle nach dem Komma = Zehntel.",
+                "Zweite Stelle nach dem Komma = Hundertstel.",
                 "3,5 = 3,50."
               ]
             }
@@ -8567,7 +8566,7 @@
           "zeilen": [
             {
               "wer": "Frau Sommer",
-              "text": "Zeichnet zwei Punkte A und B. Verbindet sie mit dem Lineal: Das ist die Strecke \\[AB\\]. Sie hat einen Anfang und ein Ende."
+              "text": "Zeichnet zwei Punkte A und B. Verbindet sie mit dem Lineal: Das ist die Strecke [AB]. Sie hat einen Anfang und ein Ende."
             },
             {
               "wer": "Chloe",
@@ -8583,7 +8582,7 @@
             },
             {
               "wer": "Frau Sommer",
-              "text": "Genau. Zum Schluss zeichnet einen Punkt E. Von dort geht eine Linie durch den Punkt F und weiter, ohne Ende: die Halbgerade \\[EF)."
+              "text": "Genau. Zum Schluss zeichnet einen Punkt E. Von dort geht eine Linie durch den Punkt F und weiter, ohne Ende: die Halbgerade [EF)."
             },
             {
               "wer": "Chloe",

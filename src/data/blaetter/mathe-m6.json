@@ -31,7 +31,7 @@
         {
           "art": "aufgabe",
           "stufe": 1,
-          "text": "Fit für das Kapitel „Rechnen mit Vorzeichen“ – Wiederholung aus Modul 5: negative Zahlen vergleichen und Temperaturänderung. Rechne allein, ohne Hilfe."
+          "text": "Fit für das Kapitel „Rechnen mit Vorzeichen“ – Wiederholung aus Modul 5. Rechne allein, ohne Hilfe.", "hinweis": "Negative Zahlen vergleichen und Temperaturänderung."
         },
         {
           "art": "paeckchen",
@@ -2616,7 +2616,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Übersetzt Sätze in Terme: „das Doppelte von x“, „x vermindert um 7“, „die Summe von a und b“ … Eine Person sagt den Satz, die andere schreibt den Term."
+          "text": "Übersetzt Sätze in Terme: Eine Person sagt den Satz, die andere schreibt den Term.", "hinweis": "Zum Beispiel: „das Doppelte von x“, „x vermindert um 7“, „die Summe von a und b“."
         },
         {
           "art": "info",

@@ -1318,9 +1318,7 @@
               "symbol": "merke",
               "titel": "Merksatz",
               "punkte": [
-                "Ein Monom ist ein Koeffizient mal Variable (z.",
-                "B.",
-                "−3x²).",
+                "Ein Monom ist ein Koeffizient mal Variable (z. B. −3x²).",
                 "Ein Polynom ist eine Summe von Monomen.",
                 "Zusammenfassen darfst du nur gleichartige Monome (gleiche Variable, gleiche Hochzahl): Koeffizienten addieren, die Variable bleibt.",
                 "Minus vor der Klammer dreht alle Vorzeichen um."
@@ -1870,7 +1868,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Zeichnet zwei Rechtecke mit Seiten wie (x + 2) und 3. Schreibt den Umfang beider als Polynom und fasst zusammen. Die anderen prüfen mit einer Zahl für x."
+          "text": "Zeichnet zwei Rechtecke mit Seiten wie (x + 2) und 3. Schreibt den Umfang beider als Polynom und fasst zusammen.", "hinweis": "Die anderen prüfen mit einer Zahl für x."
         },
         {
           "art": "info",
@@ -2629,7 +2627,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Zeichnet ein Rechteck, das in zwei Teile geteilt ist (z. B. 4 breit, x + 3 lang). Schreibt die Fläche einmal mit Klammer und einmal ausmultipliziert. Prüft mit einer Zahl."
+          "text": "Zeichnet ein Rechteck aus zwei Teilen. Schreibt die Fläche einmal mit Klammer und einmal ausmultipliziert.", "hinweis": "Zum Beispiel 4 breit und x + 3 lang. Prüft mit einer Zahl."
         },
         {
           "art": "info",
@@ -3349,7 +3347,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Fehler-Jagd: Jede Person schreibt eine Ausklammer-Aufgabe mit einem kleinen Fehler (falscher Faktor oder falsches Vorzeichen). Die anderen finden ihn mit der Probe."
+          "text": "Fehler-Jagd: Jede Person schreibt eine Ausklammer-Aufgabe mit einem kleinen Fehler. Die anderen finden ihn mit der Probe.", "hinweis": "Zum Beispiel ein falscher Faktor oder ein falsches Vorzeichen."
         },
         {
           "art": "info",
@@ -3889,7 +3887,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Messt eine quadratische Fläche im Raum (Fliese, Tischplatte, Notizzettel). Berechnet die Fläche. Gebt nur die Fläche an die andere Gruppe – sie rechnet die Seite zurück."
+          "text": "Messt eine quadratische Fläche im Raum und berechnet sie. Gebt nur die Fläche weiter: Die andere Gruppe rechnet die Seite zurück.", "hinweis": "Zum Beispiel eine Fliese, eine Tischplatte oder einen Notizzettel."
         },
         {
           "art": "info",
@@ -4524,7 +4522,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Prüft im Schulhaus oder auf dem Hof eine Ecke mit der 60-80-100-Regel (oder 30-40-50). Ist sie wirklich rechtwinklig? Erklärt, warum die Regel funktioniert."
+          "text": "Prüft im Schulhaus eine Ecke mit der 60-80-100-Regel: Ist sie wirklich rechtwinklig? Erklärt, warum die Regel funktioniert.", "hinweis": "Bei wenig Platz geht auch 30-40-50."
         },
         {
           "art": "info",
@@ -5128,7 +5126,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Sucht im Schulhaus Stellen, wo ein rechtwinkliges Dreieck versteckt ist (Treppe, Rampe, Regal, Tafel-Diagonale). Messt zwei Seiten, rechnet die dritte aus und messt nach."
+          "text": "Sucht im Schulhaus versteckte rechtwinklige Dreiecke. Messt zwei Seiten, rechnet die dritte aus und messt nach.", "hinweis": "Zum Beispiel an einer Treppe, einer Rampe, einem Regal oder der Tafel."
         },
         {
           "art": "info",
@@ -5746,7 +5744,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Entwerft zu zweit ein symmetrisches Logo (für eine Klasse, einen Verein oder ein Team). Eine Person zeichnet die Hälfte, die andere spiegelt. Prüft mit einem Spiegel."
+          "text": "Entwerft zu zweit ein symmetrisches Logo. Eine Person zeichnet die Hälfte, die andere spiegelt.", "hinweis": "Zum Beispiel für eine Klasse, einen Verein oder ein Team. Prüft mit einem Spiegel."
         },
         {
           "art": "info",

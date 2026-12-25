@@ -922,7 +922,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Erfindet eine eigene Party-Aufgabe mit kgV („Wann geht es auf?“) und eine mit ggT („Wie verteilen wir gleich?“). Tauscht mit einer anderen Gruppe und löst."
+          "text": "Erfindet zwei Party-Aufgaben: eine mit kgV und eine mit ggT. Tauscht mit einer anderen Gruppe und löst.", "hinweis": "kgV: „Wann geht es auf?“ · ggT: „Wie verteilen wir gleich?“"
         },
         {
           "art": "info",
@@ -2859,7 +2859,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Rezept-Detektive: Sucht ein Rezept mit Bruch-Mengen (½, ¼, ⅓). Rechnet aus, wie viel man für die doppelte Menge braucht – oder was von einer Packung übrig bleibt."
+          "text": "Rezept-Detektive: Sucht ein Rezept mit Bruch-Mengen (½, ¼, ⅓). Wie viel braucht man für die doppelte Menge?", "hinweis": "Oder: Wie viel bleibt von einer Packung übrig?"
         },
         {
           "art": "info",
@@ -3336,7 +3336,7 @@
         {
           "art": "aufgabe",
           "stufe": 2,
-          "text": "Prospekt-Check: Schreibt drei Rabatt-Schilder mit Brüchen („ein Viertel billiger“ …). Die anderen rechnen den neuen Preis. Welches Angebot spart am meisten?"
+          "text": "Prospekt-Check: Schreibt drei Rabatt-Schilder mit Brüchen. Die anderen rechnen den neuen Preis.", "hinweis": "Zum Beispiel „ein Viertel billiger“. Welches Angebot spart am meisten?"
         },
         {
           "art": "info",
@@ -3800,7 +3800,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Macht in der Klasse eine Mini-Umfrage mit einer Ja/Nein-Frage (z. B. „Fährst du mit dem Bus?“). Schreibt das Ergebnis als Bruch, Dezimalzahl und Prozent auf ein Plakat."
+          "text": "Macht in der Klasse eine Mini-Umfrage. Schreibt das Ergebnis als Bruch, Dezimalzahl und Prozent auf ein Plakat.", "hinweis": "Nehmt eine Ja/Nein-Frage, zum Beispiel „Fährst du mit dem Bus?“."
         },
         {
           "art": "info",
@@ -4816,7 +4816,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Zwei Freunde wohnen in A und B. Wo können sie sich treffen, damit beide gleich weit laufen? Zeichne die Mittelsenkrechte von AB. Zeichne dann die Winkelhalbierende bei C."
+          "text": "Zeichne die Mittelsenkrechte von AB. Zeichne dann die Winkelhalbierende bei C.", "hinweis": "Zwei Freunde wohnen in A und B. Auf der Mittelsenkrechten können sie sich treffen, damit beide gleich weit laufen."
         },
         {
           "art": "geo",
@@ -4930,7 +4930,7 @@
         {
           "art": "aufgabe",
           "stufe": 3,
-          "text": "Zeichnet drei Punkte (eure „Dörfer“) auf ein Blatt. Konstruiert den Treffpunkt mit zwei Mittelsenkrechten. Prüft mit dem Zirkel: Ist er von allen gleich weit weg?"
+          "text": "Zeichnet drei Punkte (eure „Dörfer“) auf ein Blatt. Konstruiert den Treffpunkt mit zwei Mittelsenkrechten.", "hinweis": "Prüft mit dem Zirkel: Ist er von allen gleich weit weg?"
         },
         {
           "art": "info",

@@ -132,6 +132,8 @@ const ICON_EMOJI: Record<string, string> = {
   cash: 'euro-banknote', 'ball-volleyball': 'volleyball', 'gift-card': 'wrapped-gift', sunglasses: 'sunglasses', microscope: 'microscope',
   world: 'globe-showing-europe-africa', 'egg-fried': 'cooking', 'calendar-event': 'calendar', 'mood-angry': 'angry-face',
   'mood-smile': 'smiling-face-with-smiling-eyes', 'clipboard-check': 'clipboard', 'clipboard-list': 'clipboard', 'clothes-rack': 'coat', 'shield-check': 'shield',
+  'shopping-cart': 'shopping-cart', map: 'world-map', bolt: 'high-voltage', hearts: 'sparkling-heart', 'map-pin': 'pushpin', 'pencil-check': 'memo', writing: 'writing-hand', calculator: 'abacus',
+  route: 'world-map', checklist: 'clipboard', 'list-check': 'clipboard', 'circle-check': 'check-mark-button',
   'christmas-tree': 'christmas-tree', 'mood-sad': 'disappointed-face',
 }
 

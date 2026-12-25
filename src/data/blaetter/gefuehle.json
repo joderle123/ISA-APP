@@ -1131,7 +1131,7 @@
             {"bild": "icon:run", "text": "bewegen"},
             {"bild": "icon:headphones", "text": "Ruhe"},
             {"bild": "icon:message-circle", "text": "reden"},
-            {"bild": "icon:help-circle", "text": "Hilfe"},
+            {"bild": "icon:lifebuoy", "text": "Hilfe"},
             {"bild": "icon:heart", "text": "Trost"},
             {"bild": "icon:thumb-up", "text": "alles gut"}
           ]
@@ -1188,7 +1188,7 @@
             { "bild": "icon:run", "text": "bouger" },
             { "bild": "icon:headphones", "text": "calme" },
             { "bild": "icon:message-circle", "text": "parler" },
-            { "bild": "icon:help-circle", "text": "aide" },
+            { "bild": "icon:lifebuoy", "text": "aide" },
             { "bild": "icon:heart", "text": "réconfort" },
             { "bild": "icon:thumb-up", "text": "tout va bien" }
           ]

@@ -36,6 +36,31 @@ function controller(): Zeichnung {
   ])
 }
 
+/** Drei Bauklötze mit A, B, C (gezeichnete Buchstaben) – für Wörter und Lesen */
+function buchstaben(): Zeichnung {
+  const klotz = (x: number, y: number, f: string, w: number, d: string): Form =>
+    drehen(w, x + 24, y + 24, [rr(x, y, 48, 48, f, 7, 2.8), rr(x + 6, y + 6, 36, 36, CREME, 4, 1.6), g(`translate(${x + 24} ${y + 24})`, [{ t: 'path', d, f: 'none', s: T, w: 4.6 }])])
+  return z([0, 0, 130, 112], [
+    boden(65, 107, 54),
+    klotz(12, 58, BLAU, 0, 'M-9 11 L0 -11 L9 11 M-5.6 4 L5.6 4'),
+    klotz(68, 58, GELB, 0, 'M-7 -11 L-7 11 M-7 -11 L1 -11 Q8 -10 7 -5 Q6 0 0 0 L-7 0 M0 0 Q9 0 8.5 6 Q8 11 1 11 L-7 11'),
+    klotz(40, 7, ROT, -4, 'M9 -7 Q3 -13 -4 -10 Q-10 -6 -10 0 Q-10 7 -4 10 Q3 13 9 7'),
+  ])
+}
+
+/** Freundliches Gesicht in derselben Zeichnung wie die übrigen Motive (statt des Emojis mit Verlauf) */
+function gesichtFroh(): Zeichnung {
+  return z([0, 0, 112, 112], [
+    kr(56, 54, 46, GELB, 3),
+    el(28, 66, 8, 5.4, ORANGE, 0),
+    el(84, 66, 8, 5.4, ORANGE, 0),
+    linie('M32 47 Q39 36 46 47', 4.2),
+    linie('M66 47 Q73 36 80 47', 4.2),
+    linie('M34 66 Q56 92 78 66', 4.4),
+    glanz('M22 36 Q30 20 46 16', 4, 0.6),
+  ])
+}
+
 function kamera(): Zeichnung {
   return z([0, 0, 130, 108], [
     boden(65, 104, 54),
@@ -679,5 +704,7 @@ export const NEU_WEITERE: Record<string, () => Zeichnung> = {
   toilette,
   haendetrockner,
   'gedanken-kopf': gedankenKopf,
+  buchstaben,
+  'gesicht-froh': gesichtFroh,
   herzklopfen,
 }

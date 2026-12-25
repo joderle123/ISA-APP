@@ -5164,7 +5164,7 @@
           "spalten": 3,
           "karten": [
             {
-              "bild": "icon:route",
+              "bild": "motiv:parcours",
               "titel": "der Parcours"
             },
             {
@@ -5180,11 +5180,11 @@
               "titel": "der Kasten"
             },
             {
-              "bild": "icon:circle",
+              "bild": "motiv:reifen",
               "titel": "der Reifen"
             },
             {
-              "bild": "icon:line",
+              "bild": "motiv:seil",
               "titel": "das Seil"
             },
             {
@@ -5538,11 +5538,11 @@
               "titel": "le caisson"
             },
             {
-              "bild": "icon:circle",
+              "bild": "motiv:reifen",
               "titel": "le cerceau"
             },
             {
-              "bild": "icon:line",
+              "bild": "motiv:seil",
               "titel": "la corde"
             },
             {
@@ -6009,7 +6009,7 @@
               "titel": "der Morgen"
             },
             {
-              "bild": "icon:moon",
+              "bild": "icon:moon-stars",
               "titel": "die Nacht"
             },
             {

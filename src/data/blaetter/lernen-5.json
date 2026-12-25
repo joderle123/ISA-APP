@@ -564,7 +564,7 @@
             "Stress",
             "Zuversicht"
           ],
-          "hoehe": 140
+          "hoehe": 120
         },
         {
           "art": "satzanfaenge",
@@ -693,7 +693,7 @@
             {
               "art": "feld",
               "label": "Mein Mutmacher-Gegenstand",
-              "hoehe": 4,
+              "hoehe": 3,
               "zeichnen": true
             }
           ],
@@ -704,7 +704,7 @@
                 "Er erinnert mich an: …",
                 "Mein Satz für den Morgen: …"
               ],
-              "linien": 2
+              "linien": 1
             }
           ]
         },
@@ -793,7 +793,7 @@
             "Stress",
             "Confiance"
           ],
-          "hoehe": 140
+          "hoehe": 120
         },
         {
           "art": "satzanfaenge",
@@ -922,7 +922,7 @@
             {
               "art": "feld",
               "label": "Mon objet qui donne du courage",
-              "hoehe": 4,
+              "hoehe": 3,
               "zeichnen": true
             }
           ],
@@ -933,7 +933,7 @@
                 "Il me rappelle : …",
                 "Ma phrase pour le matin : …"
               ],
-              "linien": 2
+              "linien": 1
             }
           ]
         },
@@ -1147,7 +1147,7 @@
           "art": "batterie",
           "laden": "Das lädt mich auf",
           "leeren": "Das leert mich",
-          "linien": 2,
+          "linien": 1,
           "leer": true
         },
         {
@@ -1162,7 +1162,6 @@
           "art": "satzanfaenge",
           "items": [
             "Mein Mini-Ziel: …",
-            "Das schaffe ich bis: …",
             "Daran merke ich, dass es geschafft ist: …",
             "Meine Belohnung: …"
           ],
@@ -1345,7 +1344,7 @@
           "art": "batterie",
           "laden": "Ce qui me recharge",
           "leeren": "Ce qui me vide",
-          "linien": 2,
+          "linien": 1,
           "leer": true
         },
         {
@@ -1360,7 +1359,6 @@
           "art": "satzanfaenge",
           "items": [
             "Mon mini-objectif : …",
-            "Je le fais d’ici : …",
             "Je saurai que c’est fait quand : …",
             "Ma récompense : …"
           ],

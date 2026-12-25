@@ -2,7 +2,7 @@
 // Arbeitsblätter: stöbern, filtern, als PDF ansehen und herunterladen.
 // ---------------------------------------------------------------------------
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { alleBlaetter, blattById } from '../data/blaetter'
+import { alleBlaetter, blattById, heftBlaetter } from '../data/blaetter'
 import { kursFrei } from '../lib/nutzer'
 import type { Baustein, Bereich, NummeriertesBlatt, Sprache, Stufe } from '../blatt/typen'
 import { BEREICHE, bereichById, STUFEN_REIHE, stufenText, THEMEN, themaLabel } from '../blatt/katalog'
@@ -848,7 +848,7 @@ export function Blaetter({
     setLaedt(`heft:${modul.id}${loesungen ? ':loesungen' : ''}`)
     try {
       const m = await loadPdfModule()
-      const name = await m.downloadModulheft(modul, blattById, heftSprache(modul), loesungen)
+      const name = await m.downloadModulheft(modul, heftBlaetter, heftSprache(modul), loesungen)
       toast(`${loesungen ? 'Lösungsheft' : 'Heft'} erstellt: ${name}`, 'ok')
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Das Heft konnte nicht erstellt werden.', 'error')

@@ -99,6 +99,14 @@ export interface Masse {
   lh: number
   /** Größe von Kästchen/Kreisen zum Ankreuzen */
   kaestchen: number
+  /** Satz-Ausgleich (satz.ts): Faktor für große Zeichnungen und feste Höhen; ohne Angabe 1 */
+  bild?: number
+  /** Satz-Ausgleich: Grundhöhe für Kästen, Felder und Tabellenzeilen (wächst weiter als die Schreibzeile); ohne Angabe `zeile` */
+  kasten?: number
+  /** Satz-Ausgleich: zusätzlicher Abstand vor jedem Baustein in pt */
+  luft?: number
+  /** Satz-Ausgleich: zusätzlicher Abstand vor dem Rückblick am Ende – er steht dann unten auf der Seite */
+  rest?: number
 }
 
 export const MASSE: Record<Layout, Masse> = {
@@ -310,6 +318,8 @@ const NNBSP = String.fromCharCode(0x202f)
  *  steht („Exemple:“ → „Exemple :“). Uhrzeiten und Adressen bleiben unberührt. */
 export function typo(text: string, sprache: Sprache): string {
   let t = text.replace(/ - /g, ' – ').replace(/\.\.\./g, '…')
+  // Hilfe-Nummern nie über zwei Zeilen brechen
+  t = t.replace(/\b(116 111|8002 1234)\b/g, (z) => z.replace(' ', NBSP))
   if (sprache === 'fr') {
     t = t
       .replace(/\s+:/g, NBSP + ':')

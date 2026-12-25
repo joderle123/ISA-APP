@@ -4,6 +4,7 @@
 // gleich – nur Inhalt, Stufe und Bereichsfarbe ändern sich.
 // ---------------------------------------------------------------------------
 
+import { masseMit, mitUmbruch, satzVon, type Satz } from './satz'
 import { Document, Page, View, Text, Image } from '@react-pdf/renderer'
 import type { AktivitaetArt, Baustein, Blatt, BlattInhalt, Layout, Sprache } from '../typen'
 import { bereichById, blattLayout, stufenText, themaLabel, type Farben } from '../katalog'
@@ -46,6 +47,10 @@ export interface BlattOptionen {
   zusaetze?: Zusatz[]
   /** Anderes Layout als das der Stufe (Fassung „Größer“: das Layout der nächstjüngeren Stufe, siehe variante.ts) */
   layout?: Layout
+  /** Satz-Ausgleich zur Probe (scripts/blatt-satz.tsx); `null` = ohne. Standard: die gemerkten Werte aus satz.json */
+  satz?: Satz | null
+  /** `false`: der letzte Baustein füllt die Seite nicht (nur zum Messen, scripts/blatt-satz.tsx) */
+  fuellen?: boolean
 }
 
 export interface HeftAngaben {
@@ -85,8 +90,8 @@ function NameFeld({ label, breite, m }: { label: string; breite: number; m: Mass
   )
 }
 
-/** `design`: Kopf der Schülerseite in der Gestaltung der Stufe – Magazin (C4–ES): die Zeile liegt auf einem zart getönten Band
- *  in der Bereichsfarbe; Bilderbuch (C1–C3): kein Band, der Kopf darunter trägt die Farbe. Ohne `design` (Lehrerseiten) wie gehabt. */
+/** `design`: Kopf der Schülerseite in der Gestaltung der Stufe – Magazin (C4–ES) und Bilderbuch (C1–C3): der Titelblock
+ *  darunter trägt die Bereichsfarbe. Ohne `design` (Lehrerseiten) wie gehabt. */
 function Kopfzeile({ blatt, nr, sprache, p, m, lehrer, heft, design }: { blatt: Blatt; nr?: string; sprache: Sprache; p: Palette; m: Masse; lehrer?: boolean; heft?: HeftAngaben; design?: Design }) {
   const band = !lehrer && !!design?.magazin
   const bereich = bereichById.get(blatt.bereich)!
@@ -138,18 +143,9 @@ function Kopfzeile({ blatt, nr, sprache, p, m, lehrer, heft, design }: { blatt: 
     </View>
   ) : null
   return (
-    <View style={{ marginBottom: design ? (band ? 8 : 6) : 14 }}>
-      {band ? (
-        <View style={{ backgroundColor: p.zart, borderRadius: 6, paddingVertical: 3, paddingHorizontal: 6, marginHorizontal: -6 }}>
-          {zeile}
-          {unter}
-        </View>
-      ) : (
-        <>
-          {zeile}
-          {unter}
-        </>
-      )}
+    <View style={{ marginBottom: design ? (band ? 8 : 7) : 14 }}>
+      {zeile}
+      {unter}
     </View>
   )
 }
@@ -256,17 +252,17 @@ function Titelblock({ blatt, inhalt, sprache, p, m, heft, design, hoerCode }: { 
   } else {
     // Magazin-Kopf (C4–ES): Der Titel in Lexend darf nicht in mehr Zeilen umbrechen als früher in Manrope – sonst bis zu 16 % kleiner
     const titel = typo(inhalt.titel, sprache)
-    const col = (ohneBild ? BREITE : BREITE - d - 14) * 0.985
-    const soll = zeilenZahl(titel, 'titel', m.titel, col)
+    const col = (ohneBild ? BREITE : BREITE - d - 14 - (design ? 26 : 0)) * 0.985
+    const soll = zeilenZahl(titel, 'titel', m.titel, (ohneBild ? BREITE : BREITE - d - 14) * 0.985)
     for (let k = 1; k >= 0.84; k -= 0.02) {
       titelGr = m.titel * k
       if (zeilenZahl(titel, 'kopf', titelGr, col) <= soll) break
     }
   }
   const texte = (
-    <View style={{ flex: 1, paddingRight: ohneBild ? 0 : 14, paddingVertical: bilderbuch ? 3 : 0 }}>
-      <View style={{ width: 26, height: 3.5, borderRadius: 2, backgroundColor: p.tief, marginBottom: 7 }} />
-      <Text style={{ fontFamily: SCHRIFT.kopf, fontWeight: 700, fontSize: titelGr, lineHeight: 1.14, color: NEUTRAL.text, letterSpacing: -0.4 }}>{typo(inhalt.titel, sprache)}</Text>
+    <View style={{ flex: 1, paddingRight: ohneBild ? 0 : 14, paddingVertical: bilderbuch ? 9 : 0 }}>
+      {design && !ohneBild ? null : <View style={{ width: 26, height: 3.5, borderRadius: 2, backgroundColor: p.tief, marginBottom: 7 }} />}
+      <Text style={{ fontFamily: SCHRIFT.kopf, fontWeight: 700, fontSize: titelGr, lineHeight: 1.14, color: design && !ohneBild ? p.tief : NEUTRAL.text, letterSpacing: -0.4 }}>{typo(inhalt.titel, sprache)}</Text>
       {heft?.lernziel ? (
         <Text style={{ fontFamily: m.schrift, fontSize: m.untertitel, lineHeight: 1.4, color: NEUTRAL.leise, marginTop: 5 }}>
           <Text style={{ fontWeight: m.fett, color: p.tief }}>{heft.zielWort ?? 'Mein Ziel:'} </Text>
@@ -291,7 +287,8 @@ function Titelblock({ blatt, inhalt, sprache, p, m, heft, design, hoerCode }: { 
           <Leitbild c={c} id={bild} h={hBild} b={bildBreite} />
         </View>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        // Magazin-Kopf: getönte Fläche in der Bereichsfarbe, Titel in der kräftigen Farbe, Leitbild auf Weiß
+        <View style={{ flexDirection: 'row', alignItems: 'center', ...(design && !ohneBild ? { backgroundColor: p.zart, borderRadius: 13, paddingVertical: 10, paddingLeft: 15, paddingRight: 11 } : {}) }}>
           {texte}
           {ohneBild ? null : hoerCode ? <Anhoeren c={c} code={hoerCode} groesse={36} /> : design ? <Leitbild c={c} id={bild} h={d} /> : <Plakette c={c} id={bild} d={d} />}
         </View>
@@ -648,6 +645,9 @@ function mitStufen(liste: Baustein[]): boolean {
   return liste.some((b) => (b.art === 'aufgabe' && !!b.stufe) || (b.art === 'spalten' && (mitStufen(b.links) || mitStufen(b.rechts))))
 }
 
+/** Blätter des Förderfachs und der Annexe gibt es nur im Heft – ihr Ausgleich ist dafür gerechnet (blatt-satz --foerderfach) */
+const FACH_BLATT = /^(ff\d?|a7?)-/
+
 export function BlattSeiten({ blatt, opt }: { blatt: Blatt; opt?: BlattOptionen }) {
   const sprache = opt?.sprache ?? 'de'
   const inhalt = blattInhalt(blatt, sprache)
@@ -669,7 +669,8 @@ export function BlattSeiten({ blatt, opt }: { blatt: Blatt; opt?: BlattOptionen 
   const spielKopf = design.spiel && !opt?.heft
   const kopfCode = !spielKopf && design.magazin && !(blatt.passgenau && m.layout === 'jugend') && inhalt.bausteine[0]?.art === 'text' ? hoeren.get(inhalt.bausteine[0]) : undefined
   if (kopfCode) hoeren.delete(inhalt.bausteine[0])
-  const c: Ctx = { m, p, sprache, nummern: nummerieren(inhalt.bausteine), breite: BREITE, ids, design, fuellen: true, hoeren }
+  const satz = opt?.satz === null ? undefined : (opt?.satz ?? (opt?.layout || blatt.passgenau ? undefined : satzVon(blatt.id, sprache, inhalt.bausteine, !!opt?.heft && !FACH_BLATT.test(blatt.id))))
+  const c: Ctx = { m, p, sprache, nummern: nummerieren(inhalt.bausteine), breite: BREITE, ids, design, fuellen: opt?.fuellen !== false, umwErste: {}, hoeren, abschnitt: satz ? (i) => masseMit(m, satz, i) : undefined }
   const melde = opt?.seite
   // Spielschule: Seite „Beobachten & Begleiten“ und Zusatzseiten mit demselben Kopf und Fuß wie alle Seiten
   const lehrerKopf = <Kopfzeile blatt={blatt} nr={opt?.nr} sprache={sprache} p={bp} m={LEHRER_MASSE} lehrer heft={opt?.heft} />
@@ -700,7 +701,7 @@ export function BlattSeiten({ blatt, opt }: { blatt: Blatt; opt?: BlattOptionen 
               <Titelblock blatt={blatt} inhalt={inhalt} sprache={sprache} p={p} m={m} heft={opt?.heft} design={design} hoerCode={kopfCode} />
             </>
           )}
-          <Bausteine c={c} liste={inhalt.bausteine} oben />
+          <Bausteine c={c} liste={satz ? mitUmbruch(inhalt.bausteine, satz) : inhalt.bausteine} oben />
           <Fusszeile blatt={blatt} nr={opt?.nr} sprache={sprache} heft={opt?.heft} />
         </Page>
       ) : null}
