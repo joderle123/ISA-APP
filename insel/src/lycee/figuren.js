@@ -121,6 +121,12 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     else if (ziel[t.bau.teil] && haupt[(t.alt ? 'w|' : '') + t.bau.teil] && haupt[(t.alt ? 'w|' : '') + t.bau.teil].mesh === t.mesh) c = new THREE.Color(ziel[t.bau.teil]);
     else c = t.farbe.clone().multiplyScalar(1.5);
     const col = new Float32Array(n * 3); for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    // Winterjacke mit kurzen Ärmeln: der nackte Unterarm wird zum langen Shirt darunter (Hände bleiben Haut)
+    if (t.alt && t.bau.teil === 'Body' && /^Skin/.test(t.name) && t.mesh.isSkinnedMesh && oben) {
+      const sc = new THREE.Color('#d9dee6');   // neutrales helles Shirt: ein abgedunkeltes Orange sah aus wie Haut
+      const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, kn = t.mesh.skeleton.bones;
+      for (let i = 0; i < n; i++) { let b = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (w > bw) { bw = w; b = si.getComponent(i, j); } } if (/^(Upper|Lower)Arm/i.test(kn[b].name)) { col[i * 3] = sc.r; col[i * 3 + 1] = sc.g; col[i * 3 + 2] = sc.b; } }
+    }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aWind', new THREE.BufferAttribute(new Float32Array(n).fill(art === STOFF.auge ? 1 : art === STOFF.braue ? 2 : FLAGGE[t.name] || 0), 1));
     t.mesh.material = mat; t.mesh.castShadow = true; t.mesh.receiveShadow = false; t.mesh.frustumCulled = false;
@@ -693,7 +699,25 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     huelle.traverse((o) => { if (o.userData && o.userData.saison) o.visible = o.userData.saison === 'w' ? !!w : !w; });
   };
   saison(false);
+  // Handschuhe und Winterstiefel (Piste, Schneeballschlacht): Eckpunkte von Händen und Füßen umfärben und wieder zurück
+  const hautTon = haut ? new THREE.Color(haut) : null, istHaut = (c, i) => !!hautTon && Math.abs(c.getX(i) - hautTon.r) + Math.abs(c.getY(i) - hautTon.g) + Math.abs(c.getZ(i) - hautTon.b) < 0.02;
+  let handTeile = null, handAn = false;
+  const handschuhe = (an, farbe = '#262a35') => {
+    an = !!an; if (an === handAn) return; handAn = an;
+    if (!handTeile) {
+      handTeile = [];
+      group.traverse((o) => {
+        const g = o.isSkinnedMesh && o.geometry, c = g && g.attributes.color, si = g && g.attributes.skinIndex; if (!c || !si) return;
+        const sw = g.attributes.skinWeight, kn = o.skeleton.bones, idx = [];
+        for (let i = 0; i < si.count; i++) { let b = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (w > bw) { bw = w; b = si.getComponent(i, j); } } const kb = kn[b] ? kn[b].name : ''; if (/^(Wrist|Hand|Index|Middle|Ring|Pinky|Thumb|Foot|PT)/i.test(kb) || (/^LowerLeg/i.test(kb) && istHaut(c, i))) idx.push(i); }
+        if (idx.length) handTeile.push({ c, idx, alt: idx.map((i) => [c.getX(i), c.getY(i), c.getZ(i)]) });
+      });
+    }
+    const f = new THREE.Color(farbe);
+    for (const h of handTeile) { h.idx.forEach((i, k) => (an ? h.c.setXYZ(i, f.r, f.g, f.b) : h.c.setXYZ(i, ...h.alt[k]))); h.c.needsUpdate = true; }
+  };
   return {
+    handschuhe,
     group: huelle, mixer, namen: Object.keys(aktionen), saison, hatWinter: !!winter,
     spiele(name, { einmal = false, tempo = 1, blende = 0.25 } = {}) {
       const a = aktionen[name] || aktionen.Idle;

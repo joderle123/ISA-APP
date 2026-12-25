@@ -74,7 +74,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       }
       for (const x of S) {
         if (!x.eigen && x.fig) { scene.add(x.fig.group); x.fig.group.visible = true; }
-        x.marke = marke(x.team === 0 ? '#4fa3ff' : '#ff6b6b', 0.36, 0.44); scene.add(x.marke);
+        x.marke = marke(x.team === 0 ? '#4fa3ff' : '#ff6b6b', 0.4, 0.54); scene.add(x.marke);
       }
       const eigen = S.find((x) => x.eigen);
       // Steuernde: allein eine, zu zweit zwei (gegeneinander: je ein Team; zusammen: beide Blau)
@@ -398,10 +398,10 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           if (an !== rp.anim[j]) { rp.anim[j] = an; if (an === 'kick') x.fig.spiele('Kick_Right', { einmal: true }); else if (an === 'ausgespielt') x.fig.spiele('HitRecieve', { einmal: true }); else if (an) x.fig.spiele(an, an === 'Run' ? { tempo: 0.6 } : {}); }
           if (!x.eigen && x.fig.update) x.fig.update(dtEcht * ZEITLUPE);
           if (x.eigen) { steuerung.pos.x = x.fig.group.position.x; steuerung.pos.z = x.fig.group.position.z; }
-          x.marke.position.set(x.fig.group.position.x, 0.035, x.fig.group.position.z);
+          x.marke.position.set(x.fig.group.position.x, 0.09, x.fig.group.position.z);
         });
         ballMesh.position.set(L(0, a.b, b.b), L(1, a.b, b.b), L(2, a.b, b.b)); ballMesh.rotation.x = a.b[3];
-        ballSchatten.position.set(ballMesh.position.x, 0.03, ballMesh.position.z);
+        ballSchatten.position.set(ballMesh.position.x, 0.085, ballMesh.position.z);
         // Kamera: tief, von der anderen Seite, hinter dem Angriff
         const d = vor(rp.team); _rb.copy(ballMesh.position);
         _cp.set(Math.max(X0 + 1.2, _rb.x - 7.5), 2.6, Math.max(ZA - 1, Math.min(ZB + 1, _rb.z - d * 6.5)));
@@ -609,7 +609,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           if (anim !== x.anim) { f.spiele(anim, anim === 'Run' ? { tempo: Math.min(1.3, tempo / 4.6) } : {}); x.anim = anim; }
         }
         if (!x.eigen && f.update) f.update(dt);
-        x.marke.position.set(x.p.x, 0.035, x.p.z);
+        x.marke.position.set(x.p.x, 0.09, x.p.z);
       };
 
       // ---------- Kamera: von der Seite ----------
@@ -617,7 +617,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
       camera.position.set(-62, 15, ZM);
       const kamera = (dt) => {
         const bz = Math.max(ZA + 6, Math.min(ZB - 6, ball.p.z)), bx = ball.p.x;
-        _cp.set(Math.max(X1 + 6, bx + 21), 14.5, bz + 1.5);
+        _cp.set(Math.max(X1 + 3.5, bx + 16.5), 11.6, bz + 1.2);   // näher dran: auf dem iPad waren die Figuren winzig
         _ct.set(bx - 1.5, 0, bz);
         camera.position.lerp(_cp, Math.min(1, dt * 2.4)); camZiel.lerp(_ct, Math.min(1, dt * 3)); camera.lookAt(camZiel);
       };
@@ -793,7 +793,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
           if (laeuftSpiel || zustand === 'tor') aufnehmen();
           steuerung.pos.x = eigen.p.x; steuerung.pos.z = eigen.p.z;
           ballMesh.position.copy(ball.p); ballMesh.rotation.x += Math.hypot(ball.v.x, ball.v.z) * dt * 4;
-          ballSchatten.position.set(ball.p.x, 0.03, ball.p.z);
+          ballSchatten.position.set(ball.p.x, 0.085, ball.p.z);
           for (const c of C) {
             const sp = steuerPfeile[c.k]; sp.visible = true; sp.position.set(c.ich.p.x, 2.35 + Math.sin(zeit * 5 + c.k) * 0.06, c.ich.p.z);
             const pp = passPfeile[c.k]; pp.visible = ball.besitzer === c.ich && laeuftSpiel && !c.halt;
@@ -802,7 +802,7 @@ export function createFussball5({ scene, camera, steuerung, input, root, audio, 
             const zr = zielRinge[c.k]; zr.visible = !!c.halt && ball.besitzer === c.ich && Math.abs(c.ich.p.z - tor(c.team)) <= 24;
             if (zr.visible) { const k = Math.min(1, (zeit - c.halt.t0) / 0.9), gx = zielXVon(c); zr.position.set(zr.visible && zr.userData.x != null ? zr.userData.x + (gx - zr.userData.x) * Math.min(1, dt * 10) : gx, 0.35 + k * 1.9, tor(c.team)); zr.userData.x = zr.position.x; zr.material.color.set(k >= GRUEN0 && k <= GRUEN1 ? '#7CFC9A' : k > 0.88 ? '#ff6b6b' : FARBEN[c.k]); }
             else zr.userData.x = null;
-            const dr = deckRinge[c.k]; dr.visible = !!c.decken && !!ball.besitzer && ball.besitzer.team !== c.team; if (dr.visible) dr.position.set(ball.besitzer.p.x, 0.04, ball.besitzer.p.z);
+            const dr = deckRinge[c.k]; dr.visible = !!c.decken && !!ball.besitzer && ball.besitzer.team !== c.team; if (dr.visible) dr.position.set(ball.besitzer.p.x, 0.095, ball.besitzer.p.z);
           }
           const m = Math.max(0, Math.floor(uhr / 60)), s = Math.max(0, Math.floor(uhr % 60));
           $('uhr').textContent = m + ':' + (s < 10 ? '0' : '') + s; $('uhr').classList.toggle('knapp', uhr < 30);

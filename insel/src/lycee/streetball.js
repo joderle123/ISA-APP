@@ -93,7 +93,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
 
       // ---------- Anzeige ----------
       const hud = document.createElement('div'); hud.className = 'sb';
-      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b>' + team0.map((x) => x.name).join(' · ') + '</b><span data-t="wir">0</span></div><div class="sb-mitte"><i data-t="uhr">12</i><small>bis ' + ZIEL + '</small></div><div class="sb-t die"><span data-t="die">0</span><b>' + team1.map((x) => x.name).join(' · ') + '</b></div></div>' +
+      hud.innerHTML = '<div class="sb-tafel"><div class="sb-t wir"><b>' + team0.map((x) => x.name).join(' · ') + '</b><span data-t="wir">0</span></div><div class="sb-mitte"><i data-t="uhr">12</i><small>Sek. · bis ' + ZIEL + '</small></div><div class="sb-t die"><span data-t="die">0</span><b>' + team1.map((x) => x.name).join(' · ') + '</b></div></div>' +
         '<div class="sb-msg" data-t="msg"></div><div class="sb-meter" data-t="meter" hidden><i class="gruen"></i><i class="fill" data-t="fill"></i></div>' +
         '<div class="sb-tipp"><span class="pc" data-t="tipp-pc"></span><span class="touch" data-t="tipp-touch"></span></div>' +
         '<div class="sb-knoepfe"><button type="button" class="sb-k gross hud-interactive" data-k="wurf">Wurf</button><button type="button" class="sb-k hud-interactive" data-k="pass">Pass</button><button type="button" class="sb-k hud-interactive" data-k="sprint">Sprint</button></div>' +
@@ -233,7 +233,7 @@ export function createStreetball({ scene, camera, steuerung, input, root, audio,
         // Ich bekomme den Ball beim Check, wenn wir angreifen
         const reihe = teamNr === 0 ? [ich].concat(off.filter((x) => !x.ich)) : off;
         reihe.forEach((x, i) => { x.p.set(plaetze[i][0], 0, plaetze[i][1]); x.v.set(0, 0, 0); x.spot = [4, 0, 1][i]; x.cut = 0; x.yaw = Math.PI; x.y = 0; x.vy = 0; });
-        def.forEach((x, i) => { x.mann = reihe[i]; const m = reihe[i]; x.p.set(m.p.x + (KORB.x - m.p.x) * 0.2, 0, m.p.z + (KORB.z - m.p.z) * 0.2); x.v.set(0, 0, 0); x.yaw = 0; x.y = 0; x.vy = 0; });
+        def.forEach((x, i) => { x.mann = reihe[i]; const m = reihe[i]; x.p.set(m.p.x + (KORB.x - m.p.x) * 0.2 + (i === 0 ? 0.85 : 0), 0, m.p.z + (KORB.z - m.p.z) * 0.2); x.v.set(0, 0, 0); x.yaw = 0; x.y = 0; x.vy = 0; });
         halten(reihe[0]);
         msg(teamNr === 0 ? 'Check – euer Ball' : 'Check – ' + reihe[0].name + ' hat den Ball', '#fff', 1.2);
         knopfModus = ''; knoepfe();

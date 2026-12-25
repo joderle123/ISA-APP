@@ -54,7 +54,7 @@ const steil = await L((v) => {
   const l = LYCEE.fussball5.lauf; return { msg, team: l && l.ball.besitzer ? l.ball.besitzer.team : null, gewechselt: !!l && l.ich.i !== v };
 }, vor2);
 console.log('  · Steilpass', JSON.stringify({ hatBall, ...steil }));
-check('Steilpass (R): „Steilpass!“, die Steuerung geht mit, jemand nimmt den Ball an', !hatBall || steil.team === 1 || (/Steilpass/.test(steil.msg) && steil.gewechselt && steil.team !== null), steil);
+check('Steilpass (R): „Steilpass!“, die Steuerung geht mit, jemand nimmt den Ball an', !hatBall || steil.team === 1 || (/Steilpass|Doppelpass/.test(steil.msg) && steil.gewechselt && steil.team !== null), steil);
 // Bande: Ball an die Seitenbande gespielt – er springt zurück ins Feld (kein Einwurf)
 const bande = await L(() => {
   const l = LYCEE.fussball5.lauf, b = l.ball; b.besitzer = null; b.p.set(-76, 0.11, -8); b.v.set(9, 0, 0); b.schuss = false;

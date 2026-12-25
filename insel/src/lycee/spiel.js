@@ -529,6 +529,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   function statistenBewegen(dt) {
     for (const x of statisten) {
       if (x.weg) continue;
+      if (x.parkt) { x.f.group.position.y = -40; x.h.x = 1e5; continue; }
       if (x.d.ballrunde) { if (imBild(x.f, x.f.group.position)) { x.f.blick(ballrunde && ballrunde.ball); x.f.update(dt); } continue; }
       if (imBild(x.f, x.f.group.position)) {
         const sp = steuerung.pos, gp = x.f.group.position, dd = Math.hypot(sp.x - gp.x, sp.z - gp.z);
@@ -1360,7 +1361,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Auf der Piste: lange Ärmel und Hosen, Mütze und Schal (gleiche Person, eigene Figur)
   async function holePistenFigur(id) {
     const k = MITSPIELER[id] ? id : 'ben', m = MITSPIELER[k], s = 'piste-' + k; if (ttFiguren[s]) return ttFiguren[s];
-    const f = ttFiguren[s] = await ladePerson(veil, mitWinter({ ...m, kopf: m.stil === 'Punk' ? null : 'muetze', kopfFarbe: m.unten === '#4f88c8' ? '#1f3a6b' : m.unten, hals: 'schal', halsFarbe: m.oben })); f.group.add(fussSchatten()); if (f.saison) f.saison(true); return f;
+    const f = ttFiguren[s] = await ladePerson(veil, mitWinter({ ...m, kopf: m.stil === 'Punk' ? null : 'muetze', kopfFarbe: m.unten === '#4f88c8' ? '#1f3a6b' : m.unten, hals: 'schal', halsFarbe: m.oben })); f.group.add(fussSchatten()); if (f.saison) f.saison(true); if (f.handschuhe) f.handschuhe(true); return f;
   }
   const volley = createVolleyball({ scene, steuerung, input, ui, ton: (a) => (a === 'klack' ? geraeusch('baggern') : ton(a)), vib, holeFigur: holeSpielFigur });
   // Volleyball 4 gegen 4 (10.12.2026): Annahme, Zuspiel, Angriff, Block – allein, zu zweit gegeneinander oder zusammen
@@ -1414,7 +1415,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       return art === 'snow' ? { name: x.name, zeit: 44.2 + u * 9, punkte: Math.round((7000 + v * 34000) / 10) * 10 } : { name: x.name, zeit: 49.6 + u * 12, punkte: Math.round((2500 + v * 10500) / 10) * 10 }; });
   }
   // Die Rennstrecken haben keine Laternen: abends und nachts fährt man im letzten Sonnenlicht (der Skate-Cup immer), danach ist es wieder wie vorher
-  async function rennenBeiLicht(o) { const piste = o.art === 'snow'; if (piste && spieler && spieler.saison) spieler.saison(true); const a = abend.art, dunkel = a === 'abend' || a === 'nacht' || (o.art === 'skate' && a !== 'gold'); if (dunkel) abend.setze('gold', true); try { return await rennen.spiel(o); } finally { if (dunkel) abend.setze(a, true); if (piste && spieler && spieler.saison) spieler.saison(winterAn); } }
+  async function rennenBeiLicht(o) { const piste = o.art === 'snow'; if (piste && spieler && spieler.saison) { spieler.saison(true); spieler.handschuhe(true); } const a = abend.art, dunkel = a === 'abend' || a === 'nacht' || (o.art === 'skate' && a !== 'gold'); if (dunkel) abend.setze('gold', true); try { return await rennen.spiel(o); } finally { if (dunkel) abend.setze(a, true); if (piste && spieler && spieler.handschuhe) spieler.handschuhe(false); if (piste && spieler && spieler.saison) spieler.saison(winterAn); } }
   async function rennenSpiel(art, modus) {
     if (fahrt) absteigen(); ui.hinweis(null);
     while (!modus) {
@@ -1542,12 +1543,12 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Elfmeterschießen auf dem Stade: fünf Schüsse, die beste Freundin / der beste Freund steht im Tor
   // Schneeballschlacht im Hof (freischaltbar mit Jetons, 10.12.2026)
   const schneeball = createSchneeball({ scene, camera, steuerung, input, root, veil, ton, vib, holeFigur: async (t, team, i) => {
-    const k = 'sn-' + team + '-' + t.id; if (!b5Figuren[k]) { b5Figuren[k] = await ladePerson(veil, { ...mitWinter({ ...MITSPIELER[t.id] }), oben: team ? '#c0392b' : '#1f6fc4' }); b5Figuren[k].group.add(fussSchatten()); if (b5Figuren[k].saison) b5Figuren[k].saison(true); } return b5Figuren[k]; } });
+    const k = 'sn-' + team + '-' + t.id; if (!b5Figuren[k]) { b5Figuren[k] = await ladePerson(veil, { ...mitWinter({ ...MITSPIELER[t.id] }), oben: team ? '#c0392b' : '#1f6fc4' }); b5Figuren[k].group.add(fussSchatten()); if (b5Figuren[k].handschuhe && k.startsWith('sn-')) b5Figuren[k].handschuhe(true); if (b5Figuren[k].saison) b5Figuren[k].saison(true); } return b5Figuren[k]; } });
   async function schneeSpiel() {
     if (fahrt) absteigen(); ui.hinweis(null);
     const alle = MITSPIELER_LISTE.slice().sort(() => Math.random() - 0.5).map((x) => ({ id: x.id, name: x.name })), FELD = (p) => p.x > 16 && p.x < 42 && p.z > 4 && p.z < 32;
     const platz = statisten.filter((x) => !x.weg && x.f.group.visible && FELD(x.f.group.position)); platz.forEach((x) => { x.f.group.visible = false; });
-    if (spieler && spieler.saison) spieler.saison(true); let r = null; try { r = await schneeball.spiel({ team: alle.slice(0, 2), gegner: alle.slice(2, 5), leicht: !!ui.leicht }); } finally { winterKleidung(winterAn); platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
+    if (spieler && spieler.saison) { spieler.saison(true); spieler.handschuhe(true); } let r = null; try { r = await schneeball.spiel({ team: alle.slice(0, 2), gegner: alle.slice(2, 5), leicht: !!ui.leicht }); } finally { if (spieler && spieler.handschuhe) spieler.handschuhe(false); winterKleidung(winterAn); platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); }
     if (!r || !r.fertig) return r;
     const M = S.merke; M.schneeSpiele = (M.schneeSpiele || 0) + 1; const altR = M.schneeRekord || 0; M.schneeRekord = Math.max(altR, r.treffer); sichern();
     bericht({ titel: 'Schneeballschlacht 3 gegen 3', sieg: r.sieg, remis: r.wir === r.die, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die, plus: r.treffer * 0.16 - r.getroffen * 0.08 + r.best * 0.12, abstand: (r.wir - r.die) * 0.06,
@@ -1912,9 +1913,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       // Leute direkt an der Platte gehen kurz zur Seite (sie stehen sonst im Spielfeld)
       const T = welt.orte.tischtennis, platz = statisten.filter((x) => !x.weg && Math.hypot(x.f.group.position.x - T.x, x.f.group.position.z - T.z) < 5);
       platz.forEach((x) => { x.f.group.visible = false; });
+      for (const x of statisten) if (x.d.weg) x.parkt = true;   // wer spazieren geht, läuft während des Spiels nicht hinter der Platte durchs Bild
       const g = pa || { id: 'ben', name: 'Ben' };
       try { return await tt3d.spiel({ tisch: T, gegnerId: g.id, gegnerName: g.name, staerke: ((MITSPIELER[g.id] || {}).staerke || 1.2) * (ui.leicht ? 0.6 : 1), leicht: !!ui.leicht, zuZweit: !!g.zuZweit, bis: g.bis || 11, namen: g.namen }); }
-      finally { platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); } } : null;
+      finally { for (const x of statisten) if (x.parkt) { x.parkt = false; x.f.group.position.copy(x.p); } platz.forEach((x) => { if (!x.weg) x.f.group.visible = true; }); } } : null;
   // Kicker und Billard im Pausenraum: Leute am Tisch machen Platz; Gegnerin oder Gegner aus MITSPIELER (Standard: Dario)
   async function amTisch(art, pa, fn) {
     if (fahrt) absteigen(); ui.hinweis(null); input.setEnabled(false); kickerAn = true;

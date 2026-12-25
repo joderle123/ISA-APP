@@ -389,11 +389,13 @@ export function baueDetails({ B, P, schilder, C, uhrTextur, extra, raeume, plaet
   // ---------- Fassade mit Charakter: Blumenkästen, Kübel am Eingang, Willkommens-Banner in drei Sprachen ----------
   {
     const BLUMEN = ['#e85d75', '#f2b134', '#ffffff', '#8a7bc8', '#e9734a'];
+    // Dezember bis Februar: Tannengrün mit roten Beeren und etwas Schnee statt Sommerblumen
+    const monat = +(new URLSearchParams(location.search).get('monat')) || new Date().getMonth() + 1, winterKasten = monat === 12 || monat <= 2;
     let n = 0;
     for (let x = -26; x <= 26.01; x += 4) {
       if (Math.abs(x) < 3 || (n++ % 3 === 1)) continue;
       box(x - 0.75, x + 0.75, 4.72, 4.98, -1.7, -1.42, hex('#8a5a3a'));
-      for (let i = 0; i < 9; i++) { const g = new THREE.IcosahedronGeometry(0.1 + (i % 2) * 0.03, 1); g.translate(x - 0.62 + i * 0.155, 5.03 + (i % 3) * 0.045, -1.56 + (i % 2) * 0.05); geo(g, i % 2 ? hex('#3f8f4f') : hex(BLUMEN[(i + n) % BLUMEN.length])); }
+      for (let i = 0; i < 9; i++) { const g = new THREE.IcosahedronGeometry(winterKasten ? (i % 4 === 2 ? 0.06 : 0.13) : 0.1 + (i % 2) * 0.03, 1); g.translate(x - 0.62 + i * 0.155, 5.03 + (i % 3) * 0.045, -1.56 + (i % 2) * 0.05); geo(g, winterKasten ? hex(i % 4 === 2 ? '#c8323c' : i % 4 === 0 ? '#eef4f8' : '#2f6b46') : i % 2 ? hex('#3f8f4f') : hex(BLUMEN[(i + n) % BLUMEN.length])); }
     }
     for (const sx of [-3.4, 3.4]) {
       const k = new THREE.CylinderGeometry(0.42, 0.32, 0.7, 12); k.translate(sx, 0.4, -1.2); geo(k, hex('#c46a3c'));

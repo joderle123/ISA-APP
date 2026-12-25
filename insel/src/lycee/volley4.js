@@ -996,7 +996,7 @@ export function createVolley4({ scene, camera, steuerung, input, root, audio, ho
 
       // ---------- Jedes Bild ----------
       aufschlagStellen(); rhAnzeige();
-      nach(0.8, () => msg(zwei ? (modus === 'zusammen' ? 'Gelb: Aufschlag und Annahme · Grün: Zuspiel, Angriff, Block' : 'Zu zweit: Satz bis ' + bis) : 'Drücken, wenn der weiße Ring den gelben trifft', '#fff', 2.8));
+      nach(0.8, () => msg(zwei ? (modus === 'zusammen' ? 'Gelb: Aufschlag und Annahme · Grün: Zuspiel, Angriff, Block' : 'Zu zweit: Satz bis ' + bis) : 'Satz bis ' + bis, '#fff', 2.8));
       const _sp = new THREE.Vector3();
       lauf = {
         stand: () => ({ wir: stand[0], die: stand[1], zustand, plan: plan ? { art: plan.art, team: plan.team, wer: plan.x.name, t: plan.t - zeit, mensch: !!plan.c, lassen: plan.lassen } : null, block: !!blockPlan, rally, ballTeam: ball.team, n: ball.n }),
