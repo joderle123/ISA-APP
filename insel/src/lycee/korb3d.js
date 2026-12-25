@@ -41,6 +41,14 @@ export function createKorbSpiel({ scene, camera, steuerung, input, root, ton = (
     return { netz, schwing: 0 };
   });
 
+  { // Bretter auf dem Hof: weiß lackiert mit rotem Rand und Zielrechteck, leicht abgenutzt
+    const c = document.createElement('canvas'); c.width = 720; c.height = 420; const g = c.getContext('2d'); g.fillStyle = '#eceae4'; g.fillRect(0, 0, 720, 420);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(110,90,70,${0.02 + (i * 7 % 5) * 0.012})`; g.beginPath(); g.ellipse((i * 137.5) % 720, (i * 89.3) % 420, 4 + i % 17, 3 + i % 9, i, 0, 7); g.fill(); }
+    g.strokeStyle = '#c8402c'; g.lineWidth = 20; g.strokeRect(14, 14, 692, 392); g.lineWidth = 15; g.strokeRect(242, 178, 236, 168);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (const k of KOERBE.slice(0, 2)) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05), m); b.position.set(k.brett.x + k.n.x * 0.056, 3.425, k.brett.z + k.n.z * 0.056); b.rotation.y = Math.atan2(k.n.x, k.n.z); b.receiveShadow = true; scene.add(b); }
+  }
+
   // ---------- Ball ----------
   const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshLambertMaterial({ map: ballTextur() }));
   ball.visible = false; scene.add(ball);
