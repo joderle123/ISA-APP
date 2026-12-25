@@ -72,6 +72,7 @@ import { createBasket5 } from './basket5.js';
 import { createFussball5 } from './fussball5.js';
 import { createDarts } from './darts.js';
 import { createRennen } from './rennen.js';
+import { createSchritte } from './schritte.js';
 import { baerAnhaenger } from './anhaenger.js';
 import { MITSPIELER, MITSPIELER_LISTE } from './mitspieler.js';
 import { JETON, alleDinge } from './belohnungen.js';
@@ -757,7 +758,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     fortschrittMelden(G);
     if (!neu.length) return;
     G.gesehen.push(...neu); G.neu.push(...neu); sichern();
-    if (neu.length > 2) { ui.toastLeise('<b>🎁 ' + neu.length + ' neue Teile in deiner Garderobe</b><span>' + (TOUCH ? '☰ → Garderobe' : 'Taste G (oder ☰ → Garderobe)') + ' zum Anziehen</span>', 'ly-t-ent'); return; }
+    if (neu.length > 2) { ui.toastLeise('<b>🎁 ' + neu.length + ' neue Teile in deiner Garderobe</b><span>' + (TOUCH ? 'Tippe oben auf 👕' : '👕 oben oder Taste G') + ' zum Anziehen</span>', 'ly-t-ent'); return; }
     neu.forEach((id, i) => { const d = gdDing(id); setTimeout(() => ui.belohnung({ sy: d.sy, name: d.name, art: (GD_ARTEN.find((a) => a[0] === d.art) || [])[1] || '', ...(d.art === 'emote' ? { knopf: 'Gleich zeigen (X)', onKnopf: () => emoteSpielen(d.wert) } : { onKnopf: () => gleichAnziehen(id) }) }), verz + 600 + i * 7400); });
     ton('melodie2');
   }
@@ -1009,6 +1010,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!n) return;
     S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; sichern();
     ui.toastLeise('<b>+' + n + ' Jeton' + (n > 1 ? 's' : '') + '</b><span>' + warum + ' · Du hast ' + S.jetons + '.</span>', 'ly-t-ent');
+    if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>👕 Dafür sind Jetons</b><span>Oben bei 👕 kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
   }
 
   // ---------- Lernorte: jeder Raum hat eine Aufgabe (oben links steht, was man hier tun kann) ----------
@@ -1958,16 +1960,24 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let freiZeit = 0, spielZeit = 0, pauseErinnert = false;
   const tipp = (id, html) => { if (!S || !S.merke || S.merke['tipp_' + id]) return; S.merke['tipp_' + id] = true; ui.toast('<b>💡 Tipp</b><span>' + html + '</span>'); };
   function tippTick(dt) {
-    if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei) return;   // keine Tipps in Minispielen
+    if (!laeuft || !S || imGespraech || ui.ebeneArt() || foto || steuerung.brett || !steuerung.frei || schritte.an) return;   // keine Tipps in Minispielen
     freiZeit += dt;
     if (freiZeit > 25 && (TOUCH ? steuerung.tempo < 3.5 : true) && laufZeit > 6) tipp('rennen', TOUCH ? 'Joystick ganz nach außen schieben = rennen.' : 'Umschalt halten = langsam gehen. Ohne Umschalt rennst du (im Gang lieber nicht vor Lehrkräften 😉).');
     if (freiZeit > 55) tipp('licht', 'Tippe oben auf die Uhr: Dann wird es Abend auf dem Schulhof.');
-    if (freiZeit > 90) tipp('jahr', TOUCH ? '☰ oben rechts → „Mein Jahr“: was du schon gelernt hast.' : 'Tab → „Mein Jahr“: was du schon gelernt hast.');
+    if (freiZeit > 90) tipp('jahr', '📒 oben rechts: „Mein Jahr“ zeigt, was du schon gelernt hast.');
     spielZeit += dt;
     if (spielZeit > 45 * 60 && !pauseErinnert) { pauseErinnert = true; ui.toast('<b>🌿 Kleine Pause?</b><span>Du spielst seit 45 Minuten. Schau 20 Sekunden aus dem Fenster, streck dich. Das Spiel wartet.</span>'); }
     if (freiZeit > 150) tipp('emotes', TOUCH ? '🙌 unten rechts: Emotes – Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.' : 'X = Emote-Rad: Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.');
     if (freiZeit > 200) tipp('foto', TOUCH ? '📷 oben: Fotomodus. Pose wählen, Filter, speichern.' : 'C = Fotomodus. Pose wählen, Filter, speichern.');
   }
+  // Erste Schritte (schritte.js): laufen, umschauen, zum Brett – statt sechs Texttafeln
+  const schritte = createSchritte({ scene, root, steuerung, ui, touch: TOUCH || 'ontouchstart' in window, ziel: { x: -6.8, z: -9 }, wenigBewegung: () => ui.wenigBewegung,
+    onFertig: (g) => { if (!S) return; S.merke.einfGesehen = true; sichern(); if (g) ton('pling'); } });
+  // Beim ersten Betreten eines Ortes ein Satz, was es hier gibt – jeder nur einmal
+  const ORT_TIPP = { saal104: ['lernen', '📚 Hier lernst du', 'Setz dich an einen Platz. Jede fertige Lektion bringt Jetons.'], saal106: ['lernen', '📚 Hier lernst du', 'Setz dich an einen Platz. Jede fertige Lektion bringt Jetons.'],
+    aula: ['kompass', '🧭 Hier ist der Kompass', 'Geh vor die Bühne und wähl ein Kapitel. Kurze Spiele, wenig Text.'], kantine: ['pausenraum', '🎮 Pausenraum', 'Kicker, Billard, Darts und Spielautomat. Alle Spiele gibt es auch oben bei ⚽.'],
+    hof: ['hofspiele', '🏀 Pause', 'Basketball, Tischtennis und Skaten. Alle Spiele gibt es auch oben bei ⚽.'] };
+  const ortTipp = (rid) => { const t = ORT_TIPP[rid || 'hof'], id = t && 'ort_' + t[0]; if (!t || !S || !S.merke || S.merke[id] || schritte.an || rid === undefined) return; S.merke[id] = true; ui.toastLeise('<b>' + t[1] + '</b><span>' + t[2] + '</span>'); };
   // ---------- Staub im Licht: drinnen am Tag schweben feine Teilchen um die Kamera (wie in großen Spielen, kostet fast nichts) ----------
   const STAUB_N = 70, STAUB_R = 4;   // Staub im Licht: dezent (viele helle Punkte wirkten wie Bildfehler)
   const staubPos = new Float32Array(STAUB_N * 3), staubPhase = new Float32Array(STAUB_N);
@@ -2225,14 +2235,14 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       ui.toast('<b>🐦 Gerd</b><span>' + G[(n - 1) % G.length] + '</span>', 'ly-t-herz'); ton('pling');
     } });
     laufZeit = steuerung.laeuft ? laufZeit + dt : Math.max(0, laufZeit - dt * 4);
-    tippTick(dt);
+    tippTick(dt); schritte.tick(dt);
     ui.auftragRuhe && ui.auftragRuhe(laufZeit > 5 && !ui.einstellungen().vorlesen);
     if (!laeuft) return;
     // Raum
     const raum = welt.raumBei(p.x, p.z);
     const rid = raum ? raum.id : null;
     { const n = !rid && !!eisbahn && eisbahn.an() && steuerung.pos.z < -30 && Math.abs(steuerung.pos.x) < 30; if (n !== eisHof) { eisHof = n; if (rid === raumAlt && !wegTick) auftragZeigen(rid); } }   // Innenhof im Winter: Eisbahn
-    if (rid !== raumAlt) { if (raumAlt !== undefined) ui.raum(raum ? raum.name : 'Schulhof'); raumAlt = rid; raumHall(rid); if (!wegTick) auftragZeigen(rid); }   // Wegsuche: Anweisung bleibt stehen
+    if (rid !== raumAlt) { if (raumAlt !== undefined) ui.raum(raum ? raum.name : 'Schulhof'); raumAlt = rid; raumHall(rid); if (!wegTick) { auftragZeigen(rid); ortTipp(rid); } }   // Wegsuche: Anweisung bleibt stehen
     raumLicht.intensity += ((raum ? 1.15 + 0.8 * ABEND.value : 0) - raumLicht.intensity) * Math.min(1, dt * 3); RAUMGLUT.value = ABEND.value * Math.max(raum ? 0.5 : 0.3, 1 - raumLicht.intensity / 1.15);
     // Geräusche: draußen Wind und Vögel (am Tag), auf dem Hof Stimmen; drinnen leise, in der Kantine Geschirr. Kein Meer.
     // Stimmengewirr: je mehr Leute in der Nähe, desto lauter (Kantine, Gang, Hof in der Pause)
@@ -2295,7 +2305,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     } catch (e) { /* egal */ }
     setTimeout(() => { try { const c = sportChallenge(); if (c && !c.erledigt && S.merke.sportChGezeigt !== S.merke.sportChTag) { S.merke.sportChGezeigt = S.merke.sportChTag; sichern(); ui.toastLeise('<b>🏅 Sport-Challenge heute</b><span>' + c.ch[2] + ' ' + c.ch[3] + '</span>'); } } catch (e) { /* egal */ }
       setTimeout(() => { try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft && S && S.merke.rivaleGezeigt !== rv.id + rv.tu + new Date().getDate()) { S.merke.rivaleGezeigt = rv.id + rv.tu + new Date().getDate(); sichern(); ui.toastLeise('<b>🔥 ' + rv.name + ' fordert dich heraus!</b><span>' + rv.sy + ' ' + rv.spiel + ' · ' + rv.ort + '</span>'); } } catch (e) { /* egal */ } }, 9000); }, neu ? 60000 : 9000);
-    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(async function einf() { if (ui.ebeneArt() || steuerung.kameraAus || imGespraech || !steuerung.frei || steuerung.fremd) { setTimeout(einf, 1500); return; } await ui.einfuehrung(); S.merke.einfGesehen = true; sichern(); ui.toast('<b>Los geht’s, ' + esc(S.name || '') + '</b><span>Erstes Ziel: das Brett in der Halle (links).</span>'); }, 900);
+    if (neu && !(S.merke && S.merke.einfGesehen)) setTimeout(function einf() { if (S.merke.einfGesehen) return; if (ui.ebeneArt() || steuerung.kameraAus || imGespraech || !steuerung.frei || steuerung.fremd) { setTimeout(einf, 1500); return; } schritte.start(); }, 900);
     sichern();
   }
 
@@ -2306,7 +2316,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
-    los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
+    schritte, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },

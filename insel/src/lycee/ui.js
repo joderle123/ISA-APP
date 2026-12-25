@@ -300,7 +300,7 @@ export function createUI({ root, input, speech }) {
     leiseQ.push([t, art, performance.now()]);
     if (leiseT) return;
     leiseT = setInterval(() => {
-      let b = false; try { b = !!ui.beschaeftigt() || !ebene.hidden; } catch (e) { b = false; }
+      let b = false; try { b = !!ui.beschaeftigt() || !ebene.hidden || !!root.querySelector('.ly-schritte'); } catch (e) { b = false; }
       const jetzt = performance.now();
       if (b) { leiseFrei = jetzt + 4000; return; }
       if (jetzt < leiseFrei) return;
