@@ -24,6 +24,7 @@
 //   spiegel    – Fassung 6: Spiegel-Parcours (links/rechts vertauscht) in mehreren Versuchen → eigene Lernkurve
 //   turnier    – Fassung 6: Werte-Turnier (K.-o.-Duelle) und Alltags-Check, ob Entscheidungen zu den Top-Werten passen
 //   lauf       – Fassung 6: Wenn-dann-Lauf – Hindernisse unter Zeitdruck, ohne und mit vorher gewähltem Plan
+import { leuteHtml } from './leute.js';
 import { esc, blattZeigen, blattAuto, sortieren as sortierenBinden } from './rahmen.js';
 import { ablauf } from './bausteine.js';
 
@@ -155,7 +156,7 @@ async function quiz(R, t) {
   let richtig = 0;
   for (let i = 0; i < t.fragen.length; i++) {
     const f = t.fragen[i];
-    const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · ' + (i + 1) + ' von ' + t.fragen.length + '</span><div class="kp-aussage" data-vor>' + esc(f.t) + '</div>' +
+    const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · ' + (i + 1) + ' von ' + t.fragen.length + '</span><div class="kp-aussage" data-vor>' + mitLeuten(f.t) + '</div>' +
       '<div class="kp-ab"><button type="button" class="kr-wahl kp-mf" data-w="0"><span class="sy">' + seiten[0][0] + '</span><b>' + esc(seiten[0][1]) + '</b></button><button type="button" class="kr-wahl kp-mf" data-w="1"><span class="sy">' + seiten[1][0] + '</span><b>' + esc(seiten[1][1]) + '</b></button></div>' +
       '<div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: seiten[0][1] + ' oder ' + seiten[1][1] + '? Tipp deine Antwort.' });
     const { w } = await R.warte(el, '.kp-mf');
@@ -684,25 +685,32 @@ async function ampel(R, t, stand) {
   return { ja: true, rot, marke: '✓ ' + rot.length + ' rot' };
 }
 
+// Frage oder Situation mit den Gesichtern der Personen, die darin vorkommen (vorgelesen wird nur der Text)
+const mitLeuten = (t) => { const l = leuteHtml(t, 3, 'klein'); return l ? '<div class="kp-mit">' + l + '<span>' + esc(t) + '</span></div>' : esc(t); };
 // Erklären (Selbstlernen ohne Unterricht): t.karten = [{ sy, titel, text, beispiel?, merke? }] – eine Karte je Seite, kurz und konkret.
 // t.check = { frage, optionen: [..], richtig: Index, x } – eine Verständnisfrage am Ende. Falsch → Erklärung und die passende Karte noch einmal.
 async function erklaeren(R, t) {
   const n = t.karten.length;
-  // Aufzählungen „1. … 2. … 3. …“ in einem Absatz: jede Nummer auf eine eigene Zeile (leichter zu lesen)
-  const zeilen = (s) => (/(^|\s)1\.\s/.test(s) && /\s2\.\s/.test(s) && !/<br/.test(s) ? s.replace(/\s(?=[2-9]\.\s)/g, '<br>') : s);
+  // Aufzählungen „1. … 2. … 3. …“: Einleitung, dann jede Nummer als eigener Schritt
+  const zeilen = (s) => {
+    const l = String(s).split(/(?:<br\s*\/?>\s*|\s+|^)(?=[1-9]\.\s)/), auf = (x) => x.replace(/(<br\s*\/?>|\s)+$/, '');
+    const vor = /^[1-9]\.\s/.test(l[0]) ? '' : auf(l.shift() || '');
+    if (l.length < 2 || !l.every((x, i) => x.startsWith((i + 1) + '. '))) return s;
+    return vor + '</p><ol class="kp-schritte">' + l.map((x) => '<li data-vor>' + auf(x.slice(3)) + '</li>').join('') + '</ol><p class="kr-lead" hidden>';
+  };
   const kartenSeite = (i, zurueck) => {
     const k = t.karten[i], letzte = i === n - 1;
     return R.seite('<span class="kr-kicker">' + esc(t.t) + (zurueck ? ' · noch einmal' : ' · ' + (i + 1) + ' von ' + n) + '</span>' +
-      '<div class="kp-erkl"><span class="kp-erkl-sy">' + k.sy + '</span><h2 class="kr-h2" data-vor>' + esc(k.titel) + '</h2><p class="kr-lead" data-vor>' + zeilen(k.text) + '</p>' +
-      (k.beispiel ? '<div class="kp-erkl-bsp" data-vor><b>Beispiel:</b> ' + zeilen(k.beispiel) + '</div>' : '') +
+      '<div class="kp-erkl' + (k.beispiel ? ' zwei' : '') + '"><div class="kp-erkl-text"><span class="kp-erkl-sy">' + k.sy + '</span><h2 class="kr-h2" data-vor>' + esc(k.titel) + '</h2><p class="kr-lead" data-vor>' + zeilen(k.text) + '</p></div>' +
+      (k.beispiel ? '<div class="kp-erkl-bsp">' + leuteHtml(k.beispiel) + '<p data-vor><b>Beispiel:</b> ' + k.beispiel + '</p></div>' : '') +
       (k.merke ? '<div class="kp-erkl-merke" data-vor><b>Merke:</b> ' + k.merke + '</div>' : '') + '</div>' +
       '<div class="kp-erkl-punkte">' + t.karten.map((_, j) => '<i class="' + (j < i ? 'f' : j === i ? 'j' : '') + '"></i>').join('') + '</div>' +
-      weiter(zurueck ? 'Zurück zur Frage ➜' : letzte && !t.check ? 'Verstanden ➜' : 'Weiter ➜'), { schmal: true, aufgabe: 'Lies die Karte. Mit 🔊 oben wird sie vorgelesen. Dann „Weiter“.' });
+      weiter(zurueck ? 'Zurück zur Frage ➜' : letzte && !t.check ? 'Verstanden ➜' : 'Weiter ➜'), { aufgabe: 'Lies die Karte. Mit 🔊 oben wird sie vorgelesen. Dann „Weiter“.' });
   };
   // Erst eine Situation, dann die Karten: Wer schon getippt hat, liest danach mit einer Frage im Kopf (25.12.2026)
   let tipp = null;
   if (t.check) {
-    const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Dein erster Tipp</span><div class="kp-aussage klein" data-vor>' + esc(t.check.frage) + '</div>' +
+    const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Dein erster Tipp</span><div class="kp-aussage klein" data-vor>' + mitLeuten(t.check.frage) + '</div>' +
       '<div class="kp-ab">' + misch(t.check.optionen.map((o, j) => j)).map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(t.check.optionen[j]) + '</b></button>').join('') + '</div>',
       { schmal: true, aufgabe: 'Was glaubst du? Tipp eine Antwort. Ob sie stimmt, siehst du nach den Karten.' });
     tipp = +(await R.warte(el, '.kp-mf')).w; R.ton('pling');
@@ -714,7 +722,7 @@ async function erklaeren(R, t) {
     for (;;) {
       versuche++;
       const reihe = misch(c.optionen.map((o, j) => j));
-      const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Und jetzt?</span><div class="kp-aussage klein" data-vor>' + esc(c.frage) + '</div>' +
+      const el = R.seite('<span class="kr-kicker">' + esc(t.t) + ' · Und jetzt?</span><div class="kp-aussage klein" data-vor>' + mitLeuten(c.frage) + '</div>' +
         '<div class="kp-ab">' + reihe.map((j) => '<button type="button" class="kr-wahl kp-mf" data-w="' + j + '"><b>' + esc(c.optionen[j]) + '</b>' + (j === tipp ? '<small>Dein erster Tipp</small>' : '') + '</button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>',
         { schmal: true, aufgabe: 'Bleibst du dabei, oder denkst du jetzt anders? Tipp deine Antwort.' });
       const { w } = await R.warte(el, '.kp-mf');
@@ -1191,7 +1199,7 @@ async function zwick(R, t) {
     await R.warte(el, '[data-w="weiter"]');
     return w;
   };
-  const a = await frage('<div class="kp-aussage klein" data-vor>' + esc(Z.text) + '</div>', -1, 'Hier gibt es keine richtige Antwort. Was würdest du tun?');
+  const a = await frage('<div class="kp-aussage klein" data-vor>' + mitLeuten(Z.text) + '</div>', -1, 'Hier gibt es keine richtige Antwort. Was würdest du tun?');
   const b = await frage('<div class="kp-aussage klein kp-wenn" data-vor>' + esc(Z.wechsel) + '</div>', a, 'Bleibst du dabei, oder entscheidest du jetzt anders?');
   const el = R.seite(kopf + '<h2 class="kr-h2" data-vor>Was war dir wichtiger?</h2><div class="kp-ab">' + Z.w.map(([sy, x], j) => '<button type="button" class="kr-wahl" data-w="' + j + '"><span class="sy">' + sy + '</span><b>' + esc(x) + '</b></button>').join('') + '</div><div class="tk-rueck"></div><div class="kr-knoepfe tk-knoepfe"></div>', { schmal: true, aufgabe: 'Beides ist wichtig. Tipp, was für dich gerade schwerer wiegt.' });
   const w = +(await R.warte(el, '.kp-ab .kr-wahl')).w;

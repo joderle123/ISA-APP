@@ -24,7 +24,7 @@ const ui = { ebeneAuf(art, html) { if (ebene) ebene.remove(); ebene = document.c
   ebeneZu() { if (ebene) { ebene.remove(); ebene = null; } }, ebeneArt: () => (ebene ? ebene.dataset.art : ''), vorlesen() {} };
 const kurs = createKurs({ ui, ton: () => {}, vib: () => {}, zustand: () => S, sichern: () => {}, api: {} });
 window.KP = { S, kurs, ui, start: (code) => kurs.starten(code, { fertig: (e) => { S.merke.km.fertig = S.merke.km.fertig || {}; S.merke.km.fertig[code] = e; } }) };`;
-await build({ stdin: { contents: EINSTIEG, resolveDir: HIER, loader: 'js' }, bundle: true, format: 'iife', outfile: join(AUS, 'kp.js'), loader: { '.json': 'json' }, logLevel: 'error' });
+await build({ stdin: { contents: EINSTIEG, resolveDir: HIER, loader: 'js' }, bundle: true, format: 'iife', outfile: join(AUS, 'kp.js'), loader: { '.json': 'json', '.webp': 'dataurl' }, logLevel: 'error' });
 const CSS = readFileSync(join(HIER, '..', 'src', 'lycee', 'kurs', 'kurs.css'), 'utf8');
 writeFileSync(join(AUS, 'index.html'), '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#0b0f1d;font-family:system-ui,sans-serif}.ly-ebene{position:fixed;inset:0}' + CSS + '</style><body><script src="kp.js"></script>');
 const ARGS = process.argv.slice(2);   // Codes (KP04-1) oder Hefte (KP04)

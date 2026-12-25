@@ -27,33 +27,82 @@ const schale = (farbe, mat, { r = K.r * 1.2, seite = 0.55, tief = 1.9 } = {}) =>
   form(new THREE.SphereGeometry(r, 24, 14, Math.PI - seite, Math.PI + seite * 2, 0, tief), farbe, mat, [0, K.y, K.z]);
 // Vorderes Stück über Stirn und Scheitel: schließt die Schale vorn (Haaransatz)
 const ansatz = (farbe, mat, { r = K.r * 1.2, tief = 0.92 } = {}) => form(new THREE.SphereGeometry(r, 22, 9, Math.PI / 2 - 1.05, 2.1, 0, tief), farbe, mat, [0, K.y, K.z]);
+// Haarhaube als eine Fläche (25.12.2026): vom Scheitel über den Kopf nach unten, außen und innen, mit Seitenscheitel, Strähnen und
+// unregelmäßigen Spitzen. enden(a) = Höhe der Spitzen je Richtung (a = 0 vorn, ±π hinten); offen = halbe Breite der Gesichtsöffnung.
+const weich = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function haube(farbe, mat, { breit = 0.106, enden = () => K.y - 0.02, offen = 0.98, stirn = 0.05, scheitel = 0.28, locker = 0, einrollen = 0.012, spitzen = 0.012 } = {}) {
+  const N = 72, M = 26, hoch = 0.122, ob = Math.floor(M * 0.5), pos = [], idx = [];
+  const saum = (a) => { const q = Math.abs(a), vorn = K.y + stirn + 0.024 * Math.exp(-(((a - scheitel) / 0.3) ** 2)) - 0.012 * weich(0.45, offen, q);
+    const w = weich(offen, offen + 0.2, q); return vorn * (1 - w) + (enden(q) + spitzen * (Math.sin(a * 11) * 0.6 + Math.sin(a * 23 + 1.3) * 0.4)) * w; };
+  for (const innen of [0, 1]) for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
+    const a = -Math.PI + i / N * Math.PI * 2, yb = saum(a), d = innen ? 0.007 : 0, sa = Math.sin(a), ca = Math.cos(a);
+    const tief = ca > 0 ? 0.121 : 0.122; let y, r;
+    const p0 = Math.asin(Math.max(-1, Math.min(1, (yb - K.y) / hoch)));   // Winkel, an dem der Saum den Kopf verlässt
+    if (yb >= K.y) { const p = Math.PI / 2 - (Math.PI / 2 - p0) * (j / M); y = K.y + Math.sin(p) * hoch; r = Math.cos(p); }
+    else if (j <= ob) { const p = Math.PI / 2 * (1 - j / ob); y = K.y + Math.sin(p) * hoch; r = Math.cos(p); }
+    else { const t = (j - ob) / (M - ob); y = K.y + (yb - K.y) * t; const u = K.y - y; r = 1 - 0.1 * weich(0.02, 0.12, u) + locker * weich(0.08, 0.3, u) - (t > 0.8 ? einrollen / 0.11 * ((t - 0.8) / 0.2) ** 2 : 0); }
+    const str = 1 + (0.02 * Math.sin(a * 17 + y * 9) + 0.012 * Math.sin(a * 31 - y * 14)) * Math.min(1, j / 7);
+    const x = sa * r * (breit - d) * str, z = ca * r * (tief - d) * str + (y < K.y - 0.06 ? -(K.y - 0.06 - y) * 0.14 * (ca < 0.2 ? 1 : 0.2) : 0);
+    // Seitenscheitel: neben der Linie steht das Haar ein wenig höher
+    const sch = ca > -0.3 && j < M * 0.8 ? -0.005 * Math.exp(-(((x - Math.sin(scheitel) * 0.075) / 0.007) ** 2)) : 0;
+    pos.push(x, y - (innen ? 0.005 * Math.min(1, j / 6 + 0.3) : 0) + sch, K.z + z);
+  }
+  const Z = N + 1, S = Z * (M + 1);
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const p = j * Z + i, q = p + 1, u = p + Z, v = u + 1; idx.push(p, u, q, q, u, v, S + p, S + q, S + u, S + q, S + v, S + u); }
+  for (let i = 0; i < N; i++) { const p = M * Z + i; idx.push(p, S + p, p + 1, p + 1, S + p, S + p + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  // Naht hinten (i = 0 und i = N): gleiche Normalen, sonst sieht man eine Linie
+  const nm = g.attributes.normal; for (let l = 0; l < 2; l++) for (let j = 0; j <= M; j++) { const p = l * S + j * Z, q = p + N, v = new THREE.Vector3(nm.getX(p) + nm.getX(q), nm.getY(p) + nm.getY(q), nm.getZ(p) + nm.getZ(q)).normalize(); nm.setXYZ(p, v.x, v.y, v.z); nm.setXYZ(q, v.x, v.y, v.z); }
+  const uv = new Float32Array(pos.length / 3 * 2); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return form(g, farbe, mat);
+}
+// Ohrhöhe → Nacken: Saum für zusammengebundenes Haar
+const NACKEN = (q) => K.y - 0.012 - 0.075 * weich(1.5, 2.6, q);
+
 // Diese Frisuren bedecken den ganzen Kopf: das kurze Haar des Kopfmodells wird dann ausgeblendet
 const DECKT = ['lang', 'bob', 'dutt', 'flechtzoepfe', 'locken', 'kopftuch'];
+// Augenbrauen für das Frauen-Modell (es bringt keine mit – ohne sie wirken Gesichter leer und Gefühle sind schwer zu lesen)
+export function baueBrauen(farbe, mat) {
+  const g = new THREE.Group(), c = new THREE.Color(farbe).multiplyScalar(0.72), P = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (const sx of [-1, 1]) {
+    const k = new THREE.CatmullRomCurve3([P(sx * 0.018, 0.1185, 0.1145), P(sx * 0.036, 0.1235, 0.1125), P(sx * 0.056, 0.1185, 0.1035)]);
+    const t = new THREE.TubeGeometry(k, 12, 0.0032, 5), a = t.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < a.count; i++) { const u = Math.floor(i / 6) / 12; k.getPointAt(Math.min(1, u), v); const f = u > 0.55 ? 1 - (u - 0.55) * 1.7 : 1; a.setXYZ(i, v.x + (a.getX(i) - v.x) * f, v.y + (a.getY(i) - v.y) * f, v.z + (a.getZ(i) - v.z) * f); }
+    g.add(form(t, c, mat));
+  }
+  return g;
+}
 export function baueFrisur(look = {}, mat) {
   const g = new THREE.Group(); g.name = 'frisur'; g.userData.deckt = DECKT.includes(look.hairStyle);
-  if (['lang', 'bob', 'dutt', 'flechtzoepfe', 'locken'].includes(look.hairStyle)) g.add(ansatz(look.hair || '#3a2a1c', mat));
   const haar = look.hair || '#3a2a1c', stil = look.hairStyle, kopf = look.head;
   const tuch = look.headColor || look.top || '#7a4e8a';
   const kugel = (r, x, y, z, f = haar) => form(new THREE.IcosahedronGeometry(r, 2), f, mat, [x, y, z]);
+  const breit = look.schmal ? 0.1 : 0.108;
   if (stil === 'lang') {
-    g.add(schale(haar, mat, { seite: 0.75, tief: 2.0 }));
-    // Haar fällt hinten bis über die Schultern
-    g.add(form(new THREE.CylinderGeometry(K.r * 1.14, K.r * 0.9, 0.3, 22, 1, false, Math.PI / 2 + 0.25, Math.PI - 0.5), haar, mat, [0, K.y - 0.17, K.z - 0.005]));
-    g.add(kugel(0.045, 0.085, K.y - 0.07, 0.03)); g.add(kugel(0.045, -0.085, K.y - 0.07, 0.03));   // Strähnen vor den Schultern
+    // hinten bis über die Schultern, an den Seiten vor die Schulter
+    g.add(haube(haar, mat, { breit, enden: (q) => K.y - 0.17 - 0.15 * weich(1.5, 2.3, q), locker: 0.16, spitzen: 0.014 }));
   } else if (stil === 'bob') {
-    g.add(schale(haar, mat, { seite: 0.95, tief: 2.15 }));
-    g.add(form(new THREE.CylinderGeometry(K.r * 1.2, K.r * 1.1, 0.1, 22, 1, false, Math.PI / 2 - 0.35, Math.PI + 0.7), haar, mat, [0, K.y - 0.07, K.z]));
+    g.add(haube(haar, mat, { breit: breit + 0.003, enden: (q) => K.y - 0.098 + 0.02 * weich(1.6, 2.8, q), locker: 0.1, einrollen: 0.018, spitzen: 0.005, scheitel: -0.3 }));
   } else if (stil === 'dutt') {
-    g.add(schale(haar, mat, { seite: 0.5, tief: 1.75 }));
-    g.add(kugel(0.055, 0, K.y + 0.1, K.z - 0.1));
+    g.add(haube(haar, mat, { breit: breit - 0.002, enden: NACKEN, offen: 1.06, stirn: 0.058, einrollen: 0, spitzen: 0.003 }));
+    // Knoten: gewickelte Ringe um einen Kern
+    g.add(kugel(0.044, 0, K.y + 0.128, K.z - 0.07));
+    for (const [r, d, y] of [[0.036, 0.017, 0.112], [0.03, 0.018, 0.135], [0.016, 0.017, 0.155]]) g.add(form(new THREE.TorusGeometry(r, d, 8, 22), haar, mat, [0, K.y + y, K.z - 0.07 - (y - 0.112) * 0.25], [Math.PI / 2 - 0.3, 0, 0]));
   } else if (stil === 'flechtzoepfe') {
-    g.add(schale(haar, mat, { seite: 0.6, tief: 1.85 }));
-    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) g.add(kugel(0.03 - i * 0.002, sx * (0.092 + i * 0.004), K.y - 0.03 - i * 0.045, K.z + 0.02 + i * 0.006));
+    g.add(haube(haar, mat, { breit: breit - 0.002, enden: NACKEN, offen: 1.06, stirn: 0.054, einrollen: 0, spitzen: 0.003, scheitel: 0 }));
+    // Zopf: zwei Stränge, die sich abwechselnd überlagern, Haargummi, Quaste
+    for (const sx of [-1, 1]) {
+      const X = breit - 0.004;
+      for (let i = 0; i < 7; i++) { const w = i % 2 ? 1 : -1, d = 1 - i * 0.035; g.add(form(new THREE.SphereGeometry(0.0225 * d, 12, 9), haar, mat, [sx * (X + 0.004 + i * 0.0018 + w * 0.006), K.y - 0.03 - i * 0.0215, K.z - 0.012 + i * 0.0075], [0, 0, sx * w * 0.75], [0.86, 1.25, 0.86])); }
+      g.add(form(new THREE.TorusGeometry(0.0115, 0.0055, 6, 14), look.top || '#e85d75', mat, [sx * (X + 0.016), K.y - 0.182, K.z + 0.05], [Math.PI / 2, 0, 0]));
+      g.add(form(new THREE.ConeGeometry(0.019, 0.05, 10), haar, mat, [sx * (X + 0.017), K.y - 0.206, K.z + 0.066], [-0.25, 0, 0]));
+    }
   } else if (stil === 'locken') {
-    g.add(schale(haar, mat, { seite: 0.6, tief: 1.9 }));
+    g.add(haube(haar, mat, { breit: breit + 0.002, enden: (q) => K.y - 0.03, stirn: 0.06, einrollen: 0 }));
+    const eng = breit / 0.108;
     // viele kleine Locken in Spiralreihen über Scheitel, Seiten und Hinterkopf (das Gesicht bleibt frei)
     for (let i = 0; i < 112; i++) { const t = (i + 0.5) / 112, y = 1 - t * 1.42, q = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, x = Math.sin(a) * q, z = Math.cos(a) * q; if (z > 0.3 && y < 0.52) continue; if (z > 0.02 && y < 0.1) continue;
-      const w = 0.5 + 0.5 * Math.sin(i * 7.3), R = K.r * (1.2 + 0.1 * w); g.add(form(new THREE.IcosahedronGeometry(0.019 + 0.013 * w, 1), haar, mat, [x * R, K.y + y * R, K.z + z * R], [i, i * 2, 0], [1, 0.82, 1])); }
+      const w = 0.5 + 0.5 * Math.sin(i * 7.3), R = K.r * (1.2 + 0.1 * w); g.add(form(new THREE.IcosahedronGeometry(0.019 + 0.013 * w, 1), haar, mat, [x * R * 0.95 * eng, K.y + y * R, K.z + z * R], [i, i * 2, 0], [1, 0.82, 1])); }
   } else if (stil === 'irokese') {
     for (let i = 0; i < 6; i++) g.add(form(new THREE.BoxGeometry(0.03, 0.075 - Math.abs(i - 2.2) * 0.012, 0.045), haar, mat, [0, K.y + 0.118 - Math.abs(i - 2.2) * 0.012, K.z + 0.085 - i * 0.04], [0.5 - i * 0.26, 0, 0]));
   } else if (stil === 'stachel') {

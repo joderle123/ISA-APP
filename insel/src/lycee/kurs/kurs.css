@@ -2087,3 +2087,24 @@
 .kp-wenn { border-color: var(--gelb); box-shadow: inset 6px 0 0 var(--gelb); padding-left: 24px; }
 .kp-preis { border-left-color: var(--gelb); display: grid; gap: 2px; font-size: 18px; }
 .kp-preis b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--gelb); }
+
+/* Verstehen-Karten und Fragen mit Gesichtern (25.12.2026): links worum es geht, rechts das Beispiel mit den Personen, unten der Merksatz */
+.kp-leute { display: flex; gap: 12px; }
+.kp-leute figure { margin: 0; text-align: center; min-width: 0; }
+.kp-leute img { display: block; width: 116px; height: 116px; max-width: 100%; object-fit: cover; border-radius: 26px; border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.kp-leute figcaption { margin-top: 6px; font-size: 15px; font-weight: 900; color: #fff; }
+.kp-leute.klein img { width: 76px; height: 76px; border-radius: 20px; border-width: 2px; }
+.kp-leute.klein figcaption { font-size: 13px; margin-top: 4px; }
+.kp-mit { display: flex; gap: 18px; align-items: center; } .kp-mit > span { flex: 1; min-width: 0; }
+.kp-erkl-bsp p { margin: 0; } .kp-erkl-bsp .kp-leute { margin-bottom: 14px; }
+.kp-schritte { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+.kp-schritte li { counter-increment: s; position: relative; padding: 10px 12px 10px 52px; min-height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .06); font-size: 19px; line-height: 1.35; }
+.kp-schritte li::before { content: counter(s); position: absolute; left: 10px; top: 50%; margin-top: -15px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--a1); color: #14182a; font-weight: 1000; font-size: 16px; }
+@media (min-width: 820px) {
+  .kp-erkl.zwei { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 16px 24px; padding: 24px 26px; }
+  .kp-erkl.zwei .kp-erkl-bsp { margin-top: 0; border-left: 0; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; justify-content: center; font-size: 20px; background: linear-gradient(160deg, rgba(94, 200, 255, .2), rgba(94, 200, 255, .07)); }
+  .kp-erkl.zwei .kp-erkl-merke { grid-column: 1 / -1; margin-top: 0; font-size: 21px; padding: 18px 22px; }
+  .kp-erkl.zwei .kr-lead { font-size: 22px; }
+  .kp-erkl.zwei .kp-erkl-sy { float: left; font-size: 42px; margin: 0 14px 6px 0; } .kp-erkl.zwei .kr-h2 { min-height: 46px; margin-top: 0; padding-top: 4px; } .kp-erkl.zwei .kr-lead, .kp-erkl.zwei .kp-schritte { clear: both; }
+}
+@media (min-width: 820px) and (min-height: 700px) { .kp-aussage.klein { font-size: 23px; padding: 24px; } .kp-aussage.klein .kp-leute.klein img { width: 96px; height: 96px; } }

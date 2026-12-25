@@ -22,7 +22,7 @@ function zusatzClips() {
 }
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { figurMaterial, ruheAttribut, STOFF } from './figurstoff.js';
-import { baueFrisur } from './frisur.js';
+import { baueFrisur, baueBrauen } from './frisur.js';
 import { baueRuecken, baueHals, baueHuefte } from './ruecken.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import menschenBin from './modelle/menschen.glb';   // = respawn/modelle/menschen.glb, mit Meshopt gepackt
@@ -158,11 +158,11 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     for (const t of teile) { t.mesh.computeBoundingBox(); boxen.push(t.mesh.boundingBox.clone()); kasten.union(t.mesh.boundingBox.clone().applyMatrix4(t.mesh.matrixWorld)); }
     KASTEN.set(kastenKey, { box: kasten.clone(), teile: boxen });
   }
-  const h = kasten.max.y - kasten.min.y;
+  const h = kasten.max.y - kasten.min.y, kugel = new THREE.Sphere();
   // Sichtprüfung je Teil: großzügige Kugel um die ganze Figur (Arme, Sitzen, Sprünge passen hinein). Vorher wurden alle
   // Figuren immer gezeichnet – auch hinter der Kamera und in der Schattenkarte.
   {
-    const kugel = new THREE.Sphere(); kasten.getBoundingSphere(kugel); kugel.radius *= 1.45;
+    kasten.getBoundingSphere(kugel); kugel.radius *= 1.45;
     const inv = new THREE.Matrix4(), sk = new THREE.Vector3();
     for (const t of teile) {
       inv.copy(t.mesh.matrixWorld).invert(); t.mesh.getWorldScale(sk);
@@ -173,10 +173,16 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   }
   if (h > 0.1) group.scale.multiplyScalar(hoehe / h);
   const huelle = new THREE.Group(); huelle.add(group); let bodenAn = false;
+  const anKopf = (teil) => {
+    let kb = null; group.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) kb = o; }); if (!kb) return;
+    huelle.updateMatrixWorld(true); const wq = new THREE.Quaternion(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), gs = new THREE.Vector3();
+    huelle.getWorldQuaternion(wq); kb.getWorldQuaternion(bq); kb.getWorldScale(bs); huelle.getWorldScale(gs); teil.quaternion.copy(bq.invert().multiply(wq)); teil.scale.setScalar(gs.x / (bs.x || 1)); kb.add(teil);
+  };
+  if (modell === 'frauen') anKopf(baueBrauen(haar || '#3a2a1c', mat));
   // Frisur und Kopfbedeckung (wie RESPAWN): an den Kopfknochen, in Ruhelage ausgerichtet; deckt sie den Kopf, fällt das kurze Haar weg
   if (frisur || kopf || brille) {
     let kb = null; group.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) kb = o; });
-    const fr = kb ? baueFrisur({ hair: haar, hairStyle: frisur, head: kopf, headColor: kopfFarbe || oben, glasses: brille, glassesStyle: brilleArt }, mat) : null;
+    const fr = kb ? baueFrisur({ hair: haar, hairStyle: frisur, schmal: modell === 'frauen', top: oben, head: kopf, headColor: kopfFarbe || oben, glasses: brille, glassesStyle: brilleArt }, mat) : null;
     if (fr) {
       huelle.updateMatrixWorld(true);
       const wq = new THREE.Quaternion(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), gs = new THREE.Vector3();
@@ -266,7 +272,9 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
         off += nn; offV += t.mesh.geometry.attributes.position.count;
       }
       if (fehler > 0.01) { m.parent.remove(m); ein.dispose(); continue; }
-      ein.computeBoundingSphere(); m.boundingSphere = ein.boundingSphere.clone(); m.boundingSphere.radius *= 1.6;
+      // Sichtprüfung wie bei den Einzelteilen: Kugel um die GANZE Figur. Die Rohform liegt bei manchen Modellen woanders als die gehäutete –
+      // mit ihrer eigenen Kugel verschwand in Nahaufnahmen der Kopf.
+      if (gr.leit.mesh.boundingSphere) m.boundingSphere = gr.leit.mesh.boundingSphere.clone(); else { ein.computeBoundingSphere(); m.boundingSphere = ein.boundingSphere.clone(); m.boundingSphere.radius *= 1.6; }
       m.frustumCulled = true;
       for (const t of gr.teile) { t.mesh.parent.remove(t.mesh); t.mesh.geometry.dispose(); }
     }
