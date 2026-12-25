@@ -4,7 +4,7 @@
 // Jeder Eckpunkt kennt seine Ruhelage (aRuhe: xyz in Metern / 2, w = Stoffart / 10); die Modelle stehen in Ruhe alle gleich
 // (Augen bei y 1,69 m, x ± 4 cm), darum lässt sich das Gesicht direkt aufmalen. aGes: Lid · Lächeln · Blick seitlich · Mund offen.
 import * as THREE from 'three';
-import { FIGURE_SHADER, RIM, getFigureRamp } from '../actors/humanoid/base.js';
+import { FIGURE_SHADER, RIM } from '../actors/humanoid/base.js';
 import { detailTextur } from './oberflaeche.js';
 
 export const STOFF = { ohne: 0, haut: 1, auge: 2, jersey: 3, hose: 4, haar: 5, schuh: 6, braue: 7 };
@@ -52,7 +52,7 @@ const FARBE = /* glsl */`
         float drinO = smoothstep(0.0, 0.0008 + fw, oben - e.y), drinU = smoothstep(0.0, 0.0008 + fw, e.y + unten), drin = drinO * drinU;
         vec2 ip = vec2(p.x - sx * 0.0385 - vGes.z * 0.0062, e.y - 0.0008); float r = length(ip);
         float w0 = atan(ip.y, ip.x), strahl = texture2D(uDetail, vec2(w0 * 0.9, r * 14.0)).r;
-        vec3 iris = mix(vec3(0.17, 0.085, 0.035), vec3(0.42, 0.24, 0.1), strahl * smoothstep(0.0098, 0.004, r) * smoothstep(-0.008, 0.006, -ip.y));
+        vec3 iris = mix(vec3(0.1, 0.055, 0.03), vec3(0.26, 0.15, 0.075), strahl * smoothstep(0.0098, 0.004, r) * smoothstep(-0.008, 0.006, -ip.y));
         vec3 augapfel = vec3(0.86, 0.85, 0.83) * (0.72 + 0.28 * smoothstep(0.012, 0.0, e.y + 0.001)) * (1.0 - 0.25 * ax * ax);
         vec3 a = mix(augapfel, iris * 0.55, 1.0 - smoothstep(0.0096, 0.0106 + fw, r)); a = mix(a, iris, 1.0 - smoothstep(0.0078, 0.0092 + fw, r));
         a = mix(a, vec3(0.012), 1.0 - smoothstep(0.0040, 0.0047 + fw, r));
@@ -99,6 +99,7 @@ const FARBE = /* glsl */`
       float so = 1.0 - smoothstep(0.018, 0.026, p.y); c = mix(c, c * 0.62 + 0.05, so * 0.8);
       fgHoehe = texture2D(uDetail, vec2(p.z * 3.0, p.y * 9.0)).r * 0.01; fgGlanz = 0.25;
     } else c *= 0.8 + 0.4 * texture2D(uDetail, vec2(p.x * 6.0, p.y * 30.0)).b;
+    if (vStoff < 1.5) { float hl = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(vec3(hl), c, 0.8) * vec3(1.05, 1.02, 1.03); }   // Haut natürlich statt orange
     if (c.r + c.g + c.b >= 0.0 && c.r + c.g + c.b < 20.0) diffuseColor.rgb = c;
   }
 `;
@@ -123,10 +124,17 @@ if (vStoff > 0.5) {
 #endif
 `;
 
+// weicher Lichtverlauf statt drei gemalter Stufen (passt zum plastischen Licht der Welt)
+let _ramp = null;
+function weicheRampe() {
+  if (_ramp) return _ramp; const n = 128, d = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { const l = (i / (n - 1)) * 2 - 1, x = Math.max(0, Math.min(1, (l + 0.28) / 1.2)), b = Math.round((0.14 + 0.86 * Math.pow(x * x * (3 - 2 * x) * 0.45 + x * 0.55, 1.05)) * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
+  _ramp = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); _ramp.minFilter = _ramp.magFilter = THREE.LinearFilter; _ramp.generateMipmaps = false; _ramp.needsUpdate = true; return _ramp;
+}
 const MATS = new Map();
 export function figurMaterial(veil) {
   if (MATS.has(veil)) return MATS.get(veil);
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: getFigureRamp() });
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: weicheRampe() });
   veil.patch(m, {
     key: 'figur-stoff', uniforms: { uLumoRim: RIM, uDetail: { value: detailTextur() } },
     vertex: (s) => s.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_MAIN),

@@ -47,29 +47,68 @@ function rad(x, z, r, farbe) {
   return [farbig(reifen, '#18191c'), farbig(felge, farbe), farbig(nabe, '#6b7280')];
 }
 
+// Karosserie als weiche Haut über Querschnitten (Loft): runde Schultern, eingezogene Nase, geneigte Seitenscheiben
+const glattS = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+const verlauf = (pkt) => { const p = [...pkt].sort((a, b) => a[0] - b[0]); return (u) => { if (u <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (u <= p[i][0]) return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * ((u - p[i - 1][0]) / Math.max(p[i][0] - p[i - 1][0], 1e-4)); return p[p.length - 1][1]; }; };
+const weichgez = (f, w) => (u) => { let s = 0; for (let i = -3; i <= 3; i++) s += f(u + (i / 3) * w); return s / 7; };
+function haut(us, ring, farbeVon) {   // us: Längspositionen, ring(u) → [[x, y] …] (rechts unten → oben → links unten), farbeVon(u, k, y) → [Farbe, Lack?]
+  const R = us.map(ring), M = R[0].length, pos = [], idx = [];
+  us.forEach((u, i) => R[i].forEach(([x, y]) => pos.push(x, y, u)));
+  for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < M - 1; k++) { const o = i * M + k; idx.push(o, o + 1, o + M, o + 1, o + M + 1, o + M); }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  g = g.toNonIndexed(); const n = g.attributes.position.count, col = new Float32Array(n * 3), lack = new Float32Array(n), c = new THREE.Color();
+  for (let q = 0, i = 0; i < us.length - 1; i++) for (let k = 0; k < M - 1; k++, q += 6) {
+    const [f, l] = farbeVon((us[i] + us[i + 1]) / 2, k, (R[i][k][1] + R[i + 1][k + 1][1]) / 2, M - 1); c.set(f);
+    for (let v = q; v < q + 6; v++) { c.toArray(col, v * 3); lack[v] = SCHEIBE.has(f) ? 2 : l ? 1 : 0; }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aLack', new THREE.BufferAttribute(lack, 1)); return g;
+}
+const kugel = (rx, ry, rz, x, y, z, farbe, lack = false) => { const g = new THREE.SphereGeometry(1, 8, 6); g.scale(rx, ry, rz); g.computeVertexNormals(); g.translate(x, y, z); return farbig(g, farbe, lack); };
+function radSchoen(x, z, r, s, farbe) {
+  const t = [], quer = (g) => { g.rotateZ(Math.PI / 2); g.translate(x, r, z); return g; };
+  const L = [[r * 0.62, -0.11], [r * 0.93, -0.115], [r, -0.075], [r, 0.075], [r * 0.93, 0.115], [r * 0.62, 0.11]].map(([a, b]) => new THREE.Vector2(a, b));
+  t.push(farbig(quer(new THREE.LatheGeometry(L, 18)), '#17181b'), farbig(quer(new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.17, 20)), '#2b2e34'));
+  const ring = new THREE.TorusGeometry(r * 0.64, 0.016, 4, 16); ring.rotateY(Math.PI / 2); ring.translate(x + s * 0.105, r, z); t.push(farbig(ring, farbe));
+  for (let i = 0; i < 5; i++) { const g = new THREE.BoxGeometry(0.03, r * 0.62, r * 0.2); g.translate(0, r * 0.32, 0); g.rotateX((i / 5) * Math.PI * 2); g.translate(x + s * 0.1, r, z); t.push(farbig(g, farbe)); }
+  t.push(kugel(0.03, r * 0.13, r * 0.13, x + s * 0.112, r, z, '#8c939c')); return t;
+}
+
 export function bauAuto(typ = 'limo', farbe = FARBEN.weiss, { taxi = false } = {}) {
-  const T = TYPEN[typ] || TYPEN.limo, b = T.b, teile = [];
-  teile.push(profil(T.unten, b, farbe));
-  teile.push(profil(T.glas, b - 0.16, '#1a2431', 0.03));
-  const [d0, d1, dh] = T.dach;
-  teile.push(kasten(b - 0.14, 0.07, d0 - d1, 0, dh + 0.02, (d0 + d1) / 2, farbe, true));          // Dach
-  teile.push(kasten(b - 0.12, dh - T.glas[3][1] + 0.02, 0.09, 0, (dh + T.glas[3][1]) / 2, (d0 + d1) / 2 + 0.05, farbe, true));   // B-Säule
-  const us = T.unten.map((p) => p[0]), vorn = Math.max(...us) + 0.05, hinten = Math.min(...us) - 0.05, hl = T.unten[2][1] - 0.06;
+  const T = TYPEN[typ] || TYPEN.limo, b = T.b, teile = [], h2 = T.l / 2, kante = T.unten[0][1] - 0.08, [d0, d1, dh] = T.dach;
+  const oben = weichgez(verlauf(T.unten.slice(2)), 0.16), ecke = (u) => Math.max(0, Math.abs(u) - (h2 - 0.75)) / 0.75;
+  const M = 12, bogen = (i, e) => { const a = (i / M) * Math.PI, c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), e), Math.pow(s, e)]; };
+  const us = []; for (let i = 0; i <= 22; i++) { const t = (i / 22) * 2 - 1; us.push(Math.sign(t) * h2 * 1.012 * Math.pow(Math.abs(t), 0.78)); }
+  const rumpf = (u) => { const k = Math.min(1, ecke(u)), hb = (b / 2) * (1 - 0.13 * k * k - 0.1 * Math.pow(k, 9)), y1 = oben(u) - 0.05 * Math.pow(k, 8), y0 = kante + 0.07 * k * k;
+    return Array.from({ length: M + 1 }, (_, i) => { const [x, y] = bogen(i, 0.36), h = y0 + (y1 - y0) * y, m = (h - y0) / (y1 - y0); return [x * hb * (0.955 + 0.075 * Math.sin(Math.PI * Math.min(1, m * 0.95 + 0.12))), h]; }); };
+  teile.push(haut(us, rumpf, (u, k, y) => (y < kante + 0.13 ? ['#24272c', false] : [farbe, true])));
+  for (const s of [-1, 1]) { const p = rumpf(s * h2 * 1.012), f = new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(f); if (s < 0) g.rotateY(Math.PI); g.translate(0, 0, s * h2 * 1.011); teile.push(farbig(g, farbe, true)); }   // Nase und Heck
+  // Kabine
+  const gv = T.glas[0], gh = T.glas[3], fuss = Math.min(gv[1], gh[1]) - 0.09, dachK = weichgez(verlauf([[gv[0], gv[1] - 0.02], [d0, dh], [(d0 + d1) / 2, dh + 0.035], [d1, dh - 0.01], [gh[0], gh[1] - 0.02]]), 0.1), saeule = (d0 + d1) / 2 + 0.05, zwei = typ === 'suv' || typ === 'bus' ? d1 + 0.55 : null;
+  const ku = [gv[0], gh[0], d0, d1, saeule - 0.05, saeule + 0.05, ...(zwei ? [zwei - 0.05, zwei + 0.05] : [])]; for (let i = 1; i < 14; i++) ku.push(gh[0] + ((gv[0] - gh[0]) * i) / 14); ku.sort((x, y) => x - y);
+  const kab = (u) => { const y1 = Math.max(dachK(u), fuss + 0.02), hb = b / 2 - 0.075; return Array.from({ length: M + 1 }, (_, i) => { const [x, y] = bogen(i, 0.3), h = fuss + (y1 - fuss) * y; return [x * hb * (1 - 0.17 * ((h - fuss) / (dh - fuss))) , h]; }); };
+  teile.push(haut(ku, kab, (u, k, y, n) => { const seite = Math.min(k, n - 1 - k), flach = u < d0 + 0.02 && u > d1 - 0.02;
+    if (Math.abs(u - saeule) < 0.05 || (zwei && Math.abs(u - zwei) < 0.05)) return [farbe, true];
+    if (flach) return seite >= 3 ? [farbe, true] : ['#1a2431', false];
+    return seite >= 2 && seite <= 2 ? [farbe, true] : ['#1a2431', false]; }));   // A- und C-Säulen
+  const hl = T.unten[2][1] - 0.02, ny = kante + 0.2;
   for (const s of [-1, 1]) {
-    teile.push(kasten(0.36, 0.11, 0.05, s * (b / 2 - 0.3), hl, vorn + 0.02, '#f6f1d6'));    // Scheinwerfer
-    teile.push(kasten(0.34, 0.1, 0.05, s * (b / 2 - 0.28), hl + 0.06, hinten - 0.02, '#c0262b'));   // Rücklicht
-    teile.push(kasten(0.06, 0.1, 0.16, s * (b / 2 + 0.05), T.glas[0][1] + 0.02, T.glas[0][0] - 0.12, farbe, true));   // Spiegel
-    for (const z of [T.glas[0][0] - 0.35, (d0 + d1) / 2 + 0.03, T.glas[3][0] + 0.45]) teile.push(kasten(0.012, T.glas[0][1] - T.unten[0][1] - 0.16, 0.014, s * (b / 2 + 0.062), (T.glas[0][1] + T.unten[0][1]) / 2, z, '#15171b'));   // Türfugen
-    for (const z of [(d0 + d1) / 2 + 0.2, T.glas[3][0] + 0.62]) teile.push(kasten(0.03, 0.03, 0.16, s * (b / 2 + 0.07), T.glas[0][1] - 0.13, z, '#c9ced4'));   // Griffe
+    teile.push(kugel(0.21, 0.07, 0.1, s * (b / 2 - 0.36), hl, h2 - 0.045, '#f6f1d6'), kugel(0.24, 0.095, 0.1, s * (b / 2 - 0.36), hl, h2 - 0.065, '#1b1e23'));       // Scheinwerfer im dunklen Gehäuse
+    teile.push(kugel(0.2, 0.075, 0.09, s * (b / 2 - 0.33), hl + 0.1, -h2 + 0.03, '#c0262b'));                                                                          // Rücklicht
+    teile.push(kugel(0.1, 0.07, 0.065, s * (b / 2 + 0.07), gv[1] + 0.05, gv[0] - 0.22, farbe, true), kasten(0.1, 0.03, 0.04, s * (b / 2 - 0.01), gv[1] + 0.01, gv[0] - 0.22, '#1b1e23'));
+    teile.push(kugel(0.1, 0.05, 0.05, s * (b / 2 - 0.3), ny - 0.02, h2 - 0.02, '#1b1e23'));                                                                            // Nebellampe
+    const sy = (gv[1] + kante) / 2 + 0.03, sh = gv[1] - kante - 0.3, sx = s * (b / 2 * 1.022);
+    for (const z of [gv[0] - 0.3, saeule, gh[0] + 0.5]) teile.push(kasten(0.012, sh, 0.012, sx, sy, z, '#15171b'));                                                   // Türfugen
+    for (const z of [saeule + 0.2, gh[0] + 0.7]) teile.push(kugel(0.022, 0.018, 0.085, sx + s * 0.008, gv[1] - 0.17, z, '#c9ced4'));                                       // Griffe
     for (const z of [T.achse, -T.achse]) {
-      { const r = T.rad * 1.22, h = new THREE.CylinderGeometry(r, r, 0.012, 20, 1, false, 0, Math.PI); h.rotateZ(Math.PI / 2); h.translate(s * (b / 2 + 0.064), T.rad, z); teile.push(farbig(h, '#101114')); }   // Radkasten: dunkler Halbkreis
-      teile.push(...rad(s * (b / 2 - 0.03), z, T.rad, typ === 'suv' ? '#4a5059' : '#c4cad2'));
+      const r = T.rad * 1.2, h = new THREE.CylinderGeometry(r, r, 0.03, 24, 1, false, 0, Math.PI); h.rotateZ(Math.PI / 2); h.translate(s * (b / 2 + 0.012), T.rad, z); teile.push(farbig(h, '#0e0f12'));   // Radkasten
+      const lippe = new THREE.TorusGeometry(r, 0.028, 4, 14, Math.PI); lippe.rotateY(Math.PI / 2); lippe.translate(s * (b / 2 + 0.014), T.rad, z); teile.push(farbig(lippe, typ === 'suv' ? '#24272c' : farbe, typ !== 'suv'));
+      teile.push(...radSchoen(s * (b / 2 - 0.075), z, T.rad, s, typ === 'suv' ? '#7d848e' : '#c9ced6'));
     }
   }
-  teile.push(kasten(b * 0.46, 0.14, 0.05, 0, hl - 0.04, vorn + 0.02, '#23262c'));          // Kühlergrill
-  teile.push(kasten(b - 0.08, 0.12, T.l - 0.3, 0, 0.26, 0, '#2a2d33'));                    // Unterboden (Schatten unter dem Auto)
-  teile.push(kasten(b * 0.5, 0.1, 0.04, 0, 0.42, hinten - 0.03, '#f2f2f2'));               // Kennzeichen
-  if (taxi) teile.push(kasten(0.5, 0.14, 0.24, 0, dh + 0.12, (d0 + d1) / 2, '#f2c230'));
+  teile.push(kasten(b * 0.44, 0.1, 0.05, 0, hl - 0.01, h2 + 0.012, '#1b1e23'), kasten(b * 0.44, 0.012, 0.06, 0, hl + 0.012, h2 + 0.014, '#9aa1aa'), kasten(b * 0.58, 0.12, 0.05, 0, ny - 0.03, h2 + 0.012, '#1b1e23'));   // Kühlergrill, Lufteinlass
+  teile.push(kasten(0.48, 0.1, 0.03, 0, ny + 0.1, h2 + 0.03, '#f2f2f2'), kasten(0.48, 0.1, 0.03, 0, ny + 0.14, -h2 - 0.025, '#f2f2f2'), kasten(b * 0.62, 0.1, 0.05, 0, kante + 0.13, -h2 - 0.01, '#24272c'));   // Kennzeichen, Heckschürze
+  teile.push(kasten(b - 0.24, 0.12, T.l - 0.5, 0, 0.26, 0, '#1b1e23'));                    // Unterboden
+  if (taxi) teile.push(kasten(0.5, 0.14, 0.24, 0, dh + 0.1, (d0 + d1) / 2, '#f2c230'));
   const g = mergeGeometries(teile, false);
   g.computeBoundingBox();
   return g;

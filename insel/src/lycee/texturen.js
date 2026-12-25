@@ -17,14 +17,16 @@ const hex = (r, g, b) => 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Ma
 // ein paar Flecken. Eine Kachel = 8 × 8 m.
 export function pflaster(wdh = [1, 1]) {
   const N = 1024, c = leinwand(N), g = c.getContext('2d'), r = zufall(7);
-  g.fillStyle = '#a99d88'; g.fillRect(0, 0, N, N);                    // Fugen
+  g.fillStyle = '#8b8378'; g.fillRect(0, 0, N, N);                    // Fugen
   const reihe = N / 40, stein = N / 20, fuge = 2;
   for (let y = 0; y < 40; y++) {
     const off = (y % 2) * stein / 2;
     for (let x = -1; x < 21; x++) {
-      const t = 0.95 + r() * 0.09, w = r() < 0.04 ? 0.9 : 1;            // manche Steine etwas dunkler (älter)
-      g.fillStyle = hex(216 * t * w, 204 * t * w, 182 * t * w);
-      g.fillRect(x * stein + off + fuge / 2, y * reihe + fuge / 2, stein - fuge, reihe - fuge);
+      const t = 0.93 + r() * 0.11, w = r() < 0.05 ? 0.9 : 1, k = r();            // jeder Stein anders: manche älter, manche kühler oder wärmer
+      const X = x * stein + off + fuge / 2, Y = y * reihe + fuge / 2, B = stein - fuge, H = reihe - fuge;
+      g.fillStyle = hex((204 + 10 * k) * t * w, (197 + 3 * k) * t * w, (186 - 8 * k) * t * w); g.fillRect(X, Y, B, H);
+      g.fillStyle = 'rgba(255,250,238,.34)'; g.fillRect(X + 1, Y + H - 2, B - 1, 2); g.fillRect(X + B - 2, Y + 1, 2, H - 2);   // Fase zur Sonne hin hell …
+      g.fillStyle = 'rgba(48,40,44,.2)'; g.fillRect(X, Y, B, 2); g.fillRect(X, Y, 2, H);                                       // … gegenüber im Schatten
     }
   }
   // Körnung
@@ -79,7 +81,7 @@ export function schneeDecke(wdh = [1, 1]) {
 export function verschneit(map) {
   const src = map.image, c = leinwand(src.width), g = c.getContext('2d'), r = zufall(23), N = src.width;
   g.drawImage(src, 0, 0, N, N);
-  g.fillStyle = 'rgba(236,241,247,0.62)'; g.fillRect(0, 0, N, N);
+  g.fillStyle = 'rgba(236,241,247,0.74)'; g.fillRect(0, 0, N, N);
   for (let i = 0; i < 34; i++) weich(g, N, r() * N, r() * N, 90 + r() * 170, '250,252,255', 0.62);     // hier liegt mehr Schnee
   for (let i = 0; i < 10; i++) weich(g, N, r() * N, r() * N, 60 + r() * 110, '196,210,228', 0.3);       // bläuliche Mulden
   for (let i = 0; i < 1600; i++) { g.fillStyle = r() < 0.6 ? 'rgba(255,255,255,0.75)' : 'rgba(170,190,215,0.3)'; g.fillRect(r() * N, r() * N, 1.6, 1.6); }
@@ -105,7 +107,7 @@ float grH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33
 float grN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(grH(i), grH(i + vec2(1.0, 0.0)), f.x), mix(grH(i + vec2(0.0, 1.0)), grH(i + vec2(1.0, 1.0)), f.x), f.y); }
 vec3 grasFarbe(vec3 c, vec2 p) {
   float gr = smoothstep(1.3, 1.8, c.g / max(c.r, 0.02)), a = grN(p * 0.07) * 0.6 + grN(p * 0.21 + 9.0) * 0.4, b = grN(p * 0.13 + 31.0);
-  vec3 z = c * vec3(1.16, 0.98, 0.66) * (0.74 + 0.5 * a); z = mix(z, z * vec3(1.34, 1.1, 0.72), smoothstep(0.6, 0.85, b) * 0.6);
+  vec3 z = c * vec3(1.12, 0.9, 0.62) * (0.7 + 0.5 * a); z = mix(z, z * vec3(1.34, 1.1, 0.72), smoothstep(0.6, 0.85, b) * 0.6);
   return mix(c, z, gr);
 }`;
 export const WOLKEN_GLSL = `
@@ -130,6 +132,12 @@ float bdN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
       .replace('#include <opaque_fragment>', `if (uSchneeB > 0.01) {   // Schnee im Schatten: kühl und hell statt knallblau
   float sw = smoothstep(0.35, 0.62, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) * uSchneeB, lu = dot(outgoingLight, vec3(0.3, 0.55, 0.15)), dunkel = 1.0 - smoothstep(0.35, 0.75, lu);
   outgoingLight = mix(outgoingLight, lu * vec3(0.95, 1.0, 1.12) * (1.0 + 0.8 * dunkel * (1.0 - uAbendB)), sw * dunkel * (0.72 - 0.4 * uAbendB));
+  float hs = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (hs > 0.7) outgoingLight *= (0.7 + (1.0 - exp(-(hs - 0.7) * 1.3)) * 0.2) / hs * vec3(0.97, 0.99, 1.04);   // Schnee blendet nicht: Zeichnung bleibt
+}
+{ float lu = dot(outgoingLight, vec3(0.3, 0.55, 0.15)), dl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), sch = (1.0 - smoothstep(0.3, 0.8, lu / max(dl, 0.01))) * (1.0 - uAbendB); outgoingLight = mix(outgoingLight, lu * mix(vec3(1.0), diffuseColor.rgb / max(dl, 0.01), 0.8) * vec3(1.16, 1.22, 1.42), sch * 0.62); }
+{   // auch trocken spiegelt der Boden flach gesehen etwas Himmel
+  vec3 Vt = normalize(vBdP - cameraPosition); float ft = pow(1.0 - clamp(-Vt.y, 0.0, 1.0), 5.0) * 0.3 * (1.0 - uAbendB) * (1.0 - smoothstep(1.12, 1.35, diffuseColor.g / max(diffuseColor.r, 0.02)));
+  outgoingLight += outgoingLight * vec3(0.75, 0.95, 1.2) * ft;
 }
 if (uAbendB > 0.01 || uNass > 0.01) {
   vec3 V = normalize(vBdP - cameraPosition); float dist = distance(vBdP, cameraPosition), nah = 1.0 - smoothstep(7.0, 20.0, dist);

@@ -63,6 +63,25 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
     if (wenig && /Grass|Clover|Flower_3|Fern|Plant_1|Mushroom/.test(p.m) && i % 2) return;
     (jeModell[p.m] = jeModell[p.m] || []).push(p);
   });
+  // Baumkronen: Normalen zeigen von der Kronenmitte nach außen – die Krone wirkt wie ein weicher, runder Ballen statt wie Pappe
+  for (const [name, mod] of Object.entries(modelle)) {
+    if (!/Tree|Pine|Bush/.test(name)) continue;
+    for (const t of mod.teile) {
+      if (!/Leaves|Leaf|Flowers/.test(t.quelle.name)) continue;
+      const p = t.geo.attributes.position, n = t.geo.attributes.normal; if (!n) continue;
+      t.geo.computeBoundingBox(); const b = t.geo.boundingBox, c = b.getCenter(new THREE.Vector3()), h = b.max.y - b.min.y, nadel = /Pine/.test(name), v = new THREE.Vector3(), a = new THREE.Vector3(), tief = new Float32Array(p.count);
+      const R = Math.max(b.max.x - b.min.x, b.max.z - b.min.z, 0.01) / 2;
+      for (let i = 0; i < p.count; i++) {
+        a.fromBufferAttribute(p, i); v.subVectors(a, c); if (nadel) v.y = Math.hypot(v.x, v.z) * 0.55; else v.y = v.y * 0.9 + h * 0.1; v.normalize();
+        n.setXYZ(i, ...v.lerp(a.fromBufferAttribute(n, i), 0.18).normalize().toArray());
+        a.fromBufferAttribute(p, i).sub(c); tief[i] = Math.min(1, Math.hypot(a.x / R, (a.y / h) * 2, a.z / R));   // 0 innen (dunkel) … 1 außen
+      }
+      t.geo.setAttribute('aLeaf', new THREE.BufferAttribute(tief, 1)); n.needsUpdate = true;
+    }
+  }
+  const lochT = { onBeforeCompile: (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLo;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 lo = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlo = instanceMatrix * lo;\n#endif\nvLo = lo.xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLo;\nfloat loH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }').replace('void main() {', 'void main() {\n  { vec3 q = vLo * 2.6, k = floor(q), f = fract(q) - 0.5; if (length(f) < 0.72 && loH(k) > 0.5) discard; }'); } };
+  const schattenM = (m) => { const d = new THREE.MeshDepthMaterial({ map: m.map, alphaTest: Math.max(m.alphaTest, 0.3), side: THREE.DoubleSide }); d.onBeforeCompile = lochT.onBeforeCompile; d.customProgramCacheKey = () => 'laubschatten'; return d; };   // Sonnenflecken unter den Bäumen
   const gruppe = new THREE.Group(); gruppe.name = 'natur';
   const fehlt = [], zellen = [];   // zellen: { m: InstancedMesh, x, z, r, klein } – für Sichtbarkeit nach Entfernung
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -85,6 +104,7 @@ export async function baueNatur({ welt, scene, veil, windZeit, wenig = false }) 
         });
         im.instanceMatrix.needsUpdate = true;
         im.castShadow = baum || /Bush|Rock/.test(name); im.receiveShadow = true;
+        if (baum && t.geo.attributes.aLeaf) im.customDepthMaterial = t.schatten || (t.schatten = schattenM(im.material));
         im.computeBoundingSphere();
         im.name = name;
         gruppe.add(im);

@@ -36,6 +36,9 @@ const KEYV = KEYS.map((k) => {
   return o;
 });
 
+// Licht je Fassung anpassen (Lycée: hellere, weniger blaue Schatten und wärmere Sonne): fn bekommt jedes Schlüsselbild
+export function stimmeLicht(fn) { for (const k of KEYV) fn(k, hexToV); }
+
 // Zeitgewicht: langsame goldene Stunde, schnelle Nacht
 function hourWeight(h) {
   if (h >= 16.0 && h < 19.0) return 4;      // lange goldene Stunde (~5 Minuten)
@@ -68,6 +71,8 @@ uniform float uNight;
 uniform float uTime;
 uniform float uSunVis;
 uniform float uFlash;
+uniform float uWolk;   // gemalte Wolken in der Kuppel (nur Lycée; 0 = aus)
+uniform float uRegenW;
 uniform float uLumoPost;
 uniform vec3 uGradeLift;
 uniform vec3 uGradeGain;
@@ -83,6 +88,8 @@ vec3 grade(vec3 c) {
   c = c * uGradeGain + uGradeLift * (1.0 - l);
   return clamp(c, 0.0, 1.0);
 }
+float wkNo(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y); }
+float wkF(vec2 p, int n) { float s = 0.0, a = 0.54; mat2 m = mat2(1.6, 1.2, -1.2, 1.6); for (int i = 0; i < 5; i++) { if (i >= n) break; s += a * wkNo(p); p = m * p + 3.7; a *= 0.48; } return s; }
 void main() {
   vec3 d = normalize(vDir);
   float y = d.y;
@@ -124,6 +131,17 @@ void main() {
   col += vec3(0.23, 0.29, 0.54) * pow(m, 60.0) * uNight;
   col += vec3(0.10, 0.13, 0.25) * pow(m, 8.0) * uNight;
   col = mix(col, vec3(0.91, 0.93, 1.0), mdisc * uNight);
+  if (uWolk > 0.01 && y > 0.012) {
+    vec2 q = d.xz / (y + 0.16) * 1.05 + vec2(uTime * 0.0042, uTime * 0.0016); q += (wkNo(q * 0.7) - 0.5) * 0.6;
+    float schw = mix(0.6, 0.36, uRegenW), n = wkF(q, 5), dicht = smoothstep(schw, schw + 0.15, n) * smoothstep(0.012, 0.09, y);
+    if (dicht > 0.002) {
+      vec2 zs = normalize(uSunDir.xz - d.xz * 0.6 + 1e-4) * 0.13; float dort = wkF(q + zs, 3), licht = clamp(0.62 + (n - dort) * 2.6, 0.0, 1.0), kern = smoothstep(schw + 0.05, schw + 0.36, n);
+      vec3 hellW = mix(vec3(1.0), uSunColor, 0.35) * (1.0 - 0.72 * uNight), dunkW = mix(mix(uMid, uHorizon, 0.55) * 0.92, uHalo, 0.12 * uHaloAmt) * (1.0 - 0.25 * uRegenW);
+      vec3 wf = mix(dunkW, hellW, licht * (1.0 - 0.45 * kern)); wf += uHalo * pow(s, 8.0) * 0.35 * uHaloAmt * (1.0 - kern);
+      wf = mix(wf, uHorizon, (1.0 - smoothstep(0.02, 0.26, y)) * 0.55);
+      col = mix(col, wf, dicht * uWolk * 0.94);
+    }
+  }
   // unter dem Horizont = Dunst fern (wie der Nebel)
   col = mix(col, uBelow, smoothstep(0.0, -0.06, y));
   col += vec3(0.5, 0.55, 0.7) * uFlash;
@@ -218,7 +236,7 @@ export function createSky({ scene, renderer, audio, quality, events }) {
     uTop: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uHorizon: { value: new THREE.Vector3() }, uBelow: { value: new THREE.Vector3() },
     uSunDir: { value: sunDir }, uMoonDir: { value: moonDir },
     uHalo: { value: new THREE.Vector3() }, uSunColor: { value: new THREE.Vector3(1, 1, 1) }, uHaloAmt: { value: 1 },
-    uNight: { value: 0 }, uTime: { value: 0 }, uSunVis: { value: 1 }, uFlash: { value: 0 }, uLumoPost: { value: 0 },
+    uNight: { value: 0 }, uTime: { value: 0 }, uSunVis: { value: 1 }, uFlash: { value: 0 }, uWolk: { value: 0 }, uRegenW: { value: 0 }, uLumoPost: { value: 0 },
     uGradeLift: { value: new THREE.Vector3() }, uGradeGain: { value: new THREE.Vector3(1, 1, 1) },
     uGradeSat: { value: 1 }, uGradeContrast: { value: 1 },
   };
@@ -485,7 +503,7 @@ export function createSky({ scene, renderer, audio, quality, events }) {
     scene.fog.color.copy(colors.hazeFar);
     renderer.toneMappingExposure = state.exposure;
     // nachts weicherer Schattenrand (§3.6: radius 3), tags klare Toon-Schattenformen
-    sun.shadow.radius = (quality.name === 'high' ? 2 : 1.5) + state.night * 1.5;
+    sun.shadow.radius = (quality.schattenWeich || (quality.name === 'high' ? 2 : 1.5)) + state.night * 1.5;
     domeU.uTop.value.set(cur.top[0], cur.top[1], cur.top[2]);
     domeU.uMid.value.set(cur.mid[0], cur.mid[1], cur.mid[2]);
     domeU.uHorizon.value.set(cur.hor[0], cur.hor[1], cur.hor[2]);
@@ -557,7 +575,7 @@ export function createSky({ scene, renderer, audio, quality, events }) {
   applyClouds();
 
   const sky = {
-    dome, sun, hemi, clouds, storm, rain, snow, time, colors, sunDir, moonDir, lightDir, grade, cloudMat, stormMat,
+    dome, kuppel: domeU, sun, hemi, clouds, storm, rain, snow, time, colors, sunDir, moonDir, lightDir, grade, cloudMat, stormMat,
     get night() { return state.night; },
     get golden() { return state.golden; },
     // Materialien der Wolken an den Schleier-Patch hängen (Rampe „wolke“, kein Schleier, Nebel gedeckelt)

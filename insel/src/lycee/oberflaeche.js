@@ -153,7 +153,9 @@ const flaecheFrag = (statisch) => (fs) => fs
         float glanz = (1.0 - smoothstep(0.008, 0.03 + fw, 0.45 - f.y)) * clamp(0.02 / fw, 0.0, 1.0);
         c *= (0.93 + 0.12 * h) * (0.88 + 0.24 * n.r) * (0.97 + 0.06 * fein);
         c = mix(c, c * vec3(1.04, 0.99, 0.9), step(0.72, h) * 0.8);
-        c *= 1.0 - 0.24 * fuge; c *= 1.0 + 0.06 * glanz;
+        c = mix(c, c * mix(vec3(0.9, 0.95, 1.04), vec3(1.08, 0.98, 0.86), fract(h * 7.31)), 0.7);   // Steine aus verschiedenen Lagen: grauer, wärmer
+        float unten2 = (1.0 - smoothstep(0.008, 0.035 + fw, f.y)) * clamp(0.02 / fw, 0.0, 1.0), narbe = texture2D(uDetail, uv * vec2(0.9, 1.6) + h * 3.0).r;
+        c *= 1.0 + (narbe - 0.5) * 0.16; c *= 1.0 - 0.34 * fuge; c *= 1.0 + 0.16 * glanz; c *= 1.0 - 0.14 * unten2;
         c *= mix(vec3(0.8, 0.82, 0.78), vec3(1.0), smoothstep(0.5, 1.7, vVeilPos.y + n.r * 0.7));   // Regenspritzer am Sockel
       } else if (art > 2.5) {
         c *= (0.955 + 0.09 * n.r) * (0.985 + 0.03 * fein);
@@ -214,6 +216,7 @@ const flaecheFrag = (statisch) => (fs) => fs
       bool innen = abs(vVeilPos.x) < 30.0 && vVeilPos.z > -30.0 && vVeilPos.z < -2.0 && vVeilPos.y < 8.5;
       for (int i = 0; i < 8; i++) { vec4 r = uRaeume[i]; if (vVeilPos.x > r.x && vVeilPos.x < r.y && vVeilPos.z > r.z && vVeilPos.z < r.w && vVeilPos.y < 7.0) innen = true; }
       if (abs(vVeilPos.x + 20.0) < 1.6 && abs(vVeilPos.z - 32.0) < 2.2) innen = true;   // Tischtennisplatte ist freigefegt
+      if (abs(vVeilPos.x + 22.0) < 4.1 && vVeilPos.z > 40.9 && vVeilPos.z < 43.4 && vVeilPos.y < 2.55) innen = true;   // unter dem Dach der Bushaltestelle
       if (!innen) { float sn = texture2D(uDetail, vVeilPos.xz * 0.4).r; c = mix(c, vec3(0.86, 0.91, 0.98) * (0.9 + 0.2 * sn), uSchnee * smoothstep(0.45, 0.62, ofN.y) * smoothstep(0.2, 0.4, sn + 0.12)); }
     }
     float ofS = c.r + c.g + c.b;   // Randpixel fast senkrechter Flächen können ungültige Werte liefern
@@ -577,6 +580,12 @@ export function brunnen(material) {
 // Schnee auf Laub und Nadeln: liegt auf den Blättern, die nach oben zeigen, darunter bleibt das Grün sichtbar
 export const LAUBSCHNEE = (fs) => fs.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uSchnee;\nuniform float uHerbst;\nvarying float vStamm;').replace('#include <color_fragment>', `#include <color_fragment>
   { float kd = distance(vVeilPos, cameraPosition); if (kd < 2.8 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(2.2, 2.8, kd)) discard; }   // Laub direkt vor der Kamera löst sich auf
+  { float bl = texture2D(uDetail, vVeilPos.xz * 0.34 + vVeilPos.y * 0.23).r;   // Sommer: jeder Baum ein eigenes Grün, helle Spitzen außen, tiefe Mitte innen
+    vec3 gr = diffuseColor.rgb * mix(vec3(0.95, 1.02, 0.9), vec3(1.45, 1.22, 0.72), clamp(vStamm * 0.75 + (bl - 0.4) * 0.9, 0.0, 1.0));
+    #ifdef LUMO_TRANS
+      gr *= mix(0.42, 1.28, smoothstep(0.25, 1.0, vLumoLeaf + (bl - 0.5) * 0.25));
+    #endif
+    diffuseColor.rgb = gr; }
   // Herbst: jeder Baum hat seine eigene Farbe (Gold, Orange, Rot, noch grünlich), einzelne Blattbüschel weichen ab
   if (uHerbst > 0.01) { float hl = clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 3.4, 0.0, 1.35), hn = texture2D(uDetail, vVeilPos.xz * 0.21 + vVeilPos.y * 0.17).r, hk = clamp(vStamm + (hn - 0.5) * 0.9, 0.0, 1.0);
     vec3 hf = mix(vec3(0.45, 0.47, 0.06), vec3(0.86, 0.5, 0.035), smoothstep(0.0, 0.28, hk)); hf = mix(hf, vec3(0.84, 0.25, 0.025), smoothstep(0.4, 0.72, hk)); hf = mix(hf, vec3(0.55, 0.065, 0.03), smoothstep(0.78, 1.0, hk));

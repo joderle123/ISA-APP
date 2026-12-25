@@ -23,7 +23,7 @@ const TUER_H = 2.45;
 
 // Farben (sRGB, werden linear umgerechnet)
 const F = {
-  sandstein: '#e9d6ad', sandsteinDunkel: '#cdb68a', sockel: '#a99a86', gesims: '#f4e8cc',
+  sandstein: '#e6d5b6', sandsteinDunkel: '#c9b592', sockel: '#a99a86', gesims: '#f4e8cc',
   schiefer: '#3f4560', schieferHell: '#596081', rahmen: '#3d5a52', glas: '#9fd0e6', glasNacht: '#3c5f86',
   modern: '#dfe4ea', holz: '#b07a4e', holzHell: '#d4a373', beton: '#c9c4bb',
   innenWand: '#f3ece0', innenWandGang: '#e7eef0', sockelLeiste: '#6f8c86', decke: '#f7f4ee',

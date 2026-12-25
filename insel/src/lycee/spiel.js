@@ -15,7 +15,7 @@ import { createMusic, THEMES as MUSIK_THEMEN } from '../engine/music.js';
 import { createSpeech } from '../engine/speech.js';
 import { createRenderer, detectQuality } from '../engine/renderer.js';
 import { createVeil } from '../world/veil.js';
-import { createSky } from '../world/sky.js';
+import { createSky, stimmeLicht } from '../world/sky.js';
 import { createAbend, LAMPEN_N, MASTEN } from './abend.js';
 import { lambertVC } from '../world/landmarks.js';
 import { baueWelt } from './welt.js';
@@ -171,7 +171,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   });
 
   await schritt(0.1, 'Die Annexe wird gebaut …');
-  const veil = createVeil({ events, audio, zones: [], lampen: LAMPEN_N });
+  const veil = createVeil({ events, audio, zones: [], lampen: LAMPEN_N, echt: true });
   veil.setBaseOverride(0); veil.uniforms.uVeilStrength.value = 0;
   // Gemalte Oberflächen (oberflaeche.js): Holz, Metall, Putz, Sandstein; materialFest auch für fest stehende Modelle
   const gemalt = (key, statisch, rund) => veil.patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !rund }), { key: 'lm-' + key, ramp: 'props', ...oberflaeche(statisch) });
@@ -193,8 +193,16 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   let paket = ladePaket();   // Aufgaben der Lehrperson (Phase 2) oder Grundaufgaben
   scene.add(welt.gruppe);
   BODEN.szene = scene; BODEN.fn = (x, z) => (eisbahn && eisbahn.an() && aufEisbahn(x, z) ? EISBAHN.y + 0.045 : welt.raumBei(x, z) ? 0.1 : (z > 40.5 && z < 44) || (z > 52 && z < 55) ? 0.14 : z >= 44 && z <= 52 ? 0.02 : Math.abs(x) < 46 && z > -2 ? 0.06 : 0.05);
-  const sky = createSky({ scene, renderer: rr.renderer, audio, quality: { ...q, shadowSize: Math.min(q.shadowSize || 0, 2048), shadowSpan: 28 }, events });
+  stimmeLicht((k, v) => {   // heller Tag: Schatten kühl, aber hell; Sonne warm; Himmel satter
+    const z = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+    if (k.night > 0.5) { k.sun = z(k.sun, v('#B4C2EA'), 0.75); k.shadow = z(k.shadow, v('#46548A'), 0.7); k.ground = z(k.ground, v('#2C3150'), 0.7); k.top = z(k.top, v('#0B1430'), 0.6); k.mid = z(k.mid, v('#1B2A50'), 0.6); k.hor = z(k.hor, v('#3B4A78'), 0.6); return; }   // Nacht: Mondlicht statt Blaulicht
+    if (k.h < 6 || k.h > 18.9) return;
+    k.shadow = z(k.shadow, v('#A6B8DC'), 0.75); k.ground = z(k.ground, v('#B09C7C'), 0.6); k.hemiI *= 0.92; k.sun = z(k.sun, v('#FFEED2'), 0.7); k.sunI *= 1.12; k.exp *= 0.93;
+    k.top = z(k.top, v('#2F7FE0'), 0.4); k.hor = z(k.hor, v('#DDEFFA'), 0.4);
+  });
+  const sky = createSky({ scene, renderer: rr.renderer, audio, quality: { ...q, shadowSize: Math.min(q.shadowSize || 0, 2048), shadowSpan: 28, schattenWeich: 3 }, events });
   sky.time.paused = true;
+  if (q.name !== 'low') { sky.kuppel.uWolk.value = 1; sky.clouds.visible = false; sky.clouds.traverse((o) => { o.visible = false; }); }   // gemalte Wolken statt Ballen
   sky.setStorm(0);   // der Himmel der Insel hat ein Gewitter am Rand – im Lycée nicht
   scene.fog.near = 90; scene.fog.far = 420;
   // Innenräume: weiches Raumlicht, sobald man drin ist (das Dach wirft sonst alles in Schatten)
@@ -2112,7 +2120,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (sky.sun && sky.sun.shadow) sky.sun.shadow.intensity = 1 - 0.7 * regenJetzt;
     { const D = sky.dome.material.uniforms, k = 0.78 * regenJetzt, d = 1 - 0.72 * (sky.night || 0); D.uTop.value.lerp(WOLKE.set(0.47 * d, 0.53 * d, 0.61 * d), k); D.uMid.value.lerp(WOLKE.set(0.6 * d, 0.65 * d, 0.71 * d), k); D.uHorizon.value.lerp(WOLKE.set(0.74 * d, 0.77 * d, 0.8 * d), k * 0.8); D.uSunVis.value *= 1 - regenJetzt; }
     BODEN_U.uNass.value = regenJetzt; { const o = sky.dome.material.uniforms.uMid.value, u = sky.dome.material.uniforms.uHorizon.value; BODEN_U.uHimO.value.setRGB(o.x, o.y, o.z).convertSRGBToLinear().lerp(GRAU, 0.6 - 0.45 * abend.an); BODEN_U.uHimU.value.setRGB(u.x, u.y, u.z).convertSRGBToLinear().lerp(GRAU, 0.45 - 0.35 * abend.an); }
-    sky.hemi.intensity *= 1 - 0.15 * regenJetzt; fuellLicht.intensity *= 1 - 0.6 * regenJetzt;
+    sky.kuppel.uRegenW.value = regenJetzt; sky.hemi.intensity *= 1 - 0.15 * regenJetzt; fuellLicht.intensity *= 1 - 0.6 * regenJetzt;
   }
   // Schneefall: an manchen Wintertagen (je Tag ausgewürfelt) – drinnen nicht. Für Tests: ?schnee=1
   const SCHNEE_HEUTE = params.has('schnee') || (SAISON_AN.winter && (new Date().getDate() * 3) % 10 < 4);

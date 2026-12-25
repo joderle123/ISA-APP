@@ -55,12 +55,12 @@ export function veilFormula(slots, base, wave, x, z, strength = 1) {
 // t1/t2 = Schwellen Licht/Halbton bzw. Halbton/Schatten, mid = Sonnenanteil im Halbton (Schatten = nur Hemisphärenlicht),
 // soft = Übergangsbreite, rim = Kantenlicht-Stärke, trans = Transluzenz (Laub im Gegenlicht), fogCap = Nebel-Deckel (Silhouetten)
 export const RAMPS = {
-  props:   { t1: 0.55, t2: 0.18, mid: 0.45, soft: 0.04, rim: 0.18 },
-  figur:   { t1: 0.32, t2: 0.05, mid: 0.40, soft: 0.03, rim: 0.35 },
-  laub:    { t1: 0.35, t2: 0.02, mid: 0.30, soft: 0.06, rim: 0.14, trans: 1 },
+  props:   { t1: 0.55, t2: 0.18, mid: 0.45, soft: 0.04, rim: 0.18, glanz: [0.16, 40] },
+  figur:   { t1: 0.32, t2: 0.05, mid: 0.40, soft: 0.03, rim: 0.35, glanz: [0.07, 18], wickel: 0.3 },
+  laub:    { t1: 0.35, t2: 0.02, mid: 0.30, soft: 0.06, rim: 0.14, trans: 1, glanz: [0.05, 14], wickel: 0.45 },
   terrain: { t1: 0.60, t2: 0.22, mid: 0.50, soft: 0.13, rim: 0.0 },
   fels:    { t1: 0.55, t2: 0.18, mid: 0.45, soft: 0.04, rim: 0.10 },
-  wolke:   { t1: 0.35, t2: 0.02, mid: 0.25, soft: 0.08, rim: 0.25, fogCap: 0.55 },
+  wolke:   { t1: 0.35, t2: 0.02, mid: 0.25, soft: 0.08, rim: 0.25, fogCap: 0.55, glanz: [0, 10], wickel: 0.6 },
   glow:    { t1: -1.0, t2: -1.0, mid: 1.0, soft: 0.02, rim: 0.0 },   // leuchtend: keine Rampe, kein Rim
 };
 // Standard-Klasse nach dem Material-Schlüssel (Figuren, Terrain, Vegetation … ohne dass deren Module etwas ändern müssen)
@@ -255,6 +255,8 @@ const LUMO_LAMBERT_PARS = /* glsl */`
 varying vec3 vViewPosition;
 uniform vec4 uRamp;
 uniform float uRampSoft;
+uniform float uWickel;
+uniform vec2 uGlanz;
 struct LambertMaterial {
   vec3 diffuseColor;
   float specularStrength;
@@ -262,9 +264,18 @@ struct LambertMaterial {
 void RE_Direct_Lambert( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
   float dotNL = dot( geometryNormal, directLight.direction );
   // Schattenwurf nie schwarz (§3.6, Deckkraft 0.85): im Schatten bleibt ein Rest Sonnenanteil
-  float sh = mix( 0.15, 1.0, smoothstep( 0.18, 0.62, gLumoShadow ) ) * lumoCloudShadow( vVeilPos.xz );
+  float lumoSh0 = gLumoShadow; float sh = mix( 0.15, 1.0, smoothstep( 0.18, 0.62, gLumoShadow ) ) * lumoCloudShadow( vVeilPos.xz );
   gLumoShadow = 1.0;
+#ifdef LUMO_ECHT
+  // Lycée: weiches, plastisches Licht statt harter Toon-Stufen; der Schattenrand läuft warm aus, Kanten glänzen in der Sonne
+  float offen = clamp( lumoSh0, 0.0, 1.0 ); sh = mix( 0.06, 1.0, offen ) * lumoCloudShadow( vVeilPos.xz );
+  float weich = saturate( ( dotNL + uWickel ) / ( 1.0 + uWickel ) );
+  float band = mix( weich, lumoBand( dotNL, uRamp, uRampSoft * 3.0 ), 0.22 ) * sh;
+  reflectedLight.directDiffuse += directLight.color * ( pow( saturate( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ) ), uGlanz.y ) * uGlanz.x * sh * step( 0.0, dotNL ) );
+  float saum = 4.0 * offen * ( 1.0 - offen ); reflectedLight.directDiffuse += band * saum * directLight.color * BRDF_Lambert( material.diffuseColor ) * vec3( 0.14, 0.0, -0.1 );
+#else
   float band = lumoBand( dotNL, uRamp, uRampSoft ) * sh;
+#endif
   reflectedLight.directDiffuse += band * directLight.color * BRDF_Lambert( material.diffuseColor );
 }
 void RE_IndirectDiffuse_Lambert( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
@@ -280,8 +291,11 @@ struct ToonMaterial {
   vec3 diffuseColor;
 };
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
-  float sh = mix( 0.15, 1.0, smoothstep( 0.18, 0.62, gLumoShadow ) ) * lumoCloudShadow( vVeilPos.xz );
+  float lumoSh0 = gLumoShadow; float sh = mix( 0.15, 1.0, smoothstep( 0.18, 0.62, gLumoShadow ) ) * lumoCloudShadow( vVeilPos.xz );
   gLumoShadow = 1.0;
+  #ifdef LUMO_ECHT
+    sh = mix( 0.1, 1.0, clamp( lumoSh0, 0.0, 1.0 ) ) * lumoCloudShadow( vVeilPos.xz );
+  #endif
   vec3 irradiance = getGradientIrradiance( geometryNormal, directLight.direction ) * directLight.color * sh;
   reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
@@ -304,6 +318,14 @@ const LUMO_RIM = /* glsl */`
   float lumoSunSide = saturate( dot( normal, uSunDirView ) * 0.5 + 0.5 );
   vec3 lumoRim = ( uRimWarm * lumoSunSide + uRimCool * ( 1.0 - lumoSunSide ) * 0.4 ) * lumoRimW * uRimStrength * uRimGlobal;
   lumoRim = mix( lumoRim, vec3( 0.485, 0.45, 0.60 ) * lumoRimW * uRimStrength * 0.25, lumoVA );
+  #ifdef LUMO_ECHT
+    vec3 lumoNW = inverseTransformDirection( normal, viewMatrix );
+    // Himmel spiegelt sich flach streifend, vom Boden kommt warmes Licht zurück, unter Vorsprüngen bleibt es dunkler
+    float lumoFr = lumoNdv * lumoNdv * lumoNdv; lumoFr *= lumoFr * 0.6 + 0.4;
+    reflectedLight.directDiffuse += uRimCool * lumoFr * uGlanz.x * 0.45 * saturate( lumoNW.y * 0.5 + 0.6 ) * uRimGlobal;
+    reflectedLight.indirectDiffuse += diffuseColor.rgb * uSunColorLin * vec3( 1.0, 0.86, 0.66 ) * uRueck * saturate( 0.55 - lumoNW.y * 0.75 ) * exp( - max( vVeilPos.y, 0.0 ) * 0.16 );
+    lumoRim *= 0.6;
+  #endif
   reflectedLight.directDiffuse += lumoRim * ( 0.35 + 0.65 * diffuseColor.rgb );
   #ifdef LUMO_TRANS
     float lumoTr = pow( saturate( dot( -lumoV, uSunDirView ) ), 3.0 ) * uTrans * vLumoLeaf * ( 1.0 - lumoVA * 0.8 );
@@ -328,7 +350,7 @@ if ( uAbend > 0.01 && ! ( abs( vVeilPos.x ) < 29.9 && vVeilPos.z < -2.12 && vVei
 #endif
 `;
 
-export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0 } = {}) {
+export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0, echt = false } = {}) {
   // Slots 0..7 Zonen, 8..11 Flecken. veil = aktueller Wert, target/speed = weicher Übergang
   const slots = [];
   for (let i = 0; i < MAX_ZONES; i++) slots.push({ id: null, x: 0, z: 0, r: 0, veil: 0, target: null, rate: 0, patch: i >= NUM_ZONES });
@@ -367,6 +389,7 @@ export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0 
     uRimGlobal: { value: 1 },
     uSunDirView: { value: new THREE.Vector3(0, 1, 0) },
     uSunColorLin: { value: new THREE.Color('#fff4dc') },
+    uRueck: { value: 0.1 },                                  // warmes Licht, das der Boden zurückwirft (nur „echt“)
     uCloudAmt: { value: 0.3 },                               // Wolkenschatten-Stärke (setzt der Himmel: tags 0.3, nachts 0)
   };
   if (lampen) Object.assign(uniforms, { uAbend: { value: 0 }, uLampWarm: { value: lampen }, uLampen: { value: Array.from({ length: lampen }, () => new THREE.Vector4(0, -99, 0, 1)) } });
@@ -437,13 +460,14 @@ export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0 
     const prevKey = material.customProgramCacheKey && material.userData.__lumoKey ? material.userData.__lumoKey : '';
     const rampDef = typeof opts.ramp === 'object' && opts.ramp ? { ...RAMPS.props, ...opts.ramp } : (RAMPS[opts.ramp] || RAMPS[rampForKey(opts.key || '')]);
     const lumo = material.userData.lumo || {
-      uRamp: { value: new THREE.Vector4() }, uRampSoft: { value: 0.04 }, uRimStrength: { value: 0 }, uTrans: { value: 0 }, uFogCap: { value: 1 },
+      uRamp: { value: new THREE.Vector4() }, uRampSoft: { value: 0.04 }, uRimStrength: { value: 0 }, uTrans: { value: 0 }, uFogCap: { value: 1 }, uGlanz: { value: new THREE.Vector2(0, 30) }, uWickel: { value: 0.1 },
     };
     lumo.uRamp.value.set(rampDef.t1, rampDef.t2, rampDef.mid, 0);
     lumo.uRampSoft.value = rampDef.soft;
     lumo.uRimStrength.value = opts.rim !== undefined ? opts.rim : rampDef.rim;
     lumo.uTrans.value = opts.trans !== undefined ? opts.trans : (rampDef.trans || 0);
     lumo.uFogCap.value = opts.fogCap !== undefined ? opts.fogCap : (rampDef.fogCap !== undefined ? rampDef.fogCap : 1);
+    { const gl = opts.glanz || rampDef.glanz || [0.05, 30]; lumo.uGlanz.value.set(gl[0], gl[1]); lumo.uWickel.value = opts.wickel !== undefined ? opts.wickel : (rampDef.wickel || 0.1); }
     material.userData.lumo = lumo;
     const trans = lumo.uTrans.value > 0;
     // Toon-Materialien (Figuren) bringen ihre eigene Rampe und ihr eigenes Kantenlicht mit
@@ -463,7 +487,7 @@ export function createVeil({ events, audio, zones: zoneDefs = ZONES, lampen = 0 
   vVeilPos = lumoWP.xyz;
   vFogView = mvPosition.xyz;` + (trans ? '\n  vLumoLeaf = aLeaf;' : ''));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vVeilPos;\nvarying vec3 vFogView;\nuniform float uRimStrength;\nuniform float uTrans;\nuniform float uFogCap;\n' + (lampen ? 'uniform float uAbend;\nuniform float uLampWarm;\nuniform vec4 uLampen[' + lampen + '];\n' : '') + (trans ? '#define LUMO_TRANS\nvarying float vLumoLeaf;\n' : '') + VEIL_GLSL + (opts.fragmentPars || ''))
+        .replace('#include <common>', '#include <common>\nvarying vec3 vVeilPos;\nvarying vec3 vFogView;\nuniform float uRimStrength;\nuniform float uTrans;\nuniform float uFogCap;\nuniform float uRueck;\n' + (echt ? '#define LUMO_ECHT\n' : '') + (isToon ? 'uniform vec2 uGlanz;\n' : '') + (lampen ? 'uniform float uAbend;\nuniform float uLampWarm;\nuniform vec4 uLampen[' + lampen + '];\n' : '') + (trans ? '#define LUMO_TRANS\nvarying float vLumoLeaf;\n' : '') + VEIL_GLSL + (opts.fragmentPars || ''))
         .replace('#include <lights_lambert_pars_fragment>', LUMO_LAMBERT_PARS)
         .replace('#include <lights_toon_pars_fragment>', LUMO_TOON_PARS)
         .replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\(/g, 'gLumoShadow *= ( directLight.visible && receiveShadow ) ? getShadow(')

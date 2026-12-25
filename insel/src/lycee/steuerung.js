@@ -12,7 +12,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   const s = {
     pos, yaw: Math.PI, tempo: 0, frei: true, laeuft: false,
     figur, hindernisse: [], extraBoxen: [],                 // Personen: { x, z, r }
-    cam: { yaw: Math.PI, pitch: 0.32, dist: 5.2, ziel: 5.2, minPitch: -0.15, maxPitch: 1.1 },
+    cam: { yaw: Math.PI, pitch: 0.24, dist: 5.2, ziel: 5.2, minPitch: -0.15, maxPitch: 1.1 },
     fokus: null, gegenSchuss: false,      // gegenSchuss: Kamera über die Schulter des Gegenübers auf dich (Schuss/Gegenschuss)
                                 // Gesprächs-Blick: { x, y, z } oder null
   };
