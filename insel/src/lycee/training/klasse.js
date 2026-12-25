@@ -1,9 +1,11 @@
 // Klassen-Quiz (24.12.2026): 2 bis 4 Teams an einer Tafel oder einem iPad, sechs Runden, etwa 15 Minuten.
 // Wissen: Fragen aus den Kompass-Kapiteln, jedes Team setzt 1 bis 3 Punkte (Wie sicher sind wir?).
+// Versuch (25.12.2026): Die Teams sagen voraus, was gleich im Raum passiert. Dann probiert es die ganze Klasse aus. Das nächste Team punktet.
 // Klassen-Tipp: eine Situation ohne richtige Lösung. Die Teams schätzen, wie die Klasse entscheidet. Abgestimmt wird mit geschlossenen Augen.
 import { esc } from '../kurs/rahmen.js';
 import { frisch, marke } from './malen.js';
 import { KOMPASS, KOMPASS_HEFTE } from '../kurs/kompass-daten.js';
+import { KNIFFLIG } from './quiz-wahl.js';
 
 const TEAMS = [['Blau', '#3f8be0'], ['Orange', '#e8883a'], ['Grün', '#3fae72'], ['Violett', '#9a6be0']];
 const BU = ['A', 'B', 'C', 'D'];
@@ -106,9 +108,60 @@ export function wissen(heft) {
   }
   return aus.filter((f) => f.richtig >= 0 && f.x);
 }
-function waehle(heft, da) {   // vier Fragen, möglichst verschiedene Arten
-  const P = frisch(wissen(heft), da, (f) => f.t), w = []; for (const a of misch(['quiz', 'sortieren', 'faelle'])) { const f = P.find((x) => x.art === a); if (f) w.push(f); }
-  for (const f of P) if (w.length < 4 && !w.includes(f)) w.push(f); return misch(w.slice(0, 4));
+// Zwei Fragen, bei denen man überlegen muss: erst die ausgewählten (quiz-wahl.js), sonst andere aus dem Heft. Möglichst zwei verschiedene Arten.
+function waehle(heft, da, n = 2) {
+  const alle = wissen(heft).filter((f) => f.art !== 'faelle' || KNIFFLIG.has(f.t)), g = alle.filter((f) => KNIFFLIG.has(f.t)), neu = g.filter((f) => !da.includes(marke(f.t)));
+  const P = frisch(neu.length >= n ? neu : alle, da, (f) => f.t), a = P[0], b = P.find((f) => f !== a && f.art !== a.art) || P[1];
+  return misch([a, b].filter(Boolean)).concat(P.filter((f) => f !== a && f !== b)).slice(0, n);
+}
+
+// Versuche: mess = 'zahl' (eine Person gibt die Zahl ein), 'stopp' (Stoppuhr), 'still' (30 Sekunden, dann ein Ton), 'bilder' (12 Bilder, 15 Sekunden), 'farben'
+// max: 'n' = so viele Personen wie eingestellt. Niemand macht etwas allein vor der Klasse.
+export const VERSUCHE = [
+  { t: '30 Sekunden im Kopf', sy: '⏳', an: 'Alle stehen auf und schließen die Augen. Wer glaubt, dass 30 Sekunden vorbei sind, setzt sich leise hin.', frage: 'Wie viele setzen sich zu früh hin?', mess: 'still', max: 'n', ein: 'zu früh', danach: 'Was ging dir durch den Kopf, während du gewartet hast?', x: 'Wie lang sich Zeit anfühlt, hängt davon ab, worauf du achtest.' },
+  { t: 'Zählen ohne Absprache', sy: '🔢', an: 'Zählt laut: 1, 2, 3 … Jeder darf die nächste Zahl sagen, aber nie zwei hintereinander. Sagen zwei gleichzeitig etwas, beginnt ihr bei 1. Ihr habt zwei Minuten.', frage: 'Bis zu welcher Zahl kommt ihr?', mess: 'zahl', uhr: 120, max: 30, ein: 'höchste Zahl', danach: 'Woran hast du gemerkt, wann du dran bist?', x: 'Es klappt besser, wenn alle ein bisschen mehr warten.' },
+  { t: 'Gleiche Finger', sy: '✋', an: 'Eine Person zählt bis drei. Dann zeigen alle 1 bis 5 Finger. Ohne zu reden. Ihr spielt, bis alle gleich viele Finger zeigen.', frage: 'Wie viele Runden braucht ihr?', mess: 'zahl', max: 15, ein: 'Runden', danach: 'Hast du dich angepasst, oder bist du bei deiner Zahl geblieben?', x: 'Gruppen einigen sich oft, ohne dass jemand etwas sagt. Das passiert auch bei Meinungen.' },
+  { t: 'Hin und her im Kopf', sy: '🔀', an: 'Alle sprechen zusammen: 1, A, 2, B, 3, C … bis 10, J. Eine Person startet und stoppt die Uhr.', frage: 'Wie viele Sekunden braucht ihr?', mess: 'stopp', max: 60, ein: 'Sekunden', danach: 'Sagt jetzt erst 1 bis 10, dann A bis J. Was ist anders?', x: 'Hin und her zu wechseln kostet Zeit. Das gilt auch für Handy und Hausaufgaben.' },
+  { t: 'Zwölf Bilder', sy: '🖼️', an: 'Ihr seht zwölf Bilder, 15 Sekunden lang. Danach ruft die ganze Klasse, was sie noch weiß.', frage: 'Wie viele von zwölf findet ihr zusammen?', mess: 'bilder', max: 12, ein: 'gefunden', danach: 'Mit welchem Trick hast du dir die Bilder gemerkt?', x: 'Jeder merkt sich etwas anderes. Darum weiß eine Gruppe oft mehr als eine Person.' },
+  { t: 'Sag die Farbe', sy: '🎨', an: 'Ihr seht zwölf Wörter. Sagt zusammen die Farbe der Schrift, nicht das Wort. Eine Person startet und stoppt die Uhr.', frage: 'Wie viele Sekunden braucht ihr?', mess: 'farben', max: 60, ein: 'Sekunden', danach: 'Was machst du sonst noch automatisch, ohne nachzudenken?', x: 'Lesen läuft von selbst. Wer etwas anderes tun will, braucht einen kurzen Moment zum Stoppen.' },
+  { t: 'Klatsch-Kette', sy: '👏', an: 'Stellt euch in einen Kreis. Jeder klatscht einmal, einer nach dem anderen, bis alle dran waren. Übt es einmal. Dann läuft die Uhr.', frage: 'Wie viele Sekunden braucht ihr?', mess: 'stopp', max: 30, ein: 'Sekunden', danach: 'Was würde euch noch schneller machen?', x: 'Schnell wird die Kette nur, wenn jeder schon auf die Person vor sich achtet.' },
+];
+const BILDER = ['🍎', '🚲', '🐧', '🎸', '🔑', '🌵', '🧦', '🚀', '☂️', '🍕', '🦋', '⚓', '🎈', '🐢', '📷', '🧊', '🏀', '🍄', '🕯️', '🚂'];
+const FARBEN = [['Rot', '#ff5f56'], ['Blau', '#5aa7ff'], ['Grün', '#4fd184'], ['Gelb', '#ffd94a']];
+
+// Eine Runde „Versuch“: vorhersagen (Regler je Team), ausprobieren, messen, vergleichen. Das nächste Team bekommt 3 Punkte, wer nah dran ist, 1.
+async function versuch(G, V, { T, E, leiste }) {
+  const max = V.max === 'n' ? E.n : V.max, tip = T.map(() => Math.round(max / 2)), kopf = '<p class="kq-kopf">Versuch: Erst vorhersagen, dann ausprobieren.</p>', zahl = (x) => Math.max(0, Math.min(max, x));
+  G.seite('<div class="kq">' + kopf + '<h2 class="kq-f">' + V.sy + ' ' + esc(V.t) + '</h2><p class="kq-an">' + esc(V.an) + '</p><p class="kq-hin frage"><b>' + esc(V.frage) + '</b></p>' +
+    leiste((t, i) => '<div class="kq-z"><button type="button" data-w="-' + i + '" aria-label="weniger">−</button><strong>' + tip[i] + '</strong><button type="button" data-w="+' + i + '" aria-label="mehr">+</button></div><input type="range" class="kq-regler" data-i="' + i + '" min="0" max="' + max + '" value="' + tip[i] + '" aria-label="' + esc(t.name) + '">') + '<div class="kq-unten"><button type="button" class="tr-btn haupt" data-w="los">Ausprobieren</button></div></div>', 'rollt');
+  G.zeig({ versuch: V, tip });
+  const zahlen = G.feld.querySelectorAll('.kq-z strong'), regler = G.feld.querySelectorAll('.kq-regler'); regler.forEach((el) => { el.oninput = () => { const i = Number(el.dataset.i); tip[i] = Number(el.value); zahlen[i].textContent = tip[i]; }; });
+  for (;;) { const w = await G.wahl(); if (w === 'los') break; const i = Number(w[1]); tip[i] = zahl(tip[i] + (w[0] === '+' ? 1 : -1)); zahlen[i].textContent = tip[i]; regler[i].value = tip[i]; }
+  let wert = 0; const mitte = (h) => G.seite('<div class="kq kq-lauf">' + kopf + h + '</div>', 'rollt'), knopf = (t, w = 'w') => '<div class="kq-unten"><button type="button" class="tr-btn haupt" data-w="' + w + '">' + t + '</button></div>';
+  const eingabe = async (frage, start, extra = '') => {
+    wert = start; mitte('<h2 class="kq-f">' + esc(frage) + '</h2>' + extra + '<div class="kq-z breit"><button type="button" data-w="-" aria-label="weniger">−</button><strong>' + wert + '</strong><button type="button" data-w="+" aria-label="mehr">+</button><span>' + esc(V.ein) + '</span></div>' + knopf('Auflösen', 'auf'));
+    for (;;) { const w = await G.wahl(); if (w === 'auf') return; wert = Math.max(0, Math.min(V.max === 'n' || V.mess === 'bilder' ? max : 99, wert + (w === '+' ? 1 : -1))); G.feld.querySelector('.kq-z strong').textContent = wert; }
+  };
+  if (V.mess === 'still') {
+    mitte('<h2 class="kq-f">Alle stehen, Augen zu.</h2><p class="kq-hin gross">Beim ersten Ton geht es los. Beim zweiten Ton sind 30 Sekunden vorbei.</p>' + knopf('Start')); await G.wahl(); G.ton('fertig');
+    mitte('<h2 class="kq-f">Augen zu.</h2><p class="kq-hin gross">Eine Person zählt still mit, wer sich schon hinsetzt.</p>'); await G.schlaf(30000); G.ton('fertig'); G.vib && G.vib(200); await eingabe('Wie viele saßen schon?', 0);
+  } else if (V.mess === 'bilder') {
+    const B = misch(BILDER).slice(0, 12), gitter = '<div class="kq-bilder">' + B.map((b) => '<span>' + b + '</span>').join('') + '</div>';
+    mitte('<h2 class="kq-f">Bereit?</h2><p class="kq-hin gross">Gleich kommen zwölf Bilder. Nicht reden, nur schauen.</p>' + knopf('Start')); await G.wahl(); G.ton('fertig');
+    mitte(gitter + '<div class="kq-uhr"><i style="animation-duration:' + (G.zeitlos ? 30 : 15) + 's"></i></div>'); await G.schlaf(G.zeitlos ? 30000 : 15000); G.ton('fertig');
+    mitte('<h2 class="kq-f">Welche Bilder waren da?</h2><p class="kq-hin gross">Ruft sie laut. Eine Person schreibt mit.</p>' + knopf('Bilder zeigen')); await G.wahl(); await eingabe('Wie viele habt ihr gefunden?', 6, gitter);
+  } else if (V.mess === 'stopp' || V.mess === 'farben') {
+    let feld = '';
+    if (V.mess === 'farben') { let vor = -1; feld = '<div class="kq-farben">' + Array.from({ length: 12 }, () => { let a, b; do { a = Math.floor(Math.random() * 4); } while (a === vor); do { b = Math.floor(Math.random() * 4); } while (b === a); vor = a; return '<span style="color:' + FARBEN[a][1] + '">' + esc(FARBEN[b][0]) + '</span>'; }).join('') + '</div>'; }
+    mitte('<h2 class="kq-f">' + V.sy + ' ' + esc(V.t) + '</h2><p class="kq-an">' + esc(V.an) + '</p>' + knopf('Start')); await G.wahl(); G.ton('fertig'); const t0 = performance.now();
+    mitte(feld + '<div class="kq-stopp">0</div>' + knopf('Stopp')); const el = G.feld.querySelector('.kq-stopp'), ab = G.je(() => { el.textContent = Math.floor((performance.now() - t0) / 1000); }); await G.wahl(); ab(); wert = Math.round((performance.now() - t0) / 1000);
+  } else {
+    if (V.uhr) { mitte('<h2 class="kq-f">' + V.sy + ' ' + esc(V.t) + '</h2><p class="kq-an">' + esc(V.an) + '</p>' + knopf('Start')); await G.wahl(); G.ton('fertig'); mitte('<h2 class="kq-f">' + V.sy + ' ' + esc(V.t) + '</h2><p class="kq-an">' + esc(V.an) + '</p><div class="kq-uhr"><i style="animation-duration:' + V.uhr + 's"></i></div>' + knopf('Fertig')); await G.wahl(); }
+    await eingabe(V.t, 0, V.uhr ? '' : '<p class="kq-an">' + esc(V.an) + '</p>');
+  }
+  const ab = tip.map((x) => Math.abs(x - wert)), nah = Math.min(...ab), pkt = ab.map((d) => (d === nah ? 3 : d <= Math.max(1, max * 0.15) ? 1 : 0)); T.forEach((t, i) => { t.p += pkt[i]; t.vers = (t.vers || 0) + (pkt[i] === 3 ? 1 : 0); });
+  const skala = Math.max(max, wert); G.ton('fertig');
+  mitte('<h2 class="kq-f">' + V.sy + ' ' + wert + ' ' + esc(V.ein) + '</h2><div class="kq-skala"><b style="left:' + wert / skala * 100 + '%">' + wert + '</b>' + T.map((t, i) => '<i style="--t:' + t.farbe + ';left:' + tip[i] / skala * 100 + '%;top:' + (34 + i * 17) + 'px"></i>').join('') + '</div>' + leiste((t, i) => '<span class="kq-d">Tipp ' + tip[i] + ' · +' + pkt[i] + '</span>') + '<p class="kq-x">' + esc(V.x) + '</p><div class="kq-wechsel"><small>Jetzt reden: eine Minute zu zweit, dann in der Runde</small><b>' + esc(V.danach) + '</b></div>' + knopf('Weiter')); await G.wahl();
 }
 
 export async function klassenQuiz(G, { stand, sichern }) {
@@ -116,7 +169,7 @@ export async function klassenQuiz(G, { stand, sichern }) {
   const E = { teams: 3, n: 12, heft: 'alle' }, hefte = [['alle', 'Alle Themen gemischt']].concat(KOMPASS_HEFTE.map((h) => ['' + h[0], '#' + h[0] + ' ' + h[1]]));
   G.werte({});
   for (;;) {   // Einstellungen
-    G.seite('<div class="tr-start kq-start"><h2>Klassen-Quiz</h2><p>Sechs Runden an der Tafel. Jedes Team berät sich und zeigt seine Antwort mit den Fingern. Eine Person tippt.</p>' +
+    G.seite('<div class="tr-start kq-start"><h2>Klassen-Quiz</h2><p>Sechs Runden an der Tafel: Wissen, Versuche und Klassen-Tipps. Jedes Team berät sich. Eine Person tippt.</p>' +
       '<div class="kq-zeile"><b>Teams</b><span>' + [2, 3, 4].map((n) => '<button type="button" data-w="t' + n + '" class="' + (E.teams === n ? 'an' : '') + '">' + n + '</button>').join('') + '</span></div>' +
       '<div class="kq-zeile"><b>Personen</b><span><button type="button" data-w="n-" aria-label="weniger">−</button><em>' + E.n + '</em><button type="button" data-w="n+" aria-label="mehr">+</button></span></div>' +
       '<div class="kq-zeile"><b>Thema</b><select class="kq-heft">' + hefte.map(([k, t]) => '<option value="' + k + '"' + (k === E.heft ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>' +
@@ -124,12 +177,13 @@ export async function klassenQuiz(G, { stand, sichern }) {
     const s = G.feld.querySelector('select'); s.onchange = () => { E.heft = s.value; }; const w = await G.wahl();
     if (w === 'weg') return null; if (w === 'los') break; if (w[0] === 't') E.teams = Number(w[1]); else E.n = Math.max(3, Math.min(30, E.n + (w === 'n+' ? 1 : -1)));
   }
-  const T = TEAMS.slice(0, E.teams).map(([name, farbe]) => ({ name, farbe, p: 0, sicher: [0, 0], abw: [] })), F = waehle(E.heft, da), alleT = E.heft === 'alle' ? Object.values(TIPPS).flat() : TIPPS[E.heft], D = frisch(alleT, da, (t) => t[0]).slice(0, 2), R = [F[0], F[1], { tipp: D[0] }, F[2], F[3], { tipp: D[1] }];
+  const T = TEAMS.slice(0, E.teams).map(([name, farbe]) => ({ name, farbe, p: 0, sicher: [0, 0], abw: [] })), F = waehle(E.heft, da), alleT = E.heft === 'alle' ? Object.values(TIPPS).flat() : TIPPS[E.heft], D = frisch(alleT, da, (t) => t[0]).slice(0, 2), V = frisch(VERSUCHE, da, (v) => v.t).slice(0, 2), R = [F[0], { versuch: V[0] }, { tipp: D[0] }, F[1], { versuch: V[1] }, { tipp: D[1] }];
   const kopf = (i) => G.werte({ Runde: (i + 1) + ' / ' + R.length }), leiste = (extra) => '<div class="kq-teams" style="--n:' + T.length + '">' + T.map((t, i) => '<div class="kq-team" style="--t:' + t.farbe + '"><div class="kq-tk"><b>' + t.name + '</b><em>' + t.p + '</em></div>' + (extra ? extra(t, i) : '') + '</div>').join('') + '</div>';
   const uhr = (s) => (G.zeitlos ? '' : '<div class="kq-uhr"><i style="animation-duration:' + s + 's"></i></div>');
   for (let r = 0; r < R.length; r++) {
-    const Q = R[r]; kopf(r); da.push(marke(Q.tipp ? Q.tipp[0] : Q.t)); if (da.length > 400) da.splice(0, da.length - 400); sichern();
-    if (!Q.tipp) {
+    const Q = R[r]; kopf(r); da.push(marke(Q.tipp ? Q.tipp[0] : Q.versuch ? Q.versuch.t : Q.t)); if (da.length > 400) da.splice(0, da.length - 400); sichern();
+    if (Q.versuch) await versuch(G, Q.versuch, { T, E, leiste });
+    else if (!Q.tipp) {
       const st = T.map(() => ({ a: -1, e: 0 }));
       G.seite('<div class="kq"><p class="kq-kopf">' + esc(Q.kopf) + '</p><h2 class="kq-f">' + esc(Q.t) + '</h2><div class="kq-ant n' + Q.antworten.length + '">' + Q.antworten.map((a, i) => '<div data-a="' + i + '"><i>' + BU[i] + '</i><span>' + esc(a) + '</span></div>').join('') + '</div>' + uhr(45) + '<p class="kq-hin">Beratet euch. Dann: Antwort und Einsatz. Wer falsch liegt, verliert den Einsatz.</p>' +
         leiste((t, i) => '<div class="kq-w">' + Q.antworten.map((_, j) => '<button type="button" data-w="a' + i + j + '">' + BU[j] + '</button>').join('') + '</div><div class="kq-e"><small>Einsatz</small>' + [1, 2, 3].map((e) => '<button type="button" data-w="e' + i + e + '">' + e + '</button>').join('') + '</div>') + '<div class="kq-unten"><button type="button" class="tr-btn haupt" data-w="auf" disabled>Auflösen</button></div></div>', 'rollt');

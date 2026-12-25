@@ -3,6 +3,8 @@
 // Emoji, die Safari 14 (iPad) zeigen kann, keine Jugendsprache.
 // Aufruf: node tests/kp-daten-check.mjs [KP09 KP10-2 …]   (ohne Argument: alle Kapitel)   · STRENG=0 → Bauplan nur als Hinweis
 import { KOMPASS, KOMPASS_HEFTE } from '../src/lycee/kurs/kompass-daten.js';
+import { wissen } from '../src/lycee/training/klasse.js';
+import { KNIFFLIG } from '../src/lycee/training/quiz-wahl.js';
 
 const ARTEN = ['zwick', 'erklaeren', 'karte', 'paare', 'molekuel', 'test', 'quiz', 'raten', 'sortieren', 'faelle', 'ordnen', 'experiment', 'achtsam', 'wahl', 'ampel', 'kenntest', 'spielerkarte', 'tag', 'chat', 'spiegel', 'turnier', 'lauf'];
 const VERSUCHE = ['zahlen', 'reaktion', 'zaehlen', 'zeit', 'puls', 'merken', 'wurf', 'urteil', 'stopp', 'teilen', 'naehe', 'skala'];
@@ -112,5 +114,8 @@ for (const [heft, name, kapitel] of KOMPASS_HEFTE) {
     }
   });
 }
+// Klassen-Quiz: jede ausgewählte Frage gibt es wirklich, und jedes Heft hat mindestens vier
+{ const da = new Set(wissen('alle').map((f) => f.t)); for (const t of KNIFFLIG) if (!da.has(t)) F('Klassen-Quiz', 'Frage nicht gefunden: ' + t);
+  for (const [h] of KOMPASS_HEFTE) { const n = wissen(h).filter((f) => KNIFFLIG.has(f.t)).length; if (n < 4) F('Klassen-Quiz', '#' + h + ' hat nur ' + n + ' ausgewählte Fragen'); } }
 console.log(fehler ? '✗ ' + fehler + ' Fehler' + (hinweise ? ', ' + hinweise + ' Hinweise' : '') : '✓ alles in Ordnung' + (hinweise ? ' (' + hinweise + ' Hinweise)' : ''));
 process.exit(fehler ? 1 : 0);
