@@ -2542,3 +2542,115 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 /* Einsteiger-Karte: nie über einem laufenden Spiel */
 .sb-modus .ly-schritte, .ly-ttmodus .ly-schritte, .ly-elfmodus .ly-schritte, .ly-wurfmodus .ly-schritte, .tr-an .ly-schritte { display: none; }
 .sb-t b, .ly-tt-tafel b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Anzeige im Spiel (Dezember 2026): dunkles Glas, gezeichnete Symbole, wenig im Bild ---------- */
+.ly-sy { width: 25px; height: 25px; display: block; }
+.ly-hud { --glas: rgba(17, 23, 38, .74); --glasrand: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 6px 18px rgba(10, 14, 24, .26); }
+.ly-knoepfe > button, .ly-emo, .ly-uhr { background: var(--glas); box-shadow: var(--glasrand); color: #fff; }
+.ly-knoepfe button { position: relative; display: grid; place-items: center; padding: 0; -webkit-tap-highlight-color: transparent; transition: background .15s ease, transform .12s ease; }
+.ly-knoepfe > button { width: 48px; height: 48px; }
+.ly-knoepfe button[hidden] { display: none; }
+.ly-knoepfe > button:active, .ly-emo:active { transform: scale(.93); }
+.ly-knoepfe .ly-badge { box-shadow: 0 0 0 2px rgba(17, 23, 38, .9); }
+.ly-mehr { position: absolute; right: 0; top: calc(100% + 10px); display: none; flex-direction: column; gap: 2px; padding: 7px; border-radius: 18px; background: rgba(17, 23, 38, .92); box-shadow: var(--glasrand); }
+.ly-knoepfe.offen .ly-mehr { display: flex; animation: ly-mehr-auf .16s ease; }
+.ly-knoepfe.offen > [data-k="mehr"] { background: #fff; color: #1b2540; }
+@keyframes ly-mehr-auf { from { opacity: 0; transform: translateY(-8px); } }
+.ly-knoepfe .ly-mehr button { width: 100%; min-width: 178px; height: 48px; display: flex; align-items: center; gap: 13px; padding: 0 16px 0 12px; border-radius: 12px; background: none; box-shadow: none; color: #fff; font: 800 16px var(--font); text-align: left; }
+.ly-knoepfe .ly-mehr button[hidden] { display: none; }
+.ly-knoepfe .ly-mehr button:active { background: rgba(255, 255, 255, .16); }
+@media (hover: hover) { .ly-knoepfe > button:hover, .ly-emo:hover { background: rgba(17, 23, 38, .92); } .ly-knoepfe.offen > [data-k="mehr"]:hover { background: #fff; } .ly-knoepfe .ly-mehr button:hover { background: rgba(255, 255, 255, .13); } }
+.ly-mehr .ly-badge { position: static; margin-left: auto; box-shadow: none; }
+.ly-emo { display: grid; place-items: center; padding: 0; } .ly-emo .ly-sy { width: 29px; height: 29px; }
+.ly-uhr { right: calc(max(14px, env(safe-area-inset-right)) + 282px); font-weight: 800; }
+/* Im Sportspiel bleiben Pause und Vollbild */
+.ly-minispiel .ly-knoepfe .ly-mehr { display: contents; }
+.ly-minispiel .ly-knoepfe .ly-mehr [data-k="vollbild"] { width: 48px; min-width: 0; height: 48px; padding: 0; justify-content: center; background: var(--glas); box-shadow: var(--glasrand); border-radius: 14px; }
+.ly-minispiel .ly-knoepfe .ly-mehr [data-k="vollbild"] b { display: none; }
+.ly-minispiel .ly-knoepfe button:not([data-k="raus"]):not([data-k="vollbild"]) { display: none; }
+/* Raumkarte: beim Ankommen mit Erklärung, danach nur noch der Name */
+.ly-auftrag { background: var(--glas); box-shadow: var(--glasrand); color: #fff; }
+.ly-auftrag .ly-a-kap { color: #ffd88a; } .ly-auftrag .ly-a-titel, .ly-auftrag .ly-a-ziel { color: #fff; }
+.ly-auftrag .ly-a-ziel { font-weight: 600; opacity: .94; }
+.ly-auftrag .ly-a-dist { background: rgba(255, 255, 255, .16); color: #fff; }
+.ly-auftrag .ly-a-neben { color: #ffe3b0; border-top-color: rgba(255, 255, 255, .25); } .ly-auftrag .ly-a-neben b { color: #ffd166; } .ly-auftrag .ly-a-neben i { color: #d5dbe8; }
+.ly-auftrag .ly-a-vor { background: rgba(255, 255, 255, .14); color: #fff; display: inline-grid; place-items: center; } .ly-a-vor .ly-sy { width: 17px; height: 17px; }
+.ly-auftrag .ly-a-kap .ly-a-vor { width: 28px; height: 28px; }
+.ly-auftrag.ort.ruhe { opacity: 1; padding: 8px 10px 8px 14px; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
+.ly-auftrag.ort.ruhe[hidden] { display: none; }
+.ly-auftrag.ort.ruhe .ly-a-kap { display: block; font-size: 0; } .ly-auftrag.ort.ruhe .ly-a-kap .ly-a-vor:not(.ly-a-karte) { display: none; } .ly-auftrag.ort.ruhe .ly-a-kap .ly-a-karte { margin: 0; }
+.ly-auftrag.ort.ruhe .ly-a-titel { display: block; margin: 0; font-size: 17px; } .ly-auftrag.ort.ruhe .ly-a-ziel { display: none; }
+@media (max-width: 960px) { .ly-auftrag { max-width: min(380px, calc(100vw - 326px)); } .ly-uhr { right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 58px); } .ly-knoepfe.offen ~ .ly-uhr, .ly-uhr { z-index: 0; } .ly-knoepfe { z-index: 2; } }
+@media (max-width: 520px) { .ly-auftrag { max-width: min(320px, calc(100vw - 32px)); } .ly-knoepfe > button { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ly-knoepfe.offen .ly-mehr { animation: none; } }
+.ly-auftrag.ort.ruhe { pointer-events: auto; cursor: pointer; }
+/* Hinweise, Meldungen und Einstieg im selben Glas */
+.ly-toast, .ly-hinweis, .ly-akt, .ly-schritte { --karte: rgba(17, 23, 38, .84); --schatten: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 6px 18px rgba(10, 14, 24, .28); --blau: #fff; --ink: #fff; --ink2: #d9dfeb; color: #fff; }
+.ly-toast b { color: #ffd88a; }
+.ly-hinweis kbd, .ly-toast kbd { background: #fff; color: #1b2540; }
+.ly-schritte .ly-sch-bild { background: rgba(255, 255, 255, .92); color: #1b2540; } .ly-schritte .ly-sch-punkte i:not(.an):not(.war) { background: rgba(255, 255, 255, .25); }
+.ly-schritte .ly-sch-bild small { color: #1b2540; }
+
+/* ---------- Menüs im selben dunklen Stil: Sport, Garderobe, Mein Jahr, Kurz raus, Karte (Dezember 2026) ---------- */
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) { --papier: #161a2b; --karte: #1d2338; --ink: #f3f5fb; --ink2: #c6cde0; --leise: #a3abc2; --blau: #fff; --rand: rgba(255, 255, 255, .15); --feld: rgba(255, 255, 255, .07); background: rgba(10, 12, 24, .66); color: var(--ink); }
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) > .ly-karte { background: linear-gradient(180deg, #1c2136, #141828); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 60px rgba(0, 0, 0, .45); color: var(--ink); }
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) :is(.ly-t-kicker, h3) { color: #ffd88a; }
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) .ly-btn:not(.ly-primaer):not(.ly-btn-karte) { background: var(--feld); color: #fff; }
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) .ly-primaer { background: #ffc94d; border-color: #ffc94d; color: #1b2033; }
+.ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) .ly-zu { background: rgba(255, 255, 255, .1); color: #fff; z-index: 3; width: 44px; height: 44px; }
+.ly-ebene:is([data-art="garderobe"], [data-art="raus"]) kbd { background: rgba(255, 255, 255, .14); color: #fff; border-color: transparent; box-shadow: none; }
+.ly-ebene[data-art="garderobe"] .ly-primaer kbd { background: rgba(0, 0, 0, .14); color: #1b2033; }
+/* Sport */
+.ly-karte.ly-k-sport { width: min(1040px, 96vw); max-width: none; padding: 20px 24px 24px; }
+.ly-sport-kopf { display: flex; align-items: center; gap: 16px; margin: 0 56px 12px 0; } .ly-sport-kopf h2 { margin: 0; font-size: 30px; flex: 1; } .ly-sport-kopf .ly-btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.ly-sport-oben { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ly-sport-oben > div { margin: 0; min-height: 64px; }
+.ly-sport-rang { background: var(--feld); border: 0; } .ly-sport-rang i { background: rgba(255, 255, 255, .16); }
+.ly-k-sport h3 { margin: 18px 0 8px; }
+.ly-sport { grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; }
+.ly-sport button { position: relative; display: block; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #2a3150 center / cover no-repeat; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); text-align: left; transition: transform .16s ease, box-shadow .16s ease; }
+.ly-sport button::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 13, 28, 0) 38%, rgba(10, 13, 28, .88) 92%); }
+.ly-sport button .t { position: absolute; left: 12px; right: 10px; bottom: 9px; } .ly-sport button .t b { display: block; font-size: 17px; line-height: 1.15; color: #fff; } .ly-sport button .t small { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #d5dcef; }
+.ly-sport button em { position: absolute; left: 9px; top: 9px; padding: 3px 9px; border-radius: 99px; background: rgba(12, 16, 30, .8); color: #ffd88a; font-size: 12.5px; }
+.ly-sport button.ohne { background: linear-gradient(135deg, #ffb703, #ff3d77); } .ly-sport button.ohne:last-child { background: linear-gradient(135deg, #2fb8a8, #2f6db0); } .ly-sport button.ohne .sy { position: absolute; right: 14px; top: 12px; font-size: 52px; }
+.ly-sport button.zu { filter: saturate(.35) brightness(.85); }
+.ly-sport button.ch { border: 0; box-shadow: 0 0 0 3px #ff3d77, 0 6px 18px rgba(255, 61, 119, .4); } .ly-sport button.ch::after { top: 8px; right: 10px; font-size: 24px; }
+@media (hover: hover) { .ly-sport button:hover, .ly-sport button:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 3px #ffc94d, 0 12px 24px rgba(0, 0, 0, .4); outline: none; } }
+@media (max-width: 860px) { .ly-sport { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 620px) { .ly-sport { grid-template-columns: repeat(2, 1fr); gap: 9px; } .ly-sport-oben { grid-template-columns: 1fr; } .ly-karte.ly-k-sport { padding: 16px 14px 20px; } .ly-sport button .t b { font-size: 15px; } .ly-sport-kopf { flex-wrap: wrap; gap: 6px 12px; } }
+/* Garderobe */
+.ly-gd-ding { background: var(--feld); color: #fff; border-color: transparent; } .ly-gd-ding small, .ly-gd-level small, .ly-gd-woche i { color: var(--ink2); } .ly-gd-ding.zu { background: rgba(255, 255, 255, .035); opacity: 1; } .ly-gd-ding.zu b, .ly-gd-ding.zu small { color: #97a0b8; }
+.ly-gd-ding.an { background: rgba(255, 201, 77, .16); border-color: #ffc94d; } .ly-gd-balken, .ly-gd-fort { background: rgba(255, 255, 255, .15); } .ly-gd-woche { background: var(--feld); border: 0; } .ly-gd-woche span.ok { color: #7fe0ae; }
+.ly-gd-shopinfo { background: var(--feld); color: var(--ink2); } .ly-gd-ding.shop:not(.zu) { background: rgba(255, 201, 77, .09); border-color: rgba(255, 201, 77, .45); } .ly-gd-ding.shop.frage { background: rgba(255, 201, 77, .22); } .ly-gd-ding.shop em { color: #ffe3a8; }
+.ly-ebene[data-art="garderobe"] .ly-ed-wort { background: var(--feld); border-color: transparent; color: #fff; } .ly-ebene[data-art="garderobe"] .ly-ed-wort.an { background: #ffc94d; color: #1b2033; }
+/* Mein Jahr: ein Blatt, das man als Ganzes schiebt */
+.ly-karte.ly-k-jahr { width: min(960px, 96vw); max-width: none; } .ly-k-jahr h2 { margin-right: 50px; }
+.ly-jahr { max-height: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); } .ly-k-jahr .ly-pass { max-height: none; overflow: visible; }
+.ly-k-jahr .ly-pass li { background: var(--feld); border-color: transparent; color: var(--ink2); opacity: 1; } .ly-k-jahr .ly-pass li.hat { background: rgba(255, 201, 77, .16); color: #fff; } .ly-k-jahr .ly-pass li small { color: var(--ink2); }
+.ly-k-jahr .ly-jahr-h { margin-top: 20px; }
+/* Kurz raus */
+.ly-k-raus .ly-d-optionen button { background: var(--feld); border-color: transparent; color: #fff; }
+.ly-pause-gross { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; } .ly-pause-gross button { flex-direction: column; justify-content: center; gap: 10px; min-height: 128px; text-align: center; background: linear-gradient(150deg, #2b7f8f, #2a4d86) !important; font-size: 18px; } .ly-pause-gross button kbd { width: 46px; height: 46px; display: grid; place-items: center; font-size: 27px; border-radius: 50%; margin: 0; }
+.ly-pause-zu { width: 100%; margin: 14px 0 18px; } .ly-pause-klein { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ly-pause-klein button { font-size: 15.5px; min-height: 48px; } .ly-pause-klein button[data-w="hilfe"] { grid-column: 1 / -1; background: rgba(255, 107, 107, .16); }
+.ly-k-raus:has(.ly-einst) { background: #161a2b; } .ly-k-raus:has(.ly-einst) .ly-t-knoepfe { background: #161a2b; }
+@media (max-width: 520px) { .ly-pause-klein { grid-template-columns: 1fr; } }
+/* Karte */
+.ly-karte.ly-k-karte { width: min(1120px, 96vw); max-width: none; padding: 16px 18px 14px; } .ly-k-karte h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 2px 56px 10px 4px; } .ly-k-karte h2 small { font-size: 15px; font-weight: 700; color: var(--ink2); }
+.ly-karte-svg { max-height: calc(100vh - 170px); margin: 0; border-radius: 16px; background: #9ccb74; } .ly-karte-svg text { font-family: var(--font); font-weight: 800; text-anchor: middle; }
+.kf-gras { fill: #9ccb74; } .kf-strasse { fill: #59606e; } .kf-linie { stroke: #fff; stroke-width: .5; stroke-dasharray: 3 3; fill: none; } .kf-weg, .kf-innen { fill: #e4d8c0; } .kf-hof { fill: #ecdfc6; } .kf-bahn { fill: #c9705a; } .kf-rasen { fill: #6fb24e; } .kf-w { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: .5; } .kf-korb { fill: #e2703f; } .kf-blau { fill: #3f78c4; } .kf-skate { fill: #b9bec9; } .kf-rampe { fill: #8f96a5; } .kf-tt { fill: #1f7a63; } .kf-brunnen { fill: #c9b68f; } .kf-wasser { fill: #6cc4e6; } .kf-eis { fill: #d3f0fb; stroke: #6cb7dd; stroke-width: .7; }
+.kb-s { fill: rgba(40, 60, 30, .22); } .kb-b { fill: #4d9148; } .kb-h { fill: #6db35d; } .kf-kante { fill: #a78561; } .kf-mauer { fill: #fffdf7; }
+.ly-karte-svg.winter { background: #e8eff6; } .winter .kf-gras { fill: #e8eff6; } .winter .kf-hof, .winter .kf-weg, .winter .kf-innen { fill: #d6dfe9; } .winter .kf-rasen { fill: #c6dcc4; } .winter .kb-b { fill: #7fa79a; } .winter .kb-h { fill: #fff; } .winter .kb-s { fill: rgba(50, 70, 110, .16); }
+.ly-karte-svg .k-r rect { stroke: none; fill: #f1e7d6; } .ly-karte-svg .k-l rect { fill: #ffd983; } .ly-karte-svg .k-k rect { fill: #cdb8ff; } .ly-karte-svg .k-p rect { fill: #ffb29a; } .ly-karte-svg .k-s rect { fill: #a5d5fb; } .ly-karte-svg .k-g rect { fill: #faf4e8; }
+.ly-karte-svg .k-r rect.k-tipp:hover, .ly-karte-svg .k-r rect.k-tipp:focus-visible { fill: #fff; stroke: #1b2033; stroke-width: .7; } .ly-karte-svg .k-name { pointer-events: none; } .ly-karte-svg .k-name text { fill: #2a2436; font-family: var(--font); }
+.k-schild rect { fill: rgba(22, 27, 46, .88); cursor: pointer; } .k-schild text { fill: #fff; pointer-events: none; } .ly-karte-svg .k-schild rect.k-tipp:hover { fill: #2f3a66; }
+.ly-karte-svg .k-ich { fill: #ff3d77; stroke: #fff; stroke-width: .8; } .ly-karte-svg .k-ich-hof { fill: rgba(255, 61, 119, .28); }
+.k-legende { display: flex; justify-content: center; gap: 20px; margin-top: 10px; font-size: 14.5px; font-weight: 800; color: var(--ink2); } .k-legende span::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 7px; border-radius: 4px; vertical-align: -1px; background: var(--f); } .k-legende .k-l { --f: #ffd983; } .k-legende .k-k { --f: #cdb8ff; } .k-legende .k-p { --f: #ffb29a; } .k-legende .k-s { --f: #a5d5fb; }
+@media (max-width: 620px) { .ly-karte-svg .k-schild rect { stroke: transparent; stroke-width: 3; } .ly-k-karte { overflow: auto; } .ly-karte-svg { width: 190%; max-width: none; max-height: none; } }
+/* Hoher Kontrast */
+.ly-kontrast .ly-ebene:is([data-art="sport"], [data-art="garderobe"], [data-art="jahr"], [data-art="raus"], [data-art="karte"]) > .ly-karte { background: #000; box-shadow: 0 0 0 2px #fff; }
+.ly-ebene[data-art="garderobe"] { background: linear-gradient(90deg, rgba(10, 12, 24, .5), rgba(10, 12, 24, 0) 62%) !important; }
+.ly-k-titel .ly-t-name span, .ly-boot .ly-t-name span { display: block; margin-top: 6px; }
+/* Lernen und Brett: gleicher Grund wie die anderen Menüs */
+.ly-ebene[data-art="km"] { background: rgba(10, 12, 24, .66); } .ly-karte.ly-k-km { background: linear-gradient(180deg, #1c2136, #141828); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 60px rgba(0, 0, 0, .45); width: min(860px, 96vw); }
+.ly-k-km .ly-btn:not(.ly-primaer) { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); } .km-code input { background: #0d1020; }
+.k-feld { overflow: auto; border-radius: 16px; -webkit-overflow-scrolling: touch; }
+@media (max-width: 620px) { .ly-k-karte { overflow: visible; } .ly-karte-svg { width: 230%; } .k-legende { gap: 12px; font-size: 13px; } .ly-jahr { grid-template-columns: 1fr 1fr; } .ly-k-jahr h2 { font-size: 24px; } }
+@media (max-height: 480px) and (orientation: landscape) { .ly-karte.ly-k-karte { padding: 8px 10px; } .ly-k-karte h2 { font-size: 19px; margin: 6px 56px 8px 6px; } .k-legende { display: none; } .ly-karte-svg { max-height: calc(100vh - 92px); } .ly-ebene[data-art="karte"] { padding: 6px; } .ly-pause-gross button { min-height: 92px; } }

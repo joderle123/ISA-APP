@@ -5,6 +5,9 @@ import { BAER_SVG } from './anhaenger.js';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+import { symbol } from './symbole.js';
+import { kartenSvg } from './karte.js';
+import { SPORTBILD } from './sportbilder.js';
 export function createUI({ root, input, speech }) {
   const hud = el('div', 'ly-hud'); root.appendChild(hud);
   // Kino-Balken im Gespräch (oben/unten, schmal) – mehr Film, weniger Menü
@@ -17,7 +20,20 @@ export function createUI({ root, input, speech }) {
   const hinweis = el('button', 'ly-hinweis'); hinweis.type = 'button'; hinweis.hidden = true; hud.appendChild(hinweis);
   const toastBox = el('div', 'ly-toasts'); hud.appendChild(toastBox);
   const bingo = el('div', 'ly-bingo hud-interactive'); bingo.hidden = true; hud.appendChild(bingo);
-  const knoepfe = el('div', 'ly-knoepfe', '<button type="button" data-k="mission" title="Lernen: Prüfungs-Training, Kompass, Codes" aria-label="Lernen"><span>🎟</span></button><button type="button" data-k="sport" title="Sport: jedes Spiel von überall starten" aria-label="Sport"><span>⚽</span></button><button type="button" data-k="garderobe" title="Garderobe (G)" aria-label="Garderobe"><span>👕</span><i class="ly-badge" hidden></i></button><button type="button" data-k="fahrt" title="Fahren: R = Skateboard, T = Trottinette" aria-label="Fahren">🛹</button><button type="button" data-k="foto" title="Fotomodus (C)" aria-label="Fotomodus">📷</button><button type="button" data-k="raus" title="Kurz raus (P)" aria-label="Kurz raus">⏸</button><button type="button" data-k="journal" title="Mein Jahr (Tab)" aria-label="Mein Jahr">📒</button><button type="button" data-k="vollbild" title="Vollbild" aria-label="Vollbild" hidden><span>⤢</span></button>'); hud.appendChild(knoepfe);
+// Leiste oben rechts: fünf Knöpfe, was man selten braucht, liegt unter „Mehr“
+  const kn = (k, sy, titel, name, text, zusatz = '') => '<button type="button" data-k="' + k + '" title="' + titel + '" aria-label="' + name + '"' + (k === 'vollbild' ? ' hidden' : '') + '>' + symbol(sy) + (text ? '<b>' + text + '</b>' : '') + zusatz + '</button>';
+  const knoepfe = el('div', 'ly-knoepfe',
+    kn('mission', 'lernen', 'Lernen: Prüfungs-Training, Kompass, Codes', 'Lernen') + kn('sport', 'sport', 'Sport: jedes Spiel von überall starten', 'Sport') +
+    kn('fahrt', 'fahrt', 'Fahren: R = Skateboard, T = Trottinette', 'Fahren') + kn('raus', 'pause', 'Kurz raus (P)', 'Kurz raus') +
+    kn('mehr', 'mehr', 'Mehr', 'Mehr', '', '<i class="ly-badge" hidden></i>') +
+    '<div class="ly-mehr">' + kn('garderobe', 'kleidung', 'Garderobe (G)', 'Garderobe', 'Garderobe', '<i class="ly-badge" hidden></i>') + kn('journal', 'jahr', 'Mein Jahr (Tab)', 'Mein Jahr', 'Mein Jahr') +
+    kn('foto', 'foto', 'Fotomodus (C)', 'Fotomodus', 'Fotomodus') + kn('vollbild', 'voll', 'Vollbild', 'Vollbild', 'Vollbild') + '</div>');
+  const mehrKn = knoepfe.querySelector('[data-k="mehr"]'); mehrKn.setAttribute('aria-expanded', 'false');
+  const mehr = (an) => { knoepfe.classList.toggle('offen', an); mehrKn.setAttribute('aria-expanded', String(an)); };
+  mehrKn.onclick = () => mehr(!knoepfe.classList.contains('offen'));
+  document.addEventListener('pointerdown', (e) => { if (knoepfe.classList.contains('offen') && !(e.target.closest && e.target.closest('[data-k="mehr"], .ly-mehr'))) mehr(false); }, true);
+  knoepfe.querySelector('.ly-mehr').addEventListener('click', () => mehr(false));
+  hud.appendChild(knoepfe);
   const mutEl = el('div', 'ly-mut'); mutEl.hidden = true; hud.appendChild(mutEl);   // Anspannung während einer Mutprobe
   const anzEl = el('div', 'ly-anz'); anzEl.hidden = true; hud.appendChild(anzEl);
   const pultEl = el('div', 'ly-pult'); pultEl.hidden = true; hud.appendChild(pultEl);   // Steuerpult: welches Gefühl sitzt am Steuer (0–10)
@@ -29,13 +45,13 @@ export function createUI({ root, input, speech }) {
   // Touch: Joystick-Bild und Aktionsknopf
   const stick = el('div', 'ly-stick', '<span></span>'); hud.appendChild(stick);
   const akt = el('button', 'ly-akt', 'E'); akt.type = 'button'; akt.setAttribute('aria-label', 'Reden / weiter'); hud.appendChild(akt);
-  const emoKn = el('button', 'ly-emo hud-interactive', '🙌'); emoKn.type = 'button'; emoKn.title = 'Emotes (X)'; emoKn.setAttribute('aria-label', 'Emotes'); hud.appendChild(emoKn);
+  const emoKn = el('button', 'ly-emo hud-interactive', symbol('gruss')); emoKn.type = 'button'; emoKn.title = 'Emotes (X)'; emoKn.setAttribute('aria-label', 'Emotes'); hud.appendChild(emoKn);
   emoKn.onclick = () => { if (ebene.hidden && !dialogOffen) ui.onEmote && ui.onEmote(); };
   let dialogOffen = false, weiterFn = null, wahlFn = null, wahlReihe = [];
   const ui = { dialogOffen: () => dialogOffen || !ebene.hidden, onJournal: null, onAktion: null, onRaus: null };
 
   // ---------- Auftrag, Raum, Uhr, Hinweis, Toasts ----------
-  let letztesZiel = '';
+  let letztesZiel = '', auftragSeit = 0;
   ui.blende = (text) => new Promise((ok) => { blende.querySelector('.ly-blende-t').textContent = text || ''; blende.classList.add('an'); setTimeout(ok, 280); });
   // Kapitel-Vorspann (Kino): Balken oben und unten, Kapitelnummer, Titel, ein Satz – die Kamera fährt dazu über die Schule.
   // Läuft ~5,5 s, E / Enter / Leertaste / Klick überspringt. HUD ist solange aus.
@@ -258,8 +274,8 @@ export function createUI({ root, input, speech }) {
   ui.auftrag = ({ kapitel, titel, ziel, dist, ort = false } = {}) => {   // ort: Raum-Hinweis (kein Auftrag, kein Haken beim Wechsel)
     if (!titel) { auftrag.hidden = true; return; }
     const erledigt = !ort && letztesZiel && ziel && ziel !== letztesZiel && !auftrag.hidden;
-    auftrag.hidden = false; auftrag.classList.remove('ruhe');
-    auftrag.innerHTML = '<div class="ly-a-kap">' + esc(kapitel) + ' <button type="button" class="ly-a-vor" aria-label="Ziel vorlesen">🔊</button>' + (ui.onKarte ? '<button type="button" class="ly-a-vor ly-a-karte" aria-label="Karte">🗺️</button>' : '') + '</div><div class="ly-a-titel">' + esc(titel) + '</div>' +
+    auftrag.hidden = false; auftrag.classList.remove('ruhe'); auftrag.classList.toggle('ort', !!ort); auftragSeit = performance.now();
+    auftrag.innerHTML = '<div class="ly-a-kap">' + esc(kapitel) + ' <button type="button" class="ly-a-vor" aria-label="Ziel vorlesen">' + symbol('ton') + '</button>' + (ui.onKarte ? '<button type="button" class="ly-a-vor ly-a-karte" aria-label="Karte">' + symbol('karte') + '</button>' : '') + '</div><div class="ly-a-titel">' + esc(titel) + '</div>' +
       (erledigt ? '<div class="ly-a-alt" aria-hidden="true"><span class="ly-a-haken">✓</span>' + esc(letztesZiel) + '</div>' : '') +
       '<div class="ly-a-ziel' + (erledigt ? ' neu' : '') + (ort ? ' ort' : '') + '">' + (ort ? '' : '<span class="ly-a-punkt"></span>') + esc(ziel) +
       (dist != null ? ' <span class="ly-a-dist">' + Math.round(dist) + ' m</span>' : '') + '</div>';
@@ -276,7 +292,8 @@ export function createUI({ root, input, speech }) {
   ui.dist = (d) => { const s = auftrag.querySelector('.ly-a-dist'); const z = auftrag.querySelector('.ly-a-ziel'); if (!z) return; if (d == null) { if (s) s.remove(); return; } if (s) s.textContent = Math.round(d) + ' m'; else z.insertAdjacentHTML('beforeend', ' <span class="ly-a-dist">' + Math.round(d) + ' m</span>'); };
   // Beim Laufen schrumpft die Ziel-Box auf eine Zeile (Welt vorne), beim Stehenbleiben kommt sie zurück
   ui.auftragPuls = () => { auftrag.classList.remove('puls'); void auftrag.offsetWidth; auftrag.classList.add('puls'); setTimeout(() => auftrag.classList.remove('puls'), 4200); };
-  ui.auftragRuhe = (an) => { if (auftrag.classList.contains('ruhe') !== !!an) auftrag.classList.toggle('ruhe', !!an); };
+  auftrag.addEventListener('click', () => { auftragSeit = performance.now(); auftrag.classList.remove('ruhe'); });   // Namen antippen: Erklärung noch einmal
+  ui.auftragRuhe = (an) => { if (auftrag.classList.contains('ort')) an = performance.now() - auftragSeit > 6000; if (auftrag.classList.contains('ruhe') !== !!an) auftrag.classList.toggle('ruhe', !!an); };
   let raumT = 0;
   ui.raum = (name) => { raum.textContent = name; raum.classList.remove('an'); void raum.offsetWidth; raum.classList.add('an'); clearTimeout(raumT); raumT = setTimeout(() => raum.classList.remove('an'), 2600); };
   ui.uhr = (h, tag) => { const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); uhr.textContent = (tag ? tag.slice(0, 2) + ' ' : '') + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
@@ -331,10 +348,9 @@ export function createUI({ root, input, speech }) {
   };
   // „Mein Jahr“: Rückblick als bunte Karten (wie ein Jahres-Rückblick in Apps) – nur Spielstand, nichts Persönliches
   ui.meinJahr = ({ titel, unter, karten, pass = [] }) => new Promise((ok) => {
-    const k = ebeneAuf('jahr', '<div class="ly-t-kicker">' + esc(unter) + '</div><h2>' + esc(titel) + '</h2><div class="ly-jahr">' +
+    const k = ebeneAuf('jahr', '<button type="button" class="ly-zu" data-a="w" aria-label="Schließen">✕</button><div class="ly-t-kicker">' + esc(unter) + '</div><h2>' + esc(titel) + '</h2><div class="ly-jahr">' +
       karten.map((x, i) => '<div class="ly-jahr-k" style="--f:' + esc(x.farbe || '#2f6db0') + ';animation-delay:' + (i * 0.06).toFixed(2) + 's"><span class="ly-jahr-sy">' + x.sy + '</span><small>' + esc(x.titel) + '</small><b>' + esc(x.wert) + '</b>' + (x.text ? '<i>' + esc(x.text) + '</i>' : '') + '</div>').join('') +
-      '</div>' + (pass.length ? '<h3 class="ly-jahr-h">🏅 Abzeichen ' + pass.filter((x) => x.hat).length + ' von ' + pass.length + '</h3><ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + (x.hat ? x.sy : '❔') + '</i><b>' + esc(x.hat ? x.t : '???') + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>' : '') +
-      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button></div>');
+      '</div>' + (pass.length ? '<h3 class="ly-jahr-h">🏅 Abzeichen ' + pass.filter((x) => x.hat).length + ' von ' + pass.length + '</h3><ul class="ly-pass">' + pass.map((x) => '<li class="' + (x.hat ? 'hat' : '') + '"><i>' + (x.hat ? x.sy : '❔') + '</i><b>' + esc(x.hat ? x.t : '???') + '</b><small>' + esc(x.hinweis) + '</small></li>').join('') + '</ul>' : ''));
     beimZu = ok;
     k.querySelector('[data-a="w"]').onclick = () => ebeneZu();
   });
@@ -542,9 +558,11 @@ export function createUI({ root, input, speech }) {
     const ch = c ? '<div class="ly-sport-ch' + (c.erledigt ? ' ok' : '') + '"><span class="sy">' + (c.erledigt ? '✅' : '🏅') + '</span><div><b>Sport-Challenge heute</b><span>' + esc(c.sy + ' ' + c.text) + '</span></div><i>' + (c.erledigt ? 'Geschafft!' : c.rest > 1 ? 'Noch ' + c.rest : '') + (c.anzahl ? '<small>' + c.anzahl + ' insgesamt</small>' : '') + '</i></div>' : '';
     const r = o.rang, pz = r && r.naechster ? Math.round(100 * (r.siege - r.von) / Math.max(1, r.bis - r.von)) : 100;
     const rang = r ? '<div class="ly-sport-rang"><span class="sy">' + r.sy + '</span><div><b>' + esc(r.name) + '</b><i><u style="width:' + pz + '%"></u></i><small>' + r.siege + ' Siege' + (r.naechster ? ' · nächster Rang: ' + r.nsy + ' ' + esc(r.naechster) + ' (' + r.bis + ')' : ' · höchster Rang!') + '</small></div></div>' : '';
-    const k = ebeneAuf('sport', '<h2>⚽ Sport</h2>' + rang + ch + '<p class="ly-leer">Tipp ein Spiel an. Du gehst direkt hin.</p><div class="ly-sport">' +
-      liste.map((x, i) => '<button type="button" data-i="' + i + '"' + (x.ch ? ' class="ch"' : '') + '><span class="sy">' + x.sy + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>').join('') + '</div>' +
-      '<div class="ly-t-knoepfe"><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button><button type="button" class="ly-btn" data-a="zu">Zurück</button></div>');
+    const GRUPPEN = [['Auf dem Platz', ['streetball', 'basket5', 'fussball5', 'volley', 'korb', 'elfmeter', 'tischtennis', 'ballrunde']], ['Tempo und Tricks', ['downhill', 'snow', 'skate', 'eisSlalom', 'schnee']], ['Pausenraum', ['kicker', 'billard', 'darts', 'tanzen']], ['Turniere', ['turnier', 'klasse']]];
+    const id = (x) => (x.e && x.e.tu) || x.spezial, zu = (x) => /^🔒/.test(x.x || '');
+    const kachel = (x) => { const b = SPORTBILD[id(x)]; return '<button type="button" data-i="' + liste.indexOf(x) + '" class="' + (x.ch ? 'ch ' : '') + (zu(x) ? 'zu ' : '') + (b ? '' : 'ohne') + '"' + (b ? ' style="background-image:url(' + b + ')"' : '') + '>' + (b ? '' : '<span class="sy">' + x.sy + '</span>') + '<span class="t"><b>' + esc(x.t) + '</b><small>' + esc(x.x || '') + '</small></span>' + (x.rek ? '<em>' + esc(x.rek) + '</em>' : '') + '</button>'; };
+    const k = ebeneAuf('sport', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="ly-sport-kopf"><h2>Sport</h2><button type="button" class="ly-btn ly-btn-karte" data-a="karte">🃏 Meine Spielerkarte</button></div><div class="ly-sport-oben">' + rang + ch + '</div>' +
+      GRUPPEN.map(([t, ids]) => { const l = ids.map((i) => liste.find((x) => id(x) === i)).filter(Boolean); return l.length ? '<h3>' + t + '</h3><div class="ly-sport">' + l.map(kachel).join('') + '</div>' : ''; }).join(''));
     const fertig = (w) => { ebeneZu(); ok(w); };
     k.querySelector('[data-a="karte"]').onclick = () => fertig({ karte: true });
     k.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => fertig(liste[+b.dataset.i]); });
@@ -562,7 +580,7 @@ export function createUI({ root, input, speech }) {
     k.querySelector('[data-a="ok"]').onclick = () => ebeneZu();
   });
   knoepfe.querySelector('[data-k="garderobe"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onGarderobe && ui.onGarderobe(); };
-  ui.garderobeNeu = (n) => { const b = knoepfe.querySelector('[data-k="garderobe"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };
+  ui.garderobeNeu = (n) => { knoepfe.querySelectorAll('[data-k="garderobe"] .ly-badge, [data-k="mehr"] .ly-badge').forEach((b) => { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); }); };
   ui.handyNeu = (n) => { const b = knoepfe.querySelector('[data-k="handy"] .ly-badge'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n || ''); };
   knoepfe.querySelector('[data-k="foto"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onFoto && ui.onFoto(); };
   knoepfe.querySelector('[data-k="fahrt"]').onclick = () => { if (ebene.hidden && !dialogOffen) ui.onFahrt && ui.onFahrt(null); };   // tippen: Brett → Trottinette → absteigen
@@ -651,7 +669,7 @@ export function createUI({ root, input, speech }) {
       (gespeichert ? '<button type="button" class="ly-btn ly-primaer" data-a="weiter">In die Schule</button><button type="button" class="ly-btn" data-a="neu">Neu anfangen</button>' : '<button type="button" class="ly-btn ly-primaer" data-a="neu">Los geht’s</button>') +
       '</div>' +
       // Sofort ein Training oder Kompass-Kapitel starten – ohne in die Schule zu gehen (Jetons landen im Spielstand dieses Platzes)
-      '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Training oder Kompass direkt, ohne in die Schule zu gehen. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Training oder Kompass direkt, ohne in die Schule zu gehen. Du brauchst nur einen Namen.') + '</small></div><p class="ly-t-fuss">' + (matchMedia('(pointer: coarse)').matches ? 'Links wischen: laufen · Rechts wischen: schauen · Knopf: reden · 🙌: Emotes · 📒: Mein Jahr' : 'WASD / Pfeile laufen · Maus ziehen = umschauen · E = benutzen · H = winken · X = Emotes · Tab = Mein Jahr') + '</p>' +
+      '<div class="ly-t-code"><button type="button" class="ly-btn" data-a="code">🎟 Code eingeben</button><small>' + (gespeichert ? 'Training oder Kompass direkt, ohne in die Schule zu gehen. Jetons gehen an <b>' + esc(platzName()) + '</b>.' : 'Training oder Kompass direkt, ohne in die Schule zu gehen. Du brauchst nur einen Namen.') + '</small></div>' +
       '<button type="button" class="ly-link" data-a="einst">⚙ Einstellungen (Textgröße, Vorlesen)</button>' +
       (lehrer ? '<button type="button" class="ly-link" data-a="lehrer">Für Lehrpersonen: eigene Aufgaben</button>' : '') + sprachWahl());
     k.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { platz = +b.dataset.p; gespeichert = wechsle(platz); zeigeTitel(); }; });
@@ -1109,7 +1127,7 @@ export function createUI({ root, input, speech }) {
     };
     const zeig = () => {
       const hab = daten.filter((x) => x.hab).length, j = jetons();
-      const lv = stufe ? '<div class="ly-gd-level"><b>⭐ Dorf-Level ' + stufe.level + '</b><span class="ly-gd-balken"><i style="width:' + Math.round(stufe.anteil * 100) + '%"></i></span><small>' + (stufe.naechste == null ? 'Höchstes Level erreicht!' : 'Noch ' + stufe.fehlt + ' Jetons bis Level ' + (stufe.level + 1) + (stufe.preis ? ' · dann: ' + esc(stufe.preis) : '') + ' · Jetons gibt es für Lernen und Aufgaben') + (stufe.pokale != null ? ' · 🏆 ' + stufe.pokale + ' von 10 Pokalen' : '') + '</small></div>' : '';
+      const lv = stufe ? '<div class="ly-gd-level"><b>⭐ Level ' + stufe.level + '</b><span class="ly-gd-balken"><i style="width:' + Math.round(stufe.anteil * 100) + '%"></i></span><small>' + (stufe.naechste == null ? 'Höchstes Level erreicht!' : 'Noch ' + stufe.fehlt + ' Jetons bis Level ' + (stufe.level + 1) + (stufe.preis ? ' · dann: ' + esc(stufe.preis) : '') + ' · Jetons gibt es für Lernen und Aufgaben') + (stufe.pokale != null ? ' · 🏆 ' + stufe.pokale + ' von 10 Pokalen' : '') + '</small></div>' : '';
       const wo = woche && woche.length ? '<div class="ly-gd-woche"><b>📅 Wochenaufgaben</b>' + woche.map((a) => '<span class="' + (a.fertig ? 'ok' : '') + '">' + (a.fertig ? '✅' : a.sy) + ' ' + esc(a.text) + ' <i>' + a.ist + '/' + a.soll + '</i></span>').join('') + '</div>' : '';
       const imShop = reiter === 'shop';
       const shopListe = daten.filter((x) => x.preis).map((x, i) => ({ x, i, rang: x.hab ? 3 : x.sperre ? 2 : x.preis <= j ? 0 : 1 })).sort((a, b) => a.rang - b.rang || a.x.preis - b.x.preis || a.i - b.i).map((o) => o.x);
@@ -1118,7 +1136,7 @@ export function createUI({ root, input, speech }) {
         '<div class="ly-gd-reiter">' + reiterAlle.map(([a, t]) => '<button type="button" class="ly-ed-wort' + (a === reiter ? ' an' : '') + '" data-r="' + a + '">' + t + (daten.some((x) => x.art === a && x.neu) ? ' •' : '') + '</button>').join('') + '</div>' +
         (imShop ? '<p class="ly-gd-shopinfo">Hier kaufst du mit deinen Jetons. Faire Regeln: keine Zufallskisten, keine Angebote auf Zeit – was du kaufst, bleibt für immer. Manche Teile gibt es erst später in der Geschichte.</p>' : '') +
         '<div class="ly-gd-gitter">' + sichtbar.map((x) => karte(x, j)).join('') + '</div>' +
-        '<p class="ly-leer">' + (imShop ? 'Gekauftes findest du auch in seinem Reiter (z. B. 🧣 Hals). ' : 'Fast alles hier wird verdient – durch Nebenaufgaben im Dorf. Kein Zufall, kein echtes Geld. ') + '← → dreht die Ansicht.</p>' +
+        '<p class="ly-leer">' + (imShop ? 'Gekauftes findest du auch in seinem Reiter (z. B. 🧣 Hals). ' : 'Alles hier verdienst du dir, durch Lernen und durch Spielen. Kein Zufall, kein echtes Geld. ') + '← → dreht die Ansicht.</p>' +
         '<div class="ly-t-knoepfe"><button type="button" class="ly-btn" data-a="zufall" title="Nur aus deinen Teilen">🎲 Zufalls-Look</button><button type="button" class="ly-btn ly-primaer" data-a="ok">Fertig <kbd>G</kbd></button></div>');
       k.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { reiter = b.dataset.r; frage = null; zeig(); }; });
       k.querySelectorAll('[data-id]').forEach((b) => { b.onclick = async () => {
@@ -1508,19 +1526,11 @@ export function createUI({ root, input, speech }) {
     ['BEE SECURE 8002 1234', 'Hilfe bei Problemen im Internet. Gratis. Echt, nicht im Spiel.'],
   ];
   // Karte (AAA: Orientierung): alle Räume mit Namen, die eigene Position mit Blickrichtung, das Ziel als Stern
-  ui.karte = ({ raeume, ich, ziele = [], titel = '', marken = [], hin = null }) => {   // hin(id): Raum antippen = dorthin
-    const alle = raeume.concat(ziele.concat(marken).map((z) => ({ x0: z.x, x1: z.x, z0: z.z, z1: z.z })), [{ x0: ich.x, x1: ich.x, z0: ich.z, z1: ich.z }]);
-    let x0 = Math.min(...alle.map((r) => r.x0)) - 8, x1 = Math.max(...alle.map((r) => r.x1)) + 8, z0 = Math.min(...alle.map((r) => r.z0)) - 8, z1 = Math.max(...alle.map((r) => r.z1)) + 8;
-    const w = x1 - x0, h = z1 - z0;
-    const rect = (r) => '<rect' + (hin && r.id ? ' class="k-tipp" data-hin="' + r.id + '" role="button" tabindex="0" aria-label="' + esc(r.name || r.id) + '"' : '') + ' x="' + (r.x0 - x0) + '" y="' + (r.z0 - z0) + '" width="' + (r.x1 - r.x0) + '" height="' + (r.z1 - r.z0) + '" rx="0.8"/>';
-    const name = (r) => { const bw = r.x1 - r.x0, bh = r.z1 - r.z0; if (bw < 6 || bh < 3.5) return ''; const fs = Math.min(3.2, bw / Math.max(4, r.name.length) * 1.6); return '<text x="' + ((r.x0 + r.x1) / 2 - x0) + '" y="' + ((r.z0 + r.z1) / 2 - z0 + fs * 0.35) + '" font-size="' + fs.toFixed(2) + '">' + esc(r.name) + '</text>'; };
-    const ichSvg = '<g transform="translate(' + (ich.x - x0) + ',' + (ich.z - z0) + ') rotate(' + (180 - ich.yaw * 180 / Math.PI) + ')"><circle r="3.2" class="k-ich-hof"/><path d="M0,-3.6 L2.4,2.6 L0,1.4 L-2.4,2.6 Z" class="k-ich"/></g>';
-    const markeSvg = marken.map((m) => '<g transform="translate(' + (m.x - x0) + ',' + (m.z - z0) + ')">' + (hin && m.hin ? '<rect x="-7" y="-5.4" width="14" height="8" rx="2" class="k-tipp k-tipp-m" data-hin="' + m.hin + '" role="button" tabindex="0" aria-label="' + esc(m.t) + '"/>' : '') + '<circle r="1.1" class="k-marke"/><text y="-2" font-size="2.6" class="k-marke-t">' + esc(m.t) + '</text></g>').join('');
-    const zielSvg = ziele.map((z) => '<g transform="translate(' + (z.x - x0) + ',' + (z.z - z0) + ')"><circle r="3.4" class="k-ziel-ring"/><text y="1.6" font-size="4.6" class="k-ziel">★</text></g>').join('');
-    const k = ebeneAuf('karte', '<div class="ly-t-kicker">Karte · Annexe Junglinster</div><h2>' + esc(titel || 'Wo bin ich?') + '</h2>' +
-      '<svg class="ly-karte-svg" viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="Karte der Schule">' +
-      '<rect width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" class="k-hof"/><g class="k-raum">' + raeume.map(rect).join('') + '</g><g class="k-name">' + raeume.map(name).join('') + '</g>' + markeSvg + zielSvg + ichSvg + '</svg>' +
-      '<p class="ly-leer">' + (hin ? '👆 Tipp auf einen Raum, und du bist da.' : '➤ Du · ★ Dein Ziel · Taste M oder Esc schließt die Karte.') + '</p><button type="button" class="ly-btn ly-primaer" data-a="w">Schließen</button>');
+  ui.karte = ({ raeume, ich, ziele = [], titel = '', marken = [], hin = null, winter = false, eis = false }) => {   // hin(id): Raum antippen = dorthin
+    const k = ebeneAuf('karte', '<button type="button" class="ly-zu" data-a="w" aria-label="Schließen">✕</button><h2>' + esc(titel || 'Wo bin ich?') + '<small>' + (hin ? 'Tipp auf einen Ort, und du bist da.' : '➤ Du · ★ Dein Ziel · Taste M oder Esc schließt die Karte.') + '</small></h2>' +
+      '<div class="k-feld">' + kartenSvg({ raeume, ich, ziele, marken, hin, winter, eis }) + '</div>' +
+      '<div class="k-legende"><span class="k-l">Lernen</span><span class="k-k">Kompass</span><span class="k-p">Pause</span><span class="k-s">Sport</span></div>');
+    const feld = k.querySelector('.k-feld'); feld.scrollLeft = (ich.x + 107) / 174 * feld.scrollWidth - feld.clientWidth / 2;   // Handy hochkant: Karte ist breiter als das Bild, mit der eigenen Position in der Mitte
     if (hin) k.querySelectorAll('[data-hin]').forEach((b) => { b.addEventListener('click', () => hin(b.dataset.hin)); b.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); hin(b.dataset.hin); } }); });
     k.querySelector('[data-a="w"]').onclick = ebeneZu;
   };
@@ -1534,13 +1544,13 @@ export function createUI({ root, input, speech }) {
       ['📚', 'Lernen bringt Jetons', 'In Saal 1.04 und 1.06 lernst du am eigenen Platz und übst an der Tafel für den Modultest (Deutsch, Mathe, Français).',
         ['Lektion fertig = Jetons', 'Prüfungs-Training: Lernen → Üben → Wie im Test', 'Deine Lehrperson sieht, was du geschafft hast']],
       ['🧭', 'Kompass in der Aula', 'Vor der Bühne spielst du die Kompass-Kapitel: über dich, Gefühle, Freunde, Stress und mehr. Kurze Spiele statt langer Texte.',
-        ['Code von der Tafel eintippen (🎟) oder in der Aula wählen', 'Am Ende: Kapitel-Check und dein Blatt', 'Auch Kompass bringt Jetons']],
-      ['💰', 'Was du mit Jetons machst', 'Jetons gibt es nur fürs Lernen. Damit kaufst du im Shop am Spind (👕) Kappen, Schuhe, Outfits und sogar ein Haustier.',
-        ['Mehr Jetons = höheres Level, neue Sachen werden frei', 'Im ⚽-Menü: Schneeballschlacht freischalten', 'Sport bringt keine Jetons, macht aber Spaß']],
+        ['Code von der Tafel eintippen (Buch oben rechts) oder in der Aula wählen', 'Am Ende: Kapitel-Check und dein Blatt', 'Auch Kompass bringt Jetons']],
+      ['💰', 'Was du mit Jetons machst', 'Jetons gibt es nur fürs Lernen. Damit kaufst du im Shop an deinem Spind Kappen, Schuhe, Outfits und sogar ein Haustier.',
+        ['Mehr Jetons = höheres Level, neue Sachen werden frei', 'Im Sport-Menü: Snowboard und Schneeballschlacht freischalten', 'Sport bringt keine Jetons, macht aber Spaß']],
       ['⚽', 'Pause: Sport und Spiele', 'Im Hof, auf dem Stade und in der Kantine gibt es Basketball, Fußball, Elfmeter, Skaten, Tischtennis, Kicker, Billard und Darts.',
-        ['⚽ oben: jedes Spiel von überall starten', '🛹: Skateboard oder Trottinette fahren', '🏅 Jeden Tag eine Sport-Challenge, Sport-Rang von Rookie bis Ikone', '🏆 Pausen-Turnier, 🔥 Rivale des Tages und 🃏 Spielerkarte im ⚽-Menü']],
+        ['Ball oben rechts: jedes Spiel von überall starten', 'Brett oben rechts: Skateboard oder Trottinette fahren', '🏅 Jeden Tag eine Sport-Challenge, Sport-Rang von Rookie bis Ikone', '🏆 Pausen-Turnier, 🔥 Rivale des Tages und 🃏 Spielerkarte im Sport-Menü']],
       ['🎯', 'Dein erstes Ziel', 'Geh zum Brett in der Halle (links). Dort steht, was deine Lehrperson für dich vorbereitet hat.',
-        ['📌 Brett: Auftrag, Mein Jahr, Wo ist was?', '⏸ Kurz raus: Pause, Hilfe, diese Erklärung', '📒 Mein Jahr: alles, was du geschafft hast']],
+        ['📌 Brett: Auftrag, Mein Jahr, Wo ist was?', 'Pause-Zeichen oben rechts: durchatmen, Hilfe, diese Erklärung', 'Oben unter „Mehr“: Mein Jahr mit allem, was du geschafft hast']],
     ];
     let i = 0, zu = false;
     const fertig = () => { if (zu) return; zu = true; document.removeEventListener('keydown', taste, true); ebeneZu(); ok(); };
@@ -1566,23 +1576,13 @@ export function createUI({ root, input, speech }) {
     const ende = () => { if (zu) return; zu = true; ui.rausZu = null; ebeneZu(); ok(); };
     ui.rausZu = ende;
     const start = () => {
-      const k = ebeneAuf('raus', '<div class="ly-t-kicker">Kurz raus</div><h2>Kurze Pause.</h2><p class="ly-leer">Was hilft dir gerade?</p><div class="ly-d-optionen">' +
-        '<button type="button" data-w="atem"><kbd>1</kbd><span>Atmen mit dem Kreis</span></button>' +
-        '<button type="button" data-w="sinne"><kbd>2</kbd><span>🖐 Drei Dinge suchen</span></button>' +
-        (ui.bodyscanFrei && ui.bodyscanFrei() ? '<button type="button" data-w="scan"><kbd>🧍</kbd><span>Bodyscan: Füße bis Kopf</span></button>' : '') +
-        '<button type="button" data-w="zu"><kbd>3</kbd><span>Zurück ins Spiel</span></button>' +
-        '<button type="button" data-w="ziel"><kbd>📍</kbd><span>Was soll ich gerade tun?</span></button>' +
-        '<button type="button" data-w="einf"><kbd>❔</kbd><span>So funktioniert das Spiel</span></button>' +
-        (ui.onKarte ? '<button type="button" data-w="karte"><kbd>🗺️</kbd><span>Karte</span></button>' : '') +
-        (ui.onGarderobe ? '<button type="button" data-w="garderobe"><kbd>👕</kbd><span>Garderobe: Belohnungen anziehen (G)</span></button>' : '') +
-        (ui.onTraining ? '<button type="button" data-w="training"><kbd>🎯</kbd><span>Kompass-Training</span></button>' : '') +
-        (ui.onMeinJahr ? '<button type="button" data-w="jahr"><kbd>📒</kbd><span>Mein Jahr: Rückblick</span></button>' : '') +
-        (VERLAUF.length ? '<button type="button" data-w="verlauf"><kbd>💬</kbd><span>Was wurde gesagt?</span></button>' : '') +
-        '<button type="button" data-w="lexikon"><kbd>📖</kbd><span>Was bedeutet …?</span></button>' +
-        '<button type="button" data-w="hilfe"><kbd>🆘</kbd><span>Hilfe holen (echt, nicht im Spiel)</span></button>' +
-        '<button type="button" data-w="fest"><kbd>↺</kbd><span>Ich stecke fest</span></button>' +
-        '<button type="button" data-w="einst"><kbd>⚙</kbd><span>Einstellungen</span></button>' +
-        (sagtListe().length ? '<button type="button" data-w="sagt"><kbd>4</kbd><span>„Sagt keiner so“ – ' + sagtListe().length + ' Sätze</span></button>' : '') + '</div>');
+      const kl = (w, z, t) => '<button type="button" data-w="' + w + '"><kbd>' + z + '</kbd><span>' + t + '</span></button>';
+      const k = ebeneAuf('raus', '<div class="ly-t-kicker">Kurz raus</div><h2>Kurze Pause.</h2><p class="ly-leer">Was hilft dir gerade?</p><div class="ly-d-optionen ly-pause-gross">' +
+        kl('atem', '◯', 'Atmen mit dem Kreis') + kl('sinne', '🖐', 'Drei Dinge suchen') + (ui.bodyscanFrei && ui.bodyscanFrei() ? kl('scan', '🧍', 'Bodyscan: Füße bis Kopf') : '') +
+        '</div><button type="button" class="ly-btn ly-primaer ly-pause-zu" data-w="zu">Zurück ins Spiel</button><div class="ly-d-optionen ly-pause-klein">' +
+        kl('ziel', '📍', 'Was soll ich gerade tun?') + kl('fest', '↺', 'Ich stecke fest') + (ui.onKarte ? kl('karte', '🗺️', 'Karte') : '') + kl('einf', '❔', 'So funktioniert das Spiel') +
+        kl('lexikon', '📖', 'Was bedeutet …?') + kl('einst', '⚙', 'Einstellungen') + (VERLAUF.length ? kl('verlauf', '💬', 'Was wurde gesagt?') : '') + (sagtListe().length ? kl('sagt', '4', '„Sagt keiner so“ – ' + sagtListe().length + ' Sätze') : '') +
+        kl('hilfe', '🆘', 'Hilfe holen (echt, nicht im Spiel)') + '</div>');
       k.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => wahl(b.dataset.w); });
       // Die Ziffern auf den Knöpfen funktionieren auch wirklich (vorher nur Dekoration)
       const ziffer = (e) => { if (!ebene.contains(k)) { document.removeEventListener('keydown', ziffer, true); return; }
@@ -1752,7 +1752,7 @@ export function createUI({ root, input, speech }) {
     const k = ebeneAuf('lern', lernKopf(titel, 'Hör gut zu.', '') + '<div class="ly-ho"><button type="button" class="ly-ho-play" data-a="play">🔊 Anhören</button><p class="ly-ho-text" hidden></p><h3 class="ly-ho-frage"></h3><div class="ly-d-optionen"></div></div><div class="ly-sb-fuss"></div>');
     let nr = 0, fehler = 0, versucht = false;
     const kannSprechen = !!(speech && speech.available);
-    const sag = () => { const it = items[nr]; if (kannSprechen) speech.speak(it.sagen, { interrupt: true }); else { const t = k.querySelector('.ly-ho-text'); t.hidden = false; t.textContent = '„' + it.sagen + '“'; } };
+    const sag = () => { const it = items[nr]; if (!it) return; if (kannSprechen) speech.speak(it.sagen, { interrupt: true }); else { const t = k.querySelector('.ly-ho-text'); t.hidden = false; t.textContent = '„' + it.sagen + '“'; } };
     const zeige = () => {
       const it = items[nr]; versucht = false;
       k.querySelector('.ly-ho-text').hidden = true; k.querySelector('.ly-ho-frage').textContent = it.frage;

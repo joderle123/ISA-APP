@@ -355,12 +355,8 @@ export function baueEinrichtung({ B, P, C, schild, schilder, stuhl, DECKE }) {
       for (const dx of [-0.58, 0.54]) for (const dz of [-0.28, 0.24]) { box(x + dx, x + dx + 0.04, 0.12, 0.95, z + dz, z + dz + 0.04, STAHL, { art: 'innen' }); box(x + dx - 0.02, x + dx + 0.06, 0.06, 0.12, z + dz - 0.02, z + dz + 0.06, SW, { art: 'innen' }); }
       for (const y of [0.34, 0.89]) for (let i = 0; i < 9; i++) { const bx = x - 0.54 + i * 0.12, hb = 0.18 + rnd() * 0.08; box(bx, bx + 0.09, y, y + hb, z - 0.12, z + 0.12, hex(EINBAND[i % EINBAND.length]), { art: 'innen' }); }
       const t = zettel(0.5, 0.18, '#ffffff', 'Rückgabe', [], { kf: 'bold 90px system-ui', akz: '#3d5a52' }); t.position.set(x, 0.6, z + 0.31); }
-    // Sitzsäcke in der Leseecke
-    for (const [x, z, c] of [[25.9, -60.9, '#2fb8a8'], [26.1, -62.4, '#d9693f'], [24.9, -61.6, '#e9b949']]) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), new THREE.MeshLambertMaterial({ color: c })); m.scale.set(1, 0.6, 1); m.position.set(x, 0.32, z); m.castShadow = true; m.receiveShadow = true; schilders(m);
-      B.kasten.push({ x0: x - 0.35, x1: x + 0.35, z0: z - 0.35, z1: z + 0.35, y0: 0, y1: 0.5 });
-    }
-    D('kk/comicbooks_stacked', 25.4, -61.2, { s: 0.28, y: 0.1 });
+    // (Sitzsäcke und Sofa der Leseecke: raumdeko.js)
+    D('kk/comicbooks_stacked', 25.0, -61.4, { s: 0.28, y: 0.12 });
     // Buch des Monats: kleiner Tisch mit Aufsteller
     { const x = 24.6, z = -57.6; box(x - 0.5, x + 0.5, 0.7, 0.75, z - 0.35, z + 0.35, C.holz, { art: 'innen', stoss: true }); for (const dx of [-0.45, 0.41]) box(x + dx, x + dx + 0.04, 0.1, 0.7, z - 0.02, z + 0.02, C.holz, { art: 'innen' });
       D('kk/book_set', x - 0.25, z, { h: 0.16, y: 0.75, rot: 0 });

@@ -182,9 +182,11 @@ await page.click('.ly-k-blattwahl .ly-zu');
 for (const [lid, erwartet, einmalFalsch] of [['de-m1-das-bin-ich', ['tafel', 'rollenspiel', 'blatt'], true], ['de-m1-hobbys', ['paare', 'rollenspiel', 'blatt']], ['de-m1-w-fragen', ['satzbau', 'hoeren', 'blatt']],
   ['de-m1-uhrzeit', ['uhr', 'hoeren', 'blatt']], ['de-m1-weg', ['weg', 'rollenspiel', 'blatt']], ['de-m1-einladung', ['gross', 'rollenspiel', 'blatt']]]) {
   if (process.env.OHNE_LEKTIONEN) break;   // zweite Hälfte einzeln prüfen (langsame Rechner)
+  if (process.env.NUR_LEKTIONEN && !process.env.NUR_LEKTIONEN.split(',').includes(lid)) continue;   // nur diese Lektionen, dann Schluss
   const r = await spieleLektion(lid, einmalFalsch);
   check('Lektion ' + lid + ': ' + erwartet.join(' + ') + ', Blatt alles richtig, gespeichert', erwartet.every((f) => r.formen.includes(f)) && r.blattOk && r.falsch && r.stand && r.stand.richtig === 8, r);
 }
+if (process.env.NUR_LEKTIONEN) { check('Keine Fehler in der Konsole', fehler.length === 0, fehler.slice(0, 4)); console.log(`lycee-interaktion (${process.env.NUR_LEKTIONEN}) :: ${ok} ok, ${bad} Fehler`); await browser.close(); process.exit(bad ? 1 : 0); }
 if (!process.env.OHNE_LEKTIONEN) check('Lernkarten gesammelt', (await L(() => (LYCEE.zustand.lernkarten || []).length)) >= 6, await L(() => LYCEE.zustand.lernkarten));
 
 // Tischtennis auf dem Hof: Spiel öffnet sich; ohne Schlag sind die drei Bälle weg, das Spiel endet von selbst

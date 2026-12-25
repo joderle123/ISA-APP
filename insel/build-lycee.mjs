@@ -16,7 +16,7 @@ const result = await build({
   bundle: true, format: 'iife', minify: !process.env.UNMIN, target: ['es2019', 'safari14.1'], write: false, legalComments: 'none',
   define: { 'process.env.NODE_ENV': '"production"', __LYCEE_SPRACHE__: JSON.stringify(SPRACHE) },
   plugins: SPRACHE === 'de' ? [] : [i18nPlugin(SPRACHE, statistik)],
-  loader: { '.glb': 'binary', '.wav': 'binary', '.ogg': 'binary' },
+  loader: { '.glb': 'binary', '.wav': 'binary', '.ogg': 'binary', '.webp': 'dataurl' },
   logLevel: 'warning',
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');

@@ -759,7 +759,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     fortschrittMelden(G);
     if (!neu.length) return;
     G.gesehen.push(...neu); G.neu.push(...neu); sichern();
-    if (neu.length > 2) { ui.toastLeise('<b>🎁 ' + neu.length + ' neue Teile in deiner Garderobe</b><span>' + (TOUCH ? 'Tippe oben auf 👕' : '👕 oben oder Taste G') + ' zum Anziehen</span>', 'ly-t-ent'); return; }
+    if (neu.length > 2) { ui.toastLeise('<b>🎁 ' + neu.length + ' neue Teile in deiner Garderobe</b><span>' + (TOUCH ? 'Oben unter „Mehr“: Garderobe' : 'Oben unter „Mehr“ oder Taste G') + ' zum Anziehen</span>', 'ly-t-ent'); return; }
     neu.forEach((id, i) => { const d = gdDing(id); setTimeout(() => ui.belohnung({ sy: d.sy, name: d.name, art: (GD_ARTEN.find((a) => a[0] === d.art) || [])[1] || '', ...(d.art === 'emote' ? { knopf: 'Gleich zeigen (X)', onKnopf: () => emoteSpielen(d.wert) } : { onKnopf: () => gleichAnziehen(id) }) }), verz + 600 + i * 7400); });
     ton('melodie2');
   }
@@ -985,9 +985,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onKarte = () => {
     if (!S || imGespraech || !laeuft) return;
     const p = steuerung.pos, o = welt.orte;
-    const marken = [['hof', '🌳 Schulhof', 'hof'], ['korbfeld', '🏀 Korb'], ['skateEcke', '🛹 Skate-Ecke', 'skate'], ['tischtennis', '🏓 Tischtennis']]
-      .filter(([id]) => o[id]).map(([id, t, h]) => ({ x: o[id].x, z: o[id].z, t, hin: h || id }));
-    ui.karte({ titel: 'Annexe Junglinster', marken, raeume: welt.raeume.filter((r) => r.x1 - r.x0 < 120).map((r) => ({ id: r.id, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, name: KARTE_NAME[r.id] !== undefined ? KARTE_NAME[r.id] : r.name })), ich: { x: p.x, z: p.z, yaw: steuerung.yaw }, ziele: [], hin });
+    const marken = [['hof', '🌳 Schulhof', 'hof'], ['korbfeld', '🏀 Korb'], ['skateEcke', '🛹 Skate-Ecke', 'skate'], ['tischtennis', '🏓 Tischtennis'], ['sportplatz', '⚽ Stade']]
+      .filter(([id]) => o[id]).map(([id, t, h]) => ({ x: id === 'sportplatz' ? -86 : o[id].x, z: id === 'sportplatz' ? 1 : o[id].z, t, hin: h || id }));
+    marken.push({ x: 0, z: -37, t: eisbahn && eisbahn.an() ? '⛸️ Eisbahn' : '🌳 Innenhof', hin: 'innenhof' });
+    ui.karte({ titel: 'Annexe Junglinster', marken, raeume: welt.raeume.filter((r) => r.x1 - r.x0 < 120).map((r) => ({ id: r.id, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, name: KARTE_NAME[r.id] !== undefined ? KARTE_NAME[r.id] : r.name })), ich: { x: p.x, z: p.z, yaw: steuerung.yaw }, ziele: [], hin, winter: SAISON_AN.winter, eis: !!(eisbahn && eisbahn.an()) });
   };
   async function meinJahrZeigen() {
     const M = S.merke || {}, st = levelVon(S.jetonsGesamt || 0), km = (M.km && M.km.fertig) || {};
@@ -1037,7 +1038,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!n) return;
     S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; sichern();
     ui.toastLeise('<b>+' + n + ' Jeton' + (n > 1 ? 's' : '') + '</b><span>' + warum + ' · Du hast ' + S.jetons + '.</span>', 'ly-t-ent');
-    if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>👕 Dafür sind Jetons</b><span>Oben bei 👕 kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
+    if (!S.merke.ort_jetons) { S.merke.ort_jetons = true; sichern(); ui.toastLeise('<b>👕 Dafür sind Jetons</b><span>In der Garderobe (oben unter „Mehr“) kaufst du damit Kappen, Schuhe, Outfits und sogar ein Haustier.</span>'); }
   }
 
   // ---------- Lernorte: jeder Raum hat eine Aufgabe (oben links steht, was man hier tun kann) ----------
@@ -1990,11 +1991,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     freiZeit += dt;
     if (freiZeit > 25 && (TOUCH ? steuerung.tempo < 3.5 : true) && laufZeit > 6) tipp('rennen', TOUCH ? 'Joystick ganz nach außen schieben = rennen.' : 'Umschalt halten = langsam gehen. Ohne Umschalt rennst du (im Gang lieber nicht vor Lehrkräften 😉).');
     if (freiZeit > 55) tipp('licht', 'Tippe oben auf die Uhr: Dann wird es Abend auf dem Schulhof.');
-    if (freiZeit > 90) tipp('jahr', '📒 oben rechts: „Mein Jahr“ zeigt, was du schon gelernt hast.');
+    if (freiZeit > 90) tipp('jahr', 'Oben rechts unter „Mehr“: „Mein Jahr“ zeigt, was du schon gelernt hast.');
     spielZeit += dt;
     if (spielZeit > 45 * 60 && !pauseErinnert) { pauseErinnert = true; ui.toast('<b>🌿 Kleine Pause?</b><span>Du spielst seit 45 Minuten. Schau 20 Sekunden aus dem Fenster, streck dich. Das Spiel wartet.</span>'); }
-    if (freiZeit > 150) tipp('emotes', TOUCH ? '🙌 unten rechts: Emotes – Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.' : 'X = Emote-Rad: Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.');
-    if (freiZeit > 200) tipp('foto', TOUCH ? '📷 oben: Fotomodus. Pose wählen, Filter, speichern.' : 'C = Fotomodus. Pose wählen, Filter, speichern.');
+    if (freiZeit > 150) tipp('emotes', TOUCH ? 'Smiley unten rechts: Emotes – Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.' : 'X = Emote-Rad: Daumen hoch, Klatschen, Tanzen. Weitere verdienst du.');
+    if (freiZeit > 200) tipp('foto', TOUCH ? 'Oben unter „Mehr“: Fotomodus. Pose wählen, Filter, speichern.' : 'C = Fotomodus. Pose wählen, Filter, speichern.');
   }
   // Erste Schritte (schritte.js): laufen, umschauen, zum Brett – statt sechs Texttafeln
   const schritte = createSchritte({ scene, root, steuerung, ui, touch: TOUCH || 'ontouchstart' in window, ziel: { x: -6.8, z: -9 }, wenigBewegung: () => ui.wenigBewegung,
@@ -2143,6 +2144,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Während eines Minispiels auf eigener Fläche (Bandprobe, Tischtennis, Freiwurf) ruht die 3D-Welt fast ganz:
   // sie ist ohnehin verdeckt, und der Takt im Spiel braucht die Rechenzeit.
   let ruheN = 0;
+  // Fenster, hinter denen die Welt nur noch jedes 20. Bild gezeichnet wird (Akku, Wärme, flüssiges Tippen). Nicht dabei: Garderobe, Emotes, Titel, Einführung – dort sieht man der Figur zu.
+  const RUHIG_BEI = new Set(['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs', 'blatt', 'blattwahl', 'bericht', 'bild', 'editor', 'ich', 'jahr', 'km', 'lehrer', 'lern', 'merke', 'quiz', 'reihe', 'saege', 'skala', 'sort', 'spielerkarte', 'spind', 'sport', 'woche']);
   const startbild = createTitelbild({ scene, camera, root, figuren: FIGUREN, lade: (d) => ladePerson(veil, mitWinter(d)), schatten: () => fussSchatten(), ruhig: () => !!ui.wenigBewegung });
   // Wetter: an manchen Tagen Regen (Herbst und Frühling, je Tag ausgewürfelt) – nie Gewitter. Für Tests: ?regen=1
   const REGEN_HEUTE = params.has('regen') || ((SAISON_AN.herbst || SAISON_AN.fruehling) && (new Date().getDate() * 7) % 10 < 3);
@@ -2179,7 +2182,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onUhr = () => { if (!laeuft || foto) return; const z = abend.weiter(); ui.lichtMerken(abend.art); ton('pling'); ui.toast('<b>' + z.sy + ' ' + z.t + '</b><span>Tippe auf die Uhr für die nächste Tageszeit.</span>'); };
   ui.onLicht = (a) => { if (laeuft) abend.setze(a); };
   wucht.start({ scene, camera, root, audio, leicht: q.name === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
-  const loop = createLoop({ render: () => { if (training.aktiv() && !training.aktiv3d()) return;   /* 2D-Training deckt alles ab */ if (training.aktiv3d()) { rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); return; } if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && ['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs'].includes(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
+  const loop = createLoop({ render: () => { if (training.aktiv() && !training.aktiv3d()) return;   /* 2D-Training deckt alles ab */ if (training.aktiv3d()) { rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); return; } if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && RUHIG_BEI.has(ui.ebeneArt()) && (ruheN++ % 20)) return; wucht.vor(); rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); wucht.nach(); } });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest

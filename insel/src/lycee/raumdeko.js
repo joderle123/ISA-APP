@@ -86,5 +86,12 @@ export function baueRaumdeko({ B, P, C, DECKE, stuhl }) {
 
   // ---------- Neubau-Flur: Sitzwürfel und Pflanzen ----------
   P('mk/pottedPlant', 43.45, -47.6, 0, { h: 1.2, fest: 0.2 });
+  // ---------- Lesesaal: ein Teppich je Lesetisch, Leseecke mit Sofa und Sitzsäcken unter der Galerie ----------
+  for (const [x, z, f] of [[9, -64.5, '#2f6475'], [19, -64.5, '#a8553f'], [9, -59.5, '#a8553f'], [19, -59.5, '#2f6475']]) teppich(x - 3.7, x + 3.7, z - 1.95, z + 1.95, f, '#ecdcb8');
+  teppich(23.3, 27.2, -65.8, -60.0, '#d9a441', '#f3e6c8');
+  P('eigen/sofaBlau', 26.65, -62.6, -Math.PI / 2, { fest: true }); P('eigen/couchtisch', 25.2, -62.6, Math.PI / 2, {}); P('eigen/stehlampe', 26.8, -65.2, 0, { h: 1.65, fest: 0.2 });
+  for (const [x, z, f, d] of [[24.3, -64.8, '#d06a52', 0.7], [24.1, -60.8, '#3f8f86', 2.4]]) { B.teile.rundfest.push(sitzsack(f, x, z, d)); B.kasten.push({ x0: x - 0.4, x1: x + 0.4, z0: z - 0.4, z1: z + 0.4, y0: 0, y1: 0.7 }); }
+  for (const [x, z, r] of [[25.1, -62.3, 0.2], [25.3, -62.95, -0.3]]) P('mk/books', x, z, r, { h: 0.12, y: 0.45 });
+  for (const [x, z] of [[2.6, -55.4], [26.7, -55.6]]) P('mk/pottedPlant', x, z, 0, { h: 1.35, fest: 0.2 });
   neubauFlur(box, B); lehrerzimmer(box, B, C, DECKE, bild); musikraum(box, B, C, teppich); informatik(box); aulaWaende(box, B, C);
 }

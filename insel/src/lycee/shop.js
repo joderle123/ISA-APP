@@ -53,7 +53,7 @@ export const SHOP = [
   { id: 'shop_t_hamster', art: 'tier', wert: 'hamster', farbe: '#ff9ecb', sy: '🐹', name: 'Hamster „Zuckerwatte“', preis: 12, ab: { kap: 2 }, satz: 'Rosa. Rund. Rennt.' },
   { id: 'shop_t_katze', art: 'tier', wert: 'kaetzchen', farbe: '#2b2b33', sy: '🐈‍⬛', name: 'Kätzchen „Mitternacht“', preis: 12, ab: { kap: 3 }, satz: 'Bringt kein Pech. Nur Schnurren.' },
   { id: 'shop_t_igel', art: 'tier', wert: 'igel', farbe: '#5ec8ff', sy: '🦔', name: 'Igel „Blaubeere“', preis: 12, ab: { kap: 4 }, satz: 'Stachlig. Aber sehr lieb.' },
-  { id: 'shop_t_ratte', art: 'tier', wert: 'ratte', farbe: '#ffd166', sy: '🐀', name: 'Goldene Ratte „Bling“', preis: 16, ab: { km: 4 }, satz: 'Die schickste Ratte im Dorf.' },
+  { id: 'shop_t_ratte', art: 'tier', wert: 'ratte', farbe: '#ffd166', sy: '🐀', name: 'Goldene Ratte „Bling“', preis: 16, ab: { km: 4 }, satz: 'Die schickste Ratte der Schule.' },
   { id: 'shop_t_kroete', art: 'tier', wert: 'schildkroete', farbe: '#ff7ac8', sy: '🐢', name: 'Schildkröte „Flamingo“', preis: 14, ab: { km: 6 }, satz: 'Langsam. Aber pink.' },
   // Brett & Trotti
   { id: 'shop_f_pizza', art: 'fahrt', ziel: 'deck', wert: '#ff7a3a', sy: '🛹', name: 'Brett „Pizza“', preis: 8, ab: { kap: 1 }, satz: 'Mit extra Käse. Gemalt.' },

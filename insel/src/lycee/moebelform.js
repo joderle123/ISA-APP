@@ -304,7 +304,7 @@ export function terminalBild({ x, z, rot }, y) {
 }
 // Klappsitz der Aula: Sitzpolster, gewölbte Lehne mit Schale dahinter, Seitenwange mit Armauflage aus Holz. Blick nach −z, Sitzmitte z = 0
 export const kinositz = (farbe, x, z) => kopie(einmal('kino' + F(farbe).getHexString(), () => {
-  const B = bau(), H = F(farbe).multiplyScalar(1.1), D = '#6d3b2c';
+  const B = bau(), H = F(farbe).multiplyScalar(1.1), D = '#274f63';
   polster(B, 0, 0.45, -0.05, 0.245, 0.065, 0.225, farbe, { e: 0.36, n: 12 });
   polster(B, 0, 0.74, 0.2, 0.245, 0.27, 0.06, H, { e: 0.42, n: 12, r: 0.1 }); polster(B, 0, 0.72, 0.25, 0.262, 0.3, 0.036, D, { e: 0.3, n: 12, r: 0.1 });
   return B.fertig();

@@ -252,14 +252,14 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
       for (const [xa, n] of [[-24.6, 16], [-13.4, 16]]) {
         for (let i = 0; i < n; i++) {
           const x = xa + i * 0.6;
-          B.teile.rund.push(kinositz(i % 2 ? '#a32639' : '#93202f', x, z));
+          B.teile.rund.push(kinositz(i % 2 ? '#2a6f8c' : '#235f7a', x, z));
           B.sitze.push({ x, z: z - 0.02, rot: Math.PI, h: 0.5 });
         }
         for (let i = 0; i <= n; i++) { B.teile.rund.push(kinowange(xa - 0.3 + i * 0.6, z)); }
         B.kasten.push({ x0: xa - 0.33, x1: xa + (n - 1) * 0.6 + 0.33, z0: z - 0.1, z1: z + 0.28, y0: 0, y1: 1.0 });   // hochgeklappt: 77 cm Gang zwischen den Reihen (Figur: 68)
       }
     }
-    box(-15.1, -13.9, 0.1, 0.112, -61.0, -54.2, hex('#7a1f2b'), { art: 'innen' });                                   // Läufer im Mittelgang
+    box(-15.1, -13.9, 0.1, 0.112, -61.0, -54.2, hex('#d8b45c'), { art: 'innen' }); box(-15.0, -14.0, 0.112, 0.116, -60.9, -54.3, hex('#24435f'), { art: 'innen' });   // Läufer im Mittelgang: blau mit goldener Kante
     for (let i = 0; i < 3; i++) box(-26.4, -24.0, 0, 0.25 + i * 0.25, -66.6, -66.6 + (3 - i) * 0.33, C.holz, { art: 'innen', stoss: true });   // Stufen zur Bühne
     box(-9.8, -9.0, 0.8, 1.95, -69.4, -68.8, hex('#6b4a32'), { art: 'innen', stoss: true }); box(-9.9, -8.9, 1.85, 1.95, -69.5, -68.6, hex('#8a6a4a'), { art: 'innen' });   // Rednerpult
     box(-9.43, -9.37, 1.95, 2.25, -69.0, -68.94, C.metallDunkel, { art: 'innen' });
@@ -312,7 +312,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     for (const dx of [-1.6, 1.6]) { B.teile.rund.push(bankierslampe(x + dx, 0.8, z)); box(x + dx - 0.15, x + dx + 0.15, 1.12, 1.135, z - 0.02, z + 0.02, C.licht, { art: 'licht' }); }
     for (let i = 0; i < 4; i++) { stuhl(B, x - 2.2 + i * 1.45, z - 1.15, 0, C.holz); stuhl(B, x - 2.2 + i * 1.45, z + 1.15, Math.PI, C.holz); }
   }
-  box(4, 25, 0.1, 0.115, -67.5, -56.5, hex('#7e3b3b'), { art: 'innen' }); box(4.4, 24.6, 0.115, 0.12, -67.1, -56.9, hex('#a85a4a'), { art: 'innen' });   // Teppich
+// (Teppiche und Leseecke: raumdeko.js – das Fischgrätparkett bleibt sichtbar)
   { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); extra(globusKugel(4, 0.04, -57.2, 2.4, 1.5)); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
   // Kassettendecke aus Holz: Balken längs und quer, dünner Rahmen in jedem Feld
   { const xs = [D / 2, 5, 11, 17, 23, N.x1 - D / 2], zs = [N.z0 + D / 2, -64.5, -59.5, N.z1 - D / 2], bk = C.holzDunkel || C.holz;
