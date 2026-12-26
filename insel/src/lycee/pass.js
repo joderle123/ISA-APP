@@ -33,6 +33,8 @@ export const ABZEICHEN = [
   { id: 'fahrt3', sy: '🚌', t: 'Immer pünktlich', hinweis: 'An der Haltestelle drei Fahrarten mit 3 Sternen', test: (S) => Object.values((m(S).fahrt || {}).best || {}).filter((x) => x === 3).length >= 3 },
   { id: 'kueche4', sy: '🥞', t: 'Vier Gerichte', hinweis: 'In der Kantine vier Gerichte nach Rezept', test: (S) => (((m(S).kueche || {}).gerichte) || []).length >= 4 },
   { id: 'kasse10', sy: '💶', t: 'Schnelle Kasse', hinweis: 'In der großen Pause 10 Leute richtig bedienen', test: (S) => ((m(S).kasse || {}).eilig || 0) >= 10 },
+  { id: 'falle2', sy: '🕵️', t: 'Scharfer Blick', hinweis: 'Im Informatikraum: Nachrichten und Adressen mit 3 Sternen', test: (S) => ((m(S).falle || {}).best || {}).fall === 3 && ((m(S).falle || {}).best || {}).adresse === 3 },
+  { id: 'monat3', sy: '🐷', t: 'Gut eingeteilt', hinweis: 'Sekretariat: „Mein Monat“ mit 3 Sternen schaffen', test: (S) => ['taschen', 'lehre', 'wohnung'].some((l) => ((m(S).monat || {}).best || {})[l] === 3) },
   { id: 'tresor8', sy: '🔐', t: 'Tresorknacker', hinweis: 'Im CDI 8 Fundstücke aus dem Tresor holen', test: (S) => ((m(S).tresor || {}).fund || []).length >= 8 },
   { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },

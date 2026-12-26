@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, zeigsSpiel = null, tresorSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, zeigsSpiel = null, tresorSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -140,6 +140,8 @@ export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio
   if (fahrtSpiel) dazu(-27.2, 42.5, 1.4, '🚌 Abfahrt!', 'fahrt', { prio: 1 });
   if (kuechenSpiel) dazu(24.3, -10.6, 1.2, '🥞 Nach Rezept', 'kueche', { prio: 1 });
   if (kassenSpiel) dazu(24.3, -6.6, 1.2, '💶 An der Kasse', 'kasse', { prio: 1 });
+  if (fallenSpiel) dazu(62.4, -41.4, 1.2, '🕵️ Echt oder Falle?', 'falle', { prio: 2 });
+  if (monatSpiel) dazu(-19.7, -7.2, 1.3, '🐷 Mein Monat', 'monat', { prio: 2 });
   if (tresorSpiel) dazu(-3.15, -19.9, 1.3, '🔐 Tresor knacken', 'tresor', { prio: 2 });
   if (zeigsSpiel) dazu(20.35, -9.0, 1.2, '🎭 Zeig’s mir! (Teamspiel)', 'zeigs', { prio: 2 });
   if (globusSpiel) dazu(4, -56, 1.6, '🌍 Wo ist das?', 'globus', { prio: 1 });
@@ -460,6 +462,8 @@ export function createInteraktionen({ bodenweg = null, fangen = null, beatStudio
       case 'fahrt': if (fahrtSpiel) await fahrtSpiel(); return;
       case 'kueche': if (kuechenSpiel) await kuechenSpiel(); return;
       case 'kasse': if (kassenSpiel) await kassenSpiel(); return;
+      case 'falle': if (fallenSpiel) await fallenSpiel(); return;
+      case 'monat': if (monatSpiel) await monatSpiel(); return;
       case 'tresor': if (tresorSpiel) await tresorSpiel(); return;
       case 'zeigs': if (zeigsSpiel) await zeigsSpiel(); return;
       case 'globus': if (globusSpiel) await globusSpiel(); return;
