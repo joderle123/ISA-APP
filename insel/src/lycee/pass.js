@@ -45,6 +45,7 @@ export const ABZEICHEN = [
   { id: 'notruf3', sy: '☎️', t: 'Gut gemeldet', hinweis: 'Eingangshalle: alle drei Übungen am roten Telefon mit 3 Sternen', test: (S) => ['anruf', 'sort', 'zeit'].every((l) => ((m(S).notruf || {}).best || {})[l] === 3) },
   { id: 'band3', sy: '♻️', t: 'Sauber getrennt', hinweis: 'Kantine: alle drei Stufen am Fließband mit 3 Sternen', test: (S) => ['ruhig', 'band', 'profi'].every((l) => ((m(S).band || {}).best || {})[l] === 3) },
   { id: 'bau3', sy: '🔧', t: 'Hält bombenfest', hinweis: 'Atelier: Hocker, Regal und Schreibtisch mit 3 Sternen', test: (S) => ['hocker', 'regal', 'tisch'].every((l) => ((m(S).bau || {}).best || {})[l] === 3) },
+  { id: 'augen3', sy: '📏', t: 'Messgenau', hinweis: 'Saal 1.06: Augenmaß ohne Hilfe mit 3 Sternen', test: (S) => ((m(S).augen || {}).best || {}).genau === 3 },
   { id: 'tresor8', sy: '🔐', t: 'Tresorknacker', hinweis: 'Im CDI 8 Fundstücke aus dem Tresor holen', test: (S) => ((m(S).tresor || {}).fund || []).length >= 8 },
   { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },
