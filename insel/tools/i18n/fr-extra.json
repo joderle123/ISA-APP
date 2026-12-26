@@ -14783,5 +14783,6 @@
 "Kein rosa T-Shirt": "Pas de t-shirt rose",
 "In der Sporthalle: Waschtag und Zeichen lesen mit 3 Sternen": "Salle de sport : Jour de lessive et Lire les symboles avec 3 étoiles",
 "Weiß": "Blanc",
-"“?</h3>": " » ?</h3>"
+"“?</h3>": " » ?</h3>",
+"<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Schließen\">✕</button><div class=\"ly-sport-kopf\"><h2>Spiele</h2><button type=\"button\" class=\"ly-btn\" data-a=\"zufall\">🎲 Überrasch mich</button><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Meine Spielerkarte</button></div><div class=\"ly-sport-oben\">": "<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Fermer\">✕</button><div class=\"ly-sport-kopf\"><h2>Jeux</h2><button type=\"button\" class=\"ly-btn\" data-a=\"zufall\">🎲 Surprends-moi</button><button type=\"button\" class=\"ly-btn ly-btn-karte\" data-a=\"karte\">🃏 Ma carte de joueur</button></div><div class=\"ly-sport-oben\">"
 }
