@@ -34,6 +34,10 @@ function deStimme(t) {
 }
 function stopp() { try { frStopp(); token.aus = true; if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* egal */ } }
 
+// Wo man das Gelernte in der Annexe gleich brauchen kann: [Aktion, Symbol, Name, wofür]
+const G = { kasse: ['kasse', '🛒', 'An der Kasse', 'Rückgeld geben und im Kopf überschlagen'], fahrt: ['fahrt', '🚌', 'Abfahrt!', 'Mit Uhrzeiten und Minuten pünktlich ankommen'], kueche: ['kueche', '🥣', 'Nach Rezept', 'Abwiegen, abmessen und auf mehr Personen umrechnen'], posten: ['posten', '🧭', 'Postenlauf', 'Mit Karte, Gradzahl und Metern Posten finden'], zimmer: ['zimmer', '📐', 'Zimmerplan', 'Mit cm und m² ein Zimmer einrichten'], monat: ['monat', '🐷', 'Mein Monat', 'Mit Geld einen ganzen Monat auskommen'], muster: ['muster', '🎨', 'Muster', 'Symmetrie zeichnen und aufhängen'] };
+const AUSPROBIEREN = { 'MA1:kopf': G.kasse, 'MA1:groessen': G.fahrt, 'MA1:figuren': G.muster, 'MA2:dezimal': G.kasse, 'MA2:rechnen': G.kasse, 'MA2:groessen': G.kueche, 'MA2:winkel': G.posten, 'MA3:malGeteilt': G.kueche, 'MA3:flaeche': G.zimmer, 'MA4:bruch': G.kueche, 'MA4:prozent': G.monat, 'MA5:proportional': G.kueche, 'MA5:dreisatz': G.kueche, 'MA5:vierecke': G.zimmer, 'MA7:konto': G.monat, 'MA7:zinsen': G.monat, 'MA7:einheiten': G.kueche, 'MA8:bruchteil': G.kueche, 'MA9:geraden': G.muster, 'MA6E:prozent3': G.monat, 'MA6E:dreisatz': G.kueche, 'MA6E:einheiten': G.kueche };
+
 export function pruefungSpiel(def) {
   const ET = def.etappen, ETAPPE = Object.fromEntries(ET.map((e) => [e.id, e])), REIHE = ET.map((e) => e.id);
   const MAX = ET.reduce((a, e) => a + e.punkte, 0), ZIEL = def.ziel || Math.round(MAX * 0.75);
@@ -50,6 +54,7 @@ export function pruefungSpiel(def) {
     stand.k = stand.k || {}; stand.tage = stand.tage || []; stand.min = stand.min || 0; stand.proben = stand.proben || []; stand.fehler = stand.fehler || {};
     stand.rek = stand.rek || {}; stand.text = stand.text || {}; stand.anz = stand.anz || 0; stand.richtig = stand.richtig || 0; stand.weg = stand.weg || {};
     const sitzungT0 = Date.now();
+    const probier = (st) => { const a = AUSPROBIEREN[def.code.replace('TEST-', '') + ':' + st]; return a && window.__lyAusprobieren ? '<div class="pf-bonus"><button type="button" class="kr-wahl" data-w="annexe:' + a[0] + '"><span class="sy">' + a[1] + '</span><b>In der Annexe ausprobieren: ' + a[2] + '</b><small>' + a[3] + '</small></button></div>' : ''; };
     const box = (id) => (stand.k[id] ? stand.k[id].b : 0);
     const W = (st) => (stand.weg[st] = stand.weg[st] || { l: 0, u: 0, tn: 0, bp: 0, letzt: '' });
     const schwelle = (st) => Math.ceil(ETAPPE[st].punkte * 0.75 * 2) / 2;
@@ -226,16 +231,16 @@ export function pruefungSpiel(def) {
       const n = naechster();
       R.wurzel.querySelectorAll('.kr-fort i').forEach((x, j) => { const st = REIHE[j]; x.className = st ? (geschafft(st) ? 'fertig' : n.st === st ? 'jetzt' : '') : (stand.proben.some((p) => p.s >= ZIEL) ? 'fertig' : n.art === 'probe' ? 'jetzt' : ''); });
     }
-    async function schrittEnde({ kicker = '', titel = '', inhalt = '' }) {
+    async function schrittEnde({ kicker = '', titel = '', inhalt = '', st = '' }) {
       fortschrittKopf();
       const nt = naechsterText(naechster()), min = Math.round((Date.now() - sitzungT0) / 60000);
-      const el = R.seite('<div class="kr-mitte pf-ende">' + (kicker ? '<span class="kr-kicker">' + esc(kicker) + '</span>' : '') + (titel ? '<h2 class="kr-h2">' + titel + '</h2>' : '') + inhalt +
+      const el = R.seite('<div class="kr-mitte pf-ende">' + (kicker ? '<span class="kr-kicker">' + esc(kicker) + '</span>' : '') + (titel ? '<h2 class="kr-h2">' + titel + '</h2>' : '') + inhalt + (st ? probier(st) : '') +
         '<div class="pf-next klein" style="--st:' + nt.farbe + '"><span class="kr-kicker">Als Nächstes</span><p><b>' + nt.sy + ' ' + esc(nt.t) + (nt.schritt ? ' · ' + nt.schritt : '') + '</b><small>' + esc(nt.was) + '</small></p></div>' +
         (min >= 20 ? '<p class="kr-leise">Du lernst schon ' + min + ' Minuten. Eine Pause ist auch Lernen – morgen geht es genau hier weiter.</p>' : '') +
         '<div class="kr-knoepfe"><button type="button" class="kr-btn haupt" data-w="weiter">Weiter ➜</button><button type="button" class="kr-btn" data-w="uebersicht">Zur Übersicht</button></div></div>',
         { schmal: true, aufgabe: '„Weiter“ startet den nächsten Schritt – oder geh zur Übersicht.' });
       const { w } = await R.warte(el, '[data-w]');
-      return w === 'weiter' ? 'weiter' : null;
+      return w === 'weiter' || w.startsWith('annexe:') ? w : null;
     }
 
     // ---------- Übersicht ----------
@@ -276,7 +281,7 @@ export function pruefungSpiel(def) {
         '<div class="pf-schritte-z" style="--st:' + E.farbe + '">' + zeile('lernen', w.l, w.l ? '✓' : '') + zeile('ueben', w.u, w.u ? '✓ ' + w.u + '×' : '') +
         zeile('test', ok, w.tn ? (ok ? '✓ ' : 'beste: ') + fmt(w.bp) + ' / ' + E.punkte : '') + '</div>' +
         (E.spiel ? '<div class="pf-bonus"><button type="button" class="kr-wahl" data-w="spiel:' + st + '"><span class="sy">' + E.spiel.sy + '</span><b>Bonus-Spiel: ' + esc(E.spiel.t) + '</b><small>' + esc(E.spiel.was) + (stand.rek[st] ? ' · Highscore: ' + stand.rek[st] : '') + '</small></button></div>' : '') +
-        (!E.schreiben ? '<details class="pf-kannst"><summary>Was du schon kannst: ' + sicher + ' von ' + karten.length + ' sicher</summary><div class="pf-karten">' + karten.map((k) => '<span class="b' + box(k.id) + '">' + esc(k.t) + '</span>').join('') + '</div><p class="kr-leise">Grau = neu · gelb = einmal richtig · hellgrün = fast sicher · grün = sicher (an zwei Tagen richtig)</p></details>' : '') +
+        probier(st) + (!E.schreiben ? '<details class="pf-kannst"><summary>Was du schon kannst: ' + sicher + ' von ' + karten.length + ' sicher</summary><div class="pf-karten">' + karten.map((k) => '<span class="b' + box(k.id) + '">' + esc(k.t) + '</span>').join('') + '</div><p class="kr-leise">Grau = neu · gelb = einmal richtig · hellgrün = fast sicher · grün = sicher (an zwei Tagen richtig)</p></details>' : '') +
         '<div class="kr-knoepfe pf-fuss">' + (E.schreiben ? (textFelder(E).length ? '<button type="button" class="kr-btn" data-w="text:' + st + '">📄 Mein Text</button>' : '') : '<button type="button" class="kr-btn" data-w="blick:' + st + '">📄 Alles auf einen Blick</button>') + '<button type="button" class="kr-btn" data-w="zurueck">← Zur Übersicht</button></div>',
         { schmal: true, aufgabe: empf ? 'Tipp den leuchtenden Schritt – oder wähl selbst einen.' : 'Geschafft! Du kannst alles nochmal machen – oder zurück zur Übersicht.' });
       const { w: x } = await R.warte(el, '[data-w]');
@@ -458,7 +463,7 @@ export function pruefungSpiel(def) {
       eintrag(); R.ton(jetzt ? 'melodie2' : 'pling');
       return schrittEnde({ kicker: name, titel: jetzt ? '🎉 Etappe ' + (i + 1) + ' geschafft!' : 'Fast – noch nicht ganz',
         inhalt: '<div class="pf-gross">' + fmt(pkt) + ' / ' + max + '</div><p class="kr-lead">' + (jetzt ? 'Das würde im Test so klappen.' : 'Ab ' + fmt(schw) + ' Punkten ist die Etappe geschafft. ' + (w.tn >= 2 ? 'Du kannst trotzdem weitergehen – deine Fehler kommen beim Wiederholen wieder.' : 'Üb jetzt deine Fehler – dann klappt es beim nächsten Mal.')) + '</p>' +
-          (E.schreiben ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : fehlerHtml(Fs)) + merkenHtml(st) });
+          (E.schreiben ? '<p class="kr-leise">Den Text bewertet die App nur ungefähr. Deine Lehrperson sieht ihn genauer an.</p>' : fehlerHtml(Fs)) + merkenHtml(st), st: jetzt ? st : '' });
     }
 
     // ---------- Bosskampf: der ganze Probe-Test ----------
@@ -633,6 +638,7 @@ export function pruefungSpiel(def) {
         if (a === 'spiel') { await blitz(x); return 'et:' + x; }
         if (a === 'text') return meinText(x);
         if (a === 'blatt') { await lernblatt(); return null; }
+        if (a === 'annexe') { sichern(); if (window.__lyAusprobieren) window.__lyAusprobieren(x); setTimeout(() => R.schliessen(), 0); return R.warte(R.seite('<div></div>'), '[data-nie]'); }
         if (a === 'tricks') { await tricks(); return null; }
         return null;
       }
