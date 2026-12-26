@@ -47,6 +47,7 @@ import { TANZ, REKORD_TAFEL, POKAL_REGAL } from './pausenraum.js';
 import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
 import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
+import { LEBEN, sterneVon, lebenSterne } from './leben-sterne.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
 import { shopSperre } from './shop.js';
 import { createSpur } from './spur.js';
@@ -824,6 +825,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (schulterVon !== spieler) { schulterVon = spieler; schulterKn = null; spieler.group.traverse((o) => { if (o.isBone && o.name.replace(/\./g, '') === 'UpperArmL') schulterKn = o; }); }
     if (!schulterKn) return null; schulterKn.getWorldPosition(_schulter); _schulter.y += 0.07; return _schulter;
   };
+  const tierName = (n) => (/[„“«]\s*([^“”»]+?)\s*[“”»]/.exec(n) || [0, n])[1];   // Rufname zwischen den Anführungszeichen, in jeder Sprache
   const haustier = createHaustier({ scene, steuerung, schulter: schulterPos });
   const spur = createSpur({ scene, steuerung });   // Spur hinter der Figur (Garderobe „✨ Spur“)
   const spurDran = () => { const t = S && S.garderobe && gdDing(S.garderobe.an.spur); spur.setArt(t ? t.wert : null); };
@@ -958,13 +960,13 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
       const sternSumme = (q, v) => { const n = q && q.st ? Object.values(q.st).reduce((a, b) => a + b, 0) : 0; return n && n + '/' + v; };
-      const st3 = (id, n) => () => { const b = (M[id] || {}).best; if (!b) return ''; const z = Object.values(b).reduce((a, x) => a + (typeof x === 'number' && x <= 3 ? x : 0), 0); return z && z + '/' + n * 3; }; const REK = { bau: st3('bau', 3), band: st3('band', 3), notruf: st3('notruf', 3), laden: st3('laden', 9), rad: st3('rad', 3), waesche: st3('waesche', 2), brems: st3('brems', 3), strom: st3('strom', 12), posten: st3('posten', 4), zimmer: st3('zimmer', 4), monat: st3('monat', 5), kasse: st3('kasse', 3), kueche: st3('kueche', 3), falle: st3('falle', 2), fahrt: st3('fahrt', 5), herz: () => { const b = (M.herz || {}).best || {}, z = Object.values(b).reduce((a, p) => a + (p >= 75 ? 3 : p >= 50 ? 2 : p >= 25 ? 1 : 0), 0); return z && z + '/9'; }, bruecke: () => sternSumme(M.bruecke, 18), computer: () => sternSumme(M.robo, 30), eisSlalom: () => M.eisBest && String(M.eisBest).replace('.', ',') + ' s', korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', fangen: () => M.fangen && M.fangen.jagd && String(M.fangen.jagd).replace('.', ',') + ' s', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
+      const REK = { ...Object.fromEntries(Object.keys(LEBEN).map((id) => [id, () => { const z = sterneVon(M, id); return z && z + '/' + LEBEN[id] * 3; }])), bruecke: () => sternSumme(M.bruecke, 18), computer: () => sternSumme(M.robo, 30), eisSlalom: () => M.eisBest && String(M.eisBest).replace('.', ',') + ' s', korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', fangen: () => M.fangen && M.fangen.jagd && String(M.fangen.jagd).replace('.', ',') + ' s', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
       for (const x of liste) { const id = (x.e && x.e.tu) || x.spezial; const n = SIEGE[id] ? M[SIEGE[id]] || 0 : 0; const r = REK[id] ? REK[id]() : ''; x.rek = n ? '🏆 ' + n : r ? '⭐ ' + r : ''; }
     }
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
     try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft) for (const x of liste) if (x.e && x.e.tu === rv.tu) x.x = '🔥 ' + rv.name; } catch (e) { /* egal */ }
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
-    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang() });
+    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne) } });
     if (!w || !S) return;
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
@@ -2114,8 +2116,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (i.tu === 'hund') { hundBesuch(); return; }
     if (i.tu === 'tier') {   // eigenes Haustier: freut sich, kleiner Satz
   // eigenes Haustier: freut sich, kleiner Satz
-      const t = gdDing(S.garderobe.an.tier), name = t ? t.name.split('„')[1].replace('“', '') : 'Dein Tier';
-      const SATZ = { ratte: ['putzt sich die Schnurrhaare.', 'schnuppert an deiner Hand.', 'macht einen Freudensprung.'], frettchen: ['hüpft seitlich. Das heißt: Spielen!', 'macht leise „dook dook“.', 'rollt sich einmal um.'], igel: ['schnauft zufrieden.', 'zeigt die Nase. Mutig.', 'rollt sich halb ein. Und wieder auf.'], hamster: ['stopft die Backen voll. Womit?', 'putzt sich das Gesicht.', 'schaut dich mit Knopfaugen an.'], schildkroete: ['streckt langsam den Kopf raus.', 'blinzelt. Sehr langsam.', 'macht einen Schritt. Rekord!'] };
+      const t = gdDing(S.garderobe.an.tier), name = t ? tierName(t.name) : 'Dein Tier';
+      const SATZ = { ratte: ['putzt sich die Schnurrhaare.', 'schnuppert an deiner Hand.', 'macht einen Freudensprung.'], frettchen: ['hüpft seitlich. Das heißt: Spielen!', 'macht leise „dook dook“.', 'rollt sich einmal um.'], igel: ['schnauft zufrieden.', 'zeigt die Nase. Mutig.', 'rollt sich halb ein. Und wieder auf.'], hamster: ['stopft die Backen voll. Womit?', 'putzt sich das Gesicht.', 'schaut dich mit Knopfaugen an.'], schildkroete: ['streckt langsam den Kopf raus.', 'blinzelt. Sehr langsam.', 'macht einen Schritt. Rekord!'],
+        wellensittich: ['plustert sich auf.', 'legt den Kopf schief.', 'zwitschert dir etwas ins Ohr.'], wiesel: ['stellt sich auf die Hinterbeine.', 'flitzt einmal um dich herum.', 'schnuppert an deinen Schuhen.'], eichhoernchen: ['sucht in deiner Tasche nach Nüssen.', 'wedelt mit dem Schwanz.', 'versteckt etwas. Und vergisst, wo.'], kaetzchen: ['schnurrt.', 'reibt den Kopf an deinem Bein.', 'tut so, als wäre nichts. Schnurrt aber.'],
+        pinguin: ['klatscht mit den Flossen.', 'watschelt einmal im Kreis.', 'rutscht fast aus. Fast.'], fuchs: ['legt den Kopf in deine Hand.', 'spitzt die Ohren.', 'jagt den eigenen Schwanz.'] };
       const l = SATZ[t ? t.wert : 'ratte'] || SATZ.ratte; S.merke.tierStreicheln = (S.merke.tierStreicheln || 0) + 1;
       haustier.freu(); ton('pling'); vib(10); ui.toast('<b>' + (t ? t.sy : '🐾') + ' ' + name + '</b><span>' + name + ' ' + l[S.merke.tierStreicheln % l.length] + '</span>'); sperreBis = performance.now() + 900; sichern(); return;
     }
@@ -2450,7 +2454,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     // Ansprechen: Dinge, Mitschüler (winken), Haustier, Bonbon
     const frei = !imGespraech && !steuerung.brett && !quizLauf();
     iaNah = frei ? ia.naechste(p) : null;
-    if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? t.name.split('„')[1].replace('“', '') : 'Tier') + ' streicheln' }; }
+    if (!iaNah && frei && haustier.art && Math.hypot(p.x - haustier.pos.x, p.z - haustier.pos.z) < 1.3) { const t = gdDing(S.garderobe.an.tier); iaNah = { tu: 'tier', text: (t ? tierName(t.name) : 'Tier') + ' streicheln' }; }
     if (!iaNah && frei && Math.hypot(p.x - hund.pos.x, p.z - hund.pos.z) < 1.9) iaNah = { tu: 'hund', text: 'Bonbon streicheln', x: hund.pos.x, z: hund.pos.z };
     if (!iaNah && frei && !(eisbahn && eisbahn.aktiv())) { const st = statistNah(p); if (st) iaNah = { tu: 'statist', text: 'Winken', st, x: st.p.x, z: st.p.z }; }
     const imMinispiel = ballrunde.aktiv() || volley.aktiv() || elfmeter.aktiv() || schneeball.aktiv() || kicker3d.aktiv() || billard.aktiv() || rennen.aktiv() || kickerAn;

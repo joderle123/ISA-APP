@@ -4,6 +4,7 @@
 // Gesperrte Dinge zeigen, wie man sie bekommt (Ziel statt Glück). Jedes Teil prüft nur den Spielstand.
 const m = (S) => S.merke || {};
 import { pokaleVon } from './pokale.js';
+import { lebenSterne } from './leben-sterne.js';
 const pokale = (S) => pokaleVon(S).length;
 // Sport-Rang (wie im Sport-Menü, spiel.js): alle Siege gegen Spielfiguren zusammen
 const SIEG_KEYS = ['turnierSiege', 'kickerSiege', 'ttSiege', 'billardSiege', 'dartsSiege', 'basket5Siege', 'fussball5Siege', 'volleySiege', 'streetballSiege', 'horseSiege', 'skateCupSiege', 'snowCupSiege'];
@@ -147,6 +148,12 @@ GARDEROBE.push(
   { id: 'l_bandana', art: 'kopf', wert: 'bandana', farbe: '#e85d75', sy: '🎀', name: 'Bandana', hinweis: 'Level 6', level: 6, test: (S) => lv(S) >= 6 },
   { id: 'l_pink', art: 'schuhe', wert: '#ff7ac8', sy: '💗', name: 'Sneaker „Pink“', hinweis: 'Level 7', level: 7, test: (S) => lv(S) >= 7 },
   { id: 'l_minze', art: 'oben', wert: '#7fd4b0', sy: '🌿', name: 'Hoodie „Minze“', hinweis: 'Level 8', level: 8, test: (S) => lv(S) >= 8 },
+  // Fürs echte Leben: Sterne aus den Alltagsspielen (leben-sterne.js)
+  { id: 'e_rucksack', art: 'ruecken', wert: 'rucksack', farbe: '#ff8c42', sy: '🎒', name: 'Rucksack „Alltagsprofi“', hinweis: '10 Sterne bei „Fürs echte Leben“', sterne: 10, test: (S) => lebenSterne(m(S)) >= 10 },
+  { id: 'e_pinguin', art: 'tier', wert: 'pinguin', farbe: '#27344d', sy: '🐧', name: 'Pinguin „Frack“', hinweis: '25 Sterne bei „Fürs echte Leben“', sterne: 25, test: (S) => lebenSterne(m(S)) >= 25 },
+  { id: 'e_sneaker', art: 'schuhe', wert: '#19c2d1', sy: '👟', name: 'Sneaker „Lagune“', hinweis: '45 Sterne bei „Fürs echte Leben“', sterne: 45, test: (S) => lebenSterne(m(S)) >= 45 },
+  { id: 'e_fuchs', art: 'tier', wert: 'fuchs', farbe: '#e8743b', sy: '🦊', name: 'Fuchs „Funke“', hinweis: '75 Sterne bei „Fürs echte Leben“', sterne: 75, test: (S) => lebenSterne(m(S)) >= 75 },
+  { id: 'e_fluegel', art: 'ruecken', wert: 'fluegel', farbe: '#5fe0c0', sy: '🪶', name: 'Flügel „Nordlicht“', hinweis: '120 Sterne bei „Fürs echte Leben“', sterne: 120, test: (S) => lebenSterne(m(S)) >= 120 },
   { id: 'l_vogel', art: 'tier', wert: 'wellensittich', farbe: '#7CFC9A', sy: '🦜', name: 'Wellensittich „Pieps“', hinweis: 'Level 9', level: 9, test: (S) => lv(S) >= 9 },
   { id: 'l_stirnband', art: 'kopf', wert: 'stirnband', farbe: '#ffd166', sy: '🏅', name: 'Stirnband „Gold“', hinweis: 'Level 10', level: 10, test: (S) => lv(S) >= 10 },
   { id: 'l_sunset', art: 'oben', wert: '#ff8c42', sy: '🌅', name: 'Jacke „Sonnenuntergang“', hinweis: 'Level 12', level: 12, test: (S) => lv(S) >= 12 },
