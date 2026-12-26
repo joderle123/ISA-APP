@@ -35,8 +35,8 @@ function deStimme(t) {
 function stopp() { try { frStopp(); token.aus = true; if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* egal */ } }
 
 // Wo man das Gelernte in der Annexe gleich brauchen kann: [Aktion, Symbol, Name, wofür]
-const G = { kasse: ['kasse', '🛒', 'An der Kasse', 'Rückgeld geben und im Kopf überschlagen'], fahrt: ['fahrt', '🚌', 'Abfahrt!', 'Mit Uhrzeiten und Minuten pünktlich ankommen'], kueche: ['kueche', '🥣', 'Nach Rezept', 'Abwiegen, abmessen und auf mehr Personen umrechnen'], posten: ['posten', '🧭', 'Postenlauf', 'Mit Karte, Gradzahl und Metern Posten finden'], zimmer: ['zimmer', '📐', 'Zimmerplan', 'Mit cm und m² ein Zimmer einrichten'], monat: ['monat', '🐷', 'Mein Monat', 'Mit Geld einen ganzen Monat auskommen'], muster: ['muster', '🎨', 'Muster', 'Symmetrie zeichnen und aufhängen'] };
-const AUSPROBIEREN = { 'MA1:kopf': G.kasse, 'MA1:groessen': G.fahrt, 'MA1:figuren': G.muster, 'MA2:dezimal': G.kasse, 'MA2:rechnen': G.kasse, 'MA2:groessen': G.kueche, 'MA2:winkel': G.posten, 'MA3:malGeteilt': G.kueche, 'MA3:flaeche': G.zimmer, 'MA4:bruch': G.kueche, 'MA4:prozent': G.monat, 'MA5:proportional': G.kueche, 'MA5:dreisatz': G.kueche, 'MA5:vierecke': G.zimmer, 'MA7:konto': G.monat, 'MA7:zinsen': G.monat, 'MA7:einheiten': G.kueche, 'MA8:bruchteil': G.kueche, 'MA9:geraden': G.muster, 'MA6E:prozent3': G.monat, 'MA6E:dreisatz': G.kueche, 'MA6E:einheiten': G.kueche };
+const G = { kasse: ['kasse', '🛒', 'An der Kasse', 'Rückgeld geben und im Kopf überschlagen'], fahrt: ['fahrt', '🚌', 'Abfahrt!', 'Mit Uhrzeiten und Minuten pünktlich ankommen'], kueche: ['kueche', '🥣', 'Nach Rezept', 'Abwiegen, abmessen und auf mehr Personen umrechnen'], posten: ['posten', '🧭', 'Postenlauf', 'Mit Karte, Gradzahl und Metern Posten finden'], zimmer: ['zimmer', '📐', 'Zimmerplan', 'Mit cm und m² ein Zimmer einrichten'], monat: ['monat', '🐷', 'Mein Monat', 'Mit Geld einen ganzen Monat auskommen'], laden: ['laden', '🥐', 'Boulangerie', 'Hinter der Theke Bestellungen verstehen'], muster: ['muster', '🎨', 'Muster', 'Symmetrie zeichnen und aufhängen'] };
+const AUSPROBIEREN = { 'FR2:repas': G.laden, 'FR7E:verbes': G.laden, 'FR8:repas': G.laden, 'FR8:achat': G.laden, 'DE3:hoeflich': G.laden, 'MA5E:winkel5': G.posten, 'MA1:kopf': G.kasse, 'MA1:groessen': G.fahrt, 'MA1:figuren': G.muster, 'MA2:dezimal': G.kasse, 'MA2:rechnen': G.kasse, 'MA2:groessen': G.kueche, 'MA2:winkel': G.posten, 'MA3:malGeteilt': G.kueche, 'MA3:flaeche': G.zimmer, 'MA4:bruch': G.kueche, 'MA4:prozent': G.monat, 'MA5:proportional': G.kueche, 'MA5:dreisatz': G.kueche, 'MA5:vierecke': G.zimmer, 'MA7:konto': G.monat, 'MA7:zinsen': G.monat, 'MA7:einheiten': G.kueche, 'MA8:bruchteil': G.kueche, 'MA9:geraden': G.muster, 'MA6E:prozent3': G.monat, 'MA6E:dreisatz': G.kueche, 'MA6E:einheiten': G.kueche };
 
 export function pruefungSpiel(def) {
   const ET = def.etappen, ETAPPE = Object.fromEntries(ET.map((e) => [e.id, e])), REIHE = ET.map((e) => e.id);
@@ -638,7 +638,7 @@ export function pruefungSpiel(def) {
         if (a === 'spiel') { await blitz(x); return 'et:' + x; }
         if (a === 'text') return meinText(x);
         if (a === 'blatt') { await lernblatt(); return null; }
-        if (a === 'annexe') { sichern(); if (window.__lyAusprobieren) window.__lyAusprobieren(x); setTimeout(() => R.schliessen(), 0); return R.warte(R.seite('<div></div>'), '[data-nie]'); }
+        if (a === 'annexe') { sichern(); window.__ladenSp = SPR; if (window.__lyAusprobieren) window.__lyAusprobieren(x); setTimeout(() => R.schliessen(), 0); return R.warte(R.seite('<div></div>'), '[data-nie]'); }
         if (a === 'tricks') { await tricks(); return null; }
         return null;
       }

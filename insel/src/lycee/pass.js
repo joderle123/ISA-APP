@@ -41,6 +41,7 @@ export const ABZEICHEN = [
   { id: 'brems3', sy: '🚗', t: 'Rechtzeitig gestoppt', hinweis: 'Vor der Schule: alle drei Aufgaben im Bremspunkt mit 3 Sternen', test: (S) => ['stopp', 'reicht', 'tempo'].every((l) => ((m(S).brems || {}).best || {})[l] === 3) },
   { id: 'waesche3', sy: '🧺', t: 'Kein rosa T-Shirt', hinweis: 'In der Sporthalle: Waschtag und Zeichen lesen mit 3 Sternen', test: (S) => ['tag', 'zeichen'].every((l) => ((m(S).waesche || {}).best || {})[l] === 3) },
   { id: 'rad3', sy: '🚲', t: 'Selbst repariert', hinweis: 'Im Atelier: alle drei Aufgaben der Radwerkstatt mit 3 Sternen', test: (S) => ['platt', 'check', 'gang'].every((l) => ((m(S).rad || {}).best || {})[l] === 3) },
+  { id: 'laden3', sy: '🥐', t: 'Voilà!', hinweis: 'Boulangerie: in einer Sprache alle drei Schichten mit 3 Sternen', test: (S) => ['fr', 'en', 'de'].some((l) => ['ruhig', 'betrieb', 'andrang'].every((a) => ((m(S).laden || {}).best || {})[l + ':' + a] === 3)) },
   { id: 'tresor8', sy: '🔐', t: 'Tresorknacker', hinweis: 'Im CDI 8 Fundstücke aus dem Tresor holen', test: (S) => ((m(S).tresor || {}).fund || []).length >= 8 },
   { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },
