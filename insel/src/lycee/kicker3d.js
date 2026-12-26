@@ -8,6 +8,7 @@
 //   Rollt der Ball beim Ausholen an deine Figur, stoppst du ihn und kannst in Ruhe zielen. Kurz tippen = schneller Schuss.
 // • Zu zweit an einem Gerät: Blau links (W/S + Leertaste, linke Bildschirmhälfte), Rot rechts (↑/↓ + Enter, rechte Hälfte).
 import * as THREE from 'three';
+import { buendle } from './buendel.js';
 import { glanz, lackholz, raumbild } from './tischglanz.js';
 import { wucht } from './wucht.js';
 
@@ -19,9 +20,9 @@ export const stangenWeg = (n, a, B = KICKER_TISCH.B) => (n === 1 ? 0.13 : Math.m
 export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = null, rr = null, ton = () => {}, vib = () => {}, canvas = null, holeFigur = async () => null }) {
   const { x: KX, z: KZ, T, L, B, TOR } = KICKER_TISCH, R = 0.019, FR = 0.024;
   const welt = (u, y, v, ziel = new THREE.Vector3()) => ziel.set(KX - u, y, KZ + v);   // Kamera schaut nach +z: rechts im Bild = −x
-  const root = new THREE.Group(); root.name = 'kicker3d'; scene.add(root);
+  const root = new THREE.Group(); root.name = 'kicker3d'; scene.add(root); const fest = new THREE.Group(); root.add(fest);
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0, ...o });
-  const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; root.add(b); return b; };
+  const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; fest.add(b); return b; };
   // ---------- Tisch: Feld mit Linien, Holzkasten, Tore, Beine ----------
   { const cv = document.createElement('canvas'); cv.width = 1360; cv.height = 760; const g = cv.getContext('2d'); g.scale(2, 2);
     g.fillStyle = '#2d8a3e'; g.fillRect(0, 0, 680, 380);
@@ -45,6 +46,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.07, T - 0.06, 0.07, holz, KX + sx * (L / 2 - 0.02), (T - 0.06) / 2, KZ + sz * (B / 2 - 0.02));
   for (const sz of [-1, 1]) box(L + 2 * D + 0.004, 0.014, D + 0.006, holzHell, KX, T + HW + 0.007, KZ + sz * (B / 2 + D / 2));   // helle Kante oben (lange Seiten)
   for (const sx of [-1, 1]) box(D + 0.006, 0.014, B + 2 * D + 0.004, holzHell, KX - sx * (L / 2 + D / 2), T + HW + 0.007, KZ);   // und Stirnseiten
+  buendle(fest);
   // ---------- Stangen mit Figuren ----------
   const chrom = glanz(mat('#b9bec6', { metalness: 1, roughness: 0.2 }), 0.62), griff = glanz(mat('#1b1f27', { roughness: 0.42 }), 0.5);
   const lack = (c) => glanz(mat(c, { roughness: 0.3 }), 0.55), blau = lack('#2f6fd0'), rot = lack('#e0384f'), haut = lack('#e9b98f'), hose = lack('#f4f4f0'), haarK = lack('#3a2417');
@@ -65,9 +67,10 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
       p.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       figuren.push(v);
     }
+    buendle(dreh);   // alle Figuren einer Stange bewegen sich zusammen
     // Leiste auf dem Feld unter der aktiven Stange (zeigt, welche Stange du gerade führst)
     const leiste = new THREE.Mesh(new THREE.PlaneGeometry(0.05, B - 0.02), new THREE.MeshBasicMaterial({ color: f === 'b' ? '#7fb4ff' : '#ff8a99', transparent: true, opacity: 0, depthWrite: false }));
-    leiste.rotation.x = -Math.PI / 2; welt(u, T + 0.0015, 0, leiste.position); root.add(leiste);
+    leiste.rotation.x = -Math.PI / 2; welt(u, T + 0.0015, 0, leiste.position); leiste.visible = false; root.add(leiste);
     return { u, f, n, a, g, dreh, figuren, gr, leiste, weg: stangenWeg(n, a), off: 0, pos: 0, schwung: 0, kick: null };
   });
   // ---------- Zählwerk: Perlen auf einer Stange an jeder Stirnseite (wie an echten Tischen) ----------
@@ -202,7 +205,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
         if (steuerung.figur && steuerung.figur.group) steuerung.figur.group.visible = true;
         steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); if (rr && rr.setDof) rr.setDof(0);
         torLicht.forEach((l) => { l.material.opacity = 0; }); for (const f of ['b', 'r']) zeigePfeil(f, false);
-        for (const st of stangen) { st.leiste.material.opacity = 0; st.gr.material.emissive && st.gr.material.emissive.set('#000'); st.pos = 0; }
+        for (const st of stangen) { st.leiste.material.opacity = 0; st.leiste.visible = false; st.gr.material.emissive && st.gr.material.emissive.set('#000'); st.pos = 0; }
         ok({ ich: L0.ich, er: L0.er, zuZweit, st: { schuesse: L0.st.schuesse, hammer: L0.st.hammer, serie: L0.st.maxSerie, torwart: L0.st.torwart } });
       };
     });
@@ -290,7 +293,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
       // aktive Stange zeigen (nur für Menschen)
       for (const st of eigene[f]) {
         const an = st === akt && tm.mensch && !demo;
-        st.leiste.material.opacity += ((an ? 0.32 : 0) - st.leiste.material.opacity) * Math.min(1, dt * 10);
+        st.leiste.material.opacity += ((an ? 0.32 : 0) - st.leiste.material.opacity) * Math.min(1, dt * 10); st.leiste.visible = st.leiste.material.opacity > 0.01;
         if (st.gr.material.emissive) st.gr.material.emissive.set(an ? (f === 'b' ? '#2f6fd0' : '#e0384f') : '#000');
       }
       if (!demo) zeigePfeil(f, !!(tm.halten && tm.mensch), tm.ziel * ZIEL_BREITE, tm.halten ? Math.min(1, tm.halten.t / LADE) : 0);
@@ -319,7 +322,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
         H.faust = 0.95; H.zeige = 0; H.daumenHoch = false; H.w = 1;
       }
     }
-    torLicht.forEach((l) => { l.material.opacity = Math.max(0, l.material.opacity - dt * 1.2); });
+    torLicht.forEach((l) => { l.material.opacity = Math.max(0, l.material.opacity - dt * 1.2); l.visible = l.material.opacity > 0.01; });
     if (Lx.aus > 0) { Lx.aus -= dt; if (Lx.aus <= 0) Lx.ende(); return; }
     if (Lx.pause > 0) { Lx.pause -= dt; b.u += b.vu * dt * 0.5; b.v += b.vv * dt * 0.5; b.vv *= 0.98; zeigeBall(); if (b.v > -0.05 && Lx.pause > 0.05) Lx.pause = 0.05; return; }
     // ---------- gestoppter Ball klebt an der Figur ----------
