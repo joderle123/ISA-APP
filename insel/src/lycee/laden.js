@@ -7,7 +7,7 @@ const ARTEN = [['ruhig', '🥐', 'Ruhiger Morgen', 'Kurze Bestellungen, Schilder
 const SPR = [['fr', 'Français'], ['en', 'English'], ['de', 'Deutsch']], CODE = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE' }, REGAL = [...IDS, 'sucre'];
 const NAME = { croissant: 'Croissant', choco: 'Schokobrötchen', petit: 'Brötchen', baguette: 'Baguette', pomme: 'Apfel', tarte: 'Apfelkuchen', fromage: 'Käsebrot', jambon: 'Schinkenbrot', cafe: 'Kaffee', the: 'Tee', chocolat: 'Heiße Schokolade', jus: 'Orangensaft', eau: 'Wasser', sucre: 'Zucker' };
 const SINN = { wunsch: 'Ich hätte gern', bitte: 'Bitte', mit: 'Zum Mitnehmen', hier: 'Zum Hieressen', ohne: 'Ohne Zucker' };
-const stimme = (sp) => { try { const l = (window.speechSynthesis.getVoices() || []).filter((v) => new RegExp('^' + sp + '[-_]', 'i').test(v.lang || '')), genau = l.filter((v) => (v.lang || '').replace('_', '-') === CODE[sp]); return genau.find((v) => v.localService) || genau[0] || l[0] || null; } catch (e) { return null; } };
+export const stimme = (sp) => { try { const l = (window.speechSynthesis.getVoices() || []).filter((v) => new RegExp('^' + sp + '[-_]', 'i').test(v.lang || '')), genau = l.filter((v) => (v.lang || '').replace('_', '-') === CODE[sp]); return genau.find((v) => v.localService) || genau[0] || l[0] || null; } catch (e) { return null; } };
 
 export function ladenSpiel({ ui, zustand, sichern, ton, vib = () => {} }) {
   return new Promise((fertig) => {
