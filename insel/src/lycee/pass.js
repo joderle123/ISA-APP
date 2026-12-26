@@ -38,6 +38,7 @@ export const ABZEICHEN = [
   { id: 'posten3', sy: '🧭', t: 'Pfadfinder', hinweis: 'Postenlauf auf dem Hof: alle vier Strecken schaffen', test: (S) => Object.keys((m(S).posten || {}).best || {}).length >= 4 },
   { id: 'strom9', sy: '⚡', t: 'Unter Strom', hinweis: 'Atelier: alle neun Stromkreise zum Laufen bringen', test: (S) => ['lampe', 'schalter', 'presse', 'hell', 'klingel', 'flur', 'nacht', 'treppe', 'meister'].every((l) => ((m(S).strom || {}).best || {})[l] > 0) },
   { id: 'zimmer3', sy: '📐', t: 'Raumplaner', hinweis: 'Kunstraum: alle drei Zimmer im Zimmerplan passend einrichten', test: (S) => ['klein', 'schmal', 'studio'].every((l) => ((m(S).zimmer || {}).best || {})[l] > 0) },
+  { id: 'brems3', sy: '🚗', t: 'Rechtzeitig gestoppt', hinweis: 'Vor der Schule: alle drei Aufgaben im Bremspunkt mit 3 Sternen', test: (S) => ['stopp', 'reicht', 'tempo'].every((l) => ((m(S).brems || {}).best || {})[l] === 3) },
   { id: 'tresor8', sy: '🔐', t: 'Tresorknacker', hinweis: 'Im CDI 8 Fundstücke aus dem Tresor holen', test: (S) => ((m(S).tresor || {}).fund || []).length >= 8 },
   { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },
