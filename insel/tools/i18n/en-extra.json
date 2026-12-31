@@ -15483,5 +15483,19 @@
 "<div class=\"wa-trommel sack\" data-t=\"weg\" role=\"button\" tabindex=\"0\" aria-label=\"Reinigung\"><b>Nicht waschen<small>Reinigung</small></b></div>": "<div class=\"wa-trommel sack\" data-t=\"weg\" role=\"button\" tabindex=\"0\" aria-label=\"Dry cleaning\"><b>Don’t wash<small>Dry cleaning</small></b></div>",
 ">Maschinen starten</button></div>": ">Start the machines</button></div>",
 "</button><button type=\"button\" data-a=\"nochtag\">Diesen Korb noch einmal</button></div></div>": "</button><button type=\"button\" data-a=\"nochtag\">Try this basket again</button></div></div>",
-"<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Noch einmal</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Again</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>"
+"<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Noch einmal</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Again</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>",
+"Wolke": "Cloud",
+"Hausnummer": "House number",
+"Gebäude": "Building",
+"Straßenschild": "Street sign",
+"Hund": "Dog",
+"Katze": "Cat",
+"Mülleimer": "Bin",
+"Der Notfall": "The emergency",
+"Fleck auf der Straße": "Stain on the road",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>☎️ 112</h2><p>Am Telefon sieht die Leitstelle nichts. Du bist ihre Augen.</p><div class=\"fa-stufen drei\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>☎️ 112</h2><p>On the phone, the control centre sees nothing. You are its eyes.</p><div class=\"fa-stufen drei\">",
+"</div><p class=\"hz-klein\">Das ist eine Übung. Hier wird niemand wirklich angerufen.</p></div>": "</div><p class=\"hz-klein\">This is practice. Nobody is really called here.</p></div>",
+"</div><div class=\"no-schauen\"><button type=\"button\" class=\"no-schau\" data-schau=\"-1\" aria-label=\"Nach links schauen\">‹</button><button type=\"button\" class=\"no-schau re\" data-schau=\"1\" aria-label=\"Nach rechts schauen\">›</button></div><div class=\"no-tel\"><div class=\"no-leit\"><i>🎧</i><p role=\"status\"></p></div><div class=\"no-du\"></div><button type=\"button\" class=\"no-auf\" data-a=\"auf\"><span>☎️</span>Auflegen</button></div>": "</div><div class=\"no-schauen\"><button type=\"button\" class=\"no-schau\" data-schau=\"-1\" aria-label=\"Look left\">‹</button><button type=\"button\" class=\"no-schau re\" data-schau=\"1\" aria-label=\"Look right\">›</button></div><div class=\"no-tel\"><div class=\"no-leit\"><i>🎧</i><p role=\"status\"></p></div><div class=\"no-du\"></div><button type=\"button\" class=\"no-auf\" data-a=\"auf\"><span>☎️</span>Hang up</button></div>",
+"</b><p role=\"status\"></p></div><div class=\"no-wahl\"><button type=\"button\" data-n=\"1\">112 anrufen</button><button type=\"button\" data-n=\"0\">Kein Notruf</button></div></div>": "</b><p role=\"status\"></p></div><div class=\"no-wahl\"><button type=\"button\" data-n=\"1\">Call 112</button><button type=\"button\" data-n=\"0\">No emergency call</button></div></div>",
+"<p><b>Unsicher?</b> Wenn du nicht weißt, ob es ein Notfall ist, und jemand in Gefahr sein könnte: anrufen.</p></div><div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"sort\">Noch einmal</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "<p><b>Not sure?</b> If you don’t know whether it’s an emergency and someone could be in danger: call.</p></div><div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"sort\">Again</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>"
 }
