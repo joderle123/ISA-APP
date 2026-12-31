@@ -15477,5 +15477,11 @@
 "<p class=\"ka-satz\">Du hast <b>": "<p class=\"ka-satz\">You have <b>",
 "</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Weiter</button></div>": "</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Next</button></div>",
 "Du zahlst <b>": "You pay <b>",
-"Zusammen <b>": "Total <b>"
+"Zusammen <b>": "Total <b>",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Waschtag</h2><p>Rosa T-Shirts und geschrumpfte Pullis passieren schnell. Mit dem Etikett passiert es dir nicht.</p><div class=\"fa-stufen drei\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Laundry day</h2><p>Pink T-shirts and shrunken jumpers happen fast. Not if you read the label.</p><div class=\"fa-stufen drei\">",
+"\" data-d=\"1\" aria-label=\"Programm weiter\">›</button></div>": "\" data-d=\"1\" aria-label=\"Next programme\">›</button></div>",
+"<div class=\"wa-trommel sack\" data-t=\"weg\" role=\"button\" tabindex=\"0\" aria-label=\"Reinigung\"><b>Nicht waschen<small>Reinigung</small></b></div>": "<div class=\"wa-trommel sack\" data-t=\"weg\" role=\"button\" tabindex=\"0\" aria-label=\"Dry cleaning\"><b>Don’t wash<small>Dry cleaning</small></b></div>",
+">Maschinen starten</button></div>": ">Start the machines</button></div>",
+"</button><button type=\"button\" data-a=\"nochtag\">Diesen Korb noch einmal</button></div></div>": "</button><button type=\"button\" data-a=\"nochtag\">Try this basket again</button></div></div>",
+"<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Noch einmal</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "<div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"band\">Again</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>"
 }
