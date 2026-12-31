@@ -48,6 +48,7 @@ import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
 import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { buendle } from './buendel.js';
+import { createBesorgung } from './besorgung.js';
 import { LEBEN, sterneVon, lebenSterne } from './leben-sterne.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
 import { shopSperre } from './shop.js';
@@ -957,6 +958,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (eisbahn && eisbahn.an()) { const e = ia.liste.find((i) => i.tu === 'eisSlalom'); if (e) liste.unshift({ sy: '⛸️', t: 'Eisbahn: Slalom', x: 'Innenhof · nur im Winter', e }); }
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
+    liste.push({ sy: '🧾', t: 'Zu erledigen', x: 'Einkaufen, anrufen, Formular', spezial: 'besorg' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
     liste.push({ sy: '🏆', t: 'Pausen-Turnier', x: (S.merke.turnierSiege ? '🏆 ' + S.merke.turnierSiege + ' · ' : '') + 'Viertelfinale bis Finale', spezial: 'turnier' });
     liste.push({ sy: '🏅', t: 'Klassen-Turnier', x: '2 bis 8 Personen an diesem Gerät', spezial: 'klasse' });
@@ -973,6 +975,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne) } });
     if (!w || !S) return;
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
+    if (w.spezial === 'besorg') { besorgung.fenster(); return; }
     if (w.spezial === 'downhill') { await rennenSpiel('skate'); return; }
     if (w.spezial === 'turnier') { await turnier(); return; }
     if (w.spezial === 'klasse') { await klassenTurnier.start(); return; }
@@ -1204,6 +1207,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       (meldung ? '<p class="km-meldung">' + meldung + '</p>' : '') +
       (auf ? '<p class="km-leer">Dein Auftrag: <b>' + esc(auf.titel) + '</b> <button type="button" class="ly-btn" data-a="auftrag">Weitermachen</button></p>' : '') +
       (letzt && (!auf || letzt !== auf.code) ? '<h3 class="km-h3">Weiter, wo ich aufgehört habe</h3><p class="km-leer"><b>' + esc(infoTitel(letzt)) + '</b> <button type="button" class="ly-btn" data-a="weiter">Weiter</button></p>' : '') +
+      '<h3 class="km-h3">🧾 Zu erledigen</h3><p class="km-leer">Zettel mitnehmen, hingehen, selbst regeln – auf Französisch, Englisch oder Deutsch. <button type="button" class="ly-btn" data-a="besorg">Ansehen</button></p>' +
       '<h3 class="km-h3">📒 Mein Jahr</h3><p class="km-leer">Was du schon geschafft hast: Trainings, Kompass, Blätter, Lektionen. <button type="button" class="ly-btn" data-a="jahr">Ansehen</button></p>' +
       '<h3 class="km-h3">🗺️ Wo ist was? Tipp drauf, und du bist da.</h3><div class="br-wo">' + REISEZIELE.map((z) => '<button type="button" data-hin="' + z[0] + '"><i>' + z[1] + '</i><b>' + z[2] + '</b><small>' + z[3] + '</small></button>').join('') + '</div></div>');
     k.querySelectorAll('[data-hin]').forEach((b) => { b.onclick = () => hin(b.dataset.hin); });
@@ -1212,6 +1216,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     f.onsubmit = (e) => { e.preventDefault(); const m = auftragStarten(inp.value); if (m) brettZeigen(m); };
     k.querySelector('.ly-zu').onclick = () => ui.ebeneZu();
     const a = k.querySelector('[data-a="auftrag"]'); if (a) a.onclick = () => { const m = auftragStarten(auf.code); if (m) brettZeigen(m); };
+    k.querySelector('[data-a="besorg"]').onclick = () => besorgung.fenster();
     const w = k.querySelector('[data-a="weiter"]'); if (w) w.onclick = () => { ui.ebeneZu(); km.spielStart(letzt); };
     k.querySelector('[data-a="jahr"]').onclick = () => { ui.ebeneZu(); ui.onMeinJahr(); };
   }
@@ -1483,8 +1488,9 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'menschen', stil: 'Casual', haut: '#e8bf9a', haar: '#5b3620', oben: '#2f6fb0', unten: '#2d3748', schuhe: '#ffffff', hoehe: 1.74 }, { modell: 'menschen', stil: 'Beach', haut: '#8d5b3c', haar: '#20150f', oben: '#e0a02c', unten: '#3a3f4b', schuhe: '#f2f2f2', hoehe: 1.78, frisur: 'locken' },
     { modell: 'frauen', stil: 'Casual', haut: '#f6d7bf', haar: '#c9482c', oben: '#3f8f6b', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.65 }, { modell: 'frauen', stil: 'Adventurer', haut: '#c98f63', haar: '#241a14', oben: '#b8455f', unten: '#3a3f4b', schuhe: '#6b4e3a', hoehe: 1.62 },
     { modell: 'menschen', stil: 'Casual2', haut: '#f3cfb1', haar: '#c9cdd4', oben: '#6a5a8c', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.72, brille: '#2b2b33' }, { modell: 'menschen', stil: 'Casual', haut: '#6e4430', haar: '#17110d', oben: '#d9642a', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.8 },
-    { modell: 'frauen', stil: 'Punk', haut: '#eec19b', haar: '#2d2622', oben: '#2a7f8f', unten: '#2b2b33', schuhe: '#2b2b2b', hoehe: 1.66 }, { modell: 'frauen', stil: 'Casual', haut: '#f5d3b5', haar: '#e2b65a', oben: '#44577d', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.68, brille: '#7a4a2a' }], kundenDa = {};
-  const holeKunde = async (i) => { const f = kundenDa[i] = kundenDa[i] || await ladePerson(veil, mitWinter({ ...KUNDEN[i] })); if (f.saison) f.saison(winterAn); return f; };
+    { modell: 'frauen', stil: 'Punk', haut: '#eec19b', haar: '#2d2622', oben: '#2a7f8f', unten: '#2b2b33', schuhe: '#2b2b2b', hoehe: 1.66 }, { modell: 'frauen', stil: 'Casual', haut: '#f5d3b5', haar: '#e2b65a', oben: '#44577d', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.68, brille: '#7a4a2a' },
+    { modell: 'frauen', stil: 'Casual', haut: '#eec5a2', haar: '#3b261a', oben: '#fdf8ee', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7 }], kundenDa = {};
+  const holeKunde = async (i) => { const f = kundenDa[i] = kundenDa[i] || await ladePerson(veil, mitWinter({ ...KUNDEN[i] })); if (f.saison) f.saison(winterAn && i < 8); return f; };
   async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } if (ttFiguren[k].saison) ttFiguren[k].saison(winterAn); return ttFiguren[k]; }
   // Auf der Piste: lange Ärmel und Hosen, Mütze und Schal (gleiche Person, eigene Figur)
   async function holePistenFigur(id) {
@@ -2065,8 +2071,10 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Spiele am echten Ort (platz3d.js): Radwerkstatt, Boulangerie, „Nach Rezept“ holen die Kamera an ihren Platz, statt ein Fenster zu öffnen
   let kuecheModell = null; const buehne3d = createPlatz({ scene, camera, steuerung, input, root, rr, canvas: rr.renderer.domElement, wucht, ruhig: () => !!ui.wenigBewegung, leute: () => { const l = statisten.filter((x) => !x.weg).map((x) => x.f.group); const h = scene.children.find((o) => o.name === 'haustier'); if (h) l.push(h); return l; } }), klang = macheKlang(() => (ui.einstellungen ? ui.einstellungen().laut : 0.8) ?? 0.8); let radStand = null;
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
+  const besorgung = createBesorgung({ scene, ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde, steuerung });
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
+    besorgung,
     bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, posten: { x: posten.x, z: posten.z, start: () => posten.start() }, hofbau, beet: () => beet, ansageSpiel: () => ansageSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), herzSpiel: () => herzSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), fahrtSpiel: () => fahrtSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), kuechenSpiel: () => kuechenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, modell: kuecheModell }), kassenSpiel: () => kassenSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), fallenSpiel: () => fallenSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), monatSpiel: () => monatSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), stromSpiel: () => stromSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), zimmerSpiel: () => zimmerSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), bremsSpiel: () => bremsSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), waescheSpiel: () => waescheSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), radSpiel: () => radSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, staender: radStand, steuerung, scene }), ladenSpiel: () => ladenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde }), notrufSpiel: () => notrufSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), bandSpiel: () => bandSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), bauSpiel: () => bauSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), augenSpiel: () => augenSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), tresorSpiel: () => tresorSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), zeigsSpiel: () => zeigsSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), globusSpiel: () => globusSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), musterStudio: () => musterStudio({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, haengt: galerieZeigen }), roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
     lernen: (art) => lernOrt(art), brett: async () => brettZeigen(), streetball: () => streetballSpiel(), basket5: () => basket5Spiel(), fussball5: () => fussball5Spiel(), darts: (pa) => dartsSpiel(pa),
     tanzen: async () => {
@@ -2312,7 +2320,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // sie ist ohnehin verdeckt, und der Takt im Spiel braucht die Rechenzeit.
   let ruheN = 0;
   // Fenster, hinter denen die Welt nur noch jedes 20. Bild gezeichnet wird (Akku, Wärme, flüssiges Tippen). Nicht dabei: Garderobe, Emotes, Titel, Einführung – dort sieht man der Figur zu.
-  const RUHIG_BEI = new Set(['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs', 'blatt', 'blattwahl', 'bericht', 'bild', 'editor', 'ich', 'jahr', 'km', 'lehrer', 'lern', 'merke', 'quiz', 'reihe', 'saege', 'skala', 'sort', 'spielerkarte', 'spind', 'sport', 'woche', 'zimmer', 'brems', 'waesche', 'rad', 'laden', 'notruf', 'band', 'bau', 'augen']);
+  const RUHIG_BEI = new Set(['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs', 'blatt', 'blattwahl', 'bericht', 'bild', 'editor', 'ich', 'jahr', 'km', 'lehrer', 'lern', 'merke', 'quiz', 'reihe', 'saege', 'skala', 'sort', 'spielerkarte', 'spind', 'sport', 'woche', 'zimmer', 'brems', 'waesche', 'rad', 'laden', 'notruf', 'band', 'bau', 'augen', 'einkauf']);
   const startbild = createTitelbild({ scene, camera, root, figuren: FIGUREN, lade: (d) => ladePerson(veil, mitWinter(d)), schatten: () => fussSchatten(), ruhig: () => !!ui.wenigBewegung });
   // Wetter: an manchen Tagen Regen (Herbst und Frühling, je Tag ausgewürfelt) – nie Gewitter. Für Tests: ?regen=1
   const REGEN_HEUTE = params.has('regen') || ((SAISON_AN.herbst || SAISON_AN.fruehling) && (new Date().getDate() * 7) % 10 < 3);
@@ -2438,7 +2446,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       ui.toast('<b>🐦 Gerd</b><span>' + G[(n - 1) % G.length] + '</span>', 'ly-t-herz'); ton('pling');
     } });
     laufZeit = steuerung.laeuft ? laufZeit + dt : Math.max(0, laufZeit - dt * 4);
-    tippTick(dt); schritte.tick(dt);
+    tippTick(dt); schritte.tick(dt); if (S) besorgung.tick(dt);
     ui.auftragRuhe && ui.auftragRuhe(laufZeit > 5 && !ui.einstellungen().vorlesen);
     if (!laeuft) return;
     // Raum
@@ -2519,7 +2527,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen
     teleport: (ort, yaw) => { const o = typeof ort === 'string' ? welt.orte[ort] : ort; steuerung.teleport(o.x, o.z, yaw !== undefined ? yaw : o.yaw); steuerung.kamera(0.016, true); weitsichtAlle(); },
     get weitsicht() { return { teile: weitListe ? weitListe.length : 0, aus: weitAus }; },
-    schritte, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
+    schritte, besorgung, hin, REISEZIELE, freieStelle, los, audio, SITZ, input, lernOrt, auftragZeigen, brett: brettZeigen, auftragStarten, meinJahr: () => meinJahrZeigen(), saison: SAISON_AN,
     daten: { STATISTEN, BLAETTER, MATHE, LEKTIONEN }, ia, aktion, haustier, spur, get hofbau() { return hofbau; }, get bodenweg() { return bodenweg; }, get fangen() { return fangen; }, get posten() { return posten; }, laternen, schneemann, eisbahn, laub, pfuetzen, pokale, gdPruefen: (dt = 5) => garderobePruefen(dt),
     emote: (a, o) => emoteSpielen(a, o), anziehen: (id) => gleichAnziehen(id), umbau: async () => { const p = steuerung.pos.clone(), y = spieler.group.rotation.y; await spielerFigur(S.figur); spieler.group.position.copy(p); spieler.group.rotation.y = y; },
     emoteFrei: () => emoteFrei().map((d) => d.wert), leuteAntworten, kicker3d, billard, garderobe: () => S && S.garderobe, get iaNah() { return iaNah && iaNah.tu; },

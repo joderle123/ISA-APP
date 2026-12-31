@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -148,6 +148,7 @@ export function createInteraktionen({ bodenweg = null, fangen = null, posten = n
   if (bremsSpiel) dazu(14.5, 42.3, 1.4, '🚗 Bremspunkt', 'brems', { prio: 1 });
   if (waescheSpiel) dazu(35.6, -22.1, 1.4, '🧺 Waschtag', 'waesche', { prio: 2 });
   if (radSpiel) dazu(-48.4, -23.9, 1.5, '🚲 Radwerkstatt', 'rad', { prio: 2 });
+  if (besorgung) { const o = besorgung.orte; dazu(o.laden.x, o.laden.z, 1.8, '🧾 Einkaufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('laden') }); dazu(o.kantine.x, o.kantine.z, 1.5, '🧺 Hier abstellen', 'besorg', { prio: 4, wenn: () => besorgung.hier('kantine') }); dazu(o.hof.x, o.hof.z, 1.8, '📞 Anrufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('hof') }); dazu(o.buero.x, o.buero.z, 1.5, '📝 Formular ausfüllen', 'besorg', { prio: 4, wenn: () => besorgung.hier('buero') }); }
   if (ladenSpiel) dazu(-0.5, 54.5, 1.5, '🥐 Boulangerie', 'laden', { prio: 1 });
   if (notrufSpiel) dazu(-6.9, -5.4, 1.3, '☎️ 112', 'notruf', { prio: 1 });
   if (bandSpiel) dazu(20.9, -12.7, 1.4, '♻️ Am Fließband', 'band', { prio: 1 });
@@ -481,6 +482,7 @@ export function createInteraktionen({ bodenweg = null, fangen = null, posten = n
       case 'brems': if (bremsSpiel) await bremsSpiel(); return;
       case 'waesche': if (waescheSpiel) await waescheSpiel(); return;
       case 'rad': if (radSpiel) await radSpiel(); return;
+      case 'besorg': if (besorgung) await besorgung.tu(); return;
       case 'laden': if (ladenSpiel) await ladenSpiel(); return;
       case 'notruf': if (notrufSpiel) await notrufSpiel(); return;
       case 'band': if (bandSpiel) await bandSpiel(); return;
