@@ -2,6 +2,7 @@
 // bestimmt Tempo, Akkorde und Klang; alle Melodietöne passen immer zusammen (Pentatonik). Drei Plätze, jeder speichert von selbst.
 // Einer davon kann auf der Tanzfläche im Hof laufen (hofbau.js nimmt createBeatSpieler). Keine Jetons.
 // Spielstand: S.merke.beats = { liste: [{ a, bpm, m: [10 Bitmasken] }], platz, hof, auf }
+import { CLUB, clubBuehne } from './beat-3d.js';
 export const STIMMUNGEN = {
   laune: { sy: '☀️', name: 'Gute Laune', satz: 'Locker und leicht. Zum Tanzen.', bpm: 108, akk: [48, 43, 45, 41], welle: 'triangle', lang: 0.28, oktave: 12, laut: 0.2, flaeche: 0.022 },
   kraft: { sy: '⚡', name: 'Kraft holen', satz: 'Schnell und klar. Zum Beispiel vor einem Test oder einem Spiel.', bpm: 126, akk: [45, 41, 48, 43], welle: 'square', lang: 0.17, oktave: 0, laut: 0.075, flaeche: 0.018 },
@@ -68,21 +69,20 @@ export function beatStand(S) {
 export const hofBeat = (S) => { const B = S && S.merke && S.merke.beats; return B && B.hof >= 0 && beatOk(B.liste[B.hof]) ? B.liste[B.hof] : null; };
 
 // Fenster: → Promise, wenn geschlossen
-export function beatStudio({ audio, ui, zustand, sichern, ton, tanzflaeche = () => false }) {
+export function beatStudio({ audio, ui, zustand, sichern, ton, tanzflaeche = () => false, platz, person }) {
   return new Promise((fertig) => {
     const S = zustand(), B = beatStand(S); B.auf = (B.auf || 0) + 1; sichern();
     let b = B.liste[B.platz], nr = 0, haelfte = 0, zurueck = [], raf = 0, alt = -1; const sp = createBeatSpieler(audio, b);
     const mb = audio.buses && audio.buses.music, mbAlt = mb ? mb.gain.value : 0; if (mb) mb.gain.setTargetAtTime(0, audio.context.currentTime, 0.15);
-    const k = ui.ebeneAuf('beat', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="bs-kopf"><h2>Beat-Studio</h2><div class="bs-plaetze"></div></div>' +
-      '<p class="bs-frage">Wofür ist dein Beat?</p><div class="bs-stimmung">' + Object.entries(STIMMUNGEN).map(([id, x]) => '<button type="button" data-s="' + id + '">' + x.sy + ' ' + x.name + '</button>').join('') + '</div><p class="bs-satz"></p>' +
-      '<div class="bs-gitter">' + SPUREN.map(([name, f], s) => '<div class="bs-spur" style="--f:' + f + '"><button type="button" class="bs-name" data-p="' + s + '">' + (name || '♪') + '</button>' + Array.from({ length: N }, (_, i) => '<i data-z="' + s + '-' + i + '" class="' + (i > 7 ? 'h1' : 'h0') + (i % 4 === 0 ? ' v' : '') + '"></i>').join('') + '</div>').join('') + '</div>' +
+    const k = ui.ebeneAuf('beat', '<button type="button" class="ly-zu" data-a="zu" aria-label="Schließen">✕</button><div class="bs-in"><div class="bs-kopf"><div class="bs-plaetze"></div><div class="bs-wahl"><p class="bs-frage">Wofür ist dein Beat?</p><div class="bs-stimmung">' + Object.entries(STIMMUNGEN).map(([id, x]) => '<button type="button" data-s="' + id + '">' + x.sy + ' ' + x.name + '</button>').join('') + '</div><p class="bs-satz"></p></div></div><div class="p3-frei"></div><div class="bs-tafel"><div class="bs-gitter">' + SPUREN.map(([name, f], s) => '<div class="bs-spur" style="--f:' + f + '"><button type="button" class="bs-name" data-p="' + s + '">' + (name || '♪') + '</button>' + Array.from({ length: N }, (_, i) => '<i data-z="' + s + '-' + i + '" class="' + (i > 7 ? 'h1' : 'h0') + (i % 4 === 0 ? ' v' : '') + '"></i>').join('') + '</div>').join('') + '</div>' +
       '<div class="bs-haelfte"><button type="button" data-h="0">Feld 1 bis 8</button><button type="button" data-h="1">Feld 9 bis 16</button></div>' +
       '<div class="bs-leiste"><button type="button" class="bs-play" data-a="play"></button><span class="bs-tempo"><button type="button" data-t="-4" aria-label="langsamer">−</button><b></b><button type="button" data-t="4" aria-label="schneller">+</button></span>' +
-      '<button type="button" data-a="idee">💡 Andere Idee</button><button type="button" data-a="leer">Leeren</button><button type="button" data-a="undo">↩ Zurück</button><button type="button" class="bs-hof" data-a="hof"></button></div>');
+      '<button type="button" data-a="idee">💡 Andere Idee</button><button type="button" data-a="leer">Leeren</button><button type="button" data-a="undo">↩ Zurück</button><button type="button" class="bs-hof" data-a="hof"></button><button type="button" class="bs-show" data-a="show">🎬 Show ansehen</button></div></div><div class="bs-ende"><button type="button" data-a="show">Zurück zum Bauen</button></div></div>');
+    const P3 = platz.auf({ karte: k, ort: CLUB, licht: [0.25, 0.22, 0.12, 0.5] }), B3 = clubBuehne(P3, { person, farben: SPUREN.map((x) => x[1]) }); B3.setze(b); P3.bild = (dt, t) => { B3.an(sp.an()); B3.bild(dt, t, sp.schritt()); };
     const $ = (q) => k.querySelector(q), $$ = (q) => [...k.querySelectorAll(q)], zellen = $$('[data-z]').reduce((o, e) => { const [s, i] = e.dataset.z.split('-').map(Number); (o[s] = o[s] || [])[i] = e; return o; }, []);
     const merken = () => { zurueck.push(JSON.stringify(b)); if (zurueck.length > 40) zurueck.shift(); };
     function zeig() {
-      zellen.forEach((z, s) => z.forEach((e, i) => e.classList.toggle('an', !!(b.m[s] & (1 << i)))));
+      B3.setze(b); zellen.forEach((z, s) => z.forEach((e, i) => e.classList.toggle('an', !!(b.m[s] & (1 << i)))));
       $('.bs-plaetze').innerHTML = B.liste.map((x, i) => '<button type="button" data-b="' + i + '" class="' + (i === B.platz ? 'an' : '') + '">Beat ' + (i + 1) + ' ' + STIMMUNGEN[x.a].sy + (B.hof === i ? ' 💃' : '') + '</button>').join('');
       $$('[data-s]').forEach((e) => e.classList.toggle('an', e.dataset.s === b.a)); $('.bs-satz').textContent = STIMMUNGEN[b.a].satz; $('.bs-tempo b').textContent = b.bpm;
       $('.bs-play').textContent = sp.an() ? '⏸ Stopp' : '▶ Abspielen'; $('[data-a="undo"]').disabled = !zurueck.length; $('.bs-gitter').dataset.h = haelfte; $$('[data-h]').forEach((e) => e.classList && e.matches('button') && e.classList.toggle('an', +e.dataset.h === haelfte));
@@ -98,11 +98,12 @@ export function beatStudio({ audio, ui, zustand, sichern, ton, tanzflaeche = () 
     g.addEventListener('pointermove', zieh); addEventListener('pointerup', los); addEventListener('pointercancel', los);
     const play = () => { if (sp.an()) sp.stop(false); else sp.start(); zeig(); };
     const taste = (e) => { if (e.code === 'Space') { e.preventDefault(); e.stopPropagation(); play(); } }; addEventListener('keydown', taste, true);
-    function zu() { cancelAnimationFrame(raf); sp.stop(); removeEventListener('pointerup', los); removeEventListener('pointercancel', los); removeEventListener('keydown', taste, true); if (mb) mb.gain.setTargetAtTime(mbAlt, audio.context.currentTime, 0.4); sichern(); fertig(B); }
+    function zu() { cancelAnimationFrame(raf); B3.ende(); P3.zu(); sp.stop(); removeEventListener('pointerup', los); removeEventListener('pointercancel', los); removeEventListener('keydown', taste, true); if (mb) mb.gain.setTargetAtTime(mbAlt, audio.context.currentTime, 0.4); sichern(); fertig(B); }
     k.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
       if (d.a === 'zu') { ui.ebeneZu(); return; }
-      if (d.a === 'play') play();
+      if (d.a === 'show') { const v = !$('.bs-in').classList.contains('show'); $('.bs-in').classList.toggle('show', v); B3.show(v); if (v && !sp.an()) play(); }
+      else if (d.a === 'play') play();
       else if (d.b !== undefined) { B.platz = +d.b; zurueck = []; b = B.liste[B.platz]; sp.setBeat(b); sichern(); zeig(); }
       else if (d.s) { if (d.s === b.a) return; merken(); nr = 0; setze(idee(d.s)); }   // neue Stimmung: passende Idee zum Weiterbauen
       else if (d.h !== undefined) { haelfte = +d.h; zeig(); }
@@ -113,6 +114,6 @@ export function beatStudio({ audio, ui, zustand, sichern, ton, tanzflaeche = () 
       else if (d.a === 'hof') { B.hof = B.hof === B.platz ? -1 : B.platz; sichern(); ton('pling'); zeig(); if (B.hof >= 0) ui.toast(tanzflaeche() ? '<b>💃 Dein Beat läuft im Hof</b><span>Schalte am Pult der Tanzfläche die Musik an. Andere tanzen mit.</span>' : '<b>💃 Gemerkt</b><span>Bau an der Bautafel vor dem Eingang die Tanzfläche. Dort läuft dann dein Beat.</span>', 'ly-t-ent'); }
     });
     const bild = () => { if (!k.isConnected) { zu(); return; } const s = sp.schritt(); if (s !== alt) { zellen.forEach((z) => { if (alt >= 0) z[alt].classList.remove('j'); if (s >= 0) z[s].classList.add('j'); }); alt = s; } raf = requestAnimationFrame(bild); };
-    sp.start(); zeig(); bild();
+    sp.start(); zeig(); bild(); k.__beat = B3;
   });
 }
