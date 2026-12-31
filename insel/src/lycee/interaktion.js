@@ -148,7 +148,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
   if (bremsSpiel) dazu(14.5, 42.3, 1.4, '🚗 Bremspunkt', 'brems', { prio: 1 });
   if (waescheSpiel) dazu(35.6, -22.1, 1.4, '🧺 Waschtag', 'waesche', { prio: 2 });
   if (radSpiel) dazu(-48.4, -23.9, 1.5, '🚲 Radwerkstatt', 'rad', { prio: 2 });
-  if (besorgung) { const o = besorgung.orte; dazu(o.laden.x, o.laden.z, 1.8, '🧾 Einkaufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('laden') }); dazu(o.kantine.x, o.kantine.z, 1.5, '🧺 Hier abstellen', 'besorg', { prio: 4, wenn: () => besorgung.hier('kantine') }); dazu(o.hof.x, o.hof.z, 1.8, '📞 Anrufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('hof') }); dazu(o.buero.x, o.buero.z, 1.5, '📝 Formular ausfüllen', 'besorg', { prio: 4, wenn: () => besorgung.hier('buero') }); }
+  if (besorgung) { const o = besorgung.orte; dazu(o.laden.x, o.laden.z, 1.8, '🧾 Einkaufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('laden') }); dazu(o.halt.x, o.halt.z, 1.8, '🚌 Zum Fahrplan', 'besorg', { prio: 4, wenn: () => besorgung.hier('halt') }); dazu(o.apo.x, o.apo.z, 1.8, '💊 In die Apotheke', 'besorg', { prio: 4, wenn: () => besorgung.hier('apo') }); dazu(o.kantine.x, o.kantine.z, 1.5, '🧺 Hier abstellen', 'besorg', { prio: 4, wenn: () => besorgung.hier('kantine') }); dazu(o.hof.x, o.hof.z, 1.8, '📞 Anrufen', 'besorg', { prio: 4, wenn: () => besorgung.hier('hof') }); dazu(o.buero.x, o.buero.z, 1.5, '📝 Formular ausfüllen', 'besorg', { prio: 4, wenn: () => besorgung.hier('buero') }); }
   if (ladenSpiel) dazu(-0.5, 54.5, 1.5, '🥐 Boulangerie', 'laden', { prio: 1 });
   if (notrufSpiel) dazu(-6.9, -5.4, 1.3, '☎️ 112', 'notruf', { prio: 1 });
   if (bandSpiel) dazu(20.9, -12.7, 1.4, '♻️ Am Fließband', 'band', { prio: 1 });

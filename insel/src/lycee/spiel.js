@@ -958,7 +958,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (eisbahn && eisbahn.an()) { const e = ia.liste.find((i) => i.tu === 'eisSlalom'); if (e) liste.unshift({ sy: '⛸️', t: 'Eisbahn: Slalom', x: 'Innenhof · nur im Winter', e }); }
     const PREIS_SCHNEE = 25, schneeFrei = !!S.merke.schneeFrei;
     liste.push({ sy: '❄️', t: 'Schneeballschlacht', x: schneeFrei ? 'Hof · gegen drei' : '🔒 ' + PREIS_SCHNEE + ' Jetons', spezial: 'schnee' });
-    liste.push({ sy: '🧾', t: 'Zu erledigen', x: 'Einkaufen, anrufen, Formular', spezial: 'besorg' });
+    liste.push({ sy: '🧾', t: 'Zu erledigen', x: 'Bäcker, Bus, Apotheke, Telefon', spezial: 'besorg' });
     liste.push({ sy: '🛹', t: 'Skate-Downhill', x: 'Rennen und Tricks', spezial: 'downhill' });
     liste.push({ sy: '🏆', t: 'Pausen-Turnier', x: (S.merke.turnierSiege ? '🏆 ' + S.merke.turnierSiege + ' · ' : '') + 'Viertelfinale bis Finale', spezial: 'turnier' });
     liste.push({ sy: '🏅', t: 'Klassen-Turnier', x: '2 bis 8 Personen an diesem Gerät', spezial: 'klasse' });
@@ -1489,7 +1489,8 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { modell: 'frauen', stil: 'Casual', haut: '#f6d7bf', haar: '#c9482c', oben: '#3f8f6b', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.65 }, { modell: 'frauen', stil: 'Adventurer', haut: '#c98f63', haar: '#241a14', oben: '#b8455f', unten: '#3a3f4b', schuhe: '#6b4e3a', hoehe: 1.62 },
     { modell: 'menschen', stil: 'Casual2', haut: '#f3cfb1', haar: '#c9cdd4', oben: '#6a5a8c', unten: '#3a3f4b', schuhe: '#2b2b2b', hoehe: 1.72, brille: '#2b2b33' }, { modell: 'menschen', stil: 'Casual', haut: '#6e4430', haar: '#17110d', oben: '#d9642a', unten: '#2d3748', schuhe: '#f2f2f2', hoehe: 1.8 },
     { modell: 'frauen', stil: 'Punk', haut: '#eec19b', haar: '#2d2622', oben: '#2a7f8f', unten: '#2b2b33', schuhe: '#2b2b2b', hoehe: 1.66 }, { modell: 'frauen', stil: 'Casual', haut: '#f5d3b5', haar: '#e2b65a', oben: '#44577d', unten: '#3a3f4b', schuhe: '#ffffff', hoehe: 1.68, brille: '#7a4a2a' },
-    { modell: 'frauen', stil: 'Casual', haut: '#eec5a2', haar: '#3b261a', oben: '#fdf8ee', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7 }], kundenDa = {};
+    { modell: 'frauen', stil: 'Casual', haut: '#eec5a2', haar: '#3b261a', oben: '#fdf8ee', unten: '#2d3748', schuhe: '#2b2b2b', hoehe: 1.7 },
+    { modell: 'menschen', stil: 'Casual2', haut: '#c98f63', haar: '#2a2019', oben: '#f7fbff', unten: '#3a4658', schuhe: '#f2f2f2', hoehe: 1.76, brille: '#2b2b33' }, { modell: 'menschen', stil: 'Casual', haut: '#f0c9a8', haar: '#7a7f88', oben: '#2f6f8f', unten: '#26303f', schuhe: '#20242c', hoehe: 1.76 }], kundenDa = {};
   const holeKunde = async (i) => { const f = kundenDa[i] = kundenDa[i] || await ladePerson(veil, mitWinter({ ...KUNDEN[i] })); if (f.saison) f.saison(winterAn && i < 8); return f; };
   async function holeSpielFigur(id) { const k = MITSPIELER[id] ? id : 'ben'; if (!ttFiguren[k]) { ttFiguren[k] = await ladePerson(veil, mitWinter({ ...MITSPIELER[k] })); ttFiguren[k].group.add(fussSchatten()); } if (ttFiguren[k].saison) ttFiguren[k].saison(winterAn); return ttFiguren[k]; }
   // Auf der Piste: lange Ärmel und Hosen, Mütze und Schal (gleiche Person, eigene Figur)
@@ -2071,7 +2072,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Spiele am echten Ort (platz3d.js): Radwerkstatt, Boulangerie, „Nach Rezept“ holen die Kamera an ihren Platz, statt ein Fenster zu öffnen
   let kuecheModell = null; const buehne3d = createPlatz({ scene, camera, steuerung, input, root, rr, canvas: rr.renderer.domElement, wucht, ruhig: () => !!ui.wenigBewegung, leute: () => { const l = statisten.filter((x) => !x.weg).map((x) => x.f.group); const h = scene.children.find((o) => o.name === 'haustier'); if (h) l.push(h); return l; } }), klang = macheKlang(() => (ui.einstellungen ? ui.einstellungen().laut : 0.8) ?? 0.8); let radStand = null;
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
-  const besorgung = createBesorgung({ scene, ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde, steuerung });
+  const besorgung = createBesorgung({ scene, ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde, steuerung, winter: () => winterAn });
   const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
     besorgung,
@@ -2320,7 +2321,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // sie ist ohnehin verdeckt, und der Takt im Spiel braucht die Rechenzeit.
   let ruheN = 0;
   // Fenster, hinter denen die Welt nur noch jedes 20. Bild gezeichnet wird (Akku, Wärme, flüssiges Tippen). Nicht dabei: Garderobe, Emotes, Titel, Einführung – dort sieht man der Figur zu.
-  const RUHIG_BEI = new Set(['spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs', 'blatt', 'blattwahl', 'bericht', 'bild', 'editor', 'ich', 'jahr', 'km', 'lehrer', 'lern', 'merke', 'quiz', 'reihe', 'saege', 'skala', 'sort', 'spielerkarte', 'spind', 'sport', 'woche', 'zimmer', 'brems', 'waesche', 'rad', 'laden', 'notruf', 'band', 'bau', 'augen', 'einkauf']);
+  const RUHIG_BEI = new Set(['apotheke', 'busfahrt', 'globus', 'anruf', 'formular', 'besorg', 'beat', 'bruecke', 'fahrt', 'falle', 'herz', 'kasse', 'kueche', 'monat', 'muster', 'robo', 'strom', 'tresor', 'zeigs', 'spiel', 'szene', 'journal', 'handy', 'raus', 'ende', 'laden', 'skills', 'karte', 'kurs', 'blatt', 'blattwahl', 'bericht', 'bild', 'editor', 'ich', 'jahr', 'km', 'lehrer', 'lern', 'merke', 'quiz', 'reihe', 'saege', 'skala', 'sort', 'spielerkarte', 'spind', 'sport', 'woche', 'zimmer', 'brems', 'waesche', 'rad', 'laden', 'notruf', 'band', 'bau', 'augen', 'einkauf']);
   const startbild = createTitelbild({ scene, camera, root, figuren: FIGUREN, lade: (d) => ladePerson(veil, mitWinter(d)), schatten: () => fussSchatten(), ruhig: () => !!ui.wenigBewegung });
   // Wetter: an manchen Tagen Regen (Herbst und Frühling, je Tag ausgewürfelt) – nie Gewitter. Für Tests: ?regen=1
   const REGEN_HEUTE = params.has('regen') || ((SAISON_AN.herbst || SAISON_AN.fruehling) && (new Date().getDate() * 7) % 10 < 3);
