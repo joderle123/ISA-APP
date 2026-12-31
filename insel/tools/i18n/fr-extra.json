@@ -15475,5 +15475,11 @@
 "Code: ": "Code : ",
 "</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Retour</button></div>",
 "<div class=\"gl-kn\"><button type=\"button\" data-a=\"menue\">Anderes Thema</button><button type=\"button\" class=\"gl-los\" data-a=\"nochmal\">": "<div class=\"gl-kn\"><button type=\"button\" data-a=\"menue\">Autre thème</button><button type=\"button\" class=\"gl-los\" data-a=\"nochmal\">",
-"<h3>Oder selbst vorlegen</h3><p>Spiel fünf Aufgaben. Am Ende bekommst du einen Code zum Weitergeben.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Vorlegen</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "<h3>Ou lance toi-même le défi</h3><p>Fais cinq tâches. À la fin, tu reçois un code à donner.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Commencer</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Retour</button></div>"
+"<h3>Oder selbst vorlegen</h3><p>Spiel fünf Aufgaben. Am Ende bekommst du einen Code zum Weitergeben.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Vorlegen</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "<h3>Ou lance toi-même le défi</h3><p>Fais cinq tâches. À la fin, tu reçois un code à donner.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Commencer</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Retour</button></div>",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>💶 An der Kasse</h2><p>Rückgeld, Kleingeld, Überschlag: Hier rechnest du mit Geld, wie du es jeden Tag brauchst.</p><div class=\"fa-stufen vier\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>💶 À la caisse</h2><p>Monnaie, pièces, estimation : compter l’argent comme on en a besoin tous les jours.</p><div class=\"fa-stufen vier\">",
+" bedient</b></span>": " servis</b></span>",
+"<p class=\"ka-satz\">Du hast <b>": "<p class=\"ka-satz\">Tu as <b>",
+"</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Weiter</button></div>": "</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Suivant</button></div>",
+"Du zahlst <b>": "Tu paies <b>",
+"Zusammen <b>": "Total <b>"
 }

@@ -15471,5 +15471,11 @@
 "Code: ": "Code: ",
 "</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Back</button></div>",
 "<div class=\"gl-kn\"><button type=\"button\" data-a=\"menue\">Anderes Thema</button><button type=\"button\" class=\"gl-los\" data-a=\"nochmal\">": "<div class=\"gl-kn\"><button type=\"button\" data-a=\"menue\">Other topic</button><button type=\"button\" class=\"gl-los\" data-a=\"nochmal\">",
-"<h3>Oder selbst vorlegen</h3><p>Spiel fünf Aufgaben. Am Ende bekommst du einen Code zum Weitergeben.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Vorlegen</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "<h3>Or set the challenge yourself</h3><p>Play five tasks. At the end you get a code to pass on.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Go first</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Back</button></div>"
+"<h3>Oder selbst vorlegen</h3><p>Spiel fünf Aufgaben. Am Ende bekommst du einen Code zum Weitergeben.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Vorlegen</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Zurück</button></div>": "<h3>Or set the challenge yourself</h3><p>Play five tasks. At the end you get a code to pass on.</p><div class=\"ag-knoepfe\"><button type=\"button\" class=\"ly-primaer\" data-st=\"vorlegen\">Go first</button><button type=\"button\" class=\"ag-neben\" data-a=\"menue\">Back</button></div>",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>💶 An der Kasse</h2><p>Rückgeld, Kleingeld, Überschlag: Hier rechnest du mit Geld, wie du es jeden Tag brauchst.</p><div class=\"fa-stufen vier\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>💶 At the checkout</h2><p>Change, coins, estimating: handling money the way you need it every day.</p><div class=\"fa-stufen vier\">",
+" bedient</b></span>": " served</b></span>",
+"<p class=\"ka-satz\">Du hast <b>": "<p class=\"ka-satz\">You have <b>",
+"</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Weiter</button></div>": "</p></div><button type=\"button\" class=\"ly-primaer\" data-a=\"weiter\">Next</button></div>",
+"Du zahlst <b>": "You pay <b>",
+"Zusammen <b>": "Total <b>"
 }
