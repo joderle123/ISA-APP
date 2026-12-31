@@ -15537,5 +15537,6 @@
 "Stimmt. Gleich schnell.": "Juste. Même temps.",
 "Stimmt. Der Code war schneller.": "Juste. Le code a été plus rapide.",
 "↩ Zurück": "↩ Retour",
-"Leeren": "Vider"
+"Leeren": "Vider",
+"<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Schließen\">✕</button><div class=\"rl-in p3-spiel\"><div class=\"rl-kopf\"><h2></h2><div class=\"rl-stufen\"></div></div><div class=\"p3-frei rl-feld\"></div><button type=\"button\" class=\"rl-mit\" data-a=\"mit\" aria-pressed=\"false\">🎥 Mitfahren</button><div class=\"rl-info\" role=\"status\"></div><div class=\"rl-seite\"></div></div>": "<button type=\"button\" class=\"ly-zu\" data-a=\"zu\" aria-label=\"Schließen\">✕</button><div class=\"rl-in p3-spiel\"><div class=\"rl-kopf\"><h2></h2><div class=\"rl-stufen\"></div></div><div class=\"p3-frei rl-feld\"></div><button type=\"button\" class=\"rl-mit\" data-a=\"mit\" aria-pressed=\"false\">🎥 À bord</button><div class=\"rl-info\" role=\"status\"></div><div class=\"rl-seite\"></div></div>"
 }
