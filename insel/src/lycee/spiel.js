@@ -4,6 +4,7 @@
 import { neuePassAbzeichen, ABZEICHEN } from './pass.js';
 import { wucht } from './wucht.js';
 import { createTiere } from './tiere.js';
+import { kronen } from './meister.js';
 import * as THREE from 'three';
 import { createKlassenTurnier } from './turnier.js';
 import { createTraining } from './training/index.js';
@@ -966,7 +967,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     { // Bestwerte auf den Kacheln: Siege bzw. Rekorde – macht Lust auf „noch einmal“
       const M = S.merke, SIEGE = { kicker: 'kickerSiege', tischtennis: 'ttSiege', billard: 'billardSiege', darts: 'dartsSiege', basket5: 'basket5Siege', fussball5: 'fussball5Siege', volley: 'volleySiege', streetball: 'streetballSiege', downhill: 'skateCupSiege', snow: 'snowCupSiege' };
       const sternSumme = (q, v) => { const n = q && q.st ? Object.values(q.st).reduce((a, b) => a + b, 0) : 0; return n && n + '/' + v; };
-      const REK = { ...Object.fromEntries(Object.keys(LEBEN).map((id) => [id, () => { const z = sterneVon(M, id); return z && z + '/' + LEBEN[id] * 3; }])), bruecke: () => sternSumme(M.bruecke, 18), computer: () => sternSumme(M.robo, 30), eisSlalom: () => M.eisBest && String(M.eisBest).replace('.', ',') + ' s', korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', fangen: () => M.fangen && M.fangen.jagd && String(M.fangen.jagd).replace('.', ',') + ' s', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
+      const REK = { ...Object.fromEntries(Object.keys(LEBEN).map((id) => [id, () => { const z = sterneVon(M, id); const kr = kronen(M[id]); return z && z + '/' + LEBEN[id] * 3 + (kr ? ' 👑 ' + kr : ''); }])), bruecke: () => sternSumme(M.bruecke, 18), computer: () => sternSumme(M.robo, 30), eisSlalom: () => M.eisBest && String(M.eisBest).replace('.', ',') + ' s', korb: () => M.korbLaufRekord && M.korbLaufRekord + ' Pkt.', elfmeter: () => M.elfmeterRekord && M.elfmeterRekord + '/5', ballrunde: () => M.ballrundeRekord && M.ballrundeRekord + ' Pkt.', fangen: () => M.fangen && M.fangen.jagd && String(M.fangen.jagd).replace('.', ',') + ' s', tanzen: () => M.tanzRekord && M.tanzRekord + ' Pkt.', skate: () => M.skateRekord && M.skateRekord + ' Pkt.', schnee: () => M.schneeRekord && M.schneeRekord + ' Treffer' };
       for (const x of liste) { const id = (x.e && x.e.tu) || x.spezial; const n = SIEGE[id] ? M[SIEGE[id]] || 0 : 0; const r = REK[id] ? REK[id]() : ''; x.rek = n ? '🏆 ' + n : r ? '⭐ ' + r : ''; }
     }
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }

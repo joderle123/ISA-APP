@@ -11,8 +11,8 @@ export const REZEPTE = [
 export const zahl = (n) => String(Math.round(n * 1000) / 1000).replace('.', ',');
 // Menge schreiben: normal oder „umgerechnet“ (kg, l, dl, cl)
 export function schreibe(n, e, um = 0) { if (e === 'st') return zahl(n) + ''; if (!um) return zahl(n) + ' ' + e; return e === 'g' ? zahl(n / 1000) + ' kg' : um === 1 ? zahl(n / 1000) + ' l' : um === 2 ? zahl(n / 100) + ' dl' : zahl(n / 10) + ' cl'; }
-export function kochauftrag(art, zufall = Math.random, vorher = '') {   // { rezept, personen, z: [{ id, menge, basis, um }] }
-  const eins = (l) => l[Math.floor(zufall() * l.length)], r = eins(REZEPTE.filter((x) => x.id !== vorher)), personen = art === 'personen' || art === 'eilig' ? eins([2, 6, 8, 10, 12].filter((p) => r.z.every(([id, n]) => ZUTAT[id][1] !== 'st' || Number.isInteger(n * p / 4)))) : 4;
+export function kochauftrag(art, zufall = Math.random, vorher = '', meister = false) {   // { rezept, personen, z: [{ id, menge, basis, um }] }
+  const eins = (l) => l[Math.floor(zufall() * l.length)], ganz = (x, p) => x.z.every(([id, n]) => ZUTAT[id][1] !== 'st' || Number.isInteger(n * p / 4)), r = eins(REZEPTE.filter((x) => x.id !== vorher && !(meister && art === 'personen' && !ganz(x, 3)))), personen = meister && art === 'personen' ? eins([1, 3, 5, 7]) : (art === 'masse' && meister) || art === 'personen' || art === 'eilig' ? eins([2, 6, 8, 10, 12].filter((p) => r.z.every(([id, n]) => ZUTAT[id][1] !== 'st' || Number.isInteger(n * p / 4)))) : 4;
   return { rezept: r, personen, z: r.z.map(([id, n]) => ({ id, basis: n, menge: n * personen / 4, um: art === 'masse' && ZUTAT[id][1] !== 'st' ? (ZUTAT[id][1] === 'g' ? 1 : 1 + Math.floor(zufall() * 3)) : 0 })) };
 }
 export function guete(ist, soll, e) { const d = Math.abs(ist - soll); if (e === 'st') return d < 0.01 ? 3 : 0; const p = d / soll; return p <= 0.03 || d <= 1 ? 3 : p <= 0.08 || d <= 2 ? 2 : p <= 0.15 ? 1 : 0; }
