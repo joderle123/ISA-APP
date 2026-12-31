@@ -15499,5 +15499,9 @@
 "</b><p role=\"status\"></p></div><div class=\"no-wahl\"><button type=\"button\" data-n=\"1\">112 anrufen</button><button type=\"button\" data-n=\"0\">Kein Notruf</button></div></div>": "</b><p role=\"status\"></p></div><div class=\"no-wahl\"><button type=\"button\" data-n=\"1\">Call 112</button><button type=\"button\" data-n=\"0\">No emergency call</button></div></div>",
 "<p><b>Unsicher?</b> Wenn du nicht weißt, ob es ein Notfall ist, und jemand in Gefahr sein könnte: anrufen.</p></div><div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"sort\">Noch einmal</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "<p><b>Not sure?</b> If you don’t know whether it’s an emergency and someone could be in danger: call.</p></div><div class=\"hz-kn\"><button type=\"button\" class=\"ly-primaer\" data-st=\"sort\">Again</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>",
 "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>♻️ Am Fließband</h2><p>Zieh jedes Ding in die richtige Tonne. Halb Volles und doppelt Verpacktes erst antippen.</p><div class=\"fa-stufen drei\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>♻️ On the belt</h2><p>Drag each thing into the right bin. Tap half-full things and double packaging first.</p><div class=\"fa-stufen drei\">",
-"MÜSLI": "MUESLI"
+"MÜSLI": "MUESLI",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Unter Strom</h2><h3>Verkabeln</h3><div class=\"st-reihe\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Live Wire</h2><h3>Wiring</h3><div class=\"st-reihe\">",
+"</div><p class=\"hz-klein\">In echt nur mit Batterien ausprobieren, nie an der Steckdose.</p></div>": "</div><p class=\"hz-klein\">In real life, only try this with batteries, never with a wall socket.</p></div>",
+"Unten": "Downstairs",
+"Oben": "Upstairs"
 }
