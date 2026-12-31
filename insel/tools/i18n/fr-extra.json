@@ -15507,5 +15507,12 @@
 "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Unter Strom</h2><h3>Verkabeln</h3><div class=\"st-reihe\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Sous tension</h2><h3>Câblage</h3><div class=\"st-reihe\">",
 "</div><p class=\"hz-klein\">In echt nur mit Batterien ausprobieren, nie an der Steckdose.</p></div>": "</div><p class=\"hz-klein\">En vrai, n’essaie qu’avec des piles, jamais avec une prise.</p></div>",
 "Unten": "En bas",
-"Oben": "En haut"
+"Oben": "En haut",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🐷 Mein Monat</h2><p>Teile dein Geld ein. Dann läuft der Monat, und das Leben kommt dazwischen.</p><div class=\"fa-stufen drei\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🐷 Mon mois</h2><p>Répartis ton argent. Puis le mois passe, et la vie s’en mêle.</p><div class=\"fa-stufen drei\">",
+"</button></div><p class=\"hz-klein\">Die Beträge sind Beispiele zum Üben.</p></div>": "</button></div><p class=\"hz-klein\">Les montants sont des exemples pour s’exercer.</p></div>",
+">Monat starten</button></div>": ">Lancer le mois</button></div>",
+"\"><div class=\"mo-kopf\"><b>Tag ": "\"><div class=\"mo-kopf\"><b>Jour ",
+"\">Neuer Monat</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "\">Nouveau mois</button><button type=\"button\" data-a=\"menue\">Retour</button></div></div>",
+"</h3></div><p>Wie viel ist das in einem Jahr?</p><b class=\"mo-wert\">400 €</b><div class=\"mo-schiene\"><input type=\"range\" min=\"0\" max=\"1000\" step=\"10\" value=\"400\" aria-label=\"Deine Schätzung in Euro\"><i class=\"mo-wahr\"></i></div><div class=\"mo-antw\" role=\"status\"></div><button type=\"button\" class=\"ly-primaer\" data-a=\"fest\">Festlegen</button></div>": "</h3></div><p>Combien ça fait en un an ?</p><b class=\"mo-wert\">400 €</b><div class=\"mo-schiene\"><input type=\"range\" min=\"0\" max=\"1000\" step=\"10\" value=\"400\" aria-label=\"Ton estimation en euros\"><i class=\"mo-wahr\"></i></div><div class=\"mo-antw\" role=\"status\"></div><button type=\"button\" class=\"ly-primaer\" data-a=\"fest\">Valider</button></div>",
+"alles zusammen": "au total"
 }

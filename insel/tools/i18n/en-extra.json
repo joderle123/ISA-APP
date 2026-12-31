@@ -15503,5 +15503,12 @@
 "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Unter Strom</h2><h3>Verkabeln</h3><div class=\"st-reihe\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>⚡ Live Wire</h2><h3>Wiring</h3><div class=\"st-reihe\">",
 "</div><p class=\"hz-klein\">In echt nur mit Batterien ausprobieren, nie an der Steckdose.</p></div>": "</div><p class=\"hz-klein\">In real life, only try this with batteries, never with a wall socket.</p></div>",
 "Unten": "Downstairs",
-"Oben": "Upstairs"
+"Oben": "Upstairs",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🐷 Mein Monat</h2><p>Teile dein Geld ein. Dann läuft der Monat, und das Leben kommt dazwischen.</p><div class=\"fa-stufen drei\">": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🐷 My month</h2><p>Divide up your money. Then the month runs, and life gets in the way.</p><div class=\"fa-stufen drei\">",
+"</button></div><p class=\"hz-klein\">Die Beträge sind Beispiele zum Üben.</p></div>": "</button></div><p class=\"hz-klein\">The amounts are examples for practice.</p></div>",
+">Monat starten</button></div>": ">Start the month</button></div>",
+"\"><div class=\"mo-kopf\"><b>Tag ": "\"><div class=\"mo-kopf\"><b>Day ",
+"\">Neuer Monat</button><button type=\"button\" data-a=\"menue\">Zurück</button></div></div>": "\">New month</button><button type=\"button\" data-a=\"menue\">Back</button></div></div>",
+"</h3></div><p>Wie viel ist das in einem Jahr?</p><b class=\"mo-wert\">400 €</b><div class=\"mo-schiene\"><input type=\"range\" min=\"0\" max=\"1000\" step=\"10\" value=\"400\" aria-label=\"Deine Schätzung in Euro\"><i class=\"mo-wahr\"></i></div><div class=\"mo-antw\" role=\"status\"></div><button type=\"button\" class=\"ly-primaer\" data-a=\"fest\">Festlegen</button></div>": "</h3></div><p>How much is that in a year?</p><b class=\"mo-wert\">400 €</b><div class=\"mo-schiene\"><input type=\"range\" min=\"0\" max=\"1000\" step=\"10\" value=\"400\" aria-label=\"Your estimate in euros\"><i class=\"mo-wahr\"></i></div><div class=\"mo-antw\" role=\"status\"></div><button type=\"button\" class=\"ly-primaer\" data-a=\"fest\">Lock in</button></div>",
+"alles zusammen": "in total"
 }
