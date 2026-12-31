@@ -30,7 +30,7 @@ export const strasseGanz = (st, plan) => { let x = 0; for (let n = 0; n < 40 && 
 export const AXE = { roller: 0.9, auto: 1.7, bus: 2.6, laster: 2.8 };
 const DT = 1 / 2400, G = 9.81;
 export function pruefstand(st, plan) {
-  const P = new Map(), pt = (x, y) => { const k = x + '|' + y; let p = P.get(k); if (!p) { p = { x, y, vx: 0, vy: 0, m: 0.3, fx: 0, fy: 0, fest: st.fest.some((f) => f[0] === x && f[1] === y) }; P.set(k, p); } return p; };
+  const P = new Map(), pt = (x, y) => { const k = x + '|' + y; let p = P.get(k); if (!p) { p = { x, y, start: [x, y], vx: 0, vy: 0, m: 0.3, fx: 0, fy: 0, fest: st.fest.some((f) => f[0] === x && f[1] === y) }; P.set(k, p); } return p; };
   const B = plan.map((b, i) => { const A = ARTEN[b[4]], a = pt(b[0], b[1]), c = pt(b[2], b[3]), l = laenge(b), m = A.masse * l; a.m += m / 2; c.m += m / 2; return { i, a, c, l, art: b[4], A, k: A.k / l, druck: A.max / (1 + Math.max(0, l - 1) * 0.35), kaputt: false, last: 0, spitze: 0 }; });
   const punkte = [...P.values()], achse = AXE[st.fz], F = { x: -0.6, y1: 0, y2: 0, vy: 0, ab: false, faellt: 0, dreh: 0 }; let t = 0, erster = null, ergebnis = null; const RUHE = 0.9, TEMPO = 2;
   const auf = (x, y) => { if (x <= 0 || x >= st.weite) return { y: 0 }; let best = null; for (const b of B) { if (b.art || b.kaputt) continue; const l = b.a.x < b.c.x ? b.a : b.c, r = l === b.a ? b.c : b.a; if (x < l.x || x > r.x || r.x - l.x < 0.05) continue; const u = (x - l.x) / (r.x - l.x), yy = l.y + (r.y - l.y) * u; if (yy > y + 0.5 || yy < y - 0.6) continue; if (!best || yy > best.y) best = { y: yy, l, r, u }; } return best; };

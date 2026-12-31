@@ -15531,5 +15531,7 @@
 "<div class=\"ka-duell\"><b>Du</b>": "<div class=\"ka-duell\"><b>You</b>",
 "Stimmt. Du warst schneller.": "Correct. You were faster.",
 "Stimmt. Gleich schnell.": "Correct. Same time.",
-"Stimmt. Der Code war schneller.": "Correct. The code was faster."
+"Stimmt. Der Code war schneller.": "Correct. The code was faster.",
+"↩ Zurück": "↩ Undo",
+"Leeren": "Clear"
 }
