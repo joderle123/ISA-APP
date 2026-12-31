@@ -460,12 +460,13 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     F.quaternion.slerp(_fq, w); F.updateMatrixWorld(true);
   };
   // Vorwärts fahren (Blick in Fahrtrichtung): art 'trotti' = Füße hintereinander auf dem Trittbrett, Hände am Lenker (griffe: zwei Object3D) · 'eis' = Schlittschuhschritt (kraft 0..1)
-  const beinZu = (s, vor, seit, hoch, dreh, w) => {
+  const beinZu = (s, vor, seit, hoch, dreh, w, welt = null) => {
     const O = knochen['UpperLeg' + s], U = knochen['LowerLeg' + s], F = knochen['Foot' + s]; if (!O || !U || !F) return;
     const { q: fussQ, p: zumKnie } = fussRuhe[s];
     wp(O, _b1); wp(U, _b2); U.updateWorldMatrix(true, false); U.localToWorld(_b3.copy(zumKnie));
     const a = _b1.distanceTo(_b2), b = _b2.distanceTo(_b3);
     _bz.copy(_fp).addScaledVector(_fz, vor).addScaledVector(_fx, seit).addScaledVector(_fu, hoch + fahrFuss);
+    if (welt) _bz.copy(welt).addScaledVector(_fz, vor).addScaledVector(_fu, hoch + fahrFuss);   // fester Punkt in der Welt (Pedal)
     const dir = _bp.copy(_bz).sub(_b1); let d = dir.length(); dir.normalize(); d = Math.max(0.05, Math.min(d, (a + b) * 0.998));
     const pol = _bg.copy(_fz); pol.addScaledVector(dir, -pol.dot(dir)).normalize();
     const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), sinA = Math.sqrt(1 - cosA * cosA);
@@ -476,8 +477,22 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     F.parent.updateWorldMatrix(true, false); F.position.copy(F.parent.worldToLocal(_b3));
     F.parent.getWorldQuaternion(_pw); _fy.setFromAxisAngle(_fu, dreh); _fq.copy(_pw).invert().multiply(_fy).multiply(_pw).multiply(fussQ); F.quaternion.slerp(_fq, w); F.updateMatrixWorld(true);
   };
+  // art 'rad' = im Sattel: sitz, pedale [links, rechts], griffe [links, rechts] als Object3D; neig = Vorlage des Oberkörpers
+  const w0 = () => fahrW;
+  const radPose = (Z, w) => {
+    if (!Z || !knochen.UpperLegL) return; const sk = huelle.scale.y || 1; group.position.set(0, 0, 0); huelle.updateWorldMatrix(true, false); huelle.updateMatrixWorld(true); huelle.getWorldQuaternion(_kq);
+    _fz.set(0, 0, 1).applyQuaternion(_kq); _fx.set(1, 0, 0).applyQuaternion(_kq); _fu.set(0, 1, 0).applyQuaternion(_kq); huelle.getWorldPosition(_fp);
+    if (fahrFuss === null) { let m = 1; for (const s of ['L', 'R']) m = Math.min(m, group.worldToLocal(wp(knochen['Foot' + s], _b1)).y * sk); fahrFuss = Math.max(0.01, Math.min(0.14, m)); }
+    Z.sitz.updateWorldMatrix(true, false); Z.sitz.getWorldPosition(_o2); wp(knochen.UpperLegL, _b1).add(wp(knochen.UpperLegR, _b2)).multiplyScalar(0.5); _o2.sub(_b1).applyQuaternion(_pw.copy(_kq).invert()).multiplyScalar(w / sk); group.position.copy(_o2); huelle.updateMatrixWorld(true);
+    ['L', 'R'].forEach((s, i) => { Z.pedale[i].updateWorldMatrix(true, false); beinZu(s, -0.05, 0, 0, i ? -0.06 : 0.06, w, Z.pedale[i].getWorldPosition(_o1)); });
+    if (BAUCH) { _qa.setFromAxisAngle(_fx, (Z.neig || 0.6) * w); weltDreh(BAUCH, _qa, 1); }
+    if (!ARMOK) return;
+    ['L', 'R'].forEach((s, i) => { const H = HAND[s], vz = i ? -1 : 1; if (H.w && !H.fahr) return; H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3(); Z.griffe[i].updateWorldMatrix(true, false); Z.griffe[i].getWorldPosition(H.ziel).addScaledVector(_fz, -0.045).addScaledVector(_fu, 0.03);
+      H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.flaeche.copy(_fu).multiplyScalar(-1); H.pol.copy(_fu).multiplyScalar(-1).addScaledVector(_fx, vz * 0.6).addScaledVector(_fz, -0.3); H.faust = 1; H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true; });
+  };
   const vorPose = (dt) => {
     const Z = FAHR, k = Math.min(1, dt * 8), trotti = fahrArt === 'trotti'; fahrW += ((Z ? 1 : 0) - fahrW) * k; if (!Z && fahrW < 0.02) { fahrEnde(); return; }
+    if (fahrArt === 'rad') { radPose(Z, w0(k)); return; }
     if (Z) { fahrH += ((Z.hocke || 0) - fahrH) * k; fahrLenk += ((Z.lenk || 0) - fahrLenk) * k; fahrDeck = Z.deck || 0; schubW += (((trotti ? Z.schub : (Z.kraft || 0) > 0.05) ? 1 : 0) - schubW) * Math.min(1, dt * 5); }
     const w = fahrW, sk = huelle.scale.y || 1; schubT = (schubT + dt * (trotti ? 1.2 : 0.75)) % 1;
     const wieg = trotti ? 0 : Math.cos(schubT * Math.PI * 2) * 0.05 * schubW;
@@ -533,7 +548,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       H.faust = 0.25; H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true;
     }
   };
-  const fahrEnde = () => { FAHR = null; fahrW = fahrH = fahrLuft = fahrLenk = schubW = 0; for (const s of ['L', 'R']) if (HAND[s].fahr) { HAND[s].w = 0; HAND[s].fahr = false; } if (!sitzt) { group.position.y = 0; group.position.z = 0; } };
+  const fahrEnde = () => { FAHR = null; fahrW = fahrH = fahrLuft = fahrLenk = schubW = 0; for (const s of ['L', 'R']) if (HAND[s].fahr) { HAND[s].w = 0; HAND[s].fahr = false; } if (!sitzt) { group.position.set(0, 0, 0); } };
   let sitzHand = false; const _o1 = new THREE.Vector3(), _o2 = new THREE.Vector3();
   // Schulterzucken: beide Hände seitlich auf Hüfthöhe, Handflächen nach oben, Ellbogen hängen (Gewicht w = Hülle der Geste)
   let zuckW = 0; const _zr = new THREE.Vector3(), _zk = new THREE.Vector3();
