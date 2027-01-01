@@ -141,7 +141,7 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
   if (babySpiel) dazu(-11.2, -7.7, 1.2, '👶 Babysitten', 'baby', { prio: 2 });
   if (fokusSpiel) dazu(-9.5, -24.1, 1.2, '📌 Dranbleiben', 'fokus', { prio: 2 });
   if (wundeSpiel) dazu(36.4, -7.5, 1.2, '🩹 Kleine Verletzung', 'wunde', { prio: 2 });
-  if (schlafSpiel) dazu(-2.9, -22.0, 1.2, '🌙 Abend bis Morgen', 'schlaf', { prio: 2 });
+  if (schlafSpiel) dazu(-3.8, -22.1, 1.2, '🌙 Abend bis Morgen', 'schlaf', { prio: 2 });
   if (vortragSpiel) dazu(-27.9, -27.5, 1.5, '🎤 Vor der Klasse', 'vortrag', { prio: 2 });
   if (regalSpiel) dazu(-50.2, -10.6, 1.4, '🛠️ Regal an die Wand', 'regal', { prio: 2 });
   if (hundtreffSpiel) dazu(-5.2, 14.6, 1.4, '🐕 Fremder Hund', 'hundtreff', { prio: 2 });

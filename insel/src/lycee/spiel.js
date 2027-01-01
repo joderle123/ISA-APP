@@ -2156,7 +2156,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     bekannte: () => MITSPIELER_LISTE,
     partner: () => null });
   ansageBrett(scene, -12.7, -12.1);
-  buendle(herzPuppe(scene, 36.4, -10.4, 0)); buendle(seitePuppe(scene, 39.4, -10.5)); buendle(tragekorb(scene, -10.2, -7.6, -1.2)); buendle(lernplatz(scene, -9.5, -23.05, Math.PI)); buendle(verbandkasten(scene, 36.4, -6.9, Math.PI)); buendle(weckertisch(scene, -1.9, -22.0, -Math.PI / 2)); buendle(rednerpult(scene, -27.6, -27.5, Math.PI / 2)); buendle(regalBock(scene, -50.2, -9.6, 0)); buendle(hundepfosten(scene, -5.2, 15.4, Math.PI)); buendle(serviceTablett(scene, 24.25, 1.0, -12.9)); buendle(buegelbrett(scene, 34.9, -19.9, Math.PI / 2)); buendle(umzugKisten(scene, -16.3, 55.7)); buendle(flugKoffer(scene, -16.4, 42.2));
+  buendle(herzPuppe(scene, 36.4, -10.4, 0)); buendle(seitePuppe(scene, 39.4, -10.5)); buendle(tragekorb(scene, -10.2, -7.6, -1.2)); buendle(lernplatz(scene, -9.5, -23.05, Math.PI)); buendle(verbandkasten(scene, 36.4, -6.9, Math.PI)); buendle(weckertisch(scene, -2.95, -22.1, -Math.PI / 2)); buendle(rednerpult(scene, -27.6, -27.5, Math.PI / 2)); buendle(regalBock(scene, -50.2, -9.6, 0)); buendle(hundepfosten(scene, -5.2, 15.4, Math.PI)); buendle(serviceTablett(scene, 24.25, 1.0, -12.9)); buendle(buegelbrett(scene, 34.9, -19.9, Math.PI / 2)); buendle(umzugKisten(scene, -16.3, 55.7)); buendle(flugKoffer(scene, -16.4, 42.2));
   fahrplanTafel(scene, -27.2, 41.4, 0, 0.12); steuerung.extraBoxen.push({ x0: -27.7, x1: -26.7, z0: 41.25, z1: 41.55, y0: 0, y1: 2 });
   kuecheModell = kuechenSachen(scene, 25.6, 1.41, -10.6); buendle(kuecheModell);
   buendle(kassenModell(scene, 25.65, 1.41, -6.6));
