@@ -399,7 +399,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   };
   // ---------- Sitzen (Auftrag 19.11.: „kein natürliches Sitzen“): Hüfte auf der Sitzfläche, Oberschenkel waagrecht,
   // Unterschenkel senkrecht, Füße auf dem Boden – per Bein-IK, passend zur Höhe des Sitzes (Stuhl ≈ 0,47 m, Kübelrand 0,56 m)
-  let sitzH = 0.47, sitzTisch = 0;
+  let sitzH = 0.47, sitzTisch = 0, sitzTun = false;
   const _b1 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _b3 = new THREE.Vector3(), _bz = new THREE.Vector3(), _bp = new THREE.Vector3(), _bg = new THREE.Vector3();
   const fussVor = { L: null, R: null };
   const beinIK = (s, boden) => {
@@ -578,7 +578,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   // ---------- Emotes (Emote-Rad, Auftrag 20.11. „wie bei Fortnite“): prozedurale Posen über die Hand-IK ----------
   // Rahmen aus den Schultern: r = zur rechten Schulter, f = vorn, c = Schultermitte, k = Kopf. Gewicht blendet weich ein/aus.
   let schlafZiel = 0, schlafW = 0, schlafAn = false; const kopfSchlafVor = new THREE.Quaternion();
-  const POSEN = { daumen: 2.2, klatschen: 2.6, herz: 2.8, sieger: 2.4, facepalm: 2.4, verbeugen: 2.4, roboter: 4.2, gitarre: 3.4, denken: 3, winken2: 2.6, handy: 4, verschraenkt: 6, finger: 6, faeuste: 6, abwehr: 2.6, zeigen: 2.4, bauch: 6, offen: 3, klein: 6, schubsen: 0.9, ohren: 5 };
+  const POSEN = { daumen: 2.2, klatschen: 2.6, herz: 2.8, sieger: 2.4, facepalm: 2.4, verbeugen: 2.4, roboter: 4.2, gitarre: 3.4, denken: 3, winken2: 2.6, handy: 4, verschraenkt: 6, finger: 6, faeuste: 6, abwehr: 2.6, zeigen: 2.4, bauch: 6, offen: 3, klein: 6, schubsen: 0.9, ohren: 5, melden: 6 };
   // Handy in beiden Händen (Haltung „handy“): kleines Gerät mit leuchtendem Bildschirm, nur während der Pose sichtbar
   let handyTeil = null; const _hl = new THREE.Vector3(), _hm1 = new THREE.Vector3(), _hm2 = new THREE.Vector3(); const HANDY_KOPF = (typeof window !== 'undefined' && window.__handyKopf) || 0.38;
   const handyZeigen = (an, wo, blick) => {
@@ -650,6 +650,8 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
         // Handy zwischen die Hände, Bildschirm zum Gesicht
         P(_hm1, _pc, 0, -0.325, 0.33);   // Mitte zwischen den Hand-Zielen (die Knochen stehen hier noch vor der IK)
         handyZeigen(w > 0.3, _hm1, _pk); break; }
+      case 'melden':   // im Unterricht: eine Hand gerade nach oben
+        setzeHand('R', w, P(_pz, oR, 0.04, 0.53 + Math.sin(t * 2.2) * 0.012, 0.05), R(_pd, 0.04, 1, 0), f, R(_pp, 1, -0.2, -0.2), 0.05, { zeige: 0.5 }); break;
       case 'winken2':   // beide Arme hoch, winken
         beide((s, sg, o) => setzeHand(s, w, P(_pz, o, sg * (0.18 + Math.sin(t * 7 + (sg > 0 ? 0 : Math.PI)) * 0.1), 0.48, 0.08), R(_pd, sg * 0.3, 1, 0), f, R(_pp, sg, -0.2, -0.3), 0)); break;
       // Körpersprache für die Kompass-Szenen (szene.js): ruhig gehalten, mit kleinen Bewegungen, damit man sie lesen kann
@@ -782,7 +784,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     handPos(s, v) { const A = ARM[s]; if (!A || !A.M) return null; return wp(A.M, v); },
     schulter(s, v) { const A = ARM[s]; if (!A || !A.O) return null; return wp(A.O, v); },
     // tisch = Höhe der Hände, wenn die Person am Tisch sitzt (sonst liegen sie auf den Oberschenkeln)
-    sitzen(v, h, tisch = 0) { sitzt = !!v; sitzTisch = tisch; if (h) sitzH = h; group.position.y = 0; group.position.z = 0; },
+    sitzen(v, h, tisch = 0, posen = false) { sitzt = !!v; sitzTun = !!v && posen; sitzTisch = tisch; if (h) sitzH = h; group.position.y = 0; group.position.z = 0; },
     update(dt) {
       for (const s of ['L', 'R']) if (fussVor[s]) { const F = knochen['Foot' + s]; F.position.copy(fussVor[s].p); F.quaternion.copy(fussVor[s].q); fussVor[s] = null; }   // Füße zurückgeben: der Mixer schreibt unveränderte Werte nicht neu
       if (sitzt) BEINE.forEach((b, i) => b.quaternion.copy(ruhe[i]));   // nicht aufaddieren, falls Idle die Beine nicht bewegt
@@ -834,7 +836,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       if (zuckW > 0.01) zuckHaende(); else for (const s of ['R', 'L']) if (HAND[s].zuck) { HAND[s].w = 0; HAND[s].zuck = false; }
       erklW = gesteT > 0 && gesteArt === 'erklaeren' && !sitzt && ARMOK ? Math.min(1, Math.sin(Math.PI * (1 - gesteT / GESTE.erklaeren)) * 1.6) * 0.8 : 0;
       if (erklW > 0.01) { erklT += dt; erklHand(); } else if (HAND.R.erkl) { HAND.R.w = 0; HAND.R.erkl = false; }
-      if (poseT > 0) { poseT = Math.max(0, poseT - dt); if (poseT > 0 && poseArt && !sitzt && ARMOK) poseHaende(); else poseEnde(); }
+      if (poseT > 0) { poseT = Math.max(0, poseT - dt); if (poseT > 0 && poseArt && (!sitzt || sitzTun) && ARMOK) { if (sitzt) for (const s of ['R', 'L']) if (HAND[s].sitz) { HAND[s].w = 0; HAND[s].sitz = false; } poseHaende(); } else poseEnde(); }
       if (rueckenTeil) { rkT += dt; const lauf = jetztName === 'Run' ? 1 : jetztName === 'Walk' ? 0.45 : 0, f = jetztName === 'Run' ? 11 : 6.5;   // Rucksack wippt mit
         rueckenTeil.rotation.x += (Math.sin(rkT * f) * 0.07 * lauf - rueckenTeil.rotation.x) * Math.min(1, dt * 10); rueckenTeil.rotation.z = Math.sin(rkT * f * 0.5) * 0.035 * lauf; }
       if (sitzt && ARMOK) sitzHaende(); else if (sitzHand) { for (const s of ['R', 'L']) if (HAND[s].sitz) { HAND[s].w = 0; HAND[s].sitz = false; } sitzHand = false; }
