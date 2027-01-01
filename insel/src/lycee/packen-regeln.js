@@ -13,6 +13,10 @@ export const FAHRTEN = {
   einkauf: { wagen: 'klein', dinge: ['wasser', 'kartoffeln', 'waschmittel', 'brot', 'torte', 'eier', 'dreieck'] },
   ferien: { wagen: 'kombi', dinge: ['koffer', 'kuehlbox', 'kleinkoffer', 'tasche', 'zelt', 'schlafsack', 'ball', 'gitarre', 'dreieck'] },
   umzug: { wagen: 'kombi', dinge: ['buecher', 'buecher2', 'werkzeug', 'fernseher', 'geschirr', 'kleider', 'kissen', 'pflanze', 'dreieck'] },
+  // 👑 Meister (mit dem Löser geprüft: lösbar, aber eng)
+  einkaufM: { wagen: 'klein', dinge: ['wasser', 'wasser2', 'kuehlbox', 'kartoffeln', 'waschmittel', 'brot', 'eier', 'dreieck'] },
+  umzugM: { wagen: 'kombi', dinge: ['buecher', 'buecher2', 'werkzeug', 'fernseher', 'geschirr', 'kleider', 'kleider2', 'kissen', 'gitarre', 'pflanze', 'dreieck'] },
+  ferienM: { wagen: 'kombi', dinge: ['koffer', 'kuehlbox', 'kleinkoffer', 'tasche', 'zelt', 'rucksack', 'schlafsack', 'schlafsack2', 'ball', 'gitarre', 'dreieck'] },
 };
 export const art = (id) => DINGE[id.replace(/\d$/, '')];
 const in1 = (p, x, y, z) => x >= p.x && x < p.x + p.b && y >= p.y && y < p.y + p.h && z >= p.z && z < p.z + p.t;
