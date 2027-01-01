@@ -32,6 +32,9 @@ export function wcSpiegelwand(box, B, C) {
     for (let i = 0; i < p.count; i++) { const t = Math.max(0, Math.min(1, 0.5 + p.getY(i) * 0.9 + p.getX(i) * 0.35)), c = h('#a3c0ca').lerp(h('#e4f0f2'), t); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.rotateY(-Math.PI / 2); g.translate(25.27, 1.55, z); B.teile.rund.push(g);
     box(25.2, 25.32, 2.05, 2.1, z - 0.4, z + 0.4, C.licht, { art: 'licht' });
+    const farbig = (geo, f, x, y) => { const q = geo.index ? geo.toNonIndexed() : geo, c = h(f), b = new Float32Array(q.attributes.position.count * 3); for (let i = 0; i < b.length; i += 3) { b[i] = c.r; b[i + 1] = c.g; b[i + 2] = c.b; } q.setAttribute('color', new THREE.BufferAttribute(b, 3)); q.translate(x, y, z); B.teile.rund.push(q); };   // Becken mit Hahn
+    farbig(new THREE.LatheGeometry([[0, 0.03], [0.07, 0.032], [0.16, 0.075], [0.2, 0.135], [0.215, 0.135], [0.21, 0.11], [0.15, 0.03], [0.11, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 30).scale(0.66, 1, 1.15), '#f4f7f8', 25.17, 0.83);
+    farbig(new THREE.CylinderGeometry(0.014, 0.016, 0.26, 12), '#9aa6b2', 25.285, 0.96); farbig(new THREE.CylinderGeometry(0.011, 0.011, 0.12, 10).rotateZ(Math.PI / 2 - 0.15), '#9aa6b2', 25.235, 1.085); farbig(new THREE.SphereGeometry(0.018, 12, 8), '#2f7fd0', 25.285, 1.1);
   }
   box(25.02, 25.32, 0.78, 0.83, -23.35, -19.25, C.holzHell || C.holz, { art: 'innen', stoss: true });
 }

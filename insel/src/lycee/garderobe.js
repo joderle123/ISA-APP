@@ -8,6 +8,7 @@ const baby3 = (S) => Object.values((m(S).baby || {}).best || {}).filter((n) => n
 const fokus3 = (S) => Object.values((m(S).fokus || {}).best || {}).filter((n) => n >= 3).length;
 const wunde3 = (S) => Object.values((m(S).wunde || {}).best || {}).filter((n) => n >= 3).length;
 const schlaf3 = (S) => Object.values((m(S).schlaf || {}).best || {}).filter((n) => n >= 3).length;
+const sauber3 = (S) => Object.values((m(S).sauber || {}).best || {}).filter((n) => n >= 3).length;
 const vortrag3 = (S) => Object.values((m(S).vortrag || {}).best || {}).filter((n) => n >= 3).length;
 const regal3 = (S) => Object.values((m(S).regal || {}).best || {}).filter((n) => n >= 3).length;
 const hund3 = (S) => Object.values((m(S).hundtreff || {}).best || {}).filter((n) => n >= 3).length;
@@ -75,6 +76,7 @@ export const GARDEROBE = [
   { id: 'o_fokus', art: 'oben', wert: '#3b6fb0', sy: '📌', name: 'Pulli „Im Tunnel“', hinweis: '📌 Dranbleiben: in allen drei Runden 3 Sterne', test: (S) => fokus3(S) >= 3 },
   { id: 'o_wunde', art: 'oben', wert: '#2f9a62', sy: '🩹', name: 'Shirt „Erste Hilfe“', hinweis: '🩹 Kleine Verletzung: in allen drei Runden 3 Sterne', test: (S) => wunde3(S) >= 3 },
   { id: 'o_schlaf', art: 'oben', wert: '#33406b', sy: '🌙', name: 'Pulli „Ausgeschlafen“', hinweis: '🌙 Abend bis Morgen: in allen drei Runden 3 Sterne', test: (S) => schlaf3(S) >= 3 },
+  { id: 'o_sauber', art: 'oben', wert: '#1fb38e', sy: '🫧', name: 'Shirt „Frisch“', hinweis: '🫧 Frisch: in allen drei Runden 3 Sterne', test: (S) => sauber3(S) >= 3 },
   { id: 'o_vortrag', art: 'oben', wert: '#7a3e9d', sy: '🎤', name: 'Hemd „Bühne“', hinweis: '🎤 Vor der Klasse: in allen drei Runden 3 Sterne', test: (S) => vortrag3(S) >= 3 },
   { id: 'o_regal', art: 'oben', wert: '#1f8a70', sy: '🛠️', name: 'Arbeitsjacke „Werkstatt“', hinweis: '🛠️ Regal an die Wand: in allen drei Runden 3 Sterne', test: (S) => regal3(S) >= 3 },
   { id: 'o_hund', art: 'oben', wert: '#8f5c30', sy: '🐕', name: 'Jacke „Fellnase“', hinweis: '🐕 Fremder Hund: in allen drei Runden 3 Sterne', test: (S) => hund3(S) >= 3 },
@@ -213,7 +215,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
-  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_ruhe: (S) => [ruhe3(S), 3], o_baby: (S) => [baby3(S), 3], o_fokus: (S) => [fokus3(S), 3], o_wunde: (S) => [wunde3(S), 3], o_schlaf: (S) => [schlaf3(S), 3], o_vortrag: (S) => [vortrag3(S), 3], o_regal: (S) => [regal3(S), 3], o_hund: (S) => [hund3(S), 3], o_service: (S) => [service3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
+  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_ruhe: (S) => [ruhe3(S), 3], o_baby: (S) => [baby3(S), 3], o_fokus: (S) => [fokus3(S), 3], o_wunde: (S) => [wunde3(S), 3], o_schlaf: (S) => [schlaf3(S), 3], o_sauber: (S) => [sauber3(S), 3], o_vortrag: (S) => [vortrag3(S), 3], o_regal: (S) => [regal3(S), 3], o_hund: (S) => [hund3(S), 3], o_service: (S) => [service3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
   b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
