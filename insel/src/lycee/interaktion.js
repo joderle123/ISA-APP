@@ -157,7 +157,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
   if (tresorSpiel) dazu(-3.15, -19.9, 1.3, '🔐 Tresor knacken', 'tresor', { prio: 2 });
   if (zeigsSpiel) dazu(20.35, -9.0, 1.2, '🎭 Zeig’s mir! (Teamspiel)', 'zeigs', { prio: 2 });
   if (packenSpiel) dazu(34.9, 54.3, 1.5, '🚗 Kofferraum packen', 'packen', { prio: 1 });
-  if (luxSpiel) dazu(14, -58.1, 1.6, '🗺️ Kennst du Luxemburg?', 'lux', { prio: 1 });
+  if (luxSpiel) dazu(14, -57.9, 1.6, '🗺️ Kennst du Luxemburg?', 'lux', { prio: 1 });
   if (globusSpiel) dazu(4, -56, 1.6, '🌍 Wo ist das?', 'globus', { prio: 1 });
   if (musterStudio) dazu(50.4, -51.7, 1.7, '🎨 Muster zeichnen', 'muster', { prio: 1 });
   dazu(61.0, -53.0, 1.0, 'In den Spiegel schauen', 'spiegel', { prio: 1 });   // Kunstraum

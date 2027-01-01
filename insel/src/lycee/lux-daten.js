@@ -44,7 +44,7 @@ export const FLUESSE = {
 };
 export const anKarte = ([la, lo]) => [(lo - KARTE.lo0) / (KARTE.lo1 - KARTE.lo0), (KARTE.la1 - la) / (KARTE.la1 - KARTE.la0)];
 // Karte in Einheiten der Bühne: 1 Einheit = 10 km, Mitte = 0
-export const BREIT = 5.998, TIEF = 8.572;
+export const BREIT = 5.998, TIEF = 8.572, TISCHMASS = 0.62 / 5.998;   // TISCHMASS: Relieftisch im Lesesaal
 export const ort3 = (o) => { const [u, v] = anKarte(o); return [(u - 0.5) * BREIT, (v - 0.5) * TIEF]; };
 export const kmZu = ([x, z], [a, b]) => Math.hypot(x - a, z - b) * 10;
 export const punkte = (km) => (km <= 3.5 ? 3 : km <= 8 ? 2 : km <= 16 ? 1 : 0);
