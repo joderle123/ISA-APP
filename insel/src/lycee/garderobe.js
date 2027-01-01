@@ -3,6 +3,7 @@
 // Alles wird durch Nebenaufgaben VERDIENT: keine Zufallskisten, kein Geld, nichts auf Zeit, nichts geht verloren.
 // Gesperrte Dinge zeigen, wie man sie bekommt (Ziel statt Glück). Jedes Teil prüft nur den Spielstand.
 const m = (S) => S.merke || {};
+const service3 = (S) => Object.values((m(S).service || {}).best || {}).filter((n) => n >= 3).length;
 const hemd3 = (S) => Object.values((m(S).hemd || {}).best || {}).filter((n) => n >= 3).length;
 const umzug3 = (S) => Object.values((m(S).umzug || {}).best || {}).filter((n) => n >= 3).length;
 const flug3 = (S) => Object.values((m(S).flug || {}).best || {}).filter((n) => n >= 3).length;
@@ -61,6 +62,7 @@ export const GARDEROBE = [
   { id: 'o_kicker', art: 'oben', wert: '#1f4fa8', sy: '🏆', name: 'Trikot „Kicker-Champion“', hinweis: 'Im Kicker 3 verschiedene Leute schlagen', test: (S) => (m(S).kickerBesiegt || []).length >= 3 },
   { id: 'o_billard', art: 'oben', wert: '#151515', sy: '🎱', name: 'Weste „Billard-Profi“', hinweis: 'Im Billard 3 verschiedene Leute schlagen', test: (S) => (m(S).billardBesiegt || []).length >= 3 },
   { id: 'o_kaktus', art: 'oben', wert: '#3f9a4a', sy: '🌵', name: 'Shirt „Kevin der Kaktus“', hinweis: 'Spielautomat: 500 Punkte bei Kevin rennt', test: (S) => (m(S).kevinRekord || 0) >= 500 },
+  { id: 'o_service', art: 'oben', wert: '#23304d', sy: '🍹', name: 'Weste „Service“', hinweis: '🍹 Probetag im Service: in allen drei Runden 3 Sterne', test: (S) => service3(S) >= 3 },
   { id: 'o_hemd', art: 'oben', wert: '#b9d3f2', sy: '👔', name: 'Hemd „Erster Eindruck“', hinweis: '👔 Ausgehfertig: in allen drei Runden 3 Sterne', test: (S) => hemd3(S) >= 3 },
   { id: 'o_umzug', art: 'oben', wert: '#e2703a', sy: '📦', name: 'Jacke „Umzug“', hinweis: '📦 Umzug: in allen drei Runden 3 Sterne', test: (S) => umzug3(S) >= 3 },
   { id: 'o_pilot', art: 'oben', wert: '#e8b93a', sy: '✈️', name: 'Jacke „Cockpit“', hinweis: '✈️ Flughafen: in allen drei Runden 3 Sterne', test: (S) => flug3(S) >= 3 },
@@ -195,7 +197,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
-  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
+  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_service: (S) => [service3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
   b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
