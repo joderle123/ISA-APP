@@ -4,11 +4,11 @@
 // Spielstand: S.merke.alltagJ = { spiel: { runde: 1|2 } } (schon belohnt), S.merke.schwer = { id: true }
 import { LEBEN, stufeVon } from './leben-sterne.js';
 export const GEBIETE = [
-  { id: 'leute', sy: '🗣️', name: 'Unter Leuten', satz: 'Einkaufen, anrufen, auftreten', spiele: ['besorg', 'auftritt', 'laden'], teil: { id: 'g_baguette', art: 'ruecken', wert: 'baguette', farbe: '#b98a55', sy: '🥖', name: 'Rucksack „Boulangerie“' } },
+  { id: 'leute', sy: '🗣️', name: 'Unter Leuten', satz: 'Einkaufen, anrufen, auftreten', spiele: ['besorg', 'auftritt', 'gespraech', 'laden'], teil: { id: 'g_baguette', art: 'ruecken', wert: 'baguette', farbe: '#b98a55', sy: '🥖', name: 'Rucksack „Boulangerie“' } },
   { id: 'geld', sy: '💶', name: 'Geld', satz: 'Bezahlen, einteilen, schätzen', spiele: ['kasse', 'monat', 'augen'], teil: { id: 'g_schwein', art: 'ruecken', wert: 'sparschwein', farbe: '#f3a6b8', sy: '🐷', name: 'Sparschwein für den Rücken' } },
-  { id: 'haus', sy: '🏠', name: 'Zuhause', satz: 'Kochen, waschen, bauen, reparieren', spiele: ['kueche', 'kuehl', 'waesche', 'strom', 'zimmer', 'bau', 'band'], teil: { id: 'g_koch', art: 'kopf', wert: 'kochmuetze', farbe: '#fbfaf5', sy: '👨‍🍳', name: 'Kochmütze' } },
+  { id: 'haus', sy: '🏠', name: 'Zuhause', satz: 'Kochen, waschen, bauen, reparieren', spiele: ['kueche', 'kuehl', 'waesche', 'strom', 'zimmer', 'bau', 'band', 'wohnung'], teil: { id: 'g_koch', art: 'kopf', wert: 'kochmuetze', farbe: '#fbfaf5', sy: '👨‍🍳', name: 'Kochmütze' } },
   { id: 'weg', sy: '🚏', name: 'Unterwegs', satz: 'Bus, Karte, Rad, Auto', spiele: ['fahrt', 'posten', 'rad', 'brems', 'packen', 'fuehrer'], teil: { id: 'g_helm', art: 'kopf', wert: 'helm', farbe: '#2f6fd0', sy: '⛑️', name: 'Helm „Straßenprofi“' } },
-  { id: 'not', sy: '🚨', name: 'Notfall und Sicherheit', satz: 'Helfen, melden, Betrug erkennen', spiele: ['herz', 'notruf', 'falle'], teil: { id: 'g_sani', art: 'ruecken', wert: 'sani', farbe: '#1f9d63', sy: '➕', name: 'Erste-Hilfe-Rucksack' } },
+  { id: 'not', sy: '🚨', name: 'Notfall und Sicherheit', satz: 'Helfen, melden, Betrug erkennen', spiele: ['herz', 'notruf', 'feuer', 'falle'], teil: { id: 'g_sani', art: 'ruecken', wert: 'sani', farbe: '#1f9d63', sy: '➕', name: 'Erste-Hilfe-Rucksack' } },
 ];
 export const MEISTERSTUECKE = [
   { id: 'dreier', tu: 'korb', sy: '🏀', was: 'Dreier: 5 von 5 in einer Runde', teil: { art: 'kopf', wert: 'stirnband', farbe: '#ff5a1f', sy: '🔥', name: 'Stirnband „Heiße Hand“' } },

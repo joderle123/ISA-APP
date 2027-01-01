@@ -3,6 +3,9 @@
 // Alles wird durch Nebenaufgaben VERDIENT: keine Zufallskisten, kein Geld, nichts auf Zeit, nichts geht verloren.
 // Gesperrte Dinge zeigen, wie man sie bekommt (Ziel statt Glück). Jedes Teil prüft nur den Spielstand.
 const m = (S) => S.merke || {};
+const feuer3 = (S) => Object.values((m(S).feuer || {}).best || {}).filter((n) => n >= 3).length;
+const gespr3 = (S) => Object.values((m(S).gespraech || {}).best || {}).filter((n) => n >= 3).length;
+const wohn3 = (S) => Object.values((m(S).wohnung || {}).best || {}).filter((n) => n >= 3).length;
 import { pokaleVon } from './pokale.js';
 import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, gebietStand, schwerZahl } from './alltag.js';
 import { lebenSterne } from './leben-sterne.js';
@@ -38,6 +41,7 @@ export const GARDEROBE = [
   { id: 'k_entdecker', art: 'kopf', wert: 'bucket', farbe: '#c8a26a', sy: '🧭', name: 'Entdeckerhut', hinweis: 'Kompass: 8 Kapitel vertiefen', test: (S) => kpZahl(S) >= 8 },
   { id: 'k_krone', art: 'kopf', wert: 'krone', farbe: '#ffd23f', sy: '👑', name: 'Krone „Lern-Legende“', hinweis: '50× lernen (Arbeitsblatt oder Lektion)', test: (S) => lernen(S) >= 50 },
   // Brillen
+  { id: 'r_umzug', art: 'ruecken', wert: 'rucksack', farbe: '#e8622c', sy: '🎒', name: 'Umzugsrucksack', hinweis: '🔑 Wohnung übernehmen: in allen drei Runden kein Mangel übersehen', test: (S) => wohn3(S) >= 3 },
   { id: 'b_fahr', art: 'brille', wert: 'sport', farbe: '#f2c230', sy: '🥽', name: 'Fahrerbrille', hinweis: '🚘 Fahrschule: Prüfungsfahrt bestehen', test: (S) => !!(m(S).fuehrer || {}).praxis },
   { id: 'b_sonne', art: 'brille', wert: 'sonne', farbe: '#1b1f27', sy: '🕶️', name: 'Sonnenbrille', hinweis: 'Lektionen: 3 geschafft', test: (S) => lektionen(S) >= 3 },
   { id: 'b_herz', art: 'brille', wert: 'herz', farbe: '#e85d75', sy: '💗', name: 'Herzbrille', hinweis: 'Kompass: 5 Kapitel vertiefen', test: (S) => kpZahl(S) >= 5 },
@@ -52,6 +56,8 @@ export const GARDEROBE = [
   { id: 'o_kicker', art: 'oben', wert: '#1f4fa8', sy: '🏆', name: 'Trikot „Kicker-Champion“', hinweis: 'Im Kicker 3 verschiedene Leute schlagen', test: (S) => (m(S).kickerBesiegt || []).length >= 3 },
   { id: 'o_billard', art: 'oben', wert: '#151515', sy: '🎱', name: 'Weste „Billard-Profi“', hinweis: 'Im Billard 3 verschiedene Leute schlagen', test: (S) => (m(S).billardBesiegt || []).length >= 3 },
   { id: 'o_kaktus', art: 'oben', wert: '#3f9a4a', sy: '🌵', name: 'Shirt „Kevin der Kaktus“', hinweis: 'Spielautomat: 500 Punkte bei Kevin rennt', test: (S) => (m(S).kevinRekord || 0) >= 500 },
+  { id: 'o_einsatz', art: 'oben', wert: '#b3261e', sy: '🧥', name: 'Einsatzjacke', hinweis: '🔥 Feuer!: in allen drei Lagen 3 Sterne', test: (S) => feuer3(S) >= 3 },
+  { id: 'o_arbeit', art: 'oben', wert: '#24507a', sy: '🧥', name: 'Arbeitsjacke', hinweis: '💼 Das Gespräch: in allen drei Betrieben 3 Sterne', test: (S) => gespr3(S) >= 3 },
   // Schuhe
   { id: 's_rot', art: 'schuhe', wert: '#d6452f', sy: '👟', name: 'Sneaker „Feuer“', hinweis: '8× lernen (Arbeitsblatt oder Lektion)', test: (S) => lernen(S) >= 8 },
   { id: 's_neon', art: 'schuhe', wert: '#39ff14', sy: '💚', name: 'Sneaker „Neon“', hinweis: 'Tanzfläche: 3 Sterne', test: (S) => (m(S).tanzSterne || 0) >= 3 },
@@ -179,6 +185,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
+  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
   b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),

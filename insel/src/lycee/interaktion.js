@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ schwer = () => {}, besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, auftrittSpiel = null, fahrSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ schwer = () => {}, besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, auftrittSpiel = null, fahrSpiel = null, wohnungSpiel = null, gespraechSpiel = null, feuerSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -158,6 +158,9 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
   if (zeigsSpiel) dazu(20.35, -9.0, 1.2, '🎭 Zeig’s mir! (Teamspiel)', 'zeigs', { prio: 2 });
   if (kuehlSpiel) dazu(24.3, -8.6, 1.0, '🧊 Kühlschrank', 'kuehl', { prio: 1 });
   if (auftrittSpiel) dazu(0, 12.5, 1.4, '🧍 Wie du wirkst', 'auftritt', { prio: 2 });
+  if (feuerSpiel) dazu(26.6, -17.0, 1.3, '🔥 Feuer!', 'feuer', { prio: 2 });
+  if (gespraechSpiel) dazu(-14.4, -7.4, 1.3, '💼 Das Gespräch', 'gespraech', { prio: 2 });
+  if (wohnungSpiel) dazu(-19.6, 54.5, 1.6, '🔑 Wohnung übernehmen', 'wohnung', { prio: 2 });
   if (fahrSpiel) dazu(28, 54.3, 1.6, '🚘 Fahrschule', 'fuehrer', { prio: 2 });
   if (packenSpiel) dazu(34.9, 54.3, 1.5, '🚗 Kofferraum packen', 'packen', { prio: 1 });
   if (luxSpiel) dazu(14, -57.9, 1.6, '🗺️ Kennst du Luxemburg?', 'lux', { prio: 1 });
@@ -497,6 +500,9 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
       case 'zeigs': if (zeigsSpiel) await zeigsSpiel(); return;
       case 'kuehl': if (kuehlSpiel) await kuehlSpiel(); return;
       case 'auftritt': if (auftrittSpiel) await auftrittSpiel(); return;
+      case 'feuer': if (feuerSpiel) await feuerSpiel(); return;
+      case 'gespraech': if (gespraechSpiel) await gespraechSpiel(); return;
+      case 'wohnung': if (wohnungSpiel) await wohnungSpiel(); return;
       case 'fuehrer': if (fahrSpiel) await fahrSpiel(); return;
       case 'packen': if (packenSpiel) await packenSpiel(); return;
       case 'lux': if (luxSpiel) await luxSpiel(); return;
