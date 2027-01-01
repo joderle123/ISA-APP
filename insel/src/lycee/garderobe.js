@@ -70,7 +70,7 @@ export const GARDEROBE = [
   { id: 'o_hemd', art: 'oben', wert: '#b9d3f2', sy: '👔', name: 'Hemd „Erster Eindruck“', hinweis: '👔 Ausgehfertig: in allen drei Runden 3 Sterne', test: (S) => hemd3(S) >= 3 },
   { id: 'o_umzug', art: 'oben', wert: '#e2703a', sy: '📦', name: 'Jacke „Umzug“', hinweis: '📦 Umzug: in allen drei Runden 3 Sterne', test: (S) => umzug3(S) >= 3 },
   { id: 'o_pilot', art: 'oben', wert: '#e8b93a', sy: '✈️', name: 'Jacke „Cockpit“', hinweis: '✈️ Flughafen: in allen drei Runden 3 Sterne', test: (S) => flug3(S) >= 3 },
-  { id: 'o_ersthilfe', art: 'oben', wert: '#1f8f6d', sy: '🛟', name: 'Jacke „Ersthilfe“', hinweis: '🛟 Seitenlage: in allen drei Runden 3 Sterne', test: (S) => seite3(S) >= 3 },
+  { id: 'o_ersthilfe', art: 'oben', wert: '#1f8f6d', sy: '⛑️', name: 'Jacke „Ersthilfe“', hinweis: '⛑️ Seitenlage: in allen drei Runden 3 Sterne', test: (S) => seite3(S) >= 3 },
   { id: 'o_nachtblau', art: 'oben', wert: '#1c2c54', sy: '🧥', name: 'Jacke „Nachtblau“', hinweis: '🏧 Geldautomat: in allen drei Runden 3 Sterne', test: (S) => geld3(S) >= 3 },
   { id: 'o_einsatz', art: 'oben', wert: '#b3261e', sy: '🧥', name: 'Einsatzjacke', hinweis: '🔥 Feuer!: in allen drei Lagen 3 Sterne', test: (S) => feuer3(S) >= 3 },
   { id: 'o_arbeit', art: 'oben', wert: '#24507a', sy: '🧥', name: 'Arbeitsjacke', hinweis: '💼 Das Gespräch: in allen drei Betrieben 3 Sterne', test: (S) => gespr3(S) >= 3 },

@@ -143,7 +143,7 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
   if (hemdSpiel) dazu(35.9, -19.9, 1.4, '👔 Ausgehfertig', 'hemd', { prio: 2 });
   if (umzugSpiel) dazu(-16.0, 54.4, 1.4, '📦 Umzug', 'umzug', { prio: 2 });
   if (flugSpiel) dazu(-16.4, 43.2, 1.4, '✈️ Flughafen', 'flug', { prio: 1 });
-  if (seiteSpiel) dazu(39.4, -9.3, 1.4, '🛟 Seitenlage', 'seitenlage', { prio: 1 });
+  if (seiteSpiel) dazu(39.4, -9.3, 1.4, '⛑️ Seitenlage', 'seitenlage', { prio: 1 });
   if (herzSpiel) dazu(36.4, -9.3, 1.4, '❤️ Herzdruck', 'herz', { prio: 1 });
   if (fahrtSpiel) dazu(-27.2, 42.5, 1.4, '🚌 Abfahrt!', 'fahrt', { prio: 1 });
   if (kuechenSpiel) dazu(24.3, -10.6, 1.2, '🥞 Nach Rezept', 'kueche', { prio: 1 });

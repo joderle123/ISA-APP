@@ -4,7 +4,7 @@ export const LAGEN = [
   { id: 'lehre', sy: '🛠️', name: 'Erster Lohn', ein: 110000, fest: [['Beitrag zu Hause', 25000], ['Versicherung', 3000], ['Handy', 2000]], tag: 900, ziel: ['Führerschein', 20000], schritt: 1000 },
   { id: 'wohnung', sy: '🔑', name: 'Eigene Wohnung', ein: 230000, fest: [['Miete', 105000], ['Strom, Wasser, Internet', 18000], ['Versicherungen', 9000], ['Handy', 2000]], tag: 1400, ziel: ['Urlaub', 15000], schritt: 1000 },
 ];
-export const TOEPFE = [['alltag', '🥪', 'Alltag'], ['spass', '🎧', 'Freizeit'], ['ziel', '🎯', 'Sparziel'], ['reserve', '🛟', 'Reserve']];
+export const TOEPFE = [['alltag', '🥪', 'Alltag'], ['spass', '🎧', 'Freizeit'], ['ziel', '🎯', 'Sparziel'], ['reserve', '☂️', 'Reserve']];
 // k = Kosten in Euro je Lage (null: kommt dort nicht vor, negativ: Geld kommt herein), m = Stimmung, s = spätere Karte
 export const KARTEN = [
   { id: 'geb', sy: '🎂', t: 'Eine Freundin hat Geburtstag.', o: [{ t: 'Etwas kaufen', k: [10, 30, 40], m: 8 }, { t: 'Etwas selbst machen', k: [2, 5, 8], m: 6 }, { t: 'Nur gratulieren', k: 0, m: -3 }] },

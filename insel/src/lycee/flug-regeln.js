@@ -2,7 +2,7 @@
 // Quelle für die Kontrolle: lux-airport.lu (Flüssigkeiten nur bis 100 ml je Behälter, alle zusammen in einen durchsichtigen 1-Liter-Beutel). An manchen Flughäfen gelten mit neuen Geräten andere Mengen.
 export const RUNDEN = {
   kontrolle: { sy: '🎒', titel: 'Durch die Kontrolle', text: 'Was in die Wanne kommt und was nicht mit darf.' },
-  schirm: { sy: '🩻', titel: 'Am Röntgenschirm', text: 'Acht Taschen. Dreh sie und finde, was nicht mit darf.' },
+  schirm: { sy: '🔎', titel: 'Am Röntgenschirm', text: 'Acht Taschen. Dreh sie und finde, was nicht mit darf.' },
   gate: { sy: '🧭', titel: 'Zum Gate', text: 'Schilder lesen, Ohren auf. Um 10:40 schließt das Gate.' },
 };
 // wohin: w = Wanne, r = Rucksack, t = Tonne
