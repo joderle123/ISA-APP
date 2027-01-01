@@ -1,5 +1,5 @@
 // 🗺️ „Kennst du Luxemburg?“: Städte, Burgen und Flüsse auf einem echten Relief finden, und Post mit dem Ballon ausliefern.
-// Lernsinn: das eigene Land kennen, Entfernungen schätzen, Himmelsrichtungen, Wind (heißt nach der Richtung, aus der er kommt). Keine Jetons.
+// Lernsinn: das eigene Land kennen, Entfernungen schätzen, Himmelsrichtungen, Wind (heißt nach der Richtung, aus der er kommt). Jetons: alltag.js.
 // Spielstand: S.merke.lux = { best: { stadt, ort, fluss, ballon }, rek: { … } }
 import { LUXTISCH, LAGEN, UNTEN, OBEN, luxBuehne } from './lux-3d.js';
 import { STAEDTE, ORTE, FLUESSE, WOHIN, WIND, ort3, kmZu, punkte, sterneFuer, ziehe, winde } from './lux-daten.js';

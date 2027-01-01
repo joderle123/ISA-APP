@@ -4,6 +4,7 @@
 // Gesperrte Dinge zeigen, wie man sie bekommt (Ziel statt Glück). Jedes Teil prüft nur den Spielstand.
 const m = (S) => S.merke || {};
 import { pokaleVon } from './pokale.js';
+import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, gebietStand, schwerZahl } from './alltag.js';
 import { lebenSterne } from './leben-sterne.js';
 const pokale = (S) => pokaleVon(S).length;
 // Sport-Rang (wie im Sport-Menü, spiel.js): alle Siege gegen Spielfiguren zusammen
@@ -161,6 +162,11 @@ GARDEROBE.push(
   { id: 'l_krone', art: 'kopf', wert: 'krone', farbe: '#b197fc', sy: '👑', name: 'Krone „Level 15“', hinweis: 'Level 15 (höchstes)', level: 15, test: (S) => lv(S) >= 15 },
 );
 
+// Bereiche „Fürs echte Leben“ und Meisterstücke im Sport (alltag.js): Teile, die es nur dafür gibt
+for (const g of GEBIETE) GARDEROBE.push({ ...g.teil, hinweis: 'Fürs echte Leben: alles in „' + g.name + '“ einmal geschafft', test: (S) => { const [a, b] = gebietStand(m(S), g); return a >= b; } });
+for (const x of MEISTERSTUECKE) GARDEROBE.push({ id: 'ms_' + x.id, ...x.teil, hinweis: '🏅 Meisterstück · ' + x.was, test: (S) => !!(m(S).schwer || {})[x.id] });
+GARDEROBE.push({ id: 'ms_mantel', ...MANTEL, hinweis: '🏅 6 Meisterstücke im Sport', test: (S) => schwerZahl(m(S)) >= MANTEL_AB });
+
 // Shop (shop.js): gekaufte Teile gehören einem für immer – sie liegen in S.besitz (wie die Dinge von Kenan, Lina, Ayla …).
 import { SHOP } from './shop.js';
 for (const t of SHOP) GARDEROBE.push({ ...t, hinweis: '🛒 Shop · ' + t.preis + ' Jetons', test: (S) => (S.besitz || []).includes(t.id) });
@@ -183,6 +189,8 @@ const FORT = {
   r_teddy: (S) => [kpZahl(S), 20], r_gitarre: Zf('musikGewechselt', 3), r_skate: Zf('skateRekord', 15), r_panzer: Zf('ttSiege', 3), r_rakete: Zf('kevinRekord', 1000), r_fluegel: (S) => [ptBesiegt(S), 8],
   e_daumen: Zf('gewunken', 5), e_klatschen: (S) => [lernen(S), 1], e_denken: Zf('lernen', 5), e_herz: (S) => [kpZahl(S), 6], e_sieger: (S) => [pokale(S), 1], e_facepalm: Zf('kevinRekord', 100), e_verbeugen: Zf('ttSiege', 1), e_roboter: Zf('tanzRekord', 1000), e_gitarre: Zf('musikGewechselt', 1), e_winken2: Zf('emoteArten', 5),
 };
+for (const g of GEBIETE) FORT[g.teil.id] = (S) => gebietStand(m(S), g);
+FORT.ms_mantel = (S) => [schwerZahl(m(S)), MANTEL_AB];
 for (const g of GARDEROBE) if (g.level) FORT[g.id] = (S) => [S.jetonsGesamt || 0, LEVEL_AB[g.level - 1]];
 export function fortschritt(id, S) {
   const f = FORT[id]; if (!f) return null;

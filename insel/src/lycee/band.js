@@ -1,5 +1,5 @@
 // ♻️ „Am Fließband“ an den Trenntonnen der Kantine (26.12.2026): Abfall richtig trennen – ziehen, werfen oder Tonne antippen; Halbvolles erst leeren, Verpackungen erst trennen.
-// Keine Jetons. Spielstand: S.merke.band = { best: { ruhig, band, profi: Sterne }, rek: { band, profi: Anzahl } }
+// Jetons: alltag.js. Spielstand: S.merke.band = { best: { ruhig, band, profi: Sterne }, rek: { band, profi: Anzahl } }
 import { TONNEN, DINGE, TRICKS, folge } from './band-daten.js';
 import { bild, trennSchild } from './band-bild.js';
 import { HALLE, bandBuehne } from './band-3d.js';

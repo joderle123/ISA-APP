@@ -1,5 +1,5 @@
 // 🥞 „Nach Rezept“ an der Theke der Kantine (26.12.2026): schütten, abwiegen, auf andere Personenzahl umrechnen, Einheiten wechseln.
-// Lernsinn: Dreisatz, Verdoppeln, Halbieren, g/kg, ml/l/dl/cl – und ein echtes Rezept zum Mitnehmen. Keine Jetons. Spielstand: S.merke.kueche = { best: { art: Sterne }, gerichte: [], eilig }
+// Lernsinn: Dreisatz, Verdoppeln, Halbieren, g/kg, ml/l/dl/cl – und ein echtes Rezept zum Mitnehmen. Jetons: alltag.js. Spielstand: S.merke.kueche = { best: { art: Sterne }, gerichte: [], eilig }
 import * as THREE from 'three';
 import { kuecheBuehne, KUECHE } from './kueche-3d.js';
 import { ZUTAT, REZEPTE, schreibe, kochauftrag, guete, dazu, zahl } from './kueche-rechnen.js';

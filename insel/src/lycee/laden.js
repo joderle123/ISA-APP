@@ -1,5 +1,5 @@
 // 🥐 „Boulangerie“ gegenüber der Schule (26.12.2026): hinter der Theke stehen, Bestellungen hören und richtig zusammenstellen – auf Französisch, Englisch oder Deutsch.
-// Lernsinn: Hörverstehen mit Mengen, Artikeln, höflichen Wendungen, „ohne/mit“, Umentscheiden. Keine Jetons. Spielstand: S.merke.laden = { sp, best: { 'fr:ruhig': Sterne }, andrang: { fr: n } }
+// Lernsinn: Hörverstehen mit Mengen, Artikeln, höflichen Wendungen, „ohne/mit“, Umentscheiden. Jetons: alltag.js. Spielstand: S.merke.laden = { sp, best: { 'fr:ruhig': Sterne }, andrang: { fr: n } }
 import { IDS, schild, trenn, bestellung, vergleich, DANKE, NICHT, BITTE, SAETZE } from './laden-daten.js';
 import { ware, aufsteller } from './laden-bild.js';
 import { ladenBuehne, LADEN, KLANG } from './laden-3d.js';

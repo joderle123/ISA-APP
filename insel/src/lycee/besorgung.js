@@ -1,6 +1,6 @@
 // 🧾 „Zu erledigen“ (31.12.2026): echte Besorgungen statt Übungen. Ein Zettel vom Brett, hingehen, vor Ort auf Französisch (Englisch, Deutsch) bestellen,
 // bezahlen, nachsehen, zurückbringen. Lernsinn: selbst sprechen statt nur verstehen, Mengen und Artikel, höfliche Form, Budget, Wechselgeld prüfen, reklamieren.
-// Die Person an der Theke reagiert auf das, was man sagt; Fehler haben Folgen statt roter Kreuze. Keine Jetons. Spielstand: S.merke.besorg = { sp, best: { b1: Haken }, aktiv }
+// Die Person an der Theke reagiert auf das, was man sagt; Fehler haben Folgen statt roter Kreuze. Jetons: alltag.js. Spielstand: S.merke.besorg = { sp, best: { b1: Haken }, aktiv }
 import * as THREE from 'three';
 import { WAREN } from './laden-daten.js';
 import { S as SATZ, THEKE, PREIS, EINS, UND, LERN, wort, betrag, nomen, menge, satz, summe, wenigste, zettel, erfuellt, panne, A, FELD, BON } from './besorgung-daten.js';

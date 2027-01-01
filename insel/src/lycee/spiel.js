@@ -49,6 +49,7 @@ import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
 import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { buendle } from './buendel.js';
+import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, alltagJetons, gebietStand, schwerZahl } from './alltag.js';
 import { createBesorgung } from './besorgung.js';
 import { LEBEN, sterneVon, lebenSterne } from './leben-sterne.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
@@ -402,12 +403,22 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (M.sportChTag !== t) { M.sportChTag = t; M.sportChBasis = M[ch[0]] || 0; M.sportChOk = false; }
     return { ch, erledigt: !!M.sportChOk, rest: Math.max(0, ch[1] - ((M[ch[0]] || 0) - (M.sportChBasis || 0))) };
   }
+  // Alltagsaufgaben und Denkspiele sind Lernen: beim ersten Schaffen 1 Jeton, bei drei Sternen noch einer (alltag.js)
+  function alltagPruefen() {
+    const r = alltagJetons(S.merke); if (r.n) jetons(r.n, r.nachtrag ? 'Für alles, was du bei „Fürs echte Leben“ schon geschafft hast' : r.meister ? 'Aufgabe gemeistert' : 'Aufgabe geschafft');
+  }
+  // Meisterstück im Sport: nur bei normaler Schwierigkeit; die Karte mit dem neuen Teil zeigt garderobePruefen()
+  function schwer(id, geschafft) {
+    if (!geschafft || ui.leicht || !S) return; const M = S.merke, w = M.schwer = M.schwer || {}; if (w[id]) return;
+    w[id] = true; sichern(); const x = MEISTERSTUECKE.find((y) => y.id === id);
+    setTimeout(() => { ton('melodie2'); vib([30, 40, 30, 40, 80]); ui.konfetti(140); ui.toast('<b>🏅 Meisterstück!</b><span>' + x.was + '. Dein Teil: ' + x.teil.sy + ' ' + x.teil.name + '</span>', 'ly-t-ent'); }, 900);
+  }
   function sportChPruefen() {
     const c = sportChallenge(); if (!c || c.erledigt || c.rest > 0) return;
     const M = S.merke; M.sportChOk = true; M.sportChallenges = (M.sportChallenges || 0) + 1;
     setTimeout(() => { ton('melodie2'); vib([20, 40, 20]); ui.toast('<b>🏅 Sport-Challenge geschafft!</b><span>' + c.ch[2] + ' ' + c.ch[3] + ' · schon ' + M.sportChallenges + ' geschafft</span>', 'ly-t-ent'); }, 3200);
   }
-  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { sportChPruefen(); rangPruefen(); karteGewachsen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
+  const sichern = () => { if (S && S.merke && !sportImSichern) { sportImSichern = true; try { alltagPruefen(); sportChPruefen(); rangPruefen(); karteGewachsen(); } catch (e) { /* egal */ } sportImSichern = false; } if (S && S.merke) passPruefen(); if (S) S.zuletzt = Date.now(); const ok = schreib(S); if (ok && laeuft && performance.now() - gespeichertZeig > 20000) { gespeichertZeig = performance.now(); ui.gespeichert && ui.gespeichert(); } };
 
   // ---------- Winterkleidung (Jugend-Kritik: „Top und kurze Hose im Schnee“) ----------
   // Je Modell und Stil: welche Teile im Winter (Kap. 4–6) aus einem anderen Stil kommen. Der Kopf bleibt – man erkennt alle wieder.
@@ -916,7 +927,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       if (!sieg) { ton('klack'); ui.toast('<b>🏆 Ausgeschieden im ' + RUNDEN[r] + '</b><span>' + g.name + ' war heute stärker. Nächstes Mal!</span>'); return; }
       if (r < RUNDEN.length - 1) { ton('melodie2'); ui.toast('<b>✅ ' + RUNDEN[r] + ' gewonnen!</b><span>Weiter ins ' + RUNDEN[r + 1] + '</span>', 'ly-t-ent'); }
     }
-    M.turnierSiege = (M.turnierSiege || 0) + 1; sichern();
+    M.turnierSiege = (M.turnierSiege || 0) + 1; M.turnierArten = [...new Set([...(M.turnierArten || []), tu])]; sichern(); schwer('turnier', M.turnierArten.length >= 3);
     ton('melodie2'); vib([30, 40, 30, 40, 80]); ui.konfetti(120); emoteSpielen('jubeln');
     setTimeout(() => { try { garderobePruefen(5); } catch (e) { /* egal */ } }, 3800);   // 👑 Spur „Kronen“ gleich zeigen
     ui.toast('<b>🏆 TURNIERSIEG! ' + name + '</b><span>Drei Siege, drei Runden – du hast den Pokal! Turniersiege: ' + M.turnierSiege + '</span>', 'ly-t-ent');
@@ -978,7 +989,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
     try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft) for (const x of liste) if (x.e && x.e.tu === rv.tu) x.x = '🔥 ' + rv.name; } catch (e) { /* egal */ }
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
-    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne) } });
+    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne), gebiete: GEBIETE.map((g) => ({ ...g, stand: gebietStand(S.merke, g) })) }, schwer: MEISTERSTUECKE.map((x) => ({ ...x, da: !!(S.merke.schwer || {})[x.id] })), mantel: [schwerZahl(S.merke), MANTEL_AB, MANTEL] });
     if (!w || !S) return;
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'besorg') { besorgung.fenster(); return; }
@@ -988,7 +999,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (w.spezial === 'snow') { await snowSpiel(); return; }
     if (w.spezial === 'schnee') {
       if (!S.merke.schneeFrei) {
-        if ((S.jetons || 0) < PREIS_SCHNEE) { ui.toast('<b>🔒 Schneeballschlacht</b><span>Kostet ' + PREIS_SCHNEE + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen.</span>'); return; }
+        if ((S.jetons || 0) < PREIS_SCHNEE) { ui.toast('<b>🔒 Schneeballschlacht</b><span>Kostet ' + PREIS_SCHNEE + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen und für „Fürs echte Leben“.</span>'); return; }
         const j = await ui.waehle(['Freischalten für ' + PREIS_SCHNEE + ' Jetons', 'Noch nicht'], 'Schneeballschlacht im Hof freischalten? Danach kannst du sie immer spielen.', { fest: true }); ui.dialogZu();
         if (j !== 0) return;
         S.jetons -= PREIS_SCHNEE; S.merke.schneeFrei = true; sichern(); ton('melodie2'); ui.toast('<b>❄️ Freigeschaltet!</b><span>Die Schneeballschlacht gehört jetzt dir.</span>', 'ly-t-ent');
@@ -1118,7 +1129,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '🎓', titel: 'Lektionen', wert: String(Object.keys(S.lektionen || {}).length), text: 'Deutsch, Mathe, Français', farbe: '#d9693f' },
       { sy: '🛠️', titel: 'Gebaut und gestaltet', wert: String(['bruecke', 'robo'].reduce((n, k) => n + Object.keys((M[k] || {}).st || {}).length, 0) + ((M.muster || {}).bilder || []).length + (M.hofbau || []).length), text: 'Brücken, Roboter, Muster, Hof', farbe: '#5c7a3a' },
       { sy: '🌱', titel: 'Mein Beet', wert: Object.values((M.beet || {}).ernte || {}).reduce((a, b) => a + b, 0) + '× geerntet', text: 'Gewächshaus: wächst durchs Lernen', farbe: '#3fa66b' },
-      { sy: '⭐', titel: 'Level', wert: 'Level ' + st.level, text: (S.jetonsGesamt || 0) + ' Jetons verdient – nur durchs Lernen', farbe: '#e0a12e' },
+      { sy: '⭐', titel: 'Level', wert: 'Level ' + st.level, text: (S.jetonsGesamt || 0) + ' Jetons verdient, durch Lernen und Alltagsaufgaben', farbe: '#e0a12e' },
       { sy: '👕', titel: 'Garderobe', wert: freigeschaltet(S).length + ' von ' + GARDEROBE.length, text: 'Teile freigeschaltet', farbe: '#e85d75' },
       { sy: '🎮', titel: 'Lieblingsspiel', wert: SPIELE[0] ? SPIELE[0][0] : 'noch keins', text: SPIELE[0] ? SPIELE[0][1] + '× gespielt' : 'Pausenraum (Kantine), Hof, Turnhalle', farbe: '#8a6a4a' },
       { sy: sportRang().sy, titel: 'Sport-Rang', wert: sportRang().name, text: sportRang().siege + ' Siege · ' + (M.sportChallenges || 0) + ' Sport-Challenges' + (M.turnierSiege ? ' · 🏆 ' + M.turnierSiege + '× Turniersieg' : '') + (M.rivalenSiege ? ' · 🔥 ' + M.rivalenSiege + '× Rivale geschlagen' : ''), farbe: '#ff3d77' },
@@ -1150,7 +1161,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   const gesperrt = () => performance.now() < sperreBis;
   const TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();   // iPad: keine Tasten-Tipps
   const ersetze = (t) => String(t).replace(/\{name\}/g, S ? S.name : 'Sam');
-  // Jetons gibt es nur fürs Lernen (Blätter, Lektionen, Trainings, Kompass). Sie werden nie weniger, außer man kauft im Shop.
+  // Jetons gibt es fürs Lernen (Blätter, Lektionen, Trainings, Kompass, Alltagsaufgaben), nicht für Sport. Sie werden nie weniger, außer man kauft im Shop.
   function jetons(n, warum) {
     if (!n) return;
     S.jetons = (S.jetons || 0) + n; S.jetonsGesamt = (S.jetonsGesamt || 0) + n; S.merke.lernMal = (S.merke.lernMal || 0) + 1; if (beet) beet.gelernt(); sichern();
@@ -1460,7 +1471,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (!r || !S) return r;
     if (!r.abbruch) {
       const M = S.merke; M.basket5 = (M.basket5 || 0) + 1; if (r.sieg) M.basket5Siege = (M.basket5Siege || 0) + 1;
-      const altP = M.basket5Punkte || 0; M.basket5Punkte = Math.max(altP, r.pkt || 0); sichern();
+      schwer('basket5', !o.auto && staerke >= 1.18 && laenge >= 90 && r.wir - r.die >= 10); const altP = M.basket5Punkte || 0; M.basket5Punkte = Math.max(altP, r.pkt || 0); sichern();
       if (!o.auto) bericht({ titel: 'Basketball 5 gegen 5', sieg: r.sieg, remis: r.wir === r.die, links: 'Annexe', rechts: 'Gäste', a: r.wir, b: r.die,
         plus: (r.pkt || 0) * 0.09 + (r.reb || 0) * 0.12 + (r.ass || 0) * 0.18 + (r.wuerfe ? ((r.treffer || 0) / r.wuerfe - 0.45) * 2 : 0), abstand: (r.wir - r.die) * 0.05,
         rekord: (r.pkt || 0) > altP && altP > 0 ? 'Neuer Punkte-Rekord!' : '', werte: [['Punkte', r.pkt || 0], ['Rebounds', r.reb || 0], ['Vorlagen', r.ass || 0], ['Treffer', (r.treffer || 0) + '/' + (r.wuerfe || 0)]] });
@@ -1641,7 +1652,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   async function snowSpiel() {
     if (!S) return null;
     if (!S.merke.snowFrei) {
-      if ((S.jetons || 0) < PREIS_SNOW) { ui.toast('<b>🔒 Snowboard: Gipfel-Piste</b><span>Kostet ' + PREIS_SNOW + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen.</span>'); return null; }
+      if ((S.jetons || 0) < PREIS_SNOW) { ui.toast('<b>🔒 Snowboard: Gipfel-Piste</b><span>Kostet ' + PREIS_SNOW + ' Jetons, du hast ' + (S.jetons || 0) + '. Jetons gibt es fürs Lernen und für „Fürs echte Leben“.</span>'); return null; }
       const j = await ui.waehle(['Freischalten für ' + PREIS_SNOW + ' Jetons', 'Noch nicht'], 'Die Gipfel-Piste freischalten? Schanzen, Steilkurven, Big Air – danach gehört sie dir.', { fest: true }); ui.dialogZu();
       if (j !== 0) return null;
       S.jetons -= PREIS_SNOW; S.merke.snowFrei = true; sichern(); ton('melodie2'); ui.toast('<b>🏂 Freigeschaltet!</b><span>Die Gipfel-Piste gehört jetzt dir.</span>', 'ly-t-ent');
@@ -1673,7 +1684,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     if (r.modus === 'gegeneinander') {
       if (r.wir || r.die) { M.volleyZuZweit = (M.volleyZuZweit || 0) + 1; ui.toast('<b>🏐 Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : 'Rot gewinnt.') + ' Revanche?</span>', 'ly-t-ent'); }
     } else if (r.wir || r.die) {
-      M.volleyMatches = (M.volleyMatches || 0) + 1; if (r.sieg) M.volleySiege = (M.volleySiege || 0) + 1;
+      M.volleyMatches = (M.volleyMatches || 0) + 1; if (r.sieg) M.volleySiege = (M.volleySiege || 0) + 1; schwer('volley', r.modus === 'allein' && r.sieg && r.wir >= 15 && r.die <= 7);
       bericht({ titel: 'Volleyball', sieg: r.sieg, remis: false, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die,
         plus: (r.angriffPunkte || 0) * 0.35 + (r.blocks || 0) * 0.45 + (r.asse || 0) * 0.45 + (r.perfekt || 0) * 0.015, abstand: (r.wir - r.die) * 0.1,
         rekord: neu ? 'Längster Ballwechsel: ' + r.best : '', werte: [['Angriffspunkte', r.angriffPunkte || 0], ['Blocks', r.blocks || 0], ['Asse', r.asse || 0], ['Längster Ballwechsel', r.best || 0]] });
@@ -1983,7 +1994,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       if (r.wir || r.die) { S.merke.fussball5ZuZweit = (S.merke.fussball5ZuZweit || 0) + 1; sichern(); ui.toast('<b>⚽ Zu zweit · Blau ' + r.wir + ' : ' + r.die + ' Rot</b><span>' + (r.wir > r.die ? 'Blau gewinnt.' : r.die > r.wir ? 'Rot gewinnt.' : 'Unentschieden.') + ' Revanche?</span>', r.wir !== r.die ? 'ly-t-ent' : ''); }
       return;
     }
-    const M = S.merke; M.fussball5 = (M.fussball5 || 0) + 1; M.fussballTricks = (M.fussballTricks || 0) + (r.tricks || 0); if (r.sieg) M.fussball5Siege = (M.fussball5Siege || 0) + 1; M.tore = (M.tore || 0) + (r.tore || 0); sichern();
+    const M = S.merke; M.fussball5 = (M.fussball5 || 0) + 1; M.fussballTricks = (M.fussballTricks || 0) + (r.tricks || 0); if (r.sieg) M.fussball5Siege = (M.fussball5Siege || 0) + 1; M.tore = (M.tore || 0) + (r.tore || 0); sichern(); schwer('fuss', modus === 'allein' && !o.spielzeit && r.sieg && r.die === 0 && r.tore >= 3);
     if (r.wir || r.die || r.tore) { bericht({ titel: 'Straßenfußball 5 gegen 5', sieg: r.sieg, remis: r.wir === r.die, links: 'Blau', rechts: 'Rot', a: r.wir, b: r.die,
       plus: (r.tore || 0) * 0.9 + (r.vorlagen || 0) * 0.6 + (r.schuesse || 0) * 0.08 + (r.tricks || 0) * 0.08, abstand: (r.wir - r.die) * 0.3,
       werte: [['Tore', r.tore || 0], ['Vorlagen', r.vorlagen || 0], ['Schüsse', r.schuesse || 0], ['Tricks am Ball', r.tricks || 0]] }); return; }
@@ -2081,7 +2092,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Auf dem Coiffeurstuhl sitzt die eigene Figur (Haut- und Haarfarbe wie gewählt) mit langem Haar
   let gastBauen = null, gastArt = ''; const holeGast = () => { const d = { ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}) }, tuch = d.kopf === 'kopftuch' || d.frisur === 'kopftuch', w = tuch ? FIGUREN[1] : d, k = [w.modell, w.haut, w.haar].join(); if (gastArt !== k) { gastArt = k; gastBauen = ladePerson(veil, { modell: w.modell, stil: 'Casual', haut: w.haut, haar: w.haar, oben: '#c9694c', unten: '#c9694c', schuhe: '#2b2b2b', hoehe: 1.7, frisur: 'lang' }).then((f) => { f.haarFarbe = w.haar; return f; }); } return gastBauen; };
   const besorgung = createBesorgung({ holeGast, scene, ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde, steuerung, winter: () => winterAn });
-  const ia = createInteraktionen({ welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
+  const ia = createInteraktionen({ schwer, welt, steuerung, ui, zustand: () => S, sichern: () => sichern(), ton, blattWahl, spindAuf: () => spindAuf(), onKabel: (id) => tiere.kabelWeg(id),
     freiwurf: async (o) => { if (fahrt) absteigen(); ui.hinweis(null); const t = await korbSpiel.spiel(o); ui.letzteRunde = korbSpiel.letzteRunde; return t; }, skate: () => skateWahl(), elfmeter: async (o) => { if (fahrt) absteigen(); return elfmeter.spiel(o); }, elfmeterAktiv: () => elfmeter.aktiv(), ballrunde: async (o) => { if (fahrt) absteigen(); return ballrunde.spiel(o); }, volley: async (o) => { if (fahrt) absteigen(); return volleySpiel(o); }, volleyAktiv: () => volley.aktiv() || volley4.aktiv(),
     besorgung,
     bodenweg: { ...BW_PORTAL, start: () => bodenweg.start() }, fangen: { x: -14.5, z: 29.5, start: () => fangen.start() }, posten: { x: posten.x, z: posten.z, start: () => posten.start() }, hofbau, beet: () => beet, ansageSpiel: () => ansageSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), herzSpiel: () => herzSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), fahrtSpiel: () => fahrtSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d }), kuechenSpiel: () => kuechenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, modell: kuecheModell }), kassenSpiel: () => kassenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde }), fallenSpiel: () => fallenSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), monatSpiel: () => monatSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), stromSpiel: () => stromSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), zimmerSpiel: () => zimmerSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), bremsSpiel: () => bremsSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), waescheSpiel: () => waescheSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), radSpiel: () => radSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, staender: radStand, steuerung, scene }), ladenSpiel: () => ladenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde }), notrufSpiel: () => notrufSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang, holeKunde }), bandSpiel: () => bandSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), bauSpiel: () => bauSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }).then((r) => { if (werke) werke.zeige(); return r; }), augenSpiel: () => augenSpiel({ ui, audio, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), tresorSpiel: () => tresorSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), zeigsSpiel: () => zeigsSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib }), kuehlSpiel: () => kuehlSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), packenSpiel: () => packenSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), luxSpiel: () => luxSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }).then((r) => { if (werke) werke.zeige(); return r; }), globusSpiel: () => globusSpiel({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, wenigBewegung: () => !!ui.wenigBewegung }), musterStudio: () => musterStudio({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, haengt: galerieZeigen }), roboLabor: () => roboLabor({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }), bruecke: async () => { await brueckenbau({ ui, zustand: () => S, sichern: () => sichern(), ton, vib, platz: buehne3d, klang }); modellSetzen(); }, beatStudio: () => beatStudio({ audio, ui, platz: buehne3d, person: (i) => { const m = S ? S.figur || 0 : 0; return ladePerson(veil, mitWinter(i ? FIGUREN[(m + i * 2 + 1) % FIGUREN.length] : { ...(FIGUREN[m] || FIGUREN[0]), ...((S && S.aussehen) || {}), ...garderobeLook() })); }, zustand: () => S, sichern: () => sichern(), ton, tanzflaeche: () => !!(hofbau && hofbau.hat('tanz')) }), hofTafel: () => hofbau.tafel(camera), schneemann, eisbahn, winter: () => winterAn, farbeOben: () => garderobeLook().oben || (S && S.aussehen && S.aussehen.oben) || ((FIGUREN[S ? S.figur : 0] || FIGUREN[0]) || {}).oben || null,
@@ -2530,7 +2541,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   }
 
   // Tests
-  window.LYCEE = { training, testJetons: params.has('test') ? (n, w) => jetons(n, w) : undefined, klassenTurnier, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
+  window.LYCEE = { training, testJetons: params.has('test') ? (n, w) => jetons(n, w) : undefined, ...(params.has('test') ? { testSichern: () => sichern(), testFrei: () => freigeschaltet(S), testSchwer: (i, g) => schwer(i, g) } : {}), klassenTurnier, wucht, amTisch: (a, p) => amTisch(a, p, (o) => (a === 'kicker' ? kicker3d : billard).spiel(o)), ttSpiel,
     startbild, get zustand() { return S; }, get imGespraech() { return imGespraech; },
     welt, steuerung, sky, camera, scene, req, ui, rr, km,
     ladePerson: (d) => ladePerson(veil, mitWinter(d)), winterKleidung, get gerd() { return tiere.gerdInfo; },   // Test: Figuren und Winterkleidung ansehen

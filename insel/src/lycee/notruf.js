@@ -1,5 +1,5 @@
 // ☎️ „112“ am roten Telefon in der Eingangshalle (26.12.2026): der Leitstelle zeigen, was sie wissen muss – Ort zuerst, dann was passiert ist, dranbleiben.
-// Grundlage: guichet.public.lu „Appel d’urgence“ (wofür die 112 da ist) und CGDIS (Ort genau, Name, was ist passiert, nicht auflegen, bis die Leitstelle auflegt). Keine Jetons.
+// Grundlage: guichet.public.lu „Appel d’urgence“ (wofür die 112 da ist) und CGDIS (Ort genau, Name, was ist passiert, nicht auflegen, bis die Leitstelle auflegt). Jetons: alltag.js.
 // Spielstand: S.merke.notruf = { best: { anruf, sort, zeit: Sterne }, sek }
 import { rotesTelefon, STRASSEN, MARKEN, FAELLE } from './notruf-bild.js';
 import { stimme } from './laden.js';

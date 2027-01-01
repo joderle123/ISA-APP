@@ -1,5 +1,5 @@
 // 📐 „Zimmerplan“ im Kunstraum (26.12.2026): Zimmer nach Maß einrichten, Plan und 3D-Ansicht nebeneinander.
-// Lernsinn: Grundriss und Maßstab lesen, in cm denken, Türschwenk, Platz vor Möbeln, Laufwege, Budget; Boden, Farbe und Leisten ausrechnen. Keine Jetons.
+// Lernsinn: Grundriss und Maßstab lesen, in cm denken, Türschwenk, Platz vor Möbeln, Laufwege, Budget; Boden, Farbe und Leisten ausrechnen. Jetons: alltag.js.
 // Spielstand: S.merke.zimmer = { best: { klein, schmal, studio, material: Sterne }, plan: { id: { m, wand, boden } } }
 import { ZIMMER, MOEBEL, pruefe, feld, material } from './zimmer-rechnen.js';
 import { ansicht, zimmerModell, WAENDE, BOEDEN, TON } from './zimmer-3d.js';

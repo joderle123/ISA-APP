@@ -1,5 +1,5 @@
 // 🌉 Brückenbau in der Werkstatt (25.12.2026): Brücke mit Budget planen, testen, sehen, welcher Balken bricht, verbessern.
-// Lernsinn: Dreiecke halten, Vierecke nicht; Kosten überschlagen; aus einem Bruch lernen statt aufgeben. Keine Jetons.
+// Lernsinn: Dreiecke halten, Vierecke nicht; Kosten überschlagen; aus einem Bruch lernen statt aufgeben. Jetons: alltag.js.
 // Rechnung: bruecke-rechnen.js. Spielstand: S.merke.bruecke = { offen, plan: { id: [Balken] }, st: { id: Sterne }, k: { id: Kosten }, tests }
 import { FLUSS, brueckenBuehne } from './bruecke-3d.js';
 import { STUFEN, ARTEN, laenge, kosten, gleich, erlaubt, strasseGanz, pruefstand, sterne } from './bruecke-rechnen.js';

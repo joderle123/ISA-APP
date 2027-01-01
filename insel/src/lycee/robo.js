@@ -1,5 +1,5 @@
 // 🤖 Roboter-Labor im Informatikraum (25.12.2026): Lieferroboter mit Bausteinen programmieren, Fehler finden, kürzer schreiben, eigene Lager bauen.
-// Lernsinn: Ablauf planen, Muster erkennen (Schleife), aus dem Fehler schließen, welcher Schritt falsch ist. Keine Jetons.
+// Lernsinn: Ablauf planen, Muster erkennen (Schleife), aus dem Fehler schließen, welcher Schritt falsch ist. Jetons: alltag.js.
 // Rechnung: robo-rechnen.js. Spielstand: S.merke.robo = { prog: { id: Programm }, st: { id: Sterne }, k: { id: Bausteine }, eigen: [Lager] }
 import { LAGERHALLE, lagerBuehne } from './robo-3d.js';
 import { LAGER, DX, DY, groesse, sterne, folge, lauf, gueltig } from './robo-rechnen.js';

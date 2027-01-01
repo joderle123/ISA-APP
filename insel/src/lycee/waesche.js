@@ -1,5 +1,5 @@
 // 🧺 „Waschtag“ in der Sporthalle (26.12.2026): Pflegesymbole lesen, Wäsche sortieren, Taschen leeren, Programm wählen. Fehler sieht man der Wäsche an.
-// Lernsinn: ein Kleidungsstück so waschen, dass es heil bleibt. Keine Jetons. Spielstand: S.merke.waesche = { best: { tag, zeichen: Sterne }, band }
+// Lernsinn: ein Kleidungsstück so waschen, dass es heil bleibt. Jetons: alltag.js. Spielstand: S.merke.waesche = { best: { tag, zeichen: Sterne }, band }
 import { meisterWahl, meisterKnoepfe, meisterEnde, meisterMerken } from './meister.js';
 import { SPURFALL, URSACHE, ursachen, trommelFall, SYM, MERK, TEILE, teil, PROG, TAGE, waschen, WAS, korb } from './waesche-rechnen.js';
 import { symbol, kleid, waschmaschine } from './waesche-bild.js';

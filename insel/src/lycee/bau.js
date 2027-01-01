@@ -1,5 +1,5 @@
 // 🔧 „Aufbauen“ im Atelier (26.12.2026): Möbel nach einem Plan ohne Worte bauen – Teil finden, richtig drehen, Schraube anziehen, Belastungstest mit Katze.
-// Keine Jetons. Spielstand: S.merke.bau = { best: { hocker, regal, tisch: Sterne } }
+// Jetons: alltag.js. Spielstand: S.merke.bau = { best: { hocker, regal, tisch: Sterne } }
 import { MOEBEL, richtig, ersterFehler, GRUEN } from './bau-daten.js';
 import { buehne, bauplatz } from './bau-3d.js';
 export { bauplatz };

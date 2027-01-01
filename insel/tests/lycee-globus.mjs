@@ -22,7 +22,7 @@ await runde(false); await p.waitForTimeout(600); await bild(2); pruefe('Kilomete
 await runde(true); pruefe('Treffer', /Treffer!/.test(await T())); await bild(3); await p.click('[data-a="weiter"]');
 await runde(true, true); pruefe('mit Tipp höchstens zwei Sterne', (await p.locator('.gl-seite > .gl-st i.an').count()) === 2); await p.click('[data-a="weiter"]');
 await runde(true); await p.click('[data-a="weiter"]'); await runde(true); await p.click('[data-a="weiter"]'); await p.waitForTimeout(500); await bild(4);
-const m = await K(() => JSON.parse(JSON.stringify(LYCEE.zustand.merke.globus))); pruefe('Ergebnis gemerkt', m.runden === 1 && m.best.europa >= 11 && Object.values(m.kenn).includes(1), m); pruefe('keine Jetons', !(await K(() => LYCEE.zustand.jetons)));
+const m = await K(() => JSON.parse(JSON.stringify(LYCEE.zustand.merke.globus))); pruefe('Ergebnis gemerkt', m.runden === 1 && m.best.europa >= 11 && Object.values(m.kenn).includes(1), m); pruefe('1 Jeton für 7 bis 11 Sterne, 2 ab 12', await K(() => LYCEE.zustand.jetons === (LYCEE.zustand.merke.globus.best.europa >= 12 ? 2 : 1)));
 await p.click('[data-a="menue"]'); await p.click('[data-wer="1"]'); await p.click('[data-t="4"]'); await p.waitForTimeout(500);
 await K(() => { const G = document.querySelector('.ly-k-globus').__gl; G.setze(G.o.p); }); await p.click('[data-a="hier"]'); pruefe('jetzt setzt Rot', /Rot setzt/.test(await T()), await T());
 await K(() => { const G = document.querySelector('.ly-k-globus').__gl; G.setze([G.o.p[0] * 0.5 + 10, G.o.p[1] - 25]); }); await p.click('[data-a="hier"]'); await p.waitForSelector('[data-a="weiter"]', { timeout: 60000 }); await p.waitForTimeout(700); await bild(5);

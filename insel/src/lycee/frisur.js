@@ -160,6 +160,19 @@ export function baueFrisur(look = {}, mat) {
     const horn = form(new THREE.ConeGeometry(0.03, 0.17, 8, 4), '#ffd166', mat, [0, K.y + 0.185, K.z + 0.06], [0.35, 0, 0]); g.add(horn);
     for (let i = 0; i < 4; i++) g.add(form(new THREE.TorusGeometry(0.026 - i * 0.005, 0.004, 4, 10), '#f2b134', mat, [0, K.y + 0.135 + i * 0.03, K.z + 0.042 + i * 0.0105], [Math.PI / 2 + 0.35, 0, 0]));
     for (const sx of [-1, 1]) g.add(form(new THREE.ConeGeometry(0.022, 0.045, 4), tuch, mat, [sx * 0.08, K.y + 0.11, K.z - 0.005], [0, Math.PI / 4, sx * -0.6]));
+  } else if (kopf === 'kochmuetze') {   // Kochmütze: Band und bauschige Falten
+    g.add(form(new THREE.CylinderGeometry(K.r * 1.17, K.r * 1.14, 0.065, 28, 1), tuch, mat, [0, K.y + 0.085, K.z]));
+    g.add(form(new THREE.SphereGeometry(K.r * 1.22, 22, 12), tuch, mat, [0, K.y + 0.16, K.z]));
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; g.add(form(new THREE.SphereGeometry(0.05, 12, 9), tuch, mat, [Math.sin(a) * K.r * 0.98, K.y + 0.165 + (i % 2) * 0.012, K.z + Math.cos(a) * K.r * 0.98])); }
+  } else if (kopf === 'helm') {   // Fahrradhelm: Schale, helle Rippen, Schirm, Kinnriemen
+    g.add(form(new THREE.SphereGeometry(K.r * 1.32, 28, 14, 0, Math.PI * 2, 0, 1.3), tuch, mat, [0, K.y + 0.022, K.z]));
+    for (const x of [-0.055, 0, 0.055]) g.add(form(new THREE.TorusGeometry(K.r * 1.3 - Math.abs(x) * 0.28, 0.009, 6, 24, Math.PI * 0.84), '#f4f6f8', mat, [x, K.y + 0.026, K.z], [-0.25, Math.PI / 2, 0]));
+    g.add(form(new THREE.BoxGeometry(0.17, 0.012, 0.06), '#20242c', mat, [0, K.y + 0.062, K.z + 0.145], [0.16, 0, 0]));
+    for (const sx of [-1, 1]) g.add(form(new THREE.BoxGeometry(0.008, 0.15, 0.014), '#20242c', mat, [sx * K.r * 1.06, K.y - 0.035, K.z + 0.012], [0.1, 0, sx * -0.12]));
+  } else if (kopf === 'lorbeer') {   // Lorbeerkranz: Blattpaare rund um den Kopf, vorn offen
+    for (let i = 0; i < 13; i++) { const a = 0.34 + i / 12 * (Math.PI * 2 - 0.68), R = K.r * 1.2;
+      for (const o of [-1, 1]) g.add(form(new THREE.SphereGeometry(0.026, 9, 6), i % 2 ? tuch : '#f6d873', mat, [Math.sin(a) * R, K.y + 0.07 + o * 0.016, K.z + Math.cos(a) * R], [o * 0.5, a + Math.PI / 2, 0], [1.25, 0.42, 0.28])); }
+    g.add(form(new THREE.TorusGeometry(K.r * 1.17, 0.006, 6, 30), '#c9952a', mat, [0, K.y + 0.07, K.z], [Math.PI / 2, 0, 0]));
   } else if (kopf === 'stirnband' || kopf === 'bandana') {
     g.add(form(new THREE.CylinderGeometry(K.r * 1.19, K.r * 1.19, kopf === 'bandana' ? 0.05 : 0.034, 28, 1, true), tuch, mat, [0, K.y + 0.05, K.z]));
   }

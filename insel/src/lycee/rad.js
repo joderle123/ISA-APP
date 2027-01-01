@@ -1,5 +1,5 @@
 // 🚲 „Radwerkstatt“ im Atelier (26.12.2026): Platten flicken, Rad prüfen, mit dem richtigen Gang den Berg hoch.
-// Lernsinn: Reihenfolge einer Reparatur, Ursache suchen, Sicherheit vor der Fahrt, Übersetzung und Trittfrequenz. Keine Jetons. Spielstand: S.merke.rad = { best: { platt, check, gang: Sterne }, zeit }
+// Lernsinn: Reihenfolge einer Reparatur, Ursache suchen, Sicherheit vor der Fahrt, Übersetzung und Trittfrequenz. Jetons: alltag.js. Spielstand: S.merke.rad = { best: { platt, check, gang: Sterne }, zeit }
 import { FEHLER, GUT, GANG, LAENGE, steigung, trittfrequenz, schritt, vorbild } from './rad-rechnen.js';
 import { radStaender } from './rad-bild.js';
 import { werkbank, pruefstand, ORT, teilOrt } from './rad-3d.js';

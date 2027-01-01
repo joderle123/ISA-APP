@@ -1,5 +1,5 @@
 // 🚗 „Bremspunkt“ an der Straße (26.12.2026): selbst bremsen, Anhalteweg einschätzen, passendes Tempo finden.
-// Lernsinn: Reaktionsweg + Bremsweg, doppeltes Tempo = vierfacher Bremsweg, Nässe, Schnee, Nebel, Handy. Im Weg steht nur eine Wand aus Schaumstoff. Keine Jetons.
+// Lernsinn: Reaktionsweg + Bremsweg, doppeltes Tempo = vierfacher Bremsweg, Nässe, Schnee, Nebel, Handy. Im Weg steht nur eine Wand aus Schaumstoff. Jetons: alltag.js.
 // Spielstand: S.merke.brems = { best: { stopp, reicht, tempo: Sterne }, ohne, mit } (Reaktion in ms)
 import { meisterWahl, meisterKnoepfe, meisterEnde, meisterMerken } from './meister.js';
 import { LAGE, BODEN, ms as mps, wege, restTempo, reichtFall, tempoFall, punkte as tempoPunkte, mitte } from './brems-rechnen.js';

@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ schwer = () => {}, besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -251,7 +251,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
         const pa = await gegnerWaehlen('Darts', { zuZweit: true }); if (!pa) return;
         const r = await darts(pa); if (!r) return;
         if (r.zuZweit) { if (r.ich === 0 || r.er === 0) { s.merke.dartsZuZweit = (s.merke.dartsZuZweit || 0) + 1; sichern(); ui.toast('<b>🎯 Darts zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Rest: Blau ' + r.ich + ' · Rot ' + r.er + '</span>', 'ly-t-ent'); } return; }
-        s.merke.darts = (s.merke.darts || 0) + 1; if (r.sieg) { s.merke.dartsSiege = (s.merke.dartsSiege || 0) + 1; besiegt(s, 'dartsBesiegt', pa.id, 'Darts-Profi'); } sichern();
+        s.merke.darts = (s.merke.darts || 0) + 1; if (r.sieg) { s.merke.dartsSiege = (s.merke.dartsSiege || 0) + 1; besiegt(s, 'dartsBesiegt', pa.id, 'Darts-Profi'); } sichern(); schwer('darts', r.sieg && r.st && r.st.schnitt >= 60);
         if (ui.spielbericht && r.st && (r.ich === 0 || r.er === 0)) {   // fertiges Spiel: Spielbericht mit Note
           const st = r.st, alt = s.merke.dartsSchnitt || 0; if (st.schnitt > alt) s.merke.dartsSchnitt = st.schnitt; sichern();
           const plus = (st.schnitt - 35) * 0.045 + st.triple * 0.12 + st.bull * 0.25 + (st.beste >= 100 ? 0.4 : 0), note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (r.sieg ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (r.er - r.ich) / 150)))) * 10) / 10;
@@ -325,7 +325,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
         if (modus === 'horse') { const r = ui.letzteRunde || {}; if (r.sieg) s.merke.horseSiege = (s.merke.horseSiege || 0) + 1; sichern();
           ui.toast('<b>' + (r.sieg ? 'Du gewinnst H-O-R-S-E!' : 'Ben gewinnt H-O-R-S-E') + '</b><span>' + (r.sieg ? 'Ben will eine Revanche.' : 'Nochmal? Übung macht den Wurf.') + '</span>', 'ly-t-herz'); return; }
         const key = modus === 'dreier' ? 'dreierRekord' : 'korbRekord';
-        s.merke[key] = Math.max(s.merke[key] || 0, t); sichern(); ui.toast('<b>' + t + ' von 5' + (modus === 'dreier' ? ' Dreier' : '') + '</b><span>Dein Rekord: ' + s.merke[key] + ' von 5.</span>'); return; }
+        s.merke[key] = Math.max(s.merke[key] || 0, t); sichern(); if (modus === 'dreier') schwer('dreier', t >= 5); ui.toast('<b>' + t + ' von 5' + (modus === 'dreier' ? ' Dreier' : '') + '</b><span>Dein Rekord: ' + s.merke[key] + ' von 5.</span>'); return; }
       case 'skate': {
         const p = await skate(); if (p == null) return; s.merke.skateRekord = Math.max(s.merke.skateRekord || 0, p); sichern();
         // Ergebnis-Karte kommt schon aus spiel.js (skaten)
@@ -339,7 +339,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
             if (r.ich || r.er) { s.merke.ttZuZweit = (s.merke.ttZuZweit || 0) + 1; sichern(); ui.toast('<b>🏓 Tischtennis zu zweit · Blau ' + r.ich + ' : ' + r.er + ' Rot</b><span>' + (r.ich > r.er ? 'Blau gewinnt.' : r.er > r.ich ? 'Rot gewinnt.' : 'Unentschieden.') + ' Längster Ballwechsel: ' + r.laengster + '</span>', r.ich !== r.er ? 'ly-t-ent' : ''); }
             return;
           }
-          s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, r.laengster); s.merke.ttSiege = (s.merke.ttSiege || 0) + (r.sieg ? 1 : 0);
+          s.merke.ttRekord = Math.max(s.merke.ttRekord || 0, r.laengster); s.merke.ttSiege = (s.merke.ttSiege || 0) + (r.sieg ? 1 : 0); schwer('tt', r.sieg && r.ich >= 11 && r.er <= 3);
           sichern();
           if (ui.spielbericht && r.st && Math.max(r.ich, r.er) >= 11) {   // fertiges Spiel: Spielbericht mit Note
             const st = r.st, quote = st.schlaege ? st.perfekt / st.schlaege : 0;
@@ -380,7 +380,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
         const r = await elfmeter({ keeperId: pa ? pa.id : 'ben', keeperName: pa ? pa.name : 'Ben', rekord: s.merke.elfmeterRekord || 0 });
         if (!r || (r.schuss !== undefined && r.schuss < 5)) return;   // vorher aufgehört
         s.merke.elfmeterSpiele = (s.merke.elfmeterSpiele || 0) + 1;
-        const neu = r.tore > (s.merke.elfmeterRekord || 0); if (neu) s.merke.elfmeterRekord = r.tore; sichern();
+        const neu = r.tore > (s.merke.elfmeterRekord || 0); if (neu) s.merke.elfmeterRekord = r.tore; s.merke.elfSerie = r.tore >= 5 ? (s.merke.elfSerie || 0) + 1 : 0; sichern(); schwer('elf', s.merke.elfSerie >= 3);
         if (await ui.ergebnis({ titel: 'Elfmeter gegen ' + (pa ? pa.name : 'Ben'), sterne: r.tore >= 5 ? 3 : r.tore >= 4 ? 2 : r.tore >= 2 ? 1 : 0, gross: r.tore + ' : ' + (5 - r.tore), einheit: 'Tore', rekord: neu && r.tore > 1, werte: [['Rekord', (s.merke.elfmeterRekord || 0) + ' / 5'], ['Runden', s.merke.elfmeterSpiele]] })) return tu(i);
         return;
       }
@@ -432,7 +432,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
         const pa = await gegnerWaehlen('Billard', { zuZweit: true }); const r = await billard(pa); if (!r || r.abbruch) return;
         if (r.zuZweit) { s.merke.billardZuZweit = (s.merke.billardZuZweit || 0) + 1; sichern(); ui.toast('<b>🎱 Billard zu zweit · ' + (r.blau ? 'Blau' : 'Rot') + ' gewinnt</b><span>Revanche?</span>', 'ly-t-ent'); return; }
         if (r.gewonnen) besiegt(s, 'billardBesiegt', pa ? pa.id : 'dario', 'Billard-Profi');
-        s.merke.billard = (s.merke.billard || 0) + 1; if (r.gewonnen) s.merke.billardSiege = (s.merke.billardSiege || 0) + 1; sichern();
+        s.merke.billard = (s.merke.billard || 0) + 1; if (r.gewonnen) s.merke.billardSiege = (s.merke.billardSiege || 0) + 1; sichern(); schwer('billard', r.gewonnen && r.st && r.st.ich.serie >= 5);
         if (ui.spielbericht && r.st) {   // Spielbericht mit Note
           const ich = r.st.ich, er = r.st.er, quote = ich.stoesse ? ich.kugeln / ich.stoesse : 0;
           const plus = (quote - 0.35) * 3 + ich.serie * 0.15 - ich.fouls * 0.25, note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (r.gewonnen ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (ich.kugeln - er.kugeln) * 0.1)))) * 10) / 10;
@@ -454,7 +454,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
         if (r && r.ich > r.er) besiegt(s, 'kickerBesiegt', pa ? pa.id : 'dario', 'Kicker-Champion');
         if (!r || (!r.ich && !r.er)) return;   // gleich wieder aufgehört
         const { ich, er } = r;
-        s.merke.kicker = (s.merke.kicker || 0) + 1; if (ich > er) s.merke.kickerSiege = (s.merke.kickerSiege || 0) + 1; ton('klack'); sichern();
+        s.merke.kicker = (s.merke.kicker || 0) + 1; if (ich > er) s.merke.kickerSiege = (s.merke.kickerSiege || 0) + 1; ton('klack'); sichern(); schwer('kicker', !!kicker && ich >= 5 && er === 0);
         if (ui.spielbericht && r.st && Math.max(ich, er) >= 5) {   // fertiges Spiel: Spielbericht mit Note
           const st = r.st, plus = ich * 0.22 + st.hammer * 0.05 + st.torwart * 0.4 + Math.max(0, st.serie - 1) * 0.12 - Math.max(0, st.schuesse - ich * 3) * 0.02 - 0.9;
           const note = Math.round(Math.max(3.5, Math.min(10, 5.6 + plus + (ich > er ? 0.6 : 0) + Math.max(-0.8, Math.min(0.8, (ich - er) * 0.15)))) * 10) / 10;

@@ -1,5 +1,5 @@
 // 🚗 „Alles drin?“: Kofferraum packen, dann Vollbremsung. Lernsinn: Rauminhalt und Maße (1 Kästchen = 10 cm), räumliches Denken,
-// Ladung sichern (Schweres nach unten und an die Lehne, nichts über die Lehne, Warndreieck griffbereit). Keine Jetons.
+// Ladung sichern (Schweres nach unten und an die Lehne, nichts über die Lehne, Warndreieck griffbereit). Jetons: alltag.js.
 // Spielstand: S.merke.packen = { best: { einkauf, umzug, ferien } }
 import * as THREE from 'three';
 import { WAGEN, FAHRTEN, art, ablage, daruber, werte, lagen } from './packen-regeln.js';

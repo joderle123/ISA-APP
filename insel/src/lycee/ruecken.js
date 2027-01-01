@@ -29,7 +29,7 @@ function rucksack(g, farbe, mat) {
   for (const s of [-1, 1]) g.add(form(new THREE.BoxGeometry(0.045, 0.018, 0.2), '#2b2f3a', mat, [s * 0.09, 0.2, Z + 0.09], [-0.25, 0, 0]));
 }
 
-export const RUECKEN_ARTEN = ['rucksack', 'teddy', 'gitarre', 'skate', 'panzer', 'rakete', 'fluegel', 'umhang', 'jetpack'];
+export const RUECKEN_ARTEN = ['rucksack', 'teddy', 'gitarre', 'skate', 'panzer', 'rakete', 'fluegel', 'umhang', 'jetpack', 'baguette', 'sparschwein', 'sani', 'ballnetz', 'schlaeger', 'queue', 'zielscheibe'];
 
 export function baueRuecken(art, farbe, mat) {
   if (!RUECKEN_ARTEN.includes(art)) return null;
@@ -105,6 +105,48 @@ export function baueRuecken(art, farbe, mat) {
       g.add(form(new THREE.ConeGeometry(0.022, 0.08, 8), '#ffe98a', mat, [sx * 0.085, -0.26, Z - 0.01], [Math.PI, 0, 0]));
     }
     g.add(form(new THREE.BoxGeometry(0.06, 0.04, 0.01), f, mat, [0, 0.06, Z + 0.075]));
+  } else if (art === 'baguette') {   // Korb-Rucksack, oben schauen drei Baguettes heraus
+    rucksack(g, farbe || '#b98a55', mat);
+    for (const [x, z, n, h] of [[-0.08, 0.01, 0.16, 0.42], [0.02, -0.02, -0.06, 0.5], [0.1, 0.015, -0.2, 0.4]]) {
+      const b = new THREE.Group(); b.position.set(x, 0.18, Z + z); b.rotation.z = n; g.add(b);
+      b.add(form(new THREE.CapsuleGeometry(0.036, h - 0.07, 5, 12), '#d99a4e', mat, [0, h / 2 - 0.08, 0]));
+      for (let i = 0; i < 4; i++) b.add(form(new THREE.BoxGeometry(0.05, 0.011, 0.012), '#f6dcaa', mat, [0, 0.05 + i * 0.075, -0.034], [0, 0, 0.5]));
+    }
+  } else if (art === 'sparschwein') {
+    const f = farbe || '#f3a6b8', d = dunkler(f, 0.82);
+    g.add(form(new THREE.SphereGeometry(0.17, 20, 14), f, mat, [0, 0.03, Z - 0.04], null, [1.12, 1, 0.92]));
+    g.add(form(new THREE.CylinderGeometry(0.05, 0.055, 0.05, 16), d, mat, [0, 0.02, Z - 0.2], [Math.PI / 2, 0, 0]));
+    for (const s of [-1, 1]) { g.add(form(new THREE.SphereGeometry(0.009, 8, 6), '#5b2a38', mat, [s * 0.018, 0.02, Z - 0.226])); g.add(form(new THREE.SphereGeometry(0.014, 8, 6), '#1b1b1f', mat, [s * 0.065, 0.085, Z - 0.172]));
+      g.add(form(new THREE.ConeGeometry(0.04, 0.075, 4), d, mat, [s * 0.1, 0.18, Z - 0.07], [-0.3, 0.6, s * -0.4])); g.add(form(new THREE.CylinderGeometry(0.03, 0.026, 0.06, 10), d, mat, [s * 0.09, -0.13, Z - 0.07])); }
+    g.add(form(new THREE.BoxGeometry(0.09, 0.008, 0.016), '#5b2a38', mat, [0, 0.2, Z - 0.04])); g.add(form(new THREE.CylinderGeometry(0.045, 0.045, 0.01, 20), '#ffc83d', mat, [0, 0.235, Z - 0.04], [0, 0, Math.PI / 2]));
+    for (const s of [-1, 1]) g.add(form(new THREE.BoxGeometry(0.04, 0.018, 0.2), '#2b2f3a', mat, [s * 0.09, 0.2, Z + 0.09], [-0.25, 0, 0]));
+  } else if (art === 'sani') {   // grünes Zeichen mit weißem Kreuz: Erste Hilfe
+    rucksack(g, farbe || '#1f9d63', mat);
+    g.add(form(new THREE.BoxGeometry(0.05, 0.15, 0.01), '#ffffff', mat, [0, 0.085, Z - 0.07])); g.add(form(new THREE.BoxGeometry(0.15, 0.05, 0.01), '#ffffff', mat, [0, 0.085, Z - 0.071]));
+    for (const y of [-0.05, 0.16]) g.add(form(new THREE.BoxGeometry(0.303, 0.014, 0.134), '#eaf6ef', mat, [0, y, Z]));
+  } else if (art === 'ballnetz') {
+    const f = farbe || '#e8762c', fuss = new THREE.Color(f).getHSL({}).s < 0.4, R = 0.155, y = -0.02, z = Z - 0.05;
+    g.add(form(new THREE.SphereGeometry(R, 24, 16), f, mat, [0, y, z]));
+    if (fuss) { const ico = new THREE.IcosahedronGeometry(R * 1.0, 0).attributes.position, da = []; for (let i = 0; i < ico.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(ico, i); if (da.some((w) => w.distanceTo(v) < 0.01)) continue; da.push(v); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()), e = new THREE.Euler().setFromQuaternion(q); g.add(form(new THREE.CylinderGeometry(0.046, 0.05, 0.008, 5), '#1b1b1f', mat, [v.x * 0.985, y + v.y * 0.985, z + v.z * 0.985], [e.x, e.y, e.z])); } }
+    else for (const d of [[0, 0, 0], [0, Math.PI / 2, 0], [Math.PI / 2, 0, 0]]) g.add(form(new THREE.TorusGeometry(R + 0.001, 0.005, 6, 32), '#2a1a10', mat, [0, y, z], d));
+    for (let i = 0; i < 6; i++) g.add(form(new THREE.TorusGeometry(R + 0.008, 0.003, 4, 24, Math.PI), fuss ? '#2f6fd0' : '#f4f1ea', mat, [0, y, z], [0, i / 6 * Math.PI, 0]));
+    g.add(form(new THREE.CylinderGeometry(0.006, 0.02, 0.1, 8), fuss ? '#2f6fd0' : '#f4f1ea', mat, [0, y + R + 0.05, z + 0.01], [0.15, 0, 0])); g.add(form(new THREE.BoxGeometry(0.03, 0.014, 0.42), '#2b2f3a', mat, [0.02, 0.14, -0.03], [0, 0, 0.7]));
+  } else if (art === 'schlaeger') {
+    for (const s of [-1, 1]) { const k = new THREE.Group(); k.position.set(s * 0.03, 0.02, Z - 0.02 - (s > 0 ? 0.026 : 0)); k.rotation.z = s * -0.62; g.add(k);
+      k.add(form(new THREE.CylinderGeometry(0.125, 0.125, 0.012, 28), s > 0 ? farbe || '#d6332f' : '#20242c', mat, [0, 0.12, 0], [Math.PI / 2, 0, 0])); k.add(form(new THREE.CylinderGeometry(0.128, 0.128, 0.006, 28), '#d9b27a', mat, [0, 0.12, 0], [Math.PI / 2, 0, 0]));
+      k.add(form(new THREE.BoxGeometry(0.036, 0.17, 0.024), '#c99a5b', mat, [0, -0.07, 0])); k.add(form(new THREE.BoxGeometry(0.01, 0.15, 0.026), '#8a4a2a', mat, [0, -0.075, 0])); }
+    g.add(form(new THREE.SphereGeometry(0.03, 14, 10), '#ffffff', mat, [0, -0.16, Z - 0.05]));
+  } else if (art === 'queue') {
+    for (const s of [-1, 1]) { const k = new THREE.Group(); k.position.set(0, 0.06, Z - (s > 0 ? 0.03 : 0)); k.rotation.z = s * -0.55; g.add(k);
+      k.add(form(new THREE.CylinderGeometry(0.009, 0.014, 0.6, 12), '#e2bd85', mat, [0, 0.2, 0])); k.add(form(new THREE.CylinderGeometry(0.014, 0.02, 0.34, 12), farbe || '#7a3f22', mat, [0, -0.27, 0])); k.add(form(new THREE.CylinderGeometry(0.0148, 0.0158, 0.05, 12), '#f4f1ea', mat, [0, -0.12, 0])); k.add(form(new THREE.CylinderGeometry(0.0095, 0.0095, 0.02, 10), '#2f7fd0', mat, [0, 0.505, 0])); }
+    g.add(form(new THREE.SphereGeometry(0.075, 18, 12), '#16171b', mat, [0, 0.02, Z - 0.075])); g.add(form(new THREE.CylinderGeometry(0.036, 0.036, 0.006, 18), '#ffffff', mat, [0, 0.02, Z - 0.148], [Math.PI / 2, 0, 0]));
+    for (const o of [-1, 1]) g.add(form(new THREE.TorusGeometry(0.0105, 0.0035, 6, 14), '#16171b', mat, [0, 0.02 + o * 0.0115, Z - 0.152]));
+  } else if (art === 'zielscheibe') {
+    const W = ['#16171b', '#f1e6cc'], f = farbe || '#1f7a4a', z = Z - 0.02, kr = (r, c, dz) => g.add(form(new THREE.CylinderGeometry(r, r, 0.006, 40), c, mat, [0, 0.0, z - dz], [Math.PI / 2, 0, 0]));
+    g.add(form(new THREE.CylinderGeometry(0.235, 0.235, 0.05, 40), '#20242c', mat, [0, 0, z + 0.025], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 20; i++) { const a0 = (i - 0.5) / 20 * Math.PI * 2, da = Math.PI / 10, R = (r0, r1, c, dz) => g.add(form(new THREE.RingGeometry(r0, r1, 2, 1, a0, da), c, mat, [0, 0, z - dz], [0, Math.PI, 0])); R(0.02, 0.2, W[i % 2], 0.004); R(0.187, 0.2, i % 2 ? f : '#d6332f', 0.006); R(0.112, 0.125, i % 2 ? f : '#d6332f', 0.006); }
+    kr(0.02, f, 0.006); kr(0.009, '#d6332f', 0.009);
+    g.add(form(new THREE.CylinderGeometry(0.005, 0.005, 0.13, 8), '#c8cdd6', mat, [0.012, 0.012, z - 0.07], [Math.PI / 2 + 0.2, 0, 0])); for (const d of [0, Math.PI / 2]) g.add(form(new THREE.BoxGeometry(0.05, 0.002, 0.045), '#ffc83d', mat, [0.012, 0.03, z - 0.145], [0.2, 0, d]));
   }
   return g;
 }

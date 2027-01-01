@@ -1,5 +1,5 @@
 // 🌍 „Wo ist das?“ am Globus im Lesesaal (25.12.2026): drehen, Nadel setzen, sehen, wie viele Kilometer daneben. Allein oder zu zweit an einem Gerät.
-// Lernsinn: Lage von Ländern, Städten, Meeren. Verfehlte Orte kommen wieder. Keine Zeit, keine Jetons.
+// Lernsinn: Lage von Ländern, Städten, Meeren. Verfehlte Orte kommen wieder. Keine Zeit, Jetons: alltag.js.
 // Spielstand: S.merke.globus = { best: { thema: Sterne }, kenn: { ort: 1|0 }, runden }
 import { BOEGEN, LAENDER } from './erde-karte.js';
 import { THEMEN } from './erde-orte.js';

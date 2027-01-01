@@ -1,5 +1,5 @@
 // 🐷 „Mein Monat“ im Sekretariat (26.12.2026): Geld einteilen, dreißig Tage durchhalten, Folgen sehen. Dazu Jahreskosten schätzen und Angebote vergleichen.
-// Lernsinn: fest/flexibel trennen, Reserve, Ratenkauf, kleine Beträge hochrechnen, Preis je Einheit. Es gibt keine einzig richtige Wahl. Keine Jetons.
+// Lernsinn: fest/flexibel trennen, Reserve, Ratenkauf, kleine Beträge hochrechnen, Preis je Einheit. Es gibt keine einzig richtige Wahl. Jetons: alltag.js.
 // Spielstand: S.merke.monat = { best: { lage|jahr|vergleich: Sterne } }
 import * as THREE from 'three';
 import { STUBE, monatBuehne } from './monat-3d.js';

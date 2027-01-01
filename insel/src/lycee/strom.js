@@ -1,5 +1,5 @@
 // ⚡ „Unter Strom“ im Atelier (26.12.2026): Stromkreise frei verkabeln (echte Schaltungsrechnung) und in der Küche die Sicherung im Griff behalten.
-// Lernsinn: geschlossener Kreis, UND/ODER, parallel und hintereinander, Wechselschaltung, Kurzschluss; Watt, Leistung zusammenzählen, 16 A bei 230 V. Keine Jetons.
+// Lernsinn: geschlossener Kreis, UND/ODER, parallel und hintereinander, Wechselschaltung, Kurzschluss; Watt, Leistung zusammenzählen, 16 A bei 230 V. Jetons: alltag.js.
 // Spielstand: S.merke.strom = { best: { aufgabe|kueche: Sterne } }
 import * as THREE from 'three';
 import { LABOR, stromBuehne } from './strom-3d.js';

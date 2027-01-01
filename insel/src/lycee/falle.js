@@ -1,5 +1,5 @@
 // 🕵️ „Echt oder Falle?“ im Informatikraum (26.12.2026): Nachrichten untersuchen, Adressen lesen, schnell entscheiden.
-// Lernsinn: Druck, Geld, Links und falsche Absender erkennen; nachfragen auf anderem Weg; Besitzer einer Adresse finden. Hilfe: BEE SECURE 8002 1234. Keine Jetons.
+// Lernsinn: Druck, Geld, Links und falsche Absender erkennen; nachfragen auf anderem Weg; Besitzer einer Adresse finden. Hilfe: BEE SECURE 8002 1234. Jetons: alltag.js.
 // Spielstand: S.merke.falle = { best: { art: Sterne }, blitz, gesehen: [] }
 import * as THREE from 'three';
 import { FAELLE, TUN, adresse, BLITZ } from './falle-daten.js';

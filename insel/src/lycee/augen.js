@@ -1,5 +1,5 @@
 // 📏 „Augenmaß“ im Saal 1.06 (26.12.2026): Mengen, Längen, Zeit, Bruchteile, Winkel schätzen – mit den Händen, dann auflösen. Allein oder zu zweit.
-// Keine Jetons. Spielstand: S.merke.augen = { best: { locker, genau: Sterne }, rek: { locker, genau: Punkte im Schnitt } }
+// Jetons: alltag.js. Spielstand: S.merke.augen = { best: { locker, genau: Sterne }, rek: { locker, genau: Punkte im Schnitt } }
 import * as THREE from 'three';
 import { AUFGABEN, punkte, sterne as stern } from './augen-daten.js';
 import { codeAus, folge, codeFeld, codeKnopf, codeBedienung } from './duell.js';

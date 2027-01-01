@@ -1,5 +1,5 @@
 // 🧭 „Postenlauf“ (26.12.2026): Orientierungslauf durchs Gelände. Karte lesen, Richtung halten, Strecke schätzen – die eigene Position zeigt die Karte nicht.
-// Vier Arten: rund um den Hof, ganzes Gelände, aus dem Kopf (Karte 15 s), nur mit Kompass. Danach: eigener Weg gegen den kürzesten. Keine Jetons.
+// Vier Arten: rund um den Hof, ganzes Gelände, aus dem Kopf (Karte 15 s), nur mit Kompass. Danach: eigener Weg gegen den kürzesten. Jetons: alltag.js.
 // Spielstand: S.merke.posten = { best: { art: Sterne }, zeit: { art: Sekunden } }
 import * as THREE from 'three';
 import { kartenSvg } from './karte.js';

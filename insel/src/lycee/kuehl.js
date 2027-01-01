@@ -1,5 +1,5 @@
 // 🧊 „Noch gut?“: Kühlschrank einräumen, Packungen prüfen, kochen, was zuerst weg muss. Lernsinn: zwei Daten auf der Packung unterscheiden,
-// Lebensmittel sicher lagern, nichts unnötig wegwerfen. Keine Jetons. Spielstand: S.merke.kuehl = { best: { raeumen, pruefen, kochen }, krone: { … } }
+// Lebensmittel sicher lagern, nichts unnötig wegwerfen. Jetons: alltag.js. Spielstand: S.merke.kuehl = { best: { raeumen, pruefen, kochen }, krone: { … } }
 import { ORTE, ESSEN, WARUM, einkauf, sterne as sterneFuer, pruefung, urteil, GERICHTE, KUECHE, meisterEinkauf, meisterPruefung, PLAENE, planGeht } from './kuehl-daten.js';
 import { meisterWahl, meisterKnoepfe, meisterEnde, meisterMerken } from './meister.js';
 import { KUEHLPLATZ, kuehlBuehne } from './kuehl-3d.js';

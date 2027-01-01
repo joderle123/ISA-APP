@@ -1,5 +1,5 @@
 // ❤️ „Herzdruck“ an der Übungspuppe in der Turnhalle (25.12.2026): Wiederbelebung als Rhythmusspiel. Halten = tiefer, loslassen = entlasten.
-// Lernsinn: Tempo, Tiefe, Entlasten, 30 : 2 und die Reihenfolge der ersten Schritte. Nur eine Puppe, kein Notfall-Bild. Keine Jetons.
+// Lernsinn: Tempo, Tiefe, Entlasten, 30 : 2 und die Reihenfolge der ersten Schritte. Nur eine Puppe, kein Notfall-Bild. Jetons: alltag.js.
 // Je länger es passt, desto mehr Instrumente spielen mit. Spielstand: S.merke.herz = { best: { druck, atem, team }, runden, folge }
 import * as THREE from 'three';
 import { HALLE2, herzBuehne } from './herz-3d.js';
