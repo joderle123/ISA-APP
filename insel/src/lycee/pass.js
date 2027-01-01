@@ -48,6 +48,7 @@ export const ABZEICHEN = [
   { id: 'augen3', sy: '📏', t: 'Messgenau', hinweis: 'Saal 1.06: Augenmaß ohne Hilfe mit 3 Sternen', test: (S) => ((m(S).augen || {}).best || {}).genau === 3 },
   { id: 'tresor8', sy: '🔐', t: 'Tresorknacker', hinweis: 'Im CDI 8 Fundstücke aus dem Tresor holen', test: (S) => ((m(S).tresor || {}).fund || []).length >= 8 },
   { id: 'welt3', sy: '🌍', t: 'Weltkenner', hinweis: 'Am Globus in 3 Themen 10 Sterne holen', test: (S) => Object.values((m(S).globus || {}).best || {}).filter((n) => n >= 10).length >= 3 },
+  { id: 'lux3', sy: '🗺️', t: 'Landeskenner', hinweis: 'Lesesaal: bei „Kennst du Luxemburg?“ Städte, Orte und Flüsse mit 3 Sternen', test: (S) => ['stadt', 'ort', 'fluss'].every((l) => ((m(S).lux || {}).best || {})[l] === 3) },
   { id: 'hof3', sy: '🏗️', t: 'Hof-Ausbau', hinweis: '3 Dinge in den Hof bauen (Bautafel)', test: (S) => (m(S).hofbau || []).length >= 3 },
 ];
 

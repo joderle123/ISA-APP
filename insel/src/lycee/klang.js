@@ -1,5 +1,5 @@
 // Geräusche für die Spiele am echten Platz: einzelne Töne (eins) und Dauergeräusche mit wechselnder Stärke (dauer). Alles berechnet, keine Dateien.
-const DAUER = { schuetten: ['bandpass', 3400, 0.8, 0.2], giessen: ['bandpass', 900, 1.6, 0.34], reiben: ['bandpass', 5200, 0.7, 0.24], luft: ['highpass', 2600, 0.5, 0.12], wind: ['lowpass', 620, 0.4, 0.5], blubber: ['bandpass', 420, 4, 0.3], laden: ['lowpass', 420, 0.5, 0.05] };
+const DAUER = { brenner: ['bandpass', 520, 0.6, 0.5], schuetten: ['bandpass', 3400, 0.8, 0.2], giessen: ['bandpass', 900, 1.6, 0.34], reiben: ['bandpass', 5200, 0.7, 0.24], luft: ['highpass', 2600, 0.5, 0.12], wind: ['lowpass', 620, 0.4, 0.5], blubber: ['bandpass', 420, 4, 0.3], laden: ['lowpass', 420, 0.5, 0.05] };
 export function klang(laut = () => 0.8) {
   let c = null, rausch = null; const an = {};
   const ctx = () => { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); rausch = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = rausch.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (c.state === 'suspended') c.resume(); return c; };

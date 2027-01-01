@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -156,6 +156,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
   if (augenSpiel) dazu(10, -28.2, 1.3, '📏 Augenmaß', 'augen', { prio: 2 });
   if (tresorSpiel) dazu(-3.15, -19.9, 1.3, '🔐 Tresor knacken', 'tresor', { prio: 2 });
   if (zeigsSpiel) dazu(20.35, -9.0, 1.2, '🎭 Zeig’s mir! (Teamspiel)', 'zeigs', { prio: 2 });
+  if (luxSpiel) dazu(14, -58.1, 1.6, '🗺️ Kennst du Luxemburg?', 'lux', { prio: 1 });
   if (globusSpiel) dazu(4, -56, 1.6, '🌍 Wo ist das?', 'globus', { prio: 1 });
   if (musterStudio) dazu(50.4, -51.7, 1.7, '🎨 Muster zeichnen', 'muster', { prio: 1 });
   dazu(61.0, -53.0, 1.0, 'In den Spiegel schauen', 'spiegel', { prio: 1 });   // Kunstraum
@@ -490,6 +491,7 @@ export function createInteraktionen({ besorgung = null, bodenweg = null, fangen 
       case 'augen': if (augenSpiel) await augenSpiel(); return;
       case 'tresor': if (tresorSpiel) await tresorSpiel(); return;
       case 'zeigs': if (zeigsSpiel) await zeigsSpiel(); return;
+      case 'lux': if (luxSpiel) await luxSpiel(); return;
       case 'globus': if (globusSpiel) await globusSpiel(); return;
       case 'beet': if (beet && i) await beet().tu(i.platz); return;
       case 'muster': if (musterStudio) await musterStudio(); return;

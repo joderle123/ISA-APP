@@ -1,0 +1,4 @@
+Erzeugt die Reliefkarte für „Kennst du Luxemburg?“ (src/lycee/lux-karte.js, bilder/lux-relief.webp, bilder/lux-hoehe.webp).
+Reihenfolge: karte.py, fluss.py, spur.py, bild.py, maske.py (Python mit numpy und Pillow), danach daten.json in lux-karte.js übernehmen.
+Quellen: Gelände s3.amazonaws.com/elevation-tiles-prod/skadi (SRTM, Mapzen Terrain Tiles: N49E005, N49E006, N50E005, N50E006),
+Grenze npm @geo-maps/countries-land-100m (OpenStreetMap, ODbL), Ortskoordinaten npm cities.json (GeoNames, CC BY 4.0).

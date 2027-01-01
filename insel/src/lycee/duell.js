@@ -1,6 +1,6 @@
 // Duell per Code: gleiche Aufgaben für zwei Geräte, ohne Server, Konto oder Namen. Im Code stehen nur Spiel, Thema, Aufgabensatz und fünf Ergebnisse.
 const ZIFFERN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne I, O, 0 und 1 (leicht zu verwechseln)
-export const SPIELE = { globus: 0, augen: 1, jahr: 2, kasse: 3 };
+export const SPIELE = { globus: 0, augen: 1, jahr: 2, kasse: 3, lux: 4 };
 // 50 Bit: Spiel 3, Thema 4, Satz 8, fünf Werte zu 6, Prüfsumme 5
 const summe = (b) => { let h = 7; for (const x of b) h = (h * 33 + (x === '1' ? 5 : 2)) % 9973; return h % 32; }, bits = (n, w) => n.toString(2).padStart(w, '0');
 export function codeAus({ spiel, thema, satz, werte }) { const b = bits(SPIELE[spiel], 3) + bits(thema, 4) + bits(satz, 8) + werte.map((w) => bits(Math.max(0, Math.min(63, w)), 6)).join(''), g = b + bits(summe(b), 5); let s = ''; for (let i = 0; i < 50; i += 5) s += ZIFFERN[parseInt(g.slice(i, i + 5), 2)]; return s.slice(0, 5) + '-' + s.slice(5); }

@@ -313,7 +313,7 @@ export function baueCampus({ B, P, R, schilder, C, schild, uhrTextur, stuhl, bod
     for (let i = 0; i < 4; i++) { stuhl(B, x - 2.2 + i * 1.45, z - 1.15, 0, C.holz); stuhl(B, x - 2.2 + i * 1.45, z + 1.15, Math.PI, C.holz); }
   }
 // (Teppiche und Leseecke: raumdeko.js – das Fischgrätparkett bleibt sichtbar)
-  { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); extra(globusKugel(4, 0.04, -57.2, 2.4, 1.5)); hart(3.7, 4.3, -57.5, -56.9, 1.5); }
+  { P('eigen/globus', 4, -57.2, 2.4, { h: 1.5, y: 0.04 }); extra(globusKugel(4, 0.04, -57.2, 2.4, 1.5)); hart(3.7, 4.3, -57.5, -56.9, 1.5); hart(13.55, 14.45, -60.05, -58.95, 1); }   // Globus, Relieftisch (lux-3d.js)
   // Kassettendecke aus Holz: Balken längs und quer, dünner Rahmen in jedem Feld
   { const xs = [D / 2, 5, 11, 17, 23, N.x1 - D / 2], zs = [N.z0 + D / 2, -64.5, -59.5, N.z1 - D / 2], bk = C.holzDunkel || C.holz;
     for (const x of xs) box(x - 0.16, x + 0.16, Y - 0.34, Y, zs[0], zs[3], bk, { art: 'innen' });
