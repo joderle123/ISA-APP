@@ -467,7 +467,7 @@ export function createBillard({ scene, camera, steuerung, ui, rr = null, ton = (
     for (const [sd, tief, seite] of [['R', 0.18, -1], ['L', 0.34, 1]]) {
       const H = gf.hand[sd], h = Math.max(0.5, qSh.y - tief);
       H.ziel = (H.ziel || new THREE.Vector3()).copy(qB).addScaledVector(qD, (h - qB.y) / qD.y);
-      H.richtung = (H.richtung || new THREE.Vector3()).copy(qF).addScaledVector(qS, seite * -0.3).normalize();
+      H.richtung = (H.richtung || new THREE.Vector3()).copy(qF).addScaledVector(qS, seite * -0.3).normalize(); H.ziel.addScaledVector(H.richtung, -0.075);
       H.flaeche = (H.flaeche || new THREE.Vector3()).copy(qS).multiplyScalar(seite);
       H.pol = (H.pol || new THREE.Vector3()).set(0, -1, 0).addScaledVector(qS, sd === 'R' ? 0.5 : -0.4).addScaledVector(qF, -0.3);
       H.faust = 0.95; H.zeige = 0; H.daumenHoch = false;

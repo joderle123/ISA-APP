@@ -325,7 +325,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   const ARM = {}; for (const s of ['R', 'L']) {
     const k = (n) => knochen[n + s];
     ARM[s] = { O: k('UpperArm'), U: k('LowerArm'), W: k('Wrist'), M: k('Middle1'), I: k('Index1'), P: k('Pinky1'),
-      finger: ['Index', 'Middle', 'Ring', 'Pinky'].map((f) => [1, 2, 3].map((n) => k(f + n)).filter(Boolean)), daumen: [1, 2, 3].map((n) => k('Thumb' + n)).filter(Boolean) };
+      finger: ['Index', 'Middle', 'Ring', 'Pinky'].map((f) => (k(f + 4) ? [2, 3, 4] : [1, 2, 3]).map((n) => k(f + n)).filter(Boolean))   /* mit vier Knochen ist der erste die Mittelhand: die knickt nicht */, daumen: [1, 2, 3].map((n) => k('Thumb' + n)).filter(Boolean) };
   }
   const ARMOK = !!(ARM.R.O && ARM.R.U && ARM.R.W && ARM.R.M && ARM.L.O && ARM.L.U && ARM.L.W && ARM.L.M);
   // Wunsch je Hand: { w: Gewicht 0..1, ziel: Vector3 (Welt), pol: Vector3 (Ellbogen zeigt dorthin), richtung: Vector3 (Hand zeigt dorthin),
@@ -376,15 +376,12 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     // Finger krümmen (Faust): jedes Glied um die Achse quer zu Finger und Handfläche – zur Handfläche hin
     const faust = (h.faust || 0) * w;
     if (faust > 0.01 || h.zeige) {
-      handBasis(A, s, _hd, _hn);
+      handBasis(A, s, _hd, _hn); const quer = _v4.crossVectors(_hd, _hn).normalize();   // eine feste Achse quer zur Hand: die Glieder rollen sich ein, auch über 90° hinaus
       A.finger.forEach((kette, fi) => {
         const krumm = fi === 0 && h.zeige ? faust * (1 - h.zeige) : faust;
         if (krumm < 0.01) return;
         kette.forEach((g, gi) => {
-          const nach = g.children.find((c) => c.isBone); if (!nach) return;
-          const fd = wp(nach, _v1).sub(wp(g, _v2)).normalize();
-          _achse.crossVectors(fd, _hn).normalize(); if (_achse.lengthSq() < 1e-6) return;
-          _qa.setFromAxisAngle(_achse, krumm * [1.35, 1.45, 1.1][gi]); weltDreh(g, _qa, 1);
+          _qa.setFromAxisAngle(quer, krumm * [1.3, 1.6, 1.0][gi]); weltDreh(g, _qa, 1);
         });
       });
       if (A.daumen.length && !h.daumenHoch) A.daumen.forEach((g, gi) => { if (gi === 0) return; const nach = g.children.find((c) => c.isBone); if (!nach) return;
@@ -487,7 +484,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     ['L', 'R'].forEach((s, i) => { Z.pedale[i].updateWorldMatrix(true, false); beinZu(s, -0.05, 0, 0, i ? -0.06 : 0.06, w, Z.pedale[i].getWorldPosition(_o1)); });
     if (BAUCH) { _qa.setFromAxisAngle(_fx, (Z.neig || 0.6) * w); weltDreh(BAUCH, _qa, 1); }
     if (!ARMOK) return;
-    ['L', 'R'].forEach((s, i) => { const H = HAND[s], vz = i ? -1 : 1; if (H.w && !H.fahr) return; H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3(); Z.griffe[i].updateWorldMatrix(true, false); Z.griffe[i].getWorldPosition(H.ziel).addScaledVector(_fz, -0.045).addScaledVector(_fu, 0.03);
+    ['L', 'R'].forEach((s, i) => { const H = HAND[s], vz = i ? -1 : 1; if (H.w && !H.fahr) return; H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3(); Z.griffe[i].updateWorldMatrix(true, false); Z.griffe[i].getWorldPosition(H.ziel).addScaledVector(_fz, -0.095).addScaledVector(_fu, 0.045);
       H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.flaeche.copy(_fu).multiplyScalar(-1); H.pol.copy(_fu).multiplyScalar(-1).addScaledVector(_fx, vz * 0.6).addScaledVector(_fz, -0.3); H.faust = 1; H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true; });
   };
   const vorPose = (dt) => {
@@ -518,7 +515,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     for (const [s, vz] of [['L', 1], ['R', -1]]) {
       const H = HAND[s]; if (H.w && !H.fahr) continue; wp(ARM[s].O, _o1); H.ziel = H.ziel || new THREE.Vector3(); H.richtung = H.richtung || new THREE.Vector3(); H.flaeche = H.flaeche || new THREE.Vector3(); H.pol = H.pol || new THREE.Vector3();
       const G = trotti && Z && Z.griffe && Z.griffe[vz > 0 ? 0 : 1];
-      if (G) { G.updateWorldMatrix(true, false); G.getWorldPosition(H.ziel).addScaledVector(_fz, -0.045).addScaledVector(_fu, 0.03); H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.faust = 1; }
+      if (G) { G.updateWorldMatrix(true, false); G.getWorldPosition(H.ziel).addScaledVector(_fz, -0.095).addScaledVector(_fu, 0.045); H.richtung.copy(_fz).addScaledVector(_fu, -0.25).normalize(); H.faust = 1; }
       else { const sw = trotti ? 0 : Math.cos((schubT + (vz > 0 ? 0.25 : 0.75)) * Math.PI * 2) * schubW; H.ziel.copy(_o1).addScaledVector(_fx, vz * (0.2 + 0.1 * (1 - schubW))).addScaledVector(_fz, 0.1 + sw * 0.24).addScaledVector(_fu, -0.44 + Math.abs(sw) * 0.08); const eng = (Z && Z.eng) || 0; if (eng > 0.01) H.ziel.lerp(_bz.copy(_o1).addScaledVector(_fx, -vz * 0.13).addScaledVector(_fz, 0.12).addScaledVector(_fu, 0.5), eng); H.richtung.copy(H.ziel).sub(_o1).addScaledVector(_fz, 0.2 * (1 - eng)).normalize(); H.faust = 0.35 * (1 - eng); }
       H.flaeche.copy(_fu).multiplyScalar(-1); H.pol.copy(_fu).multiplyScalar(-1).addScaledVector(_fx, vz * 0.5).addScaledVector(_fz, -0.4); H.zeige = 0; H.daumenHoch = false; H.w = w; H.fahr = true;
     }
@@ -640,15 +637,15 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
         setzeHand('R', w, P(_pz, _pc, 0.05, -0.48 + Math.sin(t * 16) * 0.07, 0.24), R(_pd, -1, -0.4, 0.2), R(_pf, 0, 0, -1), R(_pp, 1, -0.4, 0), 0.7);
         kopfDreh(r, Math.sin(t * 8) * 0.14); break;
       case 'denken':   // Hand am Kinn, anderer Arm stützt
-        setzeHand('R', w, P(_pz, _pk, 0.0, -0.11, 0.13), R(_pd, -0.1, 1, 0.15), R(_pf, 0, 0, -1), R(_pp, 0.5, -1, 0.2), 0.8);
-        setzeHand('L', w, P(_pz, _pc, 0.12, -0.32, 0.2), R(_pd, 1, 0, 0), R(_pf, 0, 1, 0), R(_pp, -0.5, -1, 0), 0.3);
+        setzeHand('R', w, P(_pz, _pk, 0.035, -0.185, 0.125), R(_pd, -0.12, 1, 0.05), R(_pf, 0, 0, -1), R(_pp, 0.5, -1, 0.2), 0.8);
+        setzeHand('L', w, P(_pz, _pc, -0.05, -0.31, 0.19), R(_pd, 1, 0.1, 0.05), R(_pf, 0, 1, 0), R(_pp, -0.5, -1, 0), 0.3);
         kopfDreh(f, -0.12); break;
       case 'handy': {   // aufs Handy schauen: beide Hände vor dem Bauch, Kopf gesenkt, der Daumen tippt
         const tipp = Math.sin(t * 9) * 0.006;
         beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.078, -0.34 + (sg > 0 ? tipp : -tipp), 0.3), R(_pd, -sg * 0.1, 0.55, 1), R(_pf, -sg, 0, 0), R(_pp, sg * 0.8, -1, -0.3), 0.55));
         kopfDreh(r, HANDY_KOPF);
         // Handy zwischen die Hände, Bildschirm zum Gesicht
-        P(_hm1, _pc, 0, -0.325, 0.33);   // Mitte zwischen den Hand-Zielen (die Knochen stehen hier noch vor der IK)
+        P(_hm1, _pc, 0, -0.27, 0.4);   // Mitte zwischen den Hand-Zielen (die Knochen stehen hier noch vor der IK)
         handyZeigen(w > 0.3, _hm1, _pk); break; }
       case 'melden':   // im Unterricht: eine Hand gerade nach oben
         setzeHand('R', w, P(_pz, oR, 0.04, 0.53 + Math.sin(t * 2.2) * 0.012, 0.05), R(_pd, 0.04, 1, 0), f, R(_pp, 1, -0.2, -0.2), 0.05, { zeige: 0.5 }); break;
@@ -657,7 +654,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       // Körpersprache für die Kompass-Szenen (szene.js): ruhig gehalten, mit kleinen Bewegungen, damit man sie lesen kann
       case 'verschraenkt':   // Arme vor der Brust verschränkt
         setzeHand('R', w, P(_pz, _pc, -0.055, -0.2, 0.2), R(_pd, -0.8, 0.55, -0.25), R(_pf, 0, 0, -1), R(_pp, 0.9, -0.8, 0.1), 0.55);
-        setzeHand('L', w, P(_pz, _pc, 0.05, -0.27, 0.235), R(_pd, 0.95, 0.1, -0.3), R(_pf, 0, 0, -1), R(_pp, -0.9, -0.8, 0.1), 0.75); break;
+        setzeHand('L', w, P(_pz, _pc, -0.01, -0.27, 0.225), R(_pd, 0.95, 0.1, -0.3), R(_pf, 0, 0, -1), R(_pp, -0.9, -0.8, 0.1), 0.75); break;
       case 'finger': {   // nervös: Finger kneten vor dem Bauch, Blick nach unten
         const n = Math.sin(t * 5.2) * 0.018; poseLehn = 0.06;
         beide((s, sg) => setzeHand(s, w, P(_pz, _pc, sg * 0.03 + n * sg, -0.4 + n * sg, 0.24), R(_pd, -sg * 0.8, 0.1, 0.7), R(_pf, -sg * 0.4, 0, -1), R(_pp, sg, -0.8, -0.2), 0.7));

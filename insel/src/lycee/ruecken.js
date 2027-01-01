@@ -29,7 +29,7 @@ function rucksack(g, farbe, mat) {
   for (const s of [-1, 1]) g.add(form(new THREE.BoxGeometry(0.045, 0.018, 0.2), '#2b2f3a', mat, [s * 0.09, 0.2, Z + 0.09], [-0.25, 0, 0]));
 }
 
-export const RUECKEN_ARTEN = ['rucksack', 'teddy', 'gitarre', 'skate', 'panzer', 'rakete', 'fluegel', 'umhang', 'jetpack', 'baguette', 'sparschwein', 'sani', 'ballnetz', 'schlaeger', 'queue', 'zielscheibe'];
+export const RUECKEN_ARTEN = ['rucksack', 'teddy', 'gitarre', 'skate', 'panzer', 'rakete', 'fluegel', 'umhang', 'jetpack', 'baguette', 'sparschwein', 'sani', 'ballnetz', 'schlaeger', 'queue', 'zielscheibe', 'matte'];
 
 export function baueRuecken(art, farbe, mat) {
   if (!RUECKEN_ARTEN.includes(art)) return null;
@@ -120,6 +120,10 @@ export function baueRuecken(art, farbe, mat) {
       g.add(form(new THREE.ConeGeometry(0.04, 0.075, 4), d, mat, [s * 0.1, 0.18, Z - 0.07], [-0.3, 0.6, s * -0.4])); g.add(form(new THREE.CylinderGeometry(0.03, 0.026, 0.06, 10), d, mat, [s * 0.09, -0.13, Z - 0.07])); }
     g.add(form(new THREE.BoxGeometry(0.09, 0.008, 0.016), '#5b2a38', mat, [0, 0.2, Z - 0.04])); g.add(form(new THREE.CylinderGeometry(0.045, 0.045, 0.01, 20), '#ffc83d', mat, [0, 0.235, Z - 0.04], [0, 0, Math.PI / 2]));
     for (const s of [-1, 1]) g.add(form(new THREE.BoxGeometry(0.04, 0.018, 0.2), '#2b2f3a', mat, [s * 0.09, 0.2, Z + 0.09], [-0.25, 0, 0]));
+  } else if (art === 'matte') {   // gerollte Sportmatte quer, zwei Gurte
+    const f = farbe || '#7a5bd0', d = dunkler(f, 0.72);
+    g.add(form(new THREE.CylinderGeometry(0.085, 0.085, 0.56, 28), f, mat, [0, 0.02, Z - 0.03], [0, 0, Math.PI / 2 - 0.35]));
+    for (const s of [-1, 1]) { const c = Math.cos(0.35), n = Math.sin(0.35); g.add(form(new THREE.TorusGeometry(0.06, 0.008, 8, 28), d, mat, [s * 0.281 * c, 0.02 - s * 0.281 * n * -1, Z - 0.03], [0, Math.PI / 2, 0])); g.add(form(new THREE.CylinderGeometry(0.089, 0.089, 0.03, 28), '#2b2f3a', mat, [s * 0.14 * c, 0.02 + s * 0.14 * n, Z - 0.03], [0, 0, Math.PI / 2 - 0.35])); g.add(form(new THREE.BoxGeometry(0.035, 0.018, 0.2), '#2b2f3a', mat, [s * 0.09, 0.17, Z + 0.07], [-0.25, 0, 0])); }
   } else if (art === 'sani') {   // grünes Zeichen mit weißem Kreuz: Erste Hilfe
     rucksack(g, farbe || '#1f9d63', mat);
     g.add(form(new THREE.BoxGeometry(0.05, 0.15, 0.01), '#ffffff', mat, [0, 0.085, Z - 0.07])); g.add(form(new THREE.BoxGeometry(0.15, 0.05, 0.01), '#ffffff', mat, [0, 0.085, Z - 0.071]));

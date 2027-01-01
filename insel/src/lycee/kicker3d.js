@@ -316,7 +316,7 @@ export function createKicker3d({ scene, camera, steuerung, ui, root: uiRoot = nu
       for (const sd of ['R', 'L']) {
         const H = Lx.hf.hand[sd], st = Lx.griffe[sd];
         H.ziel = st.gr.getWorldPosition(H.ziel || new THREE.Vector3()); H.ziel.y += 0.01;
-        H.richtung = (H.richtung || new THREE.Vector3()).copy(zumTisch).multiplyScalar(0.5).add(new THREE.Vector3(0, -1, 0)).normalize();
+        H.richtung = (H.richtung || new THREE.Vector3()).copy(zumTisch).multiplyScalar(0.5).add(new THREE.Vector3(0, -1, 0)).normalize(); H.ziel.addScaledVector(H.richtung, -0.07);
         H.flaeche = (H.flaeche || new THREE.Vector3()).copy(zumTisch).negate();
         H.pol = (H.pol || new THREE.Vector3()).set(0, -1, 0).addScaledVector(zumTisch, -0.6);
         H.faust = 0.95; H.zeige = 0; H.daumenHoch = false; H.w = 1;
