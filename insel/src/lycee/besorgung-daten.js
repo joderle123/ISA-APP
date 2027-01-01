@@ -1,6 +1,7 @@
 // Erledigungen: Bestellen in drei Sprachen. Diese Datei wird NICHT übersetzt (tools/i18n/texte.mjs), die Sätze sind der Lernstoff.
 import { WAREN } from './laden-daten.js';
 import { busPlan, apothekePlan, coiffeurPlan } from './vorort-daten.js';
+import { wegPlan } from './weg-daten.js';
 // Waren aus Kundensicht, Reihenfolge = Platz in der Auslage; Preise in Cent (erfunden)
 export const PREIS = { croissant: 130, choco: 150, petit: 60, baguette: 140, tarte: 240, fromage: 340, jambon: 360, pomme: 50, jus: 250, eau: 110 };
 export const THEKE = Object.keys(PREIS), ESSEN = ['croissant', 'choco', 'petit', 'baguette', 'tarte', 'fromage', 'jambon', 'pomme'], TRINKEN = ['jus', 'eau'];
@@ -43,7 +44,7 @@ export const wenigste = (c) => { const l = []; for (const g of GELD) while (c >=
 const eins = (l, z) => l[Math.floor(z() * l.length)], mische = (l, z) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 // Zettel: art 'liste' { soll } mit Ersatz { fuer, statt } oder art 'frei' { essen, trinken, budget, herzhaft }
 export function zettel(id, z = Math.random) {
-  if (id === 'b4') return anrufPlan(z); if (id === 'b5') return formularPlan(z); if (id === 'b6') return busPlan(z); if (id === 'b7') return apothekePlan(z); if (id === 'b8') return coiffeurPlan(z);
+  if (id === 'b4') return anrufPlan(z); if (id === 'b5') return formularPlan(z); if (id === 'b6') return busPlan(z); if (id === 'b7') return apothekePlan(z); if (id === 'b8') return coiffeurPlan(z); if (id === 'b9') return wegPlan(z);
   if (id === 'b1') { const a = eins(['croissant', 'choco'], z), b = eins(['baguette', 'petit', 'eau'], z); return { id, art: 'liste', soll: { [a]: 3 + Math.floor(z() * 3), [b]: 1 + Math.floor(z() * 2) }, geld: [1000, 500, 200, 100, 100, 50, 20, 20, 10], panne: null }; }
   if (id === 'b2') { const paar = eins([['choco', 'croissant'], ['baguette', 'petit'], ['fromage', 'baguette']], z), rest = mische(['pomme', 'eau', 'jus', 'jambon'], z).slice(0, 2), n = 2 + Math.floor(z() * 2); return { id, art: 'liste', soll: { [paar[0]]: n, [rest[0]]: 2 + Math.floor(z() * 2), [rest[1]]: 1 }, aus: paar[0], statt: paar[1], geld: [2000, 1000, 500, 200, 100, 50, 20, 20, 10], panne: eins(['geld', 'ware'], z) }; }
   return { id, art: 'frei', essen: 6, trinken: 2, herzhaft: 2, budget: 1500, geld: [1000, 500, 200, 200, 100, 50, 20, 20, 10], panne: eins(['geld', 'ware', null], z) };

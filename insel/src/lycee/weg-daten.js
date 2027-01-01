@@ -1,0 +1,34 @@
+// „Weg erklären“: Straßennetz, Sätze in drei Sprachen und die Rechnung, wohin jemand läuft, der genau das tut, was man sagt.
+// Diese Datei wird NICHT übersetzt (tools/i18n/texte.mjs), die Sätze sind der Lernstoff. Der Ort ist erfunden.
+// Netz in halben Feldern: gerade Zahlen = Kreuzung, ungerade = Mitte einer Straße. i nach Osten, j nach Norden.
+const ZUEGE = [[[2, 0], [2, 4]], [[0, 1], [2, 1]], [[2, 2], [4, 2]], [[0, 3], [4, 3]], [[1, 4], [3, 4]], [[0, 1], [0, 3]], [[1, 3], [1, 4]], [[3, 0], [3, 2]], [[3, 3], [3, 4]], [[4, 2], [4, 3]]];
+export const KANTEN = ZUEGE.flatMap(([[a, b], [c, d]]) => { const o = [], di = Math.sign(c - a), dj = Math.sign(d - b); for (let i = a, j = b; i !== c || j !== d; i += di, j += dj) o.push([i, j, i + di, j + dj]); return o; });
+const MITTE = new Set(KANTEN.map(([a, b, c, d]) => (a + c) + ',' + (b + d)));
+export const RI = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // Blick: Norden, Osten, Süden, Westen
+// Ziele: Mitte der Straße (halbe Felder) und Richtung, in der das Haus steht
+export const ZIELE = { mairie: { i: 4, j: 5, r: 3, e: '🏛️' }, poste: { i: 5, j: 4, r: 0, e: '✉️' }, biblio: { i: 1, j: 2, r: 0, e: '📚' }, eglise: { i: 0, j: 3, r: 1, e: '⛪' }, cinema: { i: 1, j: 6, r: 0, e: '🎬' }, hopital: { i: 2, j: 7, r: 1, e: '🏥' }, marche: { i: 7, j: 6, r: 0, e: '🧺' }, gare: { i: 8, j: 5, r: 1, e: '🚉' }, piscine: { i: 6, j: 1, r: 1, e: '🏊' } };
+const frei = (i, j, r) => MITTE.has((i % 2 ? i : i + RI[r][0]) + ',' + (j % 2 ? j : j + RI[r][1])) && (i % 2 === 0 && j % 2 === 0 || (i % 2 ? r % 2 === 1 : r % 2 === 0));
+const dreh = (r, s) => (r + (s === 'r' ? 1 : 3)) % 4;
+// s: { i, j, r }; schritte: [{ n, s }]; seite: 'l' | 'r'. Ergebnis: Weg als Punkte, Ende und das Haus davor (oder null = Straße zu Ende)
+export function laufe(s, schritte, seite) {
+  let { i, j, r } = s; const weg = [{ i, j, r }], geh = () => { if (!frei(i, j, r)) return false; i += RI[r][0]; j += RI[r][1]; weg.push({ i, j, r }); return true; }, kreuz = () => i % 2 === 0 && j % 2 === 0;
+  for (const x of schritte) { let c = 0; for (;;) { if (!geh()) return { weg, ende: { i, j, r: (r + 2) % 4 }, haus: null }; if (kreuz() && frei(i, j, dreh(r, x.s)) && ++c === x.n) { r = dreh(r, x.s); weg.push({ i, j, r }); break; } } }
+  for (;;) { if (!geh()) return { weg, ende: { i, j, r: (r + 2) % 4 }, haus: null }; const q = dreh(r, seite), h = Object.keys(ZIELE).find((z) => ZIELE[z].i === i && ZIELE[z].j === j && ZIELE[z].r === q); if (h) return { weg, ende: { i, j, r }, haus: h, seite }; }
+}
+// kürzeste Beschreibungen zu jedem Ziel (höchstens zwei Abbiegungen)
+export function wege(s) { const alle = [], A = []; for (const n of [1, 2, 3]) for (const t of ['l', 'r']) A.push({ n, s: t }); const folgen = [[], ...A.map((a) => [a]), ...A.flatMap((a) => A.map((b) => [a, b]))], da = {}; for (const f of folgen) for (const t of ['l', 'r']) { const e = laufe(s, f, t); if (e.haus && !(e.haus in da)) { da[e.haus] = { schritte: f, seite: t, lang: e.weg.length }; alle.push(e.haus); } } return da; }
+export const START = [{ i: 4, j: 0, r: 0 }, [{ i: 4, j: 8, r: 2 }, { i: 0, j: 6, r: 1 }, { i: 8, j: 4, r: 3 }, { i: 6, j: 8, r: 2 }]];
+const eins = (l, z) => l[Math.floor(z() * l.length)];
+export function wegPlan(z = Math.random) { const s2 = eins(START[1], z), w1 = wege(START[0]), w2 = wege(s2), k = (w, n, ohne) => Object.keys(w).filter((h) => h !== ohne && w[h].schritte.length >= n), z1 = eins(k(w1, 1), z), z2 = eins(k(w2, w1[z1].schritte.length > 1 ? 1 : 2, z1).concat(k(w2, 2, z1)), z); return { id: 'b9', art: 'weg', leute: [{ start: START[0], ziel: z1 }, { start: s2, ziel: z2 }] }; }
+
+export const W = {
+  fr: { gruss: 'Bonjour', ziel: { mairie: 'la mairie', poste: 'la poste', biblio: 'la bibliothèque', eglise: 'l’église', cinema: 'le cinéma', hopital: 'l’hôpital', marche: 'le marché', gare: 'la gare', piscine: 'la piscine' }, frage: (z) => 'Bonjour, excusez-moi. Je cherche ' + z + '.', nimm: ['Prenez', 'Prends'], gerade: ['Allez tout droit', 'Va tout droit'], rue: ['la première rue', 'la deuxième rue', 'la troisième rue'], seite: { l: 'à gauche', r: 'à droite' }, puis: 'puis', da: [{ l: 'C’est sur votre gauche', r: 'C’est sur votre droite' }, { l: 'C’est sur ta gauche', r: 'C’est sur ta droite' }],
+    los: 'D’accord, merci !', hier: 'Ah, c’est ici ! Merci beaucoup !', falsch: (h) => 'Ah non. Ici, c’est ' + h + '. Et maintenant ?', zuEnde: 'Ici, je ne peux plus aller tout droit. Et maintenant ?', bitte: 'Je vous en prie !', tschuess: 'Bonne journée !' },
+  en: { gruss: 'Hello', ziel: { mairie: 'the town hall', poste: 'the post office', biblio: 'the library', eglise: 'the church', cinema: 'the cinema', hopital: 'the hospital', marche: 'the market', gare: 'the station', piscine: 'the swimming pool' }, frage: (z) => 'Hello, excuse me. I’m looking for ' + z + '.', nimm: ['Take'], gerade: ['Go straight on'], rue: ['the first street', 'the second street', 'the third street'], seite: { l: 'on the left', r: 'on the right' }, puis: 'then', da: [{ l: 'It’s on your left', r: 'It’s on your right' }],
+    los: 'All right, thank you!', hier: 'Ah, here it is! Thank you very much!', falsch: (h) => 'Oh no. This is ' + h + '. Where now?', zuEnde: 'I can’t go straight on here. Where now?', bitte: 'You’re welcome!', tschuess: 'Have a nice day!' },
+  de: { gruss: 'Guten Tag', ziel: { mairie: 'das Rathaus', poste: 'die Post', biblio: 'die Bibliothek', eglise: 'die Kirche', cinema: 'das Kino', hopital: 'das Krankenhaus', marche: 'den Markt', gare: 'den Bahnhof', piscine: 'das Schwimmbad' }, hierIst: { marche: 'der Markt', gare: 'der Bahnhof' }, frage: (z) => 'Guten Tag, entschuldigen Sie. Ich suche ' + z + '.', nimm: ['Nehmen Sie', 'Nimm'], gerade: ['Gehen Sie geradeaus', 'Geh geradeaus'], rue: ['die erste Straße', 'die zweite Straße', 'die dritte Straße'], seite: { l: 'links', r: 'rechts' }, puis: 'dann', da: [{ l: 'Es ist auf der linken Seite', r: 'Es ist auf der rechten Seite' }, { l: 'Es ist auf der linken Seite', r: 'Es ist auf der rechten Seite' }],
+    los: 'Gut, danke!', hier: 'Ah, hier ist es! Vielen Dank!', falsch: (h) => 'Oh nein. Hier ist ' + h + '. Und jetzt?', zuEnde: 'Hier geht es nicht weiter geradeaus. Und jetzt?', bitte: 'Gern geschehen!', tschuess: 'Schönen Tag noch!' },
+};
+export const nenne = (h, sp) => (W[sp].hierIst && W[sp].hierIst[h]) || W[sp].ziel[h];
+// b: { gruss, du (0 Sie, 1 du), art: 'nimm' | 'gerade' | null, schritte: [{ n, s }], puis, da: 'l' | 'r' | null }
+export function wegSatz(b, sp) { const T = W[sp]; let t = ''; if (b.art === 'gerade') t = T.gerade[b.du] || T.gerade[0]; else if (b.art) { t = T.nimm[b.du] || T.nimm[0]; b.schritte.forEach((x, i) => { t += (i ? ', ' + T.puis : '') + ' ' + T.rue[x.n - 1] + (x.s ? ' ' + T.seite[x.s] : ''); }); if (b.puis) t += ', ' + T.puis; } if (b.gruss) t = T.gruss + (t ? '. ' + t : '.'); if (b.da) t += '. ' + (T.da[b.du] || T.da[0])[b.da] + '.'; return t; }
