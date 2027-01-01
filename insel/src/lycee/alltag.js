@@ -4,7 +4,7 @@
 // Spielstand: S.merke.alltagJ = { spiel: { runde: 1|2 } } (schon belohnt), S.merke.schwer = { id: true }
 import { LEBEN, stufeVon } from './leben-sterne.js';
 export const GEBIETE = [
-  { id: 'leute', sy: '🗣️', name: 'Unter Leuten', satz: 'Einkaufen, anrufen, auftreten', spiele: ['besorg', 'auftritt', 'gespraech', 'vortrag', 'laden', 'service', 'hundtreff'], teil: { id: 'g_baguette', art: 'ruecken', wert: 'baguette', farbe: '#b98a55', sy: '🥖', name: 'Rucksack „Boulangerie“' } },
+  { id: 'leute', sy: '🗣️', name: 'Unter Leuten', satz: 'Einkaufen, anrufen, auftreten', spiele: ['besorg', 'auftritt', 'gespraech', 'vortrag', 'laden', 'service', 'hundtreff', 'baby'], teil: { id: 'g_baguette', art: 'ruecken', wert: 'baguette', farbe: '#b98a55', sy: '🥖', name: 'Rucksack „Boulangerie“' } },
   { id: 'geld', sy: '💶', name: 'Geld', satz: 'Bezahlen, einteilen, schätzen', spiele: ['bancomat', 'kasse', 'monat', 'augen'], teil: { id: 'g_schwein', art: 'ruecken', wert: 'sparschwein', farbe: '#f3a6b8', sy: '🐷', name: 'Sparschwein für den Rücken' } },
   { id: 'haus', sy: '🏠', name: 'Zuhause', satz: 'Kochen, waschen, bauen, reparieren', spiele: ['kueche', 'kuehl', 'waesche', 'strom', 'zimmer', 'bau', 'band', 'wohnung', 'umzug', 'hemd', 'regal'], teil: { id: 'g_koch', art: 'kopf', wert: 'kochmuetze', farbe: '#fbfaf5', sy: '👨‍🍳', name: 'Kochmütze' } },
   { id: 'weg', sy: '🚏', name: 'Unterwegs', satz: 'Bus, Karte, Rad, Auto', spiele: ['fahrt', 'posten', 'rad', 'brems', 'packen', 'flug', 'fuehrer'], teil: { id: 'g_helm', art: 'kopf', wert: 'helm', farbe: '#2f6fd0', sy: '⛑️', name: 'Helm „Straßenprofi“' } },
@@ -28,7 +28,7 @@ const stand = (merke, id) => ((merke || {})[id] || {}).best || {};
 export const geschafft = (merke, id) => Math.min(LEBEN[id], Object.values(stand(merke, id)).filter((x) => stufeVon(id, x) >= 1).length);
 export const gebietStand = (merke, g) => [g.spiele.reduce((a, id) => a + geschafft(merke, id), 0), g.spiele.reduce((a, id) => a + LEBEN[id], 0)];
 // Was einmal verdient ist, bleibt: merke.gebietDa = { bereich: true }. Kommt später ein Spiel dazu, geht kein Teil verloren.
-const SPAETER = ['wohnung', 'gespraech', 'feuer', 'bancomat', 'seitenlage', 'flug', 'umzug', 'hemd', 'service', 'hundtreff', 'regal', 'vortrag', 'ruhe'];   // kamen dazu, bevor gebietDa gemerkt wurde
+const SPAETER = ['wohnung', 'gespraech', 'feuer', 'bancomat', 'seitenlage', 'flug', 'umzug', 'hemd', 'service', 'hundtreff', 'regal', 'vortrag', 'baby', 'ruhe'];   // kamen dazu, bevor gebietDa gemerkt wurde
 const voll = (merke, g, ohne = []) => g.spiele.every((id) => ohne.includes(id) || geschafft(merke, id) >= LEBEN[id]);
 export const gebietFertig = (merke, g) => !!((merke || {}).gebietDa || {})[g.id] || voll(merke, g);
 function gebieteMerken(merke) { const erst = !merke.gebietDa, D = merke.gebietDa = merke.gebietDa || {}; for (const g of GEBIETE) if (!D[g.id] && voll(merke, g, erst ? SPAETER : [])) D[g.id] = true; }
