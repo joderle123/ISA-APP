@@ -1,0 +1,18 @@
+// „Gedächtnisweg“: Dinge an bekannten Stellen ablegen und beim zweiten Gang wieder abholen (Loci-Methode). Ohne Grafik.
+export const DINGE = { milch: ['🥛', 'Milch'], brot: ['🍞', 'Brot'], ei: ['🥚', 'Eier'], apfel: ['🍎', 'Äpfel'], kaese: ['🧀', 'Käse'], banane: ['🍌', 'Bananen'], fisch: ['🐟', 'Fisch'], seife: ['🧼', 'Seife'], ball: ['⚽', 'Ball'], gitarre: ['🎸', 'Gitarre'], hut: ['🎩', 'Hut'], rakete: ['🚀', 'Rakete'], ente: ['🦆', 'Ente'], schluessel: ['🔑', 'Schlüssel'], herz: ['❤️', 'Herz'], schirm: ['☂️', 'Regenschirm'], thermo: ['🌡️', 'Thermometer'], pflanze: ['🌱', 'Pflanze'], blitz: ['⚡', 'Blitz'], ring: ['💍', 'Ring'], dreizack: ['🔱', 'Dreizack'], hammer: ['🔨', 'Hammer'] };
+export const EINKAUF = ['milch', 'brot', 'ei', 'apfel', 'kaese', 'banane', 'fisch', 'seife'], KRAM = ['ball', 'gitarre', 'hut', 'rakete', 'ente', 'schluessel', 'herz', 'schirm', 'hammer', 'pflanze'];
+export const PLANETEN = [['Merkur', 'thermo', 'Im Thermometer war früher Quecksilber, lateinisch Mercurius.'], ['Venus', 'herz', 'Venus war die Göttin der Liebe.'], ['Erde', 'pflanze', 'Hier wächst etwas.'], ['Mars', 'rakete', 'Dorthin fliegen Raketen mit Robotern.'], ['Jupiter', 'blitz', 'Jupiter war der Gott mit dem Blitz.'], ['Saturn', 'ring', 'Der Planet mit den Ringen.'], ['Uranus', 'ball', 'Er liegt auf der Seite und rollt um die Sonne.'], ['Neptun', 'dreizack', 'Neptun war der Gott des Meeres.']];
+export const RUNDEN = { einkauf: { sy: '🛒', titel: 'Ohne Zettel', text: 'Acht Dinge merken. Erst normal, dann mit dem Weg.' }, planeten: { sy: '🪐', titel: 'Acht Planeten', text: 'In der richtigen Reihenfolge, für immer.' }, quer: { sy: '🔀', titel: 'Kreuz und quer', text: 'Acht Dinge, und die Stellen kommen durcheinander.' } };
+export const mische = (l, z = Math.random) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// liste = was an Station 0…7 liegt (Ding); namen = was auf den Knöpfen steht; folge = in welcher Reihenfolge abgefragt wird
+export function neuerWeg(art, z = Math.random) { const G = { art, fehler: 0, patzer: {}, i: 0, ph: 'lege', vor: null, vorRichtig: 0, mass: Array(8).fill(1), tanz: Array(8).fill(0) };
+  if (art === 'planeten') { G.liste = PLANETEN.map((p) => p[1]); G.wahl = mische(PLANETEN.map((p) => p[0]), z); G.soll = PLANETEN.map((p) => p[0]); G.folge = [0, 1, 2, 3, 4, 5, 6, 7]; }
+  else if (art === 'quer') { G.liste = mische([...KRAM, 'milch', 'banane', 'fisch', 'brot'], z).slice(0, 8); G.soll = G.liste; G.wahl = mische([...G.liste, ...mische([...KRAM, ...EINKAUF].filter((x) => !G.liste.includes(x)), z).slice(0, 3)], z); G.folge = mische([0, 1, 2, 3, 4, 5, 6, 7], z); if (G.folge[0] === 0) G.folge.push(G.folge.shift()); }
+  else { G.ph = 'vorher'; G.vor = mische(KRAM, z).slice(0, 8); G.vorWahl = mische(G.vor, z); G.vorTipp = []; G.liste = mische(EINKAUF, z); G.soll = G.liste; G.wahl = mische([...G.liste, 'hut', 'schluessel'], z); G.folge = [0, 1, 2, 3, 4, 5, 6, 7]; }
+  return G; }
+export function vorTipp(G, id) { if (G.vorTipp.length >= 8 || G.vorTipp.includes(id)) return false; G.vorTipp.push(id); if (G.vorTipp.length === 8) G.vorRichtig = G.vorTipp.filter((x, i) => x === G.vor[i]).length; return true; }
+export const station = (G) => (G.ph === 'lege' ? G.i : G.folge[G.i]);
+// Abholen: true = richtig; beim zweiten Fehler an derselben Stelle wird es gezeigt
+export function hole(G, id) { const s = station(G); if (G.soll[s] === id) return 'gut'; G.fehler++; G.patzer[s] = (G.patzer[s] || 0) + 1; return G.patzer[s] >= 2 ? 'zeig' : 'nein'; }
+export const richtig = (G) => 8 - Object.keys(G.patzer).length;
+export const sternePalast = (G) => (richtig(G) >= 7 ? 3 : richtig(G) >= 5 ? 2 : 1);
