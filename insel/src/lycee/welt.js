@@ -6,7 +6,7 @@
 import { baueBaeckerei } from './baeckerei.js';
 import { baueApotheke } from './apotheke-haus.js';
 import { baueCoiffeur } from './coiffeur-haus.js';
-import { baueWohnhaus } from './wohnhaus.js';
+import { baueWohnhaus, baueGeldhaus } from './wohnhaus.js';
 import { werkbank, werkstattDecke, schwerlastregal } from './werkstatt.js';
 import { skateWand } from './graffiti.js';
 import * as THREE from 'three';
@@ -760,7 +760,7 @@ export function baueWelt({ material, materialInnen, materialLaub, materialRund, 
   schilder.push(baueBaeckerei(box, C));   // Schaufenster, Tür, Markise (baeckerei.js)
   box(-6, 10, 0, 0.04, 54.9, 57, C.pflaster2, { art: 'innen' });   // Vorplatz statt Wiesenstreifen
   schilder.push(baueApotheke(box, C));   // Apotheke daneben (apotheke-haus.js)
-  schilder.push(baueWohnhaus(box, C));   // Mietshaus links davon (wohnhaus.js)
+  schilder.push(baueWohnhaus(box, C), baueGeldhaus(box, C));   // Mietshaus links davon (wohnhaus.js)
   schilder.push(baueCoiffeur(box, C));   // Coiffeur daneben (coiffeur-haus.js)
   { const b = schild('Boulangerie des Collines', 6.2, 0.7, { bg: '#2f4f45', rand: '#e9c46a', schrift: 'bold 120px Georgia, serif' }); b.position.set(2, 3.62, 56.9); b.rotation.y = Math.PI; schilder.push(b); }
   { const z = schild('Kirsch-Teilchen 1,50 €', 1.5, 0.3, { bg: '#ffffff', fg: '#c0392b', rand: '#c0392b', schrift: 'bold 96px system-ui' }); z.position.set(6.6, 2.36, 56.8); z.rotation.y = Math.PI; schilder.push(z); }

@@ -3,11 +3,12 @@
 // Alles wird durch Nebenaufgaben VERDIENT: keine Zufallskisten, kein Geld, nichts auf Zeit, nichts geht verloren.
 // Gesperrte Dinge zeigen, wie man sie bekommt (Ziel statt Glück). Jedes Teil prüft nur den Spielstand.
 const m = (S) => S.merke || {};
+const geld3 = (S) => Object.values((m(S).bancomat || {}).best || {}).filter((n) => n >= 3).length;
 const feuer3 = (S) => Object.values((m(S).feuer || {}).best || {}).filter((n) => n >= 3).length;
 const gespr3 = (S) => Object.values((m(S).gespraech || {}).best || {}).filter((n) => n >= 3).length;
 const wohn3 = (S) => Object.values((m(S).wohnung || {}).best || {}).filter((n) => n >= 3).length;
 import { pokaleVon } from './pokale.js';
-import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, gebietStand, schwerZahl } from './alltag.js';
+import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, gebietStand, gebietFertig, schwerZahl } from './alltag.js';
 import { lebenSterne } from './leben-sterne.js';
 const pokale = (S) => pokaleVon(S).length;
 // Sport-Rang (wie im Sport-Menü, spiel.js): alle Siege gegen Spielfiguren zusammen
@@ -56,6 +57,7 @@ export const GARDEROBE = [
   { id: 'o_kicker', art: 'oben', wert: '#1f4fa8', sy: '🏆', name: 'Trikot „Kicker-Champion“', hinweis: 'Im Kicker 3 verschiedene Leute schlagen', test: (S) => (m(S).kickerBesiegt || []).length >= 3 },
   { id: 'o_billard', art: 'oben', wert: '#151515', sy: '🎱', name: 'Weste „Billard-Profi“', hinweis: 'Im Billard 3 verschiedene Leute schlagen', test: (S) => (m(S).billardBesiegt || []).length >= 3 },
   { id: 'o_kaktus', art: 'oben', wert: '#3f9a4a', sy: '🌵', name: 'Shirt „Kevin der Kaktus“', hinweis: 'Spielautomat: 500 Punkte bei Kevin rennt', test: (S) => (m(S).kevinRekord || 0) >= 500 },
+  { id: 'o_nachtblau', art: 'oben', wert: '#1c2c54', sy: '🧥', name: 'Jacke „Nachtblau“', hinweis: '🏧 Geldautomat: in allen drei Runden 3 Sterne', test: (S) => geld3(S) >= 3 },
   { id: 'o_einsatz', art: 'oben', wert: '#b3261e', sy: '🧥', name: 'Einsatzjacke', hinweis: '🔥 Feuer!: in allen drei Lagen 3 Sterne', test: (S) => feuer3(S) >= 3 },
   { id: 'o_arbeit', art: 'oben', wert: '#24507a', sy: '🧥', name: 'Arbeitsjacke', hinweis: '💼 Das Gespräch: in allen drei Betrieben 3 Sterne', test: (S) => gespr3(S) >= 3 },
   // Schuhe
@@ -171,7 +173,7 @@ GARDEROBE.push(
 );
 
 // Bereiche „Fürs echte Leben“ und Meisterstücke im Sport (alltag.js): Teile, die es nur dafür gibt
-for (const g of GEBIETE) GARDEROBE.push({ ...g.teil, hinweis: 'Fürs echte Leben: alles in „' + g.name + '“ einmal geschafft', test: (S) => { const [a, b] = gebietStand(m(S), g); return a >= b; } });
+for (const g of GEBIETE) GARDEROBE.push({ ...g.teil, hinweis: 'Fürs echte Leben: alles in „' + g.name + '“ einmal geschafft', test: (S) => gebietFertig(m(S), g) });
 for (const x of MEISTERSTUECKE) GARDEROBE.push({ id: 'ms_' + x.id, ...x.teil, hinweis: '🏅 Meisterstück · ' + x.was, test: (S) => !!(m(S).schwer || {})[x.id] });
 GARDEROBE.push({ id: 'ms_mantel', ...MANTEL, hinweis: '🏅 6 Meisterstücke im Sport', test: (S) => schwerZahl(m(S)) >= MANTEL_AB });
 
@@ -185,7 +187,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
-  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
+  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
   b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
