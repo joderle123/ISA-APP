@@ -25,6 +25,7 @@ export const GARDEROBE = [
   { id: 'k_start', art: 'kopf', wert: 'cap', farbe: '#2fb8a8', sy: '🧢', name: 'Cap „Annexe 7P2“', hinweis: 'Geschenk zum Schulstart', test: () => true },
   { id: 'k_beanie', art: 'kopf', wert: 'muetze', farbe: '#2b2f4a', sy: '🧶', name: 'Skate-Beanie', hinweis: 'Im Tischkicker gewinnen', test: (S) => (m(S).kickerSiege || 0) >= 1 },
   { id: 'k_bucket', art: 'kopf', wert: 'bucket', farbe: '#e9c46a', sy: '👒', name: 'Fischerhut „Foto“', hinweis: 'Im Fotomodus 5 Fotos machen', test: (S) => (m(S).fotos || 0) >= 5 },
+  { id: 'k_meinekh', art: 'kopf', wert: 'kopfhoerer', farbe: '#15b8a6', sy: '🎧', name: 'Deine Kopfhörer', hinweis: '🧍 Wie du wirkst: bei allen vier Menschen geschafft', test: (S) => (((m(S).auftritt || {}).leute || {}).kopf || []).length >= 4 },
   { id: 'k_kopfhoerer', art: 'kopf', wert: 'kopfhoerer', farbe: '#ff7ac8', sy: '🎧', name: 'Kopfhörer „Bass“', hinweis: 'Tanzfläche: 2000 Punkte', test: (S) => (m(S).tanzRekord || 0) >= 2000 },
   { id: 'k_propeller', art: 'kopf', wert: 'propeller', farbe: '#5ec8ff', sy: '🚁', name: 'Propellermütze', hinweis: 'Skate-Ecke: 25 Punkte', test: (S) => (m(S).skateRekord || 0) >= 25 },
   { id: 'k_cap_gold', art: 'kopf', wert: 'cap', farbe: '#ffd166', sy: '🧢', name: 'Goldene Cap', hinweis: '20× lernen (Arbeitsblatt oder Lektion)', test: (S) => lernen(S) >= 20 },
@@ -177,7 +178,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
-  k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
+  k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
   o_jugendhaus: (S) => [(m(S).kicker || 0) + (m(S).tanz || 0), 3], o_galaxie: (S) => [kpZahl(S), 15], o_trikot: Zf('volleyRekord', 10), o_gold: (S) => [ptBesiegt(S), 4], o_kicker: Zf('kickerBesiegt', 3), o_billard: Zf('billardBesiegt', 3), o_kaktus: Zf('kevinRekord', 500),
   s_rot: (S) => [lernen(S), 8], s_neon: Zf('tanzSterne', 3), s_weiss: (S) => [kpZahl(S), 1], s_gold: Zf('fotos', 20),
