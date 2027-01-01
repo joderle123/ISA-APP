@@ -305,7 +305,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
   let blickZiel = null, bYaw = 0, bPitch = 0, bAktiv = false;
   // Sprechen: leichtes Kopfnicken im Rhythmus der Sätze (statt Mund – die Modelle haben kein Gesicht zum Bewegen)
   let redetZiel = 0, redetW = 0, redeT = Math.random() * 10, redeAn = false; const kopfRedeVor = new THREE.Quaternion();
-  let blinzelIn = 1 + Math.random() * 4, lidZu = 0, lachZiel = null, lachW = 0.2, schauIn = 1, schauZu = 0, blickX = 0, blickVor = 0; const grund = 0.35 + Math.random() * 0.35;
+  let augenZu = false, blinzelIn = 1 + Math.random() * 4, lidZu = 0, lachZiel = null, lachW = 0.2, schauIn = 1, schauZu = 0, blickX = 0, blickVor = 0; const grund = 0.35 + Math.random() * 0.35;
   let nickT = 0; const NICK = 0.6;   // Zuhören: einmal kurz nicken
   // Gesten zum Gesagten (prozedural, die Modelle haben keine eigenen Clips): Kopf schütteln, neigen (Frage), lachen, senken
   const GESTE = { schuetteln: 0.95, neigen: 1.5, lachen: 1.0, senken: 1.5, zucken: 1.4, erklaeren: 2.2 };   // zucken: Schulterzucken mit offenen Händen
@@ -777,6 +777,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
     lehnen(w) { lehnW = w || 0; },
     bodenHoehe: () => bodenAn ? group.position.y * (huelle.scale.y || 1) : 0,   // Belag über dem Gelände an dieser Stelle (nicht während der Fahrhaltung lesen)
     fahren(o, sofort) { if (o) FAHR = o; else if (sofort) fahrEnde(); else FAHR = null; },
+    augenZu(v) { augenZu = !!v; },
     schlafen(v) { schlafZiel = v ? 1 : 0; },   // Kopf zur Seite und nach vorn, Augen zu (Foto „eingeschlafen“, müde Figuren)
     handPos(s, v) { const A = ARM[s]; if (!A || !A.M) return null; return wp(A.M, v); },
     schulter(s, v) { const A = ARM[s]; if (!A || !A.O) return null; return wp(A.O, v); },
@@ -819,7 +820,7 @@ export async function ladePerson(veil, { modell = 'menschen', stil = 'Casual', h
       if (!AUGEN) augenSuchen();
       if (AUGEN.length) {
         if (lidZu > 0) lidZu -= dt; else if ((blinzelIn -= dt) <= 0) { lidZu = 0.15; blinzelIn = Math.random() < 0.15 ? 0.25 : 2.2 + Math.random() * 4.5; }
-        const lid = Math.max(schlafW > 0.5 ? 1 : 0, lidZu > 0 ? Math.sin(Math.PI * Math.min(1, lidZu / 0.15)) * 1.2 : 0), g = gesteT > 0 ? gesteArt : null;
+        const lid = Math.max(schlafW > 0.5 || augenZu ? 1 : 0, lidZu > 0 ? Math.sin(Math.PI * Math.min(1, lidZu / 0.15)) * 1.2 : 0), g = gesteT > 0 ? gesteArt : null;
         const will = lachZiel !== null ? lachZiel : g === 'lachen' ? 1 : g === 'senken' || g === 'schuetteln' ? -0.45 : poseT > 0 ? 0.9 : blickZiel ? grund + 0.35 : grund;
         lachW += (will - lachW) * Math.min(1, dt * 5);
         // die Augen sind schneller als der Kopf; ohne Ziel wandert der Blick ab und zu
