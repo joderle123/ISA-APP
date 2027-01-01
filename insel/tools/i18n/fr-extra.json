@@ -16009,5 +16009,20 @@
 "Ausgeruht": "Reposé",
 "<div class=\"ka-ja\"><button type=\"button\" data-e=\"1\">Reicht</button><button type=\"button\" data-e=\"0\">Reicht nicht</button></div>": "<div class=\"ka-ja\"><button type=\"button\" data-e=\"1\">Ça suffit</button><button type=\"button\" data-e=\"0\">Ça ne suffit pas</button></div>",
 " m weit.</h3>": " m.</h3>",
-"<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Langsamer\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Tempo\"><button type=\"button\" data-t=\"5\" aria-label=\"Schneller\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Ausprobieren</button>": "<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Moins vite\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Vitesse\"><button type=\"button\" data-t=\"5\" aria-label=\"Plus vite\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Essayer</button>"
+"<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Langsamer\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Tempo\"><button type=\"button\" data-t=\"5\" aria-label=\"Schneller\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Ausprobieren</button>": "<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Moins vite\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Vitesse\"><button type=\"button\" data-t=\"5\" aria-label=\"Plus vite\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Essayer</button>",
+"Bleibt alles heil?": "Tout ressort intact ?",
+"Drei Teile, ein Programm": "Trois vêtements, un programme",
+"Was ist hier passiert?": "Que s’est-il passé ?",
+"Vom Schaden zur Ursache": "Du dégât à la cause",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Waschtag</h2><p>Rosa T-Shirts und geschrumpfte Pullis passieren schnell. Mit dem Etikett passiert es dir nicht.</p>": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Jour de lessive</h2><p>Des T-shirts roses et des pulls rétrécis, ça arrive vite. Avec l’étiquette, ça ne t’arrivera pas.</p>",
+"Ja, alles": "Oui, tout",
+"Programm ": "Programme ",
+"Kein Teil ist zu heiß gewaschen und nichts färbt ab.": "Rien n’est lavé trop chaud et rien ne déteint.",
+"Ein neues rotes Teil war dabei": "Un vêtement rouge neuf était dedans",
+"Eine neue Jeans war dabei": "Un jean neuf était dedans",
+"Dunkle Wäsche war dabei": "Du linge foncé était dedans",
+"Kein Wollprogramm gewählt": "Programme laine pas choisi",
+"Nicht schonend gewaschen": "Pas lavé en douceur",
+"Heißer als erlaubt gewaschen": "Lavé plus chaud que permis",
+"Ein Taschentuch war in einer Tasche": "Un mouchoir était dans une poche"
 }

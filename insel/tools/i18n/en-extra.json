@@ -16005,5 +16005,20 @@
 "Ausgeruht": "Rested",
 "<div class=\"ka-ja\"><button type=\"button\" data-e=\"1\">Reicht</button><button type=\"button\" data-e=\"0\">Reicht nicht</button></div>": "<div class=\"ka-ja\"><button type=\"button\" data-e=\"1\">Enough</button><button type=\"button\" data-e=\"0\">Not enough</button></div>",
 " m weit.</h3>": " m.</h3>",
-"<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Langsamer\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Tempo\"><button type=\"button\" data-t=\"5\" aria-label=\"Schneller\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Ausprobieren</button>": "<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Slower\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Speed\"><button type=\"button\" data-t=\"5\" aria-label=\"Faster\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Try it</button>"
+"<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Langsamer\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Tempo\"><button type=\"button\" data-t=\"5\" aria-label=\"Schneller\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Ausprobieren</button>": "<div class=\"bp-regler\"><button type=\"button\" data-t=\"-5\" aria-label=\"Slower\">−</button><input type=\"range\" min=\"10\" max=\"130\" step=\"5\" value=\"30\" aria-label=\"Speed\"><button type=\"button\" data-t=\"5\" aria-label=\"Faster\">+</button></div><button type=\"button\" class=\"ly-primaer bp-gross\" data-a=\"fahr\">Try it</button>",
+"Bleibt alles heil?": "Will everything survive?",
+"Drei Teile, ein Programm": "Three items, one programme",
+"Was ist hier passiert?": "What happened here?",
+"Vom Schaden zur Ursache": "From damage to cause",
+"<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Waschtag</h2><p>Rosa T-Shirts und geschrumpfte Pullis passieren schnell. Mit dem Etikett passiert es dir nicht.</p>": "<div class=\"p3-frei\"></div><div class=\"p3-karte fa-menue\"><h2>🧺 Wash day</h2><p>Pink T-shirts and shrunken jumpers happen fast. With the label, they won’t happen to you.</p>",
+"Ja, alles": "Yes, everything",
+"Programm ": "Programme ",
+"Kein Teil ist zu heiß gewaschen und nichts färbt ab.": "No item is washed too hot and no colour runs.",
+"Ein neues rotes Teil war dabei": "A new red item was in there",
+"Eine neue Jeans war dabei": "New jeans were in there",
+"Dunkle Wäsche war dabei": "Dark clothes were in there",
+"Kein Wollprogramm gewählt": "Wool programme not used",
+"Nicht schonend gewaschen": "Not washed gently",
+"Heißer als erlaubt gewaschen": "Washed hotter than allowed",
+"Ein Taschentuch war in einer Tasche": "A tissue was in a pocket"
 }
