@@ -27,7 +27,7 @@ const F = [
   { id: 'brot', bis: 0, d: -1, schau: 'Etwas trocken, kein Schimmel.', riech: 'Riecht normal.', weg: 0, w: 'Nur trocken. Getoastet schmeckt es wieder.' },
   { id: 'ketchup', bis: 0, d: -20, schau: 'Farbe normal.', riech: 'Riecht normal.', weg: 0, w: 'Viel Zucker und Essig: Ketchup hält oft lange über das Datum hinaus.' },
   { id: 'marmelade', bis: 0, d: 90, schau: 'Weißer Flaum oben drauf.', riech: 'Riecht muffig.', bild: 'schimmel', weg: 1, w: 'Abschöpfen reicht nicht. Bei Schimmel kommt das ganze Glas weg.' },
-  { id: 'butter', bis: 0, d: -7, schau: 'Gleichmäßig gelb.', riech: 'Riecht normal.', weg: 0, w: 'Geprüft und in Ordnung. Eine Woche über dem Datum ist bei Butter kein Problem.' },
+  { id: 'butter', bis: 0, d: -7, schau: 'Gleichmäßig gelb.', riech: 'Riecht normal.', weg: 0, w: 'Geprüft und in Ordnung. Das Datum allein sagt hier noch nichts.' },
 ];
 export const FAELLE = F;
 export function pruefung(z = Math.random) { const teil = (f, n) => misch(F.filter(f), z).slice(0, n), l = [...teil((x) => x.bis && x.weg, 1), ...teil((x) => x.bis && !x.weg, 1), ...teil((x) => !x.bis && !x.weg, 2), ...teil((x) => !x.bis && x.weg, 2)]; return misch(l, z); }
@@ -41,3 +41,24 @@ export const KUECHE = [
   { da: [['fisch', 1, 1], ['hack', 1, 3], ['kaese', 0, -2], ['eier', 0, 4], ['kartoffeln', 0, null]], g: ['omelett', 'bolo', 'fischk'], r: 'fischk', w: 'Der Fisch hat das kürzeste Verbrauchsdatum. Der Käse ist noch gut, wenn er normal aussieht und riecht.' },
   { da: [['milch', 3, 3], ['eier', 0, 3], ['huhn', 1, 4], ['joghurt', 0, 10], ['salat', 0, null]], g: ['pfann', 'huhns', 'frueh'], r: 'pfann', w: 'Offene Milch hält nur ein paar Tage, und die Eier passen auch. Das Hähnchen hat noch Zeit.' },
 ];
+// 👑 Meister. Einräumen: dasselbe Ding, einmal zu, einmal offen. Prüfen: das Datum in der Sprache der Packung. Kochen: drei Tage planen.
+const PAARE = [
+  [{ id: 'marmelade', t: 'Marmelade', zu: 'noch zu', o: ['raus'], w: 'Ungeöffnet steht sie im Schrank. In den Kühlschrank kommt sie erst, wenn sie offen ist.' }, { id: 'marmelade', t: 'Marmelade', zu: 'offen', o: ['tuer', 'oben'], w: 'Offen gehört sie in den Kühlschrank, sonst schimmelt sie.' }],
+  [{ id: 'ketchup', t: 'Ketchup', zu: 'noch zu', o: ['raus'], w: 'Ungeöffnet braucht er keine Kühlung.' }, { id: 'ketchup', t: 'Ketchup', zu: 'offen', o: ['tuer'], w: 'Offen kommt er in die Tür. So steht es meistens auch auf der Flasche.' }],
+  [{ id: 'saft', t: 'Saft', zu: 'noch zu', o: ['raus'], w: 'Ungeöffnet hält er im Schrank monatelang.' }, { id: 'saft', t: 'Saft', zu: 'offen', o: ['tuer'], w: 'Offen hält er nur ein paar Tage, und nur gekühlt.' }],
+  [{ id: 'reste', t: 'Nudeln', zu: 'noch heiß', o: ['raus'], w: 'Erst abkühlen lassen, dann hinein. Heißes wärmt alles daneben auf.' }, { id: 'reste', t: 'Nudeln', zu: 'abgekühlt', o: ['oben', 'mitte'], w: 'Abgekühlt und mit Deckel nach oben oder in die Mitte.' }],
+  [{ id: 'milch', t: 'H-Milch', zu: 'noch zu', o: ['raus'], w: 'H-Milch ist erhitzt worden. Ungeöffnet steht sie im Schrank.' }, { id: 'milch', t: 'Frische Milch', zu: 'noch zu', o: ['tuer', 'mitte'], w: 'Frische Milch muss immer gekühlt sein, auch ungeöffnet.' }],
+];
+export function meisterEinkauf(z = Math.random) { const l = misch(PAARE, z).slice(0, 3).flat(), f = (i) => ({ id: i, t: ESSEN[i].t, zu: '', o: ESSEN[i].o, w: WARUM[ESSEN[i].o[0]] }); return misch([...l, f(misch(['hack', 'fisch', 'huhn'], z)[0]), f(misch(['salat', 'moehren'], z)[0])], z); }
+// Pflichtangaben nach der EU-Verordnung 1169/2011, Anhang X
+export const SPRACHEN = [['fr', 'À consommer de préférence avant le', 'À consommer jusqu’au'], ['de', 'Mindestens haltbar bis', 'Zu verbrauchen bis'], ['nl', 'Ten minste houdbaar tot', 'Te gebruiken tot'], ['pt', 'Consumir de preferência antes de', 'Consumir até'], ['it', 'Da consumarsi preferibilmente entro il', 'Da consumare entro il'], ['en', 'Best before', 'Use by']];
+export function meisterPruefung(z = Math.random) { const s = misch(SPRACHEN, z); return pruefung(z).map((f, i) => ({ ...f, sprache: s[i] })); }
+// Reihenfolge = Kochtage heute, morgen, übermorgen
+export const PLAENE = [
+  { da: [['hack', 1, 1], ['fisch', 1, 0], ['eier', 0, 9], ['kaese', 0, 12], ['kartoffeln', 0, null]], g: ['omelett', 'bolo', 'fischk'], r: ['fischk', 'bolo', 'omelett'] },
+  { da: [['huhn', 1, 2], ['hack', 1, 1], ['reste', 2, 3], ['salat', 0, null], ['moehren', 0, null]], g: ['bolo', 'huhns', 'nudel'], r: ['nudel', 'bolo', 'huhns'] },
+  { da: [['joghurt', 0, -1], ['fisch', 1, 1], ['huhn', 1, 0], ['bananen', 0, null], ['salat', 0, null]], g: ['frueh', 'fischk', 'huhns'], r: ['huhns', 'fischk', 'frueh'] },
+  { da: [['kaese', 0, -3], ['huhn', 1, 1], ['eier', 0, 6], ['hack', 1, 0], ['salat', 0, null]], g: ['huhns', 'omelett', 'bolo'], r: ['bolo', 'huhns', 'omelett'] },
+];
+// Gekochtes hält höchstens drei Tage, das Verbrauchsdatum gilt bis zum Tag selbst
+export const planGeht = (x, l) => l.every((g, tag) => GERICHTE[g][2].every((z) => { const d = x.da.find((a) => a[0] === z); return !d || d[2] === null || (d[1] === 1 ? d[2] >= tag : d[1] === 2 ? d[2] + tag <= 3 : true); }));
