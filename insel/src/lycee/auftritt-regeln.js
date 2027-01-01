@@ -1,6 +1,7 @@
 // „Wie du wirkst“: Regeln ohne Grafik. Es gibt keine richtige Antwort zum Antippen: Die andere Person reagiert laufend auf Abstand,
 // Winkel, Blick, Arme, Lautstärke, Tempo und darauf, wie schnell man herankommt. Jede Person verträgt und braucht etwas anderes.
 // druck = wie bedrängt sie sich fühlt, ernst = wie ernst sie einen nimmt (beim Trösten: wie weit sie sich öffnet), da = ob sie überhaupt zuhört.
+import { MEHR, mehrStart, mehrSchritt, mehrProbe } from './auftritt-mehr.js';
 const k01 = (x) => Math.max(0, Math.min(1, x)), wn = (w) => Math.atan2(Math.sin(w), Math.cos(w));
 export const FELD = { x: 4.2, z0: -1.7, z1: 3.1 }, BANK = { x: 0, z: -0.15, b: 1.15, platz: 0.5 };
 // nah: näher wird unangenehm (m) · max: so viel Druck geht · braucht: so ernst muss es wirken · lautMax/hoert: Lautstärke 0…1 · starr: Sekunden Blick am Stück
@@ -25,6 +26,7 @@ export const LAGEN = {
       traurig: { nah: 0.7, max: 0.5, braucht: 1, lautMax: 0.42, hoert: 0.08, starr: 3, flieht: 0, ring: [0.75, 1.5] },
       wuetend: { nah: 2.1, max: 0.5, braucht: 1, lautMax: 0.45, hoert: 0.1, starr: 2, flieht: 0, ring: [2, 3.3], kuehlt: 9 },
       ruhe: { nah: 1.2, max: 0.55, braucht: 1, lautMax: 0.4, hoert: 0.08, starr: 2.5, flieht: 0, allein: 1 } } },
+  ...MEHR,
 };
 export const teileVon = (s) => s.split('|').map((t) => t.trim());
 export const worteVon = (s) => teileVon(s).flatMap((t, i) => t.split(/\s+/).map((w, j) => ({ w, teil: i, erst: j === 0 })));
@@ -33,12 +35,12 @@ export function neueSzene(lage, typ) {
   const L = LAGEN[lage], T = L.typen[typ];
   const Z = { lage, typ, L, T, t: 0, druck: 0, ernst: 0, da: T.taub ? 0 : lage === 'kopf' ? 0.15 : 0.4, hoch: 0, starr: 0, nr: 0, satz: 0, wort: 0, seit: 99, redet: 0, still: 0, ende: null, heimlich: 0,
     a: { x: L.ort[0], z: L.ort[1], w: L.ort[2], geht: 0 }, frage: 0, frageT: 0, fest: 0, freunde: !!T.warte, warte: T.warte || 0, wut: T.kuehlt || 0, grund: {}, mess: { nah: 9, tempo: 0, blick: 0, sprach: 0, laut: 0, flott: 0, rueck: 0, auf: 0 }, log: [] };
-  Z.ist = (art, mehr) => { Z.log.push({ t: Z.t, art, ...mehr }); };
+  Z.ist = (art, mehr) => { Z.log.push({ t: Z.t, art, ...mehr }); }; if (L.eigen) mehrStart(Z);
   return Z;
 }
 // e: { x, z, w, blick, arme: 'locker'|'offen'|'verschraenkt'|'zeigen', spricht, laut, tempo, sitzt, vx, vz }
 export function schritt(Z, e, dt) {
-  if (Z.ende) return []; const { T, L, a } = Z, aus = []; Z.t += dt;
+  if (Z.ende) return []; const { T, L, a } = Z, aus = []; Z.t += dt; if (L.eigen) return mehrSchritt(Z, e, dt, aus, { sprechen, weiter, schluss, staerkster }) || aus;
   const dx = e.x - a.x, dz = e.z - a.z, d = Math.max(0.05, Math.hypot(dx, dz)), zuMir = Math.atan2(dx, dz), seite = Math.abs(wn(zuMir - a.w)), zuIhr = Math.abs(wn(Math.atan2(-dx, -dz) - e.w));
   const kommt = -((e.vx || 0) * dx + (e.vz || 0) * dz) / d, schaut = e.blick && zuIhr < 1.15, sieht = seite < 1.25, M = Z.mess; Z.d = d; Z.seite = seite; Z.schaut = schaut; Z.zuMir = zuMir;
   M.nah = Math.min(M.nah, d); if (d < 3.2) M.tempo = Math.max(M.tempo, kommt);
@@ -70,12 +72,16 @@ export function schritt(Z, e, dt) {
     if (Z.druck > T.max * 0.8 && T.flieht) dreh(zuMir + (wn(a.w - zuMir) >= 0 ? 0.9 : -0.9), 1.6); else if (Z.da > 0.45) dreh(zuMir, 2.4 * k01(Z.da + 0.2));
   }
   if (Z.druck > T.max && !Z.zuviel) { Z.zuviel = true; Z.ist('zuviel', { d, warum: staerkster(dr) || staerkster(Z.grund) }); } else if (Z.druck < T.max * 0.6) Z.zuviel = false;
-  // ---- Sprechen: Wort für Wort, solange der Finger hält
-  const W = worteVon(L.saetze[Math.min(Z.nr, L.saetze.length - 1)]); Z.worte = W;
-  if (e.spricht && !Z.fertig && Z.seit > 0.25) { const alt = Math.floor(Z.wort); if (Z.wort === 0) { Z.ist('sagt', { d }); Z.sE = Z.ernst; aus.push('wort0'); } Z.wort += worttempo(e.tempo) * dt; for (let i = alt + 1; i <= Math.floor(Z.wort) && i < W.length; i++) aus.push('wort' + i); if (Z.wort >= W.length) { Z.fertig = true; Z.seit = 0; Z.nr++; if (Z.da < 0.3) Z.ungehoert = true; } } else Z.seit += dt;
-  if (!e.spricht && Z.wort > 0 && !Z.fertig) { Z.pause = (Z.pause || 0) + dt; if (Z.pause > 3.5) { Z.fertig = true; Z.seit = 0; Z.nr++; } } else Z.pause = 0;
+  sprechen(Z, e, dt, aus, d);
   (L.bank ? sitzt : Z.lage === 'nein' ? nein : kopf)(Z, e, dt, aus, { d, geh, dreh, sieht, schaut, ruhig, kommt });
   return aus;
+}
+// Sprechen: Wort für Wort, solange der Finger hält
+export const satzVon = (Z) => (Z.L.zu ? Z.L.zu[Z.auf] || Z.L.zu.a : Z.L.saetze[Math.min(Z.nr, Z.L.saetze.length - 1)]);
+function sprechen(Z, e, dt, aus, d) {
+  const W = worteVon(satzVon(Z)); Z.worte = W;
+  if (e.spricht && !Z.fertig && Z.seit > 0.25) { const alt = Math.floor(Z.wort); if (Z.wort === 0) { Z.ist('sagt', { d }); Z.sE = Z.ernst; aus.push('wort0'); } Z.wort += worttempo(e.tempo) * dt; for (let i = alt + 1; i <= Math.floor(Z.wort) && i < W.length; i++) aus.push('wort' + i); if (Z.wort >= W.length) { Z.fertig = true; Z.seit = 0; Z.nr++; if (Z.da < 0.3) Z.ungehoert = true; } } else Z.seit += dt;
+  if (!e.spricht && Z.wort > 0 && !Z.fertig) { Z.pause = (Z.pause || 0) + dt; if (Z.pause > 3.5) { Z.fertig = true; Z.seit = 0; Z.nr++; } } else Z.pause = 0;
 }
 export const staerkster = (g) => Object.entries(g || {}).sort((a, b) => b[1] - a[1]).filter((x) => x[1] > 0.01).map((x) => x[0])[0] || null;
 const weiter = (Z) => { Z.fertig = false; Z.wort = 0; Z.seit = 0; Z.ungehoert = false; };
@@ -118,6 +124,7 @@ function sitzt(Z, e, dt, aus, { d, ruhig, schaut }) {
 const D2 = (Z, v) => { Z.druck = k01(Z.druck + v * 2.4); Z.grund.nah = (Z.grund.nah || 0) + v * 2.4; };
 // ---------- Probeläufe für Tests: ein Auftreten, das auf jede Person gleich angewendet wird
 export function probe(lage, typ, art) {
+  if (LAGEN[lage].eigen) return mehrProbe(neueSzene(lage, typ), schritt, art);
   const Z = neueSzene(lage, typ), L = Z.L, e = { x: L.start[0], z: L.start[1], w: L.start[2], blick: true, arme: 'locker', spricht: false, laut: 0.4, tempo: 0.35, sitzt: false, vx: 0, vz: 0, ...art.e }, dt = 1 / 30; let halt = 0;
   for (let i = 0; i < 30 * 90 && !Z.ende; i++) { const a = Z.a, ziel = art.bank ? [0.5, -0.15] : art.weg && Z.nr > 0 ? [a.x - 3.2, a.z + 2.4] : [a.x + Math.sin(L.ort[2] + (lage === 'kopf' ? -0.7 : 0) + (art.seite || 0)) * art.d, a.z + Math.cos(L.ort[2] + (lage === 'kopf' ? -0.7 : 0) + (art.seite || 0)) * art.d]; let dx = ziel[0] - e.x, dz = ziel[1] - e.z, q = Math.hypot(dx, dz); e.vx = e.vz = 0;
     if (Z.t >= (art.warte || 0) && (q > 0.35 || (q > 0.06 && !halt)) && !(lage === 'nein' && !art.weg) && !e.sitzt) { const v = Math.min(art.v || 0.9, q / dt); e.vx = dx / q * v; e.vz = dz / q * v; e.x += e.vx * dt; e.z += e.vz * dt; halt = 0; if (q < 0.08) halt = 1; } else { halt = 1; if (art.bank) e.sitzt = true; }

@@ -156,7 +156,7 @@ export function autoKatalog() {
 let _mat = null;
 export function autoMaterial(veil) {
   if (_mat) return _mat;
-  _mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  _mat = new THREE.MeshLambertMaterial({ vertexColors: true }); _mat.userData.bleibt = true;
   veil.patch(_mat, { key: 'autolack', uniforms: { uDetail: { value: detailTextur() }, uAO: HIMMEL.oben, uAU: HIMMEL.unten, uASonne: SONNE_INNEN, uAbendA: ABEND, uSchneeA: SCHNEE },
     vertex: (v) => v.replace('#include <common>', '#include <common>\nattribute float aLack; varying float vLack;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLack = aLack;'),
     fragment: (f) => f.replace('#include <common>', '#include <common>\nvarying float vLack; uniform sampler2D uDetail; uniform vec3 uAO; uniform vec3 uAU; uniform vec4 uASonne; uniform float uAbendA; uniform float uSchneeA;')

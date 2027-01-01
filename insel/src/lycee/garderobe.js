@@ -38,6 +38,7 @@ export const GARDEROBE = [
   { id: 'k_entdecker', art: 'kopf', wert: 'bucket', farbe: '#c8a26a', sy: '🧭', name: 'Entdeckerhut', hinweis: 'Kompass: 8 Kapitel vertiefen', test: (S) => kpZahl(S) >= 8 },
   { id: 'k_krone', art: 'kopf', wert: 'krone', farbe: '#ffd23f', sy: '👑', name: 'Krone „Lern-Legende“', hinweis: '50× lernen (Arbeitsblatt oder Lektion)', test: (S) => lernen(S) >= 50 },
   // Brillen
+  { id: 'b_fahr', art: 'brille', wert: 'sport', farbe: '#f2c230', sy: '🥽', name: 'Fahrerbrille', hinweis: '🚘 Fahrschule: Prüfungsfahrt bestehen', test: (S) => !!(m(S).fuehrer || {}).praxis },
   { id: 'b_sonne', art: 'brille', wert: 'sonne', farbe: '#1b1f27', sy: '🕶️', name: 'Sonnenbrille', hinweis: 'Lektionen: 3 geschafft', test: (S) => lektionen(S) >= 3 },
   { id: 'b_herz', art: 'brille', wert: 'herz', farbe: '#e85d75', sy: '💗', name: 'Herzbrille', hinweis: 'Kompass: 5 Kapitel vertiefen', test: (S) => kpZahl(S) >= 5 },
   { id: 'b_sport', art: 'brille', wert: 'sport', farbe: '#ff9f1c', sy: '🥽', name: 'Sportbrille', hinweis: 'Elfmeter: 4 von 5 Toren', test: (S) => (m(S).elfmeterRekord || 0) >= 4 },
@@ -178,6 +179,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
+  b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
   o_jugendhaus: (S) => [(m(S).kicker || 0) + (m(S).tanz || 0), 3], o_galaxie: (S) => [kpZahl(S), 15], o_trikot: Zf('volleyRekord', 10), o_gold: (S) => [ptBesiegt(S), 4], o_kicker: Zf('kickerBesiegt', 3), o_billard: Zf('billardBesiegt', 3), o_kaktus: Zf('kevinRekord', 500),
