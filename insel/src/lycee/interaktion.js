@@ -43,7 +43,7 @@ const ROBOTER = [
 ];
 
 export const KABEL = [['cdi', 14, -62.4], ['kantine', 18.6, -8.2], ['gang', -15.5, -15.8], ['innenhof', -17.2, -44.9], ['skate', -36.4, 6.4]];
-export function createInteraktionen({ schwer = () => {}, besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, auftrittSpiel = null, fahrSpiel = null, wohnungSpiel = null, gespraechSpiel = null, feuerSpiel = null, automatSpiel = null, seiteSpiel = null, flugSpiel = null, umzugSpiel = null, hemdSpiel = null, serviceSpiel = null, hundtreffSpiel = null, regalSpiel = null, vortragSpiel = null, gesichtSpiel = null, sauberSpiel = null, schlafSpiel = null, wundeSpiel = null, fokusSpiel = null, babySpiel = null, ruheSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
+export function createInteraktionen({ schwer = () => {}, besorgung = null, bodenweg = null, fangen = null, posten = null, beatStudio = null, bruecke = null, roboLabor = null, musterStudio = null, beet = null, globusSpiel = null, luxSpiel = null, packenSpiel = null, auftrittSpiel = null, fahrSpiel = null, wohnungSpiel = null, gespraechSpiel = null, feuerSpiel = null, automatSpiel = null, seiteSpiel = null, flugSpiel = null, umzugSpiel = null, hemdSpiel = null, serviceSpiel = null, hundtreffSpiel = null, regalSpiel = null, vortragSpiel = null, morgenSpiel = null, gesichtSpiel = null, sauberSpiel = null, schlafSpiel = null, wundeSpiel = null, fokusSpiel = null, babySpiel = null, ruheSpiel = null, kuehlSpiel = null, zeigsSpiel = null, tresorSpiel = null, augenSpiel = null, bauSpiel = null, bandSpiel = null, notrufSpiel = null, ladenSpiel = null, radSpiel = null, waescheSpiel = null, bremsSpiel = null, zimmerSpiel = null, stromSpiel = null, monatSpiel = null, fallenSpiel = null, kassenSpiel = null, kuechenSpiel = null, fahrtSpiel = null, herzSpiel = null, ansageSpiel = null, hofbau = null, hofTafel = null, welt, steuerung, ui, zustand, sichern, ton, blattWahl, freiwurf, skate, volley = null, volleyAktiv = () => false, ballrunde = null, elfmeter = null, elfmeterAktiv = () => false, tt3d = null, kicker = null, billard = null, arcade = null, tanzen = null, schneemann = null, eisbahn = null, winter = () => false, farbeOben = () => null, spindAuf = null, partner = () => null, bekannte = () => [], onKabel = null, lernen = null, brett = null, streetball = null, fussball5 = null, darts = null, basket5 = null }) {
   const tt = welt.orte.tischtennis;
   const liste = [];
   // Gegner wählen (Kicker, Billard): eine Mitspielerin / ein Mitspieler (mitspieler.js). Wer drei verschiedene schlägt, wird Champion.
@@ -144,6 +144,7 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
   if (schlafSpiel) dazu(-3.8, -22.1, 1.2, '🌙 Abend bis Morgen', 'schlaf', { prio: 2 });
   if (sauberSpiel) dazu(24.2, -21.3, 1.3, '🫧 Frisch', 'sauber', { prio: 2 });
   if (gesichtSpiel) dazu(-2.2, -63.6, 1.2, '😮 Mienenspiel', 'gesicht', { prio: 2 });
+  if (morgenSpiel) dazu(4.6, -3.4, 1.2, '⏰ Bus um 7:32', 'morgen', { prio: 2 });
   if (vortragSpiel) dazu(-27.9, -27.5, 1.5, '🎤 Vor der Klasse', 'vortrag', { prio: 2 });
   if (regalSpiel) dazu(-50.2, -10.6, 1.4, '🛠️ Regal an die Wand', 'regal', { prio: 2 });
   if (hundtreffSpiel) dazu(-5.2, 14.6, 1.4, '🐕 Fremder Hund', 'hundtreff', { prio: 2 });
@@ -523,6 +524,7 @@ export function createInteraktionen({ schwer = () => {}, besorgung = null, boden
       case 'schlaf': if (schlafSpiel) await schlafSpiel(); return;
       case 'sauber': if (sauberSpiel) await sauberSpiel(); return;
       case 'gesicht': if (gesichtSpiel) await gesichtSpiel(); return;
+      case 'morgen': if (morgenSpiel) await morgenSpiel(); return;
       case 'vortrag': if (vortragSpiel) await vortragSpiel(); return;
       case 'regal': if (regalSpiel) await regalSpiel(); return;
       case 'hundtreff': if (hundtreffSpiel) await hundtreffSpiel(); return;
