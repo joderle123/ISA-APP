@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export const weich = (p) => p * p * (3 - 2 * p), raus = (p) => 1 - (1 - p) ** 3, feder = (p) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
 
-export function createPlatz({ scene, camera, steuerung, input, root, rr, canvas, wucht, leute = () => [], ruhig = () => false }) {
+export function createPlatz({ scene, camera, steuerung, input, root, rr, canvas, wucht, leute = () => [], lampen = () => [], ruhig = () => false }) {
   let P = null; const v = new THREE.Vector3(), w = new THREE.Vector3(), strahl = new THREE.Raycaster(), n2 = new THREE.Vector2(), hoch = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
   // karte: das .ly-karte-Element; ort: { x, y, z, dreh } = Nullpunkt der Spielgruppe; versteckt: Objekte der Welt, die solange weg sind
   function auf({ karte, ort, versteckt = [], stand = null, fov = 36, schnitt = null, licht = null }) {
@@ -49,6 +49,8 @@ export function createPlatz({ scene, camera, steuerung, input, root, rr, canvas,
         if (soll.f) { soll.f(camera, d, dt); return; }
         soll.t = Math.min(1, soll.t + dt / soll.d); const z = stelle(soll.s), p = weich(soll.t); if (soll.a) { ist = { pos: soll.a.pos.clone().lerp(z.pos, p), q: soll.a.q.clone().slerp(z.q, p), fov: soll.a.fov + (z.fov - soll.a.fov) * p, d: soll.a.d + (z.d - soll.a.d) * p }; } else ist = z;
         const s = ruhig() ? 0 : 0.0022 * ist.d; camera.position.copy(ist.pos).add(w.set(Math.sin(zeitlos * 0.7) * s, Math.sin(zeitlos * 1.05 + 1) * s, 0).applyQuaternion(ist.q)); camera.quaternion.copy(ist.q); if (camera.fov !== ist.fov) { camera.fov = ist.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); rr.setDof(dofA, ist.d); sichtFrei(); },
+      // Standbild der Szene mit eigener Kamera (b × h Pixel) als Bildadresse, z. B. ein Foto auf dem Zettel
+      foto(c, b, h) { const r = rr.renderer, q = r.domElement, al = r.toneMapping, ex = r.toneMappingExposure, x = document.createElement('canvas'), W = q.width, H = q.height, k = Math.min(W / b, H / h); x.width = b * 2; x.height = h * 2; c.aspect = W / H; c.zoom = k * h / H; c.updateProjectionMatrix(); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.setRenderTarget(null); const L = lampen(), li = L.map((l) => l.intensity); if (P.licht) L.forEach((l, i) => { if (P.licht[i] !== null) l.intensity = P.licht[i]; }); r.render(scene, c); L.forEach((l, i) => { l.intensity = li[i]; }); x.getContext('2d').drawImage(q, (W - b * k) / 2, (H - h * k) / 2, b * k, h * k, 0, 0, b * 2, h * 2); r.toneMapping = al; r.toneMappingExposure = ex; return x.toDataURL('image/jpeg', 0.88); },
       zu() { if (!P) return; P = null; for (const m of geschnitten) { m.clippingPlanes = null; m.clipIntersection = false; } for (const f of weg) f.visible = true; anim.length = 0; scene.remove(g); g.traverse((o) => { if (o.geometry && !o.geometry.userData.bleibt) o.geometry.dispose(); const m = o.material; for (const x of m ? (Array.isArray(m) ? m : [m]) : []) if (!x.userData.bleibt) { if (x.map && !x.map.userData.bleibt) x.map.dispose(); x.dispose(); } });
         for (const [o, s] of sicht) o.visible = s; ebene.classList.remove('p3'); root.classList.remove('sb-modus'); if (figur) figur.visible = true; rr.setDof(0); camera.fov = camera.userData.baseFov || 52; camera.updateProjectionMatrix(); steuerung.kameraAus = false; steuerung.frei = true; steuerung.teleport(p0.x, p0.z, yaw0); steuerung.kamera(0.016, true); input.setEnabled(true); },
     };
