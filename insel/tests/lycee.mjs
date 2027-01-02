@@ -105,7 +105,7 @@ await page.waitForTimeout(300);
 await page.keyboard.press('KeyM');
 await page.waitForTimeout(400);
 check('M öffnet die Karte mit Halle, Aula, Kantine', (await ebene()) === 'karte' && await L(() => ['Halle', 'Aula', 'Kantine'].every((t) => document.querySelector('.ly-ebene').textContent.includes(t))), await ebene());
-await L(() => document.querySelector('.k-tipp[data-hin="sepas"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await page.waitForTimeout(1500);
+await L(() => document.querySelector('.k-tipp[data-hin="sepas"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await page.waitForTimeout(1500); await page.waitForFunction(() => { const p = LYCEE.steuerung.pos, r = LYCEE.welt.raumBei(p.x, p.z); return !!r && r.id === 'sepas' && !LYCEE.ui.ebeneArt().length; }, null, { timeout: 20000 }).catch(() => {});
 check('Karte: Raum antippen bringt einen hin (SePAS)', await L(() => { const p = LYCEE.steuerung.pos, r = LYCEE.welt.raumBei(p.x, p.z); return !!r && r.id === 'sepas' && !LYCEE.ui.ebeneArt().length; }));
 check('Alle Reiseziele haben eine freie Stelle im richtigen Raum', await L(() => LYCEE.REISEZIELE.every((z) => { const f = LYCEE.freieStelle(z[4], z[5]); return f && Math.hypot(f.x - z[4], f.z - z[5]) < 2; })));
 await L(() => LYCEE.schritte.start()); await page.waitForTimeout(400);

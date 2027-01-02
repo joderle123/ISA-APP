@@ -642,7 +642,15 @@ export function createUI({ root, input, speech }) {
   document.addEventListener('scroll', (e) => { const t = e.target; if ((t === document || t === root || t === document.body) && !tippt()) gerade(); }, true);
   document.addEventListener('focusout', () => setTimeout(() => { if (!tippt()) gerade(); }, 60));
   function ebeneAuf(art, html) { beimZu = null; gerade(); root.dataset.ebene = art; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
-  function ebeneZu() { gerade(); ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
+  // Fenster lösen sich weich auf: Ein Abbild bleibt für einen Wimpernschlag stehen. Nicht über 3D-Bühnen (dort überblendet schnitt.js) und nicht, wenn gleich das nächste Fenster kommt.
+  const AUSBLENDEN = !/[?&]test/.test(location.search) || /[?&]ausblenden/.test(location.search);
+  function ausblenden() {
+    if (!AUSBLENDEN || ebene.hidden || ui.wenigBewegung || ebene.classList.contains('p3') || !ebene.animate || ebene.querySelector('canvas, video, iframe')) return;
+    const b = ebene.cloneNode(true), alt = ebene.firstElementChild, neu = b.firstElementChild, roll = alt ? alt.scrollTop : 0; b.className += ' ly-geht'; b.setAttribute('aria-hidden', 'true'); b.inert = true; b.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); ebene.after(b); if (neu) neu.scrollTop = roll;
+    const fort = () => b.remove(); queueMicrotask(() => { if (!ebene.hidden) fort(); }); if (neu) neu.animate([{ transform: 'none' }, { transform: 'translateY(8px) scale(.975)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+    b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' }).onfinish = fort; setTimeout(fort, 400);
+  }
+  function ebeneZu() { gerade(); ausblenden(); ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
   ui.ebeneZu = ebeneZu; nachtkarten(ebene, (n) => { if (ui.onSterne) ui.onSterne(n); });
   ui.ebeneAuf = ebeneAuf;
   ui.ebeneArt = () => (ebene.hidden ? '' : ebene.dataset.art || '');
