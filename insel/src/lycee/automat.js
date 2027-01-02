@@ -53,6 +53,6 @@ export function automatSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz,
       if (weg && R.id === 'ruhig' && !A.abstand) { R.blick = (R.blick || 0) + dt; if (R.blick > 1.3 && !A.stur) weichen(); else if (R.blick > 1.6 && !R.hin) { R.hin = 1; melde('Die Person merkt es nicht.', 2.4); } }
       if (R.da) B.schaut('eins', weg && A.stur && !A.abstand && R.nah ? [B.kam.x - R.seite * 0.35, 1.2, -0.4] : weg ? [B.kam.x, 1.5, 0.4] : A.phase === 'pin' ? [FELD.x, 1.0, FELD.z] : [0.2, 1.35, -0.4]); if (R.ange) B.schaut('zwei', [B.kam.x, 1.5, 0.4]); R.tk += dt; if (R.tk > 0.2) { R.tk = 0; tun(); } };
     if (/[?&]test/.test(location.search)) window.AUTOMAT = { get R() { return R; }, get A() { return A; }, B, P, los, start, druecke, tu };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = A = null; window.removeEventListener('keydown', taste); klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = A = null; window.removeEventListener('keydown', taste); klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

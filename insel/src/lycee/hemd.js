@@ -61,6 +61,6 @@ export function hemdSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, kl
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.st) return los(d.st); if (d.a === 'menue') { ton('klick'); return menue(); } if (!R || R.ende) return; if (d.h) { if (R.id !== 'buegeln') return; R.hitze = +d.h; R.kalt = 0; klang.eins('schalten'); B.lampe.material.color.set(['', '#ffd25a', '#ff9a3c', '#ff4b2e'][R.hitze]); return regler(); } if (tu[d.a]) tu[d.a](); });
     P.bild = (dt, t) => { B.bild(dt, t); if (R && !R.ende) { if (R.id === 'buegeln') buegelBild(dt, t); else if (R.id === 'knopf') { if (B.nadel.visible) B.zeichneNadel(); } else { const fest = R.ph === 'fest', s = B.KS.spitze; B.griff.visible = ['laenge', 'bind', 'fest'].includes(R.ph); B.griff.position.set(fest ? 0 : s[0], fest ? R.yk : s[1] + 0.03, (fest ? 0.17 : s[2] + 0.03)); } } if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.HEMD = { get R() { return R; }, B, P, los, tu, NS, hemd, linie };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

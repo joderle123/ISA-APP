@@ -71,6 +71,6 @@ export function gespraechSpiel({ ui, zustand, sichern, ton, vib = () => {}, plat
         if (!Z.rec.length || Z.t - Z.rec[Z.rec.length - 1].t > 0.1) { Z.rec.push({ t: Z.t, tisch: am, x: e.x, blick: Z.blick, redet: Z.phase === 'du' && e.spricht, sack: Z.sack, zap: !!Z.zappel, nick: Z.nickT < 0.2, hand: Z.phase === 'hand' && e.haelt }); } }
       const s = q('.bw-sagt'); if (s && !s.hidden) { const v = B.kopfSchirm('sie'), b = s.offsetWidth / 2, oben = s.offsetHeight + 62; s.style.transform = 'translate(-50%,-100%) translate(' + Math.round(Math.max(b + 10, Math.min(innerWidth - b - 10, v[0]))) + 'px,' + Math.round(Math.max(oben, v[1])) + 'px)'; } };
     if (/[?&]test/.test(location.search)) window.GESPRAECH = { get R() { return R; }, get Z() { return Z; }, get Fi() { return Fi; }, e, B, P, los, film, vorher, wahl: (l) => { wahl = l; }, pad: (v) => { pad = v; } };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = Z = Fi = null; still(); klang.still(); window.removeEventListener('pointerup', ab); window.removeEventListener('pointercancel', ab); B.ende(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = Z = Fi = null; still(); klang.still(); window.removeEventListener('pointerup', ab); window.removeEventListener('pointercancel', ab); B.ende(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

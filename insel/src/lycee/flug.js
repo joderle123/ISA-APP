@@ -60,7 +60,7 @@ export function flugSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, kl
       if (R.id === 'schirm' && R.frei && !zug) { const a = Math.ceil(R.zeit * 5); R.zeit -= dt; if (Math.ceil(R.zeit * 5) !== a) uhrSchirm(); if (R.zeit <= 0) weiter(); }
       if (R.phase === 'scan' && R.hoch[0] && R.hoch[1]) { if (R.warte > 0) R.warte -= dt; else if (R.sweep < 0 && !(R.piep && !R.leer)) { R.sweep = 0; melde('Stillstehen …', 2.5); klang.eins('wusch'); } if (R.sweep >= 0) { R.sweep += dt / 3.2; B.sweep(R.sweep); if (R.sweep >= (R.leer ? 1 : 0.5)) { R.sweep = -1; B.sweep(0); if (R.leer) { R.hoch = [0, 0]; scanFertig(); } else scanFertig(); } } } };
     if (/[?&]test/.test(location.search)) window.FLUG = { get R() { return R; }, B, P, los, tu, tor, gehe, tippe };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; still(); B.ende(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; still(); B.ende(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }
 // Schild „Aéroport“ und zwei Koffer neben der Bushaltestelle

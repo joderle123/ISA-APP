@@ -40,6 +40,6 @@ export function bandSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, kl
     k.addEventListener('pointerup', los); k.addEventListener('pointercancel', los);
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.a === 'menue') { ton('klick'); return menue(); } if (d.st) { ton('klick'); return start(d.st); } if (d.t && R && !R.ende) return wirf(vorn(), d.t); if (d.n && R && !R.ende && e.detail === 0) { const x = R.dinge.find((o) => o.n === +d.n); if (x) trick(x); } });
     if (/[?&]test/.test(location.search)) window.BAND = { R: () => R, ende: ende2, K3 };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); K3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); K3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

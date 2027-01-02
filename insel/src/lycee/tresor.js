@@ -60,6 +60,6 @@ export function tresorSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
       else if (d.k !== undefined) { const i = +d.k; if (wahl === i) { wahl = -1; zei = ''; } else if (wahl >= 0 && zei) { verbinde(wahl, i); return; } else wahl = i; ton('klick'); zeig(); }
       else if (d.z) { if (wahl < 0) { zeig('Zuerst eine Karte.'); return; } zei = zei === d.z ? '' : d.z; ton('klick'); zeig(); }
       else if (d.a === 'weg') { const z = zuege.pop(); if (z) { karten = z.davor; wahl = -1; zei = ''; const l = zuege.length ? karten[karten.length - 1].w : null; B3.zwischen(l, false); zeig(); } } else if (d.a === 'tipp') tipp(); });
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue(); k.__tr = { get A() { return A; }, get karten() { return karten.map((c) => c.w); }, B3, setze: (x) => { A = x; zurueck(); code(A.ziel); zeig(); } };
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue(); k.__tr = { get A() { return A; }, get karten() { return karten.map((c) => c.w); }, B3, setze: (x) => { A = x; zurueck(); code(A.ziel); zeig(); } };
   });
 }

@@ -69,6 +69,6 @@ export function monatSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
       if (d.w) schritt(d.w); else if (d.a === 'los') los(); else if (d.o !== undefined) waehlen(+d.o); else if (d.topf) zahlen(d.topf); else if (d.a === 'anders') { R.wahl = null; ton('klick'); lauf(); } else if (d.a === 'leihen') { const n = summe(R.t), w = R.wahl; TOEPFE.forEach(([id]) => { if (R.t[id]) B3.raus(id, 4); R.t[id] = 0; }); R.t.schuld += w.rest - n; w.rest = 0; ton('klack'); fertigKarte(); }
       else if (d.a === 'fest') jahrFest(); else if (d.v) { R.wahl = d.v; const g = d.v === R.a.besser; R.erg.push(g); if (g) R.pkt++; { const a = R.a, [l, r] = a.dreh ? ['b', 'a'] : ['a', 'b']; B3.vergVoll(a[l][1], a[r][1], a.besser === l ? 'l' : 'r'); } ton(g ? 'pling' : 'klack'); vergZeigen(); } else if (d.a === 'weiter') { ton('klick'); if (R.art === 'jahr') jahr(); else verg(); } });
     if (typeof window !== 'undefined' && /[?&]test/.test(location.search)) window.MONAT = { R: () => R, B3 };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); stopp(); los2(); klang.still(); B3.ende(); P3.zu(); window.removeEventListener('pointerup', los2); R = null; sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); stopp(); los2(); klang.still(); B3.ende(); P3.zu(); window.removeEventListener('pointerup', los2); R = null; sichern(); fertig(M); }, 40); menue();
   });
 }

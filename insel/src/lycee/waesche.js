@@ -58,6 +58,6 @@ export function waescheSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz,
       else if (d.b && R.art === 'band' && !R.zeig) { const t = R.l[R.i % R.l.length], g = korb(t) === d.b; if (g) { R.richtig++; R.serie++; ton('pling'); } else { R.serie = 0; R.falsch.push(t.id); ton('klack'); inn.querySelector('[data-b="' + korb(t) + '"]').classList.add('soll'); } R.zeig = true; K3.wirf(KOERBE.findIndex((x) => x[0] === d.b), g); b.classList.add(g ? 'gut' : 'schlecht'); warte = setTimeout(() => { if (!R) return; R.zeig = false; R.i++; if (R.i % R.l.length === 0) R.l = mische(R.l); band(); }, g ? 330 : 950); } });
     k.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.t !== undefined && R && R.wahl) { e.preventDefault(); legen(e.target.dataset.t); } });
     if (typeof window !== 'undefined' && /[?&]test/.test(location.search)) window.WAESCHE = { R: () => R, K3 };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); stopp(); R = null; klang.still(); K3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); stopp(); R = null; klang.still(); K3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

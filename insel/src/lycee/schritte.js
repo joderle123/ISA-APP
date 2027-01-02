@@ -31,7 +31,7 @@ export function createSchritte({ scene, root, steuerung, ui, touch, ziel, wenigB
     if (s.art === 'ziel' && !marke) marke = zielMarke(scene, ziel);
   }
   function ende(geschafft) {
-    if (!karte) return; const k = karte; karte = null; k.classList.add('weg'); setTimeout(() => k.remove(), 400);
+    if (!karte) return; const k = karte; karte = null; root.classList.remove('ly-mit-schritte'); k.classList.add('weg'); setTimeout(() => k.remove(), 400);
     if (marke) { scene.remove(marke.g); marke.g.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); marke = null; }
     onFertig && onFertig(geschafft);
   }
@@ -47,7 +47,7 @@ export function createSchritte({ scene, root, steuerung, ui, touch, ziel, wenigB
       }
       const p = steuerung.pos; if (alt) weg += Math.min(0.5, Math.hypot(p.x - alt.x, p.z - alt.z)); alt = { x: p.x, z: p.z };
       let d = Math.abs(steuerung.cam.yaw - yaw); if (d > Math.PI) d = Math.abs(d - 2 * Math.PI); if (i === 1) dreh += Math.min(0.4, d); yaw = steuerung.cam.yaw;
-      const offen = SCHRITTE[i].art !== 'ziel' && !!ui.ebeneArt(); karte.hidden = offen || !!steuerung.fremd || !!steuerung.brett; if (offen) return;
+      const offen = SCHRITTE[i].art !== 'ziel' && !!ui.ebeneArt(); karte.hidden = offen || !!steuerung.fremd || !!steuerung.brett; root.classList.toggle('ly-mit-schritte', !karte.hidden); if (offen) return;
       if (pause > 0) { pause -= dt; if (pause <= 0) { i++; dreh = 0; zeig(); } return; }
       if (!SCHRITTE[i].soll()) return;
       if (i === SCHRITTE.length - 1) { ende(true); return; }

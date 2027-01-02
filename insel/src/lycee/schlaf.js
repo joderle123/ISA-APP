@@ -41,6 +41,6 @@ export function schlafSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.st) return los(d.st); if (d.a === 'nacht') return starte(); if (d.a === 'aendern') { const { id, plan } = R; los(id, { ...plan }); R.sagB = true; melde('Schieb, was du anders legen willst.', 4); return; } if (d.a === 'menue') { ton('klick'); menue(); } });
     P.bild = (dt, t) => { if (R) { if (R.phase === 'abend' || R.phase === 'wach' || R.phase === 'schlaf') nachtBild(dt); else if (R.phase === 'morgen') morgenBild(dt); anzeige(); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) still(); };
     if (/[?&]test/.test(location.search)) window.SCHLAF = { get R() { return R; }, get zug() { return zug; }, B, P, los, starte, zeichne };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); removeEventListener('pointermove', zieh); removeEventListener('pointerup', hoch); removeEventListener('pointercancel', hoch); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); removeEventListener('pointermove', zieh); removeEventListener('pointerup', hoch); removeEventListener('pointercancel', hoch); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

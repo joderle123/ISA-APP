@@ -80,6 +80,6 @@ export function feuerSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
         const orte = F.warm ? [[-0.75, 1.0, 0.5], [-0.35, 1.15, 0.6], [0.1, 1.5, 0.5]] : [[2.5, -0.6, 0.6], [3.1, -1.1, 0.8], [2.0, -1.5, 0.5]], sicht = F.warm ? F.offen : raum !== 'schlaf' && !F.kueche && raum !== 'draussen'; orte.forEach(([x, z, w], i) => { if (sicht) D.nest(i, x, 0.02, z, w, 0.28, 1.25, 0.6); else D.nurQualm(i, x, 0, z, 0, 0.1); }); if (raum === 'draussen' && !F.haus) D.nurQualm(4, 2.6, 1.3, 3.0, 0.9, 0.3, 1.0); else D.nurQualm(4, 0, 0, 0, 0, 0.1); D.nurQualm(5, -0.5, 0.0, 0.45, raum === 'schlaf' && !F.offen && !F.spalt ? (F.warm ? 0.8 : 0.3) : 0, 0.09, 0.8); if (F.warm) D.lichtAn(-0.4, 0.8, 1.2, 0); else D.lichtAn(2.6, 0.9, -0.8, F.kueche || raum === 'draussen' ? 0 : 4); }
       stand(); R.tk = (R.tk || 0) + dt; if (R.tk > 0.2) { R.tk = 0; tun(); } };
     if (/[?&]test/.test(location.search)) window.FEUER = { get R() { return R; }, get F() { return F; }, B, D, P, los, tu, gehe, zug: (z) => { zug = z; }, karte, nester: NESTER };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = F = null; window.removeEventListener('keydown', taste); klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = F = null; window.removeEventListener('keydown', taste); klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

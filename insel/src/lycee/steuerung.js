@@ -4,6 +4,8 @@
 import { BODEN } from './figuren.js';
 import * as THREE from 'three';
 
+// Annäherung, die bei 30, 60 und 120 Bildern pro Sekunde gleich schnell ist
+const weichZu = (dt, k) => 1 - Math.exp(-k * dt);
 const R = 0.34;            // Radius der Figur (loese: eigener Wert möglich, z. B. Riesenball)
 const GEHEN = 2.1, RENNEN = 4.6;
 
@@ -228,7 +230,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
         F.hocke = b.lade != null ? 0.4 + b.lade / 0.45 * 0.6 : F.luft ? 0.6 : b.grind ? 0.4 : 0.1 + Math.min(0.25, s.tempo * 0.04); s.figur.fahren(F); s.figur.lehnen(0);
       } else if (s.figur.lehnen) s.figur.lehnen(b.lade != null ? 0.18 : 0.08);
     }
-    if (!st.look.dx && s.tempo > 0.5) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * 1.4); }
+    if (!st.look.dx && s.tempo > 0.5) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * weichZu(dt, 1.4); }
     s.laeuft = s.tempo > 0.3;
   }
   // Hinsetzen (Stuhl): Figur sitzt, bis man sich bewegt
@@ -268,7 +270,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
   s.onSchritt = null;
   function kamera(dt, sofort) {
     // Höhe weich nachführen: nach oben träge (man sieht den Sprung), nach unten schneller
-    { const zy = s.brett || s.fokus ? 0 : pos.y; camY = sofort ? zy : camY + (zy - camY) * Math.min(1, dt * (L.luft && zy > camY ? 3.2 : 7)); if (Math.abs(camY) < 0.002) camY = 0; }
+    { const zy = s.brett || s.fokus ? 0 : pos.y; camY = sofort ? zy : camY + (zy - camY) * weichZu(dt, (L.luft && zy > camY ? 3.2 : 7)); if (Math.abs(camY) < 0.002) camY = 0; }
     if (s.kameraAus) return;   // Minispiel (Basketball) führt die Kamera selbst
     const c = s.cam;
     const raum = welt.raumBei(pos.x, pos.z);
@@ -314,21 +316,21 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       const frei = strahl(_o, _d, ziel);
       // Wand oder Regal dicht hinter der Figur: Kamera nicht hineinschieben, sondern näher heran und etwas höher (über die Schulter)
       const will = Math.max(0.3, frei - 0.25);
-      camDist = sofort || (will < camDist && frei < 0.6) ? will : camDist + (will - camDist) * Math.min(1, dt * (will < camDist ? 20 : 3));
+      camDist = sofort || (will < camDist && frei < 0.6) ? will : camDist + (will - camDist) * weichZu(dt, (will < camDist ? 20 : 3));
       _ziel.copy(_o).addScaledVector(_d, camDist);
       if (camDist < 0.9) _ziel.y += (0.9 - camDist) * 0.4;
       if (s.figur && !s.brett) s.figur.group.visible = camDist > 0.5;
       if (innen) _ziel.y = Math.min(_ziel.y, decke - 0.3);
       // ein wenig in Laufrichtung vorausschauen (weich), damit man sieht, wohin man läuft
-      const k3 = Math.min(1, dt * 2.5), vz = s.brett ? 0 : Math.min(s.tempo, 5.4) * 0.22;
+      const k3 = weichZu(dt, 2.5), vz = s.brett ? 0 : Math.min(s.tempo, 5.4) * 0.22;
       vorX += (Math.sin(s.yaw) * vz - vorX) * k3; vorZ += (Math.cos(s.yaw) * vz - vorZ) * k3;
       _blick.set(pos.x + vorX, 1.3 + (innen ? 0.05 : 0.15) + camY - (L.lande > 0 && !s.wenigBewegung ? L.lande * 0.35 : 0), pos.z + vorZ);
       if (camDist < 0.9) { const vor = (0.9 - camDist) * 4; _blick.x -= _d.x * vor; _blick.z -= _d.z * vor; _blick.y = 1.35; }   // dicht an der Wand: nach vorn schauen
     }
-    if (sofort || schnitt) camera.position.copy(_ziel); else camera.position.lerp(_ziel, Math.min(1, dt * (s.fokus ? 4 : 12)));
+    if (sofort || schnitt) camera.position.copy(_ziel); else camera.position.lerp(_ziel, weichZu(dt, (s.fokus ? 4 : 12)));
     // Sichtfeld: beim Rennen ein paar Grad weiter (Gefühl von Tempo), im Gespräch etwas enger
     const basis = camera.userData.baseFov;
-    if (basis) { const ziel = s.wenigBewegung ? 0 : s.fokus ? -4 : (s.tempo > 3.2 && !s.brett ? 5 : s.brett && s.tempo > 3 ? 7 : 0);   /* „Weniger Bewegung“: kein Zoomen */ fovJetzt += (ziel - fovJetzt) * Math.min(1, dt * (sofort ? 99 : 3)); camera.fov = basis + fovJetzt; camera.updateProjectionMatrix(); }
+    if (basis) { const ziel = s.wenigBewegung ? 0 : s.fokus ? -4 : (s.tempo > 3.2 && !s.brett ? 5 : s.brett && s.tempo > 3 ? 7 : 0);   /* „Weniger Bewegung“: kein Zoomen */ fovJetzt += (ziel - fovJetzt) * weichZu(dt, (sofort ? 99 : 3)); camera.fov = basis + fovJetzt; camera.updateProjectionMatrix(); }
     camera.lookAt(_blick);
   }
 
@@ -348,7 +350,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     let boden = Math.max(stufe, s.bodenUnter(pos.x, pos.z, pos.y));
     if (!L.luft) {
       if (boden < pos.y - 0.28) { L.luft = true; L.vy = 0; L.n = 0; L.t = 0; L.kante = 0.12; L.hoch = pos.y; }   // über die Kante gelaufen
-      else pos.y += (boden - pos.y) * Math.min(1, dt * 14);
+      else pos.y += (boden - pos.y) * weichZu(dt, 14);
     }
     L.kante = Math.max(0, L.kante - dt);
     if (L.puffer > 0) {
@@ -368,13 +370,16 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       L.luft = false; L.vy = 0; L.n = 0; L.salto = 0; L.saltos = 0; L.lande = Math.min(0.22, 0.06 + auf * 0.018); if (s.onLandung) s.onLandung(e);
     }
   }
-  const eisV = { x: 0, z: 0 };
+  const eisV = { x: 0, z: 0 }; let schauX = 0, schauY = 0;
   s.update = (dt) => {
     if (s.fremd) return;   // Minispiel (Streetball, Fußball) bewegt Figur und Kamera selbst
     const c = s.cam, st = input.state;
     // Blick drehen
     blickPause = (st.look.dx || st.look.dy) ? 0 : blickPause + dt;
-    c.yaw -= st.look.dx * 0.0052; c.pitch = Math.max(c.minPitch, Math.min(c.maxPitch, c.pitch + st.look.dy * 0.0036));
+    // der Finger liefert Sprünge: Blickbewegung über etwa drei Bilder verteilen; die Kamera dreht sofort um die Figur mit, statt hinterherzuhängen
+    schauX += st.look.dx; schauY += st.look.dy; const sk = s.wenigBewegung ? 1 : weichZu(dt, 34), sx = Math.abs(schauX) < 0.05 ? schauX : schauX * sk, sy = Math.abs(schauY) < 0.05 ? schauY : schauY * sk; schauX -= sx; schauY -= sy;
+    c.yaw -= sx * 0.0052; c.pitch = Math.max(c.minPitch, Math.min(c.maxPitch, c.pitch + sy * 0.0036));
+    if (sx && !s.fokus && !s.kameraAus) { const w = -sx * 0.0052, cw = Math.cos(w), sw = Math.sin(w), qx = camera.position.x - pos.x, qz = camera.position.z - pos.z; camera.position.x = pos.x + qx * cw + qz * sw; camera.position.z = pos.z - qx * sw + qz * cw; }
     c.ziel = Math.max(2.4, Math.min(9, c.ziel + st.zoom * 0.6));
     if (s.brett) { brettUpdate(dt, st); kamera(dt, false); return; }
     if (s.seil) { if (s.figur) { const g = s.figur.group; g.position.copy(pos); g.rotation.set(-0.12, s.yaw, 0); if (s.figur.standbild) s.figur.standbild('Run', 0.34); if (s.schatten) s.schatten.visible = false; } kamera(dt, false); return; }   // Seilbahn (hofbau.js) führt die Figur
@@ -383,14 +388,14 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
     if (s.sitzt) { if (Math.hypot(mx, my) > 0.3) aufstehen(); else { mx = 0; my = 0; } }
     const staerke = Math.min(1, Math.hypot(mx, my));
     const will = staerke > 0.05 ? (st.run && staerke > 0.6 ? RENNEN : GEHEN * Math.max(0.5, staerke)) : 0;
-    s.tempo += (will - s.tempo) * Math.min(1, dt * (will > s.tempo ? 8 : 12));
+    s.tempo += (will - s.tempo) * weichZu(dt, (will > s.tempo ? 8 : 12));
     if (staerke > 0.05) {
       // Richtung relativ zur Kamera
       const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
       const dx = fx * my - fz * mx, dz = fz * my + fx * mx;
       const ziel = Math.atan2(dx, dz);
       let d = ziel - s.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-      s.yaw += d * Math.min(1, dt * 12);
+      s.yaw += d * weichZu(dt, 12);
     }
     // Eisbahn (s.glatt): Schwung bleibt, Lenken und Bremsen dauern – man rutscht
     const aufEis = !!(s.glatt && s.glatt(pos.x, pos.z) && !s.sitzt);
@@ -408,11 +413,11 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
       const [x, z] = loese(nx, nz, pos.y > 0.05 ? pos.y + (L.luft ? 0.2 : 0.1) : 0);   // knapp an die Kante gesprungen reicht
       const weg = Math.hypot(x - pos.x, z - pos.z); schrittWeg += weg; pos.x = x; pos.z = z;
       // gegen eine Wand gelaufen: kein Rennen auf der Stelle – Tempo folgt der echten Bewegung
-      if (dt > 0) { const ist = weg / dt; if (ist < s.tempo * 0.6) s.tempo += (ist - s.tempo) * Math.min(1, dt * 14); }
+      if (dt > 0) { const ist = weg / dt; if (ist < s.tempo * 0.6) s.tempo += (ist - s.tempo) * weichZu(dt, 14); }
       const schritt = s.tempo > 3.2 ? 1.25 : 0.74;
       if (schrittWeg > schritt) { schrittWeg = 0; if (s.onSchritt && s.tempo > 0.4 && !L.luft) s.onSchritt(s.tempo > 3.2); }
       // Kamera folgt langsam hinter die Laufrichtung
-      if (blickPause > 1.2 && staerke > 0.05 && Math.abs(mx) < 0.9) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * (s.tempo > 3.2 ? 1.8 : 1.0)) * Math.min(1, s.tempo / GEHEN); }
+      if (blickPause > 1.2 && staerke > 0.05 && Math.abs(mx) < 0.9) { let d = s.yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * weichZu(dt, (s.tempo > 3.2 ? 1.8 : 1.0)) * Math.min(1, s.tempo / GEHEN); }
     }
     sprungTick(dt, st);
     if (s.figur) {
@@ -423,7 +428,7 @@ export function createSteuerung({ camera, input, welt, figur = null }) {
         let dy = s.yaw - yawAlt; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         const zz = Math.max(-0.11, Math.min(0.11, -(dy / dt) * s.tempo * 0.022));
         const xx = Math.max(-0.05, Math.min(0.07, ((s.tempo - tempoAlt) / dt) * 0.012));
-        neigZ += (zz - neigZ) * Math.min(1, dt * 8); neigX += (xx - neigX) * Math.min(1, dt * 6);
+        neigZ += (zz - neigZ) * weichZu(dt, 8); neigX += (xx - neigX) * weichZu(dt, 6);
       } else { neigZ = 0; neigX = 0; }
       yawAlt = s.yaw; tempoAlt = s.tempo;
       g.rotation.z = neigZ; g.rotation.x = neigX;

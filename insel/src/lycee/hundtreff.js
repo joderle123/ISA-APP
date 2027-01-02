@@ -53,6 +53,6 @@ export function hundtreffSpiel({ ui, zustand, sichern, ton, vib = () => {}, plat
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.st) return los(d.st); if (d.a === 'menue') { ton('klick'); menue(); } });
     P.bild = (dt, t) => { if (R && !R.ende) for (const u of [...R.uhr]) if ((u.t -= dt) <= 0 && R && R.uhr.includes(u)) { R.uhr.splice(R.uhr.indexOf(u), 1); u.f(); } if (R && !R.ende) { if (R.id === 'nah') nahBild(dt); else if (R.id === 'hand') handBild(dt); else losBild(dt); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.HUNDE = { get R() { return R; }, get zug() { return zug; }, B, P, los, nah, streicheln, welle, pfeil };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

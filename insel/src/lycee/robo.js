@@ -81,7 +81,7 @@ export function roboLabor({ ui, zustand, sichern, ton, vib = () => {}, platz, kl
     P3.bild = (dt, t) => { if (!baut) tick(dt); let R, w; const L = baut || lg;
       if (baut) { R = { x: L.start[0], y: L.start[1] }; w = L.start[2] * Math.PI / 2; } else { const q = stand.l.R, v = stand.von; R = { x: q.x, y: q.y }; w = q.d * Math.PI / 2; if (v) { const f = sim && !sim.einzeln && !v.stoss && (sim.f[sim.i] || [])[0] === 'v' ? 0.75 : 0, u = stand.t * f + (1 - f) * stand.t * stand.t * (3 - 2 * stand.t); if (v.stoss) { const s = Math.sin(stand.t * Math.PI) * 0.16; R.x += DX[v.d] * s; R.y += DY[v.d] * s; } else { R.x = v.x + (q.x - v.x) * u; R.y = v.y + (q.y - v.y) * u; let dd = q.d - v.d; if (dd > 2) dd -= 4; if (dd < -2) dd += 4; w = (v.d + dd * u) * Math.PI / 2; } } }
       B3.bild(dt, t, R, w, true); };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 150);
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 40);
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.a === 'zu') ui.ebeneZu(); else if (d.a === 'mit') { ton('klick'); if (!baut) mitfahren(!B3.mit); } else if (d.s !== undefined) lade(LAGER[+d.s], +d.s); else if (d.a === 'next') lade(LAGER[nr + 1], nr + 1);
       else if (d.b) dazu(d.b === 'w' ? { n: 2, b: [] } : d.b); else if (d.n !== undefined) { halt(); merken(); const q = prog[+d.n]; q.n = q.n >= 9 ? 2 : q.n + 1; zeiger = [+d.n, q.b.length - 1]; setze(); }

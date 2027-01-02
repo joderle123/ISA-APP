@@ -39,6 +39,6 @@ export function marktSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.st) return los(d.st); if (d.a === 'menue') { ton('klick'); return menue(); } if (!R) return; if (d.a === 'weiter') { R.bon = null; zuFach(); B.x = Math.min(B.x, 4 * BREIT); stand(); return; } if (d.a === 'kasse') return kasse(); if (d.a === 'schaetz') { R.G.schaetz = +q('input[type=range]').value; return bon(); } if (d.a === 'ende') return ende(); if (d.raus) { const [n, i] = d.raus.split('.').map(Number), G = R.G, j = G.wagen.findIndex((x) => x.k === G.reihe[n].k && x.i === i); if (j >= 0) G.wagen.splice(j, 1); B.ausKorb(n, i); R.fertig = 0; stand(); return korbAuf(); } });
     P.bild = (dt, t) => { if (R && !R.zuEnde) { R.t += dt; if (R.bon) bonWeiter(dt); stand(); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.MARKT = { get R() { return R; }, B, P, los };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

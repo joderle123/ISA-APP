@@ -33,6 +33,6 @@ export function kuehlSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (R && R.art === 'raeumen' && e.target.closest('.pk-feld')) { const z = B3.zone(e); if (z) ort(z); } return; } const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.ms !== undefined) { ms = d.ms === '1'; if (!d.st) { ton('klick'); return menue(); } } if (d.a === 'menue') { ton('klick'); return menue(); } if (d.st) return los(d.st); if (!R) return; if (d.ort) return ort(d.ort); if (d.sinn) return sinn(d.sinn); if (d.weg !== undefined) return werf(d.weg === '1'); if (d.g) return koch(d.g); if (d.a === 'plan') return planFertig(); if (d.a === 'weiter') weit(); });
     P3.bild = (dt, t) => { B3.bild(dt, t); if (orte.firstChild) for (const b of orte.children) { const v = B3.mitte(b.dataset.ort), s = P3.schirm(v.x, v.y, v.z), x = Array.isArray(s) ? s[0] : s.x, y = Array.isArray(s) ? s[1] : s.y, w = b.offsetWidth / 2 + 4; b.style.transform = 'translate(-50%,-50%) translate(' + Math.round(Math.max(w, Math.min(innerWidth - w, x))) + 'px,' + Math.round(y) + 'px)'; } };
     if (/[?&]test/.test(location.search)) window.KUEHL = { get R() { return R; }, B3, P3 };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; B3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; B3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

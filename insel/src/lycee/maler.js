@@ -35,6 +35,6 @@ export function malerSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.f) { W.farbe = +d.f; B.faerbe(FARBEN[W.farbe][0]); klang.eins('plopp'); inn.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('an', x === b)); return sichern(); } if (d.st) return los(d.st); if (d.a === 'menue') { ton('klick'); return menue(); } if (!R) return; ton('klick'); if (d.a === 'rollen') { tun('', ''); return rollen(); } if (d.a === 'ab') return ab(); });
     let wt = 0; P.bild = (dt, t) => { if (R && !R.zuEnde) { const G = R.G; if (G.ph !== 'kleben') weiter(G, dt); wt += dt; if (wt > 0.3 && G.ph === 'rollen') { wt = 0; deckung(G); werte(); if (G.deck > 0.9) tun('ab', 'Gestrichen'); } klang.dauer('reiben', hand && G.ph === 'rollen' ? laut * 0.5 : 0); laut *= Math.max(0, 1 - dt * 6); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.MALER = { get R() { return R; }, B, P, los, ab, schau, menue, regeln: { roll, tauche, zieh, kleb, reib, weiter, pruefe } };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

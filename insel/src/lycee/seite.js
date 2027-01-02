@@ -54,7 +54,7 @@ export function seiteSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
     P.bild = (dt) => { B.bild(dt); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } if (!F) { return; }
       if (R.pruef) { const p = R.pruef; p.t += dt; const l = F.zustand === 'kaum' ? KAUM : NORMAL; if (p.i < l.length && p.t > l[p.i]) { p.i++; B.atme(F.zustand === 'kaum' ? 0.7 : 1); } const e = q('.fe-stand'); if (e) { e.classList.add('sl-uhr'); e.style.setProperty('--p', Math.min(1, p.t / ZEIT).toFixed(3)); } if (p.t >= ZEIT + 0.6) { if (e) e.classList.remove('sl-uhr'); pruefEnde(); } } else if (F.zustand !== 'kaum' && !R.karte) { R.ruhig -= dt; if (R.ruhig < 0) { R.ruhig = 4; B.atme(0.9); } } };
     if (/[?&]test/.test(location.search)) window.SEITE = { get R() { return R; }, get F() { return F; }, B, P, los, tu };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = F = null; klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = F = null; klang.still(); B.ende(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }
 // Puppe in Seitenlage auf grüner Matte, steht in der Sporthalle neben „Herzdruck“

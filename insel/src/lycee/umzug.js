@@ -44,6 +44,6 @@ export function umzugSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, k
     function tragBild(dt) { const z = zug1; if (R.fertig || !z || z.was !== 'ende') return; let weg = 1.15 * dt, da = 0; const e = B.ende(z.v), d = Math.hypot(z.ziel[0] - e[0], z.ziel[1] - e[1]); while (weg > 0) { const n = ziehe(R.w, R.M, R.L, z.v, z.ziel[0], z.ziel[1], R.kipp, Math.min(0.02, weg)); if (!n) break; const s = Math.hypot(n.x - R.L.x, n.z - R.L.z) + Math.abs(n.a - R.L.a) * 0.5; if (s < 1e-4) { da = 1; break; } R.L = n; R.weg += s; weg -= 0.02; da = 1; B.setz(R.L, R.kipp); } R.klemm = !da && d > 0.35 ? R.klemm + dt : 0; if (R.klemm > 0.55 && R.weg > 0.15) kratzt(); R.schritt = (R.schritt || 0) + (da && d > 0.05 ? dt : 0); if (R.schritt > 0.42) { R.schritt = 0; klang.eins('schritt'); } if (amZiel(R.w, R.L)) daheim(); }
     P.bild = (dt, t) => { if (R && !R.ende) { if (R.id === 'heben') hebBild(dt); else tragBild(dt); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.UMZUG = { get R() { return R; }, B, P, S, los, tu, neu: () => (R.id === 'heben' ? kiste() : wohnung()) };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

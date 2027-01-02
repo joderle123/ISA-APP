@@ -72,7 +72,8 @@ import { zimmerSpiel, zimmerModell } from './zimmer.js';
 import { bremsSpiel, bremsTafel } from './brems.js';
 import { waescheSpiel, waschmaschine } from './waesche.js';
 import { radSpiel, radStaender } from './rad.js';
-import { createPlatz } from './platz3d.js';
+import { createPlatz, GLANZ } from './platz3d.js';
+import { createSchnitt } from './schnitt.js';
 import { klang as macheKlang } from './klang.js';
 import { ladenSpiel, aufsteller } from './laden.js';
 import { notrufSpiel, rotesTelefon } from './notruf.js';
@@ -2146,7 +2147,11 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     finally { kickerAn = false; weg.forEach((x) => { x.f.group.visible = true; x.h.x = x.p.x; x.h.z = x.p.z; }); input.release('jump'); input.setEnabled(true); }
   }
   // Spiele am echten Ort (platz3d.js): Radwerkstatt, Boulangerie, „Nach Rezept“ holen die Kamera an ihren Platz, statt ein Fenster zu öffnen
-  let kuecheModell = null; const buehne3d = createPlatz({ lampen: () => [sky.sun, sky.hemi, fuellLicht, raumLicht], scene, camera, steuerung, input, root, rr, canvas: rr.renderer.domElement, wucht, ruhig: () => !!ui.wenigBewegung, leute: () => { const l = statisten.filter((x) => !x.weg).map((x) => x.f.group); const h = scene.children.find((o) => o.name === 'haustier'); if (h) l.push(h); return l; } }), klang = macheKlang(() => (ui.einstellungen ? ui.einstellungen().laut : 0.8) ?? 0.8); let radStand = null;
+  const zeichneBild = () => buehne3d.mitLicht([sky.sun, sky.hemi, fuellLicht, raumLicht], () => rr.render({ night: buehne3d.eigenesLicht() ? 0 : sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }));
+  const schnitt = createSchnitt({ canvas, camera, zeichne: () => zeichneBild(), darf: () => laeuft && !steuerung.fokus && !root.querySelector('.ly-blende.an'), ruhig: () => !!ui.wenigBewegung }); ui.ueberblenden = schnitt.jetzt;
+  if (q.name === 'low' && !/[?&]glanz=1/.test(location.search)) GLANZ.an = false;
+  let kuecheModell = null; const buehne3d = createPlatz({ ueberblenden: () => schnitt.jetzt(), unterDach: (x, z) => !!welt.raumBei(x, z), lampen: () => [sky.sun, sky.hemi, fuellLicht, raumLicht], scene, camera, steuerung, input, root, rr, canvas: rr.renderer.domElement, wucht, ruhig: () => !!ui.wenigBewegung, leute: () => { const l = statisten.filter((x) => !x.weg).map((x) => x.f.group); const h = scene.children.find((o) => o.name === 'haustier'); if (h) l.push(h); return l; } }), klang = macheKlang(() => (ui.einstellungen ? ui.einstellungen().laut : 0.8) ?? 0.8); let radStand = null;
+  ui.onSterne = (n) => { for (let i = 0; i < n; i++) setTimeout(() => { klang.eins('stern' + (i + 1)); vib(i === 2 ? 18 : 8); }, (ui.wenigBewegung ? 60 : 330) + i * 170); };   // jeder Stern klingt, wenn er aufspringt
   // Korb (10.12.2026): echter 3D-Korb statt flachem Fenster, mit Modus „frei laufen“
   // Auf dem Coiffeurstuhl sitzt die eigene Figur (Haut- und Haarfarbe wie gewählt) mit langem Haar
   let gastBauen = null, gastArt = ''; const holeGast = () => { const d = { ...(FIGUREN[S.figur] || FIGUREN[0]), ...(S.aussehen || {}) }, tuch = d.kopf === 'kopftuch' || d.frisur === 'kopftuch', w = tuch ? FIGUREN[1] : d, k = [w.modell, w.haut, w.haar].join(); if (gastArt !== k) { gastArt = k; gastBauen = ladePerson(veil, { modell: w.modell, stil: 'Casual', haut: w.haut, haar: w.haar, oben: '#c9694c', unten: '#c9694c', schuhe: '#2b2b2b', hoehe: 1.7, frisur: 'lang' }).then((f) => { f.haarFarbe = w.haar; return f; }); } return gastBauen; };
@@ -2438,7 +2443,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   ui.onUhr = () => { if (!laeuft || foto) return; const z = abend.weiter(); ui.lichtMerken(abend.art); ton('pling'); ui.toast('<b>' + z.sy + ' ' + z.t + '</b><span>Tippe auf die Uhr für die nächste Tageszeit.</span>'); };
   ui.onLicht = (a) => { if (laeuft) abend.setze(a); };
   wucht.start({ scene, camera, root, audio, leicht: q.name === 'low', ruhig: () => !!ui.wenigBewegung, hoehe: () => rr.renderer.domElement.height });
-  const loop = createLoop({ render: () => { if (training.aktiv() && !training.aktiv3d()) return;   /* 2D-Training deckt alles ab */ if (training.aktiv3d()) { rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); return; } if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && RUHIG_BEI.has(ui.ebeneArt()) && !buehne3d.aktiv() && (ruheN++ % 20)) return; wucht.vor(); buehne3d.mitLicht([sky.sun, sky.hemi, fuellLicht, raumLicht], () => rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light })); wucht.nach(); } });
+  const loop = createLoop({ render: () => { if (training.aktiv() && !training.aktiv3d()) return;   /* 2D-Training deckt alles ab */ if (training.aktiv3d()) { rr.render({ night: sky.night * (1 - 0.85 * lampenwarm), time: loop.time, sun: sky.sunDir, sunColor: sky.colors && sky.colors.light }); return; } if (ui.ebeneArt && ui.ebeneArt() === 'kurs') return;   /* Kurs-Aktivität deckt alles ab: nichts zeichnen (Akku) */ if (ui.taktRuhe) { if (ui.ebeneArt && ui.ebeneArt() === 'szene') return; ui.taktRuhe = false; } if (ui.ebeneArt && RUHIG_BEI.has(ui.ebeneArt()) && !buehne3d.aktiv() && (ruheN++ % 20)) return; schnitt.pruefe(); wucht.vor(); zeichneBild(); wucht.nach(); schnitt.danach(); }, glatt: true });
   loop.add(() => input.beginFrame(), { order: -100, always: true });
   loop.add((dt) => {
     // Titelbild: langsame Kamerafahrt um die Schule (AAA: lebendiges Menü statt Standbild); bei „Weniger Bewegung“ fest

@@ -1,5 +1,7 @@
 // rAF-Schleife mit begrenztem dt, Update-Registry (sortiert nach order) und Pause.
-export function createLoop({ render, maxDt = 1 / 20 } = {}) {
+// glatt: Bilddauer auf das Raster des Bildschirms (1/120 s) runden, den Rest mitnehmen – kein Zittern der Kamera durch ungenaue Zeitstempel
+export function createLoop({ render, maxDt = 1 / 20, glatt = false } = {}) {
+  let rest = 0;
   const updates = []; // {fn, order, always}
   let running = false;
   let last = 0;
@@ -49,7 +51,8 @@ export function createLoop({ render, maxDt = 1 / 20 } = {}) {
     rafId = requestAnimationFrame(tick);
     const raw = (now - last) / 1000;
     last = now;
-    runFrame(raw);
+    if (!glatt || raw > 0.1) { rest = 0; return runFrame(raw); }
+    rest += raw; const q = Math.round(rest * 120) / 120, d = q > 0 && Math.abs(rest - q) < 0.0026 ? q : rest; rest -= d; runFrame(d);
   }
   return loop;
 }

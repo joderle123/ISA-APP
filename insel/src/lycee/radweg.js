@@ -52,6 +52,6 @@ export function radwegSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
       const ges = R.id === 'links' ? W.leg + Math.min(1, W.s / 84) : W.s / LAENGE[R.id]; const w = q('.wd-weg i'); if (w) w.style.width = Math.min(100, (R.id === 'links' ? ges / 3.3 : ges) * 100) + '%'; if (W.fertig) ende(); }
     P.bild = (dt, t) => { if (faehrt()) { let r = Math.min(0.2, dt); while (r > 0 && faehrt()) { takt(Math.min(0.034, r)); r -= 0.034; } } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.RADWEG = { get R() { return R; }, B, P, los, setz, gegenNah, fussNah, LINIE };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

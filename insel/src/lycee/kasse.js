@@ -55,6 +55,6 @@ export function kassenSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
       else if (d.g && R.liegt.length < 24) { R.liegt.push(+d.g); R.wort = ''; tisch(); } else if (d.b) { R.gibt[+d.b].da = false; R.liegt.push(R.gibt[+d.b].g); R.wort = ''; tisch(); } else if (d.weg !== undefined) { const [g] = R.liegt.splice(+d.weg, 1); if (R.gibt) R.gibt.find((x) => x.g === g && !x.da).da = true; R.wort = ''; tisch(); } else if (d.a === 'leer') { R.liegt = []; if (R.gibt) R.gibt.forEach((x) => { x.da = true; }); R.wort = ''; tisch(); } else if (d.a === 'geben') geben(); });
     codeBedienung(k, ui, 'kasse', codeStart, codeSeite);
     if (typeof window !== 'undefined' && /[?&]test/.test(location.search)) window.KASSE = { R: () => R, schluss, K3 };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); clearInterval(uhr); clearTimeout(warte); R = null; K3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); clearInterval(uhr); clearTimeout(warte); R = null; K3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

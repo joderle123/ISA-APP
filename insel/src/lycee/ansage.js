@@ -51,6 +51,6 @@ export function ansageSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
       else if (d.f && modus === 'plan') { const t = P.felder[d.f]; ton('klick'); B3.huepf(d.f); planZeigen(t ? '<b>' + sag(t) + '</b>' : 'Hier liegt nichts.'); }
       else if (d.f && modus === 'bau') { pruef = null; if (felder[d.f] === wahl) { delete felder[d.f]; ton('klick'); } else { felder[d.f] = wahl; vib(8); } bauZeigen(); } });
     let laeuft = true; const lege = () => { if (!laeuft) return; B3.legen(inn.querySelector('.as-brett')); requestAnimationFrame(lege); }; requestAnimationFrame(lege);
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); laeuft = false; klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); laeuft = false; klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

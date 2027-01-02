@@ -44,6 +44,6 @@ export function fahrtSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz })
       if (d.a === 'zu') ui.ebeneZu(); else if (d.a === 'menue') { ton('klick'); menue(); } else if (d.st) start(d.st); else if (d.a === 'neu') start(zuletzt); else if (d.a === 'hier') { G.schau = null; if (A.stufe === 'los' && G.los === null) losWahl(); else zeigen(); }
       else if (d.d) { G.t = Math.max(A.bis - 75, Math.min(A.bis, G.t + +d.d)); ton('klick'); losWahl(); } else if (d.a === 'gehlos') { G.los = G.t; G.schau = null; zeigen(); } else if (d.z !== undefined) { G.wahl = tafel(G.ort, G.t, A.aus, 6)[+d.z]; ton('klick'); zeigen(); } else if (d.a === 'ein') ein(); else if (d.a === 'stop' && G.fahrt && !G.fahrt.stop) { G.fahrt.stop = true; b.classList.add('an'); ton('pling'); vib(20); } });
     if (typeof window !== 'undefined' && /[?&]test/.test(location.search)) window.FAHRT = { B: B3, A: () => A, G: () => G, schnell: (s) => { while (G && G.fahrt && s > 0) { fahren(0.1); s -= 0.1; } }, schnellste };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); cancelAnimationFrame(raf); B3.ende(); P3.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); cancelAnimationFrame(raf); B3.ende(); P3.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }

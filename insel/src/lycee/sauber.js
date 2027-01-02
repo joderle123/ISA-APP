@@ -53,6 +53,6 @@ export function sauberSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz, 
       const n = ziel(); if (n) { const s = P.schirm(...ZIEL[n]), r = k.getBoundingClientRect(); ring.style.display = ''; ring.style.left = s[0] - r.left + 'px'; ring.style.top = s[1] - r.top + 'px'; } else ring.style.display = 'none'; }
     P.bild = (dt, t) => { if (R && !R.ende) { bild(dt); if (R && !R.zuEnde) anzeige(); } rauscht = Math.max(0, rauscht - dt * 2); klang.dauer('giessen', B.wasser ? 0.5 : 0); B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.SAUBER = { get R() { return R; }, get zug() { return zug; }, B, P, los, ZIEL, WO, flaeche, teilWert };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); removeEventListener('pointermove', zieh); removeEventListener('pointerup', hoch); removeEventListener('pointercancel', hoch); R = null; klang.still(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); removeEventListener('pointermove', zieh); removeEventListener('pointerup', hoch); removeEventListener('pointercancel', hoch); R = null; klang.still(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

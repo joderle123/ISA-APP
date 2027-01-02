@@ -8,6 +8,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 
 import { symbol } from './symbole.js';
 import { kartenSvg } from './karte.js';
+import { nachtkarten } from './nacht.js';
 import { SPORTBILD } from './sportbilder.js';
 export function createUI({ root, input, speech }) {
   const hud = el('div', 'ly-hud'); root.appendChild(hud);
@@ -642,7 +643,7 @@ export function createUI({ root, input, speech }) {
   document.addEventListener('focusout', () => setTimeout(() => { if (!tippt()) gerade(); }, 60));
   function ebeneAuf(art, html) { beimZu = null; gerade(); root.dataset.ebene = art; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
   function ebeneZu() { gerade(); ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
-  ui.ebeneZu = ebeneZu;
+  ui.ebeneZu = ebeneZu; nachtkarten(ebene, (n) => { if (ui.onSterne) ui.onSterne(n); });
   ui.ebeneAuf = ebeneAuf;
   ui.ebeneArt = () => (ebene.hidden ? '' : ebene.dataset.art || '');
   // Zu zweit an einem iPad: kurze Karte zwischen den Zügen („Jetzt Mia. Alex schaut weg.“). warteMs: Knopf erst nach dieser Zeit
@@ -1163,10 +1164,10 @@ export function createUI({ root, input, speech }) {
         const fehlt = x.preis - j, gefragt = frage === x.id;
         const unten = x.sperre ? '🔒 ' + esc(x.sperre) + (x.fort ? ' · ' + x.fort[0] + '/' + x.fort[1] : '') : gefragt ? (fehlt > 0 ? '💰 ' + x.preis + ' · dir fehlen ' + fehlt + ' – Jetons gibt es fürs Lernen' : '👉 Nochmal tippen: kaufen für 💰 ' + x.preis) : fehlt > 0 ? '💰 ' + x.preis + ' · dir fehlen ' + fehlt : '💰 ' + x.preis + ' · antippen = kaufen';
         return '<button type="button" class="ly-gd-ding shop' + (x.sperre ? ' zu' : '') + (gefragt ? ' frage' : '') + (!x.sperre && fehlt > 0 ? ' teuer' : '') + '" data-id="' + esc(x.id) + '"' + (x.sperre ? ' disabled' : '') + '>' +
-          '<span class="ly-gd-sy">' + (x.sperre ? '🔒' : x.sy) + '</span><b>' + esc(x.name) + '</b>' + (x.sperre ? fortBalken(x) : '') + '<small>' + unten + '</small>' + (gefragt && x.satz ? '<em>„' + esc(x.satz) + '“</em>' : '') + '</button>';
+          '<span class="ly-gd-sy' + (x.sperre ? ' gesperrt' : '') + '">' + x.sy + '</span><b>' + esc(x.name) + '</b>' + (x.sperre ? fortBalken(x) : '') + '<small>' + unten + '</small>' + (gefragt && x.satz ? '<em>„' + esc(x.satz) + '“</em>' : '') + '</button>';
       }
       return '<button type="button" class="ly-gd-ding' + (x.hab ? '' : ' zu') + (x.an ? ' an' : '') + '" data-id="' + esc(x.id) + '"' + (x.hab ? '' : ' disabled') + '>' +
-        '<span class="ly-gd-sy">' + (x.hab ? x.sy : '🔒') + '</span><b>' + esc(x.name) + '</b>' + fortBalken(x) + '<small>' + (x.hab ? (x.art === 'emote' ? (x.neu ? 'NEU · antippen = zeigen' : 'Antippen = zeigen') : x.an ? '✔ An' : (x.neu ? 'NEU · antippen' : 'Antippen = anziehen')) : esc(x.hinweis) + (x.fort && x.fort[0] && x.fort[1] <= 10 ? ' · ' + x.fort[0] + '/' + x.fort[1] : x.fort && x.fort[0] ? ' · ' + Math.round((x.fort[0] / x.fort[1]) * 100) + ' %' : '')) + '</small></button>';
+        '<span class="ly-gd-sy' + (x.hab ? '' : ' gesperrt') + '">' + (x.sy || '🔒') + '</span><b>' + esc(x.name) + '</b>' + fortBalken(x) + '<small>' + (x.hab ? (x.art === 'emote' ? (x.neu ? 'NEU · antippen = zeigen' : 'Antippen = zeigen') : x.an ? '✔ An' : (x.neu ? 'NEU · antippen' : 'Antippen = anziehen')) : esc(x.hinweis) + (x.fort && x.fort[0] && x.fort[1] <= 10 ? ' · ' + x.fort[0] + '/' + x.fort[1] : x.fort && x.fort[0] ? ' · ' + Math.round((x.fort[0] / x.fort[1]) * 100) + ' %' : '')) + '</small></button>';
     };
     const zeig = () => {
       const hab = daten.filter((x) => x.hab).length, j = jetons();

@@ -57,7 +57,7 @@ export function brueckenbau({ ui, zustand, sichern, ton, vib = () => {}, platz, 
     }
     // ---------- Bild ----------
     P3.bild = (dt, t) => { if (B3.pruefe()) B3.kamera(B3.art(), 0.2); if (sim && !sim.ergebnis) sim.lauf(dt); B3.bild(dt, t); if (sim && sim.ergebnis && !endeT) { endeT = 1; ende(); } };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 150);
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); klang.still(); B3.ende(); P3.zu(); sichern(); fertig(M); }, 40);
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.a === 'zu') ui.ebeneZu(); else if (d.a === 'test') test(); else if (d.a === 'next') lade(nr + 1); else if (d.s !== undefined) lade(+d.s);
       else if (d.m !== undefined) { if (sim) { sim = null; B3.aus(plan); } art = +d.m; zeig(); info(art < 0 ? 'Tipp auf einen Balken, um ihn zu entfernen.' : art === 0 ? 'Straße: darauf wird gefahren.' : art === 1 ? 'Holz: günstig. Kurze Balken halten mehr als lange.' : 'Stahl: teuer, hält mehr als doppelt so viel wie Holz.'); }

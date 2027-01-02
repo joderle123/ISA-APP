@@ -59,6 +59,6 @@ export function serviceSpiel({ ui, zustand, sichern, ton, vib = () => {}, platz,
     k.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return ui.ebeneZu(); if (d.st) return los(d.st); if (d.a === 'menue') { ton('klick'); return menue(); } if (!R || R.ende) return; if (tu[d.a]) tu[d.a](); });
     P.bild = (dt, t) => { if (R && R.uhr) for (const u of [...R.uhr]) if ((u.t -= dt) <= 0 && R && R.uhr.includes(u)) { R.uhr.splice(R.uhr.indexOf(u), 1); u.f(); } if (R && !R.ende) { if (R.id === 'laden') ladenBild(dt); else if (R.id === 'saal') saalBild(dt); else tischBild(dt); } B.bild(dt, t); if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.SERVICE = { get R() { return R; }, get neben() { return neben; }, B, P, los, tu, laden, saal, tisch };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); mund.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); R = null; klang.still(); mund.still(); B.zu(); P.zu(); sichern(); fertig(W); }, 40); menue();
   });
 }

@@ -47,6 +47,6 @@ export function tischrundeSpiel({ ui, zustand, sichern, ton, vib = () => {}, pla
     const SITZ = (i) => { const c = B.kopf(i); return [c[0], c[2] - 0.06]; };
     P.bild = (dt) => { if (spielt()) { R.sperr -= dt; let r = Math.min(0.2, dt); while (r > 0 && spielt()) { for (const e of schritt(R.W, B.blick(), Math.min(0.04, r))) ereignis(e); r -= 0.04; } } B.bild(dt); if (spielt()) { zeigen(dt); if (R.W.fertig) ende(); } if (meldT > 0 && (meldT -= dt) <= 0) { const m = q('.fe-meld'); if (m) m.classList.remove('da'); } };
     if (/[?&]test/.test(location.search)) window.TISCHRUNDE = { get R() { return R; }, B, P, los, mach, FENSTER };
-    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); window.removeEventListener('keydown', kd); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 150); menue();
+    const wache = setInterval(() => { if (k.isConnected) return; clearInterval(wache); window.removeEventListener('keydown', kd); R = null; klang.still(); B.zu(); P.zu(); sichern(); fertig(M); }, 40); menue();
   });
 }
