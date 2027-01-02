@@ -14,7 +14,7 @@ const weich = (u) => u * u * (3 - 2 * u);
 export function createTitelbild({ scene, camera, lade, figuren, schatten, ruhig = () => false, root }) {
   const blende = document.createElement('div'); blende.className = 'ly-titelblende'; root.insertBefore(blende, root.children[1] || null);
   const P = new THREE.Vector3(), V = new THREE.Vector3(), Q = new THREE.Vector3(), kam = new THREE.Vector3(), ziel = new THREE.Vector3();
-  let nr = 0, t = 0, buehne = null, wahl = 0, neu = true;
+  let erste = true, nr = 0, t = 0, buehne = null, wahl = 0, neu = true;
   const X = [-1.59, -0.53, 0.53, 1.59], Z = 5.2, MX = -4;   // Bühne vor dem Eingang
   async function auf() {
     if (buehne) { buehne.an = true; for (const f of buehne.leute) if (f) f.group.visible = true; neu = true; return; }
@@ -49,10 +49,10 @@ export function createTitelbild({ scene, camera, lade, figuren, schatten, ruhig 
         return;
       }
       if (camera.view) camera.clearViewOffset();
-      const f = FAHRTEN[nr]; if (!ruhig()) t += dt; if (t > f.t) { t = 0; nr = (nr + 1) % FAHRTEN.length; return; }
-      const u = ruhig() ? 0.5 : t / f.t, k = 0.15 + 0.85 * weich(u) * 0.5 + 0.5 * u * 0.85 * 0.5; neu = true;
+      if (!ruhig()) t += dt; if (t > FAHRTEN[nr].t) { t = 0; nr = (nr + 1) % FAHRTEN.length; erste = false; }
+      const f = FAHRTEN[nr], u = ruhig() ? 0.5 : t / f.t, k = 0.15 + 0.85 * weich(u) * 0.5 + 0.5 * u * 0.85 * 0.5; neu = true;
       P.fromArray(f.a).lerp(V.fromArray(f.b), k); camera.position.copy(P); P.fromArray(f.va).lerp(V.fromArray(f.vb), k); camera.lookAt(P);
-      blende.style.opacity = ruhig() ? 0 : Math.max(0, 1 - t / 0.9, 1 - (f.t - t) / 0.9).toFixed(3);
+      blende.style.opacity = ruhig() || !erste ? 0 : Math.max(0, 1 - t / 0.9).toFixed(3);   // nur das allererste Bild kommt aus dem Dunkeln, danach wird überblendet (schnitt.js)
     },
   };
 }

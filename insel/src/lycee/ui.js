@@ -691,7 +691,7 @@ export function createUI({ root, input, speech }) {
   const SPRACHE = typeof __LYCEE_SPRACHE__ === 'string' ? __LYCEE_SPRACHE__ : 'de';
   const FERTIG = ['fr', 'en'];   // Sprachen, deren Datei schon online ist (sonst führt der Link ins Leere)
   const SPRACHEN = [['de', /*!*/'Deutsch', 'lycee.html'], ['fr', /*!*/'Français', 'lycee-fr.html'], ['en', /*!*/'English', 'lycee-en.html']].filter(([c]) => c === 'de' || c === SPRACHE || FERTIG.includes(c));
-  const sprachWahl = () => SPRACHEN.length < 2 ? '' : '<p class="ly-t-sprache">🌐 ' + SPRACHEN.map(([c, n, f]) => (c === SPRACHE ? '<b>' + n + '</b>' : '<a href="' + f + '" lang="' + c + '">' + n + '</a>')).join(' · ') + '</p>';
+  const sprachWahl = () => SPRACHEN.length < 2 ? '' : '<p class="ly-t-sprache">' + SPRACHEN.map(([c, n, f]) => (c === SPRACHE ? '<b>' + n + '</b>' : '<a href="' + f + '" lang="' + c + '">' + n + '</a>')).join('') + '</p>';
   // Titelbild: Weiter / Neu, Figur und Name wählen
   ui.titel = ({ gespeichert, figuren, lehrer, platz = 1, plaetze = null, wechsle = null, buehne = null }) => new Promise((ok) => {
    const platzInfo = () => (plaetze ? plaetze()[platz - 1] : null) || {};
