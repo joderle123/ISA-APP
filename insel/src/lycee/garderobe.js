@@ -19,6 +19,7 @@ const kanu3 = (S) => Object.values((m(S).kanu || {}).best || {}).filter((n) => n
 const rohr3 = (S) => Object.values((m(S).rohr || {}).best || {}).filter((n) => n >= 3).length;
 const koch3 = (S) => Object.values((m(S).koch || {}).best || {}).filter((n) => n >= 3).length;
 const markt3 = (S) => Object.values((m(S).markt || {}).best || {}).filter((n) => n >= 3).length;
+const knips3 = (S) => Object.values((m(S).knips || {}).best || {}).filter((n) => n >= 3).length;
 const vortrag3 = (S) => Object.values((m(S).vortrag || {}).best || {}).filter((n) => n >= 3).length;
 const regal3 = (S) => Object.values((m(S).regal || {}).best || {}).filter((n) => n >= 3).length;
 const hund3 = (S) => Object.values((m(S).hundtreff || {}).best || {}).filter((n) => n >= 3).length;
@@ -97,6 +98,7 @@ export const GARDEROBE = [
   { id: 'o_rohr', art: 'oben', wert: '#2f74c8', sy: '🚰', name: 'Shirt „Haupthahn“', hinweis: '🚰 Wasser!: in allen drei Runden 3 Sterne', test: (S) => rohr3(S) >= 3 },
   { id: 'o_koch', art: 'oben', wert: '#d9693f', sy: '🍳', name: 'Shirt „Bissfest“', hinweis: '🍳 Am Herd: in allen drei Runden 3 Sterne', test: (S) => koch3(S) >= 3 },
   { id: 'o_markt', art: 'oben', wert: '#2f8f6a', sy: '🛒', name: 'Shirt „Durchblick“', hinweis: '🛒 Im Supermarkt: in allen drei Runden 3 Sterne', test: (S) => markt3(S) >= 3 },
+  { id: 'o_knips', art: 'oben', wert: '#d98b45', sy: '📸', name: 'Shirt „Blickwinkel“', hinweis: '📸 Gutes Bild: in allen drei Runden 3 Sterne', test: (S) => knips3(S) >= 3 },
   { id: 'o_vortrag', art: 'oben', wert: '#7a3e9d', sy: '🎤', name: 'Hemd „Bühne“', hinweis: '🎤 Vor der Klasse: in allen drei Runden 3 Sterne', test: (S) => vortrag3(S) >= 3 },
   { id: 'o_regal', art: 'oben', wert: '#1f8a70', sy: '🛠️', name: 'Arbeitsjacke „Werkstatt“', hinweis: '🛠️ Regal an die Wand: in allen drei Runden 3 Sterne', test: (S) => regal3(S) >= 3 },
   { id: 'o_hund', art: 'oben', wert: '#8f5c30', sy: '🐕', name: 'Jacke „Fellnase“', hinweis: '🐕 Fremder Hund: in allen drei Runden 3 Sterne', test: (S) => hund3(S) >= 3 },
@@ -235,7 +237,7 @@ const anz = (v) => (Array.isArray(v) ? v.length : typeof v === 'string' ? v.leng
 const Zf = (feld, soll) => (S) => [anz(m(S)[feld]), soll];
 const FORT = {
   k_entdecker: (S) => [kpZahl(S), 8], k_ohren: Zf('tierStreicheln', 20), k_dino: Zf('tore', 10), k_einhorn: (S) => [ptBesiegt(S), 5],
-  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_ruhe: (S) => [ruhe3(S), 3], o_baby: (S) => [baby3(S), 3], o_fokus: (S) => [fokus3(S), 3], o_wunde: (S) => [wunde3(S), 3], o_schlaf: (S) => [schlaf3(S), 3], o_sauber: (S) => [sauber3(S), 3], o_gesicht: (S) => [gesicht3(S), 3], o_morgen: (S) => [morgen3(S), 3], o_ohr: (S) => [ohr3(S), 3], o_palast: (S) => [palast3(S), 3], o_maler: (S) => [maler3(S), 3], o_feed: (S) => [feed3(S), 3], o_kanu: (S) => [kanu3(S), 3], o_rohr: (S) => [rohr3(S), 3], o_koch: (S) => [koch3(S), 3], o_markt: (S) => [markt3(S), 3], o_vortrag: (S) => [vortrag3(S), 3], o_regal: (S) => [regal3(S), 3], o_hund: (S) => [hund3(S), 3], o_service: (S) => [service3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
+  r_umzug: (S) => [wohn3(S), 3], o_arbeit: (S) => [gespr3(S), 3], o_ruhe: (S) => [ruhe3(S), 3], o_baby: (S) => [baby3(S), 3], o_fokus: (S) => [fokus3(S), 3], o_wunde: (S) => [wunde3(S), 3], o_schlaf: (S) => [schlaf3(S), 3], o_sauber: (S) => [sauber3(S), 3], o_gesicht: (S) => [gesicht3(S), 3], o_morgen: (S) => [morgen3(S), 3], o_ohr: (S) => [ohr3(S), 3], o_palast: (S) => [palast3(S), 3], o_maler: (S) => [maler3(S), 3], o_feed: (S) => [feed3(S), 3], o_kanu: (S) => [kanu3(S), 3], o_rohr: (S) => [rohr3(S), 3], o_koch: (S) => [koch3(S), 3], o_markt: (S) => [markt3(S), 3], o_knips: (S) => [knips3(S), 3], o_vortrag: (S) => [vortrag3(S), 3], o_regal: (S) => [regal3(S), 3], o_hund: (S) => [hund3(S), 3], o_service: (S) => [service3(S), 3], o_hemd: (S) => [hemd3(S), 3], o_umzug: (S) => [umzug3(S), 3], o_pilot: (S) => [flug3(S), 3], o_ersthilfe: (S) => [seite3(S), 3], o_nachtblau: (S) => [geld3(S), 3], o_einsatz: (S) => [feuer3(S), 3],
   b_fahr: (S) => [(m(S).fuehrer || {}).praxis ? 1 : 0, 1],
   k_meinekh: (S) => [(((m(S).auftritt || {}).leute || {}).kopf || []).length, 4], k_beanie: Zf('kickerSiege', 1), k_bucket: Zf('fotos', 5), k_kopfhoerer: Zf('tanzRekord', 2000), k_propeller: Zf('skateRekord', 25), k_cap_gold: (S) => [lernen(S), 20], k_billard: Zf('billardSiege', 1), k_bommel: (S) => [kpZahl(S), 3], k_sommerhut: (S) => [ptBesiegt(S), 2], k_krone: (S) => [lernen(S), 50],
   b_sonne: (S) => [lektionen(S), 3], b_herz: (S) => [kpZahl(S), 5], b_sport: Zf('elfmeterRekord', 4), b_stern: Zf('kevinRekord', 300),
