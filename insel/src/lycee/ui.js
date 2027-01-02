@@ -635,8 +635,13 @@ export function createUI({ root, input, speech }) {
 
   // ---------- Ebenen (Journal, Titel, Ende, Spiele) ----------
   let beimZu = null;   // wird beim Schließen der Ebene aufgerufen (Tab, Esc, ✕), damit wartende Fenster sich lösen
-  function ebeneAuf(art, html) { beimZu = null; root.dataset.ebene = art; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
-  function ebeneZu() { ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
+  // Ein Eingabefeld (oder die Tastatur am iPad) kann die ganze Seite verschieben. Danach sitzt alles wieder oben links.
+  const tippt = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  const gerade = () => { for (const e of [root, document.body, document.documentElement]) if (e.scrollTop || e.scrollLeft) { e.scrollTop = 0; e.scrollLeft = 0; } if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+  document.addEventListener('scroll', (e) => { const t = e.target; if ((t === document || t === root || t === document.body) && !tippt()) gerade(); }, true);
+  document.addEventListener('focusout', () => setTimeout(() => { if (!tippt()) gerade(); }, 60));
+  function ebeneAuf(art, html) { beimZu = null; gerade(); root.dataset.ebene = art; ebene.hidden = false; ebene.dataset.art = art; ebene.innerHTML = '<div class="ly-karte ly-k-' + art + '">' + html + '</div>'; return ebene.firstChild; }
+  function ebeneZu() { gerade(); ebene.hidden = true; root.dataset.ebene = ''; ebene.innerHTML = ''; ebene.dataset.art = ''; const f = beimZu; beimZu = null; if (f) f(); }
   ui.ebeneZu = ebeneZu;
   ui.ebeneAuf = ebeneAuf;
   ui.ebeneArt = () => (ebene.hidden ? '' : ebene.dataset.art || '');
