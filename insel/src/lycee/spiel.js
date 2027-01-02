@@ -49,7 +49,7 @@ import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
 import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { buendle } from './buendel.js';
-import { GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, alltagJetons, gebietStand, schwerZahl } from './alltag.js';
+import { geuebt, GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, alltagJetons, gebietStand, schwerZahl } from './alltag.js';
 import { createBesorgung } from './besorgung.js';
 import { LEBEN, sterneVon, lebenSterne } from './leben-sterne.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
@@ -1195,7 +1195,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
       { sy: '🔥', titel: 'Serie', wert: (M.serie || 1) + ((M.serie || 1) === 1 ? ' Schultag' : ' Schultage'), text: 'Längste Serie: ' + (M.serieMax || M.serie || 1), farbe: '#ff7a18' },
     ];
     const hat = new Set(S.pass || []);
-    await ui.meinJahr({ titel: 'Mein Jahr in der Annexe', unter: '📒 ' + (S.name || '') + ' · ' + heute(), karten, pass: ABZEICHEN.map((a) => ({ ...a, hat: hat.has(a.id) })) });
+    await ui.meinJahr({ titel: 'Mein Jahr in der Annexe', unter: '📒 ' + (S.name || '') + ' · ' + heute(), karten, geuebt: geuebt(S.merke), pass: ABZEICHEN.map((a) => ({ ...a, hat: hat.has(a.id) })) });
   }
   // Anhänger (Lila Bär) an der Hüfte der Spielfigur
   function anhaengerDran() {
