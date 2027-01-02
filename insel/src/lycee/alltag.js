@@ -2,7 +2,7 @@
 // Regeln (Lehrperson, 1.1.2027): Alltagsaufgaben sind Lernen → beim ersten Schaffen 1 Jeton, bei drei Sternen noch einer.
 // Sport gibt keine Jetons; für wirklich schwere Leistungen gibt es ein Teil, das man sonst nirgends bekommt.
 // Spielstand: S.merke.alltagJ = { spiel: { runde: 1|2 } } (schon belohnt), S.merke.schwer = { id: true }
-import { LEBEN, stufeVon } from './leben-sterne.js';
+import { LEBEN, stufeVon, sterneVon } from './leben-sterne.js';
 export const GEBIETE = [
   { id: 'leute', sy: '🗣️', name: 'Unter Leuten', satz: 'Einkaufen, anrufen, auftreten', spiele: ['besorg', 'auftritt', 'gespraech', 'vortrag', 'laden', 'service', 'hundtreff', 'baby', 'gesicht', 'ohr', 'kanu', 'knips', 'tischrunde'], teil: { id: 'g_baguette', art: 'ruecken', wert: 'baguette', farbe: '#b98a55', sy: '🥖', name: 'Rucksack „Boulangerie“' } },
   { id: 'geld', sy: '💶', name: 'Geld', satz: 'Bezahlen, einteilen, schätzen', spiele: ['bancomat', 'kasse', 'monat', 'augen', 'markt'], teil: { id: 'g_schwein', art: 'ruecken', wert: 'sparschwein', farbe: '#f3a6b8', sy: '🐷', name: 'Sparschwein für den Rücken' } },
@@ -38,14 +38,27 @@ const runden = (merke) => [...Object.keys(LEBEN).map((id) => [id, stand(merke, i
   ['lux', stand(merke, 'lux'), (x) => (x <= 3 ? x : 0)], ['globus', stand(merke, 'globus'), (x) => (x >= 12 ? 3 : x >= 7 ? 1 : 0)],
   ['bruecke', ((merke || {}).bruecke || {}).st || {}, (x) => x], ['robo', ((merke || {}).robo || {}).st || {}, (x) => x]];
 // Neu verdiente Jetons seit dem letzten Speichern: { n, meister, nachtrag }. Ändert merke.alltagJ.
+// „Heute“: drei Dinge aus drei Bereichen (Leute · Alltag · Körper und Kopf), jeden Tag neu. Geschafft = heute mindestens ein neuer Stern.
+// Keine Serie und kein Verlust beim Auslassen. merke.drei = { t: Tag, ids, ab: { spiel: Sterne am Morgen }, n: schon geschafft }
+export const TAG_JETONS = 2;
+const heuteKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+export function drei(merke, t = heuteKey()) {
+  let D = merke.drei;
+  if (!D || D.t !== t) {
+    let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; const ids = [], G = (id) => GEBIETE.find((g) => g.id === id), offen = (l) => l.filter((id) => !ids.includes(id) && sterneVon(merke, id) < LEBEN[id] * 3);
+    for (const g of [G('leute'), G(['haus', 'geld', 'weg', 'not'][h % 4]), G('koerper')]) { let l = offen(g.spiele); if (!l.length) l = offen(GEBIETE.flatMap((x) => x.spiele)); const neu = l.filter((id) => !sterneVon(merke, id)); if (neu.length) l = neu; if (l.length) ids.push(l[(h >>> 3) % l.length]); }
+    D = merke.drei = { t, ids, ab: Object.fromEntries(ids.map((id) => [id, sterneVon(merke, id)])), n: 0 };
+  }
+  return D.ids.map((id) => { const g = GEBIETE.find((x) => x.spiele.includes(id)); return { id, sy: g.sy, name: g.name, ok: sterneVon(merke, id) > D.ab[id] }; });
+}
 export function alltagJetons(merke) {
-  gebieteMerken(merke);
+  gebieteMerken(merke); const H = drei(merke), hn = H.filter((x) => x.ok).length, tag = hn > merke.drei.n ? { n: hn, von: H.length } : null; merke.drei.n = Math.max(merke.drei.n, hn);
   const erst = !merke.alltagJ, J = merke.alltagJ = merke.alltagJ || {}; let n = 0, meister = false;
   for (const [id, b, stufe] of runden(merke)) for (const [k, x] of Object.entries(b)) {
     if (typeof x !== 'number') continue; const s = stufe(x), soll = s >= 3 ? 2 : s >= 1 ? 1 : 0, alt = (J[id] || {})[k] || 0;
     if (soll > alt) { (J[id] = J[id] || {})[k] = soll; n += soll - alt; if (soll === 2) meister = true; }
   }
-  return { n, meister, nachtrag: erst && n > 2 };
+  return { n, meister, nachtrag: erst && n > 2, tag };
 }
 
 // Was man in jedem Spiel übt, als kurzer Satz für „Mein Jahr“. Bedeutet: im Spiel in allen Runden geschafft.

@@ -49,7 +49,7 @@ import { kevinRennt } from './arcade.js';
 import { createKursMissionen, codeNorm, INFO_LISTE } from './kursmission.js';
 import { tanzSpiel, createTanzShow, SONGS } from './tanz.js';
 import { buendle } from './buendel.js';
-import { geuebt, GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, alltagJetons, gebietStand, schwerZahl } from './alltag.js';
+import { geuebt, drei, TAG_JETONS, GEBIETE, MEISTERSTUECKE, MANTEL, MANTEL_AB, alltagJetons, gebietStand, schwerZahl } from './alltag.js';
 import { createBesorgung } from './besorgung.js';
 import { LEBEN, sterneVon, lebenSterne } from './leben-sterne.js';
 import { GARDEROBE, ARTEN as GD_ARTEN, freigeschaltet, levelVon, fortschritt } from './garderobe.js';
@@ -462,6 +462,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
   // Alltagsaufgaben und Denkspiele sind Lernen: beim ersten Schaffen 1 Jeton, bei drei Sternen noch einer (alltag.js)
   function alltagPruefen() {
     const r = alltagJetons(S.merke); if (r.n) jetons(r.n, r.nachtrag ? 'Für alles, was du bei „Fürs echte Leben“ schon geschafft hast' : r.meister ? 'Aufgabe gemeistert' : 'Aufgabe geschafft');
+    if (r.tag && !r.nachtrag) { if (r.tag.n === r.tag.von && r.tag.von === 3) jetons(TAG_JETONS, 'Heute: alle drei geschafft'); else ui.toast('<b>' + 'Heute: {n} von {v}'.replace('{n}', r.tag.n).replace('{v}', r.tag.von) + '</b>', 'ly-t-ent'); }
   }
   // Meisterstück im Sport: nur bei normaler Schwierigkeit; die Karte mit dem neuen Teil zeigt garderobePruefen()
   function schwer(id, geschafft) {
@@ -1045,7 +1046,7 @@ export async function startLycee({ canvas, root, onProgress = () => {} }) {
     let chInfo = null; try { const c = sportChallenge(); if (c) chInfo = { sy: c.ch[2], text: c.ch[3], erledigt: c.erledigt, rest: c.rest, anzahl: S.merke.sportChallenges || 0 }; } catch (e) { chInfo = null; }
     try { const rv = ia.rivaleHeute && ia.rivaleHeute(); if (rv && !rv.geschafft) for (const x of liste) if (x.e && x.e.tu === rv.tu) x.x = '🔥 ' + rv.name; } catch (e) { /* egal */ }
     if (chInfo && !chInfo.erledigt) { const ziel = sportCh()[4]; for (const x of liste) if ((x.e && x.e.tu === ziel) || x.spezial === ziel) x.ch = true; }
-    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne), gebiete: GEBIETE.map((g) => ({ ...g, stand: gebietStand(S.merke, g) })) }, schwer: MEISTERSTUECKE.map((x) => ({ ...x, da: !!(S.merke.schwer || {})[x.id] })), mantel: [schwerZahl(S.merke), MANTEL_AB, MANTEL] });
+    const w = await ui.sportMenu(liste, { challenge: chInfo, rang: sportRang(), heute: drei(S.merke), leben: { sterne: lebenSterne(S.merke), stufen: GARDEROBE.filter((d) => d.sterne), gebiete: GEBIETE.map((g) => ({ ...g, stand: gebietStand(S.merke, g) })) }, schwer: MEISTERSTUECKE.map((x) => ({ ...x, da: !!(S.merke.schwer || {})[x.id] })), mantel: [schwerZahl(S.merke), MANTEL_AB, MANTEL] });
     if (!w || !S) return;
     if (w.karte) { await ui.spielerkarte(spielerkarteDaten()); if (S && ui.onSport) ui.onSport(); return; }
     if (w.spezial === 'besorg') { besorgung.fenster(); return; }

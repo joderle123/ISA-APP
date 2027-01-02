@@ -18967,5 +18967,10 @@
 "Hier sammelt sich, was du in den Alltagsspielen in allen Runden geschafft hast.": "Ici s’ajoute tout ce que tu as réussi dans toutes les manches des jeux du quotidien.",
 "Noch nichts geübt": "Encore rien d’exercé",
 "Angefangen:": "Commencé :",
-"{n} weitere": "{n} de plus"
+"{n} weitere": "{n} de plus",
+"Alles geschafft. Morgen gibt es drei neue Dinge.": "Tout est fait. Demain, il y aura trois nouvelles choses.",
+"Drei Dinge aus drei Bereichen. In jedem einen neuen Stern holen: 2 Jetons.": "Trois choses de trois domaines. Une nouvelle étoile dans chacune : 2 jetons.",
+"Heute: alle drei geschafft": "Aujourd’hui : les trois sont faites",
+"Heute: {n} von {v}": "Aujourd’hui : {n} sur {v}",
+"<h3>Heute <span class=\"ly-sport-sum\">": "<h3>Aujourd’hui <span class=\"ly-sport-sum\">"
 }

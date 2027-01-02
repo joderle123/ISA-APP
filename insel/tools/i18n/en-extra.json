@@ -18963,5 +18963,10 @@
 "Hier sammelt sich, was du in den Alltagsspielen in allen Runden geschafft hast.": "This is where everything collects that you managed in all rounds of the everyday games.",
 "Noch nichts geübt": "Nothing practised yet",
 "Angefangen:": "Started:",
-"{n} weitere": "{n} more"
+"{n} weitere": "{n} more",
+"Alles geschafft. Morgen gibt es drei neue Dinge.": "All done. Tomorrow there are three new things.",
+"Drei Dinge aus drei Bereichen. In jedem einen neuen Stern holen: 2 Jetons.": "Three things from three areas. Earn a new star in each: 2 tokens.",
+"Heute: alle drei geschafft": "Today: all three done",
+"Heute: {n} von {v}": "Today: {n} of {v}",
+"<h3>Heute <span class=\"ly-sport-sum\">": "<h3>Today <span class=\"ly-sport-sum\">"
 }
