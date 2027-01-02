@@ -160,7 +160,7 @@ export function autoMaterial(veil) {
   veil.patch(_mat, { key: 'autolack', uniforms: { uDetail: { value: detailTextur() }, uAO: HIMMEL.oben, uAU: HIMMEL.unten, uASonne: SONNE_INNEN, uAbendA: ABEND, uSchneeA: SCHNEE },
     vertex: (v) => v.replace('#include <common>', '#include <common>\nattribute float aLack; varying float vLack;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLack = aLack;'),
     fragment: (f) => f.replace('#include <common>', '#include <common>\nvarying float vLack; uniform sampler2D uDetail; uniform vec3 uAO; uniform vec3 uAU; uniform vec4 uASonne; uniform float uAbendA; uniform float uSchneeA;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n  if (uSchneeA > 0.01 && vLack < 1.5) { vec3 nn = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float l = length(nn); if (l > 1e-12 && nn.y / l > 0.75) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.98), 0.85 * uSchneeA); }')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  if (uSchneeA > 0.01 && vLack < 1.5 && vVeilPos.x < 1000.0) { vec3 nn = cross(dFdx(vVeilPos), dFdy(vVeilPos)); float l = length(nn); if (l > 1e-12 && nn.y / l > 0.75) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.98), 0.85 * uSchneeA); }')
       .replace('#include <opaque_fragment>', `{
   vec3 V = normalize(vVeilPos - cameraPosition), N = normalize((vec4(normal, 0.0) * viewMatrix).xyz), R = reflect(V, N);
   float hell = 0.1 + 0.9 * min(uASonne.w, 1.0), wo = texture2D(uDetail, R.xz / (abs(R.y) + 0.35) * 0.16 + 0.3).r, w = texture2D(uDetail, vec2(atan(R.x, R.z) * 0.6, 0.3)).r;
