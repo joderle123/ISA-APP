@@ -3654,3 +3654,7 @@ body.ly-puls-rot .mv-bild img { animation: mv-unruhig 1.6s ease-in-out infinite;
 .ly-geht, .ly-geht * { animation: none !important; pointer-events: none !important; }
 .ly-k-muster h2 { min-height: 40px; display: flex; align-items: center; } .ly-k-zeigs .zg-themen ~ .zg-los { background: linear-gradient(180deg, #ffd670, #ffc23d) !important; color: #1b2033 !important; }
 .tsr-box .tsr-stufen button, .tsr-box .tsr-zeichen button, .tsr-box .tsr-kn button:not(.tsr-los) { background: var(--kachel); box-shadow: var(--glas-rand); } .tsr-box .tsr-seite button.an { background: #ffcb52; color: #1b2033; }
+.km-kompass { background: rgba(255, 255, 255, .045); border: 0; box-shadow: var(--glas-rand); border-radius: 20px; padding: 16px; }
+/* Hoher Kontrast: überall dasselbe Schwarz mit weißer Kante statt Glas */
+.ly-kontrast { --glas: #000; --glas-rand: inset 0 0 0 2px rgba(255, 255, 255, .7); --kachel: #1a1e2a; --kachel-an: #333a4e; --hell: #fff; --hell2: #fff; --leise: #fff; --ink2: #fff; } .ly-kontrast .ly-hud { --glas: #000; --glasrand: inset 0 0 0 2px #fff; }
+.ly-kontrast .ly-ebene:not([data-art=""]) .ly-k-raus .ly-d-optionen button, .ly-kontrast .ly-k-raus .ly-d-optionen button { background: var(--kachel) !important; color: #fff !important; border-color: #fff; } .ly-karte.ly-k-km { background: var(--glas); } .km-fakten li { background: var(--kachel); box-shadow: var(--glas-rand); }
